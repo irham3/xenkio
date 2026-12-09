@@ -1,8 +1,16 @@
+import type { Env } from './env';
+
 export function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
     return new Response(JSON.stringify(body), {
         status,
         headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers },
     });
+}
+
+/** A clear 503 when this deployment lacks the KV binding or secret, instead of a Worker crash. */
+export function missingSetup(env: Partial<Env>, needsSecret: boolean): Response | null {
+    if (env.LINKS && (!needsSecret || env.TURNSTILE_SECRET)) return null;
+    return errorResponse(503, 'The link service is not set up on this deployment.');
 }
 
 export function errorResponse(status: number, message: string): Response {

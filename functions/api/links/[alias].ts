@@ -1,6 +1,6 @@
 import { validateDestination } from '../../_lib/alias';
 import type { FunctionContext } from '../../_lib/env';
-import { errorResponse, isSameOrigin, json, readJsonObject } from '../../_lib/http';
+import { errorResponse, isSameOrigin, json, missingSetup, readJsonObject } from '../../_lib/http';
 import { aliasFromRequest, destinationProblem, linkKey, readLink, writeLink } from '../../_lib/links';
 import { bearerToken, hashToken, safeEqual } from '../../_lib/token';
 
@@ -9,6 +9,8 @@ const FORBIDDEN = () => errorResponse(403, 'The edit key does not match this lin
 
 /** Returns the alias when the request carries the right edit key for an existing link. */
 async function authorise({ request, env }: FunctionContext): Promise<string | Response> {
+    const unavailable = missingSetup(env, false);
+    if (unavailable) return unavailable;
     if (!isSameOrigin(request)) return errorResponse(403, 'Cross-site requests are not allowed.');
     const alias = aliasFromRequest(request, '/api/links/');
     const token = bearerToken(request);

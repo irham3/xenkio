@@ -1,6 +1,6 @@
 import { randomAlias, normalizeAlias, validateAlias, validateDestination } from '../../_lib/alias';
 import type { FunctionContext } from '../../_lib/env';
-import { clientIp, errorResponse, isSameOrigin, json, readJsonObject } from '../../_lib/http';
+import { clientIp, errorResponse, isSameOrigin, json, missingSetup, readJsonObject } from '../../_lib/http';
 import { destinationProblem, readLink, shortUrlFor, writeLink } from '../../_lib/links';
 import { takeCreateSlot } from '../../_lib/rate-limit';
 import { hashToken, newToken } from '../../_lib/token';
@@ -9,6 +9,8 @@ import { verifyTurnstile } from '../../_lib/turnstile';
 const RANDOM_ALIAS_ATTEMPTS = 5;
 
 export async function onRequestPost({ request, env }: FunctionContext): Promise<Response> {
+    const unavailable = missingSetup(env, true);
+    if (unavailable) return unavailable;
     if (!isSameOrigin(request)) return errorResponse(403, 'Cross-site requests are not allowed.');
 
     const body = await readJsonObject(request);

@@ -93,4 +93,10 @@ describe('short link lifecycle', () => {
         });
         expect(big.status).toBe(413);
     });
+
+    it('answers 503 instead of crashing when the KV binding is missing', async () => {
+        const request = new Request(`${ORIGIN}/s/anything`);
+        const answer = await onRequestGet({ request, env: {} as Env });
+        expect(answer.status).toBe(503);
+    });
 });

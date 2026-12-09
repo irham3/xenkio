@@ -10,6 +10,7 @@ import { PdfDropper } from '@/features/pdf-to-image/components/pdf-dropper';
 import { ConversionControls } from '@/features/pdf-to-image/components/conversion-controls';
 import { usePdfToImage } from '@/features/pdf-to-image/hooks/use-pdf-to-image';
 import { ConversionOptions, ConversionResult } from '@/features/pdf-to-image/types';
+import { StepHeading } from '@/components/tools/step-heading';
 
 export default function PdfToImageClient() {
     const [options, setOptions] = useState<ConversionOptions>({
@@ -56,8 +57,9 @@ export default function PdfToImageClient() {
                     <DriveLinkImport onFile={(file) => add([file])} />
                 </div>
             ) : (
-                <div className="flex flex-col-reverse lg:flex-row gap-6 items-start">
+                <div className="flex flex-col lg:flex-row gap-6 items-start">
                     <div className="flex-1 w-full min-w-0 space-y-6">
+                        <StepHeading step={1}>Files</StepHeading>
                         <BatchList
                             items={items}
                             renderDone={renderDone}

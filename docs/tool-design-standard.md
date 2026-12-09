@@ -40,6 +40,8 @@ Plan 016, step 5. Checked on the staging build, 10 tools, 375 and 1280 px, light
 | Split PDF | Meets the standard | Same automated check, clean. |
 | JSON Formatter | Meets the standard after a fix | Output placeholder was set in mono; now sans. |
 | Audio Editor and Extract Audio | Meets the standard | Added later. Checked by hand with a file loaded at 375 and 1280 px, light and dark. Shortcut keycaps use mono because they name literal keys. |
+| Add Page Numbers to PDF | Meets the standard | New tool. Panels, ink pill Download, shared `Slider`, dashed setting rows, mono only for values. Checked at 375 and 1280 px, light and dark, with a PDF loaded. |
+| Watermark PDF | Meets the standard | Same shared controls as Add Page Numbers. Checked at 375 and 1280 px, light and dark, with a PDF loaded. |
 | CSV Editor and SQL Studio | Meets the standard | New tool. `panel` cards, ink pill Export button, mono only for the grid, SQL and figures, dashed row dividers. Checked by eye at 375 and 1280 px in both themes. |
 
 ## Sliders

@@ -12,6 +12,8 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
         'pdf-to-word',
         'pdf-to-image',
         'protect-unlock-pdf',
+        'pdf-page-numbers',
+        'watermark-pdf',
     ],
     image: [
         'image-compressor',

@@ -24,6 +24,7 @@ import { useDropzone, type FileRejection } from 'react-dropzone';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { saveAs } from 'file-saver';
 
 export function FaviconGenerator() {
     const {
@@ -303,6 +304,15 @@ export function FaviconGenerator() {
                                                         <p className="text-xs text-gray-600 font-mono">
                                                             {f.width}x{f.height}
                                                         </p>
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() => saveAs(f.blob, f.name)}
+                                                            aria-label={`Download ${f.name}`}
+                                                        >
+                                                            <DownloadSimple weight="duotone" className="mr-1 size-4" />
+                                                            Save
+                                                        </Button>
                                                     </div>
                                                 </div>
                                             ))}

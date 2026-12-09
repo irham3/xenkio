@@ -29,7 +29,7 @@ export default function SplitPdfPage() {
         >
             <ToolGuide
                 title="What does the Split PDF tool do?"
-                summary="Split PDF saves pages from one PDF as new documents, chosen by thumbnails, ranges such as 1-5, 8, 11-, or a size limit. Several results download as a ZIP."
+                summary="Split PDF saves pages from one PDF as new documents, chosen by thumbnails, ranges such as 1-5, 8, 11-, or a size limit. Several results are listed to download one by one, or all as a ZIP."
                 questions={[
                     {
                         question: 'Can I stay under an upload limit?',

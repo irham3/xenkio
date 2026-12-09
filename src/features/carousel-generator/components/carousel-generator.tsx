@@ -1,6 +1,7 @@
 'use client';
 
 import { useCarouselGenerator } from '../hooks/use-carousel-generator';
+import { OutputFiles } from '@/components/tools/output-files';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { DownloadSimple, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
@@ -21,6 +22,8 @@ export function CarouselGenerator() {
         deleteImage,
         handleLayerChange,
         handleDownload,
+        slides,
+        clearSlides,
     } = useCarouselGenerator();
 
     const selectedImage = config.images.find((img) => img.id === selectedImageId);
@@ -64,7 +67,12 @@ export function CarouselGenerator() {
                             )}
                             Export carousel
                         </Button>
-                        <p className="text-[12px] text-center mt-3 text-gray-600 font-medium">Downloads as a ZIP</p>
+                        <p className="text-[12px] text-center mt-3 text-gray-600 font-medium">
+                            Renders the slides, then download each or all as a ZIP
+                        </p>
+                        <div className="mt-3">
+                            <OutputFiles files={slides} zipName="instagram-carousel.zip" onClose={clearSlides} />
+                        </div>
                     </div>
                 </div>
             </aside>

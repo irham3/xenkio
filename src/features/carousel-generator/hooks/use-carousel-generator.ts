@@ -1,7 +1,8 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { CarouselConfig, CarouselImage, INSTAGRAM_SIZES } from '../types';
-import { recalculateLayout, generateCarouselDownloads, MAX_SLIDES } from '../lib/carousel-utils';
+import { recalculateLayout, renderCarouselSlides, MAX_SLIDES } from '../lib/carousel-utils';
+import type { BatchEntry } from '@/lib/batch-download';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { runPool } from '@/lib/pool';
 
@@ -22,6 +23,7 @@ function readImageSize(url: string): Promise<{ width: number; height: number }> 
 }
 
 export function useCarouselGenerator() {
+    const [slides, setSlides] = useState<BatchEntry[]>([]);
     const [config, setConfig] = useState<CarouselConfig>({
         size: '1080x1080',
         layout: 'grid',
@@ -149,8 +151,8 @@ export function useCarouselGenerator() {
     const handleDownload = async () => {
         setIsExporting(true);
         try {
-            await generateCarouselDownloads(config);
-            toast.success(`Exported ${config.slideCount} slides`);
+            setSlides(await renderCarouselSlides(config));
+            toast.success(`Rendered ${config.slideCount} slides`);
         } catch (error) {
             console.error('Export failed', error);
             toast.error('Export failed. Try fewer or smaller images.');
@@ -170,5 +172,7 @@ export function useCarouselGenerator() {
         deleteImage,
         handleLayerChange,
         handleDownload,
+        slides,
+        clearSlides: () => setSlides([]),
     };
 }

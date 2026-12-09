@@ -6,7 +6,7 @@ import { ToolPage } from '@/components/tools/tool-page';
 export const metadata: Metadata = {
     title: 'Collage Maker | Instagram Carousel Maker',
     description:
-        'Make Instagram carousels in your browser with grid, panorama, collage or freeform layouts, exported as JPG slides in a ZIP file.',
+        'Make Instagram carousels in your browser with grid, panorama, collage or freeform layouts, exported as JPG slides you download one by one or as a ZIP.',
     keywords: [
         'instagram carousel',
         'seamless scroll',
@@ -23,7 +23,7 @@ export default function InstagramCarouselPage() {
             slug="instagram-carousel"
             name="Collage Maker"
             category="DesignApplication"
-            description="Arrange photos across Instagram slides and export each slide as a JPG in a ZIP file."
+            description="Arrange photos across Instagram slides and export each slide as a JPG, one by one or as a ZIP."
             features={[
                 'Panoramic canvas up to 20 slides',
                 'Automatic slicing into numbered JPG slides',

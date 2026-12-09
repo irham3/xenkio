@@ -261,20 +261,20 @@ async function exportReencode(file: File, info: SourceInfo, edit: Edit, job: Job
 
 /** Fallback for browsers without WebCodecs: the same edit through ffmpeg.wasm, loaded only now. */
 async function exportWithFfmpeg(file: File, info: SourceInfo, edit: Edit, copyStart: number | null, job: Job) {
-    const [{ getFFmpeg, runFFmpeg, deleteFiles, fetchFile, terminateFFmpeg }, { buildFfmpegArgs }] = await Promise.all([
+    const [loader, { buildFfmpegArgs }] = await Promise.all([
         import('@/features/video-compressor/lib/ffmpeg'),
         import('./ffmpeg-args'),
     ]);
-    const ffmpeg = await getFFmpeg();
+    const { getFFmpeg, runFFmpeg, deleteFiles, stageInput, terminateFFmpeg, untilAborted } = loader;
+    const ffmpeg = await untilAborted(getFFmpeg(), job.signal);
     job.signal.throwIfAborted();
-    const extension = file.name.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() ?? '.mp4';
-    const inName = `input${extension}`;
     const outName = `output.${edit.format}`;
     const abort = () => terminateFFmpeg();
     job.signal.addEventListener('abort', abort, { once: true });
+    let input: Awaited<ReturnType<typeof stageInput>> | null = null;
     try {
-        await ffmpeg.writeFile(inName, await fetchFile(file));
-        await runFFmpeg(ffmpeg, buildFfmpegArgs(info, edit, copyStart, inName, outName), job.onProgress);
+        input = await stageInput(ffmpeg, file, Date.now());
+        await runFFmpeg(ffmpeg, buildFfmpegArgs(info, edit, copyStart, input.path, outName), job.onProgress);
         const data = await ffmpeg.readFile(outName);
         if (typeof data === 'string' || data.byteLength < 100) throw new Error('The export produced an empty file.');
         return new Blob([new Uint8Array(data)], { type: MIME[edit.format] });
@@ -283,7 +283,8 @@ async function exportWithFfmpeg(file: File, info: SourceInfo, edit: Edit, copySt
         throw err;
     } finally {
         job.signal.removeEventListener('abort', abort);
-        await deleteFiles(ffmpeg, [inName, outName]);
+        await input?.cleanup();
+        await deleteFiles(ffmpeg, [outName]);
     }
 }
 

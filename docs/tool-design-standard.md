@@ -39,6 +39,7 @@ Plan 016, step 5. Checked on the staging build, 10 tools, 375 and 1280 px, light
 | Merge PDF | Meets the standard | Clean; dark screenshot at 375 px checked by eye. |
 | Split PDF | Meets the standard | Same automated check, clean. |
 | JSON Formatter | Meets the standard after a fix | Output placeholder was set in mono; now sans. |
+| CSV Editor and SQL Studio | Meets the standard | New tool. `panel` cards, ink pill Export button, mono only for the grid, SQL and figures, dashed row dividers. Checked by eye at 375 and 1280 px in both themes. |
 
 ## Sliders
 

@@ -24,7 +24,7 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
     video: ['video-compressor', 'video-to-gif', 'speech-to-text'],
     audio: ['speech-to-text', 'sound-recorder'],
     document: ['doc-to-md', 'word-to-pdf'],
-    data: ['json-formatter', 'json-to-csv', 'data-checker'],
+    data: ['csv-editor', 'json-formatter', 'json-to-csv', 'data-checker'],
     archive: ['zip-extractor'],
     text: ['markdown-editor', 'word-counter', 'text-cleaner', 'html-formatter', 'svg-optimizer'],
 };
@@ -65,6 +65,9 @@ const EXTENSIONS: Record<string, FileKind> = {
     json: 'data',
     csv: 'data',
     tsv: 'data',
+    parquet: 'data',
+    xlsx: 'data',
+    ndjson: 'data',
     zip: 'archive',
     txt: 'text',
     md: 'text',

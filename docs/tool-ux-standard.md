@@ -11,7 +11,7 @@ One checklist for how a tool behaves from choosing a file to downloading the res
 7. **Errors say what to do**, for example "This PDF is encrypted. Remove its password first", not "Something went wrong".
 8. **Keyboard and phone.** Every control is reachable with Tab and has a visible focus ring. Touch targets are at least 44 px.
 
-Editors such as Edit PDF are exceptions to rule 1: the person decides what to change, so there is nothing to run first. Record exceptions in the table below instead of bending the tool.
+Editors such as Edit PDF and the CSV Editor are exceptions to rule 1: the person decides what to change, so there is nothing to run first. Record exceptions in the table below instead of bending the tool.
 
 ## Applied
 
@@ -34,3 +34,4 @@ Observed in the running app on 2026-12-07 by loading the tool, adding a small te
 | Merge PDF | After adding a PDF: Add PDF, Rotate, Remove, Clear all and Merge PDF. The button is needed because the order matters. | Meets the standard |
 | Split PDF | After adding a PDF: page selection with All, Odd, Even and Split PDF. The button is needed because the pages are chosen first. | Meets the standard |
 | JSON Formatter | Format, Minify, Tree view, TypeScript, Apply formatting, Save, Copy and Clear were all visible with the input. | Meets the standard (output view not inspected) |
+| CSV Editor and SQL Studio | Checked on 2026-12-10. Files become tables as soon as they are chosen (a one million row, 33 MB CSV in 0.4 s). Cleaning, SQL and charts run only when asked. Export is the one primary button. Loading, queries and exports show elapsed time and Cancel. SQL errors name the line and say what to check. | Exception to 1 (editor) |

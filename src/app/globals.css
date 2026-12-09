@@ -704,3 +704,18 @@ html.theme-switching::view-transition-new(root) {
 [data-fullscreen] .edit-pdf-panel {
     height: calc(100vh - 3.5rem);
 }
+
+/* CSV editor: an indeterminate bar while a query or load runs. Still without motion when reduced. */
+@keyframes busy-sweep {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(300%);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .busy-sweep {
+        animation: busy-sweep 1.2s ease-in-out infinite;
+    }
+}

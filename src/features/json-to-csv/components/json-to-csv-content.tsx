@@ -1,4 +1,4 @@
-import React from 'react';
+import Link from 'next/link';
 
 export function JsonToCsvContent() {
     return (
@@ -23,7 +23,17 @@ export function JsonToCsvContent() {
                         or @ so spreadsheets do not run it.
                     </li>
                     <li>Excel BOM helps Excel show accented characters correctly.</li>
-                    <li>Very large files are limited by your device&apos;s memory.</li>
+                    <li>
+                        Very large files are limited by your device&apos;s memory. For a JSON or NDJSON file of hundreds
+                        of megabytes, or to query it with SQL, open it in the{' '}
+                        <Link
+                            href="/tools/csv-editor"
+                            className="font-medium text-primary-800 underline-offset-4 hover:underline"
+                        >
+                            CSV Editor and SQL Studio
+                        </Link>
+                        .
+                    </li>
                 </ul>
             </section>
         </div>

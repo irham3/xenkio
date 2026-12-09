@@ -82,6 +82,15 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M5 17L10 24L5 31M43 17L38 24L43 31" w={3.4} o={0.6} />
         </>
     ),
+    'video-editor': (k) => (
+        <>
+            <Box x={6} y={9} w={36} h={22} rx={4} o={0.42} />
+            <Box x={15} y={9} w={18} h={22} rx={2} />
+            <Shape d="M21 15L28 20L21 25Z" c={k} />
+            <Line d="M6 38H42" o={0.45} />
+            <Line d="M15 34V42M33 34V42" w={3.4} />
+        </>
+    ),
     'video-downloader': (k) => (
         <>
             <Box x={8} y={8} w={32} h={22} rx={4} o={0.42} />

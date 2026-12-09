@@ -2,7 +2,6 @@
 
 import { useId } from 'react';
 import {
-    Code,
     DownloadSimple,
     Globe,
     Info,
@@ -94,10 +93,7 @@ export function SchemaGenerator() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div className="space-y-6 min-w-0">
                     <div className="panel p-6 md:p-8">
-                        <h3 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">
-                            <Code className="h-5 w-5 text-brand" weight="bold" />
-                            Schema type
-                        </h3>
+                        <h3 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">Schema type</h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {SCHEMA_TYPES.map((type) => (
                                 <button

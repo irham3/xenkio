@@ -199,7 +199,7 @@ export function ExifViewer() {
                             isDragOver && 'border-primary bg-primary-50',
                         )}
                     >
-                        <UploadSimple className="h-8 w-8 text-brand" aria-hidden />
+                        <UploadSimple weight="bold" className="h-8 w-8 text-brand" aria-hidden />
                         <span className="space-y-1.5">
                             <span className="block text-xl font-semibold text-ink">
                                 {isDragOver ? 'Drop image here' : 'Click to choose or drag and drop'}
@@ -229,7 +229,7 @@ export function ExifViewer() {
 
                         <div className="flex flex-wrap gap-2">
                             <Button variant="outline" size="sm" onClick={handleClear} className="flex-1 gap-2">
-                                <X className="w-4 h-4" aria-hidden />
+                                <X weight="bold" className="w-4 h-4" aria-hidden />
                                 Clear
                             </Button>
                             <Button
@@ -240,9 +240,9 @@ export function ExifViewer() {
                                 className="flex-1 gap-2"
                             >
                                 {copied ? (
-                                    <Check className="w-4 h-4 text-success-600" aria-hidden />
+                                    <Check weight="bold" className="w-4 h-4 text-success-600" aria-hidden />
                                 ) : (
-                                    <Copy className="w-4 h-4" aria-hidden />
+                                    <Copy weight="bold" className="w-4 h-4" aria-hidden />
                                 )}
                                 {copied ? 'Copied' : 'Copy JSON'}
                             </Button>
@@ -253,7 +253,7 @@ export function ExifViewer() {
                                 disabled={!photo.exif}
                                 className="flex-1 gap-2"
                             >
-                                <DownloadSimple className="w-4 h-4" aria-hidden />
+                                <DownloadSimple weight="bold" className="w-4 h-4" aria-hidden />
                                 Export
                             </Button>
                         </div>
@@ -265,7 +265,7 @@ export function ExifViewer() {
                                 rel="noopener noreferrer"
                                 className="flex items-start gap-2.5 p-3 rounded-xl bg-primary-50 border border-primary-200 text-primary-700 text-sm font-medium hover:bg-primary-100 transition-colors"
                             >
-                                <MapPin className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
+                                <MapPin weight="bold" className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
                                 <span>
                                     View on OpenStreetMap
                                     <span className="block text-xs font-normal">
@@ -296,16 +296,20 @@ export function ExifViewer() {
                                             className="w-full flex items-center justify-between px-5 py-3.5 hover:bg-gray-50 transition-colors cursor-pointer"
                                         >
                                             <span className="flex items-center gap-2.5 text-ink font-semibold text-sm">
-                                                <Icon className="w-4 h-4 text-primary-600" aria-hidden />
+                                                <Icon weight="bold" className="w-4 h-4 text-primary-600" aria-hidden />
                                                 {section.label}
                                                 <span className="ml-1 text-xs font-normal text-gray-600 bg-gray-100 rounded-full px-2 py-0.5">
                                                     {section.fields.length}
                                                 </span>
                                             </span>
                                             {isOpen ? (
-                                                <CaretUp className="w-4 h-4 text-gray-500" aria-hidden />
+                                                <CaretUp weight="bold" className="w-4 h-4 text-gray-500" aria-hidden />
                                             ) : (
-                                                <CaretDown className="w-4 h-4 text-gray-500" aria-hidden />
+                                                <CaretDown
+                                                    weight="bold"
+                                                    className="w-4 h-4 text-gray-500"
+                                                    aria-hidden
+                                                />
                                             )}
                                         </button>
                                     </h2>
@@ -339,7 +343,7 @@ export function ExifViewer() {
                     role="alert"
                     className="flex items-center gap-3 p-4 bg-error-50 border border-red-200 rounded-xl text-error-600 text-sm"
                 >
-                    <Info className="w-4 h-4 shrink-0" aria-hidden />
+                    <Info weight="bold" className="w-4 h-4 shrink-0" aria-hidden />
                     {error}
                 </div>
             )}

@@ -25,7 +25,7 @@ export function FullscreenButton({
             aria-label={label}
             aria-pressed={active}
             className={cn(
-                'inline-flex size-8 cursor-pointer print:hidden items-center justify-center rounded-full border border-gray-200 bg-surface text-gray-700 shadow-sm transition-colors hover:bg-washi-deep hover:text-ink focus-visible:outline-2 focus-visible:outline-primary-500',
+                'inline-flex size-8 cursor-pointer print:hidden items-center justify-center rounded-full border border-gray-200 bg-surface text-gray-700 shadow-soft transition-colors hover:bg-washi-deep hover:text-ink focus-visible:outline-2 focus-visible:outline-primary-500',
                 className,
             )}
         >

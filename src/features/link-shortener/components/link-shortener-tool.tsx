@@ -5,7 +5,6 @@ import {
     ArrowCounterClockwise,
     Scissors,
     Trash,
-    Clock,
     WarningCircle,
     CheckCircle,
     CircleNotch,
@@ -39,10 +38,7 @@ export function LinkShortenerTool() {
         <div className="space-y-8">
             {/* Main Input Card */}
             <div className="panel p-6 md:p-8 space-y-6">
-                <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-                    <Scissors className="h-5 w-5 text-brand" weight="bold" />
-                    Shorten a URL
-                </h2>
+                <h2 className="text-lg font-semibold text-ink flex items-center gap-2">Shorten a URL</h2>
 
                 {/* URL Input */}
                 <div className="space-y-2">
@@ -140,7 +136,7 @@ export function LinkShortenerTool() {
                             <span className="text-sm font-semibold">Link ready</span>
                         </div>
                         <div className="flex items-center gap-2 bg-surface rounded-lg border border-success-100 px-3 py-2">
-                            <Link className="h-4 w-4 text-success-600 shrink-0" />
+                            <Link weight="bold" className="h-4 w-4 text-success-600 shrink-0" />
                             <a
                                 href={state.result.shortUrl}
                                 target="_blank"
@@ -164,7 +160,6 @@ export function LinkShortenerTool() {
                 <div className="panel p-6 md:p-8 space-y-4">
                     <div className="flex items-center justify-between">
                         <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-                            <Clock className="h-5 w-5 text-brand" weight="bold" />
                             Your links
                             <span className="text-sm font-normal text-gray-600">({state.history.length})</span>
                         </h2>

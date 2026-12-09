@@ -47,7 +47,7 @@ export function AnnotatorToolbar({
                             : 'bg-surface border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300',
                     )}
                 >
-                    <t.icon className="w-4 h-4" />
+                    <t.icon weight="bold" className="w-4 h-4" />
                 </button>
             ))}
 

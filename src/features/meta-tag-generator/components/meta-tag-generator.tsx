@@ -5,7 +5,6 @@ import {
     ArrowCounterClockwise,
     Globe,
     ShareNetwork,
-    MagnifyingGlass,
     XLogo,
     Warning,
 } from '@phosphor-icons/react/dist/ssr';
@@ -98,10 +97,7 @@ export function MetaTagGenerator() {
                 {/* Configuration Panel */}
                 <div className="space-y-6 min-w-0">
                     <div className="panel p-6 md:p-8">
-                        <h2 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">
-                            <MagnifyingGlass className={ICON_CLASS} weight="bold" />
-                            Basic SEO
-                        </h2>
+                        <h2 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">Basic SEO</h2>
                         <div className="space-y-5">
                             <TextField
                                 label="Page title"

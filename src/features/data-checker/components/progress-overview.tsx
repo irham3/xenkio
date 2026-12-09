@@ -53,7 +53,7 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                 >
                     <CheckCircle className="w-4 h-4 shrink-0" weight="bold" />
                     <div className="min-w-0">
-                        <p className="text-xs font-medium opacity-70">Valid</p>
+                        <p className="text-xs font-medium">Valid</p>
                         <p className="text-lg font-semibold tabular-nums leading-tight">{stats.valid}</p>
                     </div>
                 </div>
@@ -67,7 +67,7 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                 >
                     <XCircle className="w-4 h-4 shrink-0" weight="bold" />
                     <div className="min-w-0">
-                        <p className="text-xs font-medium opacity-70">Invalid</p>
+                        <p className="text-xs font-medium">Invalid</p>
                         <p className="text-lg font-semibold tabular-nums leading-tight">{stats.invalid}</p>
                     </div>
                 </div>
@@ -81,7 +81,7 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                 >
                     <CircleDashed className="w-4 h-4 shrink-0" weight="bold" />
                     <div className="min-w-0">
-                        <p className="text-xs font-medium opacity-70">Unchecked</p>
+                        <p className="text-xs font-medium">Unchecked</p>
                         <p className="text-lg font-semibold tabular-nums leading-tight">{stats.unchecked}</p>
                     </div>
                 </div>
@@ -95,7 +95,7 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                 >
                     <Clock className="w-4 h-4 shrink-0" weight="bold" />
                     <div className="min-w-0">
-                        <p className="text-xs font-medium opacity-70">Total time</p>
+                        <p className="text-xs font-medium">Total time</p>
                         <p className="text-sm font-semibold truncate leading-tight">
                             {formatDuration(stats.totalTimeMs)}
                         </p>
@@ -111,7 +111,7 @@ export function ProgressOverview({ stats }: ProgressOverviewProps) {
                 >
                     <Timer className="w-4 h-4 shrink-0" weight="bold" />
                     <div className="min-w-0">
-                        <p className="text-xs font-medium opacity-70">Est. remaining</p>
+                        <p className="text-xs font-medium">Est. remaining</p>
                         <p className="text-sm font-semibold truncate leading-tight">
                             {stats.unchecked === 0 ? 'Done' : formatDuration(stats.estimatedTimeRemainingMs)}
                         </p>

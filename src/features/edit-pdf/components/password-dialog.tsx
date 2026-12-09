@@ -47,7 +47,7 @@ export function PasswordDialog({ password, onChange }: PasswordDialogProps) {
                             autoComplete="new-password"
                             maxLength={64}
                             value={password}
-                            className="h-10 w-full rounded-full border border-gray-300 bg-white px-4 text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+                            className="h-10 w-full rounded-full border border-gray-300 bg-surface px-4 text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
                             onChange={(e) => onChange(e.target.value)}
                         />
                     </label>

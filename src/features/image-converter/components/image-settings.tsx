@@ -2,7 +2,7 @@ import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { ConversionOptions, ImageFormat } from '../types';
-import { SpinnerGap, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
+import { CaretDown, SpinnerGap, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
 import { Slider } from '@/components/ui/slider';
 
 interface ImageSettingsProps {
@@ -58,19 +58,7 @@ export function ImageSettings({
                         ))}
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-600">
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <path d="m6 9 6 6 6-6" />
-                        </svg>
+                        <CaretDown className="size-4" weight="bold" aria-hidden="true" />
                     </div>
                 </div>
             </div>
@@ -111,7 +99,7 @@ export function ImageSettings({
                 <Button className="w-full" onClick={onConvert} disabled={!hasImages || isProcessing}>
                     {isProcessing ? (
                         <>
-                            <SpinnerGap className="mr-2 h-4 w-4 animate-spin" />
+                            <SpinnerGap weight="bold" className="mr-2 h-4 w-4 animate-spin" />
                             Converting...
                         </>
                     ) : (

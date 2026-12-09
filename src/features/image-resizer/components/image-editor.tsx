@@ -103,7 +103,7 @@ export function ImageEditor({
                     }}
                     className="h-11 gap-2"
                 >
-                    <CropIcon className="w-4 h-4" />
+                    <CropIcon weight="bold" className="w-4 h-4" />
                     {isCropping ? 'Done' : 'Crop image'}
                 </Button>
             </div>
@@ -143,7 +143,7 @@ export function ImageEditor({
                             width={imageState.originalWidth}
                             height={imageState.originalHeight}
                             unoptimized
-                            className="max-h-[600px] max-w-full w-auto h-auto object-contain rounded-md shadow-sm"
+                            className="max-h-[600px] max-w-full w-auto h-auto object-contain rounded-md shadow-soft"
                         />
                         {/* Hidden img ref for resizing operations even when not cropping */}
                         <Image

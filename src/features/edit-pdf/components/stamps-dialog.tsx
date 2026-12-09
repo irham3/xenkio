@@ -12,7 +12,7 @@ import { FORMATS, POSITIONS, type NumberFormat, type NumberPosition, type Stamps
 import { Slider } from '@/components/ui/slider';
 
 const field =
-    'h-10 rounded-full border border-gray-300 bg-white px-3 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30';
+    'h-10 rounded-full border border-gray-300 bg-surface px-3 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30';
 
 interface StampsDialogProps {
     stamps: Stamps;

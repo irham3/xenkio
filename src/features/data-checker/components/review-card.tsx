@@ -517,8 +517,8 @@ export function ReviewCard({
                         <SkipForward className="w-3.5 h-3.5" weight="bold" />
                         Next up
                     </div>
-                    <div className="w-full max-w-md px-4 py-3 bg-gray-50/50 border border-gray-200/50 rounded-xl text-center shadow-sm">
-                        <p className="text-sm font-medium text-gray-600 truncate opacity-70">{nextRow.value}</p>
+                    <div className="w-full max-w-md px-4 py-3 bg-gray-50/50 border border-gray-200/50 rounded-xl text-center shadow-soft">
+                        <p className="text-sm font-medium text-gray-600 truncate">{nextRow.value}</p>
                     </div>
                 </div>
             )}

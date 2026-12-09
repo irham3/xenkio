@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { Link, ArrowCounterClockwise, DownloadSimple, Info } from '@phosphor-icons/react/dist/ssr';
+import { ArrowCounterClockwise, DownloadSimple, Info } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/shared';
 import { cn } from '@/lib/utils';
@@ -76,10 +76,7 @@ export function UTMBuilderTool() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div className="panel p-6 md:p-8 space-y-5 min-w-0">
-                    <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-                        <Link className="h-5 w-5 text-brand" />
-                        UTM configuration
-                    </h2>
+                    <h2 className="text-lg font-semibold text-ink flex items-center gap-2">UTM configuration</h2>
 
                     <div className="space-y-2">
                         <label htmlFor={`${fieldId}-base`} className="text-xs font-semibold text-gray-600">

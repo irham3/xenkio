@@ -101,7 +101,7 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                                     : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
                             )}
                         >
-                            <Icon className="w-3.5 h-3.5" aria-hidden />
+                            <Icon weight="bold" className="w-3.5 h-3.5" aria-hidden />
                             {label}
                         </button>
                     ))}
@@ -129,7 +129,7 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                                 isDragging && 'border-primary bg-primary-100',
                             )}
                         >
-                            <UploadSimple className="w-8 h-8 text-gray-400 mx-auto mb-3" aria-hidden />
+                            <UploadSimple weight="bold" className="w-8 h-8 text-gray-400 mx-auto mb-3" aria-hidden />
                             <span className="block text-sm font-medium text-gray-700">
                                 {isScanning ? 'Scanning...' : 'Drop a QR image or click to browse'}
                             </span>

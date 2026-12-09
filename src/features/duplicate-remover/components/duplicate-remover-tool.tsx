@@ -67,8 +67,12 @@ export function DuplicateRemoverTool() {
             label: 'Trim whitespace',
             icon: <TextAlignLeft className="w-3.5 h-3.5" weight="bold" />,
         },
-        { key: 'removeEmptyLines', label: 'Remove empty lines', icon: <FunnelSimple className="w-3.5 h-3.5" /> },
-        { key: 'sortOutput', label: 'Sort output', icon: <SortAscending className="w-3.5 h-3.5" /> },
+        {
+            key: 'removeEmptyLines',
+            label: 'Remove empty lines',
+            icon: <FunnelSimple weight="bold" className="w-3.5 h-3.5" />,
+        },
+        { key: 'sortOutput', label: 'Sort output', icon: <SortAscending weight="bold" className="w-3.5 h-3.5" /> },
     ];
 
     return (

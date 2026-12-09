@@ -28,11 +28,11 @@ function getChildren(node: JsonNode): { name: string; node: JsonNode }[] {
 }
 
 function TreeIcon({ node }: { node: JsonNode }) {
-    if (node.kind === 'array') return <ListBullets className="w-3 h-3 text-primary-700" />;
+    if (node.kind === 'array') return <ListBullets weight="bold" className="w-3 h-3 text-primary-700" />;
     if (node.kind === 'object') return <BracketsCurly className="w-3 h-3 text-primary-700" weight="bold" />;
     if (node.kind === 'string') return <TextT className="w-3 h-3 text-green-500" weight="bold" />;
-    if (node.kind === 'number') return <Hash className="w-3 h-3 text-orange-600" />;
-    return <Cube className="w-3 h-3 text-gray-500" />;
+    if (node.kind === 'number') return <Hash weight="bold" className="w-3 h-3 text-orange-600" />;
+    return <Cube weight="bold" className="w-3 h-3 text-gray-500" />;
 }
 
 function TreeNode({ name, node, level }: TreeNodeProps) {

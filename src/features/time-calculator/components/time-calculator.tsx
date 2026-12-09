@@ -210,7 +210,7 @@ function DifferencePanel({
                     </div>
 
                     <div className="flex items-center justify-center pb-1">
-                        <ArrowRight size={20} className="text-gray-300" />
+                        <ArrowRight weight="bold" size={20} className="text-gray-300" />
                     </div>
 
                     <div className="space-y-2">
@@ -378,7 +378,7 @@ function AddSubtractPanel({
                                     : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-300',
                             )}
                         >
-                            <Plus size={16} />
+                            <Plus weight="bold" size={16} />
                             Add
                         </button>
                         <button
@@ -392,7 +392,7 @@ function AddSubtractPanel({
                                     : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-300',
                             )}
                         >
-                            <Minus size={16} />
+                            <Minus weight="bold" size={16} />
                             Subtract
                         </button>
                     </div>

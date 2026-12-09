@@ -35,7 +35,7 @@ export function ImageUploader({ onUpload, isProcessing }: ImageUploaderProps) {
             >
                 <input {...getInputProps()} aria-label="Upload image" />
                 <div className="flex flex-col items-center justify-center gap-4 text-center">
-                    <FileImage className="h-8 w-8 text-brand" />
+                    <FileImage weight="bold" className="h-8 w-8 text-brand" />
                     <div className="space-y-2">
                         <p className="text-xl font-semibold text-ink">
                             {isDragActive ? 'Drop your image here' : 'Select an image'}

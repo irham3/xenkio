@@ -1,6 +1,7 @@
 'use client';
 
-import { Sliders, Lock, Brain } from '@phosphor-icons/react/dist/ssr';
+import { Switch } from '@/components/ui/switch';
+import { Lock, Brain } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { type PasswordConfig } from '../types';
 import { Slider } from '@/components/ui/slider';
@@ -14,10 +15,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
     return (
         <div className="panel p-6 md:p-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-                <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                    <Sliders className="h-5 w-5 text-primary-700" weight="bold" />
-                    Customize
-                </h3>
+                <h3 className="text-lg font-semibold text-ink flex items-center gap-2">Customize</h3>
 
                 <div className="flex p-1 bg-washi-deep rounded-full [&_button]:min-h-11 [&_button]:rounded-full">
                     <button
@@ -37,7 +35,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                             config.type === 'memorable' ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700',
                         )}
                     >
-                        <Brain className="h-4 w-4" />
+                        <Brain weight="bold" className="h-4 w-4" />
                         Memorable
                     </button>
                 </div>
@@ -88,7 +86,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                     className={cn(
                                         'relative flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-colors duration-200 cursor-pointer text-center h-24',
                                         option.state
-                                            ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-sm'
+                                            ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-soft'
                                             : 'border-gray-200 hover:border-gray-300 bg-surface text-gray-600',
                                     )}
                                 >
@@ -107,33 +105,19 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                         </div>
 
                         <div className="pt-2 border-t border-gray-100">
-                            <label className="flex items-center gap-3 py-4 cursor-pointer group">
-                                <div
-                                    className={cn(
-                                        'w-10 h-6 flex items-center bg-gray-300 rounded-full p-1 duration-300 ease-in-out',
-                                        config.excludeAmbiguous ? 'bg-primary-500' : 'bg-gray-300',
-                                    )}
-                                >
-                                    <div
-                                        className={cn(
-                                            'bg-surface w-4 h-4 rounded-full transform duration-300 ease-in-out',
-                                            config.excludeAmbiguous ? 'translate-x-4' : '',
-                                        )}
-                                    ></div>
-                                </div>
-                                <input
-                                    type="checkbox"
-                                    className="sr-only"
-                                    checked={config.excludeAmbiguous}
-                                    onChange={(e) => updateConfig({ excludeAmbiguous: e.target.checked })}
-                                />
+                            <div className="flex items-center justify-between gap-3 py-4">
                                 <div className="flex flex-col">
-                                    <span className="text-sm font-medium text-ink group-hover:text-primary-700 transition-colors">
+                                    <label htmlFor="exclude-ambiguous" className="text-sm font-medium text-ink">
                                         Exclude ambiguous characters
-                                    </span>
+                                    </label>
                                     <span className="text-xs text-gray-600">No I, l, 1, O, o, 0, |</span>
                                 </div>
-                            </label>
+                                <Switch
+                                    id="exclude-ambiguous"
+                                    checked={config.excludeAmbiguous}
+                                    onCheckedChange={(checked) => updateConfig({ excludeAmbiguous: checked })}
+                                />
+                            </div>
                         </div>
                     </div>
                 ) : (

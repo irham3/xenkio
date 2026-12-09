@@ -14,7 +14,7 @@ export const MarkdownPreview = ({ html, isEmpty, className }: MarkdownPreviewPro
                 className={cn(
                     'rounded-xl border overflow-y-auto min-h-0',
                     !isEmpty
-                        ? 'theme-fixed bg-white border-gray-200 shadow-sm'
+                        ? 'theme-fixed bg-white border-gray-200 shadow-soft'
                         : 'bg-surface/50 border-dashed border-gray-200',
                     className,
                 )}

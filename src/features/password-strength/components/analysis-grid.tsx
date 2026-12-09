@@ -9,7 +9,7 @@ interface AnalysisGridProps {
 export function AnalysisGrid({ strength }: AnalysisGridProps) {
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-            <Card className="p-4 flex flex-col gap-2 bg-surface/50 border-gray-100 shadow-sm transition-shadow">
+            <Card className="p-4 flex flex-col gap-2 bg-surface/50 border-gray-100 shadow-soft transition-shadow">
                 <div className="flex items-center gap-2 text-gray-600 text-xs font-medium">
                     <Clock size={14} weight="bold" />
                     <span>Time to crack</span>
@@ -19,9 +19,9 @@ export function AnalysisGrid({ strength }: AnalysisGridProps) {
                 </div>
             </Card>
 
-            <Card className="p-4 flex flex-col gap-2 bg-surface/50 border-gray-100 shadow-sm transition-shadow">
+            <Card className="p-4 flex flex-col gap-2 bg-surface/50 border-gray-100 shadow-soft transition-shadow">
                 <div className="flex items-center gap-2 text-gray-600 text-xs font-medium">
-                    <Binary size={14} />
+                    <Binary weight="bold" size={14} />
                     <span>Entropy</span>
                 </div>
                 <div className="text-xl font-semibold text-ink">
@@ -29,9 +29,9 @@ export function AnalysisGrid({ strength }: AnalysisGridProps) {
                 </div>
             </Card>
 
-            <Card className="p-4 flex flex-col gap-2 bg-surface/50 border-gray-100 shadow-sm transition-shadow">
+            <Card className="p-4 flex flex-col gap-2 bg-surface/50 border-gray-100 shadow-soft transition-shadow">
                 <div className="flex items-center gap-2 text-gray-600 text-xs font-medium">
-                    <Gauge size={14} />
+                    <Gauge weight="bold" size={14} />
                     <span>Score</span>
                 </div>
                 <div className="text-xl font-semibold text-ink">
@@ -39,7 +39,7 @@ export function AnalysisGrid({ strength }: AnalysisGridProps) {
                 </div>
             </Card>
 
-            <Card className="p-4 flex flex-col gap-2 bg-surface/50 border-gray-100 shadow-sm transition-shadow">
+            <Card className="p-4 flex flex-col gap-2 bg-surface/50 border-gray-100 shadow-soft transition-shadow">
                 <div className="flex items-center gap-2 text-gray-600 text-xs font-medium">
                     <Shield size={14} weight="bold" />
                     <span>Length</span>

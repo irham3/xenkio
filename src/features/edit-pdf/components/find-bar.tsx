@@ -21,14 +21,14 @@ export function FindBar({ find, onRedact }: { find: Find; onRedact: () => void }
             ? 'No matches'
             : `${active + 1} of ${matches.length}`;
     return (
-        <div role="search" className="flex items-center gap-2 border-b border-gray-200 bg-white px-3 py-1.5">
+        <div role="search" className="flex items-center gap-2 border-b border-gray-200 bg-surface px-3 py-1.5">
             <input
                 ref={input}
                 type="search"
                 aria-label="Find in this PDF"
                 placeholder="Find in this PDF"
                 value={query}
-                className="h-9 w-64 max-w-full rounded-full border border-gray-300 bg-white px-4 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+                className="h-9 w-64 max-w-full rounded-full border border-gray-300 bg-surface px-4 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
                 onChange={(e) => find.change(e.target.value)}
                 onKeyDown={(e) => {
                     e.stopPropagation();

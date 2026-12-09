@@ -164,7 +164,7 @@ export function SignPdfTool() {
                     >
                         <TabsList className="grid w-full grid-cols-3">
                             <TabsTrigger value="draw" className="gap-2">
-                                <PenNib className="w-4 h-4" />
+                                <PenNib weight="bold" className="w-4 h-4" />
                                 Draw
                             </TabsTrigger>
                             <TabsTrigger value="type" className="gap-2">
@@ -249,7 +249,7 @@ export function SignPdfTool() {
                                             aria-label={`Replace signature on page ${sig.pageIndex + 1}`}
                                             title="Edit signature"
                                         >
-                                            <PenNib className="w-3.5 h-3.5" />
+                                            <PenNib weight="bold" className="w-3.5 h-3.5" />
                                         </Button>
                                         <Button
                                             variant="ghost"

@@ -311,10 +311,7 @@ export function AgeCalculator() {
             {/* Fun Facts Section */}
             {isCalculated && ageDetails && (
                 <div className="panel p-5">
-                    <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
-                        <Star weight="bold" className="w-4 h-4 text-primary-700" />
-                        Birth details
-                    </h3>
+                    <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">Birth details</h3>
                     <div>
                         <DetailRow
                             icon={<Calendar weight="bold" className="w-4 h-4" />}

@@ -167,7 +167,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                             />
                             <div>
                                 <div className="flex items-center gap-2">
-                                    <Files className="w-4 h-4 text-gray-700" />
+                                    <Files weight="bold" className="w-4 h-4 text-gray-700" />
                                     <p className="font-medium text-sm text-ink">Split by file size</p>
                                 </div>
                             </div>
@@ -304,7 +304,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                     >
                         {isProcessing ? (
                             <>
-                                <SpinnerGap className="mr-2 h-5 w-5 animate-spin" />
+                                <SpinnerGap weight="bold" className="mr-2 h-5 w-5 animate-spin" />
                                 Processing... {progress}%
                             </>
                         ) : (

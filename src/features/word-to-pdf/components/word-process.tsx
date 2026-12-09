@@ -56,7 +56,7 @@ export function WordProcess({
                             aria-label="Choose a different file"
                             title="Choose a different file"
                         >
-                            <ArrowsCounterClockwise className="w-4 h-4" />
+                            <ArrowsCounterClockwise weight="bold" className="w-4 h-4" />
                         </Button>
                     )}
                 </div>

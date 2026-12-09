@@ -345,10 +345,10 @@ export function TreeVisualizer() {
                                     className="field min-w-0 flex-1 font-mono text-sm"
                                 />
                                 <Button className="gap-1.5" onClick={() => runBST(playBSTInsert)}>
-                                    <Plus className="w-4 h-4" /> Insert
+                                    <Plus weight="bold" className="w-4 h-4" /> Insert
                                 </Button>
                                 <Button variant="outline" className="gap-1.5" onClick={() => runBST(playBSTSearch)}>
-                                    <MagnifyingGlass className="w-4 h-4" /> Search
+                                    <MagnifyingGlass weight="bold" className="w-4 h-4" /> Search
                                 </Button>
                             </div>
                             {state.error && (
@@ -364,7 +364,7 @@ export function TreeVisualizer() {
 
                     <div className="flex flex-col gap-2 min-w-[140px]">
                         <Button onClick={generateRandom} variant="outline" className="w-full shrink-0 gap-2">
-                            <ArrowsClockwise className="w-4 h-4" />
+                            <ArrowsClockwise weight="bold" className="w-4 h-4" />
                             Random tree
                         </Button>
                         <Button
@@ -374,7 +374,7 @@ export function TreeVisualizer() {
                             disabled={state.mode === 'bst'}
                             title={state.mode === 'bst' ? 'An inverted tree is no longer a search tree' : undefined}
                         >
-                            <FlipHorizontal className="w-4 h-4" />
+                            <FlipHorizontal weight="bold" className="w-4 h-4" />
                             Invert tree
                         </Button>
                     </div>
@@ -393,7 +393,7 @@ export function TreeVisualizer() {
                             size="sm"
                             className="h-11 min-w-11 gap-1.5 text-gray-600"
                         >
-                            <DownloadSimple className="w-4 h-4" />
+                            <DownloadSimple weight="bold" className="w-4 h-4" />
                             <span className="hidden sm:inline">SVG</span>
                         </Button>
                         <Button
@@ -403,7 +403,7 @@ export function TreeVisualizer() {
                             size="sm"
                             className="h-11 min-w-11 gap-1.5 text-gray-600"
                         >
-                            <ImageIcon className="w-4 h-4" />
+                            <ImageIcon weight="bold" className="w-4 h-4" />
                             <span className="hidden sm:inline">PNG</span>
                         </Button>
                     </div>
@@ -429,7 +429,7 @@ export function TreeVisualizer() {
                             title="Zoom in"
                             aria-label="Zoom in"
                         >
-                            <MagnifyingGlassPlus className="w-4 h-4" />
+                            <MagnifyingGlassPlus weight="bold" className="w-4 h-4" />
                         </Button>
                         <Button
                             variant="ghost"
@@ -439,7 +439,7 @@ export function TreeVisualizer() {
                             title="Reset view"
                             aria-label="Reset view"
                         >
-                            <CornersOut className="w-4 h-4" />
+                            <CornersOut weight="bold" className="w-4 h-4" />
                         </Button>
                         <Button
                             variant="ghost"
@@ -449,7 +449,7 @@ export function TreeVisualizer() {
                             title="Zoom out"
                             aria-label="Zoom out"
                         >
-                            <MagnifyingGlassMinus className="w-4 h-4" />
+                            <MagnifyingGlassMinus weight="bold" className="w-4 h-4" />
                         </Button>
                     </div>
 
@@ -517,7 +517,7 @@ export function TreeVisualizer() {
                                     size="icon"
                                     disabled={state.currentStepIndex === 0}
                                 >
-                                    <SkipBack className="w-4 h-4" />
+                                    <SkipBack weight="bold" className="w-4 h-4" />
                                 </Button>
                                 <Button
                                     onClick={togglePlay}
@@ -525,9 +525,9 @@ export function TreeVisualizer() {
                                     size="icon"
                                 >
                                     {state.isPlaying ? (
-                                        <Pause className="w-4 h-4" />
+                                        <Pause weight="bold" className="w-4 h-4" />
                                     ) : (
-                                        <Play className="w-4 h-4 ml-0.5" />
+                                        <Play weight="bold" className="w-4 h-4 ml-0.5" />
                                     )}
                                 </Button>
                                 <Button
@@ -537,7 +537,7 @@ export function TreeVisualizer() {
                                     size="icon"
                                     disabled={state.currentStepIndex >= state.traversalSteps.length - 1}
                                 >
-                                    <SkipForward className="w-4 h-4" />
+                                    <SkipForward weight="bold" className="w-4 h-4" />
                                 </Button>
                             </div>
 
@@ -583,9 +583,9 @@ export function TreeVisualizer() {
                                     className="flex min-h-11 items-center gap-1.5 text-xs text-gray-600 hover:text-primary-600 transition-colors"
                                 >
                                     {copied ? (
-                                        <Check className="w-3.5 h-3.5 text-success-600" />
+                                        <Check weight="bold" className="w-3.5 h-3.5 text-success-600" />
                                     ) : (
-                                        <Copy className="w-3.5 h-3.5" />
+                                        <Copy weight="bold" className="w-3.5 h-3.5" />
                                     )}
                                     {copied ? 'Copied' : 'Copy array'}
                                 </button>
@@ -606,7 +606,7 @@ export function TreeVisualizer() {
                                 <span
                                     key={`${idx}-${val}`}
                                     className={cn(
-                                        'px-2 py-1 rounded-xl border min-w-[2rem] text-center shadow-sm transition duration-300',
+                                        'px-2 py-1 rounded-xl border min-w-[2rem] text-center shadow-soft transition duration-300',
                                         idx === currentStep.outputVals.length - 1 && currentStep.currentId // if it's the very last appended and currently being processed
                                             ? 'bg-primary-500 text-white border-primary-600'
                                             : 'bg-surface text-gray-700 border-gray-200',

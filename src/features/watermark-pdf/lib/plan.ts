@@ -96,6 +96,7 @@ export function watermarkStamper(settings: WatermarkSettings): PrepareStamper {
                     const { width, height } = measureText(font, text, settings.size);
                     return centresFor(settings, view, width, height, settings.size * 1.5).map((centre): Mark => ({
                         kind: 'text',
+                        role: 'Watermark',
                         text,
                         font,
                         size: settings.size,
@@ -110,6 +111,7 @@ export function watermarkStamper(settings: WatermarkSettings): PrepareStamper {
                     const height = (width * picture.height) / picture.width;
                     return centresFor(settings, view, width, height, width * 0.35).map((centre): Mark => ({
                         kind: 'image',
+                        role: 'Watermark',
                         image: picture,
                         width,
                         height,

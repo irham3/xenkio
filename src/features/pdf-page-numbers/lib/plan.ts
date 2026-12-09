@@ -9,6 +9,13 @@ import {
     todayLabel,
     type NumberFormat,
 } from '@/features/pdf-overlay/lib/labels';
+import { isBlankPage } from '@/features/pdf-overlay/lib/blank';
+import {
+    readPageLabels,
+    writePageLabels,
+    type LabelStyle,
+    type PageLabel,
+} from '@/features/pdf-overlay/lib/page-labels';
 import { parsePageRange, selectedPages } from '@/features/pdf-overlay/lib/page-range';
 import type { PrepareStamper } from '@/features/pdf-overlay/lib/stamp';
 
@@ -34,7 +41,13 @@ export interface NumberSettings {
     pages: string;
     /** Header and footer text by spot, with {n}, {total}, {file} and {date}. */
     text: Record<EdgeSpot, string>;
+    /** Pages with nothing drawn on them keep their place in the count but get no number or text. */
+    skipBlank: boolean;
+    /** Write the printed numbers as the PDF's page labels, so a viewer's page box shows them too. */
+    pageLabels: boolean;
     bates: boolean;
+    /** Each file's Bates numbers carry on from the file before it. */
+    batesContinue: boolean;
     batesPrefix: string;
     batesDigits: number;
     batesStart: number;
@@ -61,7 +74,10 @@ export const DEFAULT_SETTINGS: NumberSettings = {
         'bottom-center': '',
         'bottom-right': '',
     },
+    skipBlank: false,
+    pageLabels: true,
     bates: false,
+    batesContinue: true,
     batesPrefix: 'ABC',
     batesDigits: 6,
     batesStart: 1,
@@ -89,6 +105,7 @@ export function spotTexts(
     numbered: number,
     file: string,
     date: string,
+    { blank = false, batesOffset = 0 }: { blank?: boolean; batesOffset?: number } = {},
 ): Map<EdgeSpot, string> {
     const n = settings.start + position;
     const context = { n, total: settings.start + numbered - 1, file, date };
@@ -96,19 +113,51 @@ export function spotTexts(
     const add = (spot: EdgeSpot, value: string) => {
         if (value.trim()) parts.set(spot, [...(parts.get(spot) ?? []), value]);
     };
-    for (const spot of EDGE_SPOTS) add(spot, fillTemplate(settings.text[spot], context));
-    if (settings.showNumbers) add(settings.position, numberLabel(settings.format, context, settings.template));
+    if (!blank) {
+        for (const spot of EDGE_SPOTS) add(spot, fillTemplate(settings.text[spot], context));
+        if (settings.showNumbers) add(settings.position, numberLabel(settings.format, context, settings.template));
+    }
+    // Bates numbers mark every page of a production, blank or not.
     if (settings.bates) {
         add(
             settings.batesPosition,
-            batesLabel(settings.batesPrefix, settings.batesStart + position, settings.batesDigits),
+            batesLabel(settings.batesPrefix, settings.batesStart + batesOffset + position, settings.batesDigits),
         );
     }
     return new Map([...parts].map(([spot, values]) => [spot, values.join('   ')]));
 }
 
+/** The page-label style that matches the printed number, or null when the labels cannot follow it. */
+export function labelStyleFor(settings: NumberSettings): LabelStyle | null {
+    if (!settings.showNumbers || !settings.pageLabels || settings.start < 1) return null;
+    if (settings.format === 'roman-lower') return 'r';
+    if (settings.format === 'roman-upper') return 'R';
+    if (settings.format === 'custom' && !/\{n\}/i.test(settings.template)) return null;
+    return 'D';
+}
+
+/**
+ * Labels for every page: numbered pages get their printed number, the others keep the label the file
+ * already had. Without one, pages before the first number read i, ii, iii as front matter does.
+ */
+export function pageLabelsFor(
+    style: LabelStyle,
+    start: number,
+    order: Map<number, number>,
+    pageCount: number,
+    existing: PageLabel[] | null,
+): PageLabel[] {
+    const first = Math.min(...order.keys());
+    return Array.from({ length: pageCount }, (_, index): PageLabel => {
+        const position = order.get(index);
+        if (position !== undefined) return { style, prefix: '', value: start + position };
+        if (existing) return existing[index];
+        return { style: index < first ? 'r' : 'D', prefix: '', value: index + 1 };
+    });
+}
+
 export function numberStamper(settings: NumberSettings, date = todayLabel()): PrepareStamper {
-    return async (doc: PDFDocument, fileName: string) => {
+    return async (doc: PDFDocument, fileName: string, offset: number) => {
         const font = await embedFont(doc, settings.font, settings.bold);
         const range = parsePageRange(settings.pages);
         const runs = range.ok ? range.runs : [];
@@ -125,15 +174,18 @@ export function numberStamper(settings: NumberSettings, date = todayLabel()): Pr
 
         return {
             layer: 'over',
-            marksFor: ({ index, pageCount, view }) => {
+            marksFor: ({ index, pageCount, view, page }) => {
                 const order = orderOf(pageCount);
                 const position = order.get(index);
                 if (position === undefined) return [];
                 const marks: TextMark[] = [];
-                spotTexts(settings, position, order.size, file, date).forEach((text, spot) => {
+                const blank = settings.skipBlank && isBlankPage(page);
+                const batesOffset = settings.batesContinue ? offset : 0;
+                spotTexts(settings, position, order.size, file, date, { blank, batesOffset }).forEach((text, spot) => {
                     const { width, height } = measureText(font, text, settings.size);
                     marks.push({
                         kind: 'text',
+                        role: spot.startsWith('top') ? 'Header' : 'Footer',
                         text,
                         font,
                         size: settings.size,
@@ -145,6 +197,14 @@ export function numberStamper(settings: NumberSettings, date = todayLabel()): Pr
                 });
                 return marks;
             },
+            finish: (target) => {
+                const style = labelStyleFor(settings);
+                const pageCount = target.getPageCount();
+                const order = orderOf(pageCount);
+                if (!style || order.size === 0) return;
+                writePageLabels(target, pageLabelsFor(style, settings.start, order, pageCount, readPageLabels(target)));
+            },
+            carry: (pageCount) => (settings.bates && settings.batesContinue ? orderOf(pageCount).size : 0),
         };
     };
 }

@@ -24,6 +24,7 @@ export function usePagePreview({
     prepare,
     canvasRef,
     width,
+    offset,
 }: {
     file: File | null;
     /** Position among the chosen pages. */
@@ -33,6 +34,8 @@ export function usePagePreview({
     canvasRef: React.RefObject<HTMLCanvasElement | null>;
     /** Displayed width in CSS pixels; 0 until measured. */
     width: number;
+    /** Count carried over from the files before this one, such as Bates numbers. */
+    offset: number;
 }) {
     const [loaded, setLoaded] = useState<Loaded | null>(null);
     const [rendered, setRendered] = useState<{ key: string; error: string | null } | null>(null);
@@ -78,7 +81,7 @@ export function usePagePreview({
         const render = async () => {
             const single = await PDFDocument.load(await copyBytes);
             if (prepare) {
-                const stamper = await prepare(single, file.name);
+                const stamper = await prepare(single, file.name, offset);
                 stampPage(single, single.getPage(0), stamper, pageIndex, pageCount);
             }
             const bytes = await single.save();
@@ -122,7 +125,7 @@ export function usePagePreview({
             cancelled = true;
             clearTimeout(timer);
         };
-    }, [doc, file, pageIndex, pageCount, renderKey, prepare, canvasRef, width]);
+    }, [doc, file, pageIndex, pageCount, renderKey, prepare, canvasRef, width, offset]);
 
     const shown = rendered?.key === renderKey ? rendered : null;
     return {

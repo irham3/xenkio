@@ -18,8 +18,11 @@ export function OverlayPreview({
     files,
     prepare,
     pagesFor,
+    offsetFor,
 }: {
     files: PreviewFile[];
+    /** Count carried over from the files before this one, such as Bates numbers. */
+    offsetFor: (id: string) => number;
     prepare: PrepareStamper | null;
     /** 0-based pages that get marks, for a file of `pageCount` pages. */
     pagesFor: (pageCount: number) => number[];
@@ -48,6 +51,7 @@ export function OverlayPreview({
         prepare,
         canvasRef,
         width: zoomed ? width * 2 : width,
+        offset: current ? offsetFor(current.id) : 0,
     });
     const { pageCount, chosen, pages, position, pageIndex } = preview;
 

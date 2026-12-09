@@ -1,10 +1,15 @@
 import {
     PDFArray,
     PDFContentStream,
+    PDFDict,
     PDFDocument,
+    PDFName,
+    PDFOperator,
+    PDFOperatorNames,
     PDFPage,
     StandardFonts,
     degrees,
+    endMarkedContent,
     popGraphicsState,
     pushGraphicsState,
     rgb,
@@ -52,8 +57,15 @@ export function hexToRgb(hex: string) {
     return rgb(channel(0), channel(2), channel(4));
 }
 
+/**
+ * What a mark is, written as a pagination artifact so screen readers, reflow and copied text skip it
+ * the way they skip a running header.
+ */
+export type MarkRole = 'Header' | 'Footer' | 'Watermark';
+
 export interface TextMark {
     kind: 'text';
+    role: MarkRole;
     text: string;
     font: PDFFont;
     size: number;
@@ -65,6 +77,7 @@ export interface TextMark {
 
 export interface ImageMark {
     kind: 'image';
+    role: MarkRole;
     image: PDFImage;
     width: number;
     height: number;
@@ -88,7 +101,29 @@ export function viewOf(page: PDFPage): PageView {
 
 export type Layer = 'over' | 'behind';
 
+/** Names the artifact's properties in the page resources, since an operator cannot carry a dictionary. */
+function artifactProperties(page: PDFPage, role: MarkRole): PDFName {
+    const { Resources } = page.node.normalizedEntries();
+    const existing = Resources.lookup(PDFName.of('Properties'));
+    const properties = existing instanceof PDFDict ? existing : page.doc.context.obj({});
+    if (properties !== existing) Resources.set(PDFName.of('Properties'), properties);
+    const name = PDFName.of(`Xk${role}`);
+    properties.set(name, page.doc.context.obj({ Type: 'Pagination', Subtype: role }));
+    return name;
+}
+
 function drawMark(page: PDFPage, view: PageView, mark: Mark) {
+    page.pushOperators(
+        PDFOperator.of(PDFOperatorNames.BeginMarkedContentSequence, [
+            PDFName.of('Artifact'),
+            artifactProperties(page, mark.role),
+        ]),
+    );
+    drawContent(page, view, mark);
+    page.pushOperators(endMarkedContent());
+}
+
+function drawContent(page: PDFPage, view: PageView, mark: Mark) {
     if (mark.kind === 'image') {
         const placement = { centre: mark.centre, width: mark.width, height: mark.height, rotation: mark.rotation };
         const { x, y, rotate } = toUserSpace(view, placement);

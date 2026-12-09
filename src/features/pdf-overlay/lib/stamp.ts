@@ -9,15 +9,23 @@ export interface PageContext {
     /** Pages in the original document. */
     pageCount: number;
     view: PageView;
+    page: PDFPage;
 }
 
 export interface Stamper {
     layer: Layer;
     marksFor: (context: PageContext) => Mark[];
+    /** Document-wide changes made once after every page is stamped, such as page labels. */
+    finish?: (doc: PDFDocument) => void;
+    /** How far this file moves a count that continues into the next file of a batch, such as Bates numbers. */
+    carry?: (pageCount: number) => number;
 }
 
-/** Embeds what the marks need (fonts, images) into `doc`, then says what to draw on each page. */
-export type PrepareStamper = (doc: PDFDocument, fileName: string) => Promise<Stamper>;
+/**
+ * Embeds what the marks need (fonts, images) into `doc`, then says what to draw on each page.
+ * `offset` is the count carried over from the files before this one in a batch.
+ */
+export type PrepareStamper = (doc: PDFDocument, fileName: string, offset: number) => Promise<Stamper>;
 
 export const ENCRYPTED_MESSAGE =
     'This PDF is password-protected or restricted. Remove the protection with Protect / Unlock PDF, then add it again.';
@@ -41,11 +49,13 @@ export interface StampResult {
     blob: Blob;
     pageCount: number;
     stampedPages: number;
+    /** What this file adds to a count that continues into the next file. */
+    carry: number;
 }
 
 /** Draws the stamper's marks on one page; `index` and `pageCount` describe the page's original document. */
 export function stampPage(doc: PDFDocument, page: PDFPage, stamper: Stamper, index: number, pageCount: number) {
-    const marks = stamper.marksFor({ index, pageCount, view: viewOf(page) });
+    const marks = stamper.marksFor({ index, pageCount, view: viewOf(page), page });
     drawMarks(doc, page, marks, stamper.layer);
     return marks.length > 0;
 }
@@ -53,12 +63,13 @@ export function stampPage(doc: PDFDocument, page: PDFPage, stamper: Stamper, ind
 export async function stampFile(
     file: File,
     prepare: PrepareStamper,
+    offset: number,
     signal: AbortSignal,
     report: (percent: number) => void,
 ): Promise<StampResult> {
     const doc = await loadPdfDocument(await file.arrayBuffer(), { updateMetadata: false });
     if (signal.aborted) throw abortError();
-    const stamper = await prepare(doc, file.name);
+    const stamper = await prepare(doc, file.name, offset);
     const pages = doc.getPages();
     let stampedPages = 0;
     for (let i = 0; i < pages.length; i++) {
@@ -69,6 +80,7 @@ export async function stampFile(
             if (signal.aborted) throw abortError();
         }
     }
+    stamper.finish?.(doc);
     report(85);
     const bytes = await doc.save();
     if (signal.aborted) throw abortError();
@@ -77,5 +89,6 @@ export async function stampFile(
         blob: new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }),
         pageCount: pages.length,
         stampedPages,
+        carry: stamper.carry?.(pages.length) ?? 0,
     };
 }

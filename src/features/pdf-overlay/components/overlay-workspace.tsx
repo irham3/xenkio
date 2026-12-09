@@ -11,6 +11,7 @@ import { BatchList } from '@/components/tools/batch-list';
 import { StepHeading } from '@/components/tools/step-heading';
 import { useBatch, type BatchItem, type BatchJob } from '@/hooks/use-batch';
 import { downloadAll } from '@/lib/batch-download';
+import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { ENCRYPTED_MESSAGE, describeStampError, stampFile, type PrepareStamper, type StampResult } from '../lib/stamp';
 import { OverlayPreview } from './overlay-preview';
@@ -54,11 +55,26 @@ export function OverlayWorkspace({
     extraAccept,
     onExtraFiles,
 }: OverlayWorkspaceProps) {
+    // Files run one at a time in list order, so the ones before a file are finished when it starts.
+    // Their carries are kept by file, since the list state lags one render behind the queue.
+    const itemsRef = useRef<BatchItem<StampResult>[]>([]);
+    const carries = useRef(new Map<File, number>());
+    const offsetBefore = (list: BatchItem<StampResult>[], index: number) =>
+        list.slice(0, Math.max(0, index)).reduce((sum, item) => sum + (carries.current.get(item.file) ?? 0), 0);
+
     const process = useCallback(
         async (file: File, { signal, report }: BatchJob): Promise<StampResult> => {
             if (!prepare) throw new Error(problem ?? 'Finish the settings first.');
+            const list = itemsRef.current;
+            const offset = offsetBefore(
+                list,
+                list.findIndex((item) => item.file === file),
+            );
+            carries.current.delete(file);
             try {
-                return await stampFile(file, prepare, signal, report);
+                const result = await stampFile(file, prepare, offset, signal, report);
+                carries.current.set(file, result.carry);
+                return result;
             } catch (error) {
                 const message = describeStampError(error);
                 // Locked files are expected; anything else is worth a log.
@@ -71,6 +87,25 @@ export function OverlayWorkspace({
 
     const batch = useBatch<StampResult>(process, { concurrency: 1, autoStart: prepare !== null });
     const { items, add, start, reset, remove, retry, cancelOne, cancelAll, clear, isBusy, done } = batch;
+    useEffect(() => {
+        itemsRef.current = items;
+    }, [items]);
+    const offsetFor = (id: string) =>
+        offsetBefore(
+            items,
+            items.findIndex((item) => item.id === id),
+        );
+    // Removing a file shifts every count after it, so the rest are stamped again.
+    const removeFile = (id: string) => {
+        const shifts = items.some((item) => item.id !== id && (carries.current.get(item.file) ?? 0) > 0);
+        const gone = items.find((item) => item.id === id);
+        if (gone) carries.current.delete(gone.file);
+        remove(id);
+        if (shifts && prepare) {
+            cancelAll();
+            start();
+        }
+    };
     useLeaveGuard(isBusy, cancelAll);
 
     // New settings make every result stale: stamp each file again once they settle.
@@ -118,7 +153,12 @@ export function OverlayWorkspace({
     const renderDone = ({ file, result }: BatchItem<StampResult>) =>
         result && (
             <>
-                <span className="min-w-0 flex-1 text-sm text-gray-700">{describeResult(result)}</span>
+                <span className="min-w-0 flex-1 text-sm text-gray-700">
+                    {describeResult(result)}
+                    <span className="block font-mono text-xs tabular-nums text-gray-600">
+                        {formatSize(file.size)} → {formatSize(result.blob.size)}
+                    </span>
+                </span>
                 <Button
                     size="sm"
                     variant="outline"
@@ -169,7 +209,7 @@ export function OverlayWorkspace({
                         <BatchList
                             items={items}
                             renderDone={renderDone}
-                            onRemove={remove}
+                            onRemove={removeFile}
                             onRetry={retry}
                             onCancel={cancelOne}
                             onClear={clear}
@@ -207,7 +247,7 @@ export function OverlayWorkspace({
                     transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                     className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]"
                 >
-                    <OverlayPreview files={items} prepare={prepare} pagesFor={pagesFor} />
+                    <OverlayPreview files={items} prepare={prepare} pagesFor={pagesFor} offsetFor={offsetFor} />
 
                     <div className="space-y-6">
                         <section aria-labelledby="overlay-step-settings" className="panel space-y-5 p-5">

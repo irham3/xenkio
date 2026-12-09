@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PDFDocument, degrees } from 'pdf-lib';
 import { DEFAULT_SETTINGS as NUMBER_DEFAULTS, numberStamper } from '@/features/pdf-page-numbers/lib/plan';
 import { DEFAULT_SETTINGS as WATERMARK_DEFAULTS, watermarkStamper } from '@/features/watermark-pdf/lib/plan';
-import { stampPage } from './stamp';
+import { stampFile, stampPage } from './stamp';
 
 /** Plain, rotated 90, cropped, and rotated 270 with a CropBox offset from the origin. */
 async function samplePdf() {
@@ -59,7 +59,7 @@ async function textOnScreen(bytes: Uint8Array): Promise<{ runs: Placed[][]; text
 
 async function stampAll(prepare: ReturnType<typeof numberStamper>) {
     const doc = await samplePdf();
-    const stamper = await prepare(doc, 'sample.pdf');
+    const stamper = await prepare(doc, 'sample.pdf', 0);
     doc.getPages().forEach((page, i) => stampPage(doc, page, stamper, i, doc.getPageCount()));
     return (await textOnScreen(await doc.save())).runs;
 }
@@ -92,7 +92,11 @@ describe('stamping rotated and cropped pages', () => {
 
     it('centres a text watermark on the visible page, behind the content when asked', async () => {
         const doc = await samplePdf();
-        const stamper = await watermarkStamper({ ...WATERMARK_DEFAULTS, text: 'DRAFT', layer: 'behind' })(doc, 'x.pdf');
+        const stamper = await watermarkStamper({ ...WATERMARK_DEFAULTS, text: 'DRAFT', layer: 'behind' })(
+            doc,
+            'x.pdf',
+            0,
+        );
         doc.getPages().forEach((page, i) => stampPage(doc, page, stamper, i, doc.getPageCount()));
         const { runs, textFirst } = await textOnScreen(await doc.save());
         expect(textFirst).toEqual([true, true, true, true]);
@@ -106,5 +110,46 @@ describe('stamping rotated and cropped pages', () => {
             expect(run.y).toBeGreaterThan(run.height / 2);
             expect(run.y).toBeLessThan(run.height);
         }
+    });
+
+    it('labels pages like the print, skips blank pages and carries Bates numbers on', async () => {
+        const source = await PDFDocument.create();
+        for (let i = 0; i < 4; i++) {
+            const page = source.addPage([400, 500]);
+            if (i !== 2) page.drawText(`Body ${i}`, { x: 50, y: 400 });
+        }
+        const file = new File([new Uint8Array(await source.save())], 'brief.pdf', { type: 'application/pdf' });
+        const prepare = numberStamper({
+            ...NUMBER_DEFAULTS,
+            pages: '2-',
+            skipBlank: true,
+            bates: true,
+            batesPrefix: 'X',
+            batesDigits: 3,
+        });
+        const result = await stampFile(file, prepare, 10, new AbortController().signal, () => {});
+        expect(result.carry).toBe(3);
+
+        const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+        const bytes = new Uint8Array(await result.blob.arrayBuffer());
+        const doc = await pdfjs.getDocument({ data: bytes, useWorkerFetch: false, isEvalSupported: false }).promise;
+        expect(await doc.getPageLabels()).toEqual(['i', '1', '2', '3']);
+        const printed: string[][] = [];
+        let artifacts = 0;
+        for (let i = 1; i <= doc.numPages; i++) {
+            const content = await (await doc.getPage(i)).getTextContent({ includeMarkedContent: true });
+            artifacts += content.items.filter((item) => 'tag' in item && item.tag === 'Artifact').length;
+            printed.push(
+                content.items
+                    .flatMap((item) =>
+                        'str' in item && !item.str.startsWith('Body') && item.str.trim() ? [item.str] : [],
+                    )
+                    .sort(),
+            );
+        }
+        await doc.destroy();
+        // The blank third page keeps its place in the count and its Bates number, but shows no page number.
+        expect(printed).toEqual([[], ['1', 'X011'], ['X012'], ['3', 'X013']]);
+        expect(artifacts).toBe(5);
     });
 });

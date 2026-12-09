@@ -6,7 +6,7 @@ import { ToolPage } from '@/components/tools/tool-page';
 export const metadata: Metadata = {
     title: 'Redact PDF Free - Remove Private Text for Real',
     description:
-        'Black out names, emails, phone numbers, card numbers and NIK in a PDF. The text under each box is removed from the file and checked. Runs in your browser.',
+        'Black out names, emails, phone numbers, card numbers, NIK and NPWP in a PDF. The text under each box is cut from the file and checked. Runs in your browser.',
     keywords: [
         'redact pdf',
         'pdf redaction tool',
@@ -26,18 +26,19 @@ export default function RedactPdfPage() {
             category="UtilitiesApplication"
             features={[
                 'Draw boxes by hand or find text on every page',
-                'Finds emails, phone numbers, card numbers, IBANs, NIK, dates and web addresses',
+                'Finds emails, phone numbers, card numbers, IBANs, NIK, NPWP, dates and web addresses',
                 'Reads scanned pages with OCR so search can see them',
-                'Removes the text under each box, not just covers it',
+                'Cuts the text, pictures and drawings under each box out of the file',
+                'Keeps the rest of the page as selectable text, or turns it into a picture',
                 'Checks the finished file for every redacted word',
-                'Removes title, author and XMP metadata',
+                'Removes metadata, bookmarks, attachments and scripts, and lists what it removed',
                 'Runs in your browser; the PDF is not uploaded',
             ]}
             tool={<RedactPdfTool />}
         >
             <ToolGuide
                 title="How does Redact PDF remove text?"
-                summary="Redact PDF redraws each page that has a box as a picture with the box burned in, then rebuilds the file. Pages without a box are copied unchanged. The finished file is opened again and searched for every redacted word before you share it."
+                summary="Redact PDF cuts the text, pictures and drawings under each box out of the page, then rewrites the file without its metadata, bookmarks, attachments or scripts. The finished file is opened again and searched for every redacted word before you share it."
                 questions={[
                     {
                         question: 'Is a black box on a PDF enough?',
@@ -45,7 +46,7 @@ export default function RedactPdfPage() {
                     },
                     {
                         question: 'What happens to the pages I redact?',
-                        answer: 'They become pictures at the quality you choose (150, 200 or 300 dpi). Their text can no longer be selected and their links stop working. Pages without a box keep their text and links.',
+                        answer: 'With Remove text they keep their other text and links, and only what is under a box is cut out. With Flatten pages they become pictures at 150, 200 or 300 dpi, so nothing on them can be selected.',
                     },
                     {
                         question: 'Can it find text in a scanned PDF?',

@@ -5,7 +5,7 @@ export interface TextMatch {
     text: string;
 }
 
-export type PresetId = 'email' | 'phone' | 'card' | 'iban' | 'nik' | 'date' | 'url';
+export type PresetId = 'email' | 'phone' | 'card' | 'iban' | 'nik' | 'npwp' | 'date' | 'url';
 
 export interface Preset {
     id: PresetId;
@@ -19,6 +19,7 @@ export const PRESETS: Preset[] = [
     { id: 'card', label: 'Card numbers', hint: 'Only numbers that pass the Luhn check' },
     { id: 'iban', label: 'IBANs', hint: 'Only numbers with a valid check digit' },
     { id: 'nik', label: 'NIK (Indonesian ID)', hint: '16 digits with a valid region and birth date' },
+    { id: 'npwp', label: 'NPWP (Indonesian tax ID)', hint: '09.254.294.3-407.000, or 15 digits in a row' },
     { id: 'date', label: 'Dates', hint: '12/03/2024, 2024-03-12, 12 March 2024' },
     { id: 'url', label: 'Web addresses', hint: 'https://… and www.…' },
 ];
@@ -134,6 +135,7 @@ const RULES: Record<PresetId, Rule> = {
         trim: true,
     },
     nik: { pattern: /(?<!\d)\d{16}(?!\d)/g, accept: isPlausibleNik },
+    npwp: { pattern: /(?<!\d)(?:\d{2}\.\d{3}\.\d{3}\.\d-\d{3}\.\d{3}|\d{15})(?!\d)/g, accept: () => true },
     date: {
         pattern: new RegExp(
             [

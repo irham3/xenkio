@@ -78,19 +78,6 @@ export function spanRect(m: readonly number[], from: number, to: number): Rect {
     return boundsOf([apply(m, from, -DESCENT), apply(m, to, -DESCENT), apply(m, from, ASCENT), apply(m, to, ASCENT)]);
 }
 
-/**
- * The pixels a view-space box covers in an image of the page drawn at `scale` pixels per point.
- * Rounded outward and grown by `bleed` pixels, so a glyph that the box touches is never left
- * half visible. Clamped to the image.
- */
-export function toPixels(box: Rect, scale: number, size: { width: number; height: number }, bleed = 1) {
-    const left = Math.max(0, Math.floor(box.x * scale) - bleed);
-    const top = Math.max(0, Math.floor(box.y * scale) - bleed);
-    const right = Math.min(size.width, Math.ceil((box.x + box.width) * scale) + bleed);
-    const bottom = Math.min(size.height, Math.ceil((box.y + box.height) * scale) + bleed);
-    return { x: left, y: top, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
-}
-
 export const union = (a: Rect, b: Rect): Rect => {
     const x = Math.min(a.x, b.x);
     const y = Math.min(a.y, b.y);

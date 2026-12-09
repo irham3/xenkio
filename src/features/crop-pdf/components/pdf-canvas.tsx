@@ -5,6 +5,8 @@ import { SpinnerGap, FileText } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 
+type LayerConfig = Awaited<ReturnType<PDFDocumentProxy['getOptionalContentConfig']>>;
+
 // ============================================================================
 // PDF Page Canvas (renders a PDF page onto a canvas)
 // ============================================================================
@@ -12,10 +14,12 @@ interface PdfCanvasProps {
     pdfDocument: PDFDocumentProxy;
     pageNumber: number;
     scale: number;
+    /** Which optional layers to draw; the file's own settings when left out. */
+    layers?: LayerConfig;
 }
 
 // Mount with key={pageNumber} so loading and error state start fresh on every page.
-export function PdfCanvas({ pdfDocument, pageNumber, scale }: PdfCanvasProps) {
+export function PdfCanvas({ pdfDocument, pageNumber, scale, layers }: PdfCanvasProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [hasError, setHasError] = useState(false);
@@ -34,7 +38,11 @@ export function PdfCanvas({ pdfDocument, pageNumber, scale }: PdfCanvasProps) {
                 canvas.width = Math.floor(viewport.width);
                 canvas.height = Math.floor(viewport.height);
 
-                renderTask = page.render({ canvas, viewport });
+                renderTask = page.render({
+                    canvas,
+                    viewport,
+                    optionalContentConfigPromise: layers && Promise.resolve(layers),
+                });
                 await renderTask.promise;
 
                 if (!isCancelled) setIsLoading(false);
@@ -52,7 +60,7 @@ export function PdfCanvas({ pdfDocument, pageNumber, scale }: PdfCanvasProps) {
             isCancelled = true;
             renderTask?.cancel();
         };
-    }, [pdfDocument, pageNumber, scale]);
+    }, [pdfDocument, pageNumber, scale, layers]);
 
     if (hasError) {
         return (

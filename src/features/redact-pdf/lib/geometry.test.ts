@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, multiply, toPixels, viewSize, viewTransform } from './geometry';
+import { apply, multiply, viewSize, viewTransform } from './geometry';
 import { buildLines, locate, wordsUnder } from './text-index';
 import { matchTerm } from './patterns';
 
@@ -32,24 +32,6 @@ describe('PDF space to view space', () => {
         const [x, y] = apply(viewTransform(crop, 90, 300 / 72), 250, 400);
         expect(x).toBeCloseTo(1250);
         expect(y).toBeCloseTo(833.333);
-    });
-});
-
-describe('box to pixels', () => {
-    it('rounds outward with a bleed and stays inside the image', () => {
-        const image = { width: 1000, height: 1000 };
-        expect(toPixels({ x: 10.2, y: 20.7, width: 30.1, height: 5 }, 2, image)).toEqual({
-            x: 19,
-            y: 40,
-            width: 63,
-            height: 13,
-        });
-        expect(toPixels({ x: -5, y: 490, width: 20, height: 20 }, 2, image)).toEqual({
-            x: 0,
-            y: 979,
-            width: 31,
-            height: 21,
-        });
     });
 });
 

@@ -198,7 +198,13 @@ export function PageView({
                         className="relative mx-auto shadow-lift"
                         style={{ width: page.width * scale, height: page.height * scale }}
                     >
-                        <PdfCanvas key={pageIndex} pdfDocument={doc.pdf} pageNumber={pageIndex + 1} scale={scale} />
+                        <PdfCanvas
+                            key={pageIndex}
+                            pdfDocument={doc.pdf}
+                            pageNumber={pageIndex + 1}
+                            scale={scale}
+                            layers={doc.layers}
+                        />
                         <BoxLayer
                             page={page}
                             scale={scale}

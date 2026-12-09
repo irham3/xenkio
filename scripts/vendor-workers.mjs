@@ -27,3 +27,12 @@ for (const name of ['encode.js', 'meta.js', 'utils.js', 'codec/enc/mozjpeg_enc.j
     copyFileSync(`${mozjpegSource}/${name}`, `${mozjpegTarget}/${name}`);
 }
 copyFileSync('scripts/vendor/mozjpeg-worker.js', `${mozjpegTarget}/worker.js`);
+
+const mupdfTarget = 'public/vendor/mupdf';
+mkdirSync(mupdfTarget, { recursive: true });
+for (const name of ['mupdf.js', 'mupdf-wasm.js', 'mupdf-wasm.wasm']) {
+    copyFileSync(`node_modules/mupdf/dist/${name}`, `${mupdfTarget}/${name}`);
+}
+for (const name of ['worker.mjs', 'redact-core.mjs']) {
+    copyFileSync(`src/features/redact-pdf/worker/${name}`, `${mupdfTarget}/${name}`);
+}

@@ -14,13 +14,13 @@ import {
     type History,
 } from '@/features/edit-pdf/lib/history';
 import { createOcrWorker } from '@/features/pdf-to-word/utils/ocr';
-import { coverage, viewSize, viewTransform, type Rect } from '../lib/geometry';
+import { apply, boundsOf, coverage, viewSize, viewTransform, type Rect } from '../lib/geometry';
 import { matchPreset, matchTerm, type PresetId, type TextMatch } from '../lib/patterns';
 import { buildLines, linesFromWords, locate, wordsUnder, type Measure, type TextLine } from '../lib/text-index';
 import { lacksText, readWords } from '../lib/ocr';
-import { redactPdf } from '../lib/rasterize';
+import { loadEngine, redactInWorker } from '../lib/engine';
 import { verifyOutput } from '../lib/verify';
-import type { BoxColor, ExportState, LoadedPdf, Quality, RedactBox } from '../types';
+import type { BoxColor, ExportState, LoadedPdf, Method, Quality, RedactBox } from '../types';
 
 export const PASSWORD_MESSAGE =
     'This PDF is password protected. Remove the password with Unlock PDF, then open the copy here.';
@@ -119,8 +119,12 @@ export function useRedactPdf() {
                     const page = await pdf.getPage(number);
                     pages.push({ view: [...page.view], rotate: page.rotate, ...viewSize(page.view, page.rotate) });
                 }
+                const layers = await pdf.getOptionalContentConfig();
+                for (const [id] of layers) layers.setVisibility(id, true);
                 resetWork();
-                setDoc({ name: file.name, bytes, pdf, pages });
+                setDoc({ name: file.name, bytes, pdf, pages, layers });
+                // The export engine is fetched while the person marks the file.
+                loadEngine();
                 // Pages with no text are found in the background; only they can use OCR.
                 void (async () => {
                     const scanned: number[] = [];
@@ -155,7 +159,16 @@ export function useRedactPdf() {
                 'str' in item ? [{ ...item, fontFamily: content.styles[item.fontName]?.fontFamily }] : [],
             );
             measureRef.current ??= canvasMeasure();
-            const lines = buildLines(items, viewTransform(page.view, page.rotate), measureRef.current);
+            const transform = viewTransform(page.view, page.rotate);
+            const lines = buildLines(items, transform, measureRef.current);
+            // Comments and form fields are burned into the page on export, so their text is searchable too.
+            for (const note of await page.getAnnotations()) {
+                const text = String(note.contentsObj?.str || note.fieldValue || '').trim();
+                if (!text || !['FreeText', 'Widget'].includes(note.subtype)) continue;
+                const [x0, y0, x1, y1] = note.rect;
+                const rect = boundsOf([apply(transform, x0, y0), apply(transform, x1, y1)]);
+                lines.push({ text, rects: Array.from(text, () => rect) });
+            }
             linesCache.current.set(index, lines);
             return lines;
         },
@@ -272,35 +285,49 @@ export function useRedactPdf() {
     );
 
     const exportPdf = useCallback(
-        async (quality: Quality, color: BoxColor) => {
+        async (method: Method, quality: Quality, color: BoxColor) => {
             if (!doc || boxes.length === 0) return;
             const controller = new AbortController();
             abortRef.current = controller;
-            setExportState({ status: 'running', done: 0, total: 1 });
+            setExportState({ status: 'running', stage: 'engine' });
             try {
-                const byPage = new Map<number, Rect[]>();
                 const terms = new Set<string>();
+                const areas = [];
                 for (const box of boxes) {
-                    byPage.set(box.page, [...(byPage.get(box.page) ?? []), box]);
+                    const { width, height } = doc.pages[box.page];
+                    areas.push({
+                        page: box.page,
+                        x: box.x / width,
+                        y: box.y / height,
+                        width: box.width / width,
+                        height: box.height / height,
+                    });
                     const hidden = box.text ? [box.text] : wordsUnder(await linesOf(box.page), box);
                     hidden.forEach((term) => terms.add(term));
                 }
-                const outcome = await redactPdf(
+                const outcome = await redactInWorker(
                     doc.bytes,
-                    doc.pdf,
-                    byPage,
-                    { dpi: Number(quality), color: color === 'black' ? '#000000' : '#ffffff' },
+                    { areas, fill: color, flatten: method === 'flatten', dpi: Number(quality) },
                     controller.signal,
-                    (done, total) => setExportState({ status: 'running', done, total }),
+                    () => setExportState({ status: 'running', stage: 'redacting' }),
                 );
-                controller.signal.throwIfAborted();
+                setExportState({ status: 'running', stage: 'checking' });
                 const verification = await verifyOutput(outcome.bytes, [...terms]);
                 controller.signal.throwIfAborted();
                 const name = redactedName(doc.name);
                 saveAs(new Blob([new Uint8Array(outcome.bytes)], { type: 'application/pdf' }), name);
                 setExportState({
                     status: 'done',
-                    result: { ...outcome, name, verification, ocrPages: [...ocrPages.current].map((i) => i + 1) },
+                    result: {
+                        name,
+                        bytes: outcome.bytes,
+                        inputSize: doc.bytes.length,
+                        redacted: outcome.redacted.map((i) => i + 1),
+                        flattened: outcome.flattened.map((i) => i + 1),
+                        removed: outcome.removed,
+                        verification,
+                        ocrPages: [...ocrPages.current].map((i) => i + 1),
+                    },
                 });
             } catch (error) {
                 if (controller.signal.aborted) {
@@ -311,7 +338,7 @@ export function useRedactPdf() {
                 setExportState({
                     status: 'error',
                     message:
-                        'The redacted file could not be built. Try the 150 dpi quality, which needs less memory, or reload the page and try again.',
+                        'The redacted file could not be built. Check your connection and try again, or reload the page. Large pages may need the Remove text method.',
                 });
             }
         },

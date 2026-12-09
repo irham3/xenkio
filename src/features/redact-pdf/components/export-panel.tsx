@@ -9,7 +9,7 @@ import { Progress } from '@/components/ui/progress';
 import { Choice } from '@/components/shared/choice';
 import { StepHeading } from '@/components/tools/step-heading';
 import type { RedactPdfApi } from '../hooks/use-redact-pdf';
-import type { BoxColor, ExportResult, Quality } from '../types';
+import type { BoxColor, ExportResult, ExportStage, Method, Quality } from '../types';
 
 const formatBytes = (bytes: number) =>
     bytes < 1024 * 1024
@@ -18,9 +18,26 @@ const formatBytes = (bytes: number) =>
 
 const listPages = (pages: number[]) => (pages.length === 1 ? `Page ${pages[0]}` : `Pages ${pages.join(', ')}`);
 
+/** What the file carried besides its pages, as short sentences. */
+function removedItems({ removed }: ExportResult): string[] {
+    const items: string[] = [];
+    if (removed.metadata.length > 0) items.push(`Document details: ${removed.metadata.join(', ')}`);
+    if (removed.outline > 0) items.push(`Bookmarks: ${removed.outline}`);
+    if (removed.attachments.length > 0) items.push(`Attached files: ${removed.attachments.join(', ')}`);
+    if (removed.scripts) items.push('Scripts');
+    if (removed.tags) items.push('Accessibility tags, which can repeat hidden text');
+    if (removed.comments > 0) items.push(`Comments: ${removed.comments}, drawn onto the page first`);
+    if (removed.formFields > 0) items.push(`Form fields: ${removed.formFields}, drawn onto the page first`);
+    if (removed.hiddenLayers.length > 0) {
+        items.push(`Layers that were hidden and are now shown: ${removed.hiddenLayers.join(', ')}`);
+    }
+    return items;
+}
+
 function Checked({ result }: { result: ExportResult }) {
-    const { verification, flattened, reduced, ocrPages } = result;
+    const { verification, flattened, redacted, inputSize, bytes, ocrPages } = result;
     const { checked, leftovers } = verification;
+    const items = removedItems(result);
     return (
         <div className="space-y-3 text-sm text-gray-700">
             {leftovers.length === 0 ? (
@@ -37,8 +54,8 @@ function Checked({ result }: { result: ExportResult }) {
                     <WarningCircle className="mt-0.5 size-5 shrink-0 text-error-600" weight="bold" aria-hidden="true" />
                     <div className="space-y-1">
                         <p>
-                            Still readable in the new file. These are usually other copies of the same words on pages
-                            without a box: find them and redact again.
+                            Still readable in the new file. These are usually other copies of the same words without a
+                            box: find them and redact again.
                         </p>
                         <ul className="space-y-0.5">
                             {leftovers.map((leftover) => (
@@ -57,33 +74,53 @@ function Checked({ result }: { result: ExportResult }) {
             )}
             <ul className="space-y-1 border-t border-dashed border-gray-200 pt-3">
                 <li>
-                    {listPages(flattened)} {flattened.length === 1 ? 'is' : 'are'} now a picture with the boxes burned
-                    in.
-                    {reduced.length > 0 && ` ${listPages(reduced)} used a lower resolution to fit in memory.`}
+                    {listPages(redacted)}:{' '}
+                    {flattened.length > 0
+                        ? 'now pictures with the boxed content removed.'
+                        : 'boxed content cut out, the rest stays selectable text.'}
                 </li>
                 <li>
-                    {verification.metadataRemoved
-                        ? 'Title, author, subject, keywords, XMP metadata, bookmarks and attachments were removed.'
-                        : 'Some document metadata could not be removed.'}
+                    Size: {formatBytes(inputSize)} before, {formatBytes(bytes.byteLength)} after.
                 </li>
+                {!verification.metadataRemoved && <li>Some document metadata could not be removed.</li>}
                 {ocrPages.length > 0 && (
                     <li>
                         Text found by OCR was only ever in pictures, so look at those pages yourself before you share.
                     </li>
                 )}
             </ul>
+            {items.length > 0 && (
+                <div className="space-y-1">
+                    <p className="font-medium text-ink">Also removed</p>
+                    <ul className="space-y-1">
+                        {items.map((item) => (
+                            <li key={item}>{item}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
         </div>
     );
 }
 
+const STAGES: Record<ExportStage, [number, string]> = {
+    engine: [15, 'Downloading the redaction engine'],
+    redacting: [55, 'Removing the boxed content'],
+    checking: [85, 'Checking the new file'],
+};
+
 export function ExportPanel({
     api,
+    method,
+    onMethod,
     quality,
     onQuality,
     color,
     onColor,
 }: {
     api: RedactPdfApi;
+    method: Method;
+    onMethod: (method: Method) => void;
     quality: Quality;
     onQuality: (quality: Quality) => void;
     color: BoxColor;
@@ -102,7 +139,7 @@ export function ExportPanel({
 
     const start = async () => {
         try {
-            await api.exportPdf(quality, color);
+            await api.exportPdf(method, quality, color);
         } catch {
             toast('Redaction cancelled. Nothing was downloaded.');
         }
@@ -114,31 +151,45 @@ export function ExportPanel({
                 <span id={headingId}>Redact and download</span>
             </StepHeading>
 
-            <Choice<Quality>
-                legend="Quality of redacted pages"
-                name="redact-quality"
+            <Choice<Method>
+                legend="Method"
+                name="redact-method"
                 options={[
-                    ['150', '150\u00a0dpi'],
-                    ['200', '200\u00a0dpi'],
-                    ['300', '300\u00a0dpi'],
+                    ['remove', 'Remove text'],
+                    ['flatten', 'Flatten pages'],
                 ]}
-                value={quality}
-                onChange={onQuality}
+                value={method}
+                onChange={onMethod}
             />
+            {method === 'flatten' && (
+                <Choice<Quality>
+                    legend="Picture quality"
+                    name="redact-quality"
+                    options={[
+                        ['150', '150\u00a0dpi'],
+                        ['200', '200\u00a0dpi'],
+                        ['300', '300\u00a0dpi'],
+                    ]}
+                    value={quality}
+                    onChange={onQuality}
+                />
+            )}
             <Choice<BoxColor>
-                legend="Box colour"
+                legend="Fill the boxes"
                 name="redact-color"
                 options={[
                     ['black', 'Black'],
-                    ['white', 'White'],
+                    ['white', 'Leave blank'],
                 ]}
                 value={color}
                 onChange={onColor}
             />
 
             <p className="text-xs text-gray-600">
-                Pages with a box become pictures, so their text can no longer be selected and their links stop working.
-                Pages without a box stay as they are. Higher quality makes a larger file.
+                {method === 'remove'
+                    ? 'Text, pictures and drawings under each box are cut out of the page. Everything else stays selectable.'
+                    : 'The same cut, then pages with a box become pictures: nothing on them can be selected or searched. Larger file.'}{' '}
+                The engine is about 10 MB and is downloaded once.
             </p>
 
             {running ? (
@@ -147,15 +198,13 @@ export function ExportPanel({
                         role="progressbar"
                         aria-label="Redacting"
                         aria-valuemin={0}
-                        aria-valuemax={exportState.total}
-                        aria-valuenow={exportState.done}
-                        value={(exportState.done / Math.max(1, exportState.total)) * 100}
+                        aria-valuemax={100}
+                        aria-valuenow={STAGES[exportState.stage][0]}
+                        value={STAGES[exportState.stage][0]}
                     />
                     <div className="flex items-center justify-between gap-3">
                         <span className="text-sm text-gray-700" aria-live="polite">
-                            {exportState.done < exportState.total - 1
-                                ? `Drawing page ${exportState.done + 1} of ${exportState.total - 1}`
-                                : 'Building and checking the file'}
+                            {STAGES[exportState.stage][1]}
                         </span>
                         <Button variant="outline" onClick={api.cancel}>
                             Cancel

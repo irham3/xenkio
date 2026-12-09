@@ -11,7 +11,7 @@ import { StepHeading } from '@/components/tools/step-heading';
 import { cn } from '@/lib/utils';
 import { useRedactPdf } from '../hooks/use-redact-pdf';
 import { useWindowDrop } from '../hooks/use-window-drop';
-import type { BoxColor, Quality } from '../types';
+import type { BoxColor, Method, Quality } from '../types';
 import { ExportPanel } from './export-panel';
 import { FindPanel } from './find-panel';
 import { PageView } from './page-view';
@@ -25,9 +25,9 @@ function WhatItDoes() {
         <div className="space-y-2 text-sm text-gray-700">
             <h2 className="font-medium text-ink">What redaction does here</h2>
             <p>
-                Each page with a box is redrawn as a picture with the box burned in, so the text under it is gone from
-                the file, not just covered. Afterwards the new file is opened again and searched for every redacted
-                word.
+                The text, pictures and drawings under each box are cut out of the file, not just covered, and the rest
+                of the page stays selectable. Document details, bookmarks, attachments and scripts are removed too, and
+                the result lists them. Afterwards the new file is opened again and searched for every redacted word.
             </p>
             <p>
                 It does not catch what you do not mark: other copies of a name, text inside pictures you skip, or
@@ -40,6 +40,7 @@ function WhatItDoes() {
 export default function RedactPdfTool() {
     const api = useRedactPdf();
     const { doc, loading, loadError, open, close, boxes, undo, redo } = api;
+    const [method, setMethod] = useState<Method>('remove');
     const [quality, setQuality] = useState<Quality>('200');
     const [color, setColor] = useState<BoxColor>('black');
     const [announcement, setAnnouncement] = useState('');
@@ -231,6 +232,8 @@ export default function RedactPdfTool() {
                                 <ReviewPanel api={api} onGoTo={goTo} />
                                 <ExportPanel
                                     api={api}
+                                    method={method}
+                                    onMethod={setMethod}
                                     quality={quality}
                                     onQuality={setQuality}
                                     color={color}

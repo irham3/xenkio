@@ -1,6 +1,15 @@
-import { decodePDFRawStream, PDFDocument, PDFRawStream } from 'pdf-lib';
+import {
+    decodePDFRawStream,
+    PDFArray,
+    PDFDict,
+    PDFDocument,
+    PDFHexString,
+    PDFName,
+    PDFRawStream,
+    PDFString,
+    type PDFObject,
+} from 'pdf-lib';
 import { getPdfjs } from '@/lib/pdf-worker';
-import { hasNoMetadata } from './assemble';
 
 export interface Leftover {
     term: string;
@@ -36,11 +45,22 @@ export function findLeftovers(terms: string[], pageTexts: string[], raw: string[
 
 const latin1 = new TextDecoder('latin1');
 
-/** Every stream in the file, decoded where pdf-lib can, as Latin-1 text. Pictures are skipped. */
-function rawStrings(doc: PDFDocument): string[] {
+/** Text strings inside a dictionary or array, which are not part of any stream. */
+function collectStrings(object: PDFObject, out: string[]): void {
+    if (object instanceof PDFString || object instanceof PDFHexString) out.push(object.decodeText());
+    else if (object instanceof PDFArray) object.asArray().forEach((item) => collectStrings(item, out));
+    else if (object instanceof PDFDict) object.values().forEach((value) => collectStrings(value, out));
+}
+
+/** Every string and stream in the file, as text. Pictures are skipped. */
+export function rawStrings(doc: PDFDocument): string[] {
     const out: string[] = [];
     for (const [, object] of doc.context.enumerateIndirectObjects()) {
-        if (!(object instanceof PDFRawStream)) continue;
+        if (!(object instanceof PDFRawStream)) {
+            collectStrings(object, out);
+            continue;
+        }
+        collectStrings(object.dict, out);
         try {
             out.push(latin1.decode(decodePDFRawStream(object).decode()));
         } catch {
@@ -48,6 +68,13 @@ function rawStrings(doc: PDFDocument): string[] {
         }
     }
     return out;
+}
+
+/** True when the document has no info dictionary entries and no XMP stream. */
+export function hasNoMetadata(doc: PDFDocument): boolean {
+    const info = doc.context.lookup(doc.context.trailerInfo.Info);
+    const infoEmpty = !(info instanceof PDFDict) || info.keys().length === 0;
+    return infoEmpty && !doc.catalog.has(PDFName.of('Metadata'));
 }
 
 /**

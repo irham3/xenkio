@@ -188,6 +188,6 @@ export function redact(mupdf, bytes, request) {
     for (const index of flattened) flattenPage(mupdf, doc, index, request.dpi);
 
     // A full rewrite with garbage collection: earlier revisions and anything no longer referenced are dropped.
-    const out = doc.saveToBuffer('garbage=4,compress=yes').asUint8Array().slice();
+    const out = doc.saveToBuffer('garbage=4,compress=yes,encrypt=none').asUint8Array().slice();
     return { bytes: out, removed, redacted, flattened };
 }

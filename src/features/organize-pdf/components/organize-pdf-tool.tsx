@@ -368,9 +368,7 @@ export function OrganizePdfTool() {
             className={cn('font-semibold', compact ? 'h-11 px-4' : 'h-12 w-full text-base')}
         >
             <DownloadSimple className="size-4.5" weight="bold" aria-hidden="true" />
-            <span className={cn(compact ? 'sr-only sm:not-sr-only sm:ml-2' : 'ml-2')}>
-                {saving ? 'Saving…' : 'Download PDF'}
-            </span>
+            <span className="ml-2">{saving ? 'Saving…' : 'Download PDF'}</span>
         </Button>
     );
 

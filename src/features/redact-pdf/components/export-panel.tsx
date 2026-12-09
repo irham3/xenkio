@@ -187,7 +187,7 @@ export function ExportPanel({
 
             <p className="text-xs text-gray-600">
                 {method === 'remove'
-                    ? 'Text, pictures and drawings under each box are cut out of the page. Everything else stays selectable.'
+                    ? 'Text and picture pixels under each box are cut out, and so is any drawing a box touches. Other text stays selectable.'
                     : 'The same cut, then pages with a box become pictures: nothing on them can be selected or searched. Larger file.'}{' '}
                 The engine is about 10 MB and is downloaded once.
             </p>

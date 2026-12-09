@@ -75,6 +75,37 @@ describe('redact', () => {
     });
 });
 
+describe('hidden extras', () => {
+    it('drops replacement text, unknown entries and drawings a box only touches', () => {
+        const doc = new mupdf.PDFDocument();
+        const font = doc.addSimpleFont(new mupdf.Font('Helvetica'));
+        // A line that starts inside the box and runs out of it, and replacement text in the stream.
+        const stream =
+            '/Span <</ActualText (Budi inline)>> BDC BT /F0 14 Tf 40 700 Td (Budi) Tj ET EMC 40 600 m 500 600 l S';
+        doc.insertPage(-1, doc.addPage([0, 0, 600, 800], 0, { Font: { F0: font } }, stream));
+        const page = doc.findPage(0);
+        page.put('AF', [doc.addStream('Budi file', {})]);
+        doc.getTrailer()
+            .get('Root')
+            .put('Threads', [{ Title: doc.newString('Budi thread') }]);
+        const source = doc.saveToBuffer('').asUint8Array().slice();
+
+        const result = redact(mupdf, source, {
+            areas: [
+                { page: 0, x: 0.05, y: 0.09, width: 0.2, height: 0.04 },
+                { page: 0, x: 0.05, y: 0.23, width: 0.1, height: 0.04 },
+            ],
+            fill: 'white',
+            flatten: false,
+            dpi: 150,
+        });
+        const out = mupdf.Document.openDocument(result.bytes, 'application/pdf').asPDF();
+        const plain = new TextDecoder('latin1').decode(out?.saveToBuffer('decompress').asUint8Array());
+        expect(plain).not.toContain('Budi');
+        expect(plain).not.toMatch(/500 \d+ l/);
+    });
+});
+
 describe('npwp preset', () => {
     it('finds dotted and 15 digit numbers', () => {
         const text = 'NPWP 09.254.294.3-407.000 or 092542943407000';

@@ -14,7 +14,25 @@
  */
 
 const INFO_KEYS = ['Title', 'Author', 'Subject', 'Keywords', 'Creator', 'Producer', 'CreationDate', 'ModDate'];
-const PAGE_EXTRAS = ['Metadata', 'PieceInfo', 'Thumb', 'AA', 'LastModified'];
+// Allow lists: anything else on the catalog or a page can carry text or files, so it is dropped.
+const CATALOG_KEYS = new Set(['Type', 'Version', 'Pages', 'Names', 'Dests', 'PageLayout', 'Lang']);
+const PAGE_KEYS = new Set([
+    'Type',
+    'Parent',
+    'Resources',
+    'Contents',
+    'MediaBox',
+    'CropBox',
+    'BleedBox',
+    'TrimBox',
+    'ArtBox',
+    'Rotate',
+    'UserUnit',
+    'Group',
+    'Annots',
+]);
+// Dropped from every object: attached files, alternate pictures, private data and replacement text.
+const HIDDEN_KEYS = ['AF', 'Alternates', 'OPI', 'PieceInfo', 'Metadata', 'ActualText', 'Alt'];
 const KEEP_LINK_ACTIONS = new Set(['URI', 'GoTo']);
 
 /** @param {import('mupdf').PDFObject} obj */
@@ -70,6 +88,16 @@ function inventory(doc) {
     };
 }
 
+/** @param {import('mupdf').PDFObject} dict @param {Set<string>} keep */
+function keepOnly(dict, keep) {
+    /** @type {string[]} */
+    const extra = [];
+    dict.forEach((_, key) => {
+        if (!keep.has(String(key))) extra.push(String(key));
+    });
+    extra.forEach((key) => dict.delete(key));
+}
+
 /**
  * Drops everything outside the pages that can carry text: document info, XMP, bookmarks, attachments,
  * scripts, tags (their alt text can repeat what was redacted) and layer settings, so hidden layers show.
@@ -79,27 +107,42 @@ function stripDocument(doc) {
     const trailer = doc.getTrailer();
     const root = trailer.get('Root');
     trailer.delete('Info');
-    for (const key of [
-        'Metadata',
-        'Outlines',
-        'AA',
-        'OpenAction',
-        'StructTreeRoot',
-        'MarkInfo',
-        'OCProperties',
-        'AcroForm',
-        'PieceInfo',
-    ]) {
-        root.delete(key);
-    }
+    keepOnly(root, CATALOG_KEYS);
     const names = root.get('Names');
-    if (present(names)) {
-        names.delete('EmbeddedFiles');
-        names.delete('JavaScript');
+    // Only named destinations stay, for links inside the file.
+    if (present(names)) keepOnly(names, new Set(['Dests']));
+    for (let index = 0; index < doc.countPages(); index++) keepOnly(doc.findPage(index), PAGE_KEYS);
+    for (let number = 1; number < doc.countObjects(); number++) {
+        const object = doc.newIndirect(number).resolve();
+        if (object.isDictionary() || object.isStream()) HIDDEN_KEYS.forEach((key) => object.delete(key));
     }
+}
+
+// Replacement text written straight into a content stream, as in `/Span <</ActualText (…)>> BDC`.
+const INLINE_TEXT = /\/(?:ActualText|Alt)\s*(?:\((?:\\[\s\S]|[^\\()])*\)|<[0-9A-Fa-f\s]*>)/g;
+
+/** @param {import('mupdf').PDFObject} stream */
+function stripInlineText(stream) {
+    const bytes = stream.readStream().asUint8Array();
+    let text = '';
+    for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    const clean = text.replace(INLINE_TEXT, '');
+    if (clean !== text) stream.writeStream(Uint8Array.from(clean, (char) => char.charCodeAt(0)));
+}
+
+/**
+ * Runs over page contents and form pictures once the boxed content is gone.
+ * @param {import('mupdf').PDFDocument} doc
+ */
+function stripContentText(doc) {
     for (let index = 0; index < doc.countPages(); index++) {
-        const page = doc.findPage(index);
-        PAGE_EXTRAS.forEach((key) => page.delete(key));
+        const contents = doc.findPage(index).get('Contents');
+        if (contents.isArray()) contents.forEach((part) => stripInlineText(part));
+        else if (contents.isStream()) stripInlineText(contents);
+    }
+    for (let number = 1; number < doc.countObjects(); number++) {
+        const object = doc.newIndirect(number);
+        if (object.isStream() && object.get('Subtype').toString() === '/Form') stripInlineText(object);
     }
 }
 
@@ -176,12 +219,14 @@ export function redact(mupdf, bytes, request) {
         page.applyRedactions(
             request.fill === 'black',
             mupdf.PDFPage.REDACT_IMAGE_PIXELS,
-            mupdf.PDFPage.REDACT_LINE_ART_REMOVE_IF_COVERED,
+            // A drawing that is only partly under a box could still be read, so touching is enough.
+            mupdf.PDFPage.REDACT_LINE_ART_REMOVE_IF_TOUCHED,
             mupdf.PDFPage.REDACT_TEXT_REMOVE,
         );
     }
 
     for (let index = 0; index < doc.countPages(); index++) dropUnsafeLinks(doc.loadPage(index));
+    stripContentText(doc);
 
     const redacted = [...byPage.keys()].sort((a, b) => a - b);
     const flattened = request.flatten ? redacted : [];

@@ -129,10 +129,8 @@ export function ChecksumChecker() {
                             <div
                                 {...getRootProps({ 'aria-label': 'Choose files to hash' })}
                                 className={cn(
-                                    'flex flex-col items-center justify-center gap-2 p-6 rounded-xl border-2 border-dashed cursor-pointer transition-colors text-center',
-                                    isDragActive
-                                        ? 'border-primary-400 bg-primary-50/60'
-                                        : 'border-gray-200 bg-gray-50 hover:border-primary-300 hover:bg-primary-50/30',
+                                    'dropzone flex flex-col items-center justify-center gap-2 p-6 cursor-pointer text-center',
+                                    isDragActive && 'border-primary bg-primary-100',
                                 )}
                             >
                                 <input {...getInputProps()} />

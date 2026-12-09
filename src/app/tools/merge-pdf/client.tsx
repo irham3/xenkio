@@ -238,8 +238,8 @@ export function MergePdfClient() {
                     <div
                         {...getRootProps()}
                         className={cn(
-                            'relative min-h-100 rounded-3xl border-2 border-dashed p-4 transition-colors sm:p-6 lg:col-span-3',
-                            isDragActive ? 'border-primary bg-primary-50' : 'border-gray-300',
+                            'dropzone relative min-h-100 p-4 sm:p-6 lg:col-span-3',
+                            isDragActive && 'border-primary bg-primary-100',
                         )}
                     >
                         <input {...getInputProps()} />

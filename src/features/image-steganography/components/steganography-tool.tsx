@@ -119,11 +119,9 @@ export function SteganographyTool() {
                             <div
                                 {...getRootProps()}
                                 className={cn(
-                                    'relative aspect-video rounded-xl border-2 border-dashed transition-colors duration-200 flex flex-col items-center justify-center p-6 cursor-pointer overflow-hidden group hover:border-primary-400 hover:bg-primary-50/10',
-                                    isDragActive
-                                        ? 'border-primary-500 bg-primary-50/20'
-                                        : 'border-gray-200 bg-gray-50/50',
-                                    selectedImageUrl ? 'border-solid border-gray-200 p-0 bg-transparent' : '',
+                                    'dropzone relative aspect-video flex flex-col items-center justify-center p-6 cursor-pointer overflow-hidden group',
+                                    isDragActive && 'border-primary bg-primary-100',
+                                    selectedImageUrl && 'border-solid border-gray-200 p-0 bg-transparent',
                                 )}
                             >
                                 <input {...getInputProps({ id: 'steg-upload' })} />

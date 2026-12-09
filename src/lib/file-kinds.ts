@@ -21,7 +21,7 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
         'image-to-text',
         'exif-viewer',
     ],
-    video: ['video-compressor', 'video-to-gif', 'extract-audio', 'speech-to-text'],
+    video: ['video-editor', 'video-compressor', 'video-to-gif', 'extract-audio', 'speech-to-text'],
     audio: ['audio-editor', 'speech-to-text', 'sound-recorder'],
     document: ['doc-to-md', 'word-to-pdf'],
     data: ['json-formatter', 'json-to-csv', 'data-checker'],

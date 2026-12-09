@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useDropzone, type FileRejection } from 'react-dropzone';
-import { ArrowsDownUp, DownloadSimple, Plus, Trash } from '@phosphor-icons/react/dist/ssr';
+import { useDropzone } from 'react-dropzone';
+import { ArrowClockwise, ArrowsDownUp, DownloadSimple, Plus, Trash } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { DriveLinkImport } from '@/components/shared';
 import { StepHeading } from '@/components/tools/step-heading';
@@ -12,6 +12,7 @@ import { describeLoadError, downloadBlob, formatSize, pdfBlob } from '@/features
 import { PdfUploader } from '@/features/merge-pdf/components/pdf-uploader';
 import {
     BoardPage,
+    Rotation,
     deletePages,
     duplicatePages,
     insertBlank,
@@ -23,7 +24,9 @@ import {
 import { isBlank } from '../lib/blank';
 import { buildPdf } from '../lib/export';
 import { fileLabel, openPdf } from '../lib/open';
+import { detectUpright } from '../lib/render';
 import { useBoard } from '../hooks/use-board';
+import { usePageDrop } from '../hooks/use-page-drop';
 import { keyOf, usePageRenderer } from '../hooks/use-page-renderer';
 import { OrganizeFile } from '../types';
 import { BoardToolbar } from './board-toolbar';
@@ -33,6 +36,8 @@ import { visibleSize } from './page-card';
 const A4 = { width: 595.28, height: 841.89 };
 
 const pagesWord = (count: number) => `${count} page${count === 1 ? '' : 's'}`;
+
+const isPdf = (file: File) => file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
 
 const isEditable = (target: EventTarget | null) =>
     target instanceof HTMLElement && target.matches('input, textarea, select, [contenteditable="true"]');
@@ -45,12 +50,16 @@ export function OrganizePdfTool() {
     const [scan, setScan] = useState<number | null>(null);
     const [outputName, setOutputName] = useState('');
     const [dragged, setDragged] = useState(false);
+    // Board rotation that turns each source page upright, for pages whose text says so.
+    const [upright, setUpright] = useState<ReadonlyMap<string, Rotation>>(() => new Map());
+    const [lastSaved, setLastSaved] = useState<{ name: string; size: number } | null>(null);
     const board = useBoard();
     const { pages, selected, change, update, select, setStatus, undo, redo } = board;
     const { thumbnail, measureInk, reset } = usePageRenderer(files);
     const filesRef = useRef(files);
     const saveController = useRef<AbortController | null>(null);
     const scanController = useRef<AbortController | null>(null);
+    const detectController = useRef(new AbortController());
     // Bumped by "Clear all" so files still being read are not added afterwards.
     const listVersion = useRef(0);
 
@@ -66,6 +75,7 @@ export function OrganizePdfTool() {
         () => () => {
             saveController.current?.abort();
             scanController.current?.abort();
+            detectController.current.abort();
             filesRef.current.forEach((file) => void file.preview?.loadingTask.destroy());
         },
         [],
@@ -74,8 +84,31 @@ export function OrganizePdfTool() {
     const fileById = useMemo(() => new Map(files.map((file) => [file.id, file])), [files]);
     const selectedPages = useMemo(() => pages.filter((page) => selected.has(page.id)), [pages, selected]);
 
+    /** Reads the text layer of new files in the background and notes pages that read sideways or upside down. */
+    const findTurnedPages = useCallback(async (opened: OrganizeFile[]) => {
+        const signal = detectController.current.signal;
+        for (const file of opened) {
+            const document = file.preview?.document;
+            if (!document) continue;
+            try {
+                const found = await detectUpright(document, signal);
+                const turned = [...found].filter(([, rotation]) => rotation !== 0);
+                if (turned.length === 0) continue;
+                setUpright((current) => {
+                    const next = new Map(current);
+                    turned.forEach(([pageIndex, rotation]) => next.set(keyOf(file.id, pageIndex), rotation));
+                    return next;
+                });
+            } catch (cause) {
+                if (signal.aborted) return;
+                // The check is a convenience; the pages still work without it.
+                console.warn(`Could not read the text of ${file.name}:`, cause);
+            }
+        }
+    }, []);
+
     const onDrop = useCallback(
-        async (accepted: File[], rejections: FileRejection[]) => {
+        async (accepted: File[], rejections: readonly { file: File }[]) => {
             const failures = rejections.map(({ file }) => `${file.name} (not a PDF)`);
             const version = listVersion.current;
             setError(null);
@@ -113,8 +146,9 @@ export function OrganizePdfTool() {
             );
             const from = opened.length === 1 ? opened[0].name : `${opened.length} files`;
             update((current) => [...current, ...added], `Added ${pagesWord(added.length)} from ${from}`);
+            void findTurnedPages(opened);
         },
-        [update],
+        [update, findTurnedPages],
     );
 
     const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
@@ -124,9 +158,21 @@ export function OrganizePdfTool() {
         noKeyboard: files.length > 0,
     });
 
+    const droppingOnPage = usePageDrop(
+        (dropped) =>
+            void onDrop(
+                dropped.filter(isPdf),
+                dropped.filter((file) => !isPdf(file)).map((file) => ({ file })),
+            ),
+    );
+
     const clearAll = () => {
         listVersion.current += 1;
         scanController.current?.abort();
+        detectController.current.abort();
+        detectController.current = new AbortController();
+        setUpright(new Map());
+        setLastSaved(null);
         files.forEach((file) => void file.preview?.loadingTask.destroy());
         reset();
         filesRef.current = [];
@@ -192,6 +238,24 @@ export function OrganizePdfTool() {
         );
     };
 
+    const turned = pages.filter(
+        (page) =>
+            page.kind === 'page' &&
+            (upright.get(keyOf(page.fileId, page.pageIndex)) ?? page.rotation) !== page.rotation,
+    );
+
+    const fixRotation = () => {
+        const ids = new Set(turned.map((page) => page.id));
+        change(
+            pages.map((page) =>
+                page.kind === 'page' && ids.has(page.id)
+                    ? { ...page, rotation: upright.get(keyOf(page.fileId, page.pageIndex)) ?? page.rotation }
+                    : page,
+            ),
+            `Turned ${pagesWord(ids.size)} upright`,
+        );
+    };
+
     const selectParity = (parity: 'odd' | 'even') => {
         const ids = pagesAtParity(pages, parity);
         select(ids, `Selected ${ids.length} ${parity} ${ids.length === 1 ? 'page' : 'pages'}`);
@@ -247,8 +311,10 @@ export function OrganizePdfTool() {
         try {
             const bytes = await buildPdf(subset, files, controller.signal);
             const base = outputName.trim().replace(/\.pdf$/i, '') || 'organized';
-            downloadBlob(pdfBlob(bytes), `${base}${suffix}.pdf`);
-            setStatus(`Saved ${pagesWord(subset.length)}`);
+            const name = `${base}${suffix}.pdf`;
+            downloadBlob(pdfBlob(bytes), name);
+            setLastSaved({ name, size: bytes.length });
+            setStatus(`Saved ${pagesWord(subset.length)} as ${name}`);
         } catch (cause) {
             if (controller.signal.aborted) {
                 setStatus('Saving stopped');
@@ -290,9 +356,24 @@ export function OrganizePdfTool() {
         </Button>
     );
 
+    const dropOverlay = droppingOnPage && (
+        <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-primary bg-primary-50/90"
+        >
+            <p className="text-lg font-semibold text-brand">
+                {files.length === 0 ? 'Drop PDFs to open them' : 'Drop PDFs to add their pages'}
+            </p>
+        </div>
+    );
+
     if (files.length === 0) {
         return (
             <div className="space-y-3">
+                <p className="text-center text-gray-600">
+                    Open one or more PDFs to see every page side by side. Drag them into order, rotate, delete or add
+                    pages, then download one file with its bookmarks and links still working.
+                </p>
                 <PdfUploader isDragActive={isDragActive} getRootProps={getRootProps} getInputProps={getInputProps} />
                 <DriveLinkImport onFile={(file) => void onDrop([file], [])} disabled={pendingLoads > 0} />
                 <p role="status" className="text-center text-sm text-gray-600">
@@ -303,6 +384,7 @@ export function OrganizePdfTool() {
                         {error}
                     </p>
                 )}
+                {dropOverlay}
             </div>
         );
     }
@@ -319,176 +401,185 @@ export function OrganizePdfTool() {
                 if (event.key !== 'Enter' && event.key !== ' ') setDragged(false);
             }}
         >
-            <div className="min-w-0 space-y-4 lg:col-span-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <StepHeading step={1}>Arrange pages</StepHeading>
-                    <p className="text-sm text-gray-600">
-                        <span className="font-mono text-ink tabular-nums">{pages.length}</span> pages
-                        <span aria-hidden="true" className="px-1.5 text-gray-300">
-                            /
-                        </span>
-                        <span className="font-mono tabular-nums">{formatSize(totalSize)}</span>
+            <input {...getInputProps()} />
+            <div className="min-w-0 space-y-6 lg:col-span-3">
+                <section aria-labelledby="organize-files" className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <StepHeading step={1}>
+                            <span id="organize-files">Choose files</span>
+                        </StepHeading>
+                        <Button variant="outline" onClick={open} disabled={pendingLoads > 0} className="h-11">
+                            <Plus className="mr-1.5 size-4" weight="bold" aria-hidden="true" />
+                            Add PDF
+                        </Button>
+                    </div>
+                    <ul className="flex flex-wrap gap-2 text-sm">
+                        {files.map((file) => (
+                            <li
+                                key={file.id}
+                                className="flex max-w-full items-center gap-2 rounded-lg border border-gray-200 bg-surface py-1.5 pr-3 pl-1.5"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className="grid h-6 min-w-6 shrink-0 place-items-center rounded-md bg-washi-deep px-1 text-xs font-medium text-ink"
+                                >
+                                    {file.label}
+                                </span>
+                                <span className="min-w-0 truncate text-ink" title={file.name}>
+                                    <span className="sr-only">{file.label}: </span>
+                                    {file.name}
+                                </span>
+                                <span className="shrink-0 font-mono text-xs text-gray-600 tabular-nums">
+                                    {pagesWord(file.pageSizes.length)}, {formatSize(file.size)}
+                                </span>
+                            </li>
+                        ))}
+                        {pendingLoads > 0 && <li className="py-1.5 text-gray-600">Reading files...</li>}
+                    </ul>
+                    <details className="text-sm">
+                        <summary className="cursor-pointer text-gray-600 hover:text-ink">
+                            Add from a Google Drive link
+                        </summary>
+                        <div className="pt-3">
+                            <DriveLinkImport onFile={(file) => void onDrop([file], [])} disabled={pendingLoads > 0} />
+                        </div>
+                    </details>
+                </section>
+
+                <section aria-labelledby="organize-arrange" className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <StepHeading step={2}>
+                            <span id="organize-arrange">Arrange pages</span>
+                        </StepHeading>
+                        <p className="text-sm text-gray-600">
+                            <span className="font-mono text-ink tabular-nums">{pages.length}</span>{' '}
+                            {pages.length === 1 ? 'page' : 'pages'}
+                        </p>
+                    </div>
+
+                    <BoardToolbar
+                        selectedCount={selected.size}
+                        canUndo={board.canUndo}
+                        canRedo={board.canRedo}
+                        busy={saving}
+                        onUndo={board.undo}
+                        onRedo={board.redo}
+                        onRotate={(delta) => rotate(selected, delta)}
+                        onDuplicate={duplicate}
+                        onInsertBlank={addBlank}
+                        onDelete={() => remove(selected)}
+                        onExtract={() => void save(selectedPages, '-extract')}
+                        download={downloadAll(true)}
+                    />
+
+                    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Quick actions">
+                        <span className="text-sm text-gray-600">Select</span>
+                        <Chip
+                            onClick={() =>
+                                select(
+                                    pages.map((page) => page.id),
+                                    `Selected all ${pages.length} pages`,
+                                )
+                            }
+                            disabled={pages.length === 0}
+                        >
+                            All
+                        </Chip>
+                        <Chip onClick={() => select([], 'Selection cleared')} disabled={selected.size === 0}>
+                            None
+                        </Chip>
+                        <Chip onClick={() => selectParity('odd')} disabled={pages.length === 0}>
+                            Odd
+                        </Chip>
+                        <Chip onClick={() => selectParity('even')} disabled={pages.length < 2}>
+                            Even
+                        </Chip>
+                        {scanning ? (
+                            <Chip onClick={() => scanController.current?.abort()}>
+                                Stop finding blanks{' '}
+                                <span className="font-mono tabular-nums">{Math.round((scan ?? 0) * 100)}%</span>
+                            </Chip>
+                        ) : (
+                            <Chip onClick={() => void findBlank()} disabled={pages.length === 0}>
+                                Blank pages
+                            </Chip>
+                        )}
+                        <span aria-hidden="true" className="mx-1 h-6 w-px bg-gray-200" />
+                        <Chip onClick={reverse} disabled={pages.length < 2}>
+                            <ArrowsDownUp className="size-4" weight="bold" aria-hidden="true" />
+                            {selected.size > 1 ? 'Reverse selected' : 'Reverse all'}
+                        </Chip>
+                        {turned.length > 0 && (
+                            <Chip onClick={fixRotation} tone="accent">
+                                <ArrowClockwise className="size-4" weight="bold" aria-hidden="true" />
+                                Turn {pagesWord(turned.length)} upright
+                            </Chip>
+                        )}
+                    </div>
+
+                    <p role="status" className="min-h-5 text-sm text-gray-600">
+                        {board.status}
                     </p>
-                </div>
 
-                <BoardToolbar
-                    selectedCount={selected.size}
-                    canUndo={board.canUndo}
-                    canRedo={board.canRedo}
-                    busy={saving}
-                    onUndo={board.undo}
-                    onRedo={board.redo}
-                    onRotate={(delta) => rotate(selected, delta)}
-                    onDuplicate={duplicate}
-                    onInsertBlank={addBlank}
-                    onDelete={() => remove(selected)}
-                    onExtract={() => void save(selectedPages, '-extract')}
-                    download={downloadAll(true)}
-                />
-
-                <div
-                    {...getRootProps({ onClick: (event) => event.stopPropagation() })}
-                    className={cn(
-                        'relative min-h-80 rounded-2xl border border-gray-200 bg-washi p-2 sm:p-3',
-                        isDragActive && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    {pages.length > 0 ? (
-                        <PageBoard
-                            pages={pages}
-                            files={files}
-                            selected={selected}
-                            anchor={board.anchor}
-                            focusId={board.focusId}
-                            thumbnail={thumbnail}
-                            onSelect={(ids, anchor) => {
-                                select(ids);
-                                board.setAnchor(anchor);
-                            }}
-                            onToggle={board.toggle}
-                            onFocus={board.setFocusId}
-                            onMove={move}
-                            onRotate={rotate}
-                            onDelete={remove}
-                            dragged={dragged}
-                            onDragStateChange={setDragged}
-                        />
-                    ) : (
-                        <div className="grid min-h-72 place-items-center text-center">
-                            <div className="space-y-3">
-                                <p className="text-gray-600">Every page was deleted.</p>
-                                <div className="flex justify-center gap-2">
-                                    <Button variant="outline" onClick={board.undo} disabled={!board.canUndo}>
-                                        Undo
-                                    </Button>
-                                    <Button variant="outline" onClick={open}>
-                                        <Plus className="mr-2 size-4" weight="bold" aria-hidden="true" />
-                                        Add PDF
-                                    </Button>
+                    <div
+                        className={cn(
+                            'relative min-h-80 rounded-2xl border border-gray-200 bg-washi p-2 sm:p-3',
+                            droppingOnPage && 'border-primary',
+                        )}
+                    >
+                        {pages.length > 0 ? (
+                            <PageBoard
+                                pages={pages}
+                                files={files}
+                                selected={selected}
+                                anchor={board.anchor}
+                                focusId={board.focusId}
+                                thumbnail={thumbnail}
+                                onSelect={(ids, anchor) => {
+                                    select(ids);
+                                    board.setAnchor(anchor);
+                                }}
+                                onToggle={board.toggle}
+                                onFocus={board.setFocusId}
+                                onMove={move}
+                                onRotate={rotate}
+                                onDelete={remove}
+                                dragged={dragged}
+                                onDragStateChange={setDragged}
+                            />
+                        ) : (
+                            <div className="grid min-h-72 place-items-center text-center">
+                                <div className="space-y-3">
+                                    <p className="text-gray-600">Every page was deleted.</p>
+                                    <div className="flex justify-center gap-2">
+                                        <Button variant="outline" onClick={board.undo} disabled={!board.canUndo}>
+                                            Undo
+                                        </Button>
+                                        <Button variant="outline" onClick={open}>
+                                            <Plus className="mr-2 size-4" weight="bold" aria-hidden="true" />
+                                            Add PDF
+                                        </Button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    )}
-                    {isDragActive && (
-                        <div className="absolute inset-0 z-30 grid place-items-center rounded-2xl bg-primary-50/90">
-                            <p className="text-lg font-semibold text-brand">Drop PDFs to add their pages</p>
-                        </div>
-                    )}
-                </div>
+                        )}
+                    </div>
 
-                <p className="hidden text-sm text-gray-600 sm:block">
-                    Click to select, <Key>Shift</Key> or <Key>Ctrl</Key> click to select more. Drag to move. With the
-                    keyboard: arrows move between pages, <Key>Space</Key> selects, <Key>Enter</Key> picks a page up and
-                    drops it.
-                </p>
+                    <p className="hidden text-sm text-gray-600 sm:block">
+                        Click to select, <Key>Shift</Key> or <Key>Ctrl</Key> click to select more. Drag to move, or drop
+                        PDFs anywhere on the page to add them. With the keyboard: arrows move between pages,{' '}
+                        <Key>Space</Key> selects, <Key>Enter</Key> picks a page up and drops it.
+                    </p>
+                </section>
             </div>
 
-            <aside className="space-y-4 lg:col-span-1">
-                <div className="panel space-y-5 p-5 lg:sticky lg:top-24">
-                    <section aria-labelledby="organize-files" className="space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                            <h3 id="organize-files" className="font-semibold text-ink">
-                                Files
-                            </h3>
-                            <Button variant="outline" size="sm" onClick={open} disabled={pendingLoads > 0}>
-                                <Plus className="mr-1.5 size-4" weight="bold" aria-hidden="true" />
-                                Add PDF
-                            </Button>
-                        </div>
-                        <ul className="text-sm">
-                            {files.map((file) => (
-                                <li
-                                    key={file.id}
-                                    className="flex items-center gap-2 border-b border-dashed border-gray-200 py-2 last:border-b-0"
-                                >
-                                    <span
-                                        aria-hidden="true"
-                                        className="grid h-6 min-w-6 shrink-0 place-items-center rounded-md bg-washi-deep px-1 text-xs font-medium text-ink"
-                                    >
-                                        {file.label}
-                                    </span>
-                                    <span className="min-w-0 flex-1 truncate text-ink" title={file.name}>
-                                        <span className="sr-only">{file.label}: </span>
-                                        {file.name}
-                                    </span>
-                                    <span className="shrink-0 font-mono text-xs text-gray-600 tabular-nums">
-                                        {file.pageSizes.length}p
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                        {pendingLoads > 0 && <p className="text-sm text-gray-600">Reading files...</p>}
-                    </section>
-
-                    <section aria-labelledby="organize-select" className="space-y-2">
-                        <h3 id="organize-select" className="font-semibold text-ink">
-                            Select
-                        </h3>
-                        <div className="flex flex-wrap gap-2">
-                            <Chip
-                                onClick={() =>
-                                    select(
-                                        pages.map((page) => page.id),
-                                        `Selected all ${pages.length} pages`,
-                                    )
-                                }
-                            >
-                                All
-                            </Chip>
-                            <Chip onClick={() => select([], 'Selection cleared')} disabled={selected.size === 0}>
-                                None
-                            </Chip>
-                            <Chip onClick={() => selectParity('odd')}>Odd</Chip>
-                            <Chip onClick={() => selectParity('even')}>Even</Chip>
-                            {scanning ? (
-                                <Chip onClick={() => scanController.current?.abort()}>
-                                    Stop{' '}
-                                    <span className="font-mono tabular-nums">{Math.round((scan ?? 0) * 100)}%</span>
-                                </Chip>
-                            ) : (
-                                <Chip onClick={() => void findBlank()} disabled={pages.length === 0}>
-                                    Blank pages
-                                </Chip>
-                            )}
-                        </div>
-                    </section>
-
-                    <section aria-labelledby="organize-order" className="space-y-2">
-                        <h3 id="organize-order" className="font-semibold text-ink">
-                            Order
-                        </h3>
-                        <Button variant="outline" className="w-full" onClick={reverse} disabled={pages.length < 2}>
-                            <ArrowsDownUp className="mr-2 size-4" weight="bold" aria-hidden="true" />
-                            {selected.size > 1 ? 'Reverse selected' : 'Reverse all'}
-                        </Button>
-                    </section>
-
-                    <section
-                        aria-labelledby="organize-save"
-                        className="space-y-3 border-t border-dashed border-gray-200 pt-5"
-                    >
-                        <label id="organize-save" htmlFor="organize-name" className="block font-medium text-ink">
+            <aside className="lg:col-span-1">
+                <section aria-labelledby="organize-save" className="panel space-y-4 p-5 lg:sticky lg:top-24">
+                    <StepHeading step={3}>
+                        <span id="organize-save">Download</span>
+                    </StepHeading>
+                    <div className="space-y-2">
+                        <label htmlFor="organize-name" className="block text-sm font-medium text-ink">
                             File name
                         </label>
                         <div className="flex items-center gap-2">
@@ -502,32 +593,49 @@ export function OrganizePdfTool() {
                             />
                             <span className="font-mono text-sm text-gray-600">.pdf</span>
                         </div>
-                        {downloadAll(false)}
-                        {saving && (
-                            <Button variant="outline" className="w-full" onClick={cancelSave}>
-                                Cancel
-                            </Button>
-                        )}
-                        {error && (
-                            <p role="alert" className="text-sm text-error-600">
-                                {error}
-                            </p>
-                        )}
-                        <Button
-                            variant="ghost"
-                            onClick={clearAll}
-                            className="w-full text-gray-600 hover:text-error-600"
-                        >
-                            <Trash className="mr-2 size-4" weight="bold" aria-hidden="true" />
-                            Clear all
+                    </div>
+                    {downloadAll(false)}
+                    {saving && (
+                        <Button variant="outline" className="h-11 w-full" onClick={cancelSave}>
+                            Cancel
                         </Button>
-                    </section>
-                </div>
+                    )}
+                    <dl className="space-y-1.5 text-sm">
+                        <div className="flex justify-between gap-2 border-b border-dashed border-gray-200 pb-1.5">
+                            <dt className="text-gray-600">Pages</dt>
+                            <dd className="font-mono text-ink tabular-nums">{pages.length}</dd>
+                        </div>
+                        <div className="flex justify-between gap-2 border-b border-dashed border-gray-200 pb-1.5">
+                            <dt className="text-gray-600">Files in</dt>
+                            <dd className="font-mono text-ink tabular-nums">{formatSize(totalSize)}</dd>
+                        </div>
+                        {lastSaved && (
+                            <div className="flex justify-between gap-2">
+                                <dt className="min-w-0 truncate text-gray-600" title={lastSaved.name}>
+                                    Saved {lastSaved.name}
+                                </dt>
+                                <dd className="shrink-0 font-mono text-ink tabular-nums">
+                                    {formatSize(lastSaved.size)}
+                                </dd>
+                            </div>
+                        )}
+                    </dl>
+                    {error && (
+                        <p role="alert" className="text-sm text-error-600">
+                            {error}
+                        </p>
+                    )}
+                    <Button
+                        variant="ghost"
+                        onClick={clearAll}
+                        className="h-11 w-full text-gray-600 hover:text-error-600"
+                    >
+                        <Trash className="mr-2 size-4" weight="bold" aria-hidden="true" />
+                        Clear all
+                    </Button>
+                </section>
             </aside>
-
-            <p role="status" className="sr-only">
-                {board.status}
-            </p>
+            {dropOverlay}
         </div>
     );
 }
@@ -540,13 +648,28 @@ function Key({ children }: { children: string }) {
     );
 }
 
-function Chip({ children, onClick, disabled }: { children: ReactNode; onClick: () => void; disabled?: boolean }) {
+function Chip({
+    children,
+    onClick,
+    disabled,
+    tone = 'plain',
+}: {
+    children: ReactNode;
+    onClick: () => void;
+    disabled?: boolean;
+    tone?: 'plain' | 'accent';
+}) {
     return (
         <button
             type="button"
             onClick={onClick}
             disabled={disabled}
-            className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-gray-300 bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-washi-deep focus-visible:outline-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-40"
+            className={cn(
+                'inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-40',
+                tone === 'accent'
+                    ? 'border-primary bg-primary-50 text-brand hover:bg-primary-100'
+                    : 'border-gray-300 bg-surface text-ink hover:bg-washi-deep',
+            )}
         >
             {children}
         </button>

@@ -25,8 +25,10 @@ export type BoardPage = SourcePage | BlankPage;
 
 export type MakeId = () => string;
 
+const QUARTER_TURNS: readonly Rotation[] = [0, 90, 180, 270];
+
 export function normalizeRotation(degrees: number): Rotation {
-    return ((((Math.round(degrees / 90) * 90) % 360) + 360) % 360) as Rotation;
+    return QUARTER_TURNS[((Math.round(degrees / 90) % 4) + 4) % 4];
 }
 
 export function rotatePages(pages: BoardPage[], ids: ReadonlySet<string>, delta: number): BoardPage[] {

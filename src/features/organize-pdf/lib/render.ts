@@ -1,5 +1,7 @@
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 import { getPdfPage } from '@/lib/pdf-worker';
+import { Rotation } from './board';
+import { uprightRotation } from './orientation';
 
 /**
  * Draws one page (with its own rotation) onto a new canvas `width` pixels wide.
@@ -49,4 +51,25 @@ export function canvasToUrl(canvas: HTMLCanvasElement): Promise<string> {
             0.82,
         );
     });
+}
+
+/**
+ * For each page whose text clearly runs one way, the board rotation that turns it upright.
+ * Reads only the text layer, so pages without text (most scans) are left out.
+ */
+export async function detectUpright(document: PDFDocumentProxy, signal: AbortSignal): Promise<Map<number, Rotation>> {
+    const result = new Map<number, Rotation>();
+    for (let pageIndex = 0; pageIndex < document.numPages; pageIndex++) {
+        signal.throwIfAborted();
+        const page = await getPdfPage(document, pageIndex + 1);
+        try {
+            const content = await page.getTextContent();
+            const runs = content.items.flatMap((item) => ('str' in item ? [item] : []));
+            const rotation = uprightRotation(runs, page.rotate);
+            if (rotation !== undefined) result.set(pageIndex, rotation);
+        } finally {
+            page.cleanup();
+        }
+    }
+    return result;
 }

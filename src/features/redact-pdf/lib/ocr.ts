@@ -15,6 +15,8 @@ export async function readWords(page: PDFPageProxy, worker: Worker): Promise<Ocr
     const base = page.getViewport({ scale: 1 });
     const scale = Math.min(2.5, Math.sqrt(MAX_CANVAS_PIXELS / (base.width * base.height)));
     const viewport = page.getViewport({ scale });
+    // The viewport includes /UserUnit, view space does not.
+    const factor = scale * page.userUnit;
     const canvas = document.createElement('canvas');
     canvas.width = Math.ceil(viewport.width);
     canvas.height = Math.ceil(viewport.height);
@@ -28,10 +30,10 @@ export async function readWords(page: PDFPageProxy, worker: Worker): Promise<Ocr
                 .map((word) => ({
                     text: word.text.trim(),
                     rect: {
-                        x: word.bbox.x0 / scale,
-                        y: word.bbox.y0 / scale,
-                        width: (word.bbox.x1 - word.bbox.x0) / scale,
-                        height: (word.bbox.y1 - word.bbox.y0) / scale,
+                        x: word.bbox.x0 / factor,
+                        y: word.bbox.y0 / factor,
+                        width: (word.bbox.x1 - word.bbox.x0) / factor,
+                        height: (word.bbox.y1 - word.bbox.y0) / factor,
                     },
                 })),
         );

@@ -3,7 +3,7 @@ import { aliasFromPath, randomAlias, validateAlias, validateDestination } from '
 
 describe('validateAlias', () => {
     it('accepts hyphens and other URL-safe characters', () => {
-        expect(validateAlias('promo-natal').ok).toBe(true);
+        expect(validateAlias('my-link').ok).toBe(true);
         expect(validateAlias('a.b_c~d').ok).toBe(true);
         expect(validateAlias('x').ok).toBe(true);
     });
@@ -46,7 +46,7 @@ describe('validateDestination', () => {
 
 describe('aliasFromPath', () => {
     it('decodes percent escapes and normalises Unicode', () => {
-        expect(aliasFromPath('/s/promo-natal', '/s/')).toBe('promo-natal');
+        expect(aliasFromPath('/s/my-link', '/s/')).toBe('my-link');
         expect(aliasFromPath('/s/kopi%20pagi', '/s/')).toBe('kopi pagi');
         expect(aliasFromPath('/s/é', '/s/')).toBe('é');
     });

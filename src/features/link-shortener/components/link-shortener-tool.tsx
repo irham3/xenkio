@@ -79,7 +79,7 @@ export function LinkShortenerTool() {
                             onChange={(e) => setAlias(e.target.value)}
                             disabled={isLoading}
                             className="flex-1 h-full min-h-11 bg-transparent text-sm font-mono text-ink placeholder:text-gray-600 focus:outline-none pr-3.5 disabled:opacity-50"
-                            placeholder="promo-natal"
+                            placeholder="my-link"
                             maxLength={MAX_ALIAS_LENGTH}
                         />
                     </div>

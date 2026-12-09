@@ -5,7 +5,7 @@ import { AudioEditorClient } from './client';
 export const metadata: Metadata = {
     title: 'Audio Editor: Trim, Cut, Fade and Join Audio Online',
     description:
-        'Cut and trim MP3, WAV, M4A or FLAC, add fades, join files, change speed, remove silence and normalise loudness. Runs in your browser; nothing is uploaded.',
+        'Cut and trim MP3, WAV, M4A or FLAC, add fades, join files, reduce noise, change speed and set loudness. Runs in your browser; nothing is uploaded.',
     keywords: [
         'audio editor',
         'online audio editor',
@@ -13,6 +13,7 @@ export const metadata: Metadata = {
         'audio trimmer',
         'audio joiner',
         'normalize audio',
+        'remove background noise from audio',
         'remove silence from audio',
         'change audio speed',
         'potong audio',
@@ -32,6 +33,8 @@ export default function AudioEditorPage() {
                 'Keep or cut the selection, fade in and out, change volume, reverse, make mono',
                 'Loudness normalisation to -14, -16 or -23 LUFS (EBU R128)',
                 'Speed from 0.5x to 2x without changing pitch',
+                'Reduce hiss, hum and room noise in speech (RNNoise)',
+                'Shows loudness in LUFS before and after',
                 'Remove silence below a level you choose',
                 'Join several files in order',
                 'Undo and redo, keyboard shortcuts',
@@ -51,8 +54,8 @@ export default function AudioEditorPage() {
                                     1:02.5. Keep selection drops everything else; Cut selection takes it out.
                                 </li>
                                 <li>
-                                    Volume and Reverse change only the selection when there is one. The other effects
-                                    change the whole clip.
+                                    Volume, Reverse and noise reduction change only the selection when there is one. The
+                                    other effects change the whole clip.
                                 </li>
                                 <li>Drop more files on the page to add them after the current audio.</li>
                                 <li>Every edit can be undone with Ctrl Z (Cmd Z on a Mac).</li>
@@ -68,6 +71,10 @@ export default function AudioEditorPage() {
                                 <li>
                                     WAV export and most edits need nothing extra. MP3, M4A, Ogg, FLAC, speed and
                                     loudness use an audio engine (ffmpeg) that downloads once, about 7 MB.
+                                </li>
+                                <li>
+                                    Noise reduction (RNNoise, about 3 MB once) is made for speech. It can thin out
+                                    music, so undo it if it does.
                                 </li>
                                 <li>
                                     Loudness targets: -14 LUFS suits streaming services, -16 LUFS podcasts, -23 LUFS

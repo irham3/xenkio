@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { decodeFile } from '../lib/decode';
+import { reduceNoise } from '../lib/denoise';
 import { changeSpeed, encodeAudio, normalizeLoudness, type EngineJob } from '../lib/engine';
 import type { LoudnessTarget } from '../lib/ffmpeg-args';
 import { exportName, formatInfo, type ExportFormat } from '../lib/formats';
@@ -29,6 +30,7 @@ import {
 } from '../lib/pcm';
 import { timeAfterCut, timeAfterTrim, type Region } from '../lib/region';
 import { encodeWav } from '../lib/wav';
+import { analyse } from './use-analysis';
 
 /** Memory kept for undo steps; the oldest go first once it is full. */
 const HISTORY_BUDGET = 800 * 1024 * 1024;
@@ -67,6 +69,9 @@ export function useAudioEditor() {
     const [error, setError] = useState<string | null>(null);
     const [exported, setExported] = useState<Pcm | null>(null);
     const [openedDuration, setOpenedDuration] = useState(0);
+    const [openedLoudness, setOpenedLoudness] = useState<number | null>(null);
+    /** Bumped on open and close, so a late measurement of an old file is dropped. */
+    const openingRef = useRef(0);
     const abortRef = useRef<AbortController | null>(null);
 
     const pcm = history ? currentState(history) : null;
@@ -143,6 +148,11 @@ export function useAudioEditor() {
                 setPlayhead(0);
                 setSelection(null);
                 setExported(null);
+                setOpenedLoudness(null);
+                const opening = ++openingRef.current;
+                void analyse(result).then(({ loudness }) => {
+                    if (openingRef.current === opening) setOpenedLoudness(loudness);
+                });
             }
         },
         [pcm, run, commit],
@@ -150,6 +160,8 @@ export function useAudioEditor() {
 
     const close = useCallback(() => {
         cancel();
+        openingRef.current++;
+        setOpenedLoudness(null);
         setSources([]);
         setHistory(null);
         setSelection(null);
@@ -192,6 +204,11 @@ export function useAudioEditor() {
                 const next = await run('edit', `Changing speed to ${rate}×`, (job) => changeSpeed(pcm, rate, job));
                 if (next) commit(next, (t) => t / rate, true);
             },
+            denoise: async () => {
+                if (!pcm) return;
+                const next = await run('edit', 'Reducing noise', (job) => reduceNoise(pcm, selection, job));
+                if (next) commit(next, null, true);
+            },
             normalize: async (target: LoudnessTarget) => {
                 if (!pcm) return;
                 const next = await run('edit', `Normalising to ${target} LUFS`, (job) =>
@@ -224,8 +241,12 @@ export function useAudioEditor() {
 
     return {
         sources,
-        /** Size and length of everything that was opened, for the before and after summary. */
-        before: { size: sources.reduce((sum, file) => sum + file.size, 0), duration: openedDuration },
+        /** Size and length of everything that was opened, and the loudness it was opened at. */
+        before: {
+            size: sources.reduce((sum, file) => sum + file.size, 0),
+            duration: openedDuration,
+            loudness: openedLoudness,
+        },
         pcm,
         duration,
         selection,

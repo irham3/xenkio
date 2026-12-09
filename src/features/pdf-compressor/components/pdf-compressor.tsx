@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { DriveLinkImport } from '@/components/shared';
 import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { BatchList } from '@/components/tools/batch-list';
 import type { BatchItem } from '@/hooks/use-batch';
@@ -77,8 +78,9 @@ export function PDFCompressor() {
         const { blob } = result;
         return (
             <>
-                <span className="min-w-0 flex-1 text-xs text-gray-700">
-                    {formatSize(result.compressedSize)}, saved {savedLabel(result)}
+                <span className="min-w-0 flex-1 text-sm text-gray-700">
+                    <span className="font-mono">{formatSize(result.compressedSize)}</span>, saved{' '}
+                    <span className="font-mono font-medium text-affirm">{savedLabel(result)}</span>
                     {result.targetMissed && settings.targetBytes !== null && (
                         <span className="block text-amber-800">
                             Above your {formatSize(settings.targetBytes)} target
@@ -184,7 +186,7 @@ export function PDFCompressor() {
                 <div className="lg:col-span-1">
                     <div className="panel space-y-6 p-5">
                         <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                            <Sliders className="w-4 h-4 text-brand" weight="duotone" />
+                            <Sliders className="w-4 h-4 text-gray-700" weight="duotone" />
                             <h2 className="font-semibold text-ink">Settings</h2>
                         </div>
 
@@ -193,7 +195,7 @@ export function PDFCompressor() {
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
                                     <p className="text-sm font-medium text-gray-700">Compression level</p>
-                                    <span className="text-xs font-medium text-brand capitalize">
+                                    <span className="text-sm font-medium text-ink capitalize">
                                         {custom ? 'Custom' : settings.level}
                                     </span>
                                 </div>
@@ -222,23 +224,21 @@ export function PDFCompressor() {
                                 <div className="space-y-5 pt-4">
                                     <div className="space-y-2">
                                         <div className="flex justify-between">
-                                            <Label htmlFor="pdf-quality" className="text-sm font-medium text-gray-700">
+                                            <Label id="pdf-quality-label" className="text-sm font-medium text-gray-700">
                                                 Image quality
                                             </Label>
-                                            <span className="text-xs font-medium text-brand">
+                                            <span className="font-mono text-sm text-ink">
                                                 {Math.round(profile.quality * 100)}%
                                             </span>
                                         </div>
-                                        <input
-                                            id="pdf-quality"
-                                            type="range"
-                                            min="20"
-                                            max="95"
-                                            step="5"
-                                            value={Math.round(profile.quality * 100)}
+                                        <Slider
+                                            aria-labelledby="pdf-quality-label"
+                                            min={20}
+                                            max={95}
+                                            step={5}
+                                            value={[Math.round(profile.quality * 100)]}
                                             disabled={isProcessing || hasTarget}
-                                            onChange={(e) => updateSettings({ quality: Number(e.target.value) / 100 })}
-                                            className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
+                                            onValueChange={([value]) => updateSettings({ quality: value / 100 })}
                                         />
                                     </div>
                                     <div className="space-y-2">

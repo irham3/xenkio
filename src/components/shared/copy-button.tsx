@@ -46,9 +46,9 @@ export function CopyButton({
             disabled={!value}
         >
             {copied ? (
-                <Check className={cn('h-4 w-4', size === 'sm' && 'h-3 w-3')} weight="duotone" />
+                <Check className={cn('h-4 w-4', size === 'sm' && 'h-3 w-3')} weight="bold" />
             ) : (
-                <Copy className={cn('h-4 w-4', size === 'sm' && 'h-3 w-3')} weight="duotone" />
+                <Copy className={cn('h-4 w-4', size === 'sm' && 'h-3 w-3')} weight="bold" />
             )}
             {showText && size !== 'icon' && (copied ? 'Copied!' : label)}
         </Button>

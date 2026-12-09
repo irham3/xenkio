@@ -244,6 +244,7 @@ export function EditPdfTool() {
                         onRotate={editor.rotatePage}
                         onDuplicate={editor.duplicatePage}
                         onMove={editor.movePage}
+                        onReorder={editor.reorderPage}
                         onRemove={editor.removePage}
                     />
                 </aside>

@@ -11,7 +11,7 @@ One checklist for how a tool behaves from choosing a file to downloading the res
 7. **Errors say what to do**, for example "This PDF is encrypted. Remove its password first", not "Something went wrong".
 8. **Keyboard and phone.** Every control is reachable with Tab and has a visible focus ring. Touch targets are at least 44 px.
 
-Editors such as Edit PDF, Audio Editor and Video Editor are exceptions to rule 1: the person decides what to change, so there is nothing to run first. Video Editor is also an exception to rule 3: Export comes first because a video export takes seconds, then Download is the main button on the result. Record exceptions in the table below instead of bending the tool.
+Editors such as Edit PDF, Audio Editor, Video Editor and the CSV Editor are exceptions to rule 1: the person decides what to change, so there is nothing to run first. Video Editor is also an exception to rule 3: Export comes first because a video export takes seconds, then Download is the main button on the result. Record exceptions in the table below instead of bending the tool.
 
 ## Applied
 
@@ -39,3 +39,4 @@ Observed in the running app on 2026-12-07 by loading the tool, adding a small te
 | Audio Editor | A WAV opened straight into the waveform with Play, zoom, Undo, Redo, selection times and the effects list; Export is the one main button, with progress and Cancel for slow work. | Exception to 1 (editor) |
 | Extract Audio from Video | Same editor opened for a video; the audio track loads into the waveform and Export saves it. | Exception to 1 (editor) |
 | PDF Organizer | Two PDFs were added; thumbnails, quick actions and one Download PDF button appeared with input and saved sizes. Saving shows a Saving state with Cancel, but no percentage. | 6 (no percentage while saving) |
+| CSV Editor and SQL Studio | Checked on 2026-12-10. Files become tables as soon as they are chosen (a one million row, 33 MB CSV in 0.4 s). Cleaning, SQL and charts run only when asked. Export is the one primary button. Loading, queries and exports show elapsed time and Cancel. SQL errors name the line and say what to check. | Exception to 1 (editor) |

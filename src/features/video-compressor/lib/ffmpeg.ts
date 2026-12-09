@@ -1,8 +1,7 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
-import { toBlobURL } from '@ffmpeg/util';
+import { fetchFile, toBlobURL } from '@ffmpeg/util';
 import { whenCachingReady } from '@/lib/service-worker';
 
-export { fetchFile } from '@ffmpeg/util';
 export type { FFmpeg };
 
 // Single-thread core: needs no SharedArrayBuffer, so no COOP/COEP headers.
@@ -115,4 +114,46 @@ export async function runFFmpeg(ffmpeg: FFmpeg, args: string[], onProgress: (rat
 /** Removes files from the engine FS, ignoring ones that are missing or an engine that was terminated. */
 export async function deleteFiles(ffmpeg: FFmpeg, names: string[]): Promise<void> {
     await Promise.all(names.map((name) => ffmpeg.deleteFile(name).catch(() => undefined)));
+}
+
+/** Rejects as soon as `signal` aborts, even while `work` is still running. */
+export function untilAborted<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+        const onAbort = () => reject(signal.reason);
+        signal.addEventListener('abort', onAbort, { once: true });
+        work.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
+    });
+}
+
+export interface StagedInput {
+    path: string;
+    cleanup: () => Promise<void>;
+}
+
+/**
+ * Makes a file visible to ffmpeg. The file is mounted and read in parts, so its size does not matter; where
+ * the engine cannot mount it, the whole file is copied into the engine's memory instead.
+ */
+export async function stageInput(ffmpeg: FFmpeg, file: File, stamp: number): Promise<StagedInput> {
+    // Only a plain extension from the user's file name reaches the ffmpeg FS path
+    const ext = file.name.match(/\.[a-z0-9]{1,5}$/i)?.[0] ?? '.mp4';
+    const mountPoint = `/input_${stamp}`;
+    try {
+        // Loaded here because the package's server build has no FFFSType, and this module is also bundled for the server
+        const { FFFSType } = await import('@ffmpeg/ffmpeg');
+        await ffmpeg.createDir(mountPoint);
+        await ffmpeg.mount(FFFSType.WORKERFS, { blobs: [{ name: `video${ext}`, data: file }] }, mountPoint);
+        return {
+            path: `${mountPoint}/video${ext}`,
+            cleanup: async () => {
+                await ffmpeg.unmount(mountPoint).catch(() => undefined);
+                await ffmpeg.deleteDir(mountPoint).catch(() => undefined);
+            },
+        };
+    } catch {
+        await ffmpeg.deleteDir(mountPoint).catch(() => undefined);
+    }
+    const path = `input_${stamp}${ext}`;
+    await ffmpeg.writeFile(path, await fetchFile(file));
+    return { path, cleanup: () => deleteFiles(ffmpeg, [path]) };
 }

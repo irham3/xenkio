@@ -1,12 +1,12 @@
-import { FFFSType } from '@ffmpeg/ffmpeg';
 import type { BatchJob } from '@/hooks/use-batch';
 import {
     deleteFiles,
-    fetchFile,
     getFFmpeg,
     runFFmpeg,
+    stageInput,
     terminateFFmpeg,
-    type FFmpeg,
+    untilAborted,
+    type StagedInput,
 } from '@/features/video-compressor/lib/ffmpeg';
 import { readFileDuration } from './duration';
 
@@ -35,46 +35,6 @@ export const DEFAULT_GIF_SETTINGS: GifSettings = {
 
 export const MIN_CLIP = 0.5;
 export const MAX_CLIP = 30;
-
-/** Rejects as soon as `signal` aborts, even while `work` is still running. */
-function untilAborted<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
-    return new Promise<T>((resolve, reject) => {
-        const onAbort = () => reject(signal.reason);
-        signal.addEventListener('abort', onAbort, { once: true });
-        work.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
-    });
-}
-
-interface StagedInput {
-    path: string;
-    cleanup: () => Promise<void>;
-}
-
-/**
- * Makes the video visible to ffmpeg. The file is mounted and read in parts, so its size does not matter; where
- * the engine cannot mount it, the whole file is copied into the engine's memory instead.
- */
-async function stageInput(ffmpeg: FFmpeg, file: File, stamp: number): Promise<StagedInput> {
-    // Only a plain extension from the user's file name reaches the ffmpeg FS path
-    const ext = file.name.match(/\.[a-z0-9]{1,5}$/i)?.[0] ?? '.mp4';
-    const mountPoint = `/input_${stamp}`;
-    try {
-        await ffmpeg.createDir(mountPoint);
-        await ffmpeg.mount(FFFSType.WORKERFS, { blobs: [{ name: `video${ext}`, data: file }] }, mountPoint);
-        return {
-            path: `${mountPoint}/video${ext}`,
-            cleanup: async () => {
-                await ffmpeg.unmount(mountPoint).catch(() => undefined);
-                await ffmpeg.deleteDir(mountPoint).catch(() => undefined);
-            },
-        };
-    } catch {
-        await ffmpeg.deleteDir(mountPoint).catch(() => undefined);
-    }
-    const path = `input_${stamp}${ext}`;
-    await ffmpeg.writeFile(path, await fetchFile(file));
-    return { path, cleanup: () => deleteFiles(ffmpeg, [path]) };
-}
 
 /** The clip inside a video of `length` seconds: as asked for, but never past the start or end. */
 function clipWithin(settings: GifSettings, length: number) {

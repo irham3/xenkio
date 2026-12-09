@@ -74,13 +74,13 @@ export function DataTable({
         <div className="panel overflow-hidden flex flex-col">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between px-5 py-3 border-b border-gray-100 gap-3 shrink-0">
                 <div className="flex items-center gap-2">
-                    <Table className="w-4 h-4 text-gray-400" weight="duotone" />
+                    <Table className="w-4 h-4 text-gray-400" weight="bold" />
                     <h3 className="text-sm font-semibold text-gray-700">Data preview</h3>
                     <span className="text-xs text-gray-400">{filteredRows.length} rows</span>
                 </div>
                 <div className="relative group min-w-60">
                     <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-700 transition-colors">
-                        <Funnel className="w-3.5 h-3.5" weight="duotone" />
+                        <Funnel className="w-3.5 h-3.5" weight="bold" />
                     </div>
                     <input
                         type="text"
@@ -96,7 +96,7 @@ export function DataTable({
                             onClick={() => setSearchQuery('')}
                             className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-gray-500 hover:text-ink"
                         >
-                            <X className="w-3.5 h-3.5" weight="duotone" />
+                            <X className="w-3.5 h-3.5" weight="bold" />
                         </button>
                     )}
                 </div>
@@ -110,7 +110,7 @@ export function DataTable({
                             onClick={() => onOverrideChange(col.name, { hidden: false })}
                             className="flex min-h-11 items-center gap-1 px-3 py-1 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50"
                         >
-                            <Plus className="w-3 h-3" weight="duotone" />
+                            <Plus className="w-3 h-3" weight="bold" />
                             {col.name}
                         </button>
                     ))}
@@ -138,7 +138,7 @@ export function DataTable({
                                             >
                                                 <TextT
                                                     className={`w-3.5 h-3.5 ${col.type === 'numeric' ? 'text-primary-700' : col.type === 'date' ? 'text-ink' : 'text-gray-500'}`}
-                                                    weight="duotone"
+                                                    weight="bold"
                                                 />
                                                 {h}
                                                 <ArrowsDownUp
@@ -147,7 +147,7 @@ export function DataTable({
                                                             ? 'text-primary-700'
                                                             : 'text-gray-300 group-hover:text-gray-400'
                                                     }`}
-                                                    weight="duotone"
+                                                    weight="bold"
                                                 />
                                             </button>
                                             <button
@@ -156,7 +156,7 @@ export function DataTable({
                                                 aria-expanded={editingCol === h}
                                                 className="md:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 p-1 hover:bg-gray-200 rounded text-gray-400 transition-opacity"
                                             >
-                                                <CaretDown className="w-3 h-3" weight="duotone" />
+                                                <CaretDown className="w-3 h-3" weight="bold" />
                                             </button>
                                         </div>
                                         {editingCol === h && (
@@ -189,7 +189,7 @@ export function DataTable({
                                                         }}
                                                         className="w-full flex min-h-11 items-center gap-2 px-3 py-1.5 text-xs text-error-600 hover:bg-error-50"
                                                     >
-                                                        <EyeSlash className="w-3.5 h-3.5" weight="duotone" />
+                                                        <EyeSlash className="w-3.5 h-3.5" weight="bold" />
                                                         Hide column
                                                     </button>
                                                 </div>

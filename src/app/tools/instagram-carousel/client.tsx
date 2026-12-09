@@ -125,7 +125,7 @@ export function InstagramCarouselClient() {
                                             {isExporting ? (
                                                 <SpinnerGap className="mr-2 h-5 w-5 animate-spin" />
                                             ) : (
-                                                <DownloadSimple className="mr-2 h-5 w-5" weight="duotone" />
+                                                <DownloadSimple className="mr-2 h-5 w-5" weight="bold" />
                                             )}
                                             Export carousel
                                         </Button>
@@ -172,12 +172,12 @@ export function InstagramCarouselClient() {
                 <div className="mt-3 flex items-center">
                     <div className="flex items-center gap-0.5 text-xs font-medium text-gray-600 bg-surface border border-gray-200 px-3 py-1.5 rounded-full">
                         <span className="flex items-center gap-1.5 px-2">
-                            <Gear className="w-3.5 h-3.5 text-gray-500" weight="duotone" />
+                            <Gear className="w-3.5 h-3.5 text-gray-500" weight="bold" />
                             <span>{config.size}</span>
                         </span>
                         <span className="w-px h-3 bg-gray-200 mx-1" />
                         <span className="flex items-center gap-1.5 px-2">
-                            <Stack className="w-3.5 h-3.5 text-gray-500" weight="duotone" />
+                            <Stack className="w-3.5 h-3.5 text-gray-500" weight="bold" />
                             <span>{config.slideCount} slides</span>
                         </span>
                     </div>

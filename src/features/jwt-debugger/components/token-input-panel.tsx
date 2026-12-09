@@ -177,7 +177,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                                 </select>
                                 <CaretDown
                                     className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
-                                    weight="duotone"
+                                    weight="bold"
                                 />
                             </div>
                         </div>
@@ -193,7 +193,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                     <>
                         <div className="relative group">
                             <div className="absolute left-3 top-0 bottom-0 flex items-center justify-center text-gray-400 pointer-events-none">
-                                <Lock className="w-4 h-4" weight="duotone" />
+                                <Lock className="w-4 h-4" weight="bold" />
                             </div>
                             <input
                                 id="jwt-key"

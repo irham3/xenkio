@@ -228,7 +228,7 @@ export function MergePdfClient() {
                             onClick={clearAll}
                             className="h-11 text-gray-600 hover:text-error-600"
                         >
-                            <Trash className="w-4 h-4 mr-2" weight="duotone" />
+                            <Trash className="w-4 h-4 mr-2" weight="bold" />
                             Clear all
                         </Button>
                     </div>
@@ -238,8 +238,8 @@ export function MergePdfClient() {
                     <div
                         {...getRootProps()}
                         className={cn(
-                            'relative min-h-100 rounded-3xl border-2 border-dashed p-4 transition-colors sm:p-6 lg:col-span-3',
-                            isDragActive ? 'border-primary bg-primary-50' : 'border-gray-300',
+                            'dropzone relative min-h-100 p-4 sm:p-6 lg:col-span-3',
+                            isDragActive && 'border-primary bg-primary-100',
                         )}
                     >
                         <input {...getInputProps()} />
@@ -263,7 +263,7 @@ export function MergePdfClient() {
                                     className="relative w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] dropzone p-4 cursor-pointer flex flex-col items-center justify-center text-center min-h-50"
                                     onClick={open}
                                 >
-                                    <Plus className="mb-2 size-7 text-brand" weight="duotone" />
+                                    <Plus className="mb-2 size-7 text-brand" weight="bold" />
                                     <span className="text-sm font-medium text-ink">Add PDF</span>
                                 </motion.button>
                             </div>

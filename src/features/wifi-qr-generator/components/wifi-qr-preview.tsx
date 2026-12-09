@@ -116,17 +116,17 @@ export function WifiQrPreview({ config, onDownload }: WifiQrPreviewProps) {
                 <div className="absolute top-2 right-2 z-10" aria-live="polite">
                     {scanStatus === 'checking' ? (
                         <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold">
-                            <CircleNotch className="w-3 h-3 animate-spin" weight="duotone" />
+                            <CircleNotch className="w-3 h-3 animate-spin" weight="bold" />
                             Validating...
                         </div>
                     ) : scanStatus === 'ok' ? (
                         <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-success-50 text-success-700 text-xs font-semibold border border-success-100">
-                            <CheckCircle className="w-3 h-3" weight="duotone" />
+                            <CheckCircle className="w-3 h-3" weight="bold" />
                             Safe to scan
                         </div>
                     ) : scanStatus === 'fail' ? (
                         <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-error-50 text-error-600 text-xs font-semibold">
-                            <XCircle className="w-3 h-3" weight="duotone" />
+                            <XCircle className="w-3 h-3" weight="bold" />
                             Unscannable
                         </div>
                     ) : null}
@@ -166,7 +166,7 @@ export function WifiQrPreview({ config, onDownload }: WifiQrPreviewProps) {
                     PNG
                 </Button>
                 <Button onClick={() => onDownload('svg', svgId)} variant="outline" className="w-full">
-                    <FileCode className="mr-2 h-4 w-4" weight="duotone" />
+                    <FileCode className="mr-2 h-4 w-4" weight="bold" />
                     SVG
                 </Button>
             </div>

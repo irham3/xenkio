@@ -65,7 +65,7 @@ export function LinkRow({ link, onEdit, onDelete, onRemoveFromList }: LinkRowPro
                         >
                             {link.shortUrl}
                         </a>
-                        <ArrowSquareOut className="h-3 w-3 text-gray-600 shrink-0" weight="duotone" />
+                        <ArrowSquareOut className="h-3 w-3 text-gray-600 shrink-0" weight="bold" />
                     </div>
                     {!editing && <p className="text-xs text-gray-600 truncate">{truncate(link.originalUrl, 70)}</p>}
                     <p className="text-xs text-gray-600">{formatDate(link.createdAt)}</p>
@@ -89,7 +89,7 @@ export function LinkRow({ link, onEdit, onDelete, onRemoveFromList }: LinkRowPro
                         className="p-1.5 rounded-lg text-gray-600 hover:text-ink hover:bg-gray-100 transition-colors cursor-pointer disabled:opacity-50"
                         aria-label="Edit destination"
                     >
-                        <PencilSimple className="h-4 w-4" weight="duotone" />
+                        <PencilSimple className="h-4 w-4" weight="bold" />
                     </button>
                     <button
                         type="button"
@@ -99,9 +99,9 @@ export function LinkRow({ link, onEdit, onDelete, onRemoveFromList }: LinkRowPro
                         aria-label="Delete link"
                     >
                         {busy ? (
-                            <CircleNotch className="h-4 w-4 animate-spin" weight="duotone" />
+                            <CircleNotch className="h-4 w-4 animate-spin" weight="bold" />
                         ) : (
-                            <Trash className="h-4 w-4" weight="duotone" />
+                            <Trash className="h-4 w-4" weight="bold" />
                         )}
                     </button>
                 </div>
@@ -134,7 +134,7 @@ export function LinkRow({ link, onEdit, onDelete, onRemoveFromList }: LinkRowPro
 
             {error && (
                 <p role="alert" className="flex items-start gap-1.5 text-xs text-error-600">
-                    <WarningCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" weight="duotone" />
+                    <WarningCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" weight="bold" />
                     {error}
                 </p>
             )}

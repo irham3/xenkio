@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Copy, Check, Plus, Trash, Shuffle } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { Slider } from '@/components/ui/slider';
 
 type FlexDirection = 'row' | 'row-reverse' | 'column' | 'column-reverse';
 type FlexWrap = 'nowrap' | 'wrap' | 'wrap-reverse';
@@ -468,25 +469,23 @@ export function FlexboxGenerator() {
                                     <Label className="text-sm font-semibold text-ink">Gap</Label>
                                     <span className="text-xs text-gray-600 tabular-nums">{container.gap}px</span>
                                 </div>
-                                <input
-                                    type="range"
+                                <Slider
                                     min={0}
                                     max={48}
-                                    value={container.gap}
-                                    onChange={(e) => updateContainer('gap', parseInt(e.target.value))}
+                                    value={[container.gap]}
+                                    onValueChange={([v]) => updateContainer('gap', v)}
                                     aria-label="Gap"
-                                    className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                 />
                             </div>
 
                             {/* Action Buttons */}
                             <div className="flex gap-2 pt-2">
                                 <Button variant="outline" onClick={handleRandom} className="flex-1 gap-1.5">
-                                    <Shuffle className="w-4 h-4" weight="duotone" />
+                                    <Shuffle className="w-4 h-4" weight="bold" />
                                     Random
                                 </Button>
                                 <Button variant="outline" onClick={addItem} className="flex-1 gap-1.5">
-                                    <Plus className="w-4 h-4" weight="duotone" />
+                                    <Plus className="w-4 h-4" weight="bold" />
                                     Add item
                                 </Button>
                             </div>
@@ -553,7 +552,7 @@ export function FlexboxGenerator() {
                                                 )}
                                                 aria-label={`Remove item ${index + 1}`}
                                             >
-                                                <Trash className="w-3.5 h-3.5" weight="duotone" />
+                                                <Trash className="w-3.5 h-3.5" weight="bold" />
                                             </button>
                                         </div>
                                     ))}
@@ -575,18 +574,16 @@ export function FlexboxGenerator() {
                                                         {selectedItemData.flexGrow}
                                                     </span>
                                                 </div>
-                                                <input
-                                                    type="range"
+                                                <Slider
                                                     min={0}
                                                     max={5}
-                                                    value={selectedItemData.flexGrow}
-                                                    onChange={(e) =>
+                                                    value={[selectedItemData.flexGrow]}
+                                                    onValueChange={([v]) =>
                                                         updateItem(selectedItemData.id, {
-                                                            flexGrow: parseInt(e.target.value),
+                                                            flexGrow: v,
                                                         })
                                                     }
                                                     aria-label="Flex grow"
-                                                    className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                                 />
                                             </div>
                                             <div className="space-y-1">
@@ -596,18 +593,16 @@ export function FlexboxGenerator() {
                                                         {selectedItemData.flexShrink}
                                                     </span>
                                                 </div>
-                                                <input
-                                                    type="range"
+                                                <Slider
                                                     min={0}
                                                     max={5}
-                                                    value={selectedItemData.flexShrink}
-                                                    onChange={(e) =>
+                                                    value={[selectedItemData.flexShrink]}
+                                                    onValueChange={([v]) =>
                                                         updateItem(selectedItemData.id, {
-                                                            flexShrink: parseInt(e.target.value),
+                                                            flexShrink: v,
                                                         })
                                                     }
                                                     aria-label="Flex shrink"
-                                                    className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                                 />
                                             </div>
                                         </div>
@@ -620,16 +615,12 @@ export function FlexboxGenerator() {
                                                     {selectedItemData.order}
                                                 </span>
                                             </div>
-                                            <input
-                                                type="range"
+                                            <Slider
                                                 min={-5}
                                                 max={5}
-                                                value={selectedItemData.order}
-                                                onChange={(e) =>
-                                                    updateItem(selectedItemData.id, { order: parseInt(e.target.value) })
-                                                }
+                                                value={[selectedItemData.order]}
+                                                onValueChange={([v]) => updateItem(selectedItemData.id, { order: v })}
                                                 aria-label="Order"
-                                                className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                             />
                                         </div>
 
@@ -686,9 +677,9 @@ export function FlexboxGenerator() {
                                         )}
                                     >
                                         {copied ? (
-                                            <Check className="w-3 h-3" weight="duotone" />
+                                            <Check className="w-3 h-3" weight="bold" />
                                         ) : (
-                                            <Copy className="w-3 h-3" weight="duotone" />
+                                            <Copy className="w-3 h-3" weight="bold" />
                                         )}
                                         {copied ? 'Copied' : 'Copy CSS'}
                                     </Button>

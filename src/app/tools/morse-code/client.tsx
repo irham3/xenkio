@@ -36,9 +36,9 @@ export default function MorseCodeClient() {
                         className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium text-ink transition-colors aria-selected:bg-solid aria-selected:text-white sm:flex-none"
                     >
                         {mode.id === 'encode' ? (
-                            <FileCode className="w-4 h-4" weight="duotone" />
+                            <FileCode className="w-4 h-4" weight="bold" />
                         ) : (
-                            <FileText className="w-4 h-4" weight="duotone" />
+                            <FileText className="w-4 h-4" weight="bold" />
                         )}
                         {mode.name}
                     </button>
@@ -80,7 +80,7 @@ export default function MorseCodeClient() {
                             disabled={!result?.output || !!result.error}
                             className="flex-1 gap-2"
                         >
-                            <ArrowsLeftRight className="w-4 h-4" weight="duotone" />
+                            <ArrowsLeftRight className="w-4 h-4" weight="bold" />
                             Swap
                         </Button>
                         <ClearButton
@@ -111,9 +111,9 @@ export default function MorseCodeClient() {
                                 className="gap-2"
                             >
                                 {isPlaying ? (
-                                    <Stop className="w-4 h-4" weight="duotone" />
+                                    <Stop className="w-4 h-4" weight="bold" />
                                 ) : (
-                                    <Play className="w-4 h-4" weight="duotone" />
+                                    <Play className="w-4 h-4" weight="bold" />
                                 )}
                                 {isPlaying ? 'Stop' : 'Play'}
                             </Button>
@@ -138,7 +138,7 @@ export default function MorseCodeClient() {
                             >
                                 {result?.error ? (
                                     <div className="flex h-full flex-col items-center justify-center gap-3 py-8 font-sans">
-                                        <WarningCircle className="h-8 w-8" weight="duotone" />
+                                        <WarningCircle className="h-8 w-8" weight="bold" />
                                         <p className="font-semibold">
                                             {options.mode === 'encode' ? 'Encoding error' : 'Decoding error'}
                                         </p>

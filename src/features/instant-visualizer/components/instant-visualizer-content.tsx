@@ -187,7 +187,7 @@ export function InstantVisualizerContent(): React.ReactElement {
                         role="alert"
                         className="flex items-start gap-2 p-4 bg-error-50 border border-red-100 rounded-xl text-error-600 text-sm animate-in fade-in slide-in-from-top-2 duration-300"
                     >
-                        <WarningCircle className="w-5 h-5 shrink-0" weight="duotone" />
+                        <WarningCircle className="w-5 h-5 shrink-0" weight="bold" />
                         <p className="leading-relaxed">{error}</p>
                     </div>
                 )}
@@ -201,7 +201,7 @@ export function InstantVisualizerContent(): React.ReactElement {
             {/* Toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-3 animate-in fade-in duration-500">
                 <div className="flex items-center gap-2">
-                    <ChartBar className="w-5 h-5 text-primary-700" weight="duotone" />
+                    <ChartBar className="w-5 h-5 text-primary-700" weight="bold" />
                     <h2 className="text-base font-semibold text-ink">Dashboard</h2>
                     <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
                         {analysis.rows.length} rows
@@ -213,21 +213,21 @@ export function InstantVisualizerContent(): React.ReactElement {
                         onClick={() => setShowPivotPanel(!showPivotPanel)}
                         className="flex min-h-11 items-center gap-1.5 text-xs text-primary-600 hover:text-primary-700 px-3 py-1.5 rounded-full hover:bg-primary-50 transition-colors font-medium border border-primary-200"
                     >
-                        <Plus className="w-3.5 h-3.5" weight="duotone" />
+                        <Plus className="w-3.5 h-3.5" weight="bold" />
                         Add chart
                     </button>
                     <button
                         onClick={handleEditData}
                         className="flex min-h-11 items-center gap-1.5 text-xs text-gray-600 hover:text-ink px-3 py-1.5 rounded-full hover:bg-gray-100 transition-colors font-medium border border-gray-200"
                     >
-                        <Table className="w-3.5 h-3.5" weight="duotone" />
+                        <Table className="w-3.5 h-3.5" weight="bold" />
                         Edit data
                     </button>
                     <button
                         onClick={() => clearDialogRef.current?.showModal()}
                         className="flex min-h-11 items-center gap-1.5 text-xs text-gray-500 hover:text-error-600 px-3 py-1.5 rounded-full hover:bg-error-50 transition-colors font-medium"
                     >
-                        <Trash className="w-3.5 h-3.5" weight="duotone" />
+                        <Trash className="w-3.5 h-3.5" weight="bold" />
                         Clear data
                     </button>
                 </div>

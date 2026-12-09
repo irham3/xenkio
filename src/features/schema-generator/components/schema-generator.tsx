@@ -95,7 +95,7 @@ export function SchemaGenerator() {
                 <div className="space-y-6 min-w-0">
                     <div className="panel p-6 md:p-8">
                         <h3 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">
-                            <Code className="h-5 w-5 text-brand" weight="duotone" />
+                            <Code className="h-5 w-5 text-brand" weight="bold" />
                             Schema type
                         </h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -132,9 +132,9 @@ export function SchemaGenerator() {
                         <div className="panel p-6 md:p-8 space-y-5">
                             <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
                                 {type === 'article' ? (
-                                    <Newspaper className="h-5 w-5 text-brand" weight="duotone" />
+                                    <Newspaper className="h-5 w-5 text-brand" weight="bold" />
                                 ) : (
-                                    <Globe className="h-5 w-5 text-brand" weight="duotone" />
+                                    <Globe className="h-5 w-5 text-brand" weight="bold" />
                                 )}
                                 Fields
                             </h3>
@@ -205,7 +205,7 @@ export function SchemaGenerator() {
                         <div className="panel p-6 md:p-8">
                             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                                 <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                                    <Question className="h-5 w-5 text-brand" weight="duotone" />
+                                    <Question className="h-5 w-5 text-brand" weight="bold" />
                                     FAQ items
                                 </h3>
                                 <Button
@@ -213,7 +213,7 @@ export function SchemaGenerator() {
                                     variant="outline"
                                     className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-brand hover:border-primary-200 cursor-pointer"
                                 >
-                                    <Plus className="h-4 w-4 mr-1" weight="duotone" />
+                                    <Plus className="h-4 w-4 mr-1" weight="bold" />
                                     Add FAQ
                                 </Button>
                             </div>
@@ -232,7 +232,7 @@ export function SchemaGenerator() {
                                                     onClick={() => removeFaq(item.id)}
                                                     className="p-1.5 rounded-lg text-gray-600 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                                 >
-                                                    <Trash className="h-3.5 w-3.5" weight="duotone" />
+                                                    <Trash className="h-3.5 w-3.5" weight="bold" />
                                                 </button>
                                             )}
                                         </div>
@@ -257,7 +257,7 @@ export function SchemaGenerator() {
 
                     <div className="panel p-6 md:p-8">
                         <h3 className="text-lg font-semibold text-ink flex items-center gap-2 mb-2">
-                            <Info className="h-5 w-5 text-brand" weight="duotone" />
+                            <Info className="h-5 w-5 text-brand" weight="bold" />
                             Google Search
                         </h3>
                         <p className="text-sm text-gray-600 leading-relaxed">{GOOGLE_NOTES[type]}</p>
@@ -270,7 +270,7 @@ export function SchemaGenerator() {
                             <h3 className="text-lg font-semibold text-ink">Generated JSON-LD</h3>
                             <div className="flex items-center gap-2">
                                 <Button onClick={resetConfig} variant="outline">
-                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1" weight="duotone" />
+                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1" weight="bold" />
                                     Reset
                                 </Button>
                                 <CopyButton value={output} label="Copy" className="min-h-11 rounded-full" />
@@ -294,7 +294,7 @@ export function SchemaGenerator() {
                             >
                                 {warnings.map((warning) => (
                                     <li key={warning} className="flex items-start gap-2">
-                                        <Warning className="h-4 w-4 shrink-0" weight="duotone" />
+                                        <Warning className="h-4 w-4 shrink-0" weight="bold" />
                                         {warning}
                                     </li>
                                 ))}
@@ -308,7 +308,7 @@ export function SchemaGenerator() {
                                 'bg-solid hover:bg-solid-hover text-white transition-colors',
                             )}
                         >
-                            <DownloadSimple className="h-5 w-5 mr-2" weight="duotone" />
+                            <DownloadSimple className="h-5 w-5 mr-2" weight="bold" />
                             Download schema-markup.html
                         </Button>
 

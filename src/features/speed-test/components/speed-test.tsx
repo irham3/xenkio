@@ -257,7 +257,7 @@ export function SpeedTest() {
                                         <p className="text-xs font-semibold text-gray-600 mt-0.5">ms</p>
                                     </>
                                 ) : (
-                                    <WifiHigh className="w-7 h-7 text-gray-300" weight="duotone" />
+                                    <WifiHigh className="w-7 h-7 text-gray-300" weight="bold" />
                                 )}
                             </div>
                             <p className="text-sm font-semibold text-gray-600">Ping</p>
@@ -281,7 +281,7 @@ export function SpeedTest() {
                             role="alert"
                             className="flex items-start gap-3 bg-error-50 border border-error-500/20 rounded-xl p-4 max-w-md mx-auto"
                         >
-                            <Warning className="w-5 h-5 text-error-600 shrink-0 mt-0.5" weight="duotone" />
+                            <Warning className="w-5 h-5 text-error-600 shrink-0 mt-0.5" weight="bold" />
                             <p className="text-sm text-error-600">{state.error}</p>
                         </div>
                     )}
@@ -300,7 +300,7 @@ export function SpeedTest() {
                                 size="lg"
                                 className="gap-2 px-10 bg-solid hover:bg-solid-hover text-white rounded-full text-base font-semibold transition-colors"
                             >
-                                <Play className="w-5 h-5" weight="duotone" />
+                                <Play className="w-5 h-5" weight="bold" />
                                 Start test
                             </Button>
                         ) : isDone ? (
@@ -310,7 +310,7 @@ export function SpeedTest() {
                                 size="lg"
                                 className="gap-2 px-8 rounded-full border-gray-200 hover:bg-gray-50 font-semibold"
                             >
-                                <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
+                                <ArrowCounterClockwise className="w-4 h-4" weight="bold" />
                                 Test again
                             </Button>
                         ) : (
@@ -319,7 +319,7 @@ export function SpeedTest() {
                                 variant="outline"
                                 className="gap-2 border-gray-200 hover:bg-gray-50 text-gray-600"
                             >
-                                <ArrowCounterClockwise className="w-3.5 h-3.5" weight="duotone" />
+                                <ArrowCounterClockwise className="w-3.5 h-3.5" weight="bold" />
                                 Cancel
                             </Button>
                         )}
@@ -331,7 +331,7 @@ export function SpeedTest() {
             {(isDone || isRunning) && (
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <StatPill
-                        icon={<WifiHigh className="w-5 h-5 text-brand" weight="duotone" />}
+                        icon={<WifiHigh className="w-5 h-5 text-brand" weight="bold" />}
                         label="Ping"
                         value={result.ping !== null ? `${result.ping} ms` : '—'}
                         ratingLabel={pingRating.label}
@@ -339,7 +339,7 @@ export function SpeedTest() {
                         ratingBg={pingRating.bgColor}
                     />
                     <StatPill
-                        icon={<Pulse className="w-5 h-5 text-brand" weight="duotone" />}
+                        icon={<Pulse className="w-5 h-5 text-brand" weight="bold" />}
                         label="Jitter"
                         value={result.jitter !== null ? `${result.jitter} ms` : '—'}
                         ratingLabel={jitterRating.label}
@@ -347,7 +347,7 @@ export function SpeedTest() {
                         ratingBg={jitterRating.bgColor}
                     />
                     <StatPill
-                        icon={<DownloadSimple className="w-5 h-5 text-brand" weight="duotone" />}
+                        icon={<DownloadSimple className="w-5 h-5 text-brand" weight="bold" />}
                         label="Download"
                         value={formatSpeed(result.download)}
                         ratingLabel={downloadRating.label}
@@ -355,7 +355,7 @@ export function SpeedTest() {
                         ratingBg={downloadRating.bgColor}
                     />
                     <StatPill
-                        icon={<UploadSimple className="w-5 h-5 text-brand" weight="duotone" />}
+                        icon={<UploadSimple className="w-5 h-5 text-brand" weight="bold" />}
                         label="Upload"
                         value={formatSpeed(result.upload)}
                         ratingLabel={uploadRating.label}

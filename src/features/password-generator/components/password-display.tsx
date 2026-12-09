@@ -80,7 +80,7 @@ export function PasswordDisplay({ password, strength, onGenerate }: PasswordDisp
                         onClick={onGenerate}
                         className="rounded-xl px-6 h-12 bg-surface text-gray-700 border-2 border-gray-200 hover:border-primary-500 hover:text-primary-600 hover:bg-primary-50 transition-colors shadow-sm cursor-pointer"
                     >
-                        <ArrowsClockwise className="mr-2 h-5 w-5" weight="duotone" />
+                        <ArrowsClockwise className="mr-2 h-5 w-5" weight="bold" />
                         Regenerate
                     </Button>
 
@@ -104,7 +104,7 @@ export function PasswordDisplay({ password, strength, onGenerate }: PasswordDisp
                     </span>
                     {strength.feedback.length > 0 && (
                         <span className="text-xs text-error-600 flex items-center gap-1">
-                            <ShieldWarning className="h-3 w-3" weight="duotone" />
+                            <ShieldWarning className="h-3 w-3" weight="bold" />
                             {strength.feedback[0]}
                         </span>
                     )}

@@ -113,16 +113,16 @@ function SortableRow({ event, index, isRunning, onRemove, onUpdate, onAdjust, on
                 aria-label={`Reorder ${event.title}`}
                 className="cursor-grab active:cursor-grabbing touch-none text-gray-300 hover:text-gray-600 shrink-0"
             >
-                <DotsSixVertical className="w-4 h-4" weight="duotone" />
+                <DotsSixVertical className="w-4 h-4" weight="bold" />
             </button>
 
             {/* Status Icon */}
             <div className="shrink-0 w-6 h-6 flex items-center justify-center">
-                {event.status === 'completed' && <Check className="w-4 h-4 text-success-600" weight="duotone" />}
+                {event.status === 'completed' && <Check className="w-4 h-4 text-success-600" weight="bold" />}
                 {event.status === 'ongoing' && (
-                    <Play className="w-4 h-4 text-success-600 fill-success-600" weight="duotone" />
+                    <Play className="w-4 h-4 text-success-600 fill-success-600" weight="bold" />
                 )}
-                {event.status === 'upcoming' && <Clock className="w-4 h-4 text-gray-300" weight="duotone" />}
+                {event.status === 'upcoming' && <Clock className="w-4 h-4 text-gray-300" weight="bold" />}
             </div>
 
             {/* Time & Delay Badge */}
@@ -230,7 +230,7 @@ function SortableRow({ event, index, isRunning, onRemove, onUpdate, onAdjust, on
                     title="−1 minute"
                     aria-label="Subtract one minute"
                 >
-                    <Minus className="w-3 h-3" weight="duotone" />
+                    <Minus className="w-3 h-3" weight="bold" />
                 </button>
                 <span className="text-xs font-mono text-gray-600 w-8 text-center">{event.durationMinutes}m</span>
                 <button
@@ -239,7 +239,7 @@ function SortableRow({ event, index, isRunning, onRemove, onUpdate, onAdjust, on
                     title="+1 minute"
                     aria-label="Add one minute"
                 >
-                    <Plus className="w-3 h-3" weight="duotone" />
+                    <Plus className="w-3 h-3" weight="bold" />
                 </button>
             </div>
 
@@ -252,7 +252,7 @@ function SortableRow({ event, index, isRunning, onRemove, onUpdate, onAdjust, on
                     title="Edit"
                     aria-label={`Edit ${event.title}`}
                 >
-                    <PencilSimple className="w-3.5 h-3.5" weight="duotone" />
+                    <PencilSimple className="w-3.5 h-3.5" weight="bold" />
                 </button>
                 {isRunning && event.status === 'upcoming' && (
                     <button
@@ -261,7 +261,7 @@ function SortableRow({ event, index, isRunning, onRemove, onUpdate, onAdjust, on
                         title="Jump to this session"
                         aria-label={`Jump to ${event.title}`}
                     >
-                        <CaretRight className="w-4 h-4" weight="duotone" />
+                        <CaretRight className="w-4 h-4" weight="bold" />
                     </button>
                 )}
                 <button
@@ -270,7 +270,7 @@ function SortableRow({ event, index, isRunning, onRemove, onUpdate, onAdjust, on
                     title="Remove"
                     aria-label={`Remove ${event.title}`}
                 >
-                    <Trash className="w-3.5 h-3.5" weight="duotone" />
+                    <Trash className="w-3.5 h-3.5" weight="bold" />
                 </button>
             </div>
         </div>
@@ -402,7 +402,7 @@ export function EventList({
                     onClick={() => setShowAddForm(true)}
                     className="mt-3 w-full flex items-center justify-center gap-2 py-2.5 border border-dashed border-gray-200 rounded-xl text-sm text-gray-400 hover:text-primary-600 hover:border-primary-300 transition-colors"
                 >
-                    <Plus className="w-4 h-4" weight="duotone" />
+                    <Plus className="w-4 h-4" weight="bold" />
                     Add session
                 </button>
             )}

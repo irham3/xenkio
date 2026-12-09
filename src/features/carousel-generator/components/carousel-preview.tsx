@@ -143,7 +143,7 @@ export function CarouselPreview({
                             className="p-1.5 hover:bg-gray-700 text-gray-400 hover:text-white rounded-md transition-colors"
                             onClick={() => setZoom((z) => Math.max(0.05, z - 0.05))}
                         >
-                            <Minus size={14} weight="duotone" />
+                            <Minus size={14} weight="bold" />
                         </button>
                         <span className="text-xs font-mono w-10 text-center text-gray-300 select-none">
                             {Math.round(zoom * 100)}%
@@ -154,7 +154,7 @@ export function CarouselPreview({
                             className="p-1.5 hover:bg-gray-700 text-gray-400 hover:text-white rounded-md transition-colors"
                             onClick={() => setZoom((z) => Math.min(1.5, z + 0.05))}
                         >
-                            <Plus size={14} weight="duotone" />
+                            <Plus size={14} weight="bold" />
                         </button>
                     </div>
                 </div>
@@ -256,7 +256,7 @@ export function CarouselPreview({
                                                 onMouseDown={(e) => handleStart(e, img.id, 'rotate')}
                                                 onTouchStart={(e) => handleStart(e, img.id, 'rotate')}
                                             >
-                                                <ArrowClockwise size={14} weight="duotone" />
+                                                <ArrowClockwise size={14} weight="bold" />
                                             </div>
 
                                             {/* Connecting line to rotate handle */}
@@ -271,7 +271,7 @@ export function CarouselPreview({
                                                 onMouseDown={(e) => e.stopPropagation()}
                                                 onTouchStart={(e) => e.stopPropagation()}
                                             >
-                                                <Trash size={12} weight="duotone" />
+                                                <Trash size={12} weight="bold" />
                                             </button>
                                         </>
                                     )}

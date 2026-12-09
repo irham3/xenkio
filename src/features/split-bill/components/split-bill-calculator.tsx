@@ -74,7 +74,7 @@ export function SplitBillCalculator() {
                     {/* Unified Top Banner / Settings */}
                     <div className="panel p-5">
                         <div className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-50">
-                            <Sliders className="w-5 h-5 text-gray-600" weight="duotone" />
+                            <Sliders className="w-5 h-5 text-gray-600" weight="bold" />
                             <h3 className="font-semibold text-ink">Global settings</h3>
                         </div>
 
@@ -207,7 +207,7 @@ export function SplitBillCalculator() {
                                         htmlFor="pay-name"
                                         className="text-xs font-semibold text-gray-600 flex items-center gap-1.5"
                                     >
-                                        <User className="w-3 h-3 text-gray-400" weight="duotone" />
+                                        <User className="w-3 h-3 text-gray-400" weight="bold" />
                                         Account name
                                     </label>
                                     <input

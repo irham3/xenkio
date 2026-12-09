@@ -93,7 +93,7 @@ export function CompareSlider({ original, modified, className }: CompareSliderPr
                 onTouchStart={onTouchStart}
             >
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-surface rounded-full shadow-medium flex items-center justify-center text-gray-400 transition-transform">
-                    <ArrowsLeftRight weight="duotone" size={16} />
+                    <ArrowsLeftRight weight="bold" size={16} />
                 </div>
             </div>
 

@@ -31,7 +31,7 @@ export function ZipUploader({ onUpload }: ZipUploaderProps) {
         >
             <input {...getInputProps()} />
             <div className="flex flex-col items-center justify-center text-center gap-4">
-                <FileArchive className="size-10 text-brand" weight="duotone" />
+                <FileArchive className="size-10 text-brand" weight="bold" />
                 <div className="space-y-2">
                     <h2 className="text-lg font-semibold text-ink">
                         {isDragActive ? 'Drop ZIP file here' : 'Drop a ZIP file or click to browse'}

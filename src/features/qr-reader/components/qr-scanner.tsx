@@ -178,8 +178,8 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                     </div>
 
                     <div className="flex flex-col gap-3 w-full max-w-[240px] pt-2">
-                        <Button onClick={retry} className="w-full bg-primary hover:bg-solid-hover cursor-pointer">
-                            <Sliders className="w-4 h-4 mr-2" weight="duotone" />
+                        <Button onClick={retry} className="w-full cursor-pointer">
+                            <Sliders className="w-4 h-4 mr-2" weight="bold" />
                             Try again
                         </Button>
                         <Button
@@ -187,7 +187,7 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                             onClick={onClose}
                             className="w-full text-gray-400 hover:text-white hover:bg-white/10 h-11 cursor-pointer"
                         >
-                            <X className="w-4 h-4 mr-2" weight="duotone" />
+                            <X className="w-4 h-4 mr-2" weight="bold" />
                             Close scanner
                         </Button>
                     </div>
@@ -214,7 +214,7 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                                 aria-label="Switch camera"
                                 className="flex h-11 w-11 items-center justify-center rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors border border-white/10 cursor-pointer"
                             >
-                                <CameraRotate className="w-5 h-5" weight="duotone" />
+                                <CameraRotate className="w-5 h-5" weight="bold" />
                             </button>
                         )}
                         <button
@@ -223,7 +223,7 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                             aria-label="Close scanner"
                             className="flex h-11 w-11 items-center justify-center rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors border border-white/10 cursor-pointer"
                         >
-                            <X className="w-5 h-5" weight="duotone" />
+                            <X className="w-5 h-5" weight="bold" />
                         </button>
                     </div>
 
@@ -234,7 +234,7 @@ export function QrScanner({ onScan, onClose }: QrScannerProps) {
                                     <div className="w-16 h-16 rounded-full border-4 border-primary-500/20 border-t-primary-500 animate-spin" />
                                     <ArrowsClockwise
                                         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-primary-700"
-                                        weight="duotone"
+                                        weight="bold"
                                     />
                                 </div>
                                 <div className="space-y-1 text-center">

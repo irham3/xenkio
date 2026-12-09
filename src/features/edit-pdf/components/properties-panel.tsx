@@ -29,6 +29,7 @@ import { LINE_HEIGHT, MAX_SIZE, MIN_SIZE, isCustom } from '../lib/text';
 import { commandPatch, hasBullets, hasNumbers, type TextCommand } from '../lib/text-format';
 import { canListSystemFonts } from '../hooks/use-edit-pdf';
 import { InfoDialog } from './info-dialog';
+import { Slider } from '@/components/ui/slider';
 
 type Editor = ReturnType<typeof useEditPdf>;
 
@@ -276,7 +277,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                     title={custom ? 'Added fonts have one style. Add the bold file as its own font.' : 'Bold (Ctrl+B)'}
                     onClick={() => editor.updateText(item, { bold: !item.bold })}
                 >
-                    <TextB className="size-4" weight="duotone" />
+                    <TextB className="size-4" weight="bold" />
                 </StyleButton>
                 <StyleButton
                     label="Italic"
@@ -287,7 +288,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                     }
                     onClick={() => editor.updateText(item, { italic: !item.italic })}
                 >
-                    <TextItalic className="size-4" weight="duotone" />
+                    <TextItalic className="size-4" weight="bold" />
                 </StyleButton>
                 <StyleButton
                     label="Underline"
@@ -295,7 +296,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                     active={Boolean(item.underline)}
                     onClick={() => editor.updateText(item, { underline: !item.underline })}
                 >
-                    <TextUnderline className="size-4" weight="duotone" />
+                    <TextUnderline className="size-4" weight="bold" />
                 </StyleButton>
                 <StyleButton
                     label="Strikethrough"
@@ -303,7 +304,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                     active={Boolean(item.strike)}
                     onClick={() => editor.updateText(item, { strike: !item.strike })}
                 >
-                    <TextStrikethrough className="size-4" weight="duotone" />
+                    <TextStrikethrough className="size-4" weight="bold" />
                 </StyleButton>
             </div>
             <Swatches value={item.color} label="Text" onPick={(color) => editor.updateText(item, { color })} />
@@ -340,7 +341,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                             active={(item.align ?? 'left') === value}
                             onClick={() => apply(`align-${value}` as TextCommand)}
                         >
-                            <Icon className="size-4" weight="duotone" />
+                            <Icon className="size-4" weight="bold" />
                         </StyleButton>
                     ))}
                     <StyleButton
@@ -349,7 +350,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                         active={hasBullets(item.text)}
                         onClick={() => apply('bullets')}
                     >
-                        <ListBullets className="size-4" weight="duotone" />
+                        <ListBullets className="size-4" weight="bold" />
                     </StyleButton>
                     <StyleButton
                         label="Numbered list"
@@ -357,7 +358,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                         active={hasNumbers(item.text)}
                         onClick={() => apply('numbers')}
                     >
-                        <ListNumbers className="size-4" weight="duotone" />
+                        <ListNumbers className="size-4" weight="bold" />
                     </StyleButton>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -411,7 +412,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                         active={item.script === 'super'}
                         onClick={() => apply('superscript')}
                     >
-                        <TextSuperscript className="size-4" weight="duotone" />
+                        <TextSuperscript className="size-4" weight="bold" />
                     </StyleButton>
                     <StyleButton
                         label="Subscript"
@@ -419,7 +420,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                         active={item.script === 'sub'}
                         onClick={() => apply('subscript')}
                     >
-                        <TextSubscript className="size-4" weight="duotone" />
+                        <TextSubscript className="size-4" weight="bold" />
                     </StyleButton>
                     <Button type="button" variant="outline" size="sm" onClick={() => apply('upper')}>
                         AA
@@ -429,19 +430,17 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                     </Button>
                 </div>
                 <div className="space-y-1">
-                    <Label htmlFor="edit-pdf-opacity" className="text-xs text-gray-600">
+                    <Label id="edit-pdf-opacity-label" className="text-xs text-gray-600">
                         Opacity {Math.round((item.opacity ?? 1) * 100)}%
                     </Label>
-                    <input
-                        id="edit-pdf-opacity"
-                        type="range"
+                    <Slider
+                        aria-labelledby="edit-pdf-opacity-label"
                         min={10}
                         max={100}
                         step={5}
-                        className="w-full accent-primary"
-                        value={Math.round((item.opacity ?? 1) * 100)}
-                        onChange={(e) => {
-                            const opacity = Number(e.target.value) / 100;
+                        value={[Math.round((item.opacity ?? 1) * 100)]}
+                        onValueChange={([v]) => {
+                            const opacity = v / 100;
                             editor.updateText(item, { opacity: opacity === 1 ? undefined : opacity });
                         }}
                     />
@@ -656,7 +655,7 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
                     </h3>
                     <div className="grid grid-cols-2 gap-2">
                         <Button type="button" variant="outline" onClick={editor.duplicate}>
-                            <Copy className="mr-2 size-4" weight="duotone" />
+                            <Copy className="mr-2 size-4" weight="bold" />
                             Duplicate
                         </Button>
                         <Button
@@ -665,7 +664,7 @@ export function PropertiesPanel({ editor }: { editor: Editor }) {
                             className="hover:bg-error-50 hover:text-error-600"
                             onClick={editor.removeSelected}
                         >
-                            <Trash className="mr-2 size-4" weight="duotone" />
+                            <Trash className="mr-2 size-4" weight="bold" />
                             Delete
                         </Button>
                     </div>

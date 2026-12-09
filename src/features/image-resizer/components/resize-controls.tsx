@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Lock, LockOpen } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
 
 interface ResizeControlsProps {
     config: ResizeConfig;
@@ -72,9 +73,9 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
                     aria-pressed={config.maintainAspectRatio}
                 >
                     {config.maintainAspectRatio ? (
-                        <Lock className="w-3 h-3 mr-1 text-primary-700" weight="duotone" />
+                        <Lock className="w-3 h-3 mr-1 text-primary-700" weight="bold" />
                     ) : (
-                        <LockOpen className="w-3 h-3 mr-1 text-gray-500" weight="duotone" />
+                        <LockOpen className="w-3 h-3 mr-1 text-gray-500" weight="bold" />
                     )}
                     {config.maintainAspectRatio ? 'Aspect ratio locked' : 'Aspect ratio unlocked'}
                 </Button>
@@ -82,25 +83,23 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
 
             <div className="space-y-3 pt-4 border-t border-gray-200">
                 <div className="flex justify-between items-center">
-                    <Label htmlFor="resize-percent" className="text-xs font-medium text-gray-600">
+                    <Label id="resize-percent-label" className="text-xs font-medium text-gray-600">
                         Quick resize
                     </Label>
-                    <span className="text-xs font-semibold font-mono text-gray-700 bg-washi-deep px-2 py-0.5 rounded-md min-w-12 text-center">
+                    <span className="text-xs font-mono text-gray-700 bg-washi-deep px-2 py-0.5 rounded-md min-w-12 text-center">
                         {percentage}%
                     </span>
                 </div>
-                <input
-                    id="resize-percent"
-                    type="range"
-                    min="1"
-                    max="200"
-                    value={percentage}
-                    onChange={(e) => {
+                <Slider
+                    aria-labelledby="resize-percent-label"
+                    min={1}
+                    max={200}
+                    value={[percentage]}
+                    onValueChange={([v]) => {
                         if (!baseWidth) return;
-                        const newScale = Number(e.target.value) / 100;
+                        const newScale = v / 100;
                         onChange({ width: Math.round(baseWidth * newScale) });
                     }}
-                    className="w-full h-1.5 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600 transition hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={disabled || !baseWidth || !config.maintainAspectRatio}
                 />
                 {!config.maintainAspectRatio && (
@@ -136,17 +135,15 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
             {(config.format === 'jpeg' || config.format === 'webp') && (
                 <div className="space-y-3">
                     <div className="flex justify-between text-sm">
-                        <Label htmlFor="resize-quality">Quality</Label>
+                        <Label id="resize-quality-label">Quality</Label>
                         <span className="text-gray-600">{config.quality}%</span>
                     </div>
-                    <input
-                        id="resize-quality"
-                        type="range"
-                        min="1"
-                        max="100"
-                        value={config.quality}
-                        onChange={(e) => onChange({ quality: Number(e.target.value) })}
-                        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600"
+                    <Slider
+                        aria-labelledby="resize-quality-label"
+                        min={1}
+                        max={100}
+                        value={[config.quality]}
+                        onValueChange={([v]) => onChange({ quality: v })}
                         disabled={disabled}
                     />
                 </div>

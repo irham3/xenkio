@@ -103,7 +103,7 @@ export default function DiffCheckerClient() {
                                     )}
                                 >
                                     {mode.id === 'split' ? (
-                                        <Columns className="w-3.5 h-3.5" weight="duotone" />
+                                        <Columns className="w-3.5 h-3.5" weight="bold" />
                                     ) : (
                                         <TextAlignJustify className="w-3.5 h-3.5" />
                                     )}
@@ -131,7 +131,7 @@ export default function DiffCheckerClient() {
                             </select>
                             <CaretDown
                                 className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none"
-                                weight="duotone"
+                                weight="bold"
                             />
                         </div>
 
@@ -162,7 +162,7 @@ export default function DiffCheckerClient() {
                             className="flex h-11 w-11 items-center justify-center text-gray-700 hover:text-ink rounded-xl hover:bg-gray-100 transition disabled:opacity-50 disabled:cursor-not-allowed"
                             title="Swap texts"
                         >
-                            <ArrowsLeftRight className="w-4 h-4" weight="duotone" />
+                            <ArrowsLeftRight className="w-4 h-4" weight="bold" />
                         </button>
                         <button
                             onClick={clearAll}
@@ -170,7 +170,7 @@ export default function DiffCheckerClient() {
                             className="flex h-11 w-11 items-center justify-center text-gray-500 hover:text-error-600 rounded-xl hover:bg-error-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
                             title="Clear all"
                         >
-                            <Trash className="w-4 h-4" weight="duotone" />
+                            <Trash className="w-4 h-4" weight="bold" />
                         </button>
                     </div>
                 </div>
@@ -297,11 +297,11 @@ export default function DiffCheckerClient() {
                             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-gray-50/80 border-b border-gray-100">
                                 <div className="flex flex-wrap items-center gap-3">
                                     <div className="flex items-center gap-1.5 text-xs font-medium text-success-600 bg-success-50 px-2.5 py-1 rounded-full">
-                                        <Plus className="w-3 h-3" weight="duotone" />
+                                        <Plus className="w-3 h-3" weight="bold" />
                                         {result.stats.additions} {UNIT_LABELS[result.diffType]} added
                                     </div>
                                     <div className="flex items-center gap-1.5 text-xs font-medium text-error-600 bg-error-50 px-2.5 py-1 rounded-full">
-                                        <Minus className="w-3 h-3" weight="duotone" />
+                                        <Minus className="w-3 h-3" weight="bold" />
                                         {result.stats.deletions} {UNIT_LABELS[result.diffType]} removed
                                     </div>
                                     <div className="flex items-center gap-1.5 text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
@@ -323,9 +323,9 @@ export default function DiffCheckerClient() {
                                         )}
                                     >
                                         {copied ? (
-                                            <Check className="w-3 h-3" weight="duotone" />
+                                            <Check className="w-3 h-3" weight="bold" />
                                         ) : (
-                                            <Copy className="w-3 h-3" weight="duotone" />
+                                            <Copy className="w-3 h-3" weight="bold" />
                                         )}
                                         {copied ? 'Copied' : 'Copy'}
                                     </Button>

@@ -70,7 +70,7 @@ export function QrReader() {
                                 onClick={() => setMode('upload')}
                                 className="dropzone p-8 cursor-pointer text-center space-y-4"
                             >
-                                <UploadSimple className="mx-auto h-8 w-8 text-brand" weight="duotone" />
+                                <UploadSimple className="mx-auto h-8 w-8 text-brand" weight="bold" />
                                 <div className="space-y-1">
                                     <span className="block font-semibold text-ink">Upload images</span>
                                     <p className="text-sm text-gray-600">Saved file, screenshot or paste</p>

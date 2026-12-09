@@ -51,17 +51,17 @@ export function SpeechControls({
             >
                 {isSpeaking && !isPaused ? (
                     <>
-                        <Pause className="h-5 w-5" weight="duotone" />
+                        <Pause className="h-5 w-5" weight="bold" />
                         Pause speech
                     </>
                 ) : isPaused ? (
                     <>
-                        <Play className="h-5 w-5" weight="duotone" />
+                        <Play className="h-5 w-5" weight="bold" />
                         Resume speech
                     </>
                 ) : (
                     <>
-                        <Play className="h-5 w-5" weight="duotone" />
+                        <Play className="h-5 w-5" weight="bold" />
                         Play speech
                     </>
                 )}
@@ -69,7 +69,7 @@ export function SpeechControls({
 
             {isSpeaking && (
                 <Button variant="outline" size="lg" onClick={onStop} className="w-full gap-2 sm:w-auto">
-                    <Square className="h-5 w-5" weight="duotone" />
+                    <Square className="h-5 w-5" weight="bold" />
                     Stop
                 </Button>
             )}

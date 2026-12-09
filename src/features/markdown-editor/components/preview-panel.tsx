@@ -29,7 +29,7 @@ export function PreviewPanel({ html, markdown, onDownload, heightClass }: Previe
                         disabled={!markdown.trim()}
                         className="h-11 gap-1.5 text-xs font-medium border-gray-200 hover:bg-gray-100 cursor-pointer"
                     >
-                        <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />
+                        <DownloadSimple className="w-3.5 h-3.5" weight="bold" />
                         Download HTML
                     </Button>
                     <CopyButton

@@ -27,7 +27,7 @@ export function ToolButton({
                     : 'border-gray-200 bg-surface text-gray-600 hover:bg-gray-50 hover:border-gray-300',
             )}
         >
-            <Icon className="w-4 h-4" weight="duotone" />
+            <Icon className="w-4 h-4" weight="bold" />
             <span>{label}</span>
         </button>
     );

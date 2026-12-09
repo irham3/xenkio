@@ -153,7 +153,7 @@ export function RunningTextDisplay({ config, playback }: RunningTextDisplayProps
                         onClick={allowFlashing}
                         className="flex items-center gap-2 px-4 py-2 rounded-lg bg-black/80 text-white text-sm font-medium"
                     >
-                        <Warning className="w-4 h-4 shrink-0 text-amber-300" weight="duotone" />
+                        <Warning className="w-4 h-4 shrink-0 text-amber-300" weight="bold" />
                         This sign flashes. Start flashing
                     </button>
                 </div>
@@ -168,9 +168,9 @@ export function RunningTextDisplay({ config, playback }: RunningTextDisplayProps
                     aria-label={isPlaying ? 'Pause' : 'Play'}
                 >
                     {isPlaying ? (
-                        <Pause className="w-5 h-5" weight="duotone" />
+                        <Pause className="w-5 h-5" weight="bold" />
                     ) : (
-                        <Play className="w-5 h-5" weight="duotone" />
+                        <Play className="w-5 h-5" weight="bold" />
                     )}
                 </button>
                 <button
@@ -181,9 +181,9 @@ export function RunningTextDisplay({ config, playback }: RunningTextDisplayProps
                     aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
                 >
                     {isFullscreen ? (
-                        <ArrowsIn className="w-5 h-5" weight="duotone" />
+                        <ArrowsIn className="w-5 h-5" weight="bold" />
                     ) : (
-                        <ArrowsOut className="w-5 h-5" weight="duotone" />
+                        <ArrowsOut className="w-5 h-5" weight="bold" />
                     )}
                 </button>
             </div>

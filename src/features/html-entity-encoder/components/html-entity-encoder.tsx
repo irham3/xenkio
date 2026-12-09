@@ -139,7 +139,7 @@ export function HtmlEntityEncoder() {
                                     onClick={reset}
                                     className="h-11 gap-1.5 text-xs font-medium"
                                 >
-                                    <ArrowCounterClockwise className="w-3.5 h-3.5" weight="duotone" />
+                                    <ArrowCounterClockwise className="w-3.5 h-3.5" weight="bold" />
                                     Reset
                                 </Button>
                             </div>
@@ -195,7 +195,7 @@ export function HtmlEntityEncoder() {
                                             onClick={handleDownload}
                                             className="h-11 gap-1.5 text-xs font-medium border-gray-200 bg-surface hover:bg-gray-50 transition"
                                         >
-                                            <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />
+                                            <DownloadSimple className="w-3.5 h-3.5" weight="bold" />
                                             Download
                                         </Button>
                                         <Button
@@ -208,9 +208,9 @@ export function HtmlEntityEncoder() {
                                             )}
                                         >
                                             {copied ? (
-                                                <Check className="w-3.5 h-3.5" weight="duotone" />
+                                                <Check className="w-3.5 h-3.5" weight="bold" />
                                             ) : (
-                                                <Copy className="w-3.5 h-3.5" weight="duotone" />
+                                                <Copy className="w-3.5 h-3.5" weight="bold" />
                                             )}
                                             {copied ? 'Copied' : 'Copy'}
                                         </Button>

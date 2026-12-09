@@ -32,7 +32,7 @@ export function ImageUploader({
             >
                 <input {...getInputProps()} />
                 <div className="flex flex-col items-center justify-center text-center gap-4">
-                    <ImageIcon className="size-10 text-brand" weight="duotone" aria-hidden="true" />
+                    <ImageIcon className="size-10 text-brand" weight="bold" aria-hidden="true" />
                     <div className="space-y-2">
                         <p className="text-lg font-semibold text-ink">
                             {isDragActive ? 'Drop your images here' : 'Select image files'}
@@ -40,7 +40,7 @@ export function ImageUploader({
                         <p className="text-gray-600">{description || 'or drag and drop JPG, PNG, GIF, BMP or WebP'}</p>
                     </div>
                     <Button size="lg" className="pointer-events-none" type="button">
-                        <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                        <Plus className="w-4 h-4 mr-2" weight="bold" />
                         Select images
                     </Button>
                 </div>

@@ -48,12 +48,12 @@ export function WhisperPanel({
             <div className="flex flex-col gap-2">
                 {phase === 'recording' ? (
                     <Button onClick={onStopRecording} className="bg-danger hover:bg-danger/90">
-                        <Stop className="h-4 w-4 mr-2" weight="duotone" />
+                        <Stop className="h-4 w-4 mr-2" weight="bold" />
                         Stop and transcribe
                     </Button>
                 ) : (
                     <Button onClick={onStartRecording} disabled={busy}>
-                        <Microphone className="h-4 w-4 mr-2" weight="duotone" />
+                        <Microphone className="h-4 w-4 mr-2" weight="bold" />
                         Record from microphone
                     </Button>
                 )}
@@ -63,7 +63,7 @@ export function WhisperPanel({
                     onClick={() => fileInputRef.current?.click()}
                     disabled={busy || phase === 'recording'}
                 >
-                    <UploadSimple className="h-4 w-4 mr-2" weight="duotone" />
+                    <UploadSimple className="h-4 w-4 mr-2" weight="bold" />
                     Transcribe audio or video files
                 </Button>
                 <input
@@ -98,7 +98,7 @@ export function WhisperPanel({
             {phase !== 'idle' && (
                 <div role="status" className="space-y-2 text-sm text-gray-600">
                     <p className="flex items-center gap-2">
-                        {phase !== 'recording' && <CircleNotch className="h-4 w-4 animate-spin" weight="duotone" />}
+                        {phase !== 'recording' && <CircleNotch className="h-4 w-4 animate-spin" weight="bold" />}
                         {PHASE_LABEL[phase]}
                     </p>
                     {phase === 'loading-model' && <Progress value={progress} aria-label="Model download progress" />}
@@ -111,7 +111,7 @@ export function WhisperPanel({
             {isPreloading && phase === 'idle' && (
                 <div role="status" className="space-y-2 text-sm text-gray-600">
                     <p className="flex items-center gap-2">
-                        <CircleNotch className="h-4 w-4 animate-spin" weight="duotone" />
+                        <CircleNotch className="h-4 w-4 animate-spin" weight="bold" />
                         Downloading the speech model so this tool works offline…
                     </p>
                     <Progress value={progress} aria-label="Model download progress" />

@@ -15,7 +15,7 @@ export function VerificationBadge({ isVerified, hasToken, verificationError }: V
     if (isVerified === null) {
         return (
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold border border-gray-200">
-                <Shield className="w-3 h-3" weight="duotone" />
+                <Shield className="w-3 h-3" weight="bold" />
                 Unverified
             </div>
         );
@@ -24,7 +24,7 @@ export function VerificationBadge({ isVerified, hasToken, verificationError }: V
     if (isVerified) {
         return (
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-100 text-success-700 text-xs font-semibold border border-success-500/30">
-                <ShieldCheck className="w-3 h-3" weight="duotone" />
+                <ShieldCheck className="w-3 h-3" weight="bold" />
                 Signature verified
             </div>
         );
@@ -32,7 +32,7 @@ export function VerificationBadge({ isVerified, hasToken, verificationError }: V
 
     const badge = (
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-50 text-error-600 text-xs font-semibold border border-red-200 cursor-help">
-            <ShieldWarning className="w-3 h-3" weight="duotone" />
+            <ShieldWarning className="w-3 h-3" weight="bold" />
             Invalid signature
         </div>
     );

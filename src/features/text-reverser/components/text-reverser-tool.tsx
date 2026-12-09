@@ -31,21 +31,21 @@ const MODES: ModeOption[] = [
         id: 'characters',
         label: 'Characters',
         description: 'Reverse entire text',
-        icon: <TextT className="w-4 h-4" weight="duotone" />,
+        icon: <TextT className="w-4 h-4" weight="bold" />,
     },
     { id: 'words', label: 'Each word', description: 'Reverse each word', icon: <TextAa className="w-4 h-4" /> },
     {
         id: 'word-order',
         label: 'Word order',
         description: 'Reverse word order',
-        icon: <ArrowsLeftRight className="w-4 h-4" weight="duotone" />,
+        icon: <ArrowsLeftRight className="w-4 h-4" weight="bold" />,
     },
     { id: 'lines', label: 'Each line', description: 'Reverse each line', icon: <ListNumbers className="w-4 h-4" /> },
     {
         id: 'line-order',
         label: 'Line order',
         description: 'Reverse line order',
-        icon: <ArrowsDownUp className="w-4 h-4" weight="duotone" />,
+        icon: <ArrowsDownUp className="w-4 h-4" weight="bold" />,
     },
 ];
 
@@ -119,7 +119,7 @@ export function TextReverserTool() {
                             <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
                                 <Label className="text-sm font-semibold text-ink">Input</Label>
                                 <Button variant="outline" onClick={handleClear} disabled={!input} className="gap-1.5">
-                                    <Trash className="w-3 h-3" weight="duotone" />
+                                    <Trash className="w-3 h-3" weight="bold" />
                                     Clear
                                 </Button>
                             </div>
@@ -145,7 +145,7 @@ export function TextReverserTool() {
                                 disabled={!input.trim()}
                                 className="btn-primary mt-3 w-full text-sm"
                             >
-                                <Play className="w-4 h-4" weight="duotone" />
+                                <Play className="w-4 h-4" weight="bold" />
                                 Reverse
                             </button>
                         </div>
@@ -163,9 +163,9 @@ export function TextReverserTool() {
                                     className={cn('gap-1.5', copied && 'text-success-700')}
                                 >
                                     {copied ? (
-                                        <Check className="w-3 h-3" weight="duotone" />
+                                        <Check className="w-3 h-3" weight="bold" />
                                     ) : (
-                                        <Copy className="w-3 h-3" weight="duotone" />
+                                        <Copy className="w-3 h-3" weight="bold" />
                                     )}
                                     {copied ? 'Copied' : 'Copy'}
                                 </Button>

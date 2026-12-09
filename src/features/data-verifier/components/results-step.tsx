@@ -94,10 +94,10 @@ export function ResultsStep({ verifier, project }: { verifier: DataVerifier; pro
                         onClick={() => downloadCsv(exportMatrix(), 'verified_data.csv')}
                         className="h-11 font-semibold"
                     >
-                        <DownloadSimple className="w-5 h-5 mr-2" weight="duotone" /> Download CSV
+                        <DownloadSimple className="w-5 h-5 mr-2" weight="bold" /> Download CSV
                     </Button>
                     <Button variant="outline" onClick={handleExportReport} className="h-11 font-semibold">
-                        <Table className="w-5 h-5 mr-2" weight="duotone" /> Issue report
+                        <Table className="w-5 h-5 mr-2" weight="bold" /> Issue report
                     </Button>
                 </div>
             </div>
@@ -106,11 +106,10 @@ export function ResultsStep({ verifier, project }: { verifier: DataVerifier; pro
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
                     <TabsList className="h-auto max-w-full flex-wrap rounded-3xl">
                         <TabsTrigger value="verifier" className="px-4 font-semibold">
-                            <Checks className="w-4 h-4 mr-2" weight="duotone" /> Comparison view
+                            <Checks className="w-4 h-4 mr-2" weight="bold" /> Comparison view
                         </TabsTrigger>
                         <TabsTrigger value="audit" className="px-4 font-semibold">
-                            <ClockCounterClockwise className="w-4 h-4 mr-2" weight="duotone" /> Audit trail (
-                            {stats.fixes})
+                            <ClockCounterClockwise className="w-4 h-4 mr-2" weight="bold" /> Audit trail ({stats.fixes})
                         </TabsTrigger>
                     </TabsList>
 
@@ -120,7 +119,7 @@ export function ResultsStep({ verifier, project }: { verifier: DataVerifier; pro
                             onClick={() => setSaved((prev) => ({ ...prev, hasRun: false }))}
                             className="h-11 font-semibold text-gray-600 hover:text-ink"
                         >
-                            <ArrowCounterClockwise className="w-4 h-4 mr-2" weight="duotone" /> Adjust mapping
+                            <ArrowCounterClockwise className="w-4 h-4 mr-2" weight="bold" /> Adjust mapping
                         </Button>
                     </div>
                 </div>
@@ -131,7 +130,7 @@ export function ResultsStep({ verifier, project }: { verifier: DataVerifier; pro
                             <div className="relative min-w-48 flex-1">
                                 <MagnifyingGlass
                                     className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
-                                    weight="duotone"
+                                    weight="bold"
                                 />
                                 <Input
                                     className="pl-10 pr-12 font-medium"
@@ -152,7 +151,7 @@ export function ResultsStep({ verifier, project }: { verifier: DataVerifier; pro
                                         }}
                                         className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-gray-500 hover:text-ink"
                                     >
-                                        <X className="w-4 h-4" weight="duotone" />
+                                        <X className="w-4 h-4" weight="bold" />
                                     </button>
                                 )}
                             </div>
@@ -204,7 +203,7 @@ export function ResultsStep({ verifier, project }: { verifier: DataVerifier; pro
 
                             {displayedResults.some(canFix) && (
                                 <Button onClick={handleSyncAll} className="h-11 font-semibold">
-                                    <Checks className="w-4 h-4 mr-2" weight="duotone" /> Quick fix filtered
+                                    <Checks className="w-4 h-4 mr-2" weight="bold" /> Quick fix filtered
                                 </Button>
                             )}
                         </div>

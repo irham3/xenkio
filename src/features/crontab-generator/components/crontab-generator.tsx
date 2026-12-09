@@ -68,7 +68,7 @@ export function CrontabGenerator() {
                                 : 'text-gray-500 hover:text-ink hover:bg-gray-50',
                         )}
                     >
-                        <SlidersHorizontal className="h-4 w-4" weight="duotone" />
+                        <SlidersHorizontal className="h-4 w-4" weight="bold" />
                         Generator
                     </button>
                     <button
@@ -79,7 +79,7 @@ export function CrontabGenerator() {
                             mode === 'parser' ? 'bg-solid text-white' : 'text-gray-500 hover:text-ink hover:bg-gray-50',
                         )}
                     >
-                        <TerminalWindow className="h-4 w-4" weight="duotone" />
+                        <TerminalWindow className="h-4 w-4" weight="bold" />
                         Parser
                     </button>
                 </div>
@@ -89,7 +89,7 @@ export function CrontabGenerator() {
             <div className="panel p-6 md:p-8">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
                     <h3 className="text-xl font-semibold text-ink flex items-center gap-2">
-                        <Clock className="h-5 w-5 text-primary-700" weight="duotone" />
+                        <Clock className="h-5 w-5 text-primary-700" weight="bold" />
                         Cron expression
                     </h3>
                     <div className="flex items-center gap-3">
@@ -99,7 +99,7 @@ export function CrontabGenerator() {
                                 variant="outline"
                                 className="rounded-xl h-11 border border-gray-200 hover:bg-gray-50 transition font-medium text-gray-700 hover:text-primary-600 cursor-pointer"
                             >
-                                <ArrowCounterClockwise className="mr-2 h-4 w-4" weight="duotone" />
+                                <ArrowCounterClockwise className="mr-2 h-4 w-4" weight="bold" />
                                 Reset
                             </Button>
                         )}
@@ -159,9 +159,9 @@ export function CrontabGenerator() {
                     )}
                 >
                     {isValid ? (
-                        <CheckCircle className="h-5 w-5 text-primary-700 shrink-0 mt-0.5" weight="duotone" />
+                        <CheckCircle className="h-5 w-5 text-primary-700 shrink-0 mt-0.5" weight="bold" />
                     ) : (
-                        <WarningCircle className="h-5 w-5 text-error-600 shrink-0 mt-0.5" weight="duotone" />
+                        <WarningCircle className="h-5 w-5 text-error-600 shrink-0 mt-0.5" weight="bold" />
                     )}
                     <p className={cn('text-sm font-medium', isValid ? 'text-primary-700' : 'text-error-600')}>
                         {humanReadable}
@@ -238,7 +238,7 @@ export function CrontabGenerator() {
                         <div>
                             <div className="panel p-6 sticky top-24">
                                 <h3 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
-                                    <TerminalWindow className="h-4 w-4 text-primary-700" weight="duotone" />
+                                    <TerminalWindow className="h-4 w-4 text-primary-700" weight="bold" />
                                     Examples
                                 </h3>
                                 <div className="space-y-2 max-h-[60vh] overflow-y-auto">

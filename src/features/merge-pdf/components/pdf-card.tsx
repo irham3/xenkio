@@ -69,7 +69,7 @@ export function PdfCard({
                     isOverlay ? 'hidden' : 'opacity-0 group-hover:opacity-100',
                 )}
             >
-                <DotsSixVertical className="w-4 h-4 text-gray-500" weight="duotone" />
+                <DotsSixVertical className="w-4 h-4 text-gray-500" weight="bold" />
             </div>
 
             {/* Order Badge */}
@@ -96,7 +96,7 @@ export function PdfCard({
                     aria-label={`Rotate ${pdf.name}`}
                     title="Rotate 90°"
                 >
-                    <ArrowClockwise className="w-3 h-3" weight="duotone" />
+                    <ArrowClockwise className="w-3 h-3" weight="bold" />
                 </button>
                 <button
                     type="button"
@@ -111,7 +111,7 @@ export function PdfCard({
                     aria-label={`Remove ${pdf.name}`}
                     title="Remove"
                 >
-                    <X className="w-3.5 h-3.5" weight="duotone" />
+                    <X className="w-3.5 h-3.5" weight="bold" />
                 </button>
             </div>
 

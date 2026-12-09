@@ -85,10 +85,8 @@ export function ImageToText() {
                         <div
                             {...getRootProps({ 'aria-label': 'Choose images to read' })}
                             className={cn(
-                                'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-6 text-center transition-colors',
-                                isDragActive
-                                    ? 'border-primary-400 bg-primary-50/60'
-                                    : 'border-gray-200 bg-gray-50 hover:border-primary-300 hover:bg-primary-50/30',
+                                'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 p-6 text-center',
+                                isDragActive && 'border-primary bg-primary-100',
                             )}
                         >
                             <input {...getInputProps()} />

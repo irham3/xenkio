@@ -211,7 +211,7 @@ export default function ImageCropper() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UploadSimple className="h-8 w-8 text-brand" weight="duotone" />
+                        <UploadSimple className="h-8 w-8 text-brand" weight="bold" />
                         <div className="space-y-2">
                             <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? 'Drop your image here' : 'Select an image to crop'}
@@ -219,7 +219,7 @@ export default function ImageCropper() {
                             <p className="text-gray-600">PNG, JPG or WebP</p>
                         </div>
                         <Button size="lg" className="pointer-events-none">
-                            <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                            <Plus className="w-4 h-4 mr-2" weight="bold" />
                             Select image
                         </Button>
                     </div>
@@ -263,7 +263,7 @@ export default function ImageCropper() {
             {/* Sidebar Controls */}
             <div className="panel p-5 space-y-5 h-fit lg:col-span-1 lg:sticky lg:top-24">
                 <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                    <Sliders className="w-5 h-5 text-primary-600" weight="duotone" />
+                    <Sliders className="w-5 h-5 text-primary-600" weight="bold" />
                     <h2 className="font-semibold text-ink">Settings</h2>
 
                     {imgSrc && (
@@ -275,7 +275,7 @@ export default function ImageCropper() {
                             title="Reset all"
                             aria-label="Remove image and reset"
                         >
-                            <Trash className="w-3.5 h-3.5" weight="duotone" />
+                            <Trash className="w-3.5 h-3.5" weight="bold" />
                         </Button>
                     )}
                 </div>
@@ -335,7 +335,7 @@ export default function ImageCropper() {
                             </span>
                         </div>
                         <div className="flex items-center gap-3">
-                            <MagnifyingGlassPlus className="w-4 h-4 text-gray-500" weight="duotone" />
+                            <MagnifyingGlassPlus className="w-4 h-4 text-gray-500" weight="bold" />
                             <Slider
                                 value={[scale]}
                                 min={0.1}
@@ -356,7 +356,7 @@ export default function ImageCropper() {
                             </span>
                         </div>
                         <div className="flex items-center gap-3">
-                            <ArrowClockwise className="w-4 h-4 text-gray-500" weight="duotone" />
+                            <ArrowClockwise className="w-4 h-4 text-gray-500" weight="bold" />
                             <Slider
                                 value={[rotate]}
                                 min={-45}
@@ -405,7 +405,7 @@ export default function ImageCropper() {
                         disabled={!completedCrop || !imgSrc}
                         className="w-full cursor-pointer"
                     >
-                        <DownloadSimple className="w-5 h-5 mr-2" weight="duotone" />
+                        <DownloadSimple className="w-5 h-5 mr-2" weight="bold" />
                         Download crop
                     </Button>
                 </div>

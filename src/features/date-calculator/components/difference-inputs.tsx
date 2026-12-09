@@ -69,7 +69,7 @@ export function DifferenceInputs({
                 {/* Arrow Separator */}
                 <div className="flex items-center justify-center py-1">
                     <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
-                        <ArrowRight className="w-4 h-4 text-gray-400" weight="duotone" />
+                        <ArrowRight className="w-4 h-4 text-gray-400" weight="bold" />
                     </div>
                 </div>
 

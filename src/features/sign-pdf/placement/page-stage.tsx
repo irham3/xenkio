@@ -40,7 +40,7 @@ export function PageStage({
                         onClick={() => goTo(position - 1)}
                         disabled={position === 0}
                     >
-                        <CaretLeft className="h-4 w-4" weight="duotone" />
+                        <CaretLeft className="h-4 w-4" weight="bold" />
                     </Button>
                     <span className="font-mono text-sm text-gray-600" aria-live="polite">
                         Page {position + 1} of {total}
@@ -53,7 +53,7 @@ export function PageStage({
                         onClick={() => goTo(position + 1)}
                         disabled={position >= total - 1}
                     >
-                        <CaretRight className="h-4 w-4" weight="duotone" />
+                        <CaretRight className="h-4 w-4" weight="bold" />
                     </Button>
                 </div>
                 <div className="flex items-center gap-1">
@@ -65,7 +65,7 @@ export function PageStage({
                         onClick={() => setZoom((z) => Math.max(MIN_ZOOM, z - ZOOM_STEP))}
                         disabled={zoom <= MIN_ZOOM}
                     >
-                        <MagnifyingGlassMinus className="h-4 w-4" weight="duotone" />
+                        <MagnifyingGlassMinus className="h-4 w-4" weight="bold" />
                     </Button>
                     <span className="w-12 text-center font-mono text-xs text-gray-600">{Math.round(zoom * 100)}%</span>
                     <Button
@@ -76,7 +76,7 @@ export function PageStage({
                         onClick={() => setZoom((z) => Math.min(MAX_ZOOM, z + ZOOM_STEP))}
                         disabled={zoom >= MAX_ZOOM}
                     >
-                        <MagnifyingGlassPlus className="h-4 w-4" weight="duotone" />
+                        <MagnifyingGlassPlus className="h-4 w-4" weight="bold" />
                     </Button>
                 </div>
             </div>

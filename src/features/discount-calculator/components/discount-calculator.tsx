@@ -279,7 +279,7 @@ export function DiscountCalculator() {
                                     onClick={handleReset}
                                     className="flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-gray-600 transition-colors"
                                 >
-                                    <ArrowCounterClockwise className="w-3 h-3" weight="duotone" />
+                                    <ArrowCounterClockwise className="w-3 h-3" weight="bold" />
                                     Reset
                                 </button>
                             </div>
@@ -332,11 +332,11 @@ export function DiscountCalculator() {
                                         >
                                             {copiedField === 'final' ? (
                                                 <>
-                                                    <Check className="w-3.5 h-3.5" weight="duotone" /> Copied
+                                                    <Check className="w-3.5 h-3.5" weight="bold" /> Copied
                                                 </>
                                             ) : (
                                                 <>
-                                                    <Copy className="w-3.5 h-3.5" weight="duotone" /> Copy
+                                                    <Copy className="w-3.5 h-3.5" weight="bold" /> Copy
                                                 </>
                                             )}
                                         </button>
@@ -487,9 +487,9 @@ function BreakdownRow({
                         title="Copy"
                     >
                         {copied ? (
-                            <Check className="w-3 h-3" weight="duotone" />
+                            <Check className="w-3 h-3" weight="bold" />
                         ) : (
-                            <Copy className="w-3 h-3" weight="duotone" />
+                            <Copy className="w-3 h-3" weight="bold" />
                         )}
                     </button>
                 )}

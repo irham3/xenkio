@@ -234,7 +234,7 @@ export function InvoiceForm({
                             {invoiceData.settings.template === template.value &&
                                 !invoiceData.settings.useCustomColors && (
                                     <div className="absolute top-1.5 right-1.5 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
-                                        <Check className="w-2.5 h-2.5 text-white" weight="duotone" />
+                                        <Check className="w-2.5 h-2.5 text-white" weight="bold" />
                                     </div>
                                 )}
                         </button>
@@ -338,7 +338,7 @@ export function InvoiceForm({
                                     aria-label="Remove logo"
                                     className="absolute -right-3 -top-3 size-8 bg-danger text-white rounded-full flex items-center justify-center hover:bg-danger transition-colors cursor-pointer"
                                 >
-                                    <X className="w-3.5 h-3.5" weight="duotone" />
+                                    <X className="w-3.5 h-3.5" weight="bold" />
                                 </button>
                             </div>
                             <div>
@@ -358,7 +358,7 @@ export function InvoiceForm({
                         >
                             <UploadSimple
                                 className="w-8 h-8 mx-auto text-gray-500 group-hover:text-brand mb-2"
-                                weight="duotone"
+                                weight="bold"
                             />
                             <p className="text-sm font-medium text-gray-600 group-hover:text-brand">
                                 Drop an image or click to upload
@@ -591,13 +591,13 @@ export function InvoiceForm({
                                     disabled={invoiceData.items.length <= 1}
                                     className="text-gray-600 hover:bg-error-50 hover:text-error-600 disabled:opacity-30"
                                 >
-                                    <Trash className="w-4 h-4" weight="duotone" />
+                                    <Trash className="w-4 h-4" weight="bold" />
                                 </Button>
                             </div>
                         </div>
                     ))}
                     <Button variant="outline" onClick={addItem} className="mt-2 w-full border-dashed">
-                        <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                        <Plus className="w-4 h-4 mr-2" weight="bold" />
                         Add item
                     </Button>
                 </div>

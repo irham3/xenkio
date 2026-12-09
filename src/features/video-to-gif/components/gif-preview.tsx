@@ -5,6 +5,7 @@ import { Pause, Play, Scissors } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { readFileDuration } from '../lib/duration';
 import { MAX_CLIP, MIN_CLIP, type GifSettings } from '../lib/convert';
+import { Slider } from '@/components/ui/slider';
 
 function formatTime(seconds: number): string {
     const m = Math.floor(seconds / 60);
@@ -97,9 +98,9 @@ export function GifPreview({ file, settings, onChange }: GifPreviewProps) {
                         )}
                     >
                         {isPlaying ? (
-                            <Pause className="h-6 w-6 text-white" weight="duotone" />
+                            <Pause className="h-6 w-6 text-white" weight="bold" />
                         ) : (
-                            <Play className="ml-0.5 h-6 w-6 text-white" weight="duotone" />
+                            <Play className="ml-0.5 h-6 w-6 text-white" weight="bold" />
                         )}
                     </div>
                 </button>
@@ -108,7 +109,7 @@ export function GifPreview({ file, settings, onChange }: GifPreviewProps) {
             {length !== null && (
                 <div className="border-t border-gray-200 px-4 py-3">
                     <div className="mb-2 flex items-center gap-2">
-                        <Scissors className="h-3.5 w-3.5 text-gray-500" weight="duotone" />
+                        <Scissors className="h-3.5 w-3.5 text-gray-500" weight="bold" />
                         <span className="text-xs font-medium text-gray-600">Trim</span>
                         <span className="ml-auto font-mono text-xs text-gray-500">
                             {formatTime(settings.startTime)} – {formatTime(settings.startTime + settings.duration)} /{' '}
@@ -123,37 +124,33 @@ export function GifPreview({ file, settings, onChange }: GifPreviewProps) {
                                 width: `${(settings.duration / length) * 100}%`,
                             }}
                         />
-                        <input
-                            type="range"
+                        <Slider
                             aria-label="Clip start time"
                             min={0}
                             max={Math.max(0, length - MIN_CLIP)}
                             step={0.1}
-                            value={settings.startTime}
-                            onChange={(e) => {
-                                const start = parseFloat(e.target.value);
+                            value={[settings.startTime]}
+                            onValueChange={([v]) => {
+                                const start = v;
                                 onChange({
                                     startTime: start,
                                     duration: Math.max(MIN_CLIP, Math.min(settings.duration, length - start)),
                                 });
                                 if (videoRef.current) videoRef.current.currentTime = start;
                             }}
-                            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                         />
                     </div>
                     <div className="mt-2 flex items-center gap-3">
-                        <label htmlFor="gif-preview-duration" className="text-xs text-gray-600">
+                        <label id="gif-preview-duration-label" className="text-xs text-gray-600">
                             Duration:
                         </label>
-                        <input
-                            id="gif-preview-duration"
-                            type="range"
+                        <Slider
+                            aria-labelledby="gif-preview-duration-label"
                             min={MIN_CLIP}
                             max={Math.max(MIN_CLIP, Math.min(MAX_CLIP, length - settings.startTime))}
                             step={0.5}
-                            value={settings.duration}
-                            onChange={(e) => onChange({ duration: parseFloat(e.target.value) })}
-                            className="h-1.5 flex-1 accent-primary-600"
+                            value={[settings.duration]}
+                            onValueChange={([v]) => onChange({ duration: v })}
                         />
                         <span className="w-10 text-right font-mono text-xs text-gray-600">
                             {settings.duration.toFixed(1)}s

@@ -183,7 +183,7 @@ export function ImageToPdfClient() {
                     <h2 className="text-lg font-semibold text-ink">Preview and reorder</h2>
                     <div className="flex gap-2">
                         <Button variant="outline" onClick={openFileDialog}>
-                            <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                            <Plus className="w-4 h-4 mr-2" weight="bold" />
                             Add images
                         </Button>
                         <Button
@@ -192,7 +192,7 @@ export function ImageToPdfClient() {
                             disabled={isProcessing}
                             className="text-error-600 hover:bg-error-50 hover:text-red-700"
                         >
-                            <Trash className="w-4 h-4 mr-2" weight="duotone" />
+                            <Trash className="w-4 h-4 mr-2" weight="bold" />
                             Clear all
                         </Button>
                     </div>

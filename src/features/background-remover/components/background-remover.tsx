@@ -172,7 +172,7 @@ export function BackgroundRemover() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UploadSimple weight="duotone" className="h-8 w-8 text-brand" />
+                        <UploadSimple weight="bold" className="h-8 w-8 text-brand" />
                         <div className="space-y-2">
                             <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? 'Drop image here' : 'Select an image'}
@@ -186,7 +186,7 @@ export function BackgroundRemover() {
                             </p>
                         </div>
                         <Button size="lg" className="mt-4 pointer-events-none">
-                            <Plus weight="duotone" className="w-4 h-4 mr-2" />
+                            <Plus weight="bold" className="w-4 h-4 mr-2" />
                             Select image
                         </Button>
                     </div>
@@ -210,14 +210,14 @@ export function BackgroundRemover() {
             {/* Header / Nav */}
             <div className="panel flex flex-col items-center justify-between gap-4 p-4 md:flex-row">
                 <div className="flex items-center gap-3">
-                    <span className="px-2 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-medium">
+                    <span className="px-2 py-0.5 rounded-md bg-washi-deep text-gray-700 text-sm font-medium">
                         {images.length} image{images.length > 1 ? 's' : ''}
                     </span>
                 </div>
                 <div className="flex w-full flex-wrap items-center justify-center gap-2 md:w-auto">
                     {modelPicker}
                     <Button variant="outline" onClick={open} className="flex-1 md:flex-none">
-                        <Plus weight="duotone" className="w-4 h-4 mr-2" />
+                        <Plus weight="bold" className="w-4 h-4 mr-2" />
                         Add image
                     </Button>
                     <Button
@@ -225,7 +225,7 @@ export function BackgroundRemover() {
                         className="text-error-600 hover:bg-error-50 hover:text-error-600"
                         onClick={reset}
                     >
-                        <Trash weight="duotone" className="w-4 h-4 mr-2" />
+                        <Trash weight="bold" className="w-4 h-4 mr-2" />
                         Clear all
                     </Button>
                 </div>
@@ -271,7 +271,7 @@ export function BackgroundRemover() {
                                         />
                                         {img.status === 'done' && (
                                             <div className="absolute right-0 bottom-0 bg-affirm text-white p-0.5 rounded-tl-md">
-                                                <CheckCircle weight="duotone" className="w-3 h-3" />
+                                                <CheckCircle weight="bold" className="w-3 h-3" />
                                             </div>
                                         )}
                                     </div>
@@ -304,7 +304,7 @@ export function BackgroundRemover() {
                                             removeImage(img.id);
                                         }}
                                     >
-                                        <X weight="duotone" className="w-3 h-3" />
+                                        <X weight="bold" className="w-3 h-3" />
                                     </Button>
                                 </motion.div>
                             ))}
@@ -319,7 +319,7 @@ export function BackgroundRemover() {
                             {/* Toolbar */}
                             <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-surface z-10 shrink-0">
                                 <div className="flex items-center gap-2">
-                                    <Stack weight="duotone" className="w-4 h-4 text-primary-600" />
+                                    <Stack weight="bold" className="w-4 h-4 text-primary-600" />
                                     <span className="font-medium text-ink text-sm">Preview</span>
                                 </div>
                                 <div className="flex gap-2">
@@ -330,11 +330,11 @@ export function BackgroundRemover() {
                                                 size="sm"
                                                 onClick={() => setEditingImageId(activeImage.id)}
                                             >
-                                                <Pencil weight="duotone" className="w-4 h-4 mr-2" />
+                                                <Pencil weight="bold" className="w-4 h-4 mr-2" />
                                                 Edit
                                             </Button>
                                             <Button size="sm" onClick={() => downloadResult(activeImage)}>
-                                                <DownloadSimple weight="duotone" className="w-4 h-4 mr-2" />
+                                                <DownloadSimple weight="bold" className="w-4 h-4 mr-2" />
                                                 Download
                                             </Button>
                                         </div>

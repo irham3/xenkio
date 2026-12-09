@@ -43,7 +43,7 @@ export function PdfPageThumbnail({ pdfDocument, pageNumber }: PdfPageThumbnailPr
 function PreviewUnavailable() {
     return (
         <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-xl">
-            <FileText className="w-10 h-10 text-gray-300" weight="duotone" aria-label="Preview unavailable" />
+            <FileText className="w-10 h-10 text-gray-300" weight="bold" aria-label="Preview unavailable" />
         </div>
     );
 }

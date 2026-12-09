@@ -108,7 +108,7 @@ export function TeleprompterSetup({
                     disabled={!canStart}
                     className="btn-primary w-full"
                 >
-                    <StartIcon className="h-4 w-4" weight="duotone" />
+                    <StartIcon className="h-4 w-4" weight="bold" />
                     {activeMode.start}
                 </button>
             </div>
@@ -124,7 +124,7 @@ export function TeleprompterSetup({
                                 onClick={() => setActiveTab(m.value)}
                                 className={CHIP}
                             >
-                                <m.icon className="h-4 w-4" weight="duotone" />
+                                <m.icon className="h-4 w-4" weight="bold" />
                                 {m.label}
                             </button>
                         ))}
@@ -139,7 +139,7 @@ export function TeleprompterSetup({
                         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                             <div className="space-y-3">
                                 <p className="text-sm font-semibold text-ink">
-                                    Scroll speed <span className="font-mono text-brand">{config.scrollSpeed}</span>
+                                    Scroll speed <span className="font-mono text-ink">{config.scrollSpeed}</span>
                                 </p>
                                 <Slider
                                     aria-label="Scroll speed"
@@ -211,7 +211,7 @@ function SharedDisplaySettings({
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div className="space-y-3">
                     <p className="text-sm font-semibold text-ink">
-                        Font size <span className="font-mono text-brand">{config.fontSize}px</span>
+                        Font size <span className="font-mono text-ink">{config.fontSize}px</span>
                     </p>
                     <Slider
                         aria-label="Font size"
@@ -230,7 +230,7 @@ function SharedDisplaySettings({
 
                 <div className="space-y-3">
                     <p className="text-sm font-semibold text-ink">
-                        Line spacing <span className="font-mono text-brand">{config.lineSpacing.toFixed(1)}x</span>
+                        Line spacing <span className="font-mono text-ink">{config.lineSpacing.toFixed(1)}x</span>
                     </p>
                     <Slider
                         aria-label="Line spacing"

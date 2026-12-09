@@ -53,25 +53,25 @@ export function TranscriptEditor({ transcript, onChange, onClear, chunks = [] }:
                 <div className="flex flex-wrap gap-2">
                     <Button variant="outline" onClick={handleCopy} disabled={!transcript}>
                         {copied ? (
-                            <Check className="h-4 w-4 mr-2" weight="duotone" />
+                            <Check className="h-4 w-4 mr-2" weight="bold" />
                         ) : (
-                            <Copy className="h-4 w-4 mr-2" weight="duotone" />
+                            <Copy className="h-4 w-4 mr-2" weight="bold" />
                         )}
                         {copied ? 'Copied' : 'Copy'}
                     </Button>
                     <Button variant="outline" onClick={() => download(transcript, 'txt')} disabled={!transcript}>
-                        <DownloadSimple className="h-4 w-4 mr-2" weight="duotone" />
+                        <DownloadSimple className="h-4 w-4 mr-2" weight="bold" />
                         Export
                     </Button>
                     {chunks.length > 0 && (
                         <Button variant="outline" onClick={() => download(toSrt(chunks), 'srt')}>
-                            <DownloadSimple className="h-4 w-4 mr-2" weight="duotone" />
+                            <DownloadSimple className="h-4 w-4 mr-2" weight="bold" />
                             SRT
                         </Button>
                     )}
                     {chunks.length > 0 && (
                         <Button variant="outline" onClick={() => download(toVtt(chunks), 'vtt')}>
-                            <DownloadSimple className="h-4 w-4 mr-2" weight="duotone" />
+                            <DownloadSimple className="h-4 w-4 mr-2" weight="bold" />
                             VTT
                         </Button>
                     )}
@@ -81,7 +81,7 @@ export function TranscriptEditor({ transcript, onChange, onClear, chunks = [] }:
                         disabled={!transcript}
                         className="text-error-600 hover:bg-error-50 hover:text-error-600"
                     >
-                        <Trash className="h-4 w-4 mr-2" weight="duotone" />
+                        <Trash className="h-4 w-4 mr-2" weight="bold" />
                         Clear
                     </Button>
                 </div>

@@ -154,7 +154,7 @@ export function AgeCalculator() {
                             {todayDate && (
                                 <div className="pt-4 border-t border-gray-100">
                                     <div className="flex items-center gap-2 text-xs text-gray-600">
-                                        <CalendarDots weight="duotone" className="w-3.5 h-3.5" />
+                                        <CalendarDots weight="bold" className="w-3.5 h-3.5" />
                                         <span>Today: {formatDate(todayDate)}</span>
                                     </div>
                                 </div>
@@ -237,10 +237,7 @@ export function AgeCalculator() {
                                             <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center">
-                                                        <Confetti
-                                                            weight="duotone"
-                                                            className="w-4 h-4 text-primary-600"
-                                                        />
+                                                        <Confetti weight="bold" className="w-4 h-4 text-primary-600" />
                                                     </div>
                                                     <div className="flex-1">
                                                         <p className="text-xs text-gray-600">
@@ -280,7 +277,7 @@ export function AgeCalculator() {
                         label="Total months"
                         value={formatNumber(ageDetails.totalMonths)}
                         sublabel="months lived"
-                        icon={<Calendar weight="duotone" className="w-4 h-4" />}
+                        icon={<Calendar weight="bold" className="w-4 h-4" />}
                         color="text-primary-600"
                         bgColor="bg-primary-50"
                     />
@@ -288,7 +285,7 @@ export function AgeCalculator() {
                         label="Total weeks"
                         value={formatNumber(ageDetails.totalWeeks)}
                         sublabel="weeks lived"
-                        icon={<CalendarDots weight="duotone" className="w-4 h-4" />}
+                        icon={<CalendarDots weight="bold" className="w-4 h-4" />}
                         color="text-primary-600"
                         bgColor="bg-primary-50"
                     />
@@ -296,7 +293,7 @@ export function AgeCalculator() {
                         label="Total days"
                         value={formatNumber(ageDetails.totalDays)}
                         sublabel="days lived"
-                        icon={<Clock weight="duotone" className="w-4 h-4" />}
+                        icon={<Clock weight="bold" className="w-4 h-4" />}
                         color="text-primary-600"
                         bgColor="bg-primary-50"
                     />
@@ -304,7 +301,7 @@ export function AgeCalculator() {
                         label="Total hours"
                         value={formatNumber(ageDetails.totalHours)}
                         sublabel="full days x 24"
-                        icon={<Clock weight="duotone" className="w-4 h-4" />}
+                        icon={<Clock weight="bold" className="w-4 h-4" />}
                         color="text-primary-600"
                         bgColor="bg-primary-50"
                     />
@@ -315,30 +312,30 @@ export function AgeCalculator() {
             {isCalculated && ageDetails && (
                 <div className="panel p-5">
                     <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
-                        <Star weight="duotone" className="w-4 h-4 text-primary-700" />
+                        <Star weight="bold" className="w-4 h-4 text-primary-700" />
                         Birth details
                     </h3>
                     <div>
                         <DetailRow
-                            icon={<Calendar weight="duotone" className="w-4 h-4" />}
+                            icon={<Calendar weight="bold" className="w-4 h-4" />}
                             label="Born on"
                             value={ageDetails.dayOfBirth}
                             color="text-primary-700"
                         />
                         <DetailRow
-                            icon={<Cake weight="duotone" className="w-4 h-4" />}
+                            icon={<Cake weight="bold" className="w-4 h-4" />}
                             label="Birthstone"
                             value={ageDetails.birthstone}
                             color="text-primary-700"
                         />
                         <DetailRow
-                            icon={<CalendarDots weight="duotone" className="w-4 h-4" />}
+                            icon={<CalendarDots weight="bold" className="w-4 h-4" />}
                             label="Birth season (Northern Hemisphere)"
                             value={ageDetails.season}
                             color="text-primary-700"
                         />
                         <DetailRow
-                            icon={<Star weight="duotone" className="w-4 h-4" />}
+                            icon={<Star weight="bold" className="w-4 h-4" />}
                             label="Leap year birth"
                             value={ageDetails.leapYearBorn ? 'Yes' : 'No'}
                             color="text-primary-700"

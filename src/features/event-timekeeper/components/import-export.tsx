@@ -91,14 +91,14 @@ export function ImportExport({ items, onImport }: ImportExportProps) {
                 onClick={() => fileInputRef.current?.click()}
                 className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-surface border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
             >
-                <UploadSimple className="w-3.5 h-3.5" weight="duotone" />
+                <UploadSimple className="w-3.5 h-3.5" weight="bold" />
                 Import file
             </button>
             <button
                 onClick={() => setIsPasteModalOpen(true)}
                 className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-surface border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
             >
-                <UploadSimple className="w-3.5 h-3.5" weight="duotone" />
+                <UploadSimple className="w-3.5 h-3.5" weight="bold" />
                 Paste
             </button>
             <button
@@ -106,11 +106,11 @@ export function ImportExport({ items, onImport }: ImportExportProps) {
                 className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-surface border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
                 title="Export as CSV"
             >
-                <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />
+                <DownloadSimple className="w-3.5 h-3.5" weight="bold" />
                 Export
             </button>
             <div className="flex items-center gap-1 text-xs text-gray-600">
-                <FileXls className="w-3 h-3" weight="duotone" />
+                <FileXls className="w-3 h-3" weight="bold" />
                 CSV, Excel, JSON
             </div>
 

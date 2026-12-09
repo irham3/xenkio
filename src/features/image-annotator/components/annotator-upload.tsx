@@ -21,7 +21,7 @@ export function AnnotatorUpload({ rootProps, inputProps, isDragActive, onFile }:
             >
                 <input {...inputProps} aria-label="Upload image" />
                 <div className="flex flex-col items-center justify-center gap-4 text-center">
-                    <UploadSimple className="h-8 w-8 text-brand" weight="duotone" />
+                    <UploadSimple className="h-8 w-8 text-brand" weight="bold" />
                     <div className="space-y-2">
                         <p className="text-xl font-semibold text-ink">
                             {isDragActive ? 'Drop your image here' : 'Select an image to annotate'}
@@ -35,7 +35,7 @@ export function AnnotatorUpload({ rootProps, inputProps, isDragActive, onFile }:
                         </p>
                     </div>
                     <Button size="lg" className="pointer-events-none">
-                        <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                        <Plus className="w-4 h-4 mr-2" weight="bold" />
                         Select image
                     </Button>
                 </div>

@@ -12,7 +12,7 @@ export default function TextEncryptorClient() {
             <Tabs defaultValue="symmetric" className="w-full">
                 <TabsList className="grid w-full grid-cols-2 mb-8">
                     <TabsTrigger value="symmetric" className="cursor-pointer">
-                        <ShieldCheck className="w-4 h-4 mr-2" weight="duotone" />
+                        <ShieldCheck className="w-4 h-4 mr-2" weight="bold" />
                         Symmetric encryption
                     </TabsTrigger>
                     <TabsTrigger value="asymmetric" className="cursor-pointer">

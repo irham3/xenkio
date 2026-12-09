@@ -27,6 +27,7 @@ import {
     subnetMaskToPrefix,
 } from '../lib/ipv4-subnet-utils';
 import type { Ipv4SubnetCalculation } from '../types';
+import { Slider } from '@/components/ui/slider';
 
 function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }) {
     const [copied, setCopied] = useState(false);
@@ -55,11 +56,7 @@ function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }
                     : 'border-gray-200 bg-surface text-ink hover:bg-gray-50',
             )}
         >
-            {copied ? (
-                <Check className="h-3.5 w-3.5" weight="duotone" />
-            ) : (
-                <Copy className="h-3.5 w-3.5" weight="duotone" />
-            )}
+            {copied ? <Check className="h-3.5 w-3.5" weight="bold" /> : <Copy className="h-3.5 w-3.5" weight="bold" />}
             {copied ? 'Copied' : label}
         </button>
     );
@@ -178,17 +175,17 @@ function SubnetResults({ result }: { result: Ipv4SubnetCalculation }) {
                 <StatTile
                     label="Subnet mask"
                     value={result.subnetMask}
-                    icon={<HardDrives className="h-5 w-5" weight="duotone" />}
+                    icon={<HardDrives className="h-5 w-5" weight="bold" />}
                 />
                 <StatTile
                     label="Wildcard mask"
                     value={result.wildcardMask}
-                    icon={<GridFour className="h-5 w-5" weight="duotone" />}
+                    icon={<GridFour className="h-5 w-5" weight="bold" />}
                 />
                 <StatTile
                     label="Network bits"
                     value={`/${result.networkBits}`}
-                    icon={<Shield className="h-5 w-5" weight="duotone" />}
+                    icon={<Shield className="h-5 w-5" weight="bold" />}
                 />
             </div>
 
@@ -320,7 +317,7 @@ export function Ipv4SubnetCalculator() {
                                 <div className="relative">
                                     <Globe
                                         className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-600"
-                                        weight="duotone"
+                                        weight="bold"
                                     />
                                     <Input
                                         id="ipv4-address"
@@ -359,13 +356,11 @@ export function Ipv4SubnetCalculator() {
                                         className="h-9 w-20 rounded-lg border-gray-200 text-center font-mono text-sm"
                                     />
                                 </div>
-                                <input
-                                    type="range"
+                                <Slider
                                     min={0}
                                     max={32}
-                                    value={prefix}
-                                    onChange={(event) => setPrefixAndMask(Number(event.target.value))}
-                                    className="h-2 w-full cursor-pointer accent-primary"
+                                    value={[prefix]}
+                                    onValueChange={([v]) => setPrefixAndMask(v)}
                                     aria-label="CIDR prefix slider"
                                 />
                                 <div className="flex justify-between text-xs font-medium text-gray-600">
@@ -384,7 +379,7 @@ export function Ipv4SubnetCalculator() {
                                 <div className="relative">
                                     <HardDrives
                                         className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-600"
-                                        weight="duotone"
+                                        weight="bold"
                                     />
                                     <Input
                                         id="subnet-mask"
@@ -436,7 +431,7 @@ export function Ipv4SubnetCalculator() {
                                         onClick={() => applyCidr()}
                                         className="h-11 shrink-0 gap-2 bg-solid text-white hover:bg-solid-hover"
                                     >
-                                        <Calculator className="h-4 w-4" weight="duotone" />
+                                        <Calculator className="h-4 w-4" weight="bold" />
                                         Apply
                                     </Button>
                                 </div>
@@ -454,7 +449,7 @@ export function Ipv4SubnetCalculator() {
                                     onClick={handleReset}
                                     className="gap-2 border-gray-200"
                                 >
-                                    <ArrowCounterClockwise className="h-4 w-4" weight="duotone" />
+                                    <ArrowCounterClockwise className="h-4 w-4" weight="bold" />
                                     Reset
                                 </Button>
                             </div>

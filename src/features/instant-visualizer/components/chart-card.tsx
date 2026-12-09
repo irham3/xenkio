@@ -129,7 +129,7 @@ export function ChartCard({
                                     const TypeIcon = CHART_TYPE_ICONS[currentType];
                                     return <TypeIcon className="w-4 h-4" />;
                                 })()}
-                                <CaretDown className="w-3 h-3" weight="duotone" />
+                                <CaretDown className="w-3 h-3" weight="bold" />
                             </button>
                             {showTypeSelector && (
                                 <>
@@ -170,7 +170,7 @@ export function ChartCard({
                             aria-label="Export options"
                             aria-expanded={showExportMenu}
                         >
-                            <DownloadSimple className="w-4 h-4" weight="duotone" />
+                            <DownloadSimple className="w-4 h-4" weight="bold" />
                         </button>
                         {showExportMenu && (
                             <>
@@ -193,7 +193,7 @@ export function ChartCard({
                                         }}
                                         className="w-full flex min-h-11 items-center gap-2 px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-50 transition-colors"
                                     >
-                                        <FileText className="w-3.5 h-3.5 text-gray-500" weight="duotone" />
+                                        <FileText className="w-3.5 h-3.5 text-gray-500" weight="bold" />
                                         Export data (CSV)
                                     </button>
                                 </div>
@@ -209,9 +209,9 @@ export function ChartCard({
                         aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
                     >
                         {isFullscreen ? (
-                            <ArrowsIn className="w-4 h-4" weight="duotone" />
+                            <ArrowsIn className="w-4 h-4" weight="bold" />
                         ) : (
-                            <ArrowsOut className="w-4 h-4" weight="duotone" />
+                            <ArrowsOut className="w-4 h-4" weight="bold" />
                         )}
                     </button>
 
@@ -222,7 +222,7 @@ export function ChartCard({
                         title="Remove chart"
                         aria-label="Remove chart"
                     >
-                        <Trash className="w-4 h-4" weight="duotone" />
+                        <Trash className="w-4 h-4" weight="bold" />
                     </button>
                 </div>
             </div>

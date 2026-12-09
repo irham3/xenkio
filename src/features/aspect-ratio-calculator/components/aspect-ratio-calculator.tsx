@@ -60,11 +60,7 @@ function CopyButton({
                     : 'border-gray-200 bg-surface text-gray-600 hover:bg-gray-50 hover:text-gray-700',
             )}
         >
-            {copied ? (
-                <Check className="h-3.5 w-3.5" weight="duotone" />
-            ) : (
-                <Copy className="h-3.5 w-3.5" weight="duotone" />
-            )}
+            {copied ? <Check className="h-3.5 w-3.5" weight="bold" /> : <Copy className="h-3.5 w-3.5" weight="bold" />}
             {copied ? 'Copied' : label}
         </button>
     );
@@ -270,7 +266,7 @@ export function AspectRatioCalculator() {
                                     onClick={handleSwap}
                                     className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-50"
                                 >
-                                    <ArrowsLeftRight className="h-3.5 w-3.5" weight="duotone" />
+                                    <ArrowsLeftRight className="h-3.5 w-3.5" weight="bold" />
                                     Swap
                                 </button>
                                 <button
@@ -278,7 +274,7 @@ export function AspectRatioCalculator() {
                                     onClick={handleReset}
                                     className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-50"
                                 >
-                                    <ArrowCounterClockwise className="h-3.5 w-3.5" weight="duotone" />
+                                    <ArrowCounterClockwise className="h-3.5 w-3.5" weight="bold" />
                                     Reset
                                 </button>
                             </div>
@@ -372,7 +368,7 @@ export function AspectRatioCalculator() {
                                     label="CSS"
                                     value={cssAspectRatio}
                                     detail="aspect-ratio value"
-                                    icon={<Crop className="h-4 w-4" weight="duotone" />}
+                                    icon={<Crop className="h-4 w-4" weight="bold" />}
                                     copyValue={`aspect-ratio: ${cssAspectRatio};`}
                                     copied={copied === `aspect-ratio: ${cssAspectRatio};`}
                                     onCopy={handleCopy}
@@ -382,7 +378,7 @@ export function AspectRatioCalculator() {
                                     label="Fallback"
                                     value={paddingFallback}
                                     detail="padding-bottom"
-                                    icon={<GridFour className="h-4 w-4" weight="duotone" />}
+                                    icon={<GridFour className="h-4 w-4" weight="bold" />}
                                     copyValue={`padding-bottom: ${paddingFallback};`}
                                     copied={copied === `padding-bottom: ${paddingFallback};`}
                                     onCopy={handleCopy}
@@ -392,7 +388,7 @@ export function AspectRatioCalculator() {
                                     label="Source"
                                     value={sourceLabel}
                                     detail={source.orientation}
-                                    icon={<ArrowsOut className="h-4 w-4" weight="duotone" />}
+                                    icon={<ArrowsOut className="h-4 w-4" weight="bold" />}
                                     copyValue={sourceLabel}
                                     copied={copied === sourceLabel}
                                     onCopy={handleCopy}

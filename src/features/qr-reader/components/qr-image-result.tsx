@@ -36,9 +36,9 @@ export function QrImageResultView({ result }: { result: QrImageResult }) {
             </p>
             <Button size="sm" variant="outline" className="cursor-pointer" onClick={() => void copy()}>
                 {copied ? (
-                    <Check weight="duotone" className="w-3.5 h-3.5 mr-1.5" />
+                    <Check weight="bold" className="w-3.5 h-3.5 mr-1.5" />
                 ) : (
-                    <Copy weight="duotone" className="w-3.5 h-3.5 mr-1.5" />
+                    <Copy weight="bold" className="w-3.5 h-3.5 mr-1.5" />
                 )}
                 {copied ? 'Copied' : 'Copy'}
             </Button>
@@ -49,7 +49,7 @@ export function QrImageResultView({ result }: { result: QrImageResult }) {
                     className="cursor-pointer"
                     onClick={() => window.open(result.data, '_blank', 'noopener,noreferrer')}
                 >
-                    <ArrowSquareOut weight="duotone" className="w-3.5 h-3.5 mr-1.5" />
+                    <ArrowSquareOut weight="bold" className="w-3.5 h-3.5 mr-1.5" />
                     Open
                 </Button>
             )}

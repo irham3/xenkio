@@ -18,11 +18,11 @@ const WINDOW_SIZE = 200;
 function StatusDot({ status }: { status: RowStatus }) {
     switch (status) {
         case 'valid':
-            return <CheckCircle className="w-4 h-4 text-success-600 shrink-0" weight="duotone" />;
+            return <CheckCircle className="w-4 h-4 text-success-600 shrink-0" weight="bold" />;
         case 'invalid':
-            return <XCircle className="w-4 h-4 text-error-600 shrink-0" weight="duotone" />;
+            return <XCircle className="w-4 h-4 text-error-600 shrink-0" weight="bold" />;
         default:
-            return <CircleDashed className="w-4 h-4 text-gray-300 shrink-0" weight="duotone" />;
+            return <CircleDashed className="w-4 h-4 text-gray-300 shrink-0" weight="bold" />;
     }
 }
 
@@ -64,7 +64,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                 <div className="relative">
                     <MagnifyingGlass
                         className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400"
-                        weight="duotone"
+                        weight="bold"
                     />
                     <input
                         type="text"
@@ -139,7 +139,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                 {/* Time indicator subtle dot */}
                                 {(row.timeSpentMs || 0) > 15000 && (
                                     <span title="Took a long time" className="flex items-center shrink-0">
-                                        <Clock className="w-3 h-3 text-error-600/50" weight="duotone" />
+                                        <Clock className="w-3 h-3 text-error-600/50" weight="bold" />
                                     </span>
                                 )}
 
@@ -161,7 +161,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                     title="Mark valid"
                                     aria-label={`Mark item ${row.originalIndex + 1} valid`}
                                 >
-                                    <CheckCircle className="w-4 h-4" weight="duotone" />
+                                    <CheckCircle className="w-4 h-4" weight="bold" />
                                 </button>
                                 <button
                                     onClick={() => onSetRowStatus(row.id, 'invalid', 'Quick Reject')}
@@ -169,7 +169,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                     title="Mark invalid"
                                     aria-label={`Mark item ${row.originalIndex + 1} invalid`}
                                 >
-                                    <XCircle className="w-4 h-4" weight="duotone" />
+                                    <XCircle className="w-4 h-4" weight="bold" />
                                 </button>
                             </div>
                         </div>

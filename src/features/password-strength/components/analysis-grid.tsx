@@ -11,7 +11,7 @@ export function AnalysisGrid({ strength }: AnalysisGridProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
             <Card className="p-4 flex flex-col gap-2 bg-surface/50 border-gray-100 shadow-sm transition-shadow">
                 <div className="flex items-center gap-2 text-gray-600 text-xs font-medium">
-                    <Clock size={14} weight="duotone" />
+                    <Clock size={14} weight="bold" />
                     <span>Time to crack</span>
                 </div>
                 <div className="text-xl font-semibold text-ink line-clamp-1">
@@ -41,7 +41,7 @@ export function AnalysisGrid({ strength }: AnalysisGridProps) {
 
             <Card className="p-4 flex flex-col gap-2 bg-surface/50 border-gray-100 shadow-sm transition-shadow">
                 <div className="flex items-center gap-2 text-gray-600 text-xs font-medium">
-                    <Shield size={14} weight="duotone" />
+                    <Shield size={14} weight="bold" />
                     <span>Length</span>
                 </div>
                 <div className="text-xl font-semibold text-ink">

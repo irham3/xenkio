@@ -3,6 +3,7 @@
 import { Sliders, Lock, Brain } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { type PasswordConfig } from '../types';
+import { Slider } from '@/components/ui/slider';
 
 interface ConfigPanelProps {
     config: PasswordConfig;
@@ -14,7 +15,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
         <div className="panel p-6 md:p-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
                 <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                    <Sliders className="h-5 w-5 text-primary-700" weight="duotone" />
+                    <Sliders className="h-5 w-5 text-primary-700" weight="bold" />
                     Customize
                 </h3>
 
@@ -26,7 +27,7 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                             config.type === 'random' ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700',
                         )}
                     >
-                        <Lock className="h-4 w-4" weight="duotone" />
+                        <Lock className="h-4 w-4" weight="bold" />
                         Random
                     </button>
                     <button
@@ -52,13 +53,12 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                     {config.length} characters
                                 </span>
                             </div>
-                            <input
-                                type="range"
-                                min="6"
-                                max="128"
-                                value={config.length}
-                                onChange={(e) => updateConfig({ length: parseInt(e.target.value) })}
-                                className="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                            <Slider
+                                aria-label="Password length"
+                                min={6}
+                                max={128}
+                                value={[config.length]}
+                                onValueChange={([v]) => updateConfig({ length: v })}
                             />
                             <div className="flex justify-between text-xs text-gray-400 font-medium px-1">
                                 <span>Short (6)</span>
@@ -145,13 +145,12 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                     {config.wordCount} words
                                 </span>
                             </div>
-                            <input
-                                type="range"
-                                min="3"
-                                max="10"
-                                value={config.wordCount}
-                                onChange={(e) => updateConfig({ wordCount: parseInt(e.target.value) })}
-                                className="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                            <Slider
+                                aria-label="Word count"
+                                min={3}
+                                max={10}
+                                value={[config.wordCount]}
+                                onValueChange={([v]) => updateConfig({ wordCount: v })}
                             />
                             <div className="flex justify-between text-xs text-gray-400 font-medium px-1">
                                 <span>Short (3)</span>

@@ -101,7 +101,7 @@ export function SqlFormatterTool({
                                         >
                                             <WarningCircle
                                                 className="w-4 h-4 text-error-600 shrink-0 mt-0.5"
-                                                weight="duotone"
+                                                weight="bold"
                                             />
                                             <p className="text-xs text-error-600 leading-normal font-medium">
                                                 {validationError}
@@ -132,7 +132,7 @@ export function SqlFormatterTool({
                                         </select>
                                         <CaretDown
                                             className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
-                                            weight="duotone"
+                                            weight="bold"
                                         />
                                     </div>
                                 </div>
@@ -155,7 +155,7 @@ export function SqlFormatterTool({
                                         </select>
                                         <CaretDown
                                             className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
-                                            weight="duotone"
+                                            weight="bold"
                                         />
                                     </div>
                                 </div>
@@ -181,7 +181,7 @@ export function SqlFormatterTool({
                                         </select>
                                         <CaretDown
                                             className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
-                                            weight="duotone"
+                                            weight="bold"
                                         />
                                     </div>
                                 </div>
@@ -206,7 +206,7 @@ export function SqlFormatterTool({
                                         </select>
                                         <CaretDown
                                             className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
-                                            weight="duotone"
+                                            weight="bold"
                                         />
                                     </div>
                                 </div>
@@ -278,7 +278,7 @@ export function SqlFormatterTool({
                                         onClick={handleDownload}
                                         className="h-9 bg-surface/90 border-gray-200 font-semibold hover:bg-surface cursor-pointer"
                                     >
-                                        <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
+                                        <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
                                         Save
                                     </Button>
                                     <CopyButton

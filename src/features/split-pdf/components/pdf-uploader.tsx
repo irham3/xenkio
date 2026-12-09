@@ -34,7 +34,7 @@ export function PdfUploader({ isDragActive, isLoading, getRootProps, getInputPro
                     </div>
                 )}
                 <div className="flex flex-col items-center justify-center text-center gap-4">
-                    <UploadSimple className="size-10 text-brand" weight="duotone" />
+                    <UploadSimple className="size-10 text-brand" weight="bold" />
                     <div className="space-y-2">
                         <p className="text-lg font-semibold text-ink">
                             {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
@@ -42,7 +42,7 @@ export function PdfUploader({ isDragActive, isLoading, getRootProps, getInputPro
                         <p className="text-gray-600">or drag and drop one PDF here</p>
                     </div>
                     <Button size="lg" type="button">
-                        <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                        <Plus className="w-4 h-4 mr-2" weight="bold" />
                         Select PDF file
                     </Button>
                 </div>

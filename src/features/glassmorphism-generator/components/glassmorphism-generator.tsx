@@ -7,6 +7,7 @@ import { Copy, Check, Shuffle, Palette } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { ColorField, hexToRgba } from '@/features/box-shadow/components/css-fields';
+import { Slider } from '@/components/ui/slider';
 
 interface GlassConfig {
     blur: number;
@@ -203,14 +204,12 @@ export function GlassmorphismGenerator() {
                                         <span className="text-xs text-gray-600">Blur</span>
                                         <span className="text-xs text-gray-600 tabular-nums">{config.blur}px</span>
                                     </div>
-                                    <input
-                                        type="range"
+                                    <Slider
                                         min={0}
                                         max={50}
-                                        value={config.blur}
-                                        onChange={(e) => updateConfig('blur', parseInt(e.target.value))}
+                                        value={[config.blur]}
+                                        onValueChange={([v]) => updateConfig('blur', v)}
                                         aria-label="Blur amount"
-                                        className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                     />
                                 </div>
 
@@ -219,14 +218,12 @@ export function GlassmorphismGenerator() {
                                         <span className="text-xs text-gray-600">Opacity</span>
                                         <span className="text-xs text-gray-600 tabular-nums">{config.opacity}%</span>
                                     </div>
-                                    <input
-                                        type="range"
+                                    <Slider
                                         min={0}
                                         max={100}
-                                        value={config.opacity}
-                                        onChange={(e) => updateConfig('opacity', parseInt(e.target.value))}
+                                        value={[config.opacity]}
+                                        onValueChange={([v]) => updateConfig('opacity', v)}
                                         aria-label="Glass opacity"
-                                        className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                     />
                                 </div>
 
@@ -235,14 +232,12 @@ export function GlassmorphismGenerator() {
                                         <span className="text-xs text-gray-600">Saturation</span>
                                         <span className="text-xs text-gray-600 tabular-nums">{config.saturation}%</span>
                                     </div>
-                                    <input
-                                        type="range"
+                                    <Slider
                                         min={100}
                                         max={200}
-                                        value={config.saturation}
-                                        onChange={(e) => updateConfig('saturation', parseInt(e.target.value))}
+                                        value={[config.saturation]}
+                                        onValueChange={([v]) => updateConfig('saturation', v)}
                                         aria-label="Backdrop saturation"
-                                        className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                     />
                                 </div>
 
@@ -253,14 +248,12 @@ export function GlassmorphismGenerator() {
                                             {config.borderOpacity}%
                                         </span>
                                     </div>
-                                    <input
-                                        type="range"
+                                    <Slider
                                         min={0}
                                         max={100}
-                                        value={config.borderOpacity}
-                                        onChange={(e) => updateConfig('borderOpacity', parseInt(e.target.value))}
+                                        value={[config.borderOpacity]}
+                                        onValueChange={([v]) => updateConfig('borderOpacity', v)}
                                         aria-label="Border opacity"
-                                        className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                     />
                                 </div>
 
@@ -271,14 +264,12 @@ export function GlassmorphismGenerator() {
                                             {config.borderRadius}px
                                         </span>
                                     </div>
-                                    <input
-                                        type="range"
+                                    <Slider
                                         min={0}
                                         max={40}
-                                        value={config.borderRadius}
-                                        onChange={(e) => updateConfig('borderRadius', parseInt(e.target.value))}
+                                        value={[config.borderRadius]}
+                                        onValueChange={([v]) => updateConfig('borderRadius', v)}
                                         aria-label="Border radius"
-                                        className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                     />
                                 </div>
                             </div>
@@ -286,7 +277,7 @@ export function GlassmorphismGenerator() {
                             {/* Action Buttons */}
                             <div className="flex gap-2">
                                 <Button variant="outline" onClick={handleRandom} className="flex-1 gap-1.5">
-                                    <Shuffle className="w-4 h-4" weight="duotone" />
+                                    <Shuffle className="w-4 h-4" weight="bold" />
                                     Random
                                 </Button>
                             </div>
@@ -326,7 +317,7 @@ export function GlassmorphismGenerator() {
                                         aria-pressed={useCustomBg}
                                         className="h-11 text-xs gap-1.5"
                                     >
-                                        <Palette className="w-3 h-3" weight="duotone" />
+                                        <Palette className="w-3 h-3" weight="bold" />
                                         {useCustomBg ? 'Active' : 'Use custom'}
                                     </Button>
                                 </div>
@@ -412,9 +403,9 @@ export function GlassmorphismGenerator() {
                                         )}
                                     >
                                         {copied ? (
-                                            <Check className="w-3 h-3" weight="duotone" />
+                                            <Check className="w-3 h-3" weight="bold" />
                                         ) : (
-                                            <Copy className="w-3 h-3" weight="duotone" />
+                                            <Copy className="w-3 h-3" weight="bold" />
                                         )}
                                         {copied ? 'Copied' : 'Copy CSS'}
                                     </Button>

@@ -66,7 +66,7 @@ export function SlugGeneratorTool() {
                 {/* Options Section */}
                 <div className="border-b border-gray-200 p-4 sm:p-5">
                     <div className="flex items-center gap-2 mb-3">
-                        <Link className="w-4 h-4 text-gray-500" weight="duotone" />
+                        <Link className="w-4 h-4 text-gray-500" weight="bold" />
                         <span className="text-sm font-semibold text-ink">Options</span>
                     </div>
 
@@ -135,7 +135,7 @@ export function SlugGeneratorTool() {
                                 disabled={!input}
                                 className="btn-secondary gap-1.5 px-4 text-sm"
                             >
-                                <Trash className="w-3.5 h-3.5" weight="duotone" />
+                                <Trash className="w-3.5 h-3.5" weight="bold" />
                                 Clear
                             </button>
                         </div>
@@ -155,7 +155,7 @@ export function SlugGeneratorTool() {
                             disabled={!input.trim()}
                             className="btn-primary mt-3 w-full text-sm"
                         >
-                            <Play className="w-4 h-4" weight="duotone" />
+                            <Play className="w-4 h-4" weight="bold" />
                             Generate slug
                         </button>
                     </div>
@@ -175,9 +175,9 @@ export function SlugGeneratorTool() {
                                 className={cn('btn-secondary gap-1.5 px-4 text-sm', copied && 'text-success-700')}
                             >
                                 {copied ? (
-                                    <Check className="w-3.5 h-3.5" weight="duotone" />
+                                    <Check className="w-3.5 h-3.5" weight="bold" />
                                 ) : (
-                                    <Copy className="w-3.5 h-3.5" weight="duotone" />
+                                    <Copy className="w-3.5 h-3.5" weight="bold" />
                                 )}
                                 {copied ? 'Copied' : 'Copy'}
                             </button>

@@ -72,7 +72,7 @@ export function HmacGenerator() {
                     <div className="grid md:grid-cols-2 gap-6">
                         <div className="space-y-3">
                             <Label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                <ShieldCheck size={16} className="text-primary-700" weight="duotone" /> Algorithm
+                                <ShieldCheck size={16} className="text-primary-700" weight="bold" /> Algorithm
                             </Label>
                             <Select
                                 value={algorithm}
@@ -112,9 +112,9 @@ export function HmacGenerator() {
                                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100"
                                 >
                                     {isSecretVisible ? (
-                                        <EyeSlash size={16} weight="duotone" />
+                                        <EyeSlash size={16} weight="bold" />
                                     ) : (
-                                        <Eye size={16} weight="duotone" />
+                                        <Eye size={16} weight="bold" />
                                     )}
                                 </button>
                             </div>
@@ -145,7 +145,7 @@ export function HmacGenerator() {
                     {/* Message Input */}
                     <div className="space-y-3">
                         <Label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <FileCode size={16} className="text-primary-700" weight="duotone" /> Message payload
+                            <FileCode size={16} className="text-primary-700" weight="bold" /> Message payload
                         </Label>
                         <Textarea
                             value={message}
@@ -198,7 +198,7 @@ export function HmacGenerator() {
                                         onClick={handleCopy}
                                         title="Copy result"
                                     >
-                                        <Copy size={14} weight="duotone" />
+                                        <Copy size={14} weight="bold" />
                                     </Button>
                                 </div>
                             )}
@@ -234,7 +234,7 @@ export function HmacGenerator() {
                             onClick={reset}
                             className="text-gray-600 hover:text-error-600 hover:bg-error-50"
                         >
-                            <ArrowCounterClockwise size={16} className="mr-2" weight="duotone" /> Reset all
+                            <ArrowCounterClockwise size={16} className="mr-2" weight="bold" /> Reset all
                         </Button>
                     </div>
                 </div>

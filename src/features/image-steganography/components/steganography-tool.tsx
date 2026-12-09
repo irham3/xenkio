@@ -100,10 +100,10 @@ export function SteganographyTool() {
                     >
                         <TabsList className="grid w-full grid-cols-2">
                             <TabsTrigger value="encode">
-                                <Lock weight="duotone" className="w-4 h-4 mr-2" /> Hide message
+                                <Lock weight="bold" className="w-4 h-4 mr-2" /> Hide message
                             </TabsTrigger>
                             <TabsTrigger value="decode">
-                                <LockOpen weight="duotone" className="w-4 h-4 mr-2" /> Reveal message
+                                <LockOpen weight="bold" className="w-4 h-4 mr-2" /> Reveal message
                             </TabsTrigger>
                         </TabsList>
                     </Tabs>
@@ -119,11 +119,9 @@ export function SteganographyTool() {
                             <div
                                 {...getRootProps()}
                                 className={cn(
-                                    'relative aspect-video rounded-xl border-2 border-dashed transition-colors duration-200 flex flex-col items-center justify-center p-6 cursor-pointer overflow-hidden group hover:border-primary-400 hover:bg-primary-50/10',
-                                    isDragActive
-                                        ? 'border-primary-500 bg-primary-50/20'
-                                        : 'border-gray-200 bg-gray-50/50',
-                                    selectedImageUrl ? 'border-solid border-gray-200 p-0 bg-transparent' : '',
+                                    'dropzone relative aspect-video flex flex-col items-center justify-center p-6 cursor-pointer overflow-hidden group',
+                                    isDragActive && 'border-primary bg-primary-100',
+                                    selectedImageUrl && 'border-solid border-gray-200 p-0 bg-transparent',
                                 )}
                             >
                                 <input {...getInputProps({ id: 'steg-upload' })} />
@@ -141,13 +139,13 @@ export function SteganographyTool() {
                                         />
                                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                             <p className="text-white font-medium flex items-center gap-2">
-                                                <UploadSimple weight="duotone" size={16} /> Change image
+                                                <UploadSimple weight="bold" size={16} /> Change image
                                             </p>
                                         </div>
                                     </div>
                                 ) : (
                                     <div className="text-center space-y-2">
-                                        <PhosphorImage weight="duotone" className="mx-auto h-8 w-8 text-brand" />
+                                        <PhosphorImage weight="bold" className="mx-auto h-8 w-8 text-brand" />
                                         <p className="text-sm font-medium text-gray-700">
                                             Drag and drop or <span className="text-primary-600">click to upload</span>
                                         </p>
@@ -214,7 +212,7 @@ export function SteganographyTool() {
                                     onClick={reset}
                                     className="text-gray-400 hover:text-error-600 h-8"
                                 >
-                                    <ArrowsCounterClockwise weight="duotone" size={14} className="mr-1.5" /> Start over
+                                    <ArrowsCounterClockwise weight="bold" size={14} className="mr-1.5" /> Start over
                                 </Button>
                             )}
                         </div>
@@ -240,7 +238,7 @@ export function SteganographyTool() {
                                             Message hidden
                                         </p>
                                         <Button onClick={handleDownload} className="w-full" variant="outline">
-                                            <DownloadSimple className="mr-2 h-4 w-4" weight="duotone" /> Download image
+                                            <DownloadSimple className="mr-2 h-4 w-4" weight="bold" /> Download image
                                         </Button>
                                         <p className="text-xs text-center text-gray-600">
                                             Keep this PNG: converting, resizing or compressing it destroys the message.
@@ -264,12 +262,12 @@ export function SteganographyTool() {
                                             onClick={handleCopy}
                                             aria-label="Copy message"
                                         >
-                                            <Copy weight="duotone" size={16} />
+                                            <Copy weight="bold" size={16} />
                                         </Button>
                                     </div>
                                     <div className="mt-4 text-center">
                                         <p className="text-xs text-success-700 font-medium bg-success-50 py-1.5 rounded-full px-4 inline-block">
-                                            <LockOpen weight="duotone" className="w-3 h-3 inline mr-1" /> Secret message
+                                            <LockOpen weight="bold" className="w-3 h-3 inline mr-1" /> Secret message
                                             revealed
                                         </p>
                                     </div>

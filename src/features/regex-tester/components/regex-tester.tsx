@@ -147,7 +147,7 @@ export function RegexTester() {
                                         animate={{ opacity: 1, y: 0 }}
                                         className="flex items-start gap-2 text-error-600 text-xs bg-error-50 px-3 py-2 rounded-lg border border-error-500/20"
                                     >
-                                        <WarningCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" weight="duotone" />
+                                        <WarningCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" weight="bold" />
                                         <span>{result.error}</span>
                                     </motion.div>
                                 )}
@@ -179,7 +179,7 @@ export function RegexTester() {
                                                 'w-4 h-4 text-gray-500 transition-transform',
                                                 showPatternDropdown && 'rotate-180',
                                             )}
-                                            weight="duotone"
+                                            weight="bold"
                                         />
                                     </button>
                                     <AnimatePresence>
@@ -314,17 +314,17 @@ export function RegexTester() {
                                 >
                                     {copied ? (
                                         <>
-                                            <Check className="w-4 h-4 mr-2" weight="duotone" />
+                                            <Check className="w-4 h-4 mr-2" weight="bold" />
                                             Copied
                                         </>
                                     ) : copyError ? (
                                         <>
-                                            <WarningCircle className="w-4 h-4 mr-2" weight="duotone" />
+                                            <WarningCircle className="w-4 h-4 mr-2" weight="bold" />
                                             Failed
                                         </>
                                     ) : (
                                         <>
-                                            <Copy className="w-4 h-4 mr-2" weight="duotone" />
+                                            <Copy className="w-4 h-4 mr-2" weight="bold" />
                                             Copy regex
                                         </>
                                     )}

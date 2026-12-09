@@ -163,7 +163,7 @@ export function AsymmetricPanel() {
                                     className="w-full h-11 bg-solid hover:bg-solid-hover font-semibold text-white mt-4 cursor-pointer"
                                 >
                                     {isAsymLoading && (
-                                        <ArrowsClockwise className="w-4 h-4 animate-spin mr-2" weight="duotone" />
+                                        <ArrowsClockwise className="w-4 h-4 animate-spin mr-2" weight="bold" />
                                     )}
                                     Generate key pair
                                 </Button>
@@ -175,7 +175,7 @@ export function AsymmetricPanel() {
                         <div className="space-y-4">
                             <div className="flex justify-between items-center">
                                 <Label className="flex items-center gap-2">
-                                    <Lock className="w-3 h-3" weight="duotone" /> Public key
+                                    <Lock className="w-3 h-3" weight="bold" /> Public key
                                 </Label>
                                 <CopyButton value={generatedKeys?.pub || ''} />
                             </div>
@@ -234,7 +234,7 @@ export function AsymmetricPanel() {
                             <div className="space-y-3">
                                 <Label className="flex items-center gap-2 font-semibold text-ink">
                                     {asymAction === 'encrypt' ? (
-                                        <ShieldCheck className="w-4 h-4 text-primary-700" weight="duotone" />
+                                        <ShieldCheck className="w-4 h-4 text-primary-700" weight="bold" />
                                     ) : (
                                         <Key className="w-4 h-4 text-primary-700" />
                                     )}
@@ -272,15 +272,14 @@ export function AsymmetricPanel() {
                             >
                                 {isAsymLoading ? (
                                     <span className="flex items-center gap-2">
-                                        <ArrowsClockwise className="w-4 h-4 animate-spin" weight="duotone" />{' '}
-                                        Processing...
+                                        <ArrowsClockwise className="w-4 h-4 animate-spin" weight="bold" /> Processing...
                                     </span>
                                 ) : (
                                     <span className="flex items-center gap-2">
                                         {asymAction === 'encrypt' ? (
-                                            <Lock className="w-4 h-4" weight="duotone" />
+                                            <Lock className="w-4 h-4" weight="bold" />
                                         ) : (
-                                            <LockOpen className="w-4 h-4" weight="duotone" />
+                                            <LockOpen className="w-4 h-4" weight="bold" />
                                         )}
                                         {asymAction === 'encrypt' ? 'Encrypt message' : 'Decrypt message'}
                                     </span>

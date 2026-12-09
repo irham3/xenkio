@@ -77,7 +77,7 @@ export function JsonOutputPanel({ options, result, stats, isFormatting, activeTa
                             )}
                         </div>
                     ) : (
-                        <EmptyState>Output appears here</EmptyState>
+                        <EmptyState className="font-sans">Output appears here</EmptyState>
                     )}
                 </div>
 
@@ -119,7 +119,7 @@ export function JsonOutputPanel({ options, result, stats, isFormatting, activeTa
                             onClick={onDownload}
                             className="h-9 bg-surface/90 border-gray-200 font-semibold hover:bg-surface cursor-pointer"
                         >
-                            <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
+                            <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
                             Save
                         </Button>
                         <CopyButton

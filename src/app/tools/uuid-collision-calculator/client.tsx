@@ -7,6 +7,7 @@ import { CollisionResultCard } from '@/features/uuid-collision-calculator/compon
 import { formatCount, getIdType, parseIdCount } from '@/features/uuid-collision-calculator/lib/collision-utils';
 import { Hash } from '@phosphor-icons/react/dist/ssr';
 import { Input } from '@/components/ui/input';
+import { Slider } from '@/components/ui/slider';
 
 /** Log-scale slider: maps slider position [0,100] ↔ n in [1, 1e18] */
 const SLIDER_MIN = 1;
@@ -49,7 +50,7 @@ export default function UUIDCollisionClient() {
             <div className="lg:col-span-2 space-y-8">
                 <div className="panel p-6 md:p-8 space-y-8">
                     <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-                        <Hash className="h-5 w-5 text-primary-700" weight="duotone" />
+                        <Hash className="h-5 w-5 text-primary-700" weight="bold" />
                         Configuration
                     </h2>
 
@@ -66,7 +67,7 @@ export default function UUIDCollisionClient() {
                             <label htmlFor="id-count" className="text-sm font-semibold text-gray-700 tracking-tight">
                                 IDs generated
                             </label>
-                            <span className="text-xs font-semibold text-primary-600 bg-primary-50 px-3 py-1 rounded-full font-mono">
+                            <span className="text-xs font-mono text-gray-700 bg-washi-deep px-3 py-1 rounded-md">
                                 {formatCount(config.idCount)}
                             </span>
                         </div>
@@ -86,19 +87,17 @@ export default function UUIDCollisionClient() {
                                 Enter a whole number of at least 1, such as 5000000 or 1e12.
                             </p>
                         )}
-                        <input
-                            type="range"
+                        <Slider
                             min={SLIDER_MIN}
                             max={SLIDER_MAX}
-                            step="1"
-                            value={sliderValue}
+                            step={1}
+                            value={[sliderValue]}
                             aria-label="IDs generated, logarithmic scale"
                             aria-valuetext={formatCount(config.idCount)}
-                            onChange={(e) => {
+                            onValueChange={([v]) => {
                                 setCountDraft(null);
-                                updateIdCount(sliderToN(Number(e.target.value)));
+                                updateIdCount(sliderToN(v));
                             }}
-                            className="w-full h-1.5 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
                         />
                         <div className="flex justify-between text-xs font-semibold text-gray-600 px-1">
                             {SLIDER_LABELS.map((label) => (

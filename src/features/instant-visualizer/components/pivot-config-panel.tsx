@@ -102,7 +102,7 @@ export function PivotConfigPanel({
         <div className="panel overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100 bg-gray-50">
                 <div className="flex items-center gap-2">
-                    <Gear className="w-4 h-4 text-primary-700" weight="duotone" />
+                    <Gear className="w-4 h-4 text-primary-700" weight="bold" />
                     <h3 className="text-sm font-semibold text-gray-700">Custom chart builder</h3>
                 </div>
                 <button
@@ -110,7 +110,7 @@ export function PivotConfigPanel({
                     aria-label="Close chart builder"
                     className="flex h-11 w-11 items-center justify-center rounded-full text-gray-500 hover:text-ink hover:bg-washi-deep transition-colors"
                 >
-                    <X className="w-4 h-4" weight="duotone" />
+                    <X className="w-4 h-4" weight="bold" />
                 </button>
             </div>
 
@@ -118,7 +118,7 @@ export function PivotConfigPanel({
                 {/* Group By */}
                 <div>
                     <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 mb-2">
-                        <Users className="w-3.5 h-3.5" weight="duotone" />
+                        <Users className="w-3.5 h-3.5" weight="bold" />
                         Category (x-axis)
                     </label>
                     <select
@@ -139,7 +139,7 @@ export function PivotConfigPanel({
                 {isDateCol && (
                     <div>
                         <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 mb-2">
-                            <TrendUp className="w-3.5 h-3.5" weight="duotone" />
+                            <TrendUp className="w-3.5 h-3.5" weight="bold" />
                             Date grouping
                         </label>
                         <div className="flex gap-1.5">
@@ -181,7 +181,7 @@ export function PivotConfigPanel({
                                             : 'bg-surface border-gray-300 text-gray-600 hover:bg-washi-deep'
                                     }`}
                                 >
-                                    {isSelected && <Check className="w-3 h-3 inline mr-1" weight="duotone" />}
+                                    {isSelected && <Check className="w-3 h-3 inline mr-1" weight="bold" />}
                                     {col.name}
                                 </button>
                             );
@@ -221,7 +221,7 @@ export function PivotConfigPanel({
                 {/* Chart Type */}
                 <div>
                     <label className="flex items-center gap-1.5 text-xs font-medium text-gray-500 mb-2">
-                        <ChartBar className="w-3.5 h-3.5" weight="duotone" />
+                        <ChartBar className="w-3.5 h-3.5" weight="bold" />
                         Chart type
                     </label>
                     <div className="flex flex-wrap gap-1.5">
@@ -252,12 +252,12 @@ export function PivotConfigPanel({
                         onClick={() => setShowFilters(!showFilters)}
                         className="flex min-h-11 items-center gap-1.5 text-xs font-medium text-gray-600 hover:text-primary-600 transition-colors"
                     >
-                        <Funnel className="w-3.5 h-3.5" weight="duotone" />
+                        <Funnel className="w-3.5 h-3.5" weight="bold" />
                         {showFilters ? 'Close filter' : 'Filter data'}
                         {showFilters ? (
-                            <CaretUp className="w-3 h-3" weight="duotone" />
+                            <CaretUp className="w-3 h-3" weight="bold" />
                         ) : (
-                            <CaretDown className="w-3 h-3" weight="duotone" />
+                            <CaretDown className="w-3 h-3" weight="bold" />
                         )}
                     </button>
 
@@ -283,7 +283,7 @@ export function PivotConfigPanel({
                                                 onClick={() => removeFilter(i)}
                                                 className="flex h-11 w-11 shrink-0 items-center justify-center text-gray-500 hover:text-red-600 transition-colors"
                                             >
-                                                <X className="w-3.5 h-3.5" weight="duotone" />
+                                                <X className="w-3.5 h-3.5" weight="bold" />
                                             </button>
                                         </div>
                                     ))}
@@ -333,7 +333,7 @@ export function PivotConfigPanel({
                                     disabled={!newFilterCol || !newFilterVal}
                                     className="shrink-0 flex h-11 w-11 items-center justify-center rounded-full bg-primary-50 text-primary-600 hover:bg-primary-100 disabled:opacity-50"
                                 >
-                                    <Plus className="w-4 h-4" weight="duotone" />
+                                    <Plus className="w-4 h-4" weight="bold" />
                                 </button>
                             </div>
                         </div>
@@ -347,7 +347,7 @@ export function PivotConfigPanel({
                         disabled={!groupBy || valueCols.length === 0}
                         className="flex-1 flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-solid text-white text-sm font-semibold hover:bg-solid-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
-                        <Check className="w-4 h-4" weight="duotone" />
+                        <Check className="w-4 h-4" weight="bold" />
                         Create chart
                     </button>
                     <button onClick={onCancel} className="btn-secondary text-sm">

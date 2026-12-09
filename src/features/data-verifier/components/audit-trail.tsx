@@ -56,7 +56,7 @@ export function AuditTrail({ project, onClear, onUndo }: AuditTrailProps) {
                                                 <span className="text-error-600 line-through bg-error-50 px-2 py-0.5 rounded text-xs">
                                                     {log.oldValue || '(empty)'}
                                                 </span>
-                                                <ArrowRight className="w-3 h-3 text-gray-300" weight="duotone" />
+                                                <ArrowRight className="w-3 h-3 text-gray-300" weight="bold" />
                                                 <span className="text-success-700 font-semibold bg-success-50 px-2 py-0.5 rounded text-xs">
                                                     {log.newValue || '(empty)'}
                                                 </span>
@@ -69,10 +69,7 @@ export function AuditTrail({ project, onClear, onUndo }: AuditTrailProps) {
                                                 onClick={() => onUndo(i)}
                                                 className="h-11 px-3 text-gray-600 hover:text-ink font-semibold text-xs"
                                             >
-                                                <ArrowCounterClockwise
-                                                    className="w-3.5 h-3.5 mr-1.5"
-                                                    weight="duotone"
-                                                />{' '}
+                                                <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1.5" weight="bold" />{' '}
                                                 Undo
                                             </Button>
                                         </td>

@@ -367,7 +367,7 @@ export function BmiCalculator() {
                                                 <div className="flex items-start gap-2">
                                                     <Heart
                                                         className={cn('w-4 h-4 mt-0.5 shrink-0', result.color)}
-                                                        weight="duotone"
+                                                        weight="bold"
                                                     />
                                                     <p className="text-xs text-gray-700 leading-relaxed">
                                                         {result.healthRisk}
@@ -393,12 +393,12 @@ export function BmiCalculator() {
                                                         {weightToGoal.direction === 'lose' ? (
                                                             <TrendDown
                                                                 className="w-4 h-4 text-amber-600"
-                                                                weight="duotone"
+                                                                weight="bold"
                                                             />
                                                         ) : (
                                                             <TrendUp
                                                                 className="w-4 h-4 text-primary-600"
-                                                                weight="duotone"
+                                                                weight="bold"
                                                             />
                                                         )}
                                                     </div>
@@ -427,7 +427,7 @@ export function BmiCalculator() {
                         label="BMI value"
                         value={result.bmi.toFixed(1)}
                         sublabel="kg/m²"
-                        icon={<Pulse className="w-4 h-4" weight="duotone" />}
+                        icon={<Pulse className="w-4 h-4" weight="bold" />}
                         color={result.color}
                         bgColor={result.bgColor}
                     />
@@ -435,7 +435,7 @@ export function BmiCalculator() {
                         label="Category"
                         value={result.label}
                         sublabel={`BMI ${result.range}`}
-                        icon={<Scales className="w-4 h-4" weight="duotone" />}
+                        icon={<Scales className="w-4 h-4" weight="bold" />}
                         color={result.color}
                         bgColor={result.bgColor}
                     />
@@ -457,11 +457,11 @@ export function BmiCalculator() {
                         sublabel={result.category === 'normal' ? 'You are in range' : 'to reach healthy BMI'}
                         icon={
                             result.category === 'normal' ? (
-                                <Minus className="w-4 h-4" weight="duotone" />
+                                <Minus className="w-4 h-4" weight="bold" />
                             ) : result.category === 'underweight' ? (
-                                <TrendUp className="w-4 h-4" weight="duotone" />
+                                <TrendUp className="w-4 h-4" weight="bold" />
                             ) : (
-                                <TrendDown className="w-4 h-4" weight="duotone" />
+                                <TrendDown className="w-4 h-4" weight="bold" />
                             )
                         }
                         color={
@@ -486,7 +486,7 @@ export function BmiCalculator() {
             {isCalculated && (
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="panel p-5">
                     <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">
-                        <Pulse className="w-4 h-4 text-primary-700" weight="duotone" />
+                        <Pulse className="w-4 h-4 text-primary-700" weight="bold" />
                         BMI reference chart
                     </h3>
                     <div className="overflow-hidden rounded-lg border border-gray-100">

@@ -295,7 +295,7 @@ export default function CropPdfTool() {
                     >
                         <input {...getInputProps()} />
                         <div className="flex flex-col items-center justify-center text-center gap-4">
-                            <UploadSimple className="size-10 text-brand" weight="duotone" />
+                            <UploadSimple className="size-10 text-brand" weight="bold" />
                             <p className="text-lg font-semibold text-ink">
                                 {isLoadingFile
                                     ? 'Opening PDF...'
@@ -307,7 +307,7 @@ export default function CropPdfTool() {
                                 {isLoadingFile ? (
                                     <SpinnerGap className="w-4 h-4 mr-2 animate-spin" />
                                 ) : (
-                                    <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                                    <Plus className="w-4 h-4 mr-2" weight="bold" />
                                 )}
                                 Select PDF file
                             </Button>
@@ -379,7 +379,7 @@ export default function CropPdfTool() {
                                 </select>
                                 <CaretDown
                                     className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500 pointer-events-none"
-                                    weight="duotone"
+                                    weight="bold"
                                 />
                             </div>
                         </div>
@@ -387,13 +387,13 @@ export default function CropPdfTool() {
 
                     {cropMode === 'individual' && (
                         <Button variant="outline" onClick={handleApplyToAll}>
-                            <Copy className="w-3.5 h-3.5 mr-1" weight="duotone" />
+                            <Copy className="w-3.5 h-3.5 mr-1" weight="bold" />
                             Apply to all
                         </Button>
                     )}
 
                     <Button variant="outline" onClick={handleResetCrop}>
-                        <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1" weight="duotone" />
+                        <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1" weight="bold" />
                         Reset crop
                     </Button>
 
@@ -416,7 +416,7 @@ export default function CropPdfTool() {
                             </>
                         ) : (
                             <>
-                                <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
+                                <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
                                 Download cropped PDF
                             </>
                         )}
@@ -493,7 +493,7 @@ export default function CropPdfTool() {
                                 disabled={currentPage <= 1}
                                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                             >
-                                <CaretLeft className="w-4 h-4" weight="duotone" />
+                                <CaretLeft className="w-4 h-4" weight="bold" />
                             </Button>
                             <span className="font-mono text-sm text-gray-600">
                                 Page {currentPage} of {pdfFile.pageCount}
@@ -505,7 +505,7 @@ export default function CropPdfTool() {
                                 disabled={currentPage >= pdfFile.pageCount}
                                 onClick={() => setCurrentPage((p) => Math.min(pdfFile.pageCount, p + 1))}
                             >
-                                <CaretRight className="w-4 h-4" weight="duotone" />
+                                <CaretRight className="w-4 h-4" weight="bold" />
                             </Button>
                         </div>
                     )}

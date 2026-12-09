@@ -107,7 +107,7 @@ export function HtmlFormatter() {
                                             onClick={() => loadSample(SAMPLE_HTML)}
                                             className="flex min-h-11 items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors"
                                         >
-                                            <FileCode className="w-3 h-3" weight="duotone" />
+                                            <FileCode className="w-3 h-3" weight="bold" />
                                             Load sample
                                         </button>
                                     </div>
@@ -127,7 +127,7 @@ export function HtmlFormatter() {
                                     <div className="flex items-start gap-2 p-2 bg-amber-50 rounded-lg border border-amber-200">
                                         <WarningCircle
                                             className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5"
-                                            weight="duotone"
+                                            weight="bold"
                                         />
                                         <p className="text-xs text-amber-700">{validationError}</p>
                                     </div>
@@ -167,7 +167,7 @@ export function HtmlFormatter() {
                                                         </select>
                                                         <CaretDown
                                                             className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"
-                                                            weight="duotone"
+                                                            weight="bold"
                                                         />
                                                     </div>
                                                 </div>
@@ -192,7 +192,7 @@ export function HtmlFormatter() {
                                                         </select>
                                                         <CaretDown
                                                             className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"
-                                                            weight="duotone"
+                                                            weight="bold"
                                                         />
                                                     </div>
                                                 </div>
@@ -208,7 +208,7 @@ export function HtmlFormatter() {
                                                         'w-4 h-4 transition-transform duration-200',
                                                         showAdvanced && 'rotate-90',
                                                     )}
-                                                    weight="duotone"
+                                                    weight="bold"
                                                 />
                                                 Advanced options
                                             </button>
@@ -249,7 +249,7 @@ export function HtmlFormatter() {
                                                                 </select>
                                                                 <CaretDown
                                                                     className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"
-                                                                    weight="duotone"
+                                                                    weight="bold"
                                                                 />
                                                             </div>
                                                         </div>
@@ -279,7 +279,7 @@ export function HtmlFormatter() {
                                                                 </select>
                                                                 <CaretDown
                                                                     className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"
-                                                                    weight="duotone"
+                                                                    weight="bold"
                                                                 />
                                                             </div>
                                                             <p className="text-xs text-gray-500">
@@ -342,9 +342,9 @@ export function HtmlFormatter() {
                                     className="flex-1 bg-solid hover:bg-solid-hover text-white transition"
                                 >
                                     {activeTab === 'format' ? (
-                                        <CodeSimple className="w-4 h-4 mr-2" weight="duotone" />
+                                        <CodeSimple className="w-4 h-4 mr-2" weight="bold" />
                                     ) : (
-                                        <CornersIn className="w-4 h-4 mr-2" weight="duotone" />
+                                        <CornersIn className="w-4 h-4 mr-2" weight="bold" />
                                     )}
                                     {activeTab === 'format' ? 'Format HTML' : 'Minify HTML'}
                                 </Button>
@@ -354,7 +354,7 @@ export function HtmlFormatter() {
                                     onClick={reset}
                                     className="h-11 gap-1.5 text-xs font-medium"
                                 >
-                                    <ArrowCounterClockwise className="w-3.5 h-3.5" weight="duotone" />
+                                    <ArrowCounterClockwise className="w-3.5 h-3.5" weight="bold" />
                                     Reset
                                 </Button>
                             </div>
@@ -403,7 +403,7 @@ export function HtmlFormatter() {
                                 >
                                     {result?.error ? (
                                         <div className="flex flex-col items-center justify-center h-full gap-2">
-                                            <WarningCircle className="w-8 h-8 text-error-600 mb-2" weight="duotone" />
+                                            <WarningCircle className="w-8 h-8 text-error-600 mb-2" weight="bold" />
                                             <p className="font-semibold font-sans">Formatting failed</p>
                                             <p className="text-xs opacity-80 font-sans">{result.error}</p>
                                         </div>
@@ -423,7 +423,7 @@ export function HtmlFormatter() {
                                             onClick={handleDownload}
                                             className="h-11 gap-1.5 text-xs font-medium border-gray-200 bg-surface hover:bg-gray-50 transition"
                                         >
-                                            <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />
+                                            <DownloadSimple className="w-3.5 h-3.5" weight="bold" />
                                             Download
                                         </Button>
                                         <Button
@@ -436,9 +436,9 @@ export function HtmlFormatter() {
                                             )}
                                         >
                                             {copied ? (
-                                                <Check className="w-3.5 h-3.5" weight="duotone" />
+                                                <Check className="w-3.5 h-3.5" weight="bold" />
                                             ) : (
-                                                <Copy className="w-3.5 h-3.5" weight="duotone" />
+                                                <Copy className="w-3.5 h-3.5" weight="bold" />
                                             )}
                                             {copied ? 'Copied' : 'Copy'}
                                         </Button>

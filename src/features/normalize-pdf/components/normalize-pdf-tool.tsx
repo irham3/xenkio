@@ -125,7 +125,7 @@ function PdfCanvas({ pdfDocument, arrayBuffer, pageNumber, scale }: PdfCanvasPro
     if (hasError) {
         return (
             <div className="w-full h-full flex items-center justify-center bg-red-50">
-                <FileText className="w-8 h-8 text-red-400" weight="duotone" />
+                <FileText className="w-8 h-8 text-red-400" weight="bold" />
             </div>
         );
     }
@@ -435,7 +435,7 @@ export default function NormalizePdfTool() {
             <>
                 <span className="min-w-0 flex-1 text-xs text-gray-700">{formatBytes(result.size)}</span>
                 <Button size="sm" variant="outline" onClick={() => downloadAll([{ name, blob: result }], name)}>
-                    <DownloadSimple className="mr-1.5 size-4" weight="duotone" />
+                    <DownloadSimple className="mr-1.5 size-4" weight="bold" />
                     Download
                 </Button>
             </>
@@ -476,7 +476,7 @@ export default function NormalizePdfTool() {
                                         'w-8 h-8 transition-colors',
                                         isDragActive ? 'text-primary-600' : 'text-gray-500',
                                     )}
-                                    weight="duotone"
+                                    weight="bold"
                                 />
                             </div>
                             <div className="space-y-1.5">
@@ -488,7 +488,7 @@ export default function NormalizePdfTool() {
                                 </p>
                             </div>
                             <Button size="lg" type="button">
-                                <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                                <Plus className="w-4 h-4 mr-2" weight="bold" />
                                 Select PDF files
                             </Button>
                         </div>
@@ -499,7 +499,7 @@ export default function NormalizePdfTool() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto text-center">
                     <div className="panel p-6 space-y-3">
                         <div className="w-11 h-11 bg-primary-100 rounded-xl flex items-center justify-center mx-auto text-primary-600">
-                            <ArrowsOut className="w-5 h-5" weight="duotone" />
+                            <ArrowsOut className="w-5 h-5" weight="bold" />
                         </div>
                         <h2 className="text-base font-semibold text-ink">Uniform Page Size</h2>
                         <p className="text-gray-600 text-sm leading-relaxed">
@@ -508,7 +508,7 @@ export default function NormalizePdfTool() {
                     </div>
                     <div className="panel p-6 space-y-3">
                         <div className="w-11 h-11 bg-primary-100 rounded-xl flex items-center justify-center mx-auto text-primary-600">
-                            <Layout className="w-5 h-5" weight="duotone" />
+                            <Layout className="w-5 h-5" weight="bold" />
                         </div>
                         <h2 className="text-base font-semibold text-ink">Live Scaling Preview</h2>
                         <p className="text-gray-600 text-sm leading-relaxed">
@@ -517,7 +517,7 @@ export default function NormalizePdfTool() {
                     </div>
                     <div className="panel p-6 space-y-3">
                         <div className="w-11 h-11 bg-primary-100 rounded-xl flex items-center justify-center mx-auto text-primary-600">
-                            <FileText className="w-5 h-5" weight="duotone" />
+                            <FileText className="w-5 h-5" weight="bold" />
                         </div>
                         <h2 className="text-base font-semibold text-ink">100% Browser-Based</h2>
                         <p className="text-gray-600 text-sm leading-relaxed">
@@ -559,7 +559,7 @@ export default function NormalizePdfTool() {
                                 </select>
                                 <CaretDown
                                     className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
-                                    weight="duotone"
+                                    weight="bold"
                                 />
                             </div>
                         </div>
@@ -633,7 +633,7 @@ export default function NormalizePdfTool() {
                                 </Button>
                             )}
                             <Button variant="outline" className="w-full" onClick={openFilePicker}>
-                                <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                                <Plus className="w-4 h-4 mr-2" weight="bold" />
                                 Add more files
                             </Button>
                             <Button variant="outline" className="w-full" onClick={resetSettings} disabled={isBusy}>

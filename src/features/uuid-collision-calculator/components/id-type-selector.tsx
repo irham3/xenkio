@@ -3,6 +3,7 @@
 import { cn } from '@/lib/utils';
 import { ID_TYPES } from '../lib/collision-utils';
 import { IdTypeKey } from '../types';
+import { Slider } from '@/components/ui/slider';
 
 interface IdTypeSelectorProps {
     value: IdTypeKey;
@@ -40,22 +41,20 @@ export function IdTypeSelector({ value, onChange, customBits, onCustomBitsChange
             {value === 'custom' && (
                 <div className="pt-2 space-y-3">
                     <div className="flex justify-between items-center px-1">
-                        <label htmlFor="custom-bits" className="text-sm font-semibold text-gray-700 tracking-tight">
+                        <label id="custom-bits-label" className="text-sm font-semibold text-gray-700 tracking-tight">
                             Bits of entropy
                         </label>
                         <span className="text-xs font-semibold text-primary-600 bg-primary-50 px-3 py-1 rounded-full">
                             {customBits} bits
                         </span>
                     </div>
-                    <input
-                        id="custom-bits"
-                        type="range"
-                        min="8"
-                        max="256"
-                        step="1"
-                        value={customBits}
-                        onChange={(e) => onCustomBitsChange(Number(e.target.value))}
-                        className="w-full h-1.5 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
+                    <Slider
+                        aria-labelledby="custom-bits-label"
+                        min={8}
+                        max={256}
+                        step={1}
+                        value={[customBits]}
+                        onValueChange={([v]) => onCustomBitsChange(v)}
                     />
                     <div className="flex justify-between text-xs font-semibold text-gray-600 px-1">
                         <span>8</span>

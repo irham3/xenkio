@@ -17,7 +17,7 @@ export function MeasurementList({ measurements, unitPerPixel, unit, onRemove, on
         <div className="rounded-xl border border-gray-200 bg-surface p-4 space-y-4">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <Ruler className="w-5 h-5 text-brand" weight="duotone" />
+                    <Ruler className="w-5 h-5 text-brand" weight="bold" />
                     <h2 className="font-semibold text-ink">Measurements</h2>
                 </div>
                 <span className="text-xs font-mono text-gray-600">{measurements.length}</span>
@@ -53,7 +53,7 @@ export function MeasurementList({ measurements, unitPerPixel, unit, onRemove, on
                                     onClick={() => onRemove(measurement.id)}
                                     className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:text-error-600 hover:bg-error-50 hover:border-error-500/20"
                                 >
-                                    <Trash className="w-4 h-4" weight="duotone" />
+                                    <Trash className="w-4 h-4" weight="bold" />
                                 </button>
                             </div>
                         );
@@ -69,7 +69,7 @@ export function MeasurementList({ measurements, unitPerPixel, unit, onRemove, on
                     disabled={measurements.length === 0}
                     className="gap-2"
                 >
-                    <Minus className="w-4 h-4" weight="duotone" />
+                    <Minus className="w-4 h-4" weight="bold" />
                     Clear
                 </Button>
             </div>

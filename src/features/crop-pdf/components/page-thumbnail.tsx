@@ -53,7 +53,7 @@ export function PageThumbnail({ pageNumber, isActive, hasCrop, onClick, pdfDocum
             </div>
             {hasCrop && (
                 <div className="absolute top-0.5 right-0.5 w-3.5 h-3.5 bg-primary rounded-full flex items-center justify-center">
-                    <Check className="w-2 h-2 text-white" weight="duotone" />
+                    <Check className="w-2 h-2 text-white" weight="bold" />
                 </div>
             )}
         </button>

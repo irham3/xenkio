@@ -5,6 +5,7 @@ import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { Check, Copy, DownloadSimple, GridFour, SlidersHorizontal, Trash } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { Slider } from '@/components/ui/slider';
 import {
     detectDelimiter,
     generateTable,
@@ -112,7 +113,7 @@ export function AsciiTableGeneratorTool() {
             <div className="panel overflow-hidden">
                 <div className="space-y-4 border-b border-gray-200 p-4 sm:p-5">
                     <div className="flex flex-wrap items-center gap-2">
-                        <SlidersHorizontal className="w-4 h-4 text-gray-500" weight="duotone" />
+                        <SlidersHorizontal className="w-4 h-4 text-gray-500" weight="bold" />
                         <span className="text-sm font-semibold text-ink">Table options</span>
                         <span className="text-xs text-gray-600">Detected: {detectedLabel}</span>
                     </div>
@@ -164,19 +165,17 @@ export function AsciiTableGeneratorTool() {
                         </ControlGroup>
 
                         <div className="space-y-2">
-                            <label htmlFor="max-column-width" className="block text-sm font-medium text-ink">
+                            <label id="max-column-width-label" className="block text-sm font-medium text-ink">
                                 Max column width
                             </label>
                             <div className="flex min-h-11 flex-wrap items-center gap-2">
-                                <input
-                                    id="max-column-width"
-                                    type="range"
+                                <Slider
+                                    aria-labelledby="max-column-width-label"
                                     min={8}
                                     max={100}
-                                    value={maxColumnWidth}
+                                    value={[maxColumnWidth]}
                                     disabled={style === 'markdown'}
-                                    onChange={(event) => setMaxColumnWidth(Number(event.target.value))}
-                                    className="h-11 w-40 accent-primary disabled:opacity-40"
+                                    onValueChange={([v]) => setMaxColumnWidth(v)}
                                 />
                                 <span className="text-xs text-gray-600 tabular-nums">
                                     {style === 'markdown' ? 'Markdown cells do not wrap' : maxColumnWidth}
@@ -217,7 +216,7 @@ export function AsciiTableGeneratorTool() {
                                     disabled={!input}
                                     className="btn-secondary gap-1.5 px-4 text-sm"
                                 >
-                                    <Trash className="w-3.5 h-3.5" weight="duotone" />
+                                    <Trash className="w-3.5 h-3.5" weight="bold" />
                                     Clear
                                 </button>
                             </div>
@@ -236,7 +235,7 @@ export function AsciiTableGeneratorTool() {
                     <div className="min-w-0 p-4 sm:p-5">
                         <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
                             <div className="flex items-center gap-2">
-                                <GridFour className="w-4 h-4 text-brand" weight="duotone" />
+                                <GridFour className="w-4 h-4 text-brand" weight="bold" />
                                 <label htmlFor="ascii-table-output" className="text-sm font-semibold text-ink">
                                     Table output
                                 </label>
@@ -248,7 +247,7 @@ export function AsciiTableGeneratorTool() {
                                     disabled={!tableOutput}
                                     className="btn-secondary gap-1.5 px-4 text-sm"
                                 >
-                                    <DownloadSimple className="w-3.5 h-3.5" weight="duotone" />
+                                    <DownloadSimple className="w-3.5 h-3.5" weight="bold" />
                                     TXT
                                 </button>
                                 <button
@@ -258,9 +257,9 @@ export function AsciiTableGeneratorTool() {
                                     className={cn('btn-secondary gap-1.5 px-4 text-sm', copied && 'text-success-700')}
                                 >
                                     {copied ? (
-                                        <Check className="w-3.5 h-3.5" weight="duotone" />
+                                        <Check className="w-3.5 h-3.5" weight="bold" />
                                     ) : (
-                                        <Copy className="w-3.5 h-3.5" weight="duotone" />
+                                        <Copy className="w-3.5 h-3.5" weight="bold" />
                                     )}
                                     {copied ? 'Copied' : 'Copy'}
                                 </button>

@@ -214,7 +214,7 @@ export function ReviewCard({
                         aria-label="Previous item"
                         className="flex h-11 w-11 items-center justify-center rounded-full text-gray-500 hover:text-ink hover:bg-washi-deep transition disabled:opacity-30 disabled:cursor-not-allowed"
                     >
-                        <CaretLeft className="w-5 h-5" weight="duotone" />
+                        <CaretLeft className="w-5 h-5" weight="bold" />
                     </button>
                     <span className="whitespace-nowrap text-sm font-semibold text-gray-600 tabular-nums">
                         {currentIndex + 1} <span className="text-gray-300 font-normal">of</span> {stats.total}
@@ -225,7 +225,7 @@ export function ReviewCard({
                         aria-label="Next item"
                         className="flex h-11 w-11 items-center justify-center rounded-full text-gray-500 hover:text-ink hover:bg-washi-deep transition disabled:opacity-30 disabled:cursor-not-allowed"
                     >
-                        <CaretRight className="w-5 h-5" weight="duotone" />
+                        <CaretRight className="w-5 h-5" weight="bold" />
                     </button>
                     <div
                         className={cn(
@@ -236,7 +236,7 @@ export function ReviewCard({
                         )}
                         title="Time spent on this item"
                     >
-                        <Clock className="w-3.5 h-3.5" weight="duotone" />
+                        <Clock className="w-3.5 h-3.5" weight="bold" />
                         {(Math.floor((currentRow.timeSpentMs || 0) / 100) / 10).toFixed(1)}s
                     </div>
                 </div>
@@ -246,7 +246,7 @@ export function ReviewCard({
                         onClick={onGoToNextUnchecked}
                         className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-primary-600 hover:text-primary-700 hover:bg-primary-50 rounded-full transition"
                     >
-                        <SkipForward className="w-3.5 h-3.5" weight="duotone" />
+                        <SkipForward className="w-3.5 h-3.5" weight="bold" />
                         Next unchecked
                     </button>
                 )}
@@ -257,7 +257,7 @@ export function ReviewCard({
                         className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-700 hover:text-ink hover:bg-gray-100 rounded-full transition"
                         title="Undo (Ctrl+Z)"
                     >
-                        <ArrowCounterClockwise className="w-3.5 h-3.5" weight="duotone" />
+                        <ArrowCounterClockwise className="w-3.5 h-3.5" weight="bold" />
                         Undo
                     </button>
                 )}
@@ -283,11 +283,11 @@ export function ReviewCard({
                     >
                         {currentRow.status === 'valid' ? (
                             <>
-                                <CheckCircle className="w-3.5 h-3.5" weight="duotone" /> Valid
+                                <CheckCircle className="w-3.5 h-3.5" weight="bold" /> Valid
                             </>
                         ) : (
                             <>
-                                <XCircle className="w-3.5 h-3.5" weight="duotone" /> Invalid
+                                <XCircle className="w-3.5 h-3.5" weight="bold" /> Invalid
                             </>
                         )}
                     </div>
@@ -324,7 +324,7 @@ export function ReviewCard({
                             ))}
                             <div className="flex gap-2">
                                 <button onClick={handleSaveEdit} className="btn-primary text-sm">
-                                    <FloppyDisk className="w-4 h-4" weight="duotone" /> Save changes
+                                    <FloppyDisk className="w-4 h-4" weight="bold" /> Save changes
                                 </button>
                                 <button onClick={() => setIsEditingValue(false)} className="btn-secondary text-sm">
                                     Cancel
@@ -355,21 +355,21 @@ export function ReviewCard({
                                 title="Edit value"
                                 aria-label="Edit value"
                             >
-                                <Pencil className="w-5 h-5" weight="duotone" />
+                                <Pencil className="w-5 h-5" weight="bold" />
                             </button>
                         </div>
                     )}
 
                     {patternWarning && !isEditingValue && (
                         <div className="mt-4 flex items-center gap-2 px-3 py-2 bg-amber-50 border border-amber-200/50 rounded-lg">
-                            <Warning className="w-4 h-4 text-amber-700 shrink-0" weight="duotone" />
+                            <Warning className="w-4 h-4 text-amber-700 shrink-0" weight="bold" />
                             <p className="text-xs font-medium text-amber-700">{patternWarning}</p>
                         </div>
                     )}
 
                     {currentRow.comment && !isEditingValue && (
                         <div className="mt-4 flex items-start gap-2 px-3 py-2 bg-error-50 border border-error-500/30 rounded-lg">
-                            <XCircle className="w-4 h-4 text-error-600 mt-0.5 shrink-0" weight="duotone" />
+                            <XCircle className="w-4 h-4 text-error-600 mt-0.5 shrink-0" weight="bold" />
                             <p className="text-sm text-error-600">{currentRow.comment}</p>
                         </div>
                     )}
@@ -388,7 +388,7 @@ export function ReviewCard({
                                     'focus-visible:ring-4 focus-visible:ring-success-500/50',
                                 )}
                             >
-                                <CheckCircle className="w-6 h-6" weight="duotone" />
+                                <CheckCircle className="w-6 h-6" weight="bold" />
                                 Valid
                                 <kbd className="ml-2 px-2 py-0.5 bg-affirm/50 rounded text-xs font-mono opacity-70">
                                     Enter / Space
@@ -404,7 +404,7 @@ export function ReviewCard({
                                     'focus-visible:ring-4 focus-visible:ring-error-500/30',
                                 )}
                             >
-                                <XCircle className="w-5 h-5" weight="duotone" />
+                                <XCircle className="w-5 h-5" weight="bold" />
                                 Invalid: add comment
                                 <kbd className="ml-1 px-2 py-0.5 bg-error-50 rounded text-xs font-mono">X</kbd>
                             </button>
@@ -445,7 +445,7 @@ export function ReviewCard({
                                     onClick={handleInvalidSubmit}
                                     className="flex-1 flex items-center justify-center gap-2 py-4 rounded-full text-base font-semibold bg-danger hover:bg-danger/90 text-white transition duration-200 active:scale-[0.98] shadow-soft"
                                 >
-                                    <XCircle className="w-5 h-5" weight="duotone" />
+                                    <XCircle className="w-5 h-5" weight="bold" />
                                     Mark invalid
                                     <kbd className="ml-1 px-2 py-0.5 bg-danger/50 rounded text-xs font-mono opacity-70">
                                         Enter
@@ -514,7 +514,7 @@ export function ReviewCard({
             {!isCommentMode && nextRow && (
                 <div className="mt-8 pt-6 border-t border-gray-100 flex flex-col items-center animate-in fade-in slide-in-from-bottom-2 duration-500">
                     <div className="flex items-center gap-2 mb-2 text-xs font-semibold text-gray-400 ">
-                        <SkipForward className="w-3.5 h-3.5" weight="duotone" />
+                        <SkipForward className="w-3.5 h-3.5" weight="bold" />
                         Next up
                     </div>
                     <div className="w-full max-w-md px-4 py-3 bg-gray-50/50 border border-gray-200/50 rounded-xl text-center shadow-sm">

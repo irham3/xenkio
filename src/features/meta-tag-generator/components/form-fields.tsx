@@ -139,7 +139,7 @@ export function CollapsibleCard({
                         {icon}
                         {title}
                     </span>
-                    <Caret className="h-4 w-4 shrink-0 text-gray-600" weight="duotone" />
+                    <Caret className="h-4 w-4 shrink-0 text-gray-600" weight="bold" />
                 </button>
             </h2>
             <div id={panelId} hidden={!open} className="px-6 md:px-8 pb-6 md:pb-8 space-y-5">

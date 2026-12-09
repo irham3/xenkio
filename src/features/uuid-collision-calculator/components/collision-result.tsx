@@ -97,7 +97,7 @@ export function CollisionResultCard({ result }: CollisionResultCardProps) {
                             risk.border,
                         )}
                     >
-                        <Icon size={13} weight="duotone" />
+                        <Icon size={13} weight="bold" />
                         {risk.label} risk
                     </div>
                 </div>

@@ -96,7 +96,7 @@ export function HashVerify() {
                                 </select>
                                 <CaretDown
                                     className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"
-                                    weight="duotone"
+                                    weight="bold"
                                 />
                             </div>
                         </div>
@@ -135,12 +135,12 @@ export function HashVerify() {
                             >
                                 {isVerifying ? (
                                     <>
-                                        <ShieldCheck className="w-4 h-4 mr-2 animate-pulse" weight="duotone" />
+                                        <ShieldCheck className="w-4 h-4 mr-2 animate-pulse" weight="bold" />
                                         Verifying...
                                     </>
                                 ) : (
                                     <>
-                                        <ShieldCheck className="w-4 h-4 mr-2" weight="duotone" />
+                                        <ShieldCheck className="w-4 h-4 mr-2" weight="bold" />
                                         Verify hash
                                     </>
                                 )}
@@ -151,7 +151,7 @@ export function HashVerify() {
                                 className="px-3 border-gray-200 hover:bg-gray-100"
                                 title="Reset"
                             >
-                                <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
+                                <ArrowCounterClockwise className="w-4 h-4" weight="bold" />
                             </Button>
                         </div>
                     </div>
@@ -162,7 +162,7 @@ export function HashVerify() {
                     <div className="flex flex-col h-full justify-center">
                         {isVerifying ? (
                             <div className="flex flex-col items-center justify-center p-8 opacity-60">
-                                <CircleNotch className="mb-4 h-8 w-8 animate-spin text-brand" weight="duotone" />
+                                <CircleNotch className="mb-4 h-8 w-8 animate-spin text-brand" weight="bold" />
                                 <h3 className="text-sm font-semibold text-ink">Verifying...</h3>
                             </div>
                         ) : isMatch !== null ? (
@@ -183,7 +183,7 @@ export function HashVerify() {
                                     )}
                                 >
                                     {isMatch ? (
-                                        <ShieldCheck className="w-10 h-10" weight="duotone" />
+                                        <ShieldCheck className="w-10 h-10" weight="bold" />
                                     ) : (
                                         <ShieldSlash className="w-10 h-10" />
                                     )}

@@ -24,7 +24,7 @@ function parseSaved(raw: string): Record<string, ItemState> {
 
 function StateIcon({ state }: { state: ItemState }) {
     if (state === 'running')
-        return <CircleNotch className="size-5 animate-spin text-gray-600" weight="duotone" aria-hidden="true" />;
+        return <CircleNotch className="size-5 animate-spin text-gray-600" weight="bold" aria-hidden="true" />;
     if (state === 'done') return <CheckCircle className="size-5 text-primary-600" weight="fill" aria-hidden="true" />;
     if (state === 'failed')
         return <WarningCircle className="size-5 text-destructive" weight="fill" aria-hidden="true" />;

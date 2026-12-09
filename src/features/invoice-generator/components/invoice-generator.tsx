@@ -69,19 +69,19 @@ export function InvoiceGenerator() {
                             aria-expanded={showMobilePreview}
                             className="btn-secondary cursor-pointer text-sm lg:hidden"
                         >
-                            <Eye className="w-4 h-4" weight="duotone" />
+                            <Eye className="w-4 h-4" weight="bold" />
                             Preview
                             <CaretDown
                                 className={cn('w-4 h-4 transition-transform', showMobilePreview && 'rotate-180')}
-                                weight="duotone"
+                                weight="bold"
                             />
                         </button>
                         <Button onClick={handleDownloadPDF} disabled={isGenerating}>
-                            <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
+                            <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
                             {isGenerating ? 'Generating...' : 'Download PDF'}
                         </Button>
                         <Button onClick={handleReset} variant="outline">
-                            <ArrowCounterClockwise className="w-4 h-4 mr-2" weight="duotone" />
+                            <ArrowCounterClockwise className="w-4 h-4 mr-2" weight="bold" />
                             Reset
                         </Button>
                     </div>

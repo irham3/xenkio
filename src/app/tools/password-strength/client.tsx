@@ -46,7 +46,7 @@ export default function PasswordStrengthClient() {
                             title={isVisible ? 'Hide password' : 'Show password'}
                             aria-label={isVisible ? 'Hide password' : 'Show password'}
                         >
-                            {isVisible ? <EyeSlash size={18} weight="duotone" /> : <Eye size={18} weight="duotone" />}
+                            {isVisible ? <EyeSlash size={18} weight="bold" /> : <Eye size={18} weight="bold" />}
                         </Button>
                         <Button
                             variant="ghost"
@@ -56,7 +56,7 @@ export default function PasswordStrengthClient() {
                             className="h-9 w-9 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-md"
                             title="Generate new strong password"
                         >
-                            <ArrowsClockwise size={18} weight="duotone" />
+                            <ArrowsClockwise size={18} weight="bold" />
                         </Button>
                         <Button
                             variant="ghost"
@@ -67,7 +67,7 @@ export default function PasswordStrengthClient() {
                             title="Copy to clipboard"
                             aria-label="Copy to clipboard"
                         >
-                            <Copy size={18} weight="duotone" />
+                            <Copy size={18} weight="bold" />
                         </Button>
                     </div>
                 </div>
@@ -94,7 +94,7 @@ export default function PasswordStrengthClient() {
             <div className="grid md:grid-cols-2 gap-6">
                 <div className="panel p-6">
                     <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">
-                        <Check className="text-success-600" size={20} weight="duotone" />
+                        <Check className="text-success-600" size={20} weight="bold" />
                         What makes a strong password
                     </h2>
                     <ul className="space-y-3 text-sm text-gray-600">
@@ -119,7 +119,7 @@ export default function PasswordStrengthClient() {
 
                 <div className="panel p-6">
                     <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">
-                        <X className="text-error-600" size={20} weight="duotone" />
+                        <X className="text-error-600" size={20} weight="bold" />
                         What to avoid
                     </h2>
                     <ul className="space-y-3 text-sm text-gray-600">
@@ -157,7 +157,7 @@ function RequirementItem({ label, met }: { label: string; met: boolean }) {
             )}
         >
             {met ? (
-                <Check size={14} strokeWidth={3} weight="duotone" />
+                <Check size={14} strokeWidth={3} weight="bold" />
             ) : (
                 <div className="w-3.5 h-3.5 rounded-full border-2 border-gray-300" />
             )}

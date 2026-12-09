@@ -20,7 +20,7 @@ export function InputStep({ verifier }: { verifier: DataVerifier }) {
                         onClick={() => setSaved(EMPTY_STATE)}
                         className="h-11 font-semibold text-gray-600 hover:text-error-600"
                     >
-                        <Trash className="w-4 h-4 mr-2" weight="duotone" /> Clear all data
+                        <Trash className="w-4 h-4 mr-2" weight="bold" /> Clear all data
                     </Button>
                 </div>
             )}
@@ -51,7 +51,7 @@ export function InputStep({ verifier }: { verifier: DataVerifier }) {
                             Reference sources (master data)
                         </Label>
                         <Button variant="outline" size="sm" onClick={addSourceInput} className="h-11 font-semibold">
-                            <Plus className="w-4 h-4 mr-2" weight="duotone" /> Add reference
+                            <Plus className="w-4 h-4 mr-2" weight="bold" /> Add reference
                         </Button>
                     </div>
 
@@ -63,7 +63,7 @@ export function InputStep({ verifier }: { verifier: DataVerifier }) {
                                 animate={{ opacity: 1, scale: 1 }}
                             >
                                 <div className="flex gap-3 mb-2 items-center rounded-2xl bg-washi-deep p-2">
-                                    <Database className="w-4 h-4 text-gray-500 ml-2" weight="duotone" />
+                                    <Database className="w-4 h-4 text-gray-500 ml-2" weight="bold" />
                                     <Input
                                         value={s.name}
                                         aria-label="Reference name"
@@ -79,7 +79,7 @@ export function InputStep({ verifier }: { verifier: DataVerifier }) {
                                             onClick={() => removeSourceInput(s.id)}
                                             className="h-11 w-11 p-0 text-gray-500 hover:text-error-600"
                                         >
-                                            <X className="w-4 h-4" weight="duotone" />
+                                            <X className="w-4 h-4" weight="bold" />
                                         </Button>
                                     )}
                                 </div>
@@ -103,7 +103,7 @@ export function InputStep({ verifier }: { verifier: DataVerifier }) {
                     className="px-10 h-12 font-semibold"
                     disabled={!targetText.trim()}
                 >
-                    Next: map and match <ArrowRight className="w-5 h-5 ml-2" weight="duotone" />
+                    Next: map and match <ArrowRight className="w-5 h-5 ml-2" weight="bold" />
                 </Button>
             </div>
         </div>

@@ -53,7 +53,7 @@ export default function JsonFormatterClient() {
                         activeTab === 'format' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
-                    <BracketsCurly className="w-4 h-4" weight="duotone" />
+                    <BracketsCurly className="w-4 h-4" weight="bold" />
                     Format & beautify
                 </button>
                 <button
@@ -75,7 +75,7 @@ export default function JsonFormatterClient() {
                         activeTab === 'graph' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
                     )}
                 >
-                    <Graph className="w-4 h-4" weight="duotone" />
+                    <Graph className="w-4 h-4" weight="bold" />
                     Tree view
                 </button>
                 <button

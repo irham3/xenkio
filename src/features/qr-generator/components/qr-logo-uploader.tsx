@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 
 import Image from 'next/image';
 import { downscaleToPngDataUrl } from '@/lib/downscale-image';
+import { Slider } from '@/components/ui/slider';
 
 const MAX_LOGO_EDGE = 512;
 
@@ -100,7 +101,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                         isDragging && 'border-primary bg-primary-50',
                     )}
                 >
-                    <UploadSimple className="mb-3 h-8 w-8 text-brand" weight="duotone" />
+                    <UploadSimple className="mb-3 h-8 w-8 text-brand" weight="bold" />
                     <p className="text-sm font-medium text-gray-700">Drop your logo here</p>
                     <p className="text-xs text-gray-600 mt-1">PNG, JPG or SVG</p>
                     <input
@@ -131,7 +132,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                             onClick={removeLogo}
                             className="ml-auto h-11 text-error-600 hover:text-error-600 hover:bg-error-50"
                         >
-                            <X className="w-3 h-3 mr-1" weight="duotone" />
+                            <X className="w-3 h-3 mr-1" weight="bold" />
                             Remove
                         </Button>
                     </div>
@@ -140,56 +141,50 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                         <div className="space-y-3">
                             <div className="space-y-1.5">
                                 <div className="flex justify-between text-xs font-medium">
-                                    <Label htmlFor="logo-size">Logo size</Label>
+                                    <Label id="logo-size-label">Logo size</Label>
                                     <span className="text-gray-600">{config.imageSettings.width}px</span>
                                 </div>
-                                <input
-                                    id="logo-size"
-                                    type="range"
-                                    min="20"
-                                    max="70"
-                                    value={config.imageSettings.width}
-                                    onChange={(e) =>
+                                <Slider
+                                    aria-labelledby="logo-size-label"
+                                    min={20}
+                                    max={70}
+                                    value={[config.imageSettings.width]}
+                                    onValueChange={([v]) =>
                                         updateImageSettings({
-                                            width: Number(e.target.value),
-                                            height: Number(e.target.value),
+                                            width: v,
+                                            height: v,
                                         })
                                     }
-                                    className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600"
                                 />
                             </div>
 
                             <div className="space-y-1.5">
                                 <div className="flex justify-between text-xs font-medium">
-                                    <Label htmlFor="logo-radius">Corner radius</Label>
+                                    <Label id="logo-radius-label">Corner radius</Label>
                                     <span className="text-gray-600">{config.imageSettings.borderRadius || 0}px</span>
                                 </div>
-                                <input
-                                    id="logo-radius"
-                                    type="range"
-                                    min="0"
-                                    max="50"
-                                    value={config.imageSettings.borderRadius || 0}
-                                    onChange={(e) => updateImageSettings({ borderRadius: Number(e.target.value) })}
-                                    className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600"
+                                <Slider
+                                    aria-labelledby="logo-radius-label"
+                                    min={0}
+                                    max={50}
+                                    value={[config.imageSettings.borderRadius || 0]}
+                                    onValueChange={([v]) => updateImageSettings({ borderRadius: v })}
                                 />
                             </div>
 
                             <div className="space-y-1.5">
                                 <div className="flex justify-between text-xs font-medium">
-                                    <Label htmlFor="logo-opacity">Opacity</Label>
+                                    <Label id="logo-opacity-label">Opacity</Label>
                                     <span className="text-gray-600">
                                         {Math.round((config.imageSettings.opacity ?? 1) * 100)}%
                                     </span>
                                 </div>
-                                <input
-                                    id="logo-opacity"
-                                    type="range"
-                                    min="10"
-                                    max="100"
-                                    value={(config.imageSettings.opacity ?? 1) * 100}
-                                    onChange={(e) => updateImageSettings({ opacity: Number(e.target.value) / 100 })}
-                                    className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600"
+                                <Slider
+                                    aria-labelledby="logo-opacity-label"
+                                    min={10}
+                                    max={100}
+                                    value={[(config.imageSettings.opacity ?? 1) * 100]}
+                                    onValueChange={([v]) => updateImageSettings({ opacity: v / 100 })}
                                 />
                             </div>
                         </div>
@@ -197,17 +192,15 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                         <div className="space-y-3">
                             <div className="space-y-1.5">
                                 <div className="flex justify-between text-xs font-medium">
-                                    <Label htmlFor="logo-border">Border size</Label>
+                                    <Label id="logo-border-label">Border size</Label>
                                     <span className="text-gray-600">{config.imageSettings.borderSize || 0}px</span>
                                 </div>
-                                <input
-                                    id="logo-border"
-                                    type="range"
-                                    min="0"
-                                    max="10"
-                                    value={config.imageSettings.borderSize || 0}
-                                    onChange={(e) => updateImageSettings({ borderSize: Number(e.target.value) })}
-                                    className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600"
+                                <Slider
+                                    aria-labelledby="logo-border-label"
+                                    min={0}
+                                    max={10}
+                                    value={[config.imageSettings.borderSize || 0]}
+                                    onValueChange={([v]) => updateImageSettings({ borderSize: v })}
                                 />
                             </div>
 

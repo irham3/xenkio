@@ -62,7 +62,7 @@ export function PdfControls({
                     className="flex size-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                     aria-label="Previous page"
                 >
-                    <CaretLeft className="w-5 h-5" weight="duotone" />
+                    <CaretLeft className="w-5 h-5" weight="bold" />
                 </button>
 
                 <div className="flex items-center gap-1.5 text-sm">
@@ -89,7 +89,7 @@ export function PdfControls({
                     className="flex size-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                     aria-label="Next page"
                 >
-                    <CaretRight className="w-5 h-5" weight="duotone" />
+                    <CaretRight className="w-5 h-5" weight="bold" />
                 </button>
             </div>
 
@@ -101,7 +101,7 @@ export function PdfControls({
                     className="flex size-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                     aria-label="Zoom out"
                 >
-                    <MagnifyingGlassMinus className="w-4 h-4" weight="duotone" />
+                    <MagnifyingGlassMinus className="w-4 h-4" weight="bold" />
                 </button>
                 <span className="w-12 text-center font-mono text-sm text-gray-700">{Math.round(zoom * 100)}%</span>
                 <button
@@ -110,7 +110,7 @@ export function PdfControls({
                     className="flex size-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                     aria-label="Zoom in"
                 >
-                    <MagnifyingGlassPlus className="w-4 h-4" weight="duotone" />
+                    <MagnifyingGlassPlus className="w-4 h-4" weight="bold" />
                 </button>
             </div>
 
@@ -136,7 +136,7 @@ export function PdfControls({
                     }
                 >
                     {isGestureLoading ? (
-                        <CircleNotch className="w-4 h-4 animate-spin" weight="duotone" />
+                        <CircleNotch className="w-4 h-4 animate-spin" weight="bold" />
                     ) : (
                         <Hand className="w-4 h-4" />
                     )}
@@ -151,9 +151,9 @@ export function PdfControls({
                     aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
                 >
                     {isFullscreen ? (
-                        <ArrowsIn className="w-4 h-4" weight="duotone" />
+                        <ArrowsIn className="w-4 h-4" weight="bold" />
                     ) : (
-                        <ArrowsOut className="w-4 h-4" weight="duotone" />
+                        <ArrowsOut className="w-4 h-4" weight="bold" />
                     )}
                 </button>
 
@@ -163,7 +163,7 @@ export function PdfControls({
                     aria-label="Close this PDF"
                     title="Close this PDF"
                 >
-                    <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
+                    <ArrowCounterClockwise className="w-4 h-4" weight="bold" />
                 </button>
             </div>
         </div>

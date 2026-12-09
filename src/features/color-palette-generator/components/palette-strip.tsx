@@ -97,11 +97,11 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                                     aria-pressed={color.locked}
                                 >
                                     {color.locked ? (
-                                        <Lock className="w-5 h-5" weight="duotone" />
+                                        <Lock className="w-5 h-5" weight="bold" />
                                     ) : (
                                         <LockOpen
                                             className="w-5 h-5 opacity-40 group-hover:opacity-100"
-                                            weight="duotone"
+                                            weight="bold"
                                         />
                                     )}
                                 </Button>
@@ -139,7 +139,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                                     title="Copy HEX"
                                     aria-label={`Copy ${color.hex}`}
                                 >
-                                    <Copy className="w-5 h-5" weight="duotone" />
+                                    <Copy className="w-5 h-5" weight="bold" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent>Copy HEX</TooltipContent>
@@ -219,7 +219,7 @@ export const PaletteStrip: React.FC<PaletteStripProps> = ({ color, onToggleLock,
                     textColor,
                 )}
             >
-                {color.locked && <Lock className="w-4 h-4 mb-2 opacity-60" weight="duotone" />}
+                {color.locked && <Lock className="w-4 h-4 mb-2 opacity-60" weight="bold" />}
                 <span className="text-sm font-semibold">{color.hex}</span>
             </div>
         </div>

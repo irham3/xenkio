@@ -29,7 +29,7 @@ export function PasswordDialog({ password, onChange }: PasswordDialogProps) {
                     aria-label="Password for the saved file"
                     title="Password for the saved file"
                 >
-                    <LockKey className="size-5" weight="duotone" />
+                    <LockKey className="size-5" weight="bold" />
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-w-md">

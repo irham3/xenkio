@@ -91,7 +91,7 @@ export function UserAgentChecker() {
                             <div className="flex items-center gap-4 md:min-w-[200px]">
                                 <DeviceTypeIcon
                                     className={cn('w-8 h-8 shrink-0', parsed.isBot ? 'text-amber-600' : 'text-brand')}
-                                    weight="duotone"
+                                    weight="bold"
                                 />
                                 <div>
                                     <div className="flex items-center gap-2 mb-1">

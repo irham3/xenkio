@@ -93,7 +93,7 @@ export function ReadingDisplay({ config, state, onNext, onPrev, onBack, onFontSi
                     className="flex min-h-11 min-w-11 items-center justify-center gap-2 px-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-80"
                     style={{ color: config.textColor, border: `1.5px solid ${config.textColor}44` }}
                 >
-                    <ArrowLeft className="w-4 h-4" weight="duotone" />
+                    <ArrowLeft className="w-4 h-4" weight="bold" />
                     <span className="hidden sm:inline">Setup</span>
                 </button>
 
@@ -114,7 +114,7 @@ export function ReadingDisplay({ config, state, onNext, onPrev, onBack, onFontSi
                             className="flex size-11 items-center justify-center rounded-full hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                         >
-                            <Minus className="w-3.5 h-3.5" weight="duotone" />
+                            <Minus className="w-3.5 h-3.5" weight="bold" />
                         </button>
                         <span
                             className="text-xs font-mono w-10 text-center font-semibold"
@@ -128,7 +128,7 @@ export function ReadingDisplay({ config, state, onNext, onPrev, onBack, onFontSi
                             className="flex size-11 items-center justify-center rounded-full hover:opacity-70 transition-opacity"
                             style={{ color: config.textColor }}
                         >
-                            <Plus className="w-3.5 h-3.5" weight="duotone" />
+                            <Plus className="w-3.5 h-3.5" weight="bold" />
                         </button>
                     </div>
 
@@ -142,9 +142,9 @@ export function ReadingDisplay({ config, state, onNext, onPrev, onBack, onFontSi
                             aria-label={fullscreen.isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
                         >
                             {fullscreen.isFullscreen ? (
-                                <ArrowsIn className="w-4 h-4" weight="duotone" />
+                                <ArrowsIn className="w-4 h-4" weight="bold" />
                             ) : (
-                                <ArrowsOut className="w-4 h-4" weight="duotone" />
+                                <ArrowsOut className="w-4 h-4" weight="bold" />
                             )}
                         </button>
                     )}
@@ -189,7 +189,7 @@ export function ReadingDisplay({ config, state, onNext, onPrev, onBack, onFontSi
                         border: `2px solid ${config.textColor}44`,
                     }}
                 >
-                    <CaretLeft className="w-5 h-5" weight="duotone" />
+                    <CaretLeft className="w-5 h-5" weight="bold" />
                     <span className="hidden sm:inline">Previous</span>
                 </button>
 
@@ -228,7 +228,7 @@ export function ReadingDisplay({ config, state, onNext, onPrev, onBack, onFontSi
                     }}
                 >
                     <span className="hidden sm:inline">Next</span>
-                    <CaretRight className="w-5 h-5" weight="duotone" />
+                    <CaretRight className="w-5 h-5" weight="bold" />
                 </button>
             </div>
 

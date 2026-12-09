@@ -92,9 +92,9 @@ export function RunningTextControls({ config, updateConfig, onReset, getShareUrl
                                 aria-label={`Align ${align}`}
                                 aria-pressed={config.textAlign === align}
                             >
-                                {align === 'left' && <TextAlignLeft className="w-4 h-4" weight="duotone" />}
-                                {align === 'center' && <TextAlignCenter className="w-4 h-4" weight="duotone" />}
-                                {align === 'right' && <TextAlignRight className="w-4 h-4" weight="duotone" />}
+                                {align === 'left' && <TextAlignLeft className="w-4 h-4" weight="bold" />}
+                                {align === 'center' && <TextAlignCenter className="w-4 h-4" weight="bold" />}
+                                {align === 'right' && <TextAlignRight className="w-4 h-4" weight="bold" />}
                             </button>
                         ))}
                     </div>
@@ -399,7 +399,7 @@ export function RunningTextControls({ config, updateConfig, onReset, getShareUrl
                                         </div>
                                     ) : (
                                         <div className="flex items-center justify-center gap-2 font-semibold">
-                                            <Clock className="w-4 h-4" weight="duotone" />
+                                            <Clock className="w-4 h-4" weight="bold" />
                                             Sync active
                                         </div>
                                     )}
@@ -520,19 +520,19 @@ export function RunningTextControls({ config, updateConfig, onReset, getShareUrl
             {/* Reset & Share */}
             <div className="flex gap-2">
                 <Button variant="outline" className="flex-1" onClick={onReset}>
-                    <ArrowCounterClockwise className="w-4 h-4 mr-2" weight="duotone" />
+                    <ArrowCounterClockwise className="w-4 h-4 mr-2" weight="bold" />
                     Reset
                 </Button>
 
                 <Button variant="default" className="flex-1" onClick={handleCopyLink}>
                     {copied ? (
                         <>
-                            <Check className="w-4 h-4 mr-2" weight="duotone" />
+                            <Check className="w-4 h-4 mr-2" weight="bold" />
                             Copied
                         </>
                     ) : (
                         <>
-                            <ShareNetwork className="w-4 h-4 mr-2" weight="duotone" />
+                            <ShareNetwork className="w-4 h-4 mr-2" weight="bold" />
                             Share config
                         </>
                     )}

@@ -125,10 +125,8 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                             onClick={() => fileInputRef.current?.click()}
                             disabled={isScanning}
                             className={cn(
-                                'w-full border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors',
-                                isDragging
-                                    ? 'border-primary-400 bg-primary-50'
-                                    : 'border-gray-200 hover:border-primary-300 hover:bg-gray-50',
+                                'dropzone w-full p-8 text-center cursor-pointer',
+                                isDragging && 'border-primary bg-primary-100',
                             )}
                         >
                             <UploadSimple className="w-8 h-8 text-gray-400 mx-auto mb-3" aria-hidden />

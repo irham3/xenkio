@@ -104,7 +104,7 @@ export function ScreenRuler() {
                         disabled={isCapturing}
                         className="gap-2"
                     >
-                        <Camera className="w-4 h-4" weight="duotone" />
+                        <Camera className="w-4 h-4" weight="bold" />
                         Capture
                     </Button>
                     <Button
@@ -113,11 +113,11 @@ export function ScreenRuler() {
                         onClick={() => fileInputRef.current?.click()}
                         className="gap-2"
                     >
-                        <UploadSimple className="w-4 h-4" weight="duotone" />
+                        <UploadSimple className="w-4 h-4" weight="bold" />
                         Replace
                     </Button>
                     <Button type="button" onClick={exportImage} disabled={measurements.length === 0} className="gap-2">
-                        <DownloadSimple className="w-4 h-4" weight="duotone" />
+                        <DownloadSimple className="w-4 h-4" weight="bold" />
                         Export
                     </Button>
                 </div>
@@ -198,7 +198,7 @@ export function ScreenRuler() {
                                 aria-label="Clear image"
                                 onClick={resetWorkspace}
                             >
-                                <Trash className="w-4 h-4" weight="duotone" />
+                                <Trash className="w-4 h-4" weight="bold" />
                             </Button>
                         </div>
 
@@ -234,7 +234,7 @@ export function ScreenRuler() {
                                     }
                                     className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-50"
                                 >
-                                    <MagnifyingGlassMinus className="w-4 h-4" weight="duotone" />
+                                    <MagnifyingGlassMinus className="w-4 h-4" weight="bold" />
                                 </button>
                                 <Slider
                                     value={[zoom]}
@@ -252,7 +252,7 @@ export function ScreenRuler() {
                                     }
                                     className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-50"
                                 >
-                                    <MagnifyingGlassPlus className="w-4 h-4" weight="duotone" />
+                                    <MagnifyingGlassPlus className="w-4 h-4" weight="bold" />
                                 </button>
                             </div>
                         </div>
@@ -260,7 +260,7 @@ export function ScreenRuler() {
 
                     <div className="rounded-xl border border-gray-200 bg-surface p-4 space-y-4">
                         <div className="flex items-center gap-2">
-                            <CrosshairSimple className="w-5 h-5 text-brand" weight="duotone" />
+                            <CrosshairSimple className="w-5 h-5 text-brand" weight="bold" />
                             <h2 className="font-semibold text-ink">Calibration</h2>
                         </div>
 

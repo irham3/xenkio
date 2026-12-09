@@ -48,14 +48,14 @@ export function WordCounterTool() {
                                 className={cn('btn-secondary gap-1.5 px-4 text-sm', copied && 'text-success-700')}
                             >
                                 {copied ? (
-                                    <Check className="h-3.5 w-3.5" weight="duotone" />
+                                    <Check className="h-3.5 w-3.5" weight="bold" />
                                 ) : (
-                                    <Copy className="h-3.5 w-3.5" weight="duotone" />
+                                    <Copy className="h-3.5 w-3.5" weight="bold" />
                                 )}
                                 {copied ? 'Copied' : 'Copy'}
                             </button>
                             <button onClick={handleClear} className="btn-secondary gap-1.5 px-4 text-sm">
-                                <Trash className="h-3.5 w-3.5" weight="duotone" />
+                                <Trash className="h-3.5 w-3.5" weight="bold" />
                                 Clear
                             </button>
                         </div>
@@ -82,7 +82,7 @@ export function WordCounterTool() {
             <div className="grid items-start gap-6 lg:grid-cols-2">
                 <div className="panel space-y-4 p-4 sm:p-5">
                     <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-                        <Clock className="h-4 w-4 text-brand" weight="duotone" />
+                        <Clock className="h-4 w-4 text-brand" weight="bold" />
                         Time estimates
                     </h2>
                     <dl className="divide-y divide-gray-200 text-sm">
@@ -100,7 +100,7 @@ export function WordCounterTool() {
 
                 <div className="panel space-y-4 p-4 sm:p-5">
                     <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-                        <ChartBar className="h-4 w-4 text-brand" weight="duotone" />
+                        <ChartBar className="h-4 w-4 text-brand" weight="bold" />
                         Top keywords
                     </h2>
                     {topWords.length === 0 ? (

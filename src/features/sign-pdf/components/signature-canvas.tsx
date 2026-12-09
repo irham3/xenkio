@@ -215,7 +215,7 @@ export function SignatureCanvas({
                     title="Tint all"
                     className={toolClass(false)}
                 >
-                    <Palette className="w-4 h-4" weight="duotone" />
+                    <Palette className="w-4 h-4" weight="bold" />
                 </Button>
                 <Button
                     type="button"
@@ -227,7 +227,7 @@ export function SignatureCanvas({
                     title="Undo"
                     className={toolClass(false)}
                 >
-                    <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
+                    <ArrowCounterClockwise className="w-4 h-4" weight="bold" />
                 </Button>
                 <Button
                     type="button"
@@ -239,7 +239,7 @@ export function SignatureCanvas({
                     title="Redo"
                     className={toolClass(false)}
                 >
-                    <ArrowClockwise className="w-4 h-4" weight="duotone" />
+                    <ArrowClockwise className="w-4 h-4" weight="bold" />
                 </Button>
                 <Button
                     type="button"
@@ -251,12 +251,12 @@ export function SignatureCanvas({
                     title="Clear all"
                     className={toolClass(false)}
                 >
-                    <Trash className="w-4 h-4" weight="duotone" />
+                    <Trash className="w-4 h-4" weight="bold" />
                 </Button>
             </div>
 
             <Button type="button" onClick={handleSave} disabled={step < 0} className="h-11 w-full text-base">
-                <Check className="w-4 h-4 mr-2" weight="duotone" />
+                <Check className="w-4 h-4 mr-2" weight="bold" />
                 Apply signature
             </Button>
         </div>

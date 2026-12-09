@@ -33,13 +33,13 @@ const ACTIONS: ActionOption[] = [
         id: 'add',
         label: 'Add numbers',
         description: 'Prefix every line with the selected list format.',
-        icon: <ListNumbers className="w-4 h-4" weight="duotone" />,
+        icon: <ListNumbers className="w-4 h-4" weight="bold" />,
     },
     {
         id: 'remove',
         label: 'Remove numbers',
         description: 'Strip prefixes like 1., 1), [1], and lettered, Roman or gutter numbering that runs in sequence.',
-        icon: <Eraser className="w-4 h-4" weight="duotone" />,
+        icon: <Eraser className="w-4 h-4" weight="bold" />,
     },
 ];
 
@@ -125,7 +125,7 @@ export function LineNumbererTool() {
                             <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
                                 <Label className="text-sm font-semibold text-ink">Input</Label>
                                 <Button variant="outline" onClick={handleClear} disabled={!input} className="gap-1.5">
-                                    <Trash className="w-3 h-3" weight="duotone" />
+                                    <Trash className="w-3 h-3" weight="bold" />
                                     Clear
                                 </Button>
                             </div>
@@ -157,9 +157,9 @@ export function LineNumbererTool() {
                                     className={cn('gap-1.5', copied && 'text-success-700')}
                                 >
                                     {copied ? (
-                                        <Check className="w-3 h-3" weight="duotone" />
+                                        <Check className="w-3 h-3" weight="bold" />
                                     ) : (
-                                        <Copy className="w-3 h-3" weight="duotone" />
+                                        <Copy className="w-3 h-3" weight="bold" />
                                     )}
                                     {copied ? 'Copied' : 'Copy'}
                                 </Button>

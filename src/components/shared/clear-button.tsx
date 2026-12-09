@@ -33,7 +33,7 @@ export function ClearButton({
             onClick={onClick}
             disabled={disabled}
         >
-            <Trash className={cn('h-4 w-4', size === 'sm' && 'h-3 w-3')} weight="duotone" />
+            <Trash className={cn('h-4 w-4', size === 'sm' && 'h-3 w-3')} weight="bold" />
             {size !== 'icon' && label}
         </Button>
     );

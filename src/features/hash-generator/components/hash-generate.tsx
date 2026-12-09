@@ -10,6 +10,7 @@ import { Copy, Check, CaretDown, ShieldSlash, Hash, ArrowCounterClockwise } from
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/shared';
 import { toast } from 'sonner';
+import { Slider } from '@/components/ui/slider';
 
 export function HashGenerate() {
     const { options, result, isGenerating, updateOption, generate, reset } = useHashGenerator();
@@ -76,7 +77,7 @@ export function HashGenerate() {
                                 </select>
                                 <CaretDown
                                     className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"
-                                    weight="duotone"
+                                    weight="bold"
                                 />
                             </div>
                         </div>
@@ -89,18 +90,17 @@ export function HashGenerate() {
                                     <div>
                                         <div className="flex items-center justify-between mb-2">
                                             <Label className="text-sm font-medium text-gray-700">Cost factor</Label>
-                                            <span className="text-xs font-mono font-medium text-primary-700 bg-primary-50 px-2 py-0.5 rounded border border-primary-100">
+                                            <span className="text-xs font-mono text-gray-700 bg-washi-deep px-2 py-0.5 rounded-md">
                                                 {options.cost ?? 10}
                                             </span>
                                         </div>
-                                        <input
-                                            type="range"
-                                            min="4"
+                                        <Slider
+                                            aria-label="Cost factor"
+                                            min={4}
                                             max={LIMITS.bcryptCost[1]}
-                                            step="1"
-                                            value={options.cost ?? 10}
-                                            onChange={(e) => updateOption('cost', parseInt(e.target.value))}
-                                            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600"
+                                            step={1}
+                                            value={[options.cost ?? 10]}
+                                            onValueChange={([v]) => updateOption('cost', v)}
                                         />
                                         <div className="flex justify-between mt-1 text-[12px] text-gray-400">
                                             <span>4 (fast)</span>
@@ -173,12 +173,12 @@ export function HashGenerate() {
                             >
                                 {isGenerating ? (
                                     <>
-                                        <Hash className="w-4 h-4 mr-2 animate-pulse" weight="duotone" />
+                                        <Hash className="w-4 h-4 mr-2 animate-pulse" weight="bold" />
                                         Generating...
                                     </>
                                 ) : (
                                     <>
-                                        <Hash className="w-4 h-4 mr-2" weight="duotone" />
+                                        <Hash className="w-4 h-4 mr-2" weight="bold" />
                                         Generate hash
                                     </>
                                 )}
@@ -189,7 +189,7 @@ export function HashGenerate() {
                                 className="px-3 border-gray-200 hover:bg-gray-100"
                                 title="Reset"
                             >
-                                <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
+                                <ArrowCounterClockwise className="w-4 h-4" weight="bold" />
                             </Button>
                         </div>
                     </div>
@@ -253,9 +253,9 @@ export function HashGenerate() {
                                         )}
                                     >
                                         {copied ? (
-                                            <Check className="w-3.5 h-3.5" weight="duotone" />
+                                            <Check className="w-3.5 h-3.5" weight="bold" />
                                         ) : (
-                                            <Copy className="w-3.5 h-3.5" weight="duotone" />
+                                            <Copy className="w-3.5 h-3.5" weight="bold" />
                                         )}
                                         {copied ? 'Copied' : 'Copy'}
                                     </Button>

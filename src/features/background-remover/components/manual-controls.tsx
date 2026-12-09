@@ -51,7 +51,7 @@ export function ManualControls({
                     )}
                     onClick={() => onModeChange('erase')}
                 >
-                    <Eraser weight="duotone" className="w-4 h-4" />
+                    <Eraser weight="bold" className="w-4 h-4" />
                     Erase
                 </Button>
                 <Button
@@ -63,7 +63,7 @@ export function ManualControls({
                     )}
                     onClick={() => onModeChange('restore')}
                 >
-                    <PaintBrush weight="duotone" className="w-4 h-4" />
+                    <PaintBrush weight="bold" className="w-4 h-4" />
                     Restore
                 </Button>
             </div>
@@ -80,7 +80,7 @@ export function ManualControls({
                         onClearSelection();
                     }}
                 >
-                    <Cursor weight="duotone" className="w-4 h-4" />
+                    <Cursor weight="bold" className="w-4 h-4" />
                     Brush
                 </Button>
                 <Button
@@ -93,14 +93,14 @@ export function ManualControls({
                     onClick={() => onToolChange('smart')}
                     title="Click a spot to select everything of a similar colour"
                 >
-                    <MagicWand weight="duotone" className="w-4 h-4" />
+                    <MagicWand weight="bold" className="w-4 h-4" />
                     Smart select
                 </Button>
             </div>
             <div className="h-8 w-px bg-white/20" />
             {tool === 'brush' ? (
                 <div className="flex items-center gap-4 w-64">
-                    <Cursor weight="duotone" className="w-4 h-4 text-white/80" />
+                    <Cursor weight="bold" className="w-4 h-4 text-white/80" />
                     <Slider
                         value={brushSize}
                         onValueChange={onBrushSizeChange}
@@ -138,12 +138,7 @@ export function ManualControls({
                         />
                         Touching area only
                     </label>
-                    <Button
-                        size="sm"
-                        className="h-9 gap-2 bg-primary hover:bg-solid-hover text-white border-0"
-                        onClick={onApplySelection}
-                        disabled={!hasSelection}
-                    >
+                    <Button size="sm" className="h-9 gap-2" onClick={onApplySelection} disabled={!hasSelection}>
                         {mode === 'erase' ? 'Erase selection' : 'Restore selection'}
                     </Button>
                     <Button

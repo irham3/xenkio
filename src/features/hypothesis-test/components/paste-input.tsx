@@ -100,7 +100,7 @@ export function PasteInput({ state, setField }: PasteInputProps) {
                     rows={5}
                 />
                 <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
-                    <Info className="w-3 h-3" weight="duotone" />
+                    <Info className="w-3 h-3" weight="bold" />
                     {isPairedOrCorr
                         ? 'Paste 2 columns, or one list here and one below'
                         : 'Use . for decimals; a decimal comma works in tab or semicolon separated data'}

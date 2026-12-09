@@ -22,14 +22,14 @@ export function DifferenceStats({ dateDifference }: DifferenceStatsProps) {
                 <StatCard
                     label="Total hours"
                     value={formatNumber(dateDifference.totalHours)}
-                    icon={<Clock className="w-4 h-4" weight="duotone" />}
+                    icon={<Clock className="w-4 h-4" weight="bold" />}
                     color="text-primary-600"
                     bgColor="bg-primary-50"
                 />
                 <StatCard
                     label="Total minutes"
                     value={formatNumber(dateDifference.totalMinutes)}
-                    icon={<Clock className="w-4 h-4" weight="duotone" />}
+                    icon={<Clock className="w-4 h-4" weight="bold" />}
                     color="text-primary-600"
                     bgColor="bg-primary-50"
                 />
@@ -52,7 +52,7 @@ export function DifferenceStats({ dateDifference }: DifferenceStatsProps) {
                 <StatCard
                     label="Total months"
                     value={formatNumber(dateDifference.totalMonths)}
-                    icon={<Calendar className="w-4 h-4" weight="duotone" />}
+                    icon={<Calendar className="w-4 h-4" weight="bold" />}
                     color="text-primary-600"
                     bgColor="bg-primary-50"
                 />
@@ -66,7 +66,7 @@ export function DifferenceStats({ dateDifference }: DifferenceStatsProps) {
                 </h3>
                 <div>
                     <DetailRow
-                        icon={<Calendar className="w-4 h-4" weight="duotone" />}
+                        icon={<Calendar className="w-4 h-4" weight="bold" />}
                         label="Total days"
                         value={formatNumber(dateDifference.totalDays)}
                         color="text-primary-700"
@@ -78,7 +78,7 @@ export function DifferenceStats({ dateDifference }: DifferenceStatsProps) {
                         color="text-primary-700"
                     />
                     <DetailRow
-                        icon={<Clock className="w-4 h-4" weight="duotone" />}
+                        icon={<Clock className="w-4 h-4" weight="bold" />}
                         label="Total seconds"
                         value={formatNumber(dateDifference.totalSeconds)}
                         color="text-primary-700"

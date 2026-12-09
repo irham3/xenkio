@@ -113,7 +113,7 @@ export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPane
                         >
                             {result.error ? (
                                 <div className="h-full flex flex-col items-center justify-center gap-2">
-                                    <WarningCircle className="w-8 h-8 opacity-20" weight="duotone" />
+                                    <WarningCircle className="w-8 h-8 opacity-20" weight="bold" />
                                     <p className="text-xs font-semibold">{result.error}</p>
                                 </div>
                             ) : result.encodedToken ? (

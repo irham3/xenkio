@@ -109,7 +109,7 @@ export function JsonInputPanel({
                                 exit={{ opacity: 0, y: -10 }}
                                 className="flex items-start gap-2.5 p-3 bg-error-50 rounded-xl border border-red-100"
                             >
-                                <WarningCircle className="w-4 h-4 text-error-600 shrink-0 mt-0.5" weight="duotone" />
+                                <WarningCircle className="w-4 h-4 text-error-600 shrink-0 mt-0.5" weight="bold" />
                                 <p className="text-xs text-error-600 leading-normal font-medium">{validationError}</p>
                             </motion.div>
                         )}
@@ -137,7 +137,7 @@ export function JsonInputPanel({
                                 </select>
                                 <CaretDown
                                     className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
-                                    weight="duotone"
+                                    weight="bold"
                                 />
                             </div>
                         </div>
@@ -160,7 +160,7 @@ export function JsonInputPanel({
                                 </select>
                                 <CaretDown
                                     className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
-                                    weight="duotone"
+                                    weight="bold"
                                 />
                             </div>
                         </div>

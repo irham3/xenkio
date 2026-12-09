@@ -24,7 +24,7 @@ export function WifiForm({ wifi, onChange }: WifiFormProps) {
                 <div className="relative">
                     <WifiHigh
                         className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500"
-                        weight="duotone"
+                        weight="bold"
                     />
                     <Input
                         id="wifi-ssid"
@@ -93,9 +93,9 @@ export function WifiForm({ wifi, onChange }: WifiFormProps) {
                             className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-gray-600 hover:text-ink"
                         >
                             {showPassword ? (
-                                <EyeSlash className="h-4 w-4" weight="duotone" />
+                                <EyeSlash className="h-4 w-4" weight="bold" />
                             ) : (
-                                <Eye className="h-4 w-4" weight="duotone" />
+                                <Eye className="h-4 w-4" weight="bold" />
                             )}
                         </button>
                     </div>

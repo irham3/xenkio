@@ -77,9 +77,9 @@ export function MarkdownHeader({
                     title={isFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen'}
                 >
                     {isFullscreen ? (
-                        <X className="w-4 h-4" weight="duotone" />
+                        <X className="w-4 h-4" weight="bold" />
                     ) : (
-                        <ArrowsOut className="w-4 h-4" weight="duotone" />
+                        <ArrowsOut className="w-4 h-4" weight="bold" />
                     )}
                 </button>
             </div>

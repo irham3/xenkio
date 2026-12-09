@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { ColorField, NumberField } from '@/features/box-shadow/components/css-fields';
 import { buildTriangleStyle, toDeclarations, type TriangleDirection, type TriangleShape } from '../lib/triangle';
+import { Slider } from '@/components/ui/slider';
 
 const DIRECTIONS: { value: TriangleDirection; label: string }[] = [
     { value: 'top', label: 'Top' },
@@ -125,14 +126,12 @@ export function CssTriangleTool() {
                             {/* Width */}
                             <div className="space-y-2">
                                 <Label className="text-sm font-semibold text-ink">Width: {state.width}px</Label>
-                                <input
-                                    type="range"
+                                <Slider
                                     min={SLIDER_MIN}
                                     max={SLIDER_MAX}
-                                    value={state.width}
-                                    onChange={(e) => updateState({ width: parseInt(e.target.value) })}
+                                    value={[state.width]}
+                                    onValueChange={([v]) => updateState({ width: v })}
                                     aria-label="Triangle width"
-                                    className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                 />
                                 <NumberField
                                     value={state.width}
@@ -147,14 +146,12 @@ export function CssTriangleTool() {
                             {/* Height */}
                             <div className="space-y-2">
                                 <Label className="text-sm font-semibold text-ink">Height: {state.height}px</Label>
-                                <input
-                                    type="range"
+                                <Slider
                                     min={SLIDER_MIN}
                                     max={SLIDER_MAX}
-                                    value={state.height}
-                                    onChange={(e) => updateState({ height: parseInt(e.target.value) })}
+                                    value={[state.height]}
+                                    onValueChange={([v]) => updateState({ height: v })}
                                     aria-label="Triangle height"
-                                    className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                 />
                                 <NumberField
                                     value={state.height}
@@ -197,7 +194,7 @@ export function CssTriangleTool() {
 
                             {/* Reset button */}
                             <Button variant="outline" onClick={handleReset} className="w-full gap-1.5">
-                                <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
+                                <ArrowCounterClockwise className="w-4 h-4" weight="bold" />
                                 Reset
                             </Button>
                         </div>
@@ -219,9 +216,9 @@ export function CssTriangleTool() {
                                         )}
                                     >
                                         {copied ? (
-                                            <Check className="w-3 h-3" weight="duotone" />
+                                            <Check className="w-3 h-3" weight="bold" />
                                         ) : (
-                                            <Copy className="w-3 h-3" weight="duotone" />
+                                            <Copy className="w-3 h-3" weight="bold" />
                                         )}
                                         {copied ? 'Copied' : 'Copy CSS'}
                                     </Button>

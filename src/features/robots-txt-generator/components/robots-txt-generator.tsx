@@ -96,7 +96,7 @@ export function RobotsTxtGenerator() {
                     <div className="panel p-6 md:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                             <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                                <Robot className="h-5 w-5 text-brand" weight="duotone" />
+                                <Robot className="h-5 w-5 text-brand" weight="bold" />
                                 User-agent rules
                             </h3>
                             <Button
@@ -104,7 +104,7 @@ export function RobotsTxtGenerator() {
                                 variant="outline"
                                 className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-brand hover:border-primary-200 cursor-pointer"
                             >
-                                <Plus className="h-4 w-4 mr-1" weight="duotone" />
+                                <Plus className="h-4 w-4 mr-1" weight="bold" />
                                 Add rule
                             </Button>
                         </div>
@@ -138,13 +138,10 @@ export function RobotsTxtGenerator() {
                                                 {collapsedRules.has(rule.id) ? (
                                                     <CaretDown
                                                         className="h-4 w-4 shrink-0 text-gray-600"
-                                                        weight="duotone"
+                                                        weight="bold"
                                                     />
                                                 ) : (
-                                                    <CaretUp
-                                                        className="h-4 w-4 shrink-0 text-gray-600"
-                                                        weight="duotone"
-                                                    />
+                                                    <CaretUp className="h-4 w-4 shrink-0 text-gray-600" weight="bold" />
                                                 )}
                                             </button>
                                             {config.rules.length > 1 && (
@@ -154,7 +151,7 @@ export function RobotsTxtGenerator() {
                                                     onClick={() => removeRule(rule.id)}
                                                     className="p-1.5 rounded-lg text-gray-600 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                                 >
-                                                    <Trash className="h-3.5 w-3.5" weight="duotone" />
+                                                    <Trash className="h-3.5 w-3.5" weight="bold" />
                                                 </button>
                                             )}
                                         </div>
@@ -197,7 +194,7 @@ export function RobotsTxtGenerator() {
                                                             onClick={() => addPathToRule(rule.id, 'disallow')}
                                                             className="text-xs font-medium text-gray-600 hover:text-brand transition-colors cursor-pointer flex items-center gap-1"
                                                         >
-                                                            <Plus className="h-3 w-3" weight="duotone" />
+                                                            <Plus className="h-3 w-3" weight="bold" />
                                                             Add
                                                         </button>
                                                     </div>
@@ -233,7 +230,7 @@ export function RobotsTxtGenerator() {
                                                                         }
                                                                         className="p-1.5 rounded-lg text-gray-300 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                                                     >
-                                                                        <X className="h-3.5 w-3.5" weight="duotone" />
+                                                                        <X className="h-3.5 w-3.5" weight="bold" />
                                                                     </button>
                                                                 </div>
                                                             ))}
@@ -253,7 +250,7 @@ export function RobotsTxtGenerator() {
                                                             onClick={() => addPathToRule(rule.id, 'allow')}
                                                             className="text-xs font-medium text-gray-600 hover:text-brand transition-colors cursor-pointer flex items-center gap-1"
                                                         >
-                                                            <Plus className="h-3 w-3" weight="duotone" />
+                                                            <Plus className="h-3 w-3" weight="bold" />
                                                             Add
                                                         </button>
                                                     </div>
@@ -287,7 +284,7 @@ export function RobotsTxtGenerator() {
                                                                         }
                                                                         className="p-1.5 rounded-lg text-gray-300 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                                                     >
-                                                                        <X className="h-3.5 w-3.5" weight="duotone" />
+                                                                        <X className="h-3.5 w-3.5" weight="bold" />
                                                                     </button>
                                                                 </div>
                                                             ))}
@@ -335,7 +332,7 @@ export function RobotsTxtGenerator() {
                     <div className="panel p-6 md:p-8">
                         <div className="flex items-center justify-between mb-4">
                             <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-                                <Globe className="h-5 w-5 text-brand" weight="duotone" />
+                                <Globe className="h-5 w-5 text-brand" weight="bold" />
                                 Sitemaps
                             </h3>
                             <Button
@@ -343,7 +340,7 @@ export function RobotsTxtGenerator() {
                                 variant="outline"
                                 className="rounded-xl border-gray-200 hover:bg-primary-50 hover:text-brand hover:border-primary-200 cursor-pointer"
                             >
-                                <Plus className="h-4 w-4 mr-1" weight="duotone" />
+                                <Plus className="h-4 w-4 mr-1" weight="bold" />
                                 Add
                             </Button>
                         </div>
@@ -367,7 +364,7 @@ export function RobotsTxtGenerator() {
                                             onClick={() => removeSitemap(idx)}
                                             className="p-2 rounded-lg text-gray-300 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
                                         >
-                                            <X className="h-4 w-4" weight="duotone" />
+                                            <X className="h-4 w-4" weight="bold" />
                                         </button>
                                     </div>
                                 ))}
@@ -383,7 +380,7 @@ export function RobotsTxtGenerator() {
                             <h3 className="text-lg font-semibold text-ink">Generated robots.txt</h3>
                             <div className="flex items-center gap-2">
                                 <Button onClick={resetConfig} variant="outline">
-                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1" weight="duotone" />
+                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1" weight="bold" />
                                     Reset
                                 </Button>
                                 <CopyButton value={output} label="Copy" className="min-h-11 rounded-full" />
@@ -404,7 +401,7 @@ export function RobotsTxtGenerator() {
                             >
                                 {warnings.map((warning) => (
                                     <li key={warning} className="flex items-start gap-2">
-                                        <Warning className="h-4 w-4 shrink-0" weight="duotone" />
+                                        <Warning className="h-4 w-4 shrink-0" weight="bold" />
                                         {warning}
                                     </li>
                                 ))}
@@ -419,7 +416,7 @@ export function RobotsTxtGenerator() {
                                 'bg-solid hover:bg-solid-hover text-white transition-colors',
                             )}
                         >
-                            <DownloadSimple className="h-5 w-5 mr-2" weight="duotone" />
+                            <DownloadSimple className="h-5 w-5 mr-2" weight="bold" />
                             Download robots.txt
                         </Button>
 

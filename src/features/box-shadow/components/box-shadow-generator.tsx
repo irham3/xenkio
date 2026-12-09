@@ -7,6 +7,7 @@ import { Copy, Check, Plus, Trash, Shuffle } from '@phosphor-icons/react/dist/ss
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { ColorField, hexToRgba } from './css-fields';
+import { Slider } from '@/components/ui/slider';
 
 interface ShadowLayer {
     id: string;
@@ -286,11 +287,11 @@ export function BoxShadowGenerator() {
                             {/* Action Buttons */}
                             <div className="flex gap-2">
                                 <Button variant="outline" onClick={handleRandom} className="flex-1 gap-1.5">
-                                    <Shuffle className="w-4 h-4" weight="duotone" />
+                                    <Shuffle className="w-4 h-4" weight="bold" />
                                     Random
                                 </Button>
                                 <Button variant="outline" onClick={addLayer} className="flex-1 gap-1.5">
-                                    <Plus className="w-4 h-4" weight="duotone" />
+                                    <Plus className="w-4 h-4" weight="bold" />
                                     Add layer
                                 </Button>
                             </div>
@@ -368,7 +369,7 @@ export function BoxShadowGenerator() {
                                                         )}
                                                         aria-label={`Remove shadow layer ${index + 1}`}
                                                     >
-                                                        <Trash className="w-3.5 h-3.5" weight="duotone" />
+                                                        <Trash className="w-3.5 h-3.5" weight="bold" />
                                                     </button>
                                                 </div>
                                             </div>
@@ -383,16 +384,12 @@ export function BoxShadowGenerator() {
                                                 />
                                                 <div className="flex items-center gap-1 flex-1 basis-40 min-w-0">
                                                     <span className="text-xs text-gray-600 shrink-0">Opacity</span>
-                                                    <input
-                                                        type="range"
+                                                    <Slider
                                                         min={0}
                                                         max={100}
-                                                        value={layer.opacity}
-                                                        onChange={(e) =>
-                                                            updateLayer(layer.id, { opacity: parseInt(e.target.value) })
-                                                        }
+                                                        value={[layer.opacity]}
+                                                        onValueChange={([v]) => updateLayer(layer.id, { opacity: v })}
                                                         aria-label={`Opacity for layer ${index + 1}`}
-                                                        className="flex-1 min-w-0 h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                                     />
                                                     <span className="text-xs text-gray-600 w-8 text-right tabular-nums">
                                                         {layer.opacity}%
@@ -409,18 +406,16 @@ export function BoxShadowGenerator() {
                                                             {layer.horizontalOffset}px
                                                         </span>
                                                     </div>
-                                                    <input
-                                                        type="range"
+                                                    <Slider
                                                         min={-50}
                                                         max={50}
-                                                        value={layer.horizontalOffset}
-                                                        onChange={(e) =>
+                                                        value={[layer.horizontalOffset]}
+                                                        onValueChange={([v]) =>
                                                             updateLayer(layer.id, {
-                                                                horizontalOffset: parseInt(e.target.value),
+                                                                horizontalOffset: v,
                                                             })
                                                         }
                                                         aria-label={`Horizontal offset for layer ${index + 1}`}
-                                                        className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                                     />
                                                 </div>
                                                 <div className="space-y-1">
@@ -430,18 +425,16 @@ export function BoxShadowGenerator() {
                                                             {layer.verticalOffset}px
                                                         </span>
                                                     </div>
-                                                    <input
-                                                        type="range"
+                                                    <Slider
                                                         min={-50}
                                                         max={50}
-                                                        value={layer.verticalOffset}
-                                                        onChange={(e) =>
+                                                        value={[layer.verticalOffset]}
+                                                        onValueChange={([v]) =>
                                                             updateLayer(layer.id, {
-                                                                verticalOffset: parseInt(e.target.value),
+                                                                verticalOffset: v,
                                                             })
                                                         }
                                                         aria-label={`Vertical offset for layer ${index + 1}`}
-                                                        className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                                     />
                                                 </div>
                                                 <div className="space-y-1">
@@ -451,16 +444,12 @@ export function BoxShadowGenerator() {
                                                             {layer.blur}px
                                                         </span>
                                                     </div>
-                                                    <input
-                                                        type="range"
+                                                    <Slider
                                                         min={0}
                                                         max={100}
-                                                        value={layer.blur}
-                                                        onChange={(e) =>
-                                                            updateLayer(layer.id, { blur: parseInt(e.target.value) })
-                                                        }
+                                                        value={[layer.blur]}
+                                                        onValueChange={([v]) => updateLayer(layer.id, { blur: v })}
                                                         aria-label={`Blur for layer ${index + 1}`}
-                                                        className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                                     />
                                                 </div>
                                                 <div className="space-y-1">
@@ -470,16 +459,12 @@ export function BoxShadowGenerator() {
                                                             {layer.spread}px
                                                         </span>
                                                     </div>
-                                                    <input
-                                                        type="range"
+                                                    <Slider
                                                         min={-50}
                                                         max={50}
-                                                        value={layer.spread}
-                                                        onChange={(e) =>
-                                                            updateLayer(layer.id, { spread: parseInt(e.target.value) })
-                                                        }
+                                                        value={[layer.spread]}
+                                                        onValueChange={([v]) => updateLayer(layer.id, { spread: v })}
                                                         aria-label={`Spread for layer ${index + 1}`}
-                                                        className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                                     />
                                                 </div>
                                             </div>
@@ -501,9 +486,9 @@ export function BoxShadowGenerator() {
                                         )}
                                     >
                                         {copied ? (
-                                            <Check className="w-3 h-3" weight="duotone" />
+                                            <Check className="w-3 h-3" weight="bold" />
                                         ) : (
-                                            <Copy className="w-3 h-3" weight="duotone" />
+                                            <Copy className="w-3 h-3" weight="bold" />
                                         )}
                                         {copied ? 'Copied' : 'Copy CSS'}
                                     </Button>

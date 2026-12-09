@@ -56,7 +56,7 @@ function DoneSummary({ result, original }: { result: GifResult; original: number
                 )}
             </p>
             <button type="button" onClick={save} className="btn-primary text-sm">
-                <DownloadSimple className="w-4 h-4" weight="duotone" />
+                <DownloadSimple className="w-4 h-4" weight="bold" />
                 Download
             </button>
         </div>
@@ -106,7 +106,7 @@ export function VideoToGif() {
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
                         {ffmpegError ? (
                             <>
-                                <WarningCircle className="w-10 h-10 text-error-600" weight="duotone" />
+                                <WarningCircle className="w-10 h-10 text-error-600" weight="bold" />
                                 <p className="text-error-600 text-sm">{ffmpegError}</p>
                                 <button
                                     type="button"
@@ -156,7 +156,7 @@ export function VideoToGif() {
             >
                 <input {...getInputProps()} id="video-upload" />
                 <div className="flex flex-col items-center justify-center gap-4 text-center">
-                    {items.length === 0 && <UploadSimple className="w-8 h-8 text-brand" weight="duotone" />}
+                    {items.length === 0 && <UploadSimple className="w-8 h-8 text-brand" weight="bold" />}
                     <div className="space-y-1.5">
                         <p className="text-base font-semibold text-gray-700">
                             {isDragActive
@@ -218,7 +218,7 @@ export function VideoToGif() {
                     {/* Settings Panel | 2 cols */}
                     <div className="lg:col-span-2 panel overflow-hidden">
                         <div className="px-4 py-3 border-b border-gray-200 flex items-center gap-2">
-                            <Sliders className="w-4 h-4 text-gray-600" weight="duotone" />
+                            <Sliders className="w-4 h-4 text-gray-600" weight="bold" />
                             <span className="text-sm font-semibold text-ink">Settings</span>
                         </div>
 

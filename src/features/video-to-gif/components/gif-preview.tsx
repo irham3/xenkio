@@ -97,9 +97,9 @@ export function GifPreview({ file, settings, onChange }: GifPreviewProps) {
                         )}
                     >
                         {isPlaying ? (
-                            <Pause className="h-6 w-6 text-white" weight="duotone" />
+                            <Pause className="h-6 w-6 text-white" weight="bold" />
                         ) : (
-                            <Play className="ml-0.5 h-6 w-6 text-white" weight="duotone" />
+                            <Play className="ml-0.5 h-6 w-6 text-white" weight="bold" />
                         )}
                     </div>
                 </button>
@@ -108,7 +108,7 @@ export function GifPreview({ file, settings, onChange }: GifPreviewProps) {
             {length !== null && (
                 <div className="border-t border-gray-200 px-4 py-3">
                     <div className="mb-2 flex items-center gap-2">
-                        <Scissors className="h-3.5 w-3.5 text-gray-500" weight="duotone" />
+                        <Scissors className="h-3.5 w-3.5 text-gray-500" weight="bold" />
                         <span className="text-xs font-medium text-gray-600">Trim</span>
                         <span className="ml-auto font-mono text-xs text-gray-500">
                             {formatTime(settings.startTime)} – {formatTime(settings.startTime + settings.duration)} /{' '}

@@ -78,7 +78,7 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
                     onKeyDown={(e) => e.stopPropagation()} // Keep Enter/Space from starting a keyboard drag
                     aria-label={`Remove ${image.name}`}
                 >
-                    <Trash className="w-3 h-3" weight="duotone" />
+                    <Trash className="w-3 h-3" weight="bold" />
                 </Button>
             </div>
 

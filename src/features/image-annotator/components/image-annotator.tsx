@@ -112,7 +112,7 @@ export default function ImageAnnotator() {
             {/* ── Settings panel ────────────────────────────────────────────── */}
             <div className="panel w-full lg:w-64 p-5 space-y-5 h-fit lg:sticky lg:top-24">
                 <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                    <Gear className="w-5 h-5 text-primary-600" weight="duotone" />
+                    <Gear className="w-5 h-5 text-primary-600" weight="bold" />
                     <h2 className="font-semibold text-sm text-ink">Settings</h2>
                     <button
                         type="button"
@@ -121,7 +121,7 @@ export default function ImageAnnotator() {
                         onClick={resetImage}
                         className="ml-auto flex h-11 w-11 items-center justify-center rounded-full text-gray-600 hover:text-error-600 hover:bg-error-50 cursor-pointer transition-colors"
                     >
-                        <Trash className="w-3.5 h-3.5" weight="duotone" />
+                        <Trash className="w-3.5 h-3.5" weight="bold" />
                     </button>
                 </div>
 
@@ -167,7 +167,7 @@ export default function ImageAnnotator() {
                         </span>
                     </div>
                     <div className="flex items-center gap-2">
-                        <Minus className="w-3 h-3 text-gray-500" weight="duotone" />
+                        <Minus className="w-3 h-3 text-gray-500" weight="bold" />
                         <Slider
                             value={[strokeWidth]}
                             min={1}
@@ -176,7 +176,7 @@ export default function ImageAnnotator() {
                             onValueChange={(v) => setStrokeWidth(v[0])}
                             className="cursor-pointer"
                         />
-                        <Plus className="w-3 h-3 text-gray-500" weight="duotone" />
+                        <Plus className="w-3 h-3 text-gray-500" weight="bold" />
                     </div>
                 </div>
 
@@ -190,7 +190,7 @@ export default function ImageAnnotator() {
                             </span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <Minus className="w-3 h-3 text-gray-500" weight="duotone" />
+                            <Minus className="w-3 h-3 text-gray-500" weight="bold" />
                             <Slider
                                 value={[fontSize]}
                                 min={10}
@@ -199,7 +199,7 @@ export default function ImageAnnotator() {
                                 onValueChange={(v) => setFontSize(v[0])}
                                 className="cursor-pointer"
                             />
-                            <Plus className="w-3 h-3 text-gray-500" weight="duotone" />
+                            <Plus className="w-3 h-3 text-gray-500" weight="bold" />
                         </div>
                     </div>
                 )}
@@ -271,13 +271,13 @@ export default function ImageAnnotator() {
                     disabled={annotations.length === 0}
                     className="w-full cursor-pointer disabled:opacity-50"
                 >
-                    <Trash className="w-3.5 h-3.5 mr-2" weight="duotone" />
+                    <Trash className="w-3.5 h-3.5 mr-2" weight="bold" />
                     Clear all
                 </Button>
 
                 {/* Download */}
                 <Button onClick={handleDownload} size="lg" className="w-full cursor-pointer">
-                    <DownloadSimple className="w-5 h-5 mr-2" weight="duotone" />
+                    <DownloadSimple className="w-5 h-5 mr-2" weight="bold" />
                     Download
                 </Button>
             </div>

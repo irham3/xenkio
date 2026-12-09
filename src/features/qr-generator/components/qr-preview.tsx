@@ -301,12 +301,12 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
                         </div>
                     ) : scanStatus === 'ok' ? (
                         <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-success-50 text-success-700 text-xs font-semibold border border-success-100">
-                            <CheckCircle className="w-3 h-3" weight="duotone" />
+                            <CheckCircle className="w-3 h-3" weight="bold" />
                             Safe to scan
                         </div>
                     ) : scanStatus === 'fail' ? (
                         <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-error-50 text-error-600 text-xs font-semibold">
-                            <XCircle className="w-3 h-3" weight="duotone" />
+                            <XCircle className="w-3 h-3" weight="bold" />
                             Unscannable
                         </div>
                     ) : null}
@@ -378,7 +378,7 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
                     className="w-full"
                     disabled={!canRender}
                 >
-                    <FileCode className="mr-2 h-4 w-4" weight="duotone" />
+                    <FileCode className="mr-2 h-4 w-4" weight="bold" />
                     SVG
                 </Button>
             </div>

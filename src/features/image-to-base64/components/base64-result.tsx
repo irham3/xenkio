@@ -79,7 +79,7 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                         <div className="panel overflow-hidden p-6 space-y-6">
                             <div className="flex items-center justify-between">
                                 <h2 className="text-sm font-semibold text-ink flex items-center gap-2">
-                                    <PhosphorImage weight="duotone" className="w-4 h-4 text-primary-700" />
+                                    <PhosphorImage weight="bold" className="w-4 h-4 text-primary-700" />
                                     Preview
                                 </h2>
                                 <Button
@@ -89,7 +89,7 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                                     aria-label="Clear image"
                                     className="h-11 text-gray-600 hover:text-error-600 hover:bg-error-50 cursor-pointer"
                                 >
-                                    <Trash weight="duotone" className="w-3.5 h-3.5 mr-1.5" />
+                                    <Trash weight="bold" className="w-3.5 h-3.5 mr-1.5" />
                                     Clear
                                 </Button>
                             </div>
@@ -146,10 +146,10 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                             <div className="p-6 border-b border-gray-200">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <h2 className="text-sm font-semibold text-ink flex items-center gap-2">
-                                        <CodeSimple weight="duotone" className="w-4 h-4 text-primary-700" />
+                                        <CodeSimple weight="bold" className="w-4 h-4 text-primary-700" />
                                         Encoded output
                                     </h2>
-                                    <span className="text-xs font-medium font-mono text-gray-700 bg-washi-deep px-2.5 py-1 rounded-full w-fit">
+                                    <span className="text-xs font-mono text-gray-700 bg-washi-deep px-2.5 py-1 rounded-md w-fit">
                                         {result.base64.size.toLocaleString()} characters
                                     </span>
                                 </div>
@@ -191,7 +191,7 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                                                         onClick={() => handleDownload(type)}
                                                         className="mr-2 border border-gray-200 bg-surface hover:bg-washi-deep text-ink cursor-pointer"
                                                     >
-                                                        <DownloadSimple weight="duotone" className="w-4 h-4 mr-2" />
+                                                        <DownloadSimple weight="bold" className="w-4 h-4 mr-2" />
                                                         Download
                                                     </Button>
                                                     <Button
@@ -206,9 +206,9 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
                                                         )}
                                                     >
                                                         {copied === type ? (
-                                                            <Check weight="duotone" className="w-4 h-4 mr-2" />
+                                                            <Check weight="bold" className="w-4 h-4 mr-2" />
                                                         ) : (
-                                                            <Copy weight="duotone" className="w-4 h-4 mr-2" />
+                                                            <Copy weight="bold" className="w-4 h-4 mr-2" />
                                                         )}
                                                         {copied === type ? 'Copied' : 'Copy snippet'}
                                                     </Button>

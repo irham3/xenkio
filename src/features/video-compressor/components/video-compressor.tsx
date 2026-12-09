@@ -65,7 +65,7 @@ function DoneSummary({ result, original }: { result: CompressionResult; original
             </div>
             {result.blob && (
                 <Button size="sm" onClick={save}>
-                    <DownloadSimple className="mr-1.5 h-3.5 w-3.5" weight="duotone" />
+                    <DownloadSimple className="mr-1.5 h-3.5 w-3.5" weight="bold" />
                     Download
                 </Button>
             )}
@@ -138,7 +138,7 @@ export function VideoCompressor() {
         >
             <input {...getInputProps()} />
             <div className="flex flex-col items-center justify-center text-center space-y-4">
-                {items.length === 0 && <UploadSimple className="w-8 h-8 text-brand" weight="duotone" />}
+                {items.length === 0 && <UploadSimple className="w-8 h-8 text-brand" weight="bold" />}
                 <div className="space-y-1">
                     <p className="text-lg font-medium text-ink">
                         {isDragActive
@@ -204,7 +204,7 @@ export function VideoCompressor() {
                         <fieldset disabled={isBusy} className="space-y-6 disabled:opacity-60">
                             <legend className="sr-only">Settings</legend>
                             <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                                <Sliders className="w-5 h-5 text-primary-600" weight="duotone" />
+                                <Sliders className="w-5 h-5 text-primary-600" weight="bold" />
                                 <h2 className="font-semibold text-lg">Settings</h2>
                             </div>
 

@@ -43,7 +43,7 @@ export function ImageUploader({ onUpload, isProcessing }: ImageUploaderProps) {
                         <p className="text-sm text-gray-600">PNG, JPG, WebP, GIF, SVG, BMP or ICO</p>
                     </div>
                     <Button size="lg" className="cursor-pointer" type="button" disabled={isProcessing}>
-                        <Plus className="w-4 h-4 mr-2" weight="duotone" />
+                        <Plus className="w-4 h-4 mr-2" weight="bold" />
                         {isProcessing ? 'Processing...' : 'Choose image'}
                     </Button>
                 </div>

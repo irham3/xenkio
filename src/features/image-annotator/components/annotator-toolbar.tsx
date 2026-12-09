@@ -62,7 +62,7 @@ export function AnnotatorToolbar({
                 disabled={!canUndo}
                 className="w-11 h-11 rounded-xl flex items-center justify-center border bg-surface border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
             >
-                <ArrowCounterClockwise className="w-4 h-4" weight="duotone" />
+                <ArrowCounterClockwise className="w-4 h-4" weight="bold" />
             </button>
 
             {/* Redo */}
@@ -74,7 +74,7 @@ export function AnnotatorToolbar({
                 disabled={!canRedo}
                 className="w-11 h-11 rounded-xl flex items-center justify-center border bg-surface border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
             >
-                <ArrowClockwise className="w-4 h-4" weight="duotone" />
+                <ArrowClockwise className="w-4 h-4" weight="bold" />
             </button>
 
             {/* Zoom In */}
@@ -85,7 +85,7 @@ export function AnnotatorToolbar({
                 onClick={onZoomIn}
                 className="w-11 h-11 rounded-xl flex items-center justify-center border bg-surface border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition"
             >
-                <MagnifyingGlassPlus className="w-4 h-4" weight="duotone" />
+                <MagnifyingGlassPlus className="w-4 h-4" weight="bold" />
             </button>
 
             {/* Zoom Out */}
@@ -96,7 +96,7 @@ export function AnnotatorToolbar({
                 onClick={onZoomOut}
                 className="w-11 h-11 rounded-xl flex items-center justify-center border bg-surface border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition"
             >
-                <MagnifyingGlassMinus className="w-4 h-4" weight="duotone" />
+                <MagnifyingGlassMinus className="w-4 h-4" weight="bold" />
             </button>
         </div>
     );

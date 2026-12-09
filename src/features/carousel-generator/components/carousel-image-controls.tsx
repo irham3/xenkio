@@ -37,7 +37,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                     className="h-11 w-11 text-error-600 hover:text-error-600 hover:bg-error-50"
                     onClick={onDelete}
                 >
-                    <Trash weight="duotone" size={16} />
+                    <Trash weight="bold" size={16} />
                 </Button>
             </div>
 
@@ -57,7 +57,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                                         aria-label="Send to back"
                                         onClick={() => onLayerChange('back')}
                                     >
-                                        <Cards weight="duotone" size={16} />
+                                        <Cards weight="bold" size={16} />
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>Send to back</TooltipContent>
@@ -71,7 +71,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                                         aria-label="Bring to front"
                                         onClick={() => onLayerChange('front')}
                                     >
-                                        <Cards weight="duotone" size={16} />
+                                        <Cards weight="bold" size={16} />
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>Bring to front</TooltipContent>
@@ -88,9 +88,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                         Size and scale
                     </Label>
                     <div className="flex items-center gap-2">
-                        <span className="text-primary-600 font-semibold font-mono bg-primary-50 px-1.5 py-0.5 rounded text-xs">
-                            {Math.round(image.scale * 100)}%
-                        </span>
+                        <span className="text-ink font-mono text-sm">{Math.round(image.scale * 100)}%</span>
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -101,7 +99,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                                         aria-label="Reset scale"
                                         onClick={() => onChange({ scale: 1 })}
                                     >
-                                        <ArrowsClockwise weight="duotone" size={10} />
+                                        <ArrowsClockwise weight="bold" size={10} />
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>Reset scale</TooltipContent>
@@ -127,9 +125,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                     <Label htmlFor="image-rotation-input" className="text-xs font-semibold text-gray-600">
                         Rotation
                     </Label>
-                    <span className="text-primary-600 font-semibold font-mono bg-primary-50 px-1.5 py-0.5 rounded text-xs">
-                        {Math.round(image.rotation)}°
-                    </span>
+                    <span className="text-ink font-mono text-sm">{Math.round(image.rotation)}°</span>
                 </div>
                 <div className="flex items-center gap-3">
                     <input
@@ -149,7 +145,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                         aria-label="Reset rotation"
                         onClick={() => onChange({ rotation: 0 })}
                     >
-                        <ArrowClockwise weight="duotone" size={14} />
+                        <ArrowClockwise weight="bold" size={14} />
                     </Button>
                 </div>
             </div>
@@ -166,7 +162,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                         aria-label="Move up"
                         onClick={() => onChange({ y: image.y - 1 })}
                     >
-                        <ArrowUp weight="duotone" size={14} />
+                        <ArrowUp weight="bold" size={14} />
                     </Button>
                     <div />
                     <Button
@@ -176,7 +172,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                         aria-label="Move left"
                         onClick={() => onChange({ x: image.x - 1 })}
                     >
-                        <ArrowLeft weight="duotone" size={14} />
+                        <ArrowLeft weight="bold" size={14} />
                     </Button>
                     <Button
                         variant="ghost"
@@ -185,7 +181,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                         aria-label="Move down"
                         onClick={() => onChange({ y: image.y + 1 })}
                     >
-                        <ArrowDown weight="duotone" size={14} />
+                        <ArrowDown weight="bold" size={14} />
                     </Button>
                     <Button
                         variant="ghost"
@@ -194,7 +190,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                         aria-label="Move right"
                         onClick={() => onChange({ x: image.x + 1 })}
                     >
-                        <ArrowRight weight="duotone" size={14} />
+                        <ArrowRight weight="bold" size={14} />
                     </Button>
                 </div>
             </div>

@@ -66,16 +66,16 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                             )}
                         >
                             {isUrl ? (
-                                <Globe className="w-6 h-6" weight="duotone" />
+                                <Globe className="w-6 h-6" weight="bold" />
                             ) : (
-                                <FileText className="w-6 h-6" weight="duotone" />
+                                <FileText className="w-6 h-6" weight="bold" />
                             )}
                         </div>
                         <div className="space-y-1">
                             <h2 className="text-xl font-semibold text-ink">Scanned result</h2>
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600 font-medium">
                                 <div className="flex items-center gap-1.5">
-                                    <Calendar className="w-3.5 h-3.5" weight="duotone" />
+                                    <Calendar className="w-3.5 h-3.5" weight="bold" />
                                     <span>{formatDate(result.timestamp)}</span>
                                 </div>
                             </div>
@@ -83,7 +83,7 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                         <Button variant="outline" size="sm" onClick={onRescan} className="cursor-pointer">
-                            <ArrowsClockwise className="w-4 h-4 mr-2" weight="duotone" />
+                            <ArrowsClockwise className="w-4 h-4 mr-2" weight="bold" />
                             Scan another
                         </Button>
                         <Button
@@ -92,7 +92,7 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                             onClick={onClear}
                             className="h-11 text-gray-600 hover:text-error-600 hover:bg-error-50 cursor-pointer"
                         >
-                            <Trash className="w-4 h-4 mr-2" weight="duotone" />
+                            <Trash className="w-4 h-4 mr-2" weight="bold" />
                             Clear
                         </Button>
                     </div>
@@ -115,9 +115,9 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                                     )}
                                 >
                                     {copied ? (
-                                        <Check className="w-3.5 h-3.5 mr-1.5" weight="duotone" />
+                                        <Check className="w-3.5 h-3.5 mr-1.5" weight="bold" />
                                     ) : (
-                                        <Copy className="w-3.5 h-3.5 mr-1.5" weight="duotone" />
+                                        <Copy className="w-3.5 h-3.5 mr-1.5" weight="bold" />
                                     )}
                                     {copied ? 'Copied' : 'Copy result'}
                                 </Button>
@@ -137,7 +137,7 @@ export function QrResult({ result, onClear, onRescan }: QrResultProps) {
                             className="w-full sm:w-auto cursor-pointer"
                             onClick={() => window.open(result.data, '_blank', 'noopener,noreferrer')}
                         >
-                            <ArrowSquareOut className="w-4 h-4 mr-2" weight="duotone" />
+                            <ArrowSquareOut className="w-4 h-4 mr-2" weight="bold" />
                             Open link
                         </Button>
                     </div>

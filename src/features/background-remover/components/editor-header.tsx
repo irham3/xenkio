@@ -60,7 +60,7 @@ export function EditorHeader({
                     disabled={!canUndo}
                     title="Undo (Ctrl+Z)"
                 >
-                    <ArrowCounterClockwise weight="duotone" className="w-5 h-5" />
+                    <ArrowCounterClockwise weight="bold" className="w-5 h-5" />
                 </Button>
                 <Button
                     size="sm"
@@ -70,7 +70,7 @@ export function EditorHeader({
                     disabled={!canRedo}
                     title="Redo (Ctrl+Y)"
                 >
-                    <ArrowClockwise weight="duotone" className="w-5 h-5" />
+                    <ArrowClockwise weight="bold" className="w-5 h-5" />
                 </Button>
 
                 <div className="h-6 w-px bg-white/20 mx-2 sm:mx-4" />
@@ -81,15 +81,11 @@ export function EditorHeader({
                     className="h-9 w-24 gap-2 text-white hover:bg-white/20 border border-white/20"
                     onClick={onCancel}
                 >
-                    <X weight="duotone" className="w-4 h-4" />
+                    <X weight="bold" className="w-4 h-4" />
                     Cancel
                 </Button>
-                <Button
-                    size="sm"
-                    className="h-9 w-24 gap-2 bg-primary hover:bg-solid-hover text-white border-0"
-                    onClick={onSave}
-                >
-                    <Check weight="duotone" className="w-4 h-4" />
+                <Button size="sm" className="h-9 w-24 gap-2" onClick={onSave}>
+                    <Check weight="bold" className="w-4 h-4" />
                     Done
                 </Button>
             </div>

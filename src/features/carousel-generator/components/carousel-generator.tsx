@@ -63,7 +63,7 @@ export function CarouselGenerator() {
                             {isExporting ? (
                                 <SpinnerGap className="mr-2 h-6 w-6 animate-spin" />
                             ) : (
-                                <DownloadSimple className="mr-2 h-6 w-6" weight="duotone" />
+                                <DownloadSimple className="mr-2 h-6 w-6" weight="bold" />
                             )}
                             Export carousel
                         </Button>

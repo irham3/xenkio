@@ -118,7 +118,7 @@ export function ImageSettings({
                         </>
                     ) : (
                         <>
-                            <ArrowsClockwise className="mr-2 h-4 w-4" weight="duotone" />
+                            <ArrowsClockwise className="mr-2 h-4 w-4" weight="bold" />
                             Convert images
                         </>
                     )}

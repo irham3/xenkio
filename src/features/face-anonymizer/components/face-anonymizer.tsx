@@ -105,7 +105,7 @@ export function FaceAnonymizer() {
             <div className="w-full max-w-3xl mx-auto space-y-6">
                 {status.isModelLoading && (
                     <div className="flex items-center justify-center gap-2 text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
-                        <CircleNotch className="w-4 h-4 animate-spin text-primary-700" weight="duotone" />
+                        <CircleNotch className="w-4 h-4 animate-spin text-primary-700" weight="bold" />
                         <span>Loading face detection model…</span>
                     </div>
                 )}
@@ -119,7 +119,7 @@ export function FaceAnonymizer() {
                 >
                     <input {...getInputProps()} />
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UserFocus className="h-8 w-8 text-brand" weight="duotone" />
+                        <UserFocus className="h-8 w-8 text-brand" weight="bold" />
                         <div className="space-y-2">
                             <p className="text-xl font-semibold text-ink">
                                 {isDragActive ? 'Drop your image here' : 'Select an image'}
@@ -127,7 +127,7 @@ export function FaceAnonymizer() {
                             <p className="text-sm text-gray-600">JPG, PNG or WebP</p>
                         </div>
                         <Button size="lg" className="cursor-pointer" type="button">
-                            <UploadSimple className="w-4 h-4 mr-2" weight="duotone" />
+                            <UploadSimple className="w-4 h-4 mr-2" weight="bold" />
                             Choose image
                         </Button>
                     </div>
@@ -151,12 +151,12 @@ export function FaceAnonymizer() {
             <div className="panel flex flex-wrap items-center justify-between gap-4 px-4 py-2">
                 <div className="flex items-center gap-3">
                     {status.isDetecting ? (
-                        <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-medium">
-                            <CircleNotch className="w-3 h-3 animate-spin" weight="duotone" />
+                        <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-washi-deep text-gray-700 text-sm font-medium">
+                            <CircleNotch className="w-3 h-3 animate-spin" weight="bold" />
                             Detecting…
                         </span>
                     ) : faces.length > 0 ? (
-                        <span className="px-2 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-medium">
+                        <span className="px-2 py-0.5 rounded-md bg-washi-deep text-gray-700 text-sm font-medium">
                             {faces.length} face{faces.length !== 1 ? 's' : ''} detected
                         </span>
                     ) : (
@@ -166,7 +166,7 @@ export function FaceAnonymizer() {
                     )}
                 </div>
                 <Button variant="ghost" size="sm" className="text-gray-600" onClick={reset}>
-                    <ArrowCounterClockwise className="w-4 h-4 mr-1.5" weight="duotone" />
+                    <ArrowCounterClockwise className="w-4 h-4 mr-1.5" weight="bold" />
                     New image
                 </Button>
             </div>
@@ -185,7 +185,7 @@ export function FaceAnonymizer() {
                     <div className="p-4 flex items-center justify-center bg-washi min-h-75">
                         {status.isDetecting && faces.length === 0 ? (
                             <div className="flex flex-col items-center gap-3 text-gray-600">
-                                <CircleNotch className="w-8 h-8 animate-spin text-primary-400" weight="duotone" />
+                                <CircleNotch className="w-8 h-8 animate-spin text-primary-400" weight="bold" />
                                 <span className="text-sm">Detecting faces…</span>
                             </div>
                         ) : (
@@ -264,12 +264,12 @@ export function FaceAnonymizer() {
                                                     {face.selected ? (
                                                         <EyeSlash
                                                             className="w-4 h-4 text-primary-600 drop-shadow-sm"
-                                                            weight="duotone"
+                                                            weight="bold"
                                                         />
                                                     ) : (
                                                         <Eye
                                                             className="w-4 h-4 text-gray-600 drop-shadow-sm"
-                                                            weight="duotone"
+                                                            weight="bold"
                                                         />
                                                     )}
                                                 </span>
@@ -375,7 +375,7 @@ export function FaceAnonymizer() {
 
                     {/* Download */}
                     <Button onClick={handleDownload} disabled={status.isDetecting} className="w-full" size="lg">
-                        <DownloadSimple className="w-4 h-4 mr-2" weight="duotone" />
+                        <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
                         Download PNG
                     </Button>
                     <p className="text-xs text-gray-600 text-center">Saved at full original resolution</p>

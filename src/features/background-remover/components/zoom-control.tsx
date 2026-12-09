@@ -18,7 +18,7 @@ export function ZoomControl({ zoom, onZoomIn, onZoomOut }: ZoomControlProps) {
                 className="h-6 w-6 text-white/80 hover:text-white rounded-full"
                 onClick={onZoomOut}
             >
-                <MagnifyingGlassMinus weight="duotone" className="w-3 h-3" />
+                <MagnifyingGlassMinus weight="bold" className="w-3 h-3" />
             </Button>
             <span className="text-xs text-white/90 min-w-8 text-center font-mono">{Math.round(zoom * 100)}%</span>
             <Button
@@ -27,7 +27,7 @@ export function ZoomControl({ zoom, onZoomIn, onZoomOut }: ZoomControlProps) {
                 className="h-6 w-6 text-white/80 hover:text-white rounded-full"
                 onClick={onZoomIn}
             >
-                <MagnifyingGlassPlus weight="duotone" className="w-3 h-3" />
+                <MagnifyingGlassPlus weight="bold" className="w-3 h-3" />
             </Button>
         </div>
     );

@@ -96,7 +96,7 @@ export function BarcodePreview({ config }: BarcodePreviewProps) {
                         role="alert"
                         className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-washi text-error-600 p-4 text-center"
                     >
-                        <WarningCircle className="w-8 h-8 mb-2" weight="duotone" />
+                        <WarningCircle className="w-8 h-8 mb-2" weight="bold" />
                         <p className="font-medium text-lg">Invalid data</p>
                         <p className="text-sm">{error}</p>
                     </div>
@@ -112,11 +112,11 @@ export function BarcodePreview({ config }: BarcodePreviewProps) {
             {/* Action Buttons */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
                 <Button variant="outline" className="w-full gap-2" onClick={downloadSvg} disabled={!!error}>
-                    <FileCode className="w-4 h-4" weight="duotone" />
+                    <FileCode className="w-4 h-4" weight="bold" />
                     Download SVG
                 </Button>
                 <Button className="w-full gap-2" onClick={downloadPng} disabled={!!error}>
-                    <DownloadSimple className="w-4 h-4" weight="duotone" />
+                    <DownloadSimple className="w-4 h-4" weight="bold" />
                     Download PNG
                 </Button>
             </div>

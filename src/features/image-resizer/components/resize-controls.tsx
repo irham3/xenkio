@@ -72,9 +72,9 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
                     aria-pressed={config.maintainAspectRatio}
                 >
                     {config.maintainAspectRatio ? (
-                        <Lock className="w-3 h-3 mr-1 text-primary-700" weight="duotone" />
+                        <Lock className="w-3 h-3 mr-1 text-primary-700" weight="bold" />
                     ) : (
-                        <LockOpen className="w-3 h-3 mr-1 text-gray-500" weight="duotone" />
+                        <LockOpen className="w-3 h-3 mr-1 text-gray-500" weight="bold" />
                     )}
                     {config.maintainAspectRatio ? 'Aspect ratio locked' : 'Aspect ratio unlocked'}
                 </Button>
@@ -85,7 +85,7 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
                     <Label htmlFor="resize-percent" className="text-xs font-medium text-gray-600">
                         Quick resize
                     </Label>
-                    <span className="text-xs font-semibold font-mono text-gray-700 bg-washi-deep px-2 py-0.5 rounded-md min-w-12 text-center">
+                    <span className="text-xs font-mono text-gray-700 bg-washi-deep px-2 py-0.5 rounded-md min-w-12 text-center">
                         {percentage}%
                     </span>
                 </div>

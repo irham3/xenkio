@@ -100,7 +100,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                         isDragging && 'border-primary bg-primary-50',
                     )}
                 >
-                    <UploadSimple className="mb-3 h-8 w-8 text-brand" weight="duotone" />
+                    <UploadSimple className="mb-3 h-8 w-8 text-brand" weight="bold" />
                     <p className="text-sm font-medium text-gray-700">Drop your logo here</p>
                     <p className="text-xs text-gray-600 mt-1">PNG, JPG or SVG</p>
                     <input
@@ -131,7 +131,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                             onClick={removeLogo}
                             className="ml-auto h-11 text-error-600 hover:text-error-600 hover:bg-error-50"
                         >
-                            <X className="w-3 h-3 mr-1" weight="duotone" />
+                            <X className="w-3 h-3 mr-1" weight="bold" />
                             Remove
                         </Button>
                     </div>

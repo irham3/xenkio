@@ -73,7 +73,7 @@ export function FaviconGenerator() {
                 <div className="order-2 lg:order-1 lg:col-span-4 space-y-6">
                     <Card className="p-6">
                         <div className="flex items-center gap-2 mb-6">
-                            <Sliders weight="duotone" className="w-5 h-5 text-brand" />
+                            <Sliders weight="bold" className="w-5 h-5 text-brand" />
                             <h2 className="text-lg font-semibold text-ink">Customization</h2>
                         </div>
 
@@ -164,7 +164,7 @@ export function FaviconGenerator() {
                             <div className="space-y-4">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
-                                        <AppleLogo weight="duotone" className="w-4 h-4 text-gray-500" />
+                                        <AppleLogo weight="bold" className="w-4 h-4 text-gray-500" />
                                         <Label htmlFor="favicon-apple" className="text-sm text-gray-600">
                                             iOS icons
                                         </Label>
@@ -177,7 +177,7 @@ export function FaviconGenerator() {
                                 </div>
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
-                                        <DeviceMobile weight="duotone" className="w-4 h-4 text-gray-500" />
+                                        <DeviceMobile weight="bold" className="w-4 h-4 text-gray-500" />
                                         <Label htmlFor="favicon-android" className="text-sm text-gray-600">
                                             Android icons
                                         </Label>
@@ -190,7 +190,7 @@ export function FaviconGenerator() {
                                 </div>
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
-                                        <Monitor weight="duotone" className="w-4 h-4 text-gray-500" />
+                                        <Monitor weight="bold" className="w-4 h-4 text-gray-500" />
                                         <Label htmlFor="favicon-ico" className="text-sm text-gray-600">
                                             Desktop ICO
                                         </Label>
@@ -218,7 +218,7 @@ export function FaviconGenerator() {
                                 )}
                             >
                                 <input {...getInputProps()} aria-label="Upload logo" />
-                                <UploadSimple weight="duotone" className="mb-4 h-8 w-8 text-brand" />
+                                <UploadSimple weight="bold" className="mb-4 h-8 w-8 text-brand" />
                                 <p className="text-xl font-semibold text-ink mb-2">Upload your logo</p>
                                 <p className="text-sm text-gray-600">PNG, JPG, WebP or SVG</p>
                             </div>
@@ -229,7 +229,7 @@ export function FaviconGenerator() {
                             {/* Toolbar */}
                             <div className="p-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex items-center gap-3">
-                                    <PhosphorImage weight="duotone" className="w-5 h-5 text-brand" />
+                                    <PhosphorImage weight="bold" className="w-5 h-5 text-brand" />
                                     <span className="font-medium text-ink truncate max-w-50">{file.name}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -239,7 +239,7 @@ export function FaviconGenerator() {
                                         onClick={reset}
                                         className="text-gray-600 hover:text-error-600"
                                     >
-                                        <ArrowsCounterClockwise weight="duotone" className="w-4 h-4 mr-2" />
+                                        <ArrowsCounterClockwise weight="bold" className="w-4 h-4 mr-2" />
                                         Change
                                     </Button>
                                     {!result && (
@@ -326,7 +326,7 @@ export function FaviconGenerator() {
                                 <div className="p-6 border-t border-gray-200 flex flex-col md:flex-row items-center justify-between gap-4">
                                     <div className="flex items-center gap-2 text-brand font-medium">
                                         <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center">
-                                            <Check weight="duotone" className="w-3 h-3" />
+                                            <Check weight="bold" className="w-3 h-3" />
                                         </div>
                                         <span>{result.files.length} icons generated</span>
                                     </div>
@@ -340,7 +340,7 @@ export function FaviconGenerator() {
                                             Restart
                                         </Button>
                                         <Button size="lg" onClick={downloadZip} className="flex-1 md:flex-none">
-                                            <DownloadSimple weight="duotone" className="w-5 h-5 mr-3" />
+                                            <DownloadSimple weight="bold" className="w-5 h-5 mr-3" />
                                             Download pack (ZIP)
                                         </Button>
                                     </div>

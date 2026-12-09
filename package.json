@@ -85,6 +85,7 @@
     "marked": "^18.3.0",
     "mediabunny": "^1.66.5",
     "motion": "^14.14.0",
+    "mupdf": "1.28.6",
     "next": "16.4.6",
     "onnxruntime-common": "1.21.0",
     "onnxruntime-web": "1.22.0-dev.20250409-89f8206ba4",

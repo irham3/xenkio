@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { DriveLinkImport } from '@/components/shared';
 import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { CompareSlider } from '@/features/background-remover/components/compare-slider';
@@ -344,21 +345,25 @@ export function ImageCompressor() {
                                         {/* Info */}
                                         <div className="flex-1 min-w-0 space-y-1 text-center sm:text-left">
                                             <p className="font-medium truncate text-ink">{img.originalFile.name}</p>
-                                            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-sm text-gray-600 sm:justify-start">
-                                                <span className="bg-gray-100 px-2 py-0.5 rounded text-xs font-medium text-gray-600">
-                                                    {formatSize(img.originalFile.size)}
-                                                </span>
+                                            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-gray-600 sm:justify-start">
+                                                <span className="font-mono">{formatSize(img.originalFile.size)}</span>
                                                 {img.compressedFile && (
                                                     <>
-                                                        <span className="text-gray-300">→</span>
-                                                        <span className="text-primary-700 font-medium">
+                                                        <span aria-hidden="true" className="text-gray-400">
+                                                            to
+                                                        </span>
+                                                        <span className="font-mono font-medium text-ink">
                                                             {formatSize(img.compressedFile.size)}
                                                         </span>
-                                                        <span className="text-success-700 font-semibold text-xs bg-success-50 px-2 py-0.5 rounded-full">
-                                                            {img.compressedFile === img.originalFile
-                                                                ? 'Already optimal'
-                                                                : `-${Math.round((1 - img.compressedFile.size / img.originalFile.size) * 100)}%`}
-                                                        </span>
+                                                        {img.compressedFile === img.originalFile ? (
+                                                            <span className="font-medium text-affirm">
+                                                                Already optimal
+                                                            </span>
+                                                        ) : (
+                                                            <span className="font-mono font-medium text-affirm">
+                                                                {`-${Math.round((1 - img.compressedFile.size / img.originalFile.size) * 100)}%`}
+                                                            </span>
+                                                        )}
                                                     </>
                                                 )}
                                             </div>
@@ -449,23 +454,19 @@ export function ImageCompressor() {
                             <div className="space-y-6">
                                 <div className="space-y-3">
                                     <div className="flex justify-between">
-                                        <Label htmlFor="compress-quality" className="text-gray-700">
+                                        <Label id="compress-quality-label" className="text-gray-700">
                                             Quality
                                         </Label>
-                                        <span className="text-sm font-medium text-primary-600">
-                                            {Math.round(quality * 100)}%
-                                        </span>
+                                        <span className="font-mono text-sm text-ink">{Math.round(quality * 100)}%</span>
                                     </div>
-                                    <input
-                                        id="compress-quality"
-                                        type="range"
-                                        min="0.1"
-                                        max="1"
-                                        step="0.05"
-                                        value={quality}
+                                    <Slider
+                                        aria-labelledby="compress-quality-label"
+                                        min={0.1}
+                                        max={1}
+                                        step={0.05}
+                                        value={[quality]}
                                         disabled={targetActive}
-                                        onChange={(e) => setQuality(parseFloat(e.target.value))}
-                                        className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
+                                        onValueChange={([value]) => setQuality(value)}
                                     />
                                     <p className="text-xs text-gray-500">
                                         {targetActive
@@ -476,20 +477,18 @@ export function ImageCompressor() {
 
                                 <div className="space-y-3">
                                     <div className="flex justify-between">
-                                        <Label htmlFor="compress-max-width" className="text-gray-700">
+                                        <Label id="compress-max-width-label" className="text-gray-700">
                                             Max width / height
                                         </Label>
-                                        <span className="text-sm font-medium text-primary-600">{maxWidth}px</span>
+                                        <span className="font-mono text-sm text-ink">{maxWidth}px</span>
                                     </div>
-                                    <input
-                                        id="compress-max-width"
-                                        type="range"
-                                        min="500"
-                                        max="3840"
-                                        step="20"
-                                        value={maxWidth}
-                                        onChange={(e) => setMaxWidth(parseInt(e.target.value))}
-                                        className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
+                                    <Slider
+                                        aria-labelledby="compress-max-width-label"
+                                        min={500}
+                                        max={3840}
+                                        step={20}
+                                        value={[maxWidth]}
+                                        onValueChange={([value]) => setMaxWidth(value)}
                                     />
                                     <p className="text-xs text-gray-500">
                                         Downscales images whose longest side is larger than this

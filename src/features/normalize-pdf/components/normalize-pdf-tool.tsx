@@ -308,7 +308,7 @@ function PreviewPane({ file, targetDims, mode }: PreviewPaneProps) {
                 className="relative bg-gray-100 rounded-2xl border border-gray-200 overflow-hidden min-h-[520px] flex items-center justify-center p-6"
             >
                 <div
-                    className="theme-fixed bg-white border border-gray-300 shadow-sm relative overflow-hidden"
+                    className="theme-fixed bg-white border border-gray-300 shadow-soft relative overflow-hidden"
                     style={{
                         width: frameLayout.frameWidth,
                         height: frameLayout.frameHeight,

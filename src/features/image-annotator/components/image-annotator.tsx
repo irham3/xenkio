@@ -1,5 +1,6 @@
 'use client';
 
+import { Switch } from '@/components/ui/switch';
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -210,24 +211,11 @@ export default function ImageAnnotator() {
                             <Label id="annotator-fill-label" className="text-xs font-semibold text-gray-600">
                                 Fill shape
                             </Label>
-                            <button
-                                type="button"
-                                role="switch"
-                                aria-checked={fillShape}
+                            <Switch
                                 aria-labelledby="annotator-fill-label"
-                                onClick={() => setFillShape((f) => !f)}
-                                className={cn(
-                                    'w-10 h-5 rounded-full transition-colors cursor-pointer relative',
-                                    fillShape ? 'bg-primary' : 'bg-gray-300',
-                                )}
-                            >
-                                <span
-                                    className={cn(
-                                        'absolute top-0.5 w-4 h-4 rounded-full bg-surface shadow transition-transform',
-                                        fillShape ? 'translate-x-5' : 'translate-x-0.5',
-                                    )}
-                                />
-                            </button>
+                                checked={fillShape}
+                                onCheckedChange={setFillShape}
+                            />
                         </div>
                         {fillShape && (
                             <div className="space-y-2">

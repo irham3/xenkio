@@ -149,7 +149,7 @@ export function MyIpAddress() {
             {state.status === 'success' && state.info && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {/* Location */}
-                    <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
+                    <div className="panel p-5 space-y-2">
                         <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
                             <MapPin className="w-3.5 h-3.5 text-brand" weight="bold" />
                             Location
@@ -168,7 +168,7 @@ export function MyIpAddress() {
                     </div>
 
                     {/* ISP / Organization */}
-                    <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
+                    <div className="panel p-5 space-y-2">
                         <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
                             <Buildings className="w-3.5 h-3.5 text-brand" weight="bold" />
                             ISP / organization
@@ -178,7 +178,7 @@ export function MyIpAddress() {
                     </div>
 
                     {/* Hostname */}
-                    <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
+                    <div className="panel p-5 space-y-2">
                         <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
                             <Globe className="w-3.5 h-3.5 text-brand" weight="bold" />
                             Hostname
@@ -189,7 +189,7 @@ export function MyIpAddress() {
                     </div>
 
                     {/* Timezone */}
-                    <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
+                    <div className="panel p-5 space-y-2">
                         <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
                             <Clock className="w-3.5 h-3.5 text-brand" weight="bold" />
                             Timezone
@@ -219,7 +219,7 @@ export function MyIpAddress() {
             {isLoading && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {Array.from({ length: 4 }).map((_, i) => (
-                        <div key={i} className="bg-surface rounded-xl border border-gray-200 p-5 space-y-3">
+                        <div key={i} className="panel p-5 space-y-3">
                             <div className="h-3 bg-gray-100 rounded animate-pulse w-2/3" />
                             <div className="h-5 bg-gray-100 rounded animate-pulse" />
                             <div className="h-3 bg-gray-100 rounded animate-pulse w-4/5" />

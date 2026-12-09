@@ -224,7 +224,7 @@ export function SteganographyTool() {
                             {/* Encode Result */}
                             {mode === 'encode' && outputImageUrl && (
                                 <div className="relative w-full h-full p-4 flex flex-col items-center justify-center space-y-4 animate-in fade-in zoom-in-95 duration-500">
-                                    <div className="relative w-full flex-1 min-h-[200px] rounded-lg overflow-hidden shadow-sm border border-gray-100">
+                                    <div className="relative w-full flex-1 min-h-[200px] rounded-lg overflow-hidden shadow-soft border border-gray-100">
                                         <Image
                                             src={outputImageUrl}
                                             alt="Image with the hidden message"

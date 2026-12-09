@@ -233,7 +233,7 @@ export function JsMinifier() {
                                             : result?.error
                                               ? 'bg-error-50 border-red-200 text-error-600'
                                               : result?.output
-                                                ? 'bg-surface border-gray-200 text-gray-700 shadow-sm'
+                                                ? 'bg-surface border-gray-200 text-gray-700 shadow-soft'
                                                 : 'bg-surface/50 border-dashed border-gray-200 text-gray-400',
                                     )}
                                 >

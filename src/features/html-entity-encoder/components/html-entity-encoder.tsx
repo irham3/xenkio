@@ -175,7 +175,7 @@ export function HtmlEntityEncoder() {
                                     className={cn(
                                         'w-full h-full min-h-[280px] max-h-120 p-4 rounded-xl border font-mono text-[12px] leading-relaxed overflow-auto transition duration-300 whitespace-pre-wrap break-all',
                                         output
-                                            ? 'bg-surface border-gray-200 text-gray-700 shadow-sm'
+                                            ? 'bg-surface border-gray-200 text-gray-700 shadow-soft'
                                             : 'bg-surface/50 border-dashed border-gray-200 text-gray-400',
                                     )}
                                 >

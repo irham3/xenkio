@@ -116,7 +116,7 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
             ) : (
                 <div className="space-y-6">
                     <div className="flex items-center gap-4">
-                        <div className="w-16 h-16 relative bg-surface rounded-xl shadow-sm border border-gray-200 flex items-center justify-center overflow-hidden">
+                        <div className="w-16 h-16 relative bg-surface rounded-xl shadow-soft border border-gray-200 flex items-center justify-center overflow-hidden">
                             <Image
                                 src={config.imageSettings.src}
                                 alt="Logo preview"

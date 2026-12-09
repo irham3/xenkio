@@ -1,5 +1,6 @@
 'use client';
 
+import { Switch } from '@/components/ui/switch';
 import { useMemo, useState, useRef } from 'react';
 import Image from 'next/image';
 import { useSvgOptimizer } from '../hooks/use-svg-optimizer';
@@ -177,24 +178,7 @@ export function SvgOptimizer() {
                                     <p className="text-sm font-medium text-gray-700">Multipass</p>
                                     <p className="text-xs text-gray-400">Optimize more than once</p>
                                 </div>
-                                <button
-                                    type="button"
-                                    role="switch"
-                                    aria-checked={multipass}
-                                    aria-label="Multipass"
-                                    onClick={toggleMultipass}
-                                    className={cn(
-                                        'relative inline-flex h-5 w-9 shrink-0 items-center after:absolute after:-inset-3 rounded-full transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2',
-                                        multipass ? 'bg-solid' : 'bg-gray-200',
-                                    )}
-                                >
-                                    <span
-                                        className={cn(
-                                            'inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform shadow-sm',
-                                            multipass ? 'translate-x-4' : 'translate-x-1',
-                                        )}
-                                    />
-                                </button>
+                                <Switch aria-label="Multipass" checked={multipass} onCheckedChange={toggleMultipass} />
                             </div>
 
                             {/* Plugins Section */}
@@ -368,7 +352,7 @@ export function SvgOptimizer() {
                                                     failure
                                                         ? 'bg-error-50 border-error-500/20 text-error-600'
                                                         : success
-                                                          ? 'bg-surface border-gray-200 text-gray-700 shadow-sm pt-14'
+                                                          ? 'bg-surface border-gray-200 text-gray-700 shadow-soft pt-14'
                                                           : 'bg-surface/50 border-dashed border-gray-200 text-gray-500',
                                                 )}
                                             >

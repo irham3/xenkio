@@ -104,7 +104,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                 className={cn(
                                     'w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-left transition duration-200 border relative',
                                     row.originalIndex === currentIndex
-                                        ? 'bg-primary-50 border-primary-200 shadow-sm ring-1 ring-primary-100'
+                                        ? 'bg-primary-50 border-primary-200 shadow-soft ring-1 ring-primary-100'
                                         : 'bg-surface/50 border-transparent hover:border-gray-200 hover:bg-surface',
                                     row.status === 'valid' &&
                                         row.originalIndex !== currentIndex &&
@@ -146,7 +146,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                                 {row.comment && (
                                     <span
                                         title={row.comment}
-                                        className="text-xs px-1.5 py-0.5 bg-error-50 text-error-600 rounded-full font-semibold shrink-0 shadow-sm border border-error-500/30"
+                                        className="text-xs px-1.5 py-0.5 bg-error-50 text-error-600 rounded-full font-semibold shrink-0 shadow-soft border border-error-500/30"
                                     >
                                         !
                                     </span>
@@ -154,7 +154,7 @@ export function ItemList({ rows, currentIndex, onGoToIndex, onSetRowStatus }: It
                             </button>
 
                             {/* Hover Quick Actions */}
-                            <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto flex items-center gap-1 bg-surface/90 px-1 py-1 rounded-xl shadow-sm border border-gray-100 transition">
+                            <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto flex items-center gap-1 bg-surface/90 px-1 py-1 rounded-xl shadow-soft border border-gray-100 transition">
                                 <button
                                     onClick={() => onSetRowStatus(row.id, 'valid')}
                                     className="flex h-9 w-9 items-center justify-center rounded-full text-success-700 hover:bg-success-50"

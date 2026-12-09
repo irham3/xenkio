@@ -606,7 +606,7 @@ export function TreeVisualizer() {
                                 <span
                                     key={`${idx}-${val}`}
                                     className={cn(
-                                        'px-2 py-1 rounded-xl border min-w-[2rem] text-center shadow-sm transition duration-300',
+                                        'px-2 py-1 rounded-xl border min-w-[2rem] text-center shadow-soft transition duration-300',
                                         idx === currentStep.outputVals.length - 1 && currentStep.currentId // if it's the very last appended and currently being processed
                                             ? 'bg-primary-500 text-white border-primary-600'
                                             : 'bg-surface text-gray-700 border-gray-200',

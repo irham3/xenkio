@@ -488,7 +488,7 @@ function CalcBtn({ btn, onAction }: { btn: CalcButton; onAction: (action: string
         default: 'bg-gray-50 hover:bg-gray-100 text-ink text-lg h-14',
         op: 'bg-primary-50 hover:bg-primary-100 text-primary-700 text-lg font-semibold h-14',
         func: 'bg-gray-50 hover:bg-gray-100 text-gray-600 text-xs font-semibold h-11',
-        equal: 'bg-solid hover:bg-solid-hover text-white text-lg font-semibold h-14 shadow-sm',
+        equal: 'bg-solid hover:bg-solid-hover text-white text-lg font-semibold h-14 shadow-soft',
         clear: 'bg-gray-100 hover:bg-gray-200 text-gray-600 text-lg h-14',
         danger: 'bg-error-50 hover:bg-error-500/20 text-error-600 text-sm font-semibold h-14',
     };
@@ -522,7 +522,7 @@ function HistorySidebar({
     onClose: () => void;
 }) {
     return (
-        <div className="h-full flex flex-col bg-surface rounded-2xl lg:border lg:border-gray-200 lg:shadow-sm overflow-hidden">
+        <div className="h-full flex flex-col bg-surface rounded-2xl lg:border lg:border-gray-200 lg:shadow-soft overflow-hidden">
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50/80 shrink-0">
                 <div className="flex items-center gap-2">

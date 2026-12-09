@@ -25,7 +25,7 @@ export function TotpAuthenticatorClient() {
                 <div className="flex items-center gap-2">
                     <button
                         onClick={() => setShowAddModal(true)}
-                        className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-solid text-white rounded-full hover:bg-solid-hover transition-colors cursor-pointer shadow-sm"
+                        className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-solid text-white rounded-full hover:bg-solid-hover transition-colors cursor-pointer shadow-soft"
                     >
                         <Plus weight="bold" className="w-4 h-4" />
                         New account

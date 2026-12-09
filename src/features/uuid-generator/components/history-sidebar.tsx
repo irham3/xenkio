@@ -49,7 +49,7 @@ export function HistorySidebar({ history, onClear }: HistorySidebarProps) {
                                             value={item.value}
                                             size="icon"
                                             variant="ghost"
-                                            className="h-7 w-7 rounded-lg border border-gray-100 shadow-sm bg-surface"
+                                            className="h-7 w-7 rounded-lg border border-gray-100 shadow-soft bg-surface"
                                             showText={false}
                                         />
                                     </div>

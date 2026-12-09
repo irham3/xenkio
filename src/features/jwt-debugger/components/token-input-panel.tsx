@@ -150,7 +150,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                                     value={isDecode ? options.token : options.payload}
                                     size="sm"
                                     variant="outline"
-                                    className="h-7 px-2 text-xs bg-surface/80 border-gray-200 hover:bg-surface shadow-sm"
+                                    className="h-7 px-2 text-xs bg-surface/80 border-gray-200 hover:bg-surface shadow-soft"
                                 />
                             </div>
                         )}
@@ -246,7 +246,7 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                 <div className="pt-2">
                     <Button
                         onClick={handleReSign}
-                        className="w-full h-11 bg-solid hover:bg-solid-hover text-white font-semibold shadow-sm transition-colors"
+                        className="w-full h-11 bg-solid hover:bg-solid-hover text-white font-semibold shadow-soft transition-colors"
                     >
                         <ArrowsCounterClockwise weight="bold" className="w-4 h-4 mr-2" />
                         Re-sign token

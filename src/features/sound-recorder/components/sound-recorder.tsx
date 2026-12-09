@@ -195,9 +195,7 @@ export function SoundRecorder() {
                                                 )}
                                             >
                                                 <span className="block text-sm font-medium">{opt.label}</span>
-                                                <span className="block font-mono text-xs mt-0.5 opacity-70">
-                                                    {opt.desc}
-                                                </span>
+                                                <span className="block font-mono text-xs mt-0.5">{opt.desc}</span>
                                             </button>
                                         ))}
                                     </div>

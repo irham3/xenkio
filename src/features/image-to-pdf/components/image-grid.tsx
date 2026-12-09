@@ -60,7 +60,7 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
             )}
         >
             {/* Page Number Badge */}
-            <div className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-black/60 text-white text-xs font-medium flex items-center justify-center shadow-sm">
+            <div className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-black/60 text-white text-xs font-medium flex items-center justify-center shadow-soft">
                 {index + 1}
             </div>
 

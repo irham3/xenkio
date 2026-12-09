@@ -147,7 +147,7 @@ export function ItemManager({
                             onClick={handleAdd}
                             disabled={!canAdd}
                             aria-label="Add Item"
-                            className="w-full sm:w-auto h-10 px-5 rounded-full bg-solid hover:bg-solid-hover text-white shadow-sm"
+                            className="w-full sm:w-auto h-10 px-5 rounded-full bg-solid hover:bg-solid-hover text-white shadow-soft"
                         >
                             <Plus className="w-4 h-4 sm:mr-1.5" weight="bold" />
                             <span className="hidden sm:inline">Add item</span>
@@ -166,7 +166,7 @@ export function ItemManager({
                     {items.map((item, index) => (
                         <div
                             key={item.id}
-                            className="bg-surface border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:border-gray-300 transition-colors group relative"
+                            className="bg-surface border border-gray-200 rounded-xl overflow-hidden shadow-soft hover:border-gray-300 transition-colors group relative"
                         >
                             {/* Item Header (Edit Mode inline essentially) */}
                             <div className="p-3 bg-gray-50 border-b border-gray-100 flex flex-wrap sm:flex-nowrap items-center gap-3">

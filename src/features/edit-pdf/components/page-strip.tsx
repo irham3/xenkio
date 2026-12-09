@@ -155,7 +155,7 @@ export function PageStrip({
                                             </button>
                                             <div
                                                 className={cn(
-                                                    'absolute inset-x-1 bottom-1 flex flex-wrap justify-center rounded-md border border-gray-200 bg-surface/95 p-0.5 shadow-sm',
+                                                    'absolute inset-x-1 bottom-1 flex flex-wrap justify-center rounded-md border border-gray-200 bg-surface/95 p-0.5 shadow-soft',
                                                     'opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100',
                                                     active && '[@media(hover:none)]:opacity-100',
                                                 )}

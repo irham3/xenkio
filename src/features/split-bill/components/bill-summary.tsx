@@ -26,7 +26,7 @@ export function BillSummary({ summary, currency, isExporting, onExportPdf, onSha
         summary.unassigned.itemCount;
 
     return (
-        <div className="bg-surface rounded-xl border border-gray-100 shadow-sm overflow-hidden flex flex-col h-full">
+        <div className="bg-surface rounded-xl border border-gray-100 shadow-soft overflow-hidden flex flex-col h-full">
             <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-wrap gap-4 items-center justify-between">
                 <div>
                     <h3 className="font-semibold text-ink flex items-center gap-2">Final breakdown</h3>

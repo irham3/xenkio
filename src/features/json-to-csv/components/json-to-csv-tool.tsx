@@ -453,7 +453,7 @@ export function JsonToCsvTool() {
                                 {tableData && tableData.headers.length > 0 ? (
                                     <div className="w-full h-full overflow-auto">
                                         <table className="w-full text-sm text-left border-collapse min-w-max">
-                                            <thead className="bg-gray-50 sticky top-0 z-10 shadow-sm">
+                                            <thead className="bg-gray-50 sticky top-0 z-10 shadow-soft">
                                                 <tr>
                                                     {tableData.headers.map((header, i) => (
                                                         <th

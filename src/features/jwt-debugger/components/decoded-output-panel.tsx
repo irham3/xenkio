@@ -159,7 +159,7 @@ function CodeBlock({
     return (
         <div
             className={cn(
-                'w-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed transition-colors duration-300 overflow-auto min-h-[120px] shadow-sm whitespace-pre-wrap',
+                'w-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed transition-colors duration-300 overflow-auto min-h-[120px] shadow-soft whitespace-pre-wrap',
                 content ? colorClass : 'bg-gray-50 border-gray-200 flex items-center justify-center',
                 className,
             )}

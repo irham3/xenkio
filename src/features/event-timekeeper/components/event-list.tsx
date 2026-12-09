@@ -100,7 +100,7 @@ function SortableRow({ event, index, isRunning, onRemove, onUpdate, onAdjust, on
             className={cn(
                 'flex flex-wrap items-center gap-2 sm:flex-nowrap md:gap-3 px-3 py-2.5 rounded-xl border transition-colors group',
                 isDragging && 'opacity-50 z-50',
-                event.status === 'ongoing' && 'bg-success-50 border-success-500 shadow-sm',
+                event.status === 'ongoing' && 'bg-success-50 border-success-500 shadow-soft',
                 event.status === 'completed' && 'bg-gray-50 border-gray-100 opacity-60',
                 event.status === 'upcoming' && 'bg-surface border-gray-150 hover:border-gray-200',
             )}

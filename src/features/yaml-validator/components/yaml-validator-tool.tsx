@@ -174,7 +174,7 @@ export function YamlValidatorTool() {
                         {result && !result.isValid && result.error && (
                             <div
                                 role="alert"
-                                className="absolute bottom-3 left-3 right-3 bg-error-50 border border-error-500/40 rounded-xl p-3 shadow-sm animate-in fade-in slide-in-from-bottom-2"
+                                className="absolute bottom-3 left-3 right-3 bg-error-50 border border-error-500/40 rounded-xl p-3 shadow-soft animate-in fade-in slide-in-from-bottom-2"
                             >
                                 <div className="flex items-start gap-2">
                                     <WarningCircle weight="bold" className="w-4 h-4 text-error-600 shrink-0 mt-0.5" />

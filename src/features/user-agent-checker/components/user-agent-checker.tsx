@@ -31,7 +31,7 @@ interface InfoCardProps {
 
 function InfoCard({ icon, label, value, sub }: InfoCardProps) {
     return (
-        <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
+        <div className="panel p-5 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
                 {icon}
                 {label}

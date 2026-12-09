@@ -294,7 +294,7 @@ export function HttpStatusCheckerTool() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
+                        <div className="panel p-5 space-y-2">
                             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
                                 <FileText className="w-3.5 h-3.5 text-brand" weight="bold" />
                                 Content-Type
@@ -304,7 +304,7 @@ export function HttpStatusCheckerTool() {
                             </p>
                         </div>
 
-                        <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
+                        <div className="panel p-5 space-y-2">
                             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
                                 <Clock className="w-3.5 h-3.5 text-brand" weight="bold" />
                                 Response time
@@ -319,7 +319,7 @@ export function HttpStatusCheckerTool() {
                             </p>
                         </div>
 
-                        <div className="bg-surface rounded-xl border border-gray-200 p-5 space-y-2">
+                        <div className="panel p-5 space-y-2">
                             <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
                                 <ArrowSquareOut className="w-3.5 h-3.5 text-brand" weight="bold" />
                                 Final URL

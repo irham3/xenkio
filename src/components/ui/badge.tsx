@@ -8,7 +8,7 @@ export function Badge({ className, variant = 'default', ...props }: BadgeProps) 
     return (
         <span
             className={cn(
-                'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors',
+                'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium transition-colors',
                 {
                     'bg-primary-100 text-primary-700': variant === 'default',
                     'bg-gray-100 text-gray-700': variant === 'secondary',

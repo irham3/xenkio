@@ -111,6 +111,9 @@ self.addEventListener('fetch', (event) => {
 
     if (event.request.method !== 'GET' || event.request.headers.has('range')) return;
 
+    // Short links and their API are live server answers (an edit must show at once), never cached.
+    if (url.pathname.startsWith('/s/') || url.pathname.startsWith('/api/')) return;
+
     if (event.request.destination === 'worker' && event.request.url.includes('#')) {
         event.respondWith(bundledWorkerResponse(event));
         return;

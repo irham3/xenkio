@@ -5,11 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { StepHeading } from '@/components/tools/step-heading';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 import { PdfFile, RangeOutput, SplitMode, SplitOptions } from '../types';
 import { formatPageRanges, parsePageRanges } from '../lib/ranges';
 import { PdfPageGrid } from './pdf-page-grid';
-import { DownloadSimple, Files, Scissors, Trash, Sliders, SpinnerGap, FileText } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, Files, Scissors, Trash, SpinnerGap, FileText } from '@phosphor-icons/react/dist/ssr';
 
 const UNIT_BYTES = { KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3 };
 type SizeUnit = keyof typeof UNIT_BYTES;
@@ -67,9 +68,9 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
             {/* Left: Preview Grid */}
             <div className="space-y-4 lg:col-span-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-lg font-semibold text-ink">
+                    <StepHeading step={1}>
                         {mode === 'custom' ? 'Select pages or enter a range' : 'PDF preview'}
-                    </h2>
+                    </StepHeading>
                     {mode === 'custom' && (
                         <div className="flex gap-2">
                             <Button variant="outline" size="sm" onClick={selectAll} className="cursor-pointer">
@@ -94,10 +95,7 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
 
             {/* Right: Gear Panel */}
             <div className="panel h-fit space-y-5 p-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:col-span-1">
-                <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                    <Sliders className="w-5 h-5 text-brand" weight="bold" />
-                    <h2 className="font-semibold text-ink">Settings</h2>
-                </div>
+                <StepHeading step={2}>Settings</StepHeading>
 
                 <div className="space-y-1 rounded-xl bg-washi-deep p-3">
                     <div className="flex items-center gap-2 text-ink">

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/shared';
+import { StepHeading } from '@/components/tools/step-heading';
 
 export default function ImageResizerClient() {
     const {
@@ -58,7 +59,9 @@ export default function ImageResizerClient() {
             {/* Left Column: Editor */}
             <div className="min-w-0 lg:col-span-2 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
                 <div className="panel p-4 sm:p-6">
-                    <h2 className="text-lg font-semibold text-ink mb-4">Editor</h2>
+                    <StepHeading step={1} className="mb-4">
+                        Editor
+                    </StepHeading>
                     <ImageEditor
                         imageState={imageState}
                         crop={crop}
@@ -77,7 +80,9 @@ export default function ImageResizerClient() {
             {/* Right Column: Controls */}
             <div className="space-y-6">
                 <div className="panel p-5 sm:p-6">
-                    <h2 className="text-lg font-semibold text-ink mb-4">Settings</h2>
+                    <StepHeading step={2} className="mb-4">
+                        Settings
+                    </StepHeading>
 
                     {imageState.src ? (
                         <>

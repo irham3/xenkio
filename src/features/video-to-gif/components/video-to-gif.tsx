@@ -19,6 +19,7 @@ import { useFFmpegEngine } from '@/features/video-compressor/hooks/use-ffmpeg-en
 import { GifPreview } from './gif-preview';
 import { useVideoToGif } from '../hooks/use-video-to-gif';
 import { DEFAULT_GIF_SETTINGS, MAX_CLIP, MIN_CLIP, type GifResult, type GifSettings } from '../lib/convert';
+import { Slider } from '@/components/ui/slider';
 
 // ─── Helpers ───
 function formatSize(bytes: number): string {
@@ -258,23 +259,21 @@ export function VideoToGif() {
                             {/* FPS */}
                             <div className="space-y-1.5">
                                 <div className="flex items-center justify-between">
-                                    <label htmlFor="gif-fps" className="text-xs font-medium text-gray-600">
+                                    <label id="gif-fps-label" className="text-xs font-medium text-gray-600">
                                         Frame rate
                                     </label>
                                     <span className="text-xs font-mono text-gray-600">{settings.fps} fps</span>
                                 </div>
-                                <input
-                                    id="gif-fps"
-                                    type="range"
+                                <Slider
+                                    aria-labelledby="gif-fps-label"
                                     min={5}
                                     max={30}
                                     step={1}
-                                    value={settings.fps}
-                                    onChange={(e) => {
-                                        change((prev) => ({ ...prev, fps: parseInt(e.target.value) }));
+                                    value={[settings.fps]}
+                                    onValueChange={([v]) => {
+                                        change((prev) => ({ ...prev, fps: v }));
                                         setActivePreset(-1);
                                     }}
-                                    className="w-full h-1.5 accent-primary-600"
                                 />
                                 <div className="flex justify-between text-xs text-gray-600">
                                     <span>5 fps</span>
@@ -285,23 +284,21 @@ export function VideoToGif() {
                             {/* Width */}
                             <div className="space-y-1.5">
                                 <div className="flex items-center justify-between">
-                                    <label htmlFor="gif-width" className="text-xs font-medium text-gray-600">
+                                    <label id="gif-width-label" className="text-xs font-medium text-gray-600">
                                         Width
                                     </label>
                                     <span className="text-xs font-mono text-gray-600">{settings.width}px</span>
                                 </div>
-                                <input
-                                    id="gif-width"
-                                    type="range"
+                                <Slider
+                                    aria-labelledby="gif-width-label"
                                     min={160}
                                     max={1280}
                                     step={10}
-                                    value={settings.width}
-                                    onChange={(e) => {
-                                        change((prev) => ({ ...prev, width: parseInt(e.target.value) }));
+                                    value={[settings.width]}
+                                    onValueChange={([v]) => {
+                                        change((prev) => ({ ...prev, width: v }));
                                         setActivePreset(-1);
                                     }}
-                                    className="w-full h-1.5 accent-primary-600"
                                 />
                                 <div className="flex justify-between text-xs text-gray-600">
                                     <span>160px</span>
@@ -335,24 +332,23 @@ export function VideoToGif() {
                                     </div>
                                     <div className="space-y-1.5">
                                         <div className="flex items-center justify-between">
-                                            <label htmlFor="gif-duration" className="text-xs font-medium text-gray-600">
+                                            <label
+                                                id="gif-duration-label"
+                                                className="text-xs font-medium text-gray-600"
+                                            >
                                                 Clip length
                                             </label>
                                             <span className="text-xs font-mono text-gray-600">
                                                 {settings.duration.toFixed(1)}s
                                             </span>
                                         </div>
-                                        <input
-                                            id="gif-duration"
-                                            type="range"
+                                        <Slider
+                                            aria-labelledby="gif-duration-label"
                                             min={MIN_CLIP}
                                             max={MAX_CLIP}
                                             step={0.5}
-                                            value={settings.duration}
-                                            onChange={(e) =>
-                                                change((prev) => ({ ...prev, duration: parseFloat(e.target.value) }))
-                                            }
-                                            className="w-full h-1.5 accent-primary-600"
+                                            value={[settings.duration]}
+                                            onValueChange={([v]) => change((prev) => ({ ...prev, duration: v }))}
                                         />
                                     </div>
                                     <p className="text-xs text-gray-600">

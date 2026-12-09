@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Copy, Plus, Trash } from '@phosphor-icons/react/dist/ssr';
 import { v4 as uuidv4 } from 'uuid';
+import { Slider } from '@/components/ui/slider';
 
 interface StampContentEditorProps {
     stamp: PDFStamp;
@@ -252,28 +253,26 @@ export function StampAppearance({ stamp, pageCount, onRotate, onOpacity, onCopyT
         <div className="mt-3 space-y-3 border-t border-gray-200 pt-3">
             <label className="block">
                 <span className="text-xs font-medium text-gray-600 mb-1 block">Rotation: {stamp.rotation}&deg;</span>
-                <input
-                    type="range"
+                <Slider
+                    aria-label="Stamp rotation"
                     min={-180}
                     max={180}
                     step={5}
-                    value={stamp.rotation}
-                    onChange={(e) => onRotate(Number(e.target.value))}
-                    className="h-11 w-full accent-primary"
+                    value={[stamp.rotation]}
+                    onValueChange={([v]) => onRotate(v)}
                 />
             </label>
             <label className="block">
                 <span className="text-xs font-medium text-gray-600 mb-1 block">
                     Opacity: {Math.round(stamp.opacity * 100)}%
                 </span>
-                <input
-                    type="range"
+                <Slider
+                    aria-label="Stamp opacity"
                     min={10}
                     max={100}
                     step={5}
-                    value={Math.round(stamp.opacity * 100)}
-                    onChange={(e) => onOpacity(Number(e.target.value) / 100)}
-                    className="h-11 w-full accent-primary"
+                    value={[Math.round(stamp.opacity * 100)]}
+                    onValueChange={([v]) => onOpacity(v / 100)}
                 />
             </label>
             {pageCount > 1 && (

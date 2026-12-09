@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { ColorField } from '@/features/box-shadow/components/css-fields';
 import { midpointOfLargestGap, rankById } from '../lib/positions';
 import { StopBar } from './stop-bar';
+import { Slider } from '@/components/ui/slider';
 
 type GradientType = 'linear' | 'radial' | 'conic';
 type RadialShape = 'circle' | 'ellipse';
@@ -372,14 +373,12 @@ export function GradientGeneratorTool() {
                             {(state.type === 'linear' || state.type === 'conic') && (
                                 <div className="space-y-2">
                                     <Label className="text-sm font-semibold text-ink">Angle: {state.angle}°</Label>
-                                    <input
-                                        type="range"
+                                    <Slider
                                         min={0}
                                         max={360}
-                                        value={state.angle}
-                                        onChange={(e) => updateState({ angle: parseInt(e.target.value) })}
+                                        value={[state.angle]}
+                                        onValueChange={([v]) => updateState({ angle: v })}
                                         aria-label="Gradient angle"
-                                        className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                     />
                                     <div className="flex flex-wrap gap-1.5">
                                         {PRESET_ANGLES.map((a) => (
@@ -440,14 +439,12 @@ export function GradientGeneratorTool() {
                                         ).map(([axis, key]) => (
                                             <div key={key} className="flex items-center gap-2">
                                                 <span className="text-xs text-gray-600 w-4">{axis}</span>
-                                                <input
-                                                    type="range"
+                                                <Slider
                                                     min={0}
                                                     max={100}
-                                                    value={state[key]}
-                                                    onChange={(e) => updateState({ [key]: parseInt(e.target.value) })}
+                                                    value={[state[key]]}
+                                                    onValueChange={([v]) => updateState({ [key]: v })}
                                                     aria-label={`Center position ${axis}`}
-                                                    className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                                 />
                                             </div>
                                         ))}
@@ -512,16 +509,12 @@ export function GradientGeneratorTool() {
                                                 inputClassName="w-24"
                                             />
                                             <div className="flex items-center gap-1 flex-1 basis-20 min-w-0">
-                                                <input
-                                                    type="range"
+                                                <Slider
                                                     min={0}
                                                     max={100}
-                                                    value={stop.position}
-                                                    onChange={(e) =>
-                                                        updateColorStop(stop.id, { position: parseInt(e.target.value) })
-                                                    }
+                                                    value={[stop.position]}
+                                                    onValueChange={([v]) => updateColorStop(stop.id, { position: v })}
                                                     aria-label={`Position of stop ${index + 1}`}
-                                                    className="flex-1 min-w-0 h-1.5 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                                 />
                                                 <span className="text-xs text-gray-600 w-8 text-right tabular-nums">
                                                     {stop.position}%

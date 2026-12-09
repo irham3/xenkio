@@ -6,6 +6,7 @@ import { QR_ERROR_LEVELS } from '../constants';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { FrameCorners, Sliders, Palette } from '@phosphor-icons/react/dist/ssr';
+import { Slider } from '@/components/ui/slider';
 
 interface QrCustomizerProps {
     config: QRConfig;
@@ -196,20 +197,19 @@ export function QrCustomizer({ config, onChange }: QrCustomizerProps) {
                                             <Label className="text-xs">
                                                 Gradient rotation ({config.gradient.rotation}°)
                                             </Label>
-                                            <input
-                                                type="range"
-                                                min="0"
-                                                max="360"
-                                                value={config.gradient.rotation}
-                                                onChange={(e) =>
+                                            <Slider
+                                                aria-label="Gradient rotation"
+                                                min={0}
+                                                max={360}
+                                                value={[config.gradient.rotation]}
+                                                onValueChange={([v]) =>
                                                     onChange({
                                                         gradient: {
                                                             ...config.gradient!,
-                                                            rotation: parseInt(e.target.value),
+                                                            rotation: v,
                                                         },
                                                     })
                                                 }
-                                                className="w-full"
                                             />
                                         </div>
                                         <div className="space-y-2">

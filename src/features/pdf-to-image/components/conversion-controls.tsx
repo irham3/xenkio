@@ -1,6 +1,7 @@
 import { Label } from '@/components/ui/label';
 import { ConversionOptions, ImageFormat } from '../types';
 import { Sliders, DownloadSimple, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
+import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
@@ -27,10 +28,6 @@ export function ConversionControls({
 }: ConversionControlsProps) {
     const handleFormatChange = (value: ImageFormat) => {
         onChange({ ...options, format: value });
-    };
-
-    const handleQualityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        onChange({ ...options, quality: parseFloat(e.target.value) });
     };
 
     const handleScaleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -71,22 +68,20 @@ export function ConversionControls({
                 {/* Quality Slider (JPG only) */}
                 <div className={cn('space-y-3 transition-opacity duration-200', options.format === 'png' && 'hidden')}>
                     <div className="flex justify-between items-center">
-                        <Label htmlFor="image-quality" className="text-xs font-semibold text-gray-600">
+                        <Label id="image-quality-label" className="text-xs font-semibold text-gray-600">
                             Image quality
                         </Label>
                         <span className="font-mono text-xs text-ink">{Math.round(options.quality * 100)}%</span>
                     </div>
                     <div className="pt-2">
-                        <input
-                            id="image-quality"
-                            type="range"
+                        <Slider
+                            aria-labelledby="image-quality-label"
                             disabled={disabled || options.format === 'png'}
-                            value={options.quality}
-                            onChange={handleQualityChange}
+                            value={[options.quality]}
+                            onValueChange={([value]) => onChange({ ...options, quality: value })}
                             max={1}
                             min={0.1}
                             step={0.1}
-                            className="h-11 w-full cursor-pointer accent-primary"
                         />
                     </div>
                 </div>

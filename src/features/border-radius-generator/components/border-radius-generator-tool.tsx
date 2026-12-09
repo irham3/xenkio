@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { ColorField, NumberField } from '@/features/box-shadow/components/css-fields';
 import { buildBorderRadius, type Radii, type RadiusShape, type Unit } from '../lib/border-radius';
+import { Slider } from '@/components/ui/slider';
 
 type Axis = 'horizontal' | 'vertical';
 
@@ -238,15 +239,13 @@ export function BorderRadiusGeneratorTool() {
                                                         <span className="text-xs text-gray-600 w-6">{state.unit}</span>
                                                     </div>
                                                 </div>
-                                                <input
-                                                    type="range"
+                                                <Slider
                                                     min={0}
                                                     max={maxValue}
                                                     step={step}
-                                                    value={state[axis][index]}
-                                                    onChange={(e) => updateCorner(axis, index, Number(e.target.value))}
+                                                    value={[state[axis][index]]}
+                                                    onValueChange={([v]) => updateCorner(axis, index, v)}
                                                     aria-label={`${label} border radius`}
-                                                    className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                                 />
                                             </div>
                                         );
@@ -300,16 +299,12 @@ export function BorderRadiusGeneratorTool() {
                                 <Label className="text-sm font-semibold text-ink">
                                     Preview size: {state.previewSize}px
                                 </Label>
-                                <input
-                                    type="range"
+                                <Slider
                                     min={80}
                                     max={300}
-                                    value={state.previewSize}
-                                    onChange={(e) =>
-                                        setState((prev) => ({ ...prev, previewSize: parseInt(e.target.value) }))
-                                    }
+                                    value={[state.previewSize]}
+                                    onValueChange={([v]) => setState((prev) => ({ ...prev, previewSize: v }))}
                                     aria-label="Preview size"
-                                    className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-primary bg-gray-200"
                                 />
                             </div>
 

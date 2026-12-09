@@ -5,6 +5,7 @@ import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { Check, Copy, DownloadSimple, GridFour, SlidersHorizontal, Trash } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { Slider } from '@/components/ui/slider';
 import {
     detectDelimiter,
     generateTable,
@@ -164,19 +165,17 @@ export function AsciiTableGeneratorTool() {
                         </ControlGroup>
 
                         <div className="space-y-2">
-                            <label htmlFor="max-column-width" className="block text-sm font-medium text-ink">
+                            <label id="max-column-width-label" className="block text-sm font-medium text-ink">
                                 Max column width
                             </label>
                             <div className="flex min-h-11 flex-wrap items-center gap-2">
-                                <input
-                                    id="max-column-width"
-                                    type="range"
+                                <Slider
+                                    aria-labelledby="max-column-width-label"
                                     min={8}
                                     max={100}
-                                    value={maxColumnWidth}
+                                    value={[maxColumnWidth]}
                                     disabled={style === 'markdown'}
-                                    onChange={(event) => setMaxColumnWidth(Number(event.target.value))}
-                                    className="h-11 w-40 accent-primary disabled:opacity-40"
+                                    onValueChange={([v]) => setMaxColumnWidth(v)}
                                 />
                                 <span className="text-xs text-gray-600 tabular-nums">
                                     {style === 'markdown' ? 'Markdown cells do not wrap' : maxColumnWidth}

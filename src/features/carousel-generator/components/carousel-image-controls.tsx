@@ -15,6 +15,7 @@ import {
     ArrowsClockwise,
 } from '@phosphor-icons/react/dist/ssr';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Slider } from '@/components/ui/slider';
 
 interface CarouselImageControlsProps {
     image: CarouselImage;
@@ -84,7 +85,7 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
             {/* Scale */}
             <div className="space-y-4 pt-4 border-t border-gray-200">
                 <div className="flex items-center justify-between text-xs">
-                    <Label htmlFor="image-scale-input" className="text-xs font-semibold text-gray-600">
+                    <Label id="image-scale-input-label" className="text-xs font-semibold text-gray-600">
                         Size and scale
                     </Label>
                     <div className="flex items-center gap-2">
@@ -107,36 +108,32 @@ export function CarouselImageControls({ image, onChange, onDelete, onLayerChange
                         </TooltipProvider>
                     </div>
                 </div>
-                <input
-                    id="image-scale-input"
-                    type="range"
-                    min="0.1"
-                    max="3"
-                    step="0.05"
-                    value={image.scale}
-                    onChange={(e) => onChange({ scale: parseFloat(e.target.value) })}
-                    className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-500 hover:accent-primary-600"
+                <Slider
+                    aria-labelledby="image-scale-input-label"
+                    min={0.1}
+                    max={3}
+                    step={0.05}
+                    value={[image.scale]}
+                    onValueChange={([v]) => onChange({ scale: v })}
                 />
             </div>
 
             {/* Rotation */}
             <div className="space-y-4">
                 <div className="flex justify-between text-xs">
-                    <Label htmlFor="image-rotation-input" className="text-xs font-semibold text-gray-600">
+                    <Label id="image-rotation-input-label" className="text-xs font-semibold text-gray-600">
                         Rotation
                     </Label>
                     <span className="text-ink font-mono text-sm">{Math.round(image.rotation)}°</span>
                 </div>
                 <div className="flex items-center gap-3">
-                    <input
-                        id="image-rotation-input"
-                        type="range"
-                        min="-180"
-                        max="180"
-                        step="1"
-                        value={image.rotation}
-                        onChange={(e) => onChange({ rotation: parseInt(e.target.value) })}
-                        className="flex-1 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-500 hover:accent-primary-600"
+                    <Slider
+                        aria-labelledby="image-rotation-input-label"
+                        min={-180}
+                        max={180}
+                        step={1}
+                        value={[image.rotation]}
+                        onValueChange={([v]) => onChange({ rotation: v })}
                     />
                     <Button
                         variant="outline"

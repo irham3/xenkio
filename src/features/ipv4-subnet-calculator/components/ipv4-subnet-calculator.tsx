@@ -27,6 +27,7 @@ import {
     subnetMaskToPrefix,
 } from '../lib/ipv4-subnet-utils';
 import type { Ipv4SubnetCalculation } from '../types';
+import { Slider } from '@/components/ui/slider';
 
 function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }) {
     const [copied, setCopied] = useState(false);
@@ -355,13 +356,11 @@ export function Ipv4SubnetCalculator() {
                                         className="h-9 w-20 rounded-lg border-gray-200 text-center font-mono text-sm"
                                     />
                                 </div>
-                                <input
-                                    type="range"
+                                <Slider
                                     min={0}
                                     max={32}
-                                    value={prefix}
-                                    onChange={(event) => setPrefixAndMask(Number(event.target.value))}
-                                    className="h-2 w-full cursor-pointer accent-primary"
+                                    value={[prefix]}
+                                    onValueChange={([v]) => setPrefixAndMask(v)}
                                     aria-label="CIDR prefix slider"
                                 />
                                 <div className="flex justify-between text-xs font-medium text-gray-600">

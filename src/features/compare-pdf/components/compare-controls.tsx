@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { CompareViewMode } from '../types';
+import { Slider } from '@/components/ui/slider';
 
 interface CompareControlsProps {
     viewMode: CompareViewMode;
@@ -73,14 +74,12 @@ export function CompareControls({
                         <p className="text-xs font-semibold text-gray-600">Overlay opacity</p>
                         <span className="font-mono text-xs text-ink">{Math.round(opacity * 100)}%</span>
                     </div>
-                    <input
-                        type="range"
+                    <Slider
                         aria-label="Overlay opacity"
                         min={0}
                         max={100}
-                        value={Math.round(opacity * 100)}
-                        onChange={(e) => onOpacityChange(Number(e.target.value) / 100)}
-                        className="h-11 w-full cursor-pointer accent-primary"
+                        value={[Math.round(opacity * 100)]}
+                        onValueChange={([v]) => onOpacityChange(v / 100)}
                     />
                     <div className="flex justify-between text-xs text-gray-600">
                         <span>A only</span>

@@ -10,6 +10,7 @@ import { Copy, Check, CaretDown, ShieldSlash, Hash, ArrowCounterClockwise } from
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/shared';
 import { toast } from 'sonner';
+import { Slider } from '@/components/ui/slider';
 
 export function HashGenerate() {
     const { options, result, isGenerating, updateOption, generate, reset } = useHashGenerator();
@@ -93,14 +94,13 @@ export function HashGenerate() {
                                                 {options.cost ?? 10}
                                             </span>
                                         </div>
-                                        <input
-                                            type="range"
-                                            min="4"
+                                        <Slider
+                                            aria-label="Cost factor"
+                                            min={4}
                                             max={LIMITS.bcryptCost[1]}
-                                            step="1"
-                                            value={options.cost ?? 10}
-                                            onChange={(e) => updateOption('cost', parseInt(e.target.value))}
-                                            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600"
+                                            step={1}
+                                            value={[options.cost ?? 10]}
+                                            onValueChange={([v]) => updateOption('cost', v)}
                                         />
                                         <div className="flex justify-between mt-1 text-[12px] text-gray-400">
                                             <span>4 (fast)</span>

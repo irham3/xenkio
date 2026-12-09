@@ -9,6 +9,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { FORMATS, POSITIONS, type NumberFormat, type NumberPosition, type Stamps } from '../lib/stamps';
+import { Slider } from '@/components/ui/slider';
 
 const field =
     'h-10 rounded-full border border-gray-300 bg-white px-3 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/30';
@@ -156,13 +157,12 @@ export function StampsDialog({ stamps, onChange }: StampsDialogProps) {
                                 </label>
                                 <label className="space-y-1">
                                     <span>Strength: {Math.round(watermark.opacity * 100)}%</span>
-                                    <input
-                                        type="range"
+                                    <Slider
+                                        aria-label="Watermark strength"
                                         min={5}
                                         max={60}
-                                        className="h-10 w-full accent-primary"
-                                        value={Math.round(watermark.opacity * 100)}
-                                        onChange={(e) => setMark({ opacity: Number(e.target.value) / 100 })}
+                                        value={[Math.round(watermark.opacity * 100)]}
+                                        onValueChange={([v]) => setMark({ opacity: v / 100 })}
                                     />
                                 </label>
                             </div>

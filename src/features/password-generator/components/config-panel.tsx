@@ -3,6 +3,7 @@
 import { Sliders, Lock, Brain } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { type PasswordConfig } from '../types';
+import { Slider } from '@/components/ui/slider';
 
 interface ConfigPanelProps {
     config: PasswordConfig;
@@ -52,13 +53,12 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                     {config.length} characters
                                 </span>
                             </div>
-                            <input
-                                type="range"
-                                min="6"
-                                max="128"
-                                value={config.length}
-                                onChange={(e) => updateConfig({ length: parseInt(e.target.value) })}
-                                className="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                            <Slider
+                                aria-label="Password length"
+                                min={6}
+                                max={128}
+                                value={[config.length]}
+                                onValueChange={([v]) => updateConfig({ length: v })}
                             />
                             <div className="flex justify-between text-xs text-gray-400 font-medium px-1">
                                 <span>Short (6)</span>
@@ -145,13 +145,12 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                                     {config.wordCount} words
                                 </span>
                             </div>
-                            <input
-                                type="range"
-                                min="3"
-                                max="10"
-                                value={config.wordCount}
-                                onChange={(e) => updateConfig({ wordCount: parseInt(e.target.value) })}
-                                className="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                            <Slider
+                                aria-label="Word count"
+                                min={3}
+                                max={10}
+                                value={[config.wordCount]}
+                                onValueChange={([v]) => updateConfig({ wordCount: v })}
                             />
                             <div className="flex justify-between text-xs text-gray-400 font-medium px-1">
                                 <span>Short (3)</span>

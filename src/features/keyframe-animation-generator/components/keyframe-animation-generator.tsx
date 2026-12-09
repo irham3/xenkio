@@ -31,6 +31,7 @@ import {
     FILL_MODE_OPTIONS,
 } from '../constants';
 import { generateCSS, createKeyframe, createProperty } from '../lib/animation';
+import { Slider } from '@/components/ui/slider';
 
 export function KeyframeAnimationGenerator(): React.ReactElement {
     const [config, setConfig] = useState<AnimationConfig>(DEFAULT_CONFIG);
@@ -241,30 +242,26 @@ export function KeyframeAnimationGenerator(): React.ReactElement {
                                 <Label className="text-xs text-gray-600">
                                     Duration: <span className="font-semibold text-ink">{config.duration}s</span>
                                 </Label>
-                                <input
-                                    type="range"
-                                    min="0.1"
-                                    max="10"
-                                    step="0.1"
+                                <Slider
+                                    min={0.1}
+                                    max={10}
+                                    step={0.1}
                                     aria-label="Duration in seconds"
-                                    value={config.duration}
-                                    onChange={(e) => updateConfig('duration', parseFloat(e.target.value))}
-                                    className="w-full h-1.5 accent-gray-800"
+                                    value={[config.duration]}
+                                    onValueChange={([v]) => updateConfig('duration', v)}
                                 />
                             </div>
                             <div className="space-y-1">
                                 <Label className="text-xs text-gray-600">
                                     Delay: <span className="font-semibold text-ink">{config.delay}s</span>
                                 </Label>
-                                <input
-                                    type="range"
-                                    min="0"
-                                    max="5"
-                                    step="0.1"
+                                <Slider
+                                    min={0}
+                                    max={5}
+                                    step={0.1}
                                     aria-label="Delay in seconds"
-                                    value={config.delay}
-                                    onChange={(e) => updateConfig('delay', parseFloat(e.target.value))}
-                                    className="w-full h-1.5 accent-gray-800"
+                                    value={[config.delay]}
+                                    onValueChange={([v]) => updateConfig('delay', v)}
                                 />
                             </div>
                         </div>

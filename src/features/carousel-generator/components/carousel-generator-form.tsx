@@ -6,6 +6,7 @@ import { MAX_SLIDES } from '../lib/carousel-utils';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
 
 interface CarouselGeneratorFormProps {
     config: CarouselConfig;
@@ -166,22 +167,20 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
                     {isGrid && (
                         <>
                             <div className="flex justify-between items-center">
-                                <Label htmlFor="slide-gap-input" className="text-xs font-semibold text-gray-600">
+                                <Label id="slide-gap-input-label" className="text-xs font-semibold text-gray-600">
                                     Image padding
                                 </Label>
                                 <span className="text-xs font-semibold px-2 py-1 rounded bg-gray-100 text-gray-600 border border-gray-200">
                                     {config.gap}px
                                 </span>
                             </div>
-                            <input
-                                id="slide-gap-input"
-                                type="range"
-                                min="0"
-                                max="100"
-                                step="10"
-                                value={config.gap}
-                                onChange={(e) => onChange({ gap: parseInt(e.target.value) })}
-                                className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-500 hover:accent-primary-600"
+                            <Slider
+                                aria-labelledby="slide-gap-input-label"
+                                min={0}
+                                max={100}
+                                step={10}
+                                value={[config.gap]}
+                                onValueChange={([v]) => onChange({ gap: v })}
                             />
                         </>
                     )}

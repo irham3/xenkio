@@ -29,6 +29,7 @@ import { LINE_HEIGHT, MAX_SIZE, MIN_SIZE, isCustom } from '../lib/text';
 import { commandPatch, hasBullets, hasNumbers, type TextCommand } from '../lib/text-format';
 import { canListSystemFonts } from '../hooks/use-edit-pdf';
 import { InfoDialog } from './info-dialog';
+import { Slider } from '@/components/ui/slider';
 
 type Editor = ReturnType<typeof useEditPdf>;
 
@@ -429,19 +430,17 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                     </Button>
                 </div>
                 <div className="space-y-1">
-                    <Label htmlFor="edit-pdf-opacity" className="text-xs text-gray-600">
+                    <Label id="edit-pdf-opacity-label" className="text-xs text-gray-600">
                         Opacity {Math.round((item.opacity ?? 1) * 100)}%
                     </Label>
-                    <input
-                        id="edit-pdf-opacity"
-                        type="range"
+                    <Slider
+                        aria-labelledby="edit-pdf-opacity-label"
                         min={10}
                         max={100}
                         step={5}
-                        className="w-full accent-primary"
-                        value={Math.round((item.opacity ?? 1) * 100)}
-                        onChange={(e) => {
-                            const opacity = Number(e.target.value) / 100;
+                        value={[Math.round((item.opacity ?? 1) * 100)]}
+                        onValueChange={([v]) => {
+                            const opacity = v / 100;
                             editor.updateText(item, { opacity: opacity === 1 ? undefined : opacity });
                         }}
                     />

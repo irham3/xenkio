@@ -29,8 +29,8 @@ Plan 016, step 5. Checked on the staging build, 10 tools, 375 and 1280 px, light
 
 | Tool | Result | Evidence |
 |---|---|---|
-| Image Converter | Meets the standard | Empty state at 375 and 1280 px, light and dark: no overflow, contrast at or above 4.5:1, no uppercase or mono labels, no blue-filled buttons. |
-| Image Resizer | Meets the standard | Same automated check, clean in all four combinations. |
+| Image Converter | Meets the standard after a fix | The quality slider was the browser's blue range input; it now uses the shared ink `Slider`. Empty state checked at 375 and 1280 px, light and dark; image added by hand at 375 px. |
+| Image Resizer | Meets the standard after a fix | Two native range inputs replaced with the shared `Slider`. Automated check clean in all four combinations. |
 | Background Remover | Meets the standard | Same automated check, clean. Editor save and apply buttons use the default ink button after step 4. |
 | Video Compressor | Meets the standard | Same automated check, clean. |
 | Speech to Text | Meets the standard | Same automated check, clean. |
@@ -39,3 +39,9 @@ Plan 016, step 5. Checked on the staging build, 10 tools, 375 and 1280 px, light
 | Merge PDF | Meets the standard | Clean; dark screenshot at 375 px checked by eye. |
 | Split PDF | Meets the standard | Same automated check, clean. |
 | JSON Formatter | Meets the standard after a fix | Output placeholder was set in mono; now sans. |
+
+## Sliders
+
+Every range control uses `Slider` from `src/components/ui/slider.tsx`; do not use `<input type="range">`. Give each one an `aria-label` or `aria-labelledby`. Exception: the RGB channel sliders in Color Picker keep native inputs because each track is tinted with its own channel colour.
+
+The automated audit did not check sliders. Plan 016 follow-up replaced all 57 other native range inputs.

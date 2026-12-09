@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { ConversionOptions, ImageFormat } from '../types';
 import { SpinnerGap, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
+import { Slider } from '@/components/ui/slider';
 
 interface ImageSettingsProps {
     options: ConversionOptions;
@@ -81,20 +82,18 @@ export function ImageSettings({
                 options.targetFormat === 'svg') && (
                 <div className="space-y-4 pt-2">
                     <div className="flex justify-between">
-                        <Label htmlFor="convert-quality">
+                        <Label id="convert-quality-label">
                             {options.targetFormat === 'svg' ? 'Detail level' : 'Quality'}
                         </Label>
                         <span className="text-xs text-gray-600 font-medium">{Math.round(options.quality * 100)}%</span>
                     </div>
-                    <input
-                        id="convert-quality"
-                        type="range"
-                        min="0.1"
-                        max="1"
-                        step="0.05"
-                        value={options.quality}
-                        onChange={(e) => onOptionsChange({ ...options, quality: parseFloat(e.target.value) })}
-                        className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600"
+                    <Slider
+                        aria-labelledby="convert-quality-label"
+                        min={0.1}
+                        max={1}
+                        step={0.05}
+                        value={[options.quality]}
+                        onValueChange={([v]) => onOptionsChange({ ...options, quality: v })}
                     />
                     {options.targetFormat === 'svg' && (
                         <p className="text-xs text-gray-600">Higher detail uses more colors</p>

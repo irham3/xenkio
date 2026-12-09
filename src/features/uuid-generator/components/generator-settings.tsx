@@ -7,6 +7,7 @@ import { motion } from 'motion/react';
 import { isNameBased, NAMESPACES } from '../lib/uuid-utils';
 import { type UUIDConfig } from '../types';
 import { CopyButton } from '@/components/shared';
+import { Slider } from '@/components/ui/slider';
 
 interface GeneratorSettingsProps {
     config: UUIDConfig;
@@ -80,16 +81,14 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                                 {isNameBased(config.version) ? 1 : config.count}
                             </span>
                         </div>
-                        <input
-                            type="range"
-                            min="1"
-                            max="50"
-                            step="1"
+                        <Slider
+                            min={1}
+                            max={50}
+                            step={1}
                             aria-label="Quantity"
                             disabled={isNameBased(config.version)}
-                            value={config.count}
-                            onChange={(e) => updateConfig({ count: parseInt(e.target.value) })}
-                            className="w-full h-1.5 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary-600 disabled:opacity-40 disabled:cursor-not-allowed"
+                            value={[config.count]}
+                            onValueChange={([v]) => updateConfig({ count: v })}
                         />
                         {isNameBased(config.version) && (
                             <p className="text-xs text-gray-600">

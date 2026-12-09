@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Copy, Check, Eyedropper, Palette } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { Slider } from '@/components/ui/slider';
 
 declare global {
     interface Window {
@@ -370,42 +371,26 @@ export function ColorPicker() {
                                     </div>
                                 </div>
                                 <div className="space-y-2">
-                                    <input
-                                        type="range"
+                                    <Slider
                                         min={0}
                                         max={360}
-                                        value={color.hsl.h}
-                                        onChange={(e) => handleHslChange('h', parseInt(e.target.value))}
+                                        value={[color.hsl.h]}
+                                        onValueChange={([v]) => handleHslChange('h', v)}
                                         aria-label="Hue slider"
-                                        className="w-full h-2 rounded-lg appearance-none cursor-pointer"
-                                        style={{
-                                            background:
-                                                'linear-gradient(to right, hsl(0, 100%, 50%), hsl(60, 100%, 50%), hsl(120, 100%, 50%), hsl(180, 100%, 50%), hsl(240, 100%, 50%), hsl(300, 100%, 50%), hsl(360, 100%, 50%))',
-                                        }}
                                     />
-                                    <input
-                                        type="range"
+                                    <Slider
                                         min={0}
                                         max={100}
-                                        value={color.hsl.s}
-                                        onChange={(e) => handleHslChange('s', parseInt(e.target.value))}
+                                        value={[color.hsl.s]}
+                                        onValueChange={([v]) => handleHslChange('s', v)}
                                         aria-label="Saturation slider"
-                                        className="w-full h-2 rounded-lg appearance-none cursor-pointer"
-                                        style={{
-                                            background: `linear-gradient(to right, hsl(${color.hsl.h}, 0%, ${color.hsl.l}%), hsl(${color.hsl.h}, 100%, ${color.hsl.l}%))`,
-                                        }}
                                     />
-                                    <input
-                                        type="range"
+                                    <Slider
                                         min={0}
                                         max={100}
-                                        value={color.hsl.l}
-                                        onChange={(e) => handleHslChange('l', parseInt(e.target.value))}
+                                        value={[color.hsl.l]}
+                                        onValueChange={([v]) => handleHslChange('l', v)}
                                         aria-label="Lightness slider"
-                                        className="w-full h-2 rounded-lg appearance-none cursor-pointer"
-                                        style={{
-                                            background: `linear-gradient(to right, hsl(${color.hsl.h}, ${color.hsl.s}%, 0%), hsl(${color.hsl.h}, ${color.hsl.s}%, 50%), hsl(${color.hsl.h}, ${color.hsl.s}%, 100%))`,
-                                        }}
                                     />
                                 </div>
                             </div>

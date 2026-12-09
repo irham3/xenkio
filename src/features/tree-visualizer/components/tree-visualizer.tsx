@@ -24,6 +24,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { layoutTree } from '../lib/tree-utils';
 import { TreeNode } from '../types';
+import { Slider } from '@/components/ui/slider';
 
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 12;
@@ -545,15 +546,13 @@ export function TreeVisualizer() {
                                     <span>Fast</span>
                                     <span>Slow</span>
                                 </div>
-                                <input
-                                    type="range"
+                                <Slider
                                     aria-label="Delay between steps in milliseconds"
-                                    min="200"
-                                    max="2000"
-                                    step="100"
-                                    value={state.speed}
-                                    onChange={(e) => setSpeed(Number(e.target.value))}
-                                    className="w-full accent-primary-600"
+                                    min={200}
+                                    max={2000}
+                                    step={100}
+                                    value={[state.speed]}
+                                    onValueChange={([v]) => setSpeed(v)}
                                 />
                             </div>
                         </div>

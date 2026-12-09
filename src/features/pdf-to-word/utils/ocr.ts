@@ -74,7 +74,8 @@ export async function createOcrWorker(
         workerPath: `${base}/worker.min.js`,
         corePath: base,
         workerBlobURL: false,
-        logger,
+        // An explicit `logger: undefined` replaces Tesseract's no-op default, and every progress message then throws.
+        ...(logger && { logger }),
     });
 }
 

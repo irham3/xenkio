@@ -86,4 +86,11 @@ describe('short link lifecycle', () => {
         });
         expect(loop.status).toBe(422);
     });
+
+    it('refuses a body over the size limit', async () => {
+        const big = await call(onRequestPost, 'POST', '/api/links', {
+            body: { url: 'https://example.com', turnstile: 'x'.repeat(5000) },
+        });
+        expect(big.status).toBe(413);
+    });
 });

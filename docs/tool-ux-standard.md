@@ -11,7 +11,7 @@ One checklist for how a tool behaves from choosing a file to downloading the res
 7. **Errors say what to do**, for example "This PDF is encrypted. Remove its password first", not "Something went wrong".
 8. **Keyboard and phone.** Every control is reachable with Tab and has a visible focus ring. Touch targets are at least 44 px.
 
-Editors such as Edit PDF are exceptions to rule 1: the person decides what to change, so there is nothing to run first. Record exceptions in the table below instead of bending the tool.
+Editors such as Edit PDF and Audio Editor are exceptions to rule 1: the person decides what to change, so there is nothing to run first. Record exceptions in the table below instead of bending the tool.
 
 ## Applied
 
@@ -34,3 +34,5 @@ Observed in the running app on 2026-12-07 by loading the tool, adding a small te
 | Merge PDF | After adding a PDF: Add PDF, Rotate, Remove, Clear all and Merge PDF. The button is needed because the order matters. | Meets the standard |
 | Split PDF | After adding a PDF: page selection with All, Odd, Even and Split PDF. The button is needed because the pages are chosen first. | Meets the standard |
 | JSON Formatter | Format, Minify, Tree view, TypeScript, Apply formatting, Save, Copy and Clear were all visible with the input. | Meets the standard (output view not inspected) |
+| Audio Editor | A WAV opened straight into the waveform with Play, zoom, Undo, Redo, selection times and the effects list; Export is the one main button, with progress and Cancel for slow work. | Exception to 1 (editor) |
+| Extract Audio from Video | Same editor opened for a video; the audio track loads into the waveform and Export saves it. | Exception to 1 (editor) |

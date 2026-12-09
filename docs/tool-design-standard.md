@@ -39,6 +39,7 @@ Plan 016, step 5. Checked on the staging build, 10 tools, 375 and 1280 px, light
 | Merge PDF | Meets the standard | Clean; dark screenshot at 375 px checked by eye. |
 | Split PDF | Meets the standard | Same automated check, clean. |
 | JSON Formatter | Meets the standard after a fix | Output placeholder was set in mono; now sans. |
+| Audio Editor and Extract Audio | Meets the standard | Added later. Checked by hand with a file loaded at 375 and 1280 px, light and dark. Shortcut keycaps use mono because they name literal keys. |
 
 ## Sliders
 

@@ -1,11 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
 import { DriveLinkImport } from '@/components/shared';
 import { BatchList } from '@/components/tools/batch-list';
 import type { BatchItem } from '@/hooks/use-batch';
+import { OutputFiles } from '@/components/tools/output-files';
 import { downloadAll } from '@/lib/batch-download';
 import { PdfDropper } from '@/features/pdf-to-image/components/pdf-dropper';
 import { ConversionControls } from '@/features/pdf-to-image/components/conversion-controls';
@@ -30,32 +29,22 @@ export default function PdfToImageClient() {
 
     const renderDone = ({ result }: BatchItem<ConversionResult>) => {
         if (!result) return null;
-        const { zipBlob, zipFileName, pageCount, reducedPages } = result;
+        const { pageCount, reducedPages } = result;
         return (
-            <>
-                <span className="min-w-0 flex-1 text-xs text-gray-700">
-                    {pageCount} {pageCount === 1 ? 'image' : 'images'}
-                    {reducedPages > 0 && (
-                        <span className="block text-amber-800">
-                            {reducedPages} oversized {reducedPages === 1 ? 'page' : 'pages'} at a lower resolution
-                        </span>
-                    )}
-                </span>
-                <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => downloadAll([{ name: zipFileName, blob: zipBlob }], zipFileName)}
-                >
-                    <DownloadSimple className="mr-1.5 size-4" weight="duotone" />
-                    Download ZIP
-                </Button>
-            </>
+            <span className="min-w-0 flex-1 text-xs text-gray-700">
+                {pageCount} {pageCount === 1 ? 'image' : 'images'}
+                {reducedPages > 0 && (
+                    <span className="block text-amber-800">
+                        {reducedPages} oversized {reducedPages === 1 ? 'page' : 'pages'} at a lower resolution
+                    </span>
+                )}
+            </span>
         );
     };
 
     const handleDownloadAll = () =>
         downloadAll(
-            done.flatMap(({ result }) => (result ? [{ name: result.zipFileName, blob: result.zipBlob }] : [])),
+            done.flatMap(({ result }) => result?.pages ?? []),
             'pdf-images.zip',
         );
 
@@ -77,7 +66,18 @@ export default function PdfToImageClient() {
                             onCancel={cancelOne}
                             onClear={clear}
                             onDownloadAll={handleDownloadAll}
+                            downloadAllLabel="Download every image (ZIP)"
                         />
+                        {done.map(({ id, file, result }) =>
+                            result ? (
+                                <div key={id} className="space-y-2">
+                                    <h2 className="truncate text-sm font-semibold text-ink" title={file.name}>
+                                        {file.name}
+                                    </h2>
+                                    <OutputFiles files={result.pages} zipName={result.zipFileName} />
+                                </div>
+                            ) : null,
+                        )}
                         <PdfDropper onFilesSelect={add} />
                     </div>
 

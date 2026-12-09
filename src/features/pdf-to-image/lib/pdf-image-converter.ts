@@ -1,4 +1,3 @@
-import JSZip from 'jszip';
 import { getPdfjs } from '@/lib/pdf-worker';
 import { ConversionOptions, ConversionResult } from '../types';
 import { parsePageRange } from './page-range';
@@ -29,7 +28,8 @@ export async function convertPdfToImages(
         });
         const pageNumbers = parsePageRange(options.pageRange, pdf.numPages);
         const digits = String(pdf.numPages).length;
-        const zip = new JSZip();
+        const baseName = file.name.replace(/\.[^/.]+$/, '');
+        const pages: ConversionResult['pages'] = [];
         let reducedPages = 0;
 
         for (const [index, pageNumber] of pageNumbers.entries()) {
@@ -53,16 +53,12 @@ export async function convertPdfToImages(
             if (!blob) throw new Error(`Failed to generate an image for page ${pageNumber}. Try a lower resolution.`);
             signal.throwIfAborted();
 
-            const fileName = `page-${String(pageNumber).padStart(digits, '0')}.${options.format}`;
-            zip.file(fileName, blob);
+            const fileName = `${baseName}-page-${String(pageNumber).padStart(digits, '0')}.${options.format}`;
+            pages.push({ name: fileName, blob });
             onProgress(Math.round(((index + 1) / pageNumbers.length) * 100));
         }
 
-        const zipBlob = await zip.generateAsync({ type: 'blob' });
-        signal.throwIfAborted();
-        const baseName = file.name.replace(/\.[^/.]+$/, '');
-
-        return { zipBlob, zipFileName: `${baseName}-images.zip`, pageCount: pageNumbers.length, reducedPages };
+        return { pages, zipFileName: `${baseName}-images.zip`, pageCount: pageNumbers.length, reducedPages };
     } finally {
         await loadingTask.destroy();
     }

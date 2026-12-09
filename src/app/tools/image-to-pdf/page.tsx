@@ -27,7 +27,7 @@ export default function ImageToPdfPage() {
         >
             <ToolGuide
                 title="What does the Image to PDF converter produce?"
-                summary="Image to PDF places each JPG, PNG, WebP, GIF or BMP picture on its own page, as one PDF or a ZIP of PDFs, in your browser."
+                summary="Image to PDF places each JPG, PNG, WebP, GIF or BMP picture on its own page, as one PDF, or as separate PDFs you download one by one or as a ZIP, in your browser."
                 questions={[
                     {
                         question: 'Which page sizes and margins can I choose?',

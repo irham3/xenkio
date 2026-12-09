@@ -21,7 +21,8 @@ export function uniqueNames(names: string[]): string[] {
     });
 }
 
-function save(blob: Blob, name: string) {
+/** Saves one blob under the given file name. */
+export function save(blob: Blob, name: string) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;

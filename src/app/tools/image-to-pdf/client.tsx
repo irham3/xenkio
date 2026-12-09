@@ -4,7 +4,6 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { useDropzone, FileRejection } from 'react-dropzone';
 import { toast } from 'sonner';
 import { Plus, Trash } from '@phosphor-icons/react/dist/ssr';
-import JSZip from 'jszip';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ConversionOptions, ImageFile } from '@/features/image-to-pdf/types';
@@ -13,6 +12,8 @@ import { ImageGrid } from '@/features/image-to-pdf/components/image-grid';
 import { ImageSettings } from '@/features/image-to-pdf/components/image-settings';
 import { createPdfFromImages } from '@/features/image-to-pdf/lib/convert';
 import { downloadBlob, pdfBlob } from '@/features/merge-pdf/lib/pdf-utils';
+import { OutputFiles } from '@/components/tools/output-files';
+import type { BatchEntry } from '@/lib/batch-download';
 import { useLeaveGuard } from '@/lib/leave-guard';
 
 const DEFAULT_OPTIONS: ConversionOptions = {
@@ -39,30 +40,32 @@ async function loadImage(file: File): Promise<ImageFile> {
 
 const revokePreviews = (images: ImageFile[]) => images.forEach((image) => URL.revokeObjectURL(image.preview));
 
-async function convertAndDownload(images: ImageFile[], options: ConversionOptions): Promise<void> {
+/** Downloads a single PDF at once; with one PDF per image it returns them to be listed. */
+async function convertImages(images: ImageFile[], options: ConversionOptions): Promise<BatchEntry[]> {
     const pdfName = (image: ImageFile) => image.name.replace(/\.[^/.]+$/, '');
 
     if (options.outputMode === 'single' || images.length === 1) {
         const filename = options.outputMode === 'single' ? 'images' : pdfName(images[0]);
         downloadBlob(pdfBlob(await createPdfFromImages(images, options)), `${filename}.pdf`);
-        return;
+        return [];
     }
 
-    const zip = new JSZip();
+    const outputs: BatchEntry[] = [];
     const used = new Set<string>();
     for (const image of images) {
         // photo.jpg and photo.png must not overwrite each other in the archive.
         let name = pdfName(image);
         for (let copy = 2; used.has(name.toLowerCase()); copy++) name = `${pdfName(image)}-${copy}`;
         used.add(name.toLowerCase());
-        zip.file(`${name}.pdf`, await createPdfFromImages([image], options));
+        outputs.push({ name: `${name}.pdf`, blob: pdfBlob(await createPdfFromImages([image], options)) });
     }
-    downloadBlob(await zip.generateAsync({ type: 'blob' }), 'converted_images.zip');
+    return outputs;
 }
 
 export function ImageToPdfClient() {
     const [images, setImages] = useState<ImageFile[]>([]);
     const [isProcessing, setIsProcessing] = useState(false);
+    const [outputs, setOutputs] = useState<BatchEntry[]>([]);
     useLeaveGuard(isProcessing);
     const [pendingLoads, setPendingLoads] = useState(0);
     const [options, setOptions] = useState<ConversionOptions>(DEFAULT_OPTIONS);
@@ -134,6 +137,7 @@ export function ImageToPdfClient() {
         listVersion.current += 1;
         revokePreviews(images);
         setImages([]);
+        setOutputs([]);
         setOptions(DEFAULT_OPTIONS);
     };
 
@@ -142,7 +146,7 @@ export function ImageToPdfClient() {
         setIsProcessing(true);
 
         try {
-            await convertAndDownload(images, options);
+            setOutputs(await convertImages(images, options));
         } catch (error) {
             console.error('Conversion failed:', error);
             toast.error(error instanceof Error ? error.message : 'Failed to convert images to PDF.');
@@ -193,6 +197,8 @@ export function ImageToPdfClient() {
                         </Button>
                     </div>
                 </div>
+
+                <OutputFiles files={outputs} zipName="converted_images.zip" onClose={() => setOutputs([])} />
 
                 <ImageGrid images={images} onReorder={setImages} onRemove={removeImage} />
 

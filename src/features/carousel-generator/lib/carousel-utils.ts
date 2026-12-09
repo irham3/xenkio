@@ -1,3 +1,4 @@
+import type { BatchEntry } from '@/lib/batch-download';
 import { CarouselConfig, CarouselImage, INSTAGRAM_SIZES } from '../types';
 
 export const MAX_SLIDES = 20;
@@ -23,13 +24,13 @@ const canvasToJpeg = (canvas: HTMLCanvasElement): Promise<Blob> =>
         );
     });
 
-/** Renders every slide at full Instagram resolution and downloads them as a ZIP. */
-export async function generateCarouselDownloads(config: CarouselConfig): Promise<void> {
+/** Renders every slide at full Instagram resolution, one JPEG each. */
+export async function renderCarouselSlides(config: CarouselConfig): Promise<BatchEntry[]> {
     const sortedImages = [...config.images].sort((a, b) => a.order - b.order);
     const loaded: { data: CarouselImage; bitmap: ImageBitmap; scale: number }[] = [];
     try {
         for (const data of sortedImages) loaded.push({ data, ...(await decodeForExport(data)) });
-        await renderSlides(config, loaded);
+        return await renderSlides(config, loaded);
     } finally {
         loaded.forEach(({ bitmap }) => bitmap.close());
     }
@@ -38,12 +39,9 @@ export async function generateCarouselDownloads(config: CarouselConfig): Promise
 async function renderSlides(
     config: CarouselConfig,
     loaded: { data: CarouselImage; bitmap: ImageBitmap; scale: number }[],
-): Promise<void> {
+): Promise<BatchEntry[]> {
     const { width, height } = INSTAGRAM_SIZES[config.size];
-
-    const JSZip = (await import('jszip')).default;
-    const zip = new JSZip();
-    const folder = zip.folder('instagram-carousel') ?? zip;
+    const slides: BatchEntry[] = [];
 
     // One slide-sized canvas, reused: a full-width canvas can exceed browser size limits
     const canvas = document.createElement('canvas');
@@ -65,17 +63,9 @@ async function renderSlides(
             ctx.drawImage(bitmap, 0, 0, bitmap.width * scale, bitmap.height * scale);
         }
 
-        folder.file(`slide-${String(i + 1).padStart(2, '0')}.jpg`, await canvasToJpeg(canvas));
+        slides.push({ name: `slide-${String(i + 1).padStart(2, '0')}.jpg`, blob: await canvasToJpeg(canvas) });
     }
-
-    const content = await zip.generateAsync({ type: 'blob' });
-    const url = URL.createObjectURL(content);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `carousel-${Date.now()}.zip`;
-    link.click();
-    // Give the browser time to start the download before releasing the blob
-    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+    return slides;
 }
 
 /** Grid: one image per slide, fitted inside the slide with `gap` padding and centered. */

@@ -3,13 +3,14 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useDropzone, type FileRejection } from 'react-dropzone';
 import { Plus, Trash } from '@phosphor-icons/react/dist/ssr';
-import JSZip from 'jszip';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ConversionOptions, ImageFile, ImageFormat } from '@/features/image-converter/types';
 import { ImageUploader } from '@/features/image-converter/components/image-uploader';
 import { ImageGrid } from '@/features/image-converter/components/image-grid';
 import { ImageSettings } from '@/features/image-converter/components/image-settings';
+import { OutputFiles } from '@/components/tools/output-files';
+import type { BatchEntry } from '@/lib/batch-download';
 import { useLeaveGuard } from '@/lib/leave-guard';
 
 const MAX_CANVAS_PIXELS = 100_000_000;
@@ -18,6 +19,7 @@ const MAX_CANVAS_SIDE = 16384;
 export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat?: ImageFormat }) {
     const [images, setImages] = useState<ImageFile[]>([]);
     const [isProcessing, setIsProcessing] = useState(false);
+    const [outputs, setOutputs] = useState<BatchEntry[]>([]);
     useLeaveGuard(isProcessing);
     const [options, setOptions] = useState<ConversionOptions>({
         targetFormat: initialFormat,
@@ -183,6 +185,7 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
             if (img.convertedUrl) URL.revokeObjectURL(img.convertedUrl);
         });
         setImages([]);
+        setOutputs([]);
         setOptions({
             targetFormat: initialFormat,
             quality: 0.9,
@@ -307,7 +310,7 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
             } else {
                 // Batch conversion
-                const zip = new JSZip();
+                const converted: BatchEntry[] = [];
                 const usedNames = new Set<string>();
                 const failed: string[] = [];
 
@@ -319,7 +322,7 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
                         let fileName = `${base}.${extension}`;
                         for (let n = 1; usedNames.has(fileName); n++) fileName = `${base}-${n}.${extension}`;
                         usedNames.add(fileName);
-                        zip.file(fileName, blob);
+                        converted.push({ name: fileName, blob });
                     } catch (e) {
                         console.error(`Failed to convert ${image.name}`, e);
                         failed.push(image.name);
@@ -329,15 +332,7 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
                 if (failed.length === images.length) throw new Error('All conversions failed');
                 if (failed.length > 0) toast.error(`Skipped ${failed.length} file(s): ${failed.join(', ')}`);
 
-                const content = await zip.generateAsync({ type: 'blob' });
-                const url = URL.createObjectURL(content);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = 'converted_images.zip';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                URL.revokeObjectURL(url);
+                setOutputs(converted);
             }
         } catch (err) {
             console.error('Conversion failed:', err);
@@ -385,6 +380,8 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
                         </Button>
                     </div>
                 </div>
+
+                <OutputFiles files={outputs} zipName="converted_images.zip" onClose={() => setOutputs([])} />
 
                 <ImageGrid images={images} onReorder={setImages} onRemove={removeImage} />
 

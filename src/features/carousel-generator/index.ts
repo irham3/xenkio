@@ -13,4 +13,4 @@ export type { CarouselConfig, CarouselImage, CarouselSize, CarouselLayout } from
 export { INSTAGRAM_SIZES } from './types';
 
 // Utilities
-export { generateCarouselDownloads, recalculateLayout } from './lib/carousel-utils';
+export { renderCarouselSlides, recalculateLayout } from './lib/carousel-utils';

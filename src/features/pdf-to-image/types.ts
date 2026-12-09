@@ -8,7 +8,8 @@ export interface ConversionOptions {
 }
 
 export interface ConversionResult {
-    zipBlob: Blob;
+    /** One image per page; the ZIP is built only when the user asks for it. */
+    pages: { name: string; blob: Blob }[];
     zipFileName: string;
     pageCount: number;
     reducedPages: number; // pages rendered below the requested resolution to fit browser canvas limits

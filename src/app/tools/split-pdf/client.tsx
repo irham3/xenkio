@@ -9,11 +9,13 @@ import { SplitSettings } from '@/features/split-pdf/components/split-settings';
 import { useSplitPdf } from '@/features/split-pdf/hooks/use-split-pdf';
 import { PdfFile, SplitOptions } from '@/features/split-pdf/types';
 import { describeLoadError, downloadBlob, pdfBlob } from '@/features/merge-pdf/lib/pdf-utils';
-import JSZip from 'jszip';
+import { OutputFiles } from '@/components/tools/output-files';
+import type { BatchEntry } from '@/lib/batch-download';
 
 export function SplitPdfClient() {
     const [pdfFile, setPdfFile] = useState<PdfFile | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [outputs, setOutputs] = useState<BatchEntry[]>([]);
     const { loadPdf, splitPdf, isProcessing, progress } = useSplitPdf();
 
     // Frees the pdf.js document when the file is removed or the page is left.
@@ -65,16 +67,16 @@ export function SplitPdfClient() {
                 const suffix = options.mode === 'custom' ? 'extracted' : 'split';
                 downloadBlob(pdfBlob(parts[0].bytes), `${baseName}-${suffix}.pdf`);
             } else {
-                const zip = new JSZip();
                 const used = new Set<string>();
-                for (const { label, bytes } of parts) {
-                    // Repeated ranges would otherwise overwrite each other in the archive.
-                    let name = `${baseName}-${label}`;
-                    for (let copy = 2; used.has(name); copy++) name = `${baseName}-${label}-${copy}`;
-                    used.add(name);
-                    zip.file(`${name}.pdf`, bytes);
-                }
-                downloadBlob(await zip.generateAsync({ type: 'blob' }), `${baseName}-split.zip`);
+                setOutputs(
+                    parts.map(({ label, bytes }) => {
+                        // Repeated ranges would otherwise share one file name.
+                        let name = `${baseName}-${label}`;
+                        for (let copy = 2; used.has(name); copy++) name = `${baseName}-${label}-${copy}`;
+                        used.add(name);
+                        return { name: `${name}.pdf`, blob: pdfBlob(bytes) };
+                    }),
+                );
             }
 
             if (options.mode === 'fixed_size') {
@@ -114,7 +116,9 @@ export function SplitPdfClient() {
                     </section>
                     <section className="space-y-2">
                         <h2 className="text-lg font-semibold tracking-tight text-ink">Files</h2>
-                        <p className="text-sm leading-relaxed">More than one output file downloads as a ZIP.</p>
+                        <p className="text-sm leading-relaxed">
+                            More than one output file is listed so you can download each one, or all as a ZIP.
+                        </p>
                         <p className="text-sm leading-relaxed">
                             Password-protected or restricted PDFs must be unlocked first.
                         </p>
@@ -125,13 +129,23 @@ export function SplitPdfClient() {
     }
 
     return (
-        <SplitSettings
-            key={pdfFile.id}
-            pdf={pdfFile}
-            onReset={handleReset}
-            onSplit={handleSplit}
-            isProcessing={isProcessing}
-            progress={progress}
-        />
+        <div className="space-y-6">
+            <OutputFiles
+                files={outputs}
+                zipName={`${pdfFile.name.replace(/\.pdf$/i, '')}-split.zip`}
+                onClose={() => setOutputs([])}
+            />
+            <SplitSettings
+                key={pdfFile.id}
+                pdf={pdfFile}
+                onReset={() => {
+                    setOutputs([]);
+                    handleReset();
+                }}
+                onSplit={handleSplit}
+                isProcessing={isProcessing}
+                progress={progress}
+            />
+        </div>
     );
 }

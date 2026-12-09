@@ -1,5 +1,6 @@
 'use client';
 
+import { OutputFiles } from '@/components/tools/output-files';
 import {
     useCarouselGenerator,
     CarouselUploader,
@@ -25,6 +26,8 @@ export function InstagramCarouselClient() {
         deleteImage,
         handleLayerChange,
         handleDownload,
+        slides,
+        clearSlides,
     } = useCarouselGenerator();
 
     const selectedImage = config.images.find((img) => img.id === selectedImageId);
@@ -111,7 +114,7 @@ export function InstagramCarouselClient() {
 
                                     <div>
                                         <p className="mb-4 text-xs text-gray-600">
-                                            Downloads {config.slideCount} slides as a ZIP
+                                            Renders {config.slideCount} slides, then download each one or all as a ZIP
                                         </p>
                                         <Button
                                             size="lg"
@@ -126,6 +129,13 @@ export function InstagramCarouselClient() {
                                             )}
                                             Export carousel
                                         </Button>
+                                    </div>
+                                    <div className="pt-2">
+                                        <OutputFiles
+                                            files={slides}
+                                            zipName="instagram-carousel.zip"
+                                            onClose={clearSlides}
+                                        />
                                     </div>
                                 </div>
                             </TabsContent>

@@ -8,6 +8,7 @@ interface TurnstileApi {
         container: HTMLElement,
         options: {
             sitekey: string;
+            theme: 'light' | 'dark';
             callback: (token: string) => void;
             'expired-callback': () => void;
             'error-callback': () => void;
@@ -63,6 +64,7 @@ export function TurnstileWidget({ onToken, resetKey }: TurnstileWidgetProps) {
                 if (cancelled) return;
                 widgetIdRef.current = turnstile.render(container, {
                     sitekey: isLocal ? TURNSTILE_TEST_SITE_KEY : TURNSTILE_SITE_KEY,
+                    theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
                     callback: (token) => onTokenRef.current(token),
                     'expired-callback': () => onTokenRef.current(null),
                     'error-callback': () => onTokenRef.current(null),

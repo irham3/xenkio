@@ -1,14 +1,7 @@
 'use client';
 
 import { useDropzone } from 'react-dropzone';
-import {
-    UploadSimple,
-    Sliders,
-    DownloadSimple,
-    ArrowRight,
-    ArrowCounterClockwise,
-    Plus,
-} from '@phosphor-icons/react/dist/ssr';
+import { UploadSimple, DownloadSimple, ArrowRight, ArrowCounterClockwise, Plus } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { DriveLinkImport } from '@/components/shared';
 import { Label } from '@/components/ui/label';
@@ -23,6 +16,7 @@ import { COMPRESSION_LEVELS, DEFAULT_SETTINGS, IMAGE_SIDE_CHOICES } from '../con
 import { isCustom, resolveProfile } from '../lib/settings';
 import { CompressionLevel, CompressionResult } from '../types';
 import { cn } from '@/lib/utils';
+import { StepHeading } from '@/components/tools/step-heading';
 
 const LEVELS: CompressionLevel[] = ['low', 'medium', 'high'];
 
@@ -110,6 +104,7 @@ export function PDFCompressor() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                 {/* Main Workspace */}
                 <div className="lg:col-span-2 space-y-6">
+                    <StepHeading step={1}>Files</StepHeading>
                     <div
                         {...getRootProps()}
                         className={cn(
@@ -185,10 +180,7 @@ export function PDFCompressor() {
                 {/* Sidebar Controls */}
                 <div className="lg:col-span-1">
                     <div className="panel space-y-6 p-5">
-                        <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                            <Sliders className="w-4 h-4 text-gray-700" weight="bold" />
-                            <h2 className="font-semibold text-ink">Settings</h2>
-                        </div>
+                        <StepHeading step={2}>Settings</StepHeading>
 
                         <div className="space-y-6">
                             {/* Compression level */}

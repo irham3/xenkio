@@ -52,6 +52,10 @@ export default function LinkShortenerPage() {
                         answer: 'Anything a web address allows in one path segment: letters, numbers, hyphens, dots and more, up to 200 characters. Slashes, question marks, hashes, backslashes and control characters are refused. Aliases are case-sensitive.',
                     },
                     {
+                        question: 'How do I report an abusive short link?',
+                        answer: 'Open an issue at github.com/irham3/xenkio/issues with the short link and what is wrong with it. Links used for phishing or malware are removed.',
+                    },
+                    {
                         question: 'Does it work offline?',
                         answer: 'No. Creating, editing and deleting talk to Xenkio, and a short link only redirects while the site is reachable.',
                     },

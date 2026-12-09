@@ -207,7 +207,17 @@ export function LinkShortenerTool() {
             <ManageExisting onImport={importLink} />
 
             <p className="text-xs text-gray-600 leading-relaxed">
-                Your list and edit keys are saved only in this browser. Clearing site data removes them.
+                Your list and edit keys are saved only in this browser. Clearing site data removes them. Found a short
+                link that is abusive?{' '}
+                <a
+                    href="https://github.com/irham3/xenkio/issues/new?title=Report+a+short+link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                >
+                    Report it
+                </a>
+                .
             </p>
         </div>
     );

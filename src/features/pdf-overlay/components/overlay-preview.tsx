@@ -123,6 +123,8 @@ export function OverlayPreview({
                         'block h-auto bg-white shadow-lift',
                         zoomed ? 'w-[200%] max-w-none' : 'max-h-[55vh] w-auto max-w-full lg:max-h-[calc(100vh-16rem)]',
                         !preview.ready && 'opacity-60',
+                        // The canvas still holds the file shown before, which is not the one that failed.
+                        preview.error && 'invisible',
                     )}
                 />
                 {preview.loading && (

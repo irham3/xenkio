@@ -6,13 +6,13 @@ import { ToolPage } from '@/components/tools/tool-page';
 export const metadata: Metadata = {
     title: 'Link Shortener - Create Short URLs Instantly',
     description:
-        'Shorten long URLs into compact, shareable links with optional custom aliases. Free, no account. Your URL is sent to the v.gd service, which hosts the redirect.',
+        'Shorten long URLs into compact links with optional custom aliases, then edit or delete them later with your edit key. Free, no account. Xenkio stores the URL so the link can redirect.',
     keywords: [
         'link shortener',
         'url shortener',
         'short url',
         'custom alias url',
-        'v.gd',
+        'edit short link',
         'shorten link',
         'free url shortener',
     ],
@@ -27,8 +27,9 @@ export default function LinkShortenerPage() {
             features={[
                 'Shorten long URLs into compact links',
                 'Optional custom alias support',
-                'Short links created and hosted by v.gd',
-                'Link history stored locally in your browser',
+                'Short links hosted by Xenkio at xenkio.com/s/',
+                'Edit the destination or delete a link with your edit key',
+                'Your links and edit keys stored only in your browser',
                 'One-click copy for shortened links',
             ]}
             tool={<LinkShortenerTool />}
@@ -36,15 +37,23 @@ export default function LinkShortenerPage() {
         >
             <ToolGuide
                 title="How does the Link Shortener work?"
-                summary="Link Shortener sends a long http or https URL to the v.gd service and returns a short link, with an optional alias of 5 to 30 letters, numbers or underscores."
+                summary="Link Shortener stores a long http or https URL on Xenkio and gives you a short link at xenkio.com/s/ with an optional alias. The edit key it returns lets you change the destination or delete the link later."
                 questions={[
                     {
                         question: 'Is it private?',
-                        answer: 'No. v.gd receives your URL, alias and IP address, and anyone who knows or guesses the short link can open it. Avoid shortening links that grant access. URLs with usernames or passwords are blocked.',
+                        answer: 'No. Xenkio stores the URL and alias on its servers, and anyone who knows or guesses the short link can open it. Avoid shortening links that grant access. URLs with usernames or passwords are blocked.',
                     },
                     {
                         question: 'Can I edit or delete a short link?',
-                        answer: "Not from this tool. Removing a History entry only clears this browser's list of the 20 most recent links; the short URL keeps redirecting.",
+                        answer: 'Yes. When the link is created you get an edit key. This browser keeps it with your list of links, and you can copy it to manage the link elsewhere. Without the key nobody can change the link, including you, so save it.',
+                    },
+                    {
+                        question: 'What can I use in an alias?',
+                        answer: 'Anything a web address allows in one path segment: letters, numbers, hyphens, dots and more, up to 200 characters. Slashes, question marks, hashes, backslashes and control characters are refused. Aliases are case-sensitive.',
+                    },
+                    {
+                        question: 'Does it work offline?',
+                        answer: 'No. Creating, editing and deleting talk to Xenkio, and a short link only redirects while the site is reachable.',
                     },
                 ]}
             />

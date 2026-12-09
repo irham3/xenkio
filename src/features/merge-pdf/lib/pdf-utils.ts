@@ -4,10 +4,13 @@ import {
     PDFArray,
     PDFDict,
     PDFDocument,
+    PDFHexString,
     PDFName,
     PDFNull,
+    PDFObject,
     PDFPage,
     PDFRef,
+    PDFString,
 } from 'pdf-lib';
 
 export class EncryptedFileError extends Error {
@@ -45,22 +48,99 @@ function destinationOf(annotation: PDFDict): PDFArray | undefined {
     return actionDestination instanceof PDFArray ? actionDestination : undefined;
 }
 
-const withoutPageBackReferences = new WeakSet<PDFDocument>();
+const MAX_NAME_TREE_DEPTH = 32;
+
+function destinationName(value: PDFObject | undefined): string | undefined {
+    if (value instanceof PDFString || value instanceof PDFHexString || value instanceof PDFName) {
+        return value.decodeText();
+    }
+    return undefined;
+}
+
+/** A named destination's value is either the page array itself or a dictionary holding it in /D. */
+function explicitDestination(document: PDFDocument, value: PDFObject | undefined): PDFArray | undefined {
+    const resolved = value instanceof PDFRef ? document.context.lookup(value) : value;
+    if (resolved instanceof PDFArray) return resolved;
+    if (resolved instanceof PDFDict) return resolved.lookupMaybe(PDFName.of('D'), PDFArray);
+    return undefined;
+}
+
+const namedDestinationCache = new WeakMap<PDFDocument, Map<string, PDFArray>>();
+
+/** Every named destination of a document, from both the old /Dests dictionary and the /Names tree. */
+export function namedDestinations(document: PDFDocument): Map<string, PDFArray> {
+    const cached = namedDestinationCache.get(document);
+    if (cached) return cached;
+    const names = new Map<string, PDFArray>();
+    const catalog = document.catalog;
+
+    const legacy = catalog.lookupMaybe(PDFName.of('Dests'), PDFDict);
+    legacy?.entries().forEach(([key, value]) => {
+        const destination = explicitDestination(document, value);
+        if (destination) names.set(key.decodeText(), destination);
+    });
+
+    const visited = new Set<PDFDict>();
+    const walk = (node: PDFDict | undefined, depth: number) => {
+        if (!node || visited.has(node) || depth > MAX_NAME_TREE_DEPTH) return;
+        visited.add(node);
+        const pairs = node.lookupMaybe(PDFName.of('Names'), PDFArray);
+        for (let i = 0; pairs && i + 1 < pairs.size(); i += 2) {
+            const name = destinationName(pairs.lookup(i));
+            const destination = explicitDestination(document, pairs.get(i + 1));
+            if (name !== undefined && destination) names.set(name, destination);
+        }
+        const kids = node.lookupMaybe(PDFName.of('Kids'), PDFArray);
+        for (let i = 0; kids && i < kids.size(); i++) walk(kids.lookupMaybe(i, PDFDict), depth + 1);
+    };
+    walk(catalog.lookupMaybe(PDFName.of('Names'), PDFDict)?.lookupMaybe(PDFName.of('Dests'), PDFDict), 0);
+
+    namedDestinationCache.set(document, names);
+    return names;
+}
+
+/** Resolves a /Dest value, named or explicit, to its page array. */
+export function resolveDestination(document: PDFDocument, value: PDFObject | undefined): PDFArray | undefined {
+    const name = destinationName(value instanceof PDFRef ? document.context.lookup(value) : value);
+    if (name !== undefined) return namedDestinations(document).get(name);
+    return explicitDestination(document, value);
+}
 
 /**
- * Drops the optional page back-reference from every annotation. Form fields link widgets
- * across pages, so one left on an unselected page would still pull that page into the copy.
+ * Replaces a link's named destination with a copy of the page array it names. The name tree
+ * is not copied with the pages, so a named link would otherwise lead nowhere.
  */
-function removePageBackReferences(source: PDFDocument): void {
-    if (withoutPageBackReferences.has(source)) return;
+function makeDestinationExplicit(document: PDFDocument, annotation: PDFDict): void {
+    const action = annotation.lookup(PDFName.of('A'));
+    const [holder, key] =
+        action instanceof PDFDict && annotation.get(PDFName.of('Dest')) === undefined
+            ? [action, PDFName.of('D')]
+            : [annotation, PDFName.of('Dest')];
+    const value = holder.get(key);
+    if (destinationName(value instanceof PDFRef ? document.context.lookup(value) : value) === undefined) return;
+    const destination = resolveDestination(document, value);
+    if (destination) holder.set(key, document.context.obj(destination.asArray()));
+}
+
+const preparedSources = new WeakSet<PDFDocument>();
+
+/**
+ * Readies every annotation for copying. The optional page back-reference is dropped: form
+ * fields link widgets across pages, so one left on an unselected page would still pull that
+ * page into the copy. Named link destinations become explicit page arrays.
+ */
+function prepareSource(source: PDFDocument): void {
+    if (preparedSources.has(source)) return;
     for (const page of source.getPages()) {
         const annotations = page.node.Annots();
         for (let i = 0; annotations && i < annotations.size(); i++) {
             const annotation = annotations.lookup(i);
-            if (annotation instanceof PDFDict) annotation.delete(PDFName.of('P'));
+            if (!(annotation instanceof PDFDict)) continue;
+            annotation.delete(PDFName.of('P'));
+            makeDestinationExplicit(source, annotation);
         }
     }
-    withoutPageBackReferences.add(source);
+    preparedSources.add(source);
 }
 
 /**
@@ -70,7 +150,7 @@ function removePageBackReferences(source: PDFDocument): void {
  * detached before copying and re-pointed at the new pages afterwards.
  */
 export async function appendPages(target: PDFDocument, source: PDFDocument, indices: number[]): Promise<PDFPage[]> {
-    removePageBackReferences(source);
+    prepareSource(source);
     const sourcePages = source.getPages();
     const sourceRefs = new Set(sourcePages.map((page) => page.ref));
     const links: InternalLink[] = [];
@@ -94,13 +174,18 @@ export async function appendPages(target: PDFDocument, source: PDFDocument, indi
     try {
         const pages = await target.copyPages(source, indices);
         pages.forEach((page) => target.addPage(page));
+        const deadLinks: InternalLink[] = [];
         for (const link of links) {
             const annotation = pages[link.pagePosition].node.Annots()?.lookup(link.annotationIndex);
             const targetPosition = indices.findIndex((index) => sourcePages[index].ref === link.target);
-            if (annotation instanceof PDFDict && targetPosition >= 0) {
-                destinationOf(annotation)?.set(0, pages[targetPosition].ref);
-            }
+            if (!(annotation instanceof PDFDict)) continue;
+            if (targetPosition >= 0) destinationOf(annotation)?.set(0, pages[targetPosition].ref);
+            else deadLinks.push(link);
         }
+        // A link to a page that was left out would lead nowhere; drop it, last first so indices hold.
+        deadLinks
+            .sort((a, b) => b.annotationIndex - a.annotationIndex)
+            .forEach((link) => pages[link.pagePosition].node.Annots()?.remove(link.annotationIndex));
         return pages;
     } finally {
         links.forEach((link) => link.destination.set(0, link.target));

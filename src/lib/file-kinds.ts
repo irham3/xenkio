@@ -6,6 +6,7 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
         'edit-pdf',
         'merge-pdf',
         'split-pdf',
+        'organize-pdf',
         'pdf-compressor',
         'sign-pdf',
         'pdf-to-word',

@@ -81,16 +81,19 @@ export function LeaveGuard() {
             }}
         >
             <DialogContent className="max-w-md rounded-2xl bg-surface">
-                <DialogTitle className="text-lg font-semibold text-ink">Still working on it</DialogTitle>
+                <DialogTitle className="text-lg font-semibold text-ink">
+                    {pending?.copy?.title ?? 'Still working on it'}
+                </DialogTitle>
                 <DialogDescription className="text-sm text-gray-600">
-                    This tool has not finished yet. If you leave now, the work stops and the progress is lost.
+                    {pending?.copy?.description ??
+                        'This tool has not finished yet. If you leave now, the work stops and the progress is lost.'}
                 </DialogDescription>
                 <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                     <button type="button" onClick={confirmLeave} className="btn-secondary cursor-pointer text-sm">
-                        Cancel and leave
+                        {pending?.copy?.leave ?? 'Cancel and leave'}
                     </button>
                     <button type="button" onClick={stayHere} autoFocus className="btn-primary cursor-pointer text-sm">
-                        Keep waiting
+                        {pending?.copy?.stay ?? 'Keep waiting'}
                     </button>
                 </div>
             </DialogContent>

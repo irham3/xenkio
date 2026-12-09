@@ -16,7 +16,7 @@
 
 ## Why this matters
 
-The landing page has its own look: washi paper background, ink text, sky strip, one asymmetric card shape, dashed row dividers, a solid ink pill for the main action, and mono type only for numbers. The tool pages do not use it. They read as generic component-library output: round pills everywhere, mono labels, mixed shadows, heavy weight on almost every line. The owner flagged this as AI slop on 2026-12-09. Plan 011 fixed the flow but forbade restyling shared primitives, so it could not fix the look.
+The landing page has its own look: washi paper background, ink text, one asymmetric card shape, dashed row dividers, a solid ink pill for the main action, and mono type only for numbers. The tool pages do not use it. They read as generic component-library output: round pills everywhere, mono labels, mixed shadows, heavy weight on almost every line. The owner flagged this as AI slop on 2026-12-09. Plan 011 fixed the flow but forbade restyling shared primitives, so it could not fix the look.
 
 ## Current state (measured 2026-12-09)
 
@@ -79,8 +79,7 @@ Rules, each checkable by looking at a page:
 4. **Mono is for data**: file sizes, counts, hex values, code, numeric readouts. Never for labels, badges, headings or button text. No `uppercase` or tracking on labels.
 5. **Weight**: `font-semibold` on headings and the main button only. Body, labels and secondary buttons use `font-medium` or normal.
 6. **Rows**: lists of settings or files use dashed dividers (`border-b border-dashed border-gray-200`), not nested cards.
-7. **Accent**: at most one highlight per page, the yellow tape style (`#ffe48a`) behind the key result number, as the landing hero does. Optional.
-8. **Copy**: plain sentence-case labels. No emoji, no gradient text, no glow.
+7. **Copy**: plain sentence-case labels. No emoji, no gradient text, no glow.
 
 **Verify**: file exists and is under 70 lines.
 
@@ -122,7 +121,7 @@ Image Converter, Image Resizer, Background Remover, Video Compressor, Speech to 
 
 ## Done criteria
 
-- [ ] `docs/tool-design-standard.md` exists with 8 rules and the 10-row audit table
+- [ ] `docs/tool-design-standard.md` exists with 7 rules and the 10-row audit table
 - [ ] Shared primitives match the standard; no export or prop renamed
 - [ ] Image Compressor and PDF Compressor restyled, flow from plan 011 intact
 - [ ] Label-level `font-mono` and `uppercase` in `src/features` at 0 (or listed exceptions)
@@ -139,6 +138,6 @@ Image Converter, Image Resizer, Background Remover, Video Compressor, Speech to 
 
 ## Maintenance notes
 
-- New tools follow `docs/tool-design-standard.md`. A reviewer can check rules 1 to 8 by eye.
+- New tools follow `docs/tool-design-standard.md`. A reviewer can check rules 1 to 7 by eye.
 - The landing page stays the source of truth: if its look changes, update the standard and the primitives first.
 - Reviewer: look at one page on a real phone-size window and in dark mode.

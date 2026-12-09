@@ -52,7 +52,7 @@ export function validateDestination(value: string): Validation {
     return { ok: true };
 }
 
-/** Reads the alias from a pathname like /s/promo-natal, decoding percent escapes. */
+/** Reads the alias from a pathname like /s/my-link, decoding percent escapes. */
 export function aliasFromPath(pathname: string, prefix: string): string | null {
     if (!pathname.startsWith(prefix)) return null;
     const raw = pathname.slice(prefix.length);

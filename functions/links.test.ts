@@ -39,39 +39,37 @@ describe('short link lifecycle', () => {
         vi.stubGlobal('fetch', async () => Response.json({ success: true }));
 
         const created = await call(onRequestPost, 'POST', '/api/links', {
-            body: { url: 'https://example.com/a', alias: 'promo-natal', turnstile: 'ok' },
+            body: { url: 'https://example.com/a', alias: 'my-link', turnstile: 'ok' },
         });
         expect(created.status).toBe(201);
         const { shortUrl, manageToken } = (await created.json()) as { shortUrl: string; manageToken: string };
-        expect(shortUrl).toBe(`${ORIGIN}/s/promo-natal`);
+        expect(shortUrl).toBe(`${ORIGIN}/s/my-link`);
 
         const taken = await call(onRequestPost, 'POST', '/api/links', {
-            body: { url: 'https://example.com/b', alias: 'promo-natal', turnstile: 'ok' },
+            body: { url: 'https://example.com/b', alias: 'my-link', turnstile: 'ok' },
         });
         expect(taken.status).toBe(409);
 
-        const hit = await call(onRequestGet, 'GET', '/s/promo-natal');
+        const hit = await call(onRequestGet, 'GET', '/s/my-link');
         expect(hit.status).toBe(302);
         expect(hit.headers.get('Location')).toBe('https://example.com/a');
 
-        const wrong = await call(onRequestPatch, 'PATCH', '/api/links/promo-natal', {
+        const wrong = await call(onRequestPatch, 'PATCH', '/api/links/my-link', {
             body: { url: 'https://evil.test' },
             token: 'not-the-key',
         });
         expect(wrong.status).toBe(403);
 
-        const edited = await call(onRequestPatch, 'PATCH', '/api/links/promo-natal', {
+        const edited = await call(onRequestPatch, 'PATCH', '/api/links/my-link', {
             body: { url: 'https://example.com/new' },
             token: manageToken,
         });
         expect(edited.status).toBe(200);
-        expect((await call(onRequestGet, 'GET', '/s/promo-natal')).headers.get('Location')).toBe(
-            'https://example.com/new',
-        );
+        expect((await call(onRequestGet, 'GET', '/s/my-link')).headers.get('Location')).toBe('https://example.com/new');
 
-        const removed = await call(onRequestDelete, 'DELETE', '/api/links/promo-natal', { token: manageToken });
+        const removed = await call(onRequestDelete, 'DELETE', '/api/links/my-link', { token: manageToken });
         expect(removed.status).toBe(200);
-        expect((await call(onRequestGet, 'GET', '/s/promo-natal')).status).toBe(404);
+        expect((await call(onRequestGet, 'GET', '/s/my-link')).status).toBe(404);
     });
 
     it('refuses a failed human check and a link that points at another short link', async () => {

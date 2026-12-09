@@ -31,8 +31,10 @@ const PAGE_KEYS = new Set([
     'Group',
     'Annots',
 ]);
-// Dropped from every object: attached files, alternate pictures, private data and replacement text.
-const HIDDEN_KEYS = ['AF', 'Alternates', 'OPI', 'PieceInfo', 'Metadata', 'ActualText', 'Alt'];
+// Dropped at any depth: attached files, alternate pictures and private data.
+const HIDDEN_KEYS = new Set(['AF', 'Alternates', 'OPI', 'PieceInfo', 'Metadata']);
+// Replacement text. Only string values are dropped: a font or picture may also be named /E or /Alt.
+const TEXT_KEYS = new Set(['ActualText', 'Alt', 'E']);
 const KEEP_LINK_ACTIONS = new Set(['URI', 'GoTo']);
 
 /** @param {import('mupdf').PDFObject} obj */
@@ -88,6 +90,22 @@ function inventory(doc) {
     };
 }
 
+/**
+ * Walks one object and its direct dictionaries and arrays; indirect ones are visited on their own.
+ * @param {import('mupdf').PDFObject} object
+ */
+function dropHidden(object) {
+    if (!object.isDictionary() && !object.isArray()) return;
+    /** @type {string[]} */
+    const hidden = [];
+    object.forEach((value, key) => {
+        const name = String(key);
+        if (HIDDEN_KEYS.has(name) || (TEXT_KEYS.has(name) && value.isString())) hidden.push(name);
+        else if (!value.isIndirect()) dropHidden(value);
+    });
+    hidden.forEach((key) => object.delete(key));
+}
+
 /** @param {import('mupdf').PDFObject} dict @param {Set<string>} keep */
 function keepOnly(dict, keep) {
     /** @type {string[]} */
@@ -113,36 +131,101 @@ function stripDocument(doc) {
     if (present(names)) keepOnly(names, new Set(['Dests']));
     for (let index = 0; index < doc.countPages(); index++) keepOnly(doc.findPage(index), PAGE_KEYS);
     for (let number = 1; number < doc.countObjects(); number++) {
-        const object = doc.newIndirect(number).resolve();
-        if (object.isDictionary() || object.isStream()) HIDDEN_KEYS.forEach((key) => object.delete(key));
+        dropHidden(doc.newIndirect(number).resolve());
     }
 }
 
-// Replacement text written straight into a content stream, as in `/Span <</ActualText (…)>> BDC`.
-const INLINE_TEXT = /\/(?:ActualText|Alt)\s*(?:\((?:\\[\s\S]|[^\\()])*\)|<[0-9A-Fa-f\s]*>)/g;
+const DELIMITERS = new Set([' ', '\t', '\r', '\n', '\f', '\0', '(', ')', '<', '>', '[', ']', '{', '}', '/', '%']);
+
+/** @param {string} text @param {number} at @returns {boolean} */
+const startsString = (text, at) => text[at] === '(' || (text[at] === '<' && text[at + 1] !== '<');
+
+/** Where the string that starts at `at` ends. @param {string} text @param {number} at */
+function endOfString(text, at) {
+    if (text[at] === '<') {
+        const close = text.indexOf('>', at);
+        return close < 0 ? text.length : close + 1;
+    }
+    let depth = 0;
+    for (let i = at; i < text.length; i++) {
+        if (text[i] === '\\') i++;
+        else if (text[i] === '(') depth++;
+        else if (text[i] === ')' && --depth === 0) return i + 1;
+    }
+    return text.length;
+}
+
+/** Skips white space and comments. @param {string} text @param {number} at */
+function skipBlank(text, at) {
+    let i = at;
+    for (;;) {
+        if (text[i] === '%') while (i < text.length && text[i] !== '\n' && text[i] !== '\r') i++;
+        else if (' \t\r\n\f\0'.includes(text[i] ?? 'x')) i++;
+        else return i;
+    }
+}
+
+/**
+ * Removes replacement text written straight into a content stream, as in
+ * `/Span <</ActualText (…)>> BDC`. Reads the stream token by token, so brackets inside strings,
+ * comments and the bytes of inline pictures are not mistaken for syntax.
+ * @param {string} text
+ */
+export function stripReplacementText(text) {
+    const inlineEnd = /[ \t\r\n\f\0]EI(?![^ \t\r\n\f\0()<>[\]{}/%])/g;
+    let out = '';
+    let kept = 0;
+    let i = 0;
+    while (i < text.length) {
+        if (text[i] === '%' || ' \t\r\n\f\0'.includes(text[i])) i = skipBlank(text, i);
+        else if (startsString(text, i)) i = endOfString(text, i);
+        else if (text[i] === '<' || text[i] === '>') i += 2;
+        else if (text[i] === '/') {
+            let end = i + 1;
+            while (end < text.length && !DELIMITERS.has(text[end])) end++;
+            const name = text
+                .slice(i + 1, end)
+                .replace(/#([0-9A-Fa-f]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+            const value = skipBlank(text, end);
+            if (TEXT_KEYS.has(name) && startsString(text, value)) {
+                out += text.slice(kept, i);
+                kept = i = endOfString(text, value);
+            } else i = end;
+        } else if (DELIMITERS.has(text[i])) i++;
+        else {
+            let end = i;
+            while (end < text.length && !DELIMITERS.has(text[end])) end++;
+            if (text.slice(i, end) === 'ID') {
+                inlineEnd.lastIndex = end;
+                end = inlineEnd.exec(text) ? inlineEnd.lastIndex : text.length;
+            }
+            i = end;
+        }
+    }
+    return out + text.slice(kept);
+}
 
 /** @param {import('mupdf').PDFObject} stream */
-function stripInlineText(stream) {
+function stripStream(stream) {
     const bytes = stream.readStream().asUint8Array();
     let text = '';
     for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
-    const clean = text.replace(INLINE_TEXT, '');
+    const clean = stripReplacementText(text);
     if (clean !== text) stream.writeStream(Uint8Array.from(clean, (char) => char.charCodeAt(0)));
 }
 
 /**
- * Runs over page contents and form pictures once the boxed content is gone.
+ * Runs over every stream that can hold drawing commands once the boxed content is gone: page
+ * contents, form pictures, patterns and Type 3 glyphs. Pictures, fonts and colour profiles are skipped.
  * @param {import('mupdf').PDFDocument} doc
  */
 function stripContentText(doc) {
-    for (let index = 0; index < doc.countPages(); index++) {
-        const contents = doc.findPage(index).get('Contents');
-        if (contents.isArray()) contents.forEach((part) => stripInlineText(part));
-        else if (contents.isStream()) stripInlineText(contents);
-    }
     for (let number = 1; number < doc.countObjects(); number++) {
         const object = doc.newIndirect(number);
-        if (object.isStream() && object.get('Subtype').toString() === '/Form') stripInlineText(object);
+        if (!object.isStream()) continue;
+        const binary =
+            object.get('Subtype').toString() === '/Image' || present(object.get('Length1')) || present(object.get('N'));
+        if (!binary) stripStream(object);
     }
 }
 

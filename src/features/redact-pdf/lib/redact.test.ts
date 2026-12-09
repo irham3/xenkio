@@ -1,7 +1,7 @@
 import * as mupdf from 'mupdf';
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { redact } from '../worker/redact-core.mjs';
+import { redact, stripReplacementText } from '../worker/redact-core.mjs';
 import { matchPreset } from './patterns';
 import { findLeftovers, hasNoMetadata, rawStrings } from './verify';
 
@@ -81,10 +81,12 @@ describe('hidden extras', () => {
         const font = doc.addSimpleFont(new mupdf.Font('Helvetica'));
         // A line that starts inside the box and runs out of it, and replacement text in the stream.
         const stream =
-            '/Span <</ActualText (Budi inline)>> BDC BT /F0 14 Tf 40 700 Td (Budi) Tj ET EMC 40 600 m 500 600 l S';
+            '/Span <</ActualText (a (nested) Budi)>> BDC BT /F0 14 Tf 40 700 Td (Budi) Tj ET EMC 40 600 m 500 600 l S';
         doc.insertPage(-1, doc.addPage([0, 0, 600, 800], 0, { Font: { F0: font } }, stream));
         const page = doc.findPage(0);
         page.put('AF', [doc.addStream('Budi file', {})]);
+        // Replacement text in a direct dictionary, nested inside the page resources.
+        page.get('Resources').put('Properties', { P0: { ActualText: doc.newString('Budi property') } });
         doc.getTrailer()
             .get('Root')
             .put('Threads', [{ Title: doc.newString('Budi thread') }]);
@@ -103,6 +105,15 @@ describe('hidden extras', () => {
         const plain = new TextDecoder('latin1').decode(out?.saveToBuffer('decompress').asUint8Array());
         expect(plain).not.toContain('Budi');
         expect(plain).not.toMatch(/500 \d+ l/);
+    });
+});
+
+describe('stripReplacementText', () => {
+    it('keeps everything but the replacement strings', () => {
+        const input = '% /Alt (comment\n/Span<</Alt(x \\) (y) z)/MCID 0>> BDC (/ActualText (kept)) Tj /E 12 Tf';
+        expect(stripReplacementText(input)).toBe(
+            '% /Alt (comment\n/Span<</MCID 0>> BDC (/ActualText (kept)) Tj /E 12 Tf',
+        );
     });
 });
 

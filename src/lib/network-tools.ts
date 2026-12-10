@@ -7,6 +7,7 @@ const NETWORK_TOOLS = new Set([
     'my-ip-address',
     'p2p-share',
     'speed-test',
+    'video-telemetry-map',
 ]);
 
 export function usesNetwork(slug: string): boolean {
@@ -15,6 +16,7 @@ export function usesNetwork(slug: string): boolean {
 
 // Local tools where one optional mode may leave the device, so the readout cannot promise otherwise.
 const READOUT_NOTES: Record<string, string> = {
+    'video-telemetry-map': 'Your video stays on this device · map tiles come from OpenStreetMap or Esri',
     'text-to-speech': 'Uses your browser’s voices · some voices may be online',
     'link-shortener': 'Stores your URL on Xenkio’s server so the link can redirect',
 };

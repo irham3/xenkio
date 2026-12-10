@@ -811,3 +811,14 @@ html.theme-switching::view-transition-new(root) {
         animation: busy-sweep 1.2s ease-in-out infinite;
     }
 }
+
+/* Markers that Leaflet draws outside React, for the Video Telemetry Map. */
+.telemetry-marker svg {
+    width: 100%;
+    height: 100%;
+}
+.telemetry-dwell {
+    border-radius: 9999px;
+    border: 2px solid var(--color-accent-600);
+    background: conic-gradient(rgb(194 65 12 / 0.45) var(--progress, 0turn), rgb(194 65 12 / 0.12) 0);
+}

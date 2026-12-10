@@ -67,6 +67,15 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M32 10C38 11 40 15 40 19M40 19L36.500 16M40 19L42.500 15" w={2.6} />
         </>
     ),
+    'video-telemetry-map': (k) => (
+        <>
+            <Box x={6} y={8} w={36} h={32} rx={5} o={0.35} />
+            <Line d="M13 33C13 24 24 29 24 21S31 15 35 15" w={3.4} o={0.6} />
+            <Dot x={13} y={33} r={3.2} />
+            <Dot x={35} y={15} r={6.5} />
+            <Shape d="M33 11.800L38.500 15L33 18.200Z" c={k} />
+        </>
+    ),
     'video-to-gif': (k) => (
         <>
             <Box x={8} y={8} w={24} h={24} rx={4} o={0.3} />

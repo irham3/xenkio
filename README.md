@@ -114,6 +114,7 @@ Most tools make no request with your input. The exceptions are listed here so yo
 | HTTP status checker | The URL, to redirectcheck.org and api.hackertarget.com |
 | My IP address | A request from your IP, to ipinfo.io or ipwho.is |
 | Speed test | Filler data, to speed.cloudflare.com |
+| Video telemetry map | The map area of your route (tile requests), to OpenStreetMap, Esri or OpenTopoMap. The video is not sent |
 | P2P share | A connection handshake through a PeerJS server, then data goes between peers |
 | Speech to text (browser engine) | Some browsers send microphone audio to their vendor's recognition service |
 | Feedback form | Your email and message, to a Google Apps Script endpoint |

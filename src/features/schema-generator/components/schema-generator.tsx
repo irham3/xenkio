@@ -4,7 +4,6 @@ import { useId } from 'react';
 import {
     DownloadSimple,
     Globe,
-    Info,
     Question,
     Newspaper,
     Plus,
@@ -252,10 +251,7 @@ export function SchemaGenerator() {
                     )}
 
                     <div className="panel p-6 md:p-8">
-                        <h3 className="text-lg font-semibold text-ink flex items-center gap-2 mb-2">
-                            <Info className="h-5 w-5 text-brand" weight="bold" />
-                            Google Search
-                        </h3>
+                        <h3 className="text-lg font-semibold text-ink mb-2">Google Search</h3>
                         <p className="text-sm text-gray-600 leading-relaxed">{GOOGLE_NOTES[type]}</p>
                     </div>
                 </div>

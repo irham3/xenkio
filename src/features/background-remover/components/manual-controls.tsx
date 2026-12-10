@@ -1,6 +1,6 @@
 'use client';
 
-import { Eraser, PaintBrush, Cursor, MagicWand } from '@phosphor-icons/react/dist/ssr';
+import { Eraser, PaintBrush, CursorClick } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
@@ -80,7 +80,7 @@ export function ManualControls({
                         onClearSelection();
                     }}
                 >
-                    <Cursor weight="bold" className="w-4 h-4" />
+                    <PaintBrush weight="bold" className="w-4 h-4" />
                     Brush
                 </Button>
                 <Button
@@ -93,14 +93,14 @@ export function ManualControls({
                     onClick={() => onToolChange('smart')}
                     title="Click a spot to select everything of a similar colour"
                 >
-                    <MagicWand weight="bold" className="w-4 h-4" />
+                    <CursorClick weight="bold" className="w-4 h-4" />
                     Smart select
                 </Button>
             </div>
             <div className="h-8 w-px bg-white/20" />
             {tool === 'brush' ? (
                 <div className="flex items-center gap-4 w-64">
-                    <Cursor weight="bold" className="w-4 h-4 text-white/80" />
+                    <PaintBrush weight="bold" className="w-4 h-4 text-white/80" />
                     <Slider
                         value={brushSize}
                         onValueChange={onBrushSizeChange}

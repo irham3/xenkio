@@ -1,6 +1,6 @@
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, CheckCircle, Info, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
+import { ArrowRight, CheckCircle, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/utils';
 import type { VerificationRow, Project } from '../types';
@@ -181,7 +181,6 @@ export function ResultsTable({
                                                 </div>
                                             ) : (
                                                 <div className="flex flex-col items-center justify-center gap-1 opacity-20">
-                                                    <Info className="w-5 h-5" weight="bold" />
                                                     <span className="text-xs font-semibold">Skip</span>
                                                 </div>
                                             )}

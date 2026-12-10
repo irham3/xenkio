@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Info } from '@phosphor-icons/react';
 import { Choice, CopyButton } from '@/components/shared';
 import { BROWSERS, buildCommand, INSTALL, parseLinks, type Mode, type Quality, type System } from '../lib/commands';
 
@@ -60,8 +59,7 @@ export function VideoDownloader() {
                         {rejected.length === 1 ? 'is' : 'are'} not a YouTube, Instagram or TikTok link.
                     </p>
                 )}
-                <p className="flex gap-2 text-sm text-gray-600">
-                    <Info weight="bold" size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <p className="text-sm text-gray-600">
                     <span>
                         Save only videos you own or have permission to keep. These sites restrict downloads in their
                         terms.

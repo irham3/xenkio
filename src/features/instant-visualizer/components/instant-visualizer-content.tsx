@@ -5,7 +5,7 @@ import { useState, useCallback, useRef, useMemo, useEffect } from 'react';
 import {
     Trash,
     Table,
-    TrendUp,
+    CalendarBlank,
     FileXls,
     Hash,
     Stack,
@@ -163,7 +163,7 @@ export function InstantVisualizerContent(): React.ReactElement {
                     label: column.name,
                     value: column.uniqueCount.toLocaleString(),
                     sub: 'distinct values',
-                    icon: column.type === 'date' ? TrendUp : Stack,
+                    icon: column.type === 'date' ? CalendarBlank : Stack,
                 });
             }
         }

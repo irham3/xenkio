@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Lock, LockOpen, Key, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
+import { Lock, LockOpen, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -12,7 +12,6 @@ import { toast } from 'sonner';
 import { type KeyType } from '../utils/openpgp-utils';
 import { cn } from '@/lib/utils';
 import { CopyButton, ClearButton } from '@/components/shared';
-import { ShieldCheck } from '@phosphor-icons/react/dist/ssr';
 
 const KEY_TYPES: { value: KeyType; label: string }[] = [
     { value: 'ECC', label: 'ECC (Curve25519)' },
@@ -228,12 +227,7 @@ export function AsymmetricPanel() {
 
                         <div className="space-y-4">
                             <div className="space-y-3">
-                                <Label className="flex items-center gap-2 font-semibold text-ink">
-                                    {asymAction === 'encrypt' ? (
-                                        <ShieldCheck className="w-4 h-4 text-primary-700" weight="bold" />
-                                    ) : (
-                                        <Key weight="bold" className="w-4 h-4 text-primary-700" />
-                                    )}
+                                <Label className="font-semibold text-ink">
                                     {asymAction === 'encrypt' ? "Recipient's public key" : 'Your private key'}
                                 </Label>
                                 <Textarea

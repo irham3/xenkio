@@ -2,7 +2,7 @@
 
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { UploadSimple, DownloadSimple, Eye, ArrowCounterClockwise, Info } from '@phosphor-icons/react/dist/ssr';
+import { UploadSimple, DownloadSimple, Eye, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -267,8 +267,7 @@ export function ColorBlindnessTool() {
 
                     {/* Info Banner */}
                     {currentSimulation && (
-                        <div className="flex items-start gap-3 bg-primary-50 border border-primary-100 rounded-xl px-4 py-3">
-                            <Info className="w-4 h-4 text-brand mt-0.5 shrink-0" weight="bold" />
+                        <div className="bg-primary-50 border border-primary-100 rounded-xl px-4 py-3">
                             <div>
                                 <p className="text-sm font-semibold text-primary-900">{currentSimulation.label}</p>
                                 <p className="text-xs text-primary-800 mt-0.5">

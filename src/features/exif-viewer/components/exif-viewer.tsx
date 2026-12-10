@@ -10,7 +10,7 @@ import {
     MapPin,
     CalendarBlank,
     SlidersHorizontal,
-    Info,
+    WarningCircle,
     Tag,
     Copy,
     Check,
@@ -343,7 +343,7 @@ export function ExifViewer() {
                     role="alert"
                     className="flex items-center gap-3 p-4 bg-error-50 border border-red-200 rounded-xl text-error-600 text-sm"
                 >
-                    <Info weight="bold" className="w-4 h-4 shrink-0" aria-hidden />
+                    <WarningCircle weight="bold" className="w-4 h-4 shrink-0" aria-hidden />
                     {error}
                 </div>
             )}

@@ -13,7 +13,6 @@ import {
     DownloadSimple,
     ArrowsOut,
     ArrowsIn,
-    Lightbulb,
     FileImage,
     FileText,
     Pulse,
@@ -249,8 +248,7 @@ export function ChartCard({
 
             {/* Narrative Insight */}
             {config.insight && (
-                <div className="px-5 py-3 bg-gray-50/50 border-t border-gray-100 flex items-start gap-2 shrink-0">
-                    <Lightbulb weight="bold" className="w-4 h-4 text-brand shrink-0 mt-0.5" />
+                <div className="px-5 py-3 bg-gray-50/50 border-t border-gray-100 shrink-0">
                     <p className="text-xs text-gray-600 leading-relaxed">{config.insight}</p>
                 </div>
             )}

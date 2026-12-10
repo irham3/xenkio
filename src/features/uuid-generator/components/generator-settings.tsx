@@ -1,7 +1,7 @@
 'use client';
 
 import { Switch } from '@/components/ui/switch';
-import { Info, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
+import { ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { motion } from 'motion/react';
@@ -134,8 +134,7 @@ export function GeneratorSettings({ config, updateConfig, onGenerate, uuids }: G
                     animate={{ opacity: 1, y: 0 }}
                     className="mt-10 border-t border-gray-200 pt-6 space-y-5"
                 >
-                    <div className="flex items-center gap-2 text-ink font-semibold text-sm">
-                        <Info className="h-4 w-4 text-primary-700" weight="bold" />
+                    <div className="text-ink font-semibold text-sm">
                         Namespace source for {config.version.toUpperCase()}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

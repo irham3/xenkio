@@ -2,7 +2,6 @@
 
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Info } from '@phosphor-icons/react/dist/ssr';
 import { PASTE_HINT_COLS, PASTE_HINT } from '../constants';
 import type { SetField } from '../hooks/use-test-form';
 import type { HypothesisTestState } from '../hooks/use-hypothesis-test';
@@ -99,8 +98,7 @@ export function PasteInput({ state, setField }: PasteInputProps) {
                     className="mt-1.5 font-mono text-sm min-h-[100px] resize-y"
                     rows={5}
                 />
-                <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
-                    <Info className="w-3 h-3" weight="bold" />
+                <p className="text-xs text-gray-400 mt-1">
                     {isPairedOrCorr
                         ? 'Paste 2 columns, or one list here and one below'
                         : 'Use . for decimals; a decimal comma works in tab or semicolon separated data'}

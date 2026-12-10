@@ -1,6 +1,6 @@
 'use client';
 
-import { ShieldCheck, ShieldWarning, Shield } from '@phosphor-icons/react/dist/ssr';
+import { ShieldCheck, ShieldWarning } from '@phosphor-icons/react/dist/ssr';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface VerificationBadgeProps {
@@ -15,7 +15,6 @@ export function VerificationBadge({ isVerified, hasToken, verificationError }: V
     if (isVerified === null) {
         return (
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold border border-gray-200">
-                <Shield className="w-3 h-3" weight="bold" />
                 Unverified
             </div>
         );

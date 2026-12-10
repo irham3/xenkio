@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+import { enginePath } from '@/lib/engine-path';
 import type { DownloadItem } from './catalog';
+import { olderCopies } from './shelf';
 import { createDownloadStore, type Shelf } from './store';
 
 const item = (id: string, urls: string[]): DownloadItem => ({
@@ -9,6 +11,9 @@ const item = (id: string, urls: string[]): DownloadItem => ({
     group: 'Pictures',
     files: () => urls.map((url) => ({ url, bytes: 3 })),
 });
+
+const ORIGIN = 'https://site.test';
+const engine = (version: string) => enginePath('/vendor/pdf/worker.mjs', { '/vendor/pdf': version });
 
 function setup(broken: string[] = []) {
     const kept = new Set<string>();
@@ -20,11 +25,22 @@ function setup(broken: string[] = []) {
             kept.add(url);
         },
         delete: async (url) => {
-            kept.delete(url);
+            kept.delete(url.replace(ORIGIN, ''));
         },
+        older: async (urls) =>
+            olderCopies(
+                urls,
+                [...kept].map((url) => ORIGIN + url),
+                ORIGIN,
+            ),
     };
     const store = createDownloadStore({
-        items: [item('light', ['/a']), item('full', ['/a', '/b']), item('other', ['/a', '/c'])],
+        items: [
+            item('light', ['/a']),
+            item('full', ['/a', '/b']),
+            item('other', ['/a', '/c']),
+            item('engine', [engine('22222222')]),
+        ],
         shelf,
         device: async () => ({ gpu: false, f16: false, simd: true, relaxedSimd: false }),
         fetch: async (url) =>
@@ -52,5 +68,15 @@ describe('download store', () => {
         expect([...kept].sort()).toEqual(['/a', '/c']);
         await store.remove('other');
         expect(kept.size).toBe(0);
+    });
+
+    it('never uses an engine saved before an upgrade, and replaces it on download', async () => {
+        const { store, kept } = setup();
+        kept.add(engine('11111111'));
+        await store.refresh();
+        expect(await store.isDownloaded('engine')).toBe(false);
+        expect(store.getSnapshot().items.engine).toMatchObject({ status: 'missing', outdated: true, removable: true });
+        await store.download('engine');
+        expect([...kept]).toEqual([engine('22222222')]);
     });
 });

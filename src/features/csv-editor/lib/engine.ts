@@ -1,8 +1,9 @@
 import { assertDownloaded } from '@/lib/downloads';
 import type { AsyncDuckDB, AsyncDuckDBConnection } from '@duckdb/duckdb-wasm';
 import type { Cell } from './writers';
+import { enginePath } from '@/lib/engine-path';
 
-const VENDOR = '/vendor/duckdb';
+const VENDOR = enginePath('/vendor/duckdb');
 
 export interface EngineProgress {
     loaded: number;

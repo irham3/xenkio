@@ -2,6 +2,7 @@ import { assertDownloaded } from '@/lib/downloads';
 import { PDF_TO_WORD_PACKAGES } from '@/lib/downloads/python';
 import { addPyodideScript } from '../../../lib/pyodide-script';
 import type { PyodideInterface } from '../types';
+import { enginePath } from '@/lib/engine-path';
 
 let enginePromise: Promise<PyodideInterface> | null = null;
 
@@ -32,7 +33,7 @@ async function createEngine(): Promise<PyodideInterface> {
         { deps: false },
     );
 
-    const response = await fetch('/scripts/pdf-to-word/converter.py');
+    const response = await fetch(enginePath('/scripts/pdf-to-word/converter.py'));
     if (!response.ok) throw new Error(`Could not load the converter script (${response.status}).`);
     pyodide.runPython(await response.text());
 

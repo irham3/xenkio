@@ -152,7 +152,8 @@ self.addEventListener('fetch', (event) => {
     }
 
     // Static assets (Cache First, then Network). The engines under /vendor/ are too, so a downloaded one
-    // is not fetched again each time it starts.
+    // is not fetched again each time it starts. Their folders are named by content (src/lib/engine-path.ts),
+    // so a saved file is never from another version.
     if (STATIC_DESTINATIONS.includes(event.request.destination) || url.pathname.startsWith('/vendor/')) {
         event.respondWith(
             caches

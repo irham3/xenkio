@@ -24,6 +24,7 @@ Every rule holds in the dark theme through the semantic tokens (`surface`, `soli
 Nothing big downloads by itself. A model, an engine or a language data set is fetched only when the person presses Download: not on page load, not when a file is dropped, not by the service worker's code saving and not by a prefetch.
 
 - Add each one, or each variant, to `src/lib/downloads/catalog.ts` with its exact files and real sizes. That list is the only source of truth for tool pages and My desk, and status is read from the browser cache, never from a `localStorage` flag.
+- Address an engine file this site serves with `enginePath()` from `src/lib/engine-path.ts`. The address changes when the file does, so an upgraded app asks for an update and never runs a saved engine from before it.
 - Show `DownloadRows` for the tool's own items where the choice is made. Do not write another progress bar or Download button.
 - Call `assertDownloaded(id)` in the code that starts it, so no path can fetch an item nobody asked for.
 - Features that work without it keep working without it. A file added before the download waits and is processed afterwards.

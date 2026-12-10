@@ -14,7 +14,7 @@ function statusLine(state: ItemState): string {
     const size = formatDownloadSize(state.size);
     if (state.note) return state.note;
     if (state.status === 'downloading') return `Downloading, ${formatDownloadSize(state.loaded)} of ${size}`;
-    if (state.status === 'missing') return `Not downloaded, ${size}`;
+    if (state.status === 'missing') return state.outdated ? `Needs an update, ${size}` : `Not downloaded, ${size}`;
     return state.usedBy.length > 0 ? `Saved, ${size}, part of ${state.usedBy.join(', ')}` : `Saved, ${size}`;
 }
 
@@ -28,6 +28,7 @@ interface RowProps {
 
 function Row({ id, name, purpose, state }: RowProps) {
     const percent = state?.size ? Math.min(99, Math.round((state.loaded / state.size) * 100)) : 0;
+    const action = state?.error ? 'Try again' : state?.outdated ? 'Update' : 'Download';
 
     return (
         <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
@@ -59,10 +60,10 @@ function Row({ id, name, purpose, state }: RowProps) {
                                 variant="outline"
                                 size="sm"
                                 onClick={() => void downloads.download(id)}
-                                aria-label={`${state.error ? 'Try again' : 'Download'}: ${name}`}
+                                aria-label={`${action}: ${name}`}
                             >
                                 <DownloadSimple className="mr-2 size-4" weight="bold" aria-hidden="true" />
-                                {state.error ? 'Try again' : 'Download'}
+                                {action}
                             </Button>
                         )}
                         {state.status === 'downloading' && (

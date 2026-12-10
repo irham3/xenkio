@@ -1,8 +1,9 @@
 /** MuPDF runs in a worker served from this site (see scripts/vendor-workers.mjs). */
 import { assertDownloaded } from '@/lib/downloads';
 import type { RedactRequest, RedactResult } from '../worker/redact-core.mjs';
+import { enginePath } from '@/lib/engine-path';
 
-const WORKER_URL = '/vendor/mupdf/worker.mjs';
+const WORKER_URL = enginePath('/vendor/mupdf/worker.mjs');
 
 type Reply = { ready?: boolean; result?: RedactResult; error?: string };
 

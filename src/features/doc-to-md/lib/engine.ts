@@ -3,6 +3,7 @@ import { DOCUMENT_PACKAGES, MARKITDOWN_PACKAGES } from '@/lib/downloads/python';
 import { addPyodideScript } from '../../../lib/pyodide-script';
 import type { LoadingStrategy, PyodideInterface } from '../types';
 import { fileExtension, unsupportedReason } from './formats';
+import { enginePath } from '@/lib/engine-path';
 
 let enginePromise: Promise<PyodideInterface> | null = null;
 let preloadPromise: Promise<void> | null = null;
@@ -50,9 +51,9 @@ async function createEngine(): Promise<PyodideInterface> {
 
     // Fetch & run mock setup (onnxruntime, magika, requests, pdfplumber)
     micropip.add_mock_package('onnxruntime', '1.17.0');
-    pyodide.runPython(await fetchPythonScript('/scripts/doc-to-md/mocks.py'));
+    pyodide.runPython(await fetchPythonScript(enginePath('/scripts/doc-to-md/mocks.py')));
     // Registers convert_lazy and convert_preload globally
-    pyodide.runPython(await fetchPythonScript('/scripts/doc-to-md/converter.py'));
+    pyodide.runPython(await fetchPythonScript(enginePath('/scripts/doc-to-md/converter.py')));
 
     return pyodide;
 }

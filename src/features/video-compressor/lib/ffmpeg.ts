@@ -3,6 +3,7 @@ import { fetchFile, toBlobURL } from '@ffmpeg/util';
 import { assertDownloaded } from '@/lib/downloads';
 import { FFMPEG_CORE_VERSION } from '@/lib/downloads/catalog';
 import { whenCachingReady } from '@/lib/service-worker';
+import { enginePath } from '@/lib/engine-path';
 
 export type { FFmpeg };
 
@@ -29,7 +30,7 @@ async function fetchEngine(cdn: string): Promise<EngineURLs> {
     // The bundled worker breaks because the bundler rewrites its dynamic import(coreURL), so the worker
     // is the package's own unbundled ESM file, copied to /vendor/ffmpeg by scripts/vendor-workers.mjs. It is
     // served from this site (not a blob) so the service worker can cache it for offline use.
-    const classWorkerURL = `${window.location.origin}/vendor/ffmpeg/worker.js`;
+    const classWorkerURL = `${window.location.origin}${enginePath('/vendor/ffmpeg/worker.js')}`;
     return { coreURL, wasmURL, classWorkerURL };
 }
 

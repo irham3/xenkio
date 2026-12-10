@@ -1,7 +1,8 @@
 /** MozJPEG runs in a worker served from this site (see scripts/vendor-workers.mjs), so it also works offline. */
 import { downloads } from '@/lib/downloads';
+import { enginePath } from '@/lib/engine-path';
 
-const WORKER_URL = '/vendor/mozjpeg/worker.js';
+const WORKER_URL = enginePath('/vendor/mozjpeg/worker.js');
 
 interface Reply {
     id: number;

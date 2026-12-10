@@ -12,6 +12,7 @@ import { ERASE_MODELS } from '@/features/object-eraser/constants';
 import type { EraseModelId } from '@/features/object-eraser/types';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr-languages';
 import { WHISPER_MODELS, type WhisperModelId } from '@/features/speech-to-text/constants';
+import { enginePath } from '@/lib/engine-path';
 import {
     DOCUMENT_PACKAGES,
     DOCUMENT_SCRIPTS,
@@ -76,7 +77,7 @@ const ORT_RUNTIME = runtimeFiles(`${JSDELIVR}/onnxruntime-web@${ORT_VERSION}/dis
 const TRANSFORMERS_RUNTIME = runtimeFiles(`${JSDELIVR}/@huggingface/transformers@${TRANSFORMERS_VERSION}/dist/`);
 
 const vendor = (folder: string, files: [string, number][]): DownloadFile[] =>
-    files.map(([file, bytes]) => ({ url: `/vendor/${folder}/${file}`, bytes }));
+    files.map(([file, bytes]) => ({ url: enginePath(`/vendor/${folder}/${file}`), bytes }));
 
 const huggingFace = (repo: string, revision: string, files: [string, number][]): DownloadFile[] =>
     files.map(([file, bytes]) => ({ url: `https://huggingface.co/${repo}/resolve/${revision}/${file}`, bytes }));
@@ -201,7 +202,7 @@ function tesseractCore(device: Device, full: boolean): DownloadFile {
         '': [3_896_484, 4_687_944],
     };
     return {
-        url: `/vendor/tesseract/tesseract-core${level}${full ? '' : '-lstm'}.wasm.js`,
+        url: enginePath(`/vendor/tesseract/tesseract-core${level}${full ? '' : '-lstm'}.wasm.js`),
         bytes: sizes[level][full ? 1 : 0],
     };
 }
@@ -212,7 +213,7 @@ const ocr = ({ value, label }: { value: string; label: string }): DownloadItem =
     purpose: 'Reads text in scans and pictures',
     group: 'Text reading',
     files: (device) => [
-        { url: '/vendor/tesseract/worker.min.js', bytes: 111_307 },
+        { url: enginePath('/vendor/tesseract/worker.min.js'), bytes: 111_307 },
         tesseractCore(device, NEEDS_FULL_CORE.test(value)),
         ...value.split('+').map((lang) => ({
             url: `${JSDELIVR}/@tesseract.js-data/${lang}/4.0.0_best_int/${lang}.traineddata.gz`,

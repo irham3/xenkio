@@ -2,6 +2,8 @@
  * Every file the two Python engines load, pinned. micropip gets exact wheel addresses with no dependency
  * lookup, so nothing is resolved from the package index at run time and a download covers the whole engine.
  */
+import { enginePath } from '@/lib/engine-path';
+
 export interface PinnedFile {
     url: string;
     bytes: number;
@@ -161,8 +163,9 @@ export const engineFiles = (sets: PackageSet[], scripts: PinnedFile[]): PinnedFi
     ...scripts,
 ];
 
-export const PDF_SCRIPTS: PinnedFile[] = [{ url: '/scripts/pdf-to-word/converter.py', bytes: 35_943 }];
+const script = (path: string, bytes: number): PinnedFile => ({ url: enginePath(path), bytes });
+export const PDF_SCRIPTS: PinnedFile[] = [script('/scripts/pdf-to-word/converter.py', 35_943)];
 export const DOCUMENT_SCRIPTS: PinnedFile[] = [
-    { url: '/scripts/doc-to-md/converter.py', bytes: 11_295 },
-    { url: '/scripts/doc-to-md/mocks.py', bytes: 4_101 },
+    script('/scripts/doc-to-md/converter.py', 11_295),
+    script('/scripts/doc-to-md/mocks.py', 4_101),
 ];

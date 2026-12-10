@@ -5,6 +5,7 @@ import { NEEDS_FULL_CORE } from '@/lib/downloads/catalog';
 import { getPdfjs } from '@/lib/pdf-worker';
 import { whenCachingReady } from '@/lib/service-worker';
 import { OCR_LANGUAGES } from './ocr-languages';
+import { enginePath } from '@/lib/engine-path';
 
 /** Shape read by converter.py; each entry is one recognised line of text. */
 export interface OCRLine {
@@ -83,7 +84,7 @@ export async function createOcrWorker(
     await assertDownloaded(ocrDownloadId(languages));
     await whenCachingReady();
     const { createWorker } = await import('tesseract.js');
-    const base = `${window.location.origin}/vendor/tesseract`;
+    const base = `${window.location.origin}${enginePath('/vendor/tesseract')}`;
     const fullCore = NEEDS_FULL_CORE.test(languages);
     return createWorker(
         languages,

@@ -11,6 +11,8 @@ export interface Shelf {
     /** Must keep nothing when the body fails or is cut off. */
     put(url: string, response: Response): Promise<void>;
     delete(url: string): Promise<void>;
+    /** Saved copies of another version of these files, by the address asked about. */
+    older(urls: string[]): Promise<Map<string, string[]>>;
 }
 
 export interface ItemState {
@@ -24,6 +26,8 @@ export interface ItemState {
     removable: boolean;
     /** Saved items whose files these are, when that is why nothing can be removed. */
     usedBy: string[];
+    /** A copy from before an upgrade is saved; it is not used, and a download replaces it. */
+    outdated: boolean;
     /** Why this device cannot run it. */
     note: string | null;
 }
@@ -100,13 +104,14 @@ export function createDownloadStore({ items, shelf, device, fetch }: StoreOption
         for (const { files } of entries) for (const file of files ?? []) known.set(file.url, file.bytes);
         const present = new Set<string>();
         await Promise.all([...known.keys()].map(async (url) => (await shelf.has(url)) && present.add(url)));
+        const older = await shelf.older([...known.keys()].filter((url) => !present.has(url)));
 
         const saved = entries.flatMap(({ item, files }) =>
             files?.every((file) => present.has(file.url))
                 ? [{ item, urls: new Set(files.map((file) => file.url)) }]
                 : [],
         );
-        return { entries, known, present, saved };
+        return { entries, known, older, present, saved };
     }
 
     type Reading = Awaited<ReturnType<typeof inspect>>;
@@ -116,7 +121,7 @@ export function createDownloadStore({ items, shelf, device, fetch }: StoreOption
      * this one (the light engine inside the full one) does not hold it back; removing the bigger one
      * takes both.
      */
-    function removable({ entries, present, saved }: Reading, id: string, files: DownloadFile[]) {
+    function removable({ entries, older, present, saved }: Reading, id: string, files: DownloadFile[]) {
         const own = new Set(files.map((file) => file.url));
         const isSaved = saved.some((other) => other.item.id === id);
         const downloading = entries.flatMap(({ item, files: list }) =>
@@ -125,9 +130,11 @@ export function createDownloadStore({ items, shelf, device, fetch }: StoreOption
         const holders = [...saved, ...downloading].filter(
             (other) => other.item.id !== id && !(isSaved && [...other.urls].every((url) => own.has(url))),
         );
-        const urls = files
+        const current = files
             .map((file) => file.url)
             .filter((url) => present.has(url) && !holders.some((other) => other.urls.has(url)));
+        // Copies from before an upgrade serve nothing, whoever shared them.
+        const urls = [...current, ...files.flatMap((file) => older.get(file.url) ?? [])];
         const usedBy = holders.filter((other) => files.some((file) => other.urls.has(file.url)));
         return { urls, usedBy: usedBy.map((other) => other.item.name) };
     }
@@ -152,6 +159,7 @@ export function createDownloadStore({ items, shelf, device, fetch }: StoreOption
                 error: errors.get(item.id) ?? (files ? null : 'Could not read the file list. Try again.'),
                 removable: urls.length > 0,
                 usedBy: saved && urls.length === 0 ? usedBy : [],
+                outdated: !saved && all.some((file) => reading.older.has(file.url)),
                 note,
             };
         }
@@ -214,6 +222,8 @@ export function createDownloadStore({ items, shelf, device, fetch }: StoreOption
                     }),
                 );
             });
+            const replaced = await shelf.older(files.map((file) => file.url));
+            await Promise.all([...replaced.values()].flat().map((url) => shelf.delete(url)));
         } catch (error) {
             if (!signal.aborted) {
                 console.error(`Download ${id}:`, error);

@@ -53,7 +53,7 @@ export function UnlockSettings({ form, kinds, onChange }: UnlockSettingsProps) {
 
     const loadKeyFile = async (file: File | undefined) => {
         if (!file) return;
-        const keys = file.size < 100_000 ? parseIdentities(await file.text()) : [];
+        const keys = parseIdentities(await file.text());
         setFileError(keys.length ? null : `${file.name} has no age secret key in it.`);
         if (keys.length) onChange({ fileKeys: keys });
     };

@@ -18,8 +18,10 @@ export interface Sized {
 
 const VERSION_LINE = 'age-encryption.org/v1\n';
 const ARMOR_BEGIN = '-----BEGIN AGE ENCRYPTED FILE-----';
-/** Text-armored files have to be decoded in one piece. */
-const MAX_ARMORED_BYTES = 50 * 1024 * 1024;
+const ARMOR_END = '-----END AGE ENCRYPTED FILE-----';
+const ARMOR_COLUMNS = 64;
+/** Full lines are whole base64, so about 1 MB of them can be decoded at a time. */
+const ARMOR_BATCH_LINES = 16_384;
 
 export const NOT_AGE_MESSAGE = 'This is not an age file. Choose a file that ends in .age.';
 export const DAMAGED_MESSAGE =
@@ -42,16 +44,63 @@ export async function decrypt(input: Sized, key: Key): Promise<Sized> {
     return { stream, size: stream.size(input.size) };
 }
 
+/** Decodes a text-armored file piece by piece, so its size is not limited by one string. */
+async function decodeArmor(file: Blob): Promise<Blob> {
+    const parts: Blob[] = [];
+    let batch: string[] = [];
+    let rest = '';
+    let began = false;
+    let ended = false;
+    let short = false;
+
+    const flush = () => {
+        if (!batch.length) return;
+        // The library checks and decodes each batch as a small armored file of its own.
+        parts.push(new Blob([new Uint8Array(armor.decode([ARMOR_BEGIN, ...batch, ARMOR_END].join('\n')))]));
+        batch = [];
+    };
+    const take = (raw: string) => {
+        const line = raw.trim();
+        if (!began) {
+            if (line) began = line === ARMOR_BEGIN;
+            if (line && !began) throw new Error(DAMAGED_MESSAGE);
+        } else if (ended) {
+            if (line) throw new Error(DAMAGED_MESSAGE);
+        } else if (line === ARMOR_END) {
+            ended = true;
+        } else {
+            // Only the last line may be shorter than a full one.
+            if (short || line.length > ARMOR_COLUMNS) throw new Error(DAMAGED_MESSAGE);
+            short = line.length < ARMOR_COLUMNS;
+            batch.push(line);
+            if (batch.length === ARMOR_BATCH_LINES) flush();
+        }
+    };
+
+    const reader = file.stream().pipeThrough(new TextDecoderStream()).getReader();
+    for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+        const lines = (rest + chunk.value).split('\n');
+        rest = lines.pop() ?? '';
+        lines.forEach(take);
+        // A file without line breaks is not armored text; stop before it fills the memory.
+        if (rest.length > 1024) throw new Error(DAMAGED_MESSAGE);
+    }
+    take(rest);
+    if (!ended) throw new Error(DAMAGED_MESSAGE);
+    flush();
+    return new Blob(parts);
+}
+
 /** Turns a text-armored file (`age -a`) into the binary form; other files are returned unchanged. */
 export async function unarmor(file: Blob): Promise<Blob> {
     const start = await file.slice(0, 128).text();
     if (!start.trimStart().startsWith(ARMOR_BEGIN)) return file;
-    if (file.size > MAX_ARMORED_BYTES) {
-        throw new Error('This text-armored file is too large for the browser. Open it with the age command line tool.');
-    }
     try {
-        return new Blob([new Uint8Array(armor.decode(await file.text()))]);
-    } catch {
+        return await decodeArmor(file);
+    } catch (error) {
+        if (error instanceof RangeError || (error instanceof DOMException && error.name !== 'InvalidCharacterError')) {
+            throw new Error('This browser ran out of memory reading the file. Open it with the age command line tool.');
+        }
         throw new Error(DAMAGED_MESSAGE);
     }
 }

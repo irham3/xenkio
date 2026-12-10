@@ -11,7 +11,6 @@ import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { useCryptoJob, type Plan, type PlannedOutput } from '../hooks/use-crypto-job';
 import { lockKindOf, NOT_AGE_MESSAGE, parseIdentities, unarmor, type LockKind } from '../lib/age';
-import { canSaveToDisk } from '../lib/destination';
 import { decryptedName, encryptedName, uniqueNames } from '../lib/names';
 import { EMPTY_LOCK, LockSettings, readLock, type LockForm } from './lock-settings';
 import { RunPanel } from './run-panel';
@@ -44,7 +43,8 @@ async function inspect(file: File): Promise<{ item?: Item; keys?: string[]; erro
         const data = await unarmor(file);
         const lock = await lockKindOf(data);
         if (lock) return { item: { id: crypto.randomUUID(), file, data, lock } };
-        const keys = file.size < 100_000 ? parseIdentities(await file.text()) : [];
+        // A key file starts with its keys, so the start is enough to recognise one.
+        const keys = parseIdentities(await file.slice(0, 65_536).text());
         return keys.length ? { keys } : { error: `${file.name}: ${NOT_AGE_MESSAGE}` };
     } catch (error) {
         return { error: `${file.name}: ${error instanceof Error ? error.message : NOT_AGE_MESSAGE}` };
@@ -146,8 +146,6 @@ export default function FileEncryptorTool() {
                 : key.key && { mode, key: key.key, outputs: outputs() };
         if (plan) void run(plan);
     };
-
-    const toDisk = canSaveToDisk(zip ? 1 : items.length);
 
     return (
         <div className="relative mx-auto w-full max-w-3xl space-y-6">
@@ -313,11 +311,6 @@ export default function FileEncryptorTool() {
                             onRun={start}
                             onStartOver={clear}
                         />
-                        <p className="text-sm text-gray-600">
-                            {toDisk
-                                ? 'The result is written straight to disk in small pieces, so large files work.'
-                                : 'This browser keeps the result in memory until you download it, so very large files (over about 1 GB) may fail.'}
-                        </p>
                     </section>
                 </>
             )}

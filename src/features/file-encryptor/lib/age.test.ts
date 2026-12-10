@@ -1,6 +1,6 @@
-import { Encrypter } from 'age-encryption';
+import { armor, Encrypter } from 'age-encryption';
 import { describe, expect, it } from 'vitest';
-import { createKeyPair, DAMAGED_MESSAGE, lockKindOf, parseIdentities, parseRecipients, type Key } from './age';
+import { createKeyPair, DAMAGED_MESSAGE, lockKindOf, parseIdentities, parseRecipients, unarmor, type Key } from './age';
 import { runJob, type Job, type JobEvent } from './job';
 
 // Larger than one 64 KiB age chunk, so the stream has a middle and an end.
@@ -64,6 +64,16 @@ describe('age files', () => {
             expect(result.bytes).toBeUndefined();
             expect(result.error).toBe(DAMAGED_MESSAGE);
         }
+    });
+
+    it('reads text-armored files of any size, with either line ending', async () => {
+        // Over one decoding batch (about 786 KB of binary).
+        const bytes = Uint8Array.from({ length: 2_000_000 }, (_, i) => i % 253);
+        for (const text of [armor.encode(bytes), `\n${armor.encode(bytes).replaceAll('\n', '\r\n')}`]) {
+            expect(new Uint8Array(await (await unarmor(new Blob([text]))).arrayBuffer())).toEqual(bytes);
+        }
+        const cut = armor.encode(bytes).slice(0, 1_000_000);
+        await expect(unarmor(new Blob([cut]))).rejects.toThrow(DAMAGED_MESSAGE);
     });
 
     it('packs several files into one ZIP, keeping both of two equal names', async () => {

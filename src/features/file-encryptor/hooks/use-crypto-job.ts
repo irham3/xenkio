@@ -36,6 +36,7 @@ export function useCryptoJob() {
     const [state, setState] = useState<State>(IDLE);
     const stopRef = useRef<(() => void) | null>(null);
     const runRef = useRef(0);
+    const choosingRef = useRef(false);
 
     const reset = useCallback(() => {
         runRef.current++;
@@ -49,9 +50,14 @@ export function useCryptoJob() {
     /** Call straight from a click: the save dialog needs it. */
     const run = useCallback(
         async (plan: Plan) => {
+            // A second click while the save dialog is open must not start another run.
+            if (choosingRef.current) return;
+            choosingRef.current = true;
             reset();
             const id = runRef.current;
-            const destination = await chooseDestination(plan.outputs.map((output) => output.name));
+            const destination = await chooseDestination(plan.outputs.map((output) => output.name)).finally(
+                () => (choosingRef.current = false),
+            );
             if (!destination || id !== runRef.current) return;
             const outputs = plan.outputs.map((output, i) => ({ ...output, target: destination.handles[i] }));
             setState({ ...IDLE, status: 'running' });

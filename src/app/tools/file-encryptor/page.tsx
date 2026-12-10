@@ -30,7 +30,8 @@ export default function FileEncryptorPage() {
                 'Creates X25519 key pairs and saves them in the age-keygen layout',
                 'Generates six-word passphrases and rates the strength of yours',
                 'Packs several files into one encrypted ZIP, or makes one .age per file',
-                'Writes large files straight to disk in Chromium browsers',
+                'No file size or file count limit; large files are processed in pieces',
+                'Works offline after the app is saved for offline use',
                 'Refuses damaged or changed files',
                 'Runs in your browser; files and keys are not uploaded',
             ]}
@@ -58,7 +59,7 @@ export default function FileEncryptorPage() {
                     },
                     {
                         question: 'How large can a file be?',
-                        answer: 'In Chrome and Edge the result is written to disk while it is processed, so the limit is your free space. Firefox and Safari hold the result in memory until you download it, so very large files may fail.',
+                        answer: 'There is no size or file count limit. Chrome and Edge write the result to disk while it is processed. If another browser runs out of memory, the page says so and what to do.',
                     },
                     {
                         question: 'Is the file name hidden?',

@@ -1,11 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import { CheckCircle, DownloadSimple, LockSimple, LockSimpleOpen } from '@phosphor-icons/react/dist/ssr';
 import { OutputFiles } from '@/components/tools/output-files';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 import { safeName, save } from '@/lib/batch-download';
+import { downloadZipped } from '../lib/zip-download';
 import type { useCryptoJob } from '../hooks/use-crypto-job';
 
 interface RunPanelProps {
@@ -23,6 +25,13 @@ export function RunPanel({ action, job, problem, onRun, onStartOver }: RunPanelP
     const blobs = results.flatMap(({ name, blob }) => (blob ? [{ name, blob }] : []));
     const onDisk = results.filter((result) => !result.blob);
     const Icon = action === 'Encrypt' ? LockSimple : LockSimpleOpen;
+    const [zipError, setZipError] = useState<string | null>(null);
+    const downloadZip = () => {
+        setZipError(null);
+        downloadZipped(blobs, `${action.toLowerCase()}ed-files.zip`).catch(() =>
+            setZipError('This browser ran out of memory making the ZIP. Download the files one by one.'),
+        );
+    };
 
     if (status === 'running') {
         return (
@@ -99,7 +108,18 @@ export function RunPanel({ action, job, problem, onRun, onStartOver }: RunPanelP
                     </Button>
                 </div>
             )}
-            {blobs.length > 1 && <OutputFiles files={blobs} zipName={`${action.toLowerCase()}ed-files.zip`} />}
+            {blobs.length > 1 && (
+                <OutputFiles
+                    files={blobs}
+                    zipName={`${action.toLowerCase()}ed-files.zip`}
+                    onDownloadAll={downloadZip}
+                />
+            )}
+            {zipError && (
+                <p role="alert" className="text-sm text-error-600">
+                    {zipError}
+                </p>
+            )}
 
             {results.length > 0 ? (
                 <Button type="button" variant="outline" onClick={onStartOver}>

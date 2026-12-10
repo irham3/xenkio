@@ -42,6 +42,31 @@ const counted = (input: Sized, add: (bytes: number) => void): Sized => ({
     ),
 });
 
+const OUT_OF_MEMORY = {
+    encrypt:
+        'This browser ran out of memory while holding the result. Use Chrome or Edge, which save straight to disk.',
+    decrypt:
+        'This browser ran out of memory while holding the result. Use Chrome or Edge, or the age command line tool.',
+};
+
+/** Passes a stream on and notes whether it was the stream itself, not the writing, that failed. */
+function watched(stream: ReadableStream<Uint8Array>, failed: () => void): ReadableStream<Uint8Array> {
+    const reader = stream.getReader();
+    return new ReadableStream({
+        async pull(controller) {
+            try {
+                const { done, value } = await reader.read();
+                if (done) controller.close();
+                else controller.enqueue(value);
+            } catch (error) {
+                failed();
+                throw error;
+            }
+        },
+        cancel: (reason) => reader.cancel(reason),
+    });
+}
+
 function writeError(error: unknown): string | null {
     const name = error instanceof DOMException ? error.name : '';
     if (name === 'QuotaExceededError') return 'There is not enough free disk space. Free some space and try again.';
@@ -80,20 +105,25 @@ export async function runJob(job: Job, emit: (event: JobEvent) => void): Promise
             emit({ type: 'failed', index, message: writeError(error) ?? message });
             continue;
         }
+        let sourceFailed = false;
+        const stream = watched(result.stream, () => (sourceFailed = true));
         try {
             if (output.target) {
                 // pipeTo aborts the writable on any error, so a half-checked file is never committed.
-                await result.stream.pipeTo(await output.target.createWritable());
+                await stream.pipeTo(await output.target.createWritable());
                 emit({ type: 'output', index, size: result.size });
             } else {
-                const blob = await new Response(result.stream).blob();
+                const blob = await new Response(stream).blob();
                 emit({ type: 'output', index, size: blob.size, blob });
             }
         } catch (error) {
+            // A failing source means a damaged file when decrypting; anything else is the disk or memory.
             const fallback =
-                job.mode === 'decrypt'
+                sourceFailed && job.mode === 'decrypt'
                     ? DAMAGED_MESSAGE
-                    : 'Could not finish. The file may be too large for this browser’s memory.';
+                    : output.target
+                      ? 'Could not write the file. Check the free disk space and try again.'
+                      : OUT_OF_MEMORY[job.mode];
             emit({ type: 'failed', index, message: writeError(error) ?? fallback });
         }
     }

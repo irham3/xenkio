@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowsClockwise, DownloadSimple, Key as KeyIcon } from '@phosphor-icons/react/dist/ssr';
-import { Choice, CopyButton } from '@/components/shared';
+import { ArrowsClockwise, CaretDown, DownloadSimple, Key as KeyIcon } from '@phosphor-icons/react/dist/ssr';
+import { CopyButton } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -67,31 +67,35 @@ interface LockSettingsProps {
 }
 
 export function LockSettings({ form, onChange }: LockSettingsProps) {
+    const advanced = form.method === 'recipients';
     return (
         <div className="space-y-4">
-            <Choice
-                legend="Open it with"
-                name="lock-method"
-                value={form.method}
-                onChange={(method) => onChange({ method })}
-                options={[
-                    ['passphrase', 'A passphrase'],
-                    ['recipients', 'Public keys'],
-                ]}
-            />
-            {form.method === 'passphrase' ? (
-                <PassphraseLock form={form} onChange={onChange} />
-            ) : (
+            {advanced ? (
                 <KeyLock form={form} onChange={onChange} />
+            ) : (
+                <PassphraseLock form={form} onChange={onChange} />
             )}
+            <button
+                type="button"
+                aria-expanded={advanced}
+                onClick={() => onChange({ method: advanced ? 'passphrase' : 'recipients' })}
+                className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg text-sm font-medium text-primary-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+                {advanced ? 'Use a passphrase instead' : 'Advanced: use public keys instead'}
+                <CaretDown className={cn('size-4', advanced && 'rotate-180')} weight="bold" aria-hidden />
+            </button>
         </div>
     );
 }
 
 function PassphraseLock({ form, onChange }: LockSettingsProps) {
     const [visible, setVisible] = useState(false);
+    const [generated, setGenerated] = useState('');
+    // A generated phrase was never typed, so there is nothing to type again.
+    const isGenerated = generated !== '' && form.passphrase === generated;
     const generate = () => {
         const passphrase = wordPassphrase();
+        setGenerated(passphrase);
         onChange({ passphrase, confirm: passphrase });
         setVisible(true);
     };
@@ -106,23 +110,23 @@ function PassphraseLock({ form, onChange }: LockSettingsProps) {
                 autoComplete="new-password"
             />
             {form.passphrase && <Strength passphrase={form.passphrase} />}
-            <PassphraseField
-                label="Type it again"
-                value={form.confirm}
-                onChange={(confirm) => onChange({ confirm })}
-                visible={visible}
-                autoComplete="new-password"
-            />
+            {!isGenerated && (
+                <PassphraseField
+                    label="Type it again"
+                    value={form.confirm}
+                    onChange={(confirm) => onChange({ confirm })}
+                    visible={visible}
+                    autoComplete="new-password"
+                />
+            )}
             <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" onClick={generate}>
                     <ArrowsClockwise className="mr-2 size-4" weight="bold" aria-hidden />
-                    Generate six words
+                    Generate one for me
                 </Button>
-                {visible && <CopyButton value={form.passphrase} label="Copy passphrase" className="h-11" />}
+                {visible && <CopyButton value={form.passphrase} label="Copy" className="h-11" />}
             </div>
-            <p className="text-sm text-gray-600">
-                There is no reset. Keep the passphrase somewhere safe, such as a password manager.
-            </p>
+            <p className="text-sm text-gray-600">Keep it somewhere safe. It cannot be reset.</p>
         </div>
     );
 }

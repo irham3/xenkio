@@ -6,10 +6,11 @@ import { Button } from '@/components/ui/button';
 import type { Meeting } from '../hooks/use-meeting';
 import { clock } from '../lib/export';
 
-export function RecordView({ meeting }: { meeting: Meeting }) {
+export function RecordView({ meeting, live }: { meeting: Meeting; live: boolean }) {
     const { phase, elapsed, level, segments, names, partial, liveStatus } = meeting;
     const paused = phase === 'paused';
     const end = useRef<HTMLLIElement>(null);
+    const pending = !live ? 'text comes after you stop' : liveStatus ? 'waiting for the model' : 'writing…';
 
     useEffect(() => {
         end.current?.scrollIntoView({ block: 'nearest' });
@@ -51,7 +52,11 @@ export function RecordView({ meeting }: { meeting: Meeting }) {
                     </p>
                 )}
                 {segments.length === 0 && !partial && !liveStatus && (
-                    <p className="text-sm text-gray-600">Text appears here after each sentence. Start talking.</p>
+                    <p className="text-sm text-gray-600">
+                        {live
+                            ? 'Text appears here after each sentence. Start talking.'
+                            : 'Live text is off. The transcript is written after you stop.'}
+                    </p>
                 )}
                 <ol className="space-y-2" aria-live="polite">
                     {segments.map((segment) => (
@@ -59,7 +64,7 @@ export function RecordView({ meeting }: { meeting: Meeting }) {
                             <span className="w-12 shrink-0 tabular-nums text-gray-600">{clock(segment.start)}</span>
                             <p className="min-w-0 text-ink">
                                 <span className="font-semibold">{names[segment.speaker]}: </span>
-                                {segment.text || <span className="text-gray-600">writing…</span>}
+                                {segment.text || <span className="text-gray-600">{pending}</span>}
                             </p>
                         </li>
                     ))}

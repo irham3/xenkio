@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toSrt, toVtt } from '@/features/speech-to-text/lib/subtitles';
 import { SUPPORTED_LANGUAGES } from '@/features/speech-to-text/constants';
 import type { Meeting } from '../hooks/use-meeting';
@@ -26,10 +27,11 @@ interface ReviewViewProps {
     settings: MeetingSettings;
     onChange: (changes: Partial<MeetingSettings>) => void;
     notesModels: ModelOption[] | null;
+    speechModels: ModelOption[] | null;
     onNew: () => void;
 }
 
-export function ReviewView({ meeting, settings, onChange, notesModels, onNew }: ReviewViewProps) {
+export function ReviewView({ meeting, settings, onChange, notesModels, speechModels, onNew }: ReviewViewProps) {
     const { segments, names, notes, writing, task, audioUrl } = meeting;
     const [tab, setTab] = useState('transcript');
     const [activeId, setActiveId] = useState<number | null>(null);
@@ -44,6 +46,18 @@ export function ReviewView({ meeting, settings, onChange, notesModels, onNew }: 
         : model?.supported
           ? { model }
           : null;
+    const [again, setAgain] = useState('');
+    const hasText = segments.some((segment) => segment.text.trim());
+    const transcribeAgain = () => {
+        const next = speechModels?.find((option) => option.id === again);
+        if (next && (!hasText || window.confirm('Replace the transcript? Your edits to the text will be lost.'))) {
+            meeting.retranscribe(next);
+        }
+    };
+    const write = () => {
+        if (!writer || (notes && !window.confirm('Replace the current notes?'))) return;
+        void meeting.writeNotes(writer, language);
+    };
     const language = {
         code: settings.language.split('-')[0],
         name:
@@ -117,14 +131,49 @@ export function ReviewView({ meeting, settings, onChange, notesModels, onNew }: 
                     <TabsTrigger value="map">Mind map</TabsTrigger>
                 </TabsList>
                 <TabsContent value="transcript" className="space-y-4 pt-3">
+                    {segments.length > 0 && !hasText && (
+                        <p role="status" className="rounded-xl bg-washi-deep p-3 text-sm text-ink">
+                            No text yet. Your recording is safe: choose a model below and press Transcribe again.
+                        </p>
+                    )}
                     <TranscriptView meeting={meeting} activeId={activeId} onPlay={play} />
+                    {speechModels && (
+                        <div className="flex flex-wrap items-center gap-2 border-t border-gray-200 pt-4">
+                            <p className="text-sm text-gray-600">{hasText ? 'Text not right?' : 'Speech model'}</p>
+                            <Select value={again} onValueChange={setAgain}>
+                                <SelectTrigger
+                                    className="h-9 w-48 rounded-full border-gray-300 bg-surface text-sm text-ink"
+                                    aria-label="Speech model for a new transcript"
+                                >
+                                    <SelectValue placeholder="Choose a model" />
+                                </SelectTrigger>
+                                <SelectContent className="z-[100] border bg-surface text-ink shadow-medium">
+                                    {speechModels
+                                        .filter((option) => option.supported)
+                                        .map((option) => (
+                                            <SelectItem key={option.id} value={option.id}>
+                                                {option.label}
+                                            </SelectItem>
+                                        ))}
+                                </SelectContent>
+                            </Select>
+                            <Button variant="outline" size="sm" disabled={!again || writing} onClick={transcribeAgain}>
+                                Transcribe again
+                            </Button>
+                        </div>
+                    )}
                     <div className="flex flex-wrap gap-2 border-t border-gray-200 pt-4">
-                        <Button variant="outline" size="sm" onClick={() => copy(transcriptText(segments, names))}>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={!hasText}
+                            onClick={() => copy(transcriptText(segments, names))}
+                        >
                             <Copy className="mr-2 size-4" weight="bold" />
                             Copy
                         </Button>
                         {exports.map(([label, run]) => (
-                            <Button key={label} variant="outline" size="sm" onClick={run}>
+                            <Button key={label} variant="outline" size="sm" disabled={!hasText} onClick={run}>
                                 <DownloadSimple className="mr-2 size-4" weight="bold" />
                                 {label}
                             </Button>
@@ -154,13 +203,14 @@ export function ReviewView({ meeting, settings, onChange, notesModels, onNew }: 
                                     disabled={writing}
                                 />
                             )}
-                            <Button
-                                className="w-full"
-                                disabled={writing || !writer || segments.length === 0}
-                                onClick={() => writer && void meeting.writeNotes(writer, language)}
-                            >
+                            <Button className="w-full" disabled={writing || !writer || !hasText} onClick={write}>
                                 {writing ? 'Writing…' : notes ? 'Write again' : 'Write notes'}
                             </Button>
+                            {writing && (
+                                <Button variant="outline" className="w-full" onClick={meeting.stopNotes}>
+                                    Stop writing
+                                </Button>
+                            )}
                             {writing && task && (
                                 <p role="status" className="text-sm text-gray-600">
                                     {task.label}

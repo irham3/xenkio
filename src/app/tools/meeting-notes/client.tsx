@@ -53,7 +53,7 @@ export default function MeetingNotesClient() {
                 />
             )}
             {(meeting.phase === 'starting' || meeting.phase === 'recording' || meeting.phase === 'paused') && (
-                <RecordView meeting={meeting} />
+                <RecordView meeting={meeting} live={settings.live !== 'none'} />
             )}
             {meeting.phase === 'processing' && (
                 <section className="panel mx-auto max-w-xl space-y-4 p-6">
@@ -75,6 +75,7 @@ export default function MeetingNotesClient() {
                     settings={settings}
                     onChange={update}
                     notesModels={models?.notes ?? null}
+                    speechModels={models?.speech ?? null}
                     onNew={startOver}
                 />
             )}

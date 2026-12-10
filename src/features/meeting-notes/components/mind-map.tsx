@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { DownloadSimple, Minus, Plus } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { download } from '../lib/export';
@@ -35,6 +35,12 @@ export function MindMap({ tree, onSelect }: MindMapProps) {
     const svg = useRef<SVGSVGElement>(null);
     const { nodes, width, height } = useMemo(() => layoutMindMap(tree, collapsed), [tree, collapsed]);
     const full = { width: width + MARGIN * 2, height: height + MARGIN * 2 };
+
+    /** Opens the map shrunk to the width of its box, as far as it stays readable. */
+    const fit = useCallback((box: HTMLDivElement | null) => {
+        const drawing = box?.querySelector('svg')?.viewBox.baseVal;
+        if (box && drawing?.width) setZoom(Math.max(0.5, Math.min(1, box.clientWidth / drawing.width)));
+    }, []);
 
     const activate = (node: MapNode) => {
         if (!node.hasChildren) return onSelect(node.text);
@@ -97,7 +103,10 @@ export function MindMap({ tree, onSelect }: MindMapProps) {
                     </Button>
                 </div>
             </div>
-            <div className="max-h-[34rem] overflow-auto rounded-xl border border-gray-300 bg-white">
+            <div
+                ref={fit}
+                className="max-h-[34rem] overflow-auto rounded-xl border border-gray-300 bg-white dark:bg-[#141414]"
+            >
                 <svg
                     ref={svg}
                     xmlns="http://www.w3.org/2000/svg"
@@ -108,6 +117,8 @@ export function MindMap({ tree, onSelect }: MindMapProps) {
                     fontSize="13"
                     role="group"
                     aria-label="Mind map of the meeting"
+                    // Only the screen is darkened; the saved image keeps its white sheet.
+                    className="dark:invert-[0.92] dark:hue-rotate-180"
                 >
                     <rect x={-MARGIN} y={-MARGIN} width={full.width} height={full.height} fill="#ffffff" />
                     {nodes.map((node) => (
@@ -120,6 +131,8 @@ export function MindMap({ tree, onSelect }: MindMapProps) {
                             tabIndex={0}
                             aria-expanded={node.hasChildren ? !node.collapsed : undefined}
                             className="cursor-pointer focus-visible:outline-2 focus-visible:outline-brand"
+                            // A pointer click should not leave a focus ring behind.
+                            onMouseDown={(event) => event.preventDefault()}
                             onClick={() => activate(node)}
                             onKeyDown={(event) => {
                                 if (event.key !== 'Enter' && event.key !== ' ') return;

@@ -83,6 +83,11 @@ export function SetupView({ settings, onChange, speech, notes, callSupported, on
                 <p className="rounded-xl bg-washi-deep p-3 text-sm text-gray-700">
                     Tell everyone that you are recording before you start.
                 </p>
+                {!settings.mic && !call && (
+                    <p role="status" className="text-sm text-danger">
+                        Turn on the microphone or call audio to record.
+                    </p>
+                )}
                 <div className="flex flex-col gap-2">
                     <Button size="lg" onClick={onRecord} disabled={!ready}>
                         <Microphone className="mr-2 size-4" weight="bold" />

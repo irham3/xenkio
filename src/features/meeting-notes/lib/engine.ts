@@ -10,12 +10,27 @@ export interface Engine {
     dispose(): void;
 }
 
+function explain(message: string): string {
+    // A bare number is how the runtime reports that it ran out of memory.
+    if (/^\d+$/.test(message)) return 'Not enough memory for this model. Choose a smaller one.';
+    if (/network|failed to fetch|load failed/i.test(message)) {
+        return 'The model download was interrupted. Check your connection and try again.';
+    }
+    return message;
+}
+
 /**
  * One model in its own worker, so disposing it frees all of its memory before the next one loads.
  * Calls are answered one at a time, in order.
  */
 export async function createEngine(spec: ModelSpec, onProgress?: (percent: number) => void): Promise<Engine> {
     await whenCachingReady();
+    // A dropped download or a first run that is short on memory often works the second time,
+    // and files that already arrived are not downloaded again.
+    return startEngine(spec, onProgress).catch(() => startEngine(spec, onProgress));
+}
+
+async function startEngine(spec: ModelSpec, onProgress?: (percent: number) => void): Promise<Engine> {
     const worker = new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module' });
     const files = new Map<string, { loaded: number; total: number }>();
     let waiting: { resolve: (r: EngineResponse & { type: 'done' }) => void; reject: (e: Error) => void } | null = null;
@@ -24,10 +39,7 @@ export async function createEngine(spec: ModelSpec, onProgress?: (percent: numbe
     let disposed = false;
 
     const fail = (message: string) => {
-        // A bare number is how the runtime reports that it ran out of memory.
-        waiting?.reject(
-            new Error(/^\d+$/.test(message) ? 'Not enough memory for this model. Choose a smaller one.' : message),
-        );
+        waiting?.reject(new Error(explain(message)));
         waiting = null;
     };
     worker.onerror = () => fail('The model stopped. This device may not have enough memory.');

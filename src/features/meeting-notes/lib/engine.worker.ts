@@ -27,6 +27,8 @@ async function load(spec: ModelSpec): Promise<Run> {
     transformers.env.useBrowserCache = false;
     const options = {
         device: spec.device,
+        // The runtime logs routine placement notes as errors; keep real errors only.
+        session_options: { logSeverityLevel: 3 as const },
         dtype: spec.dtype,
         progress_callback: (info: { status: string; file?: string; loaded?: number; total?: number }) => {
             if (info.status === 'progress' && info.file?.includes('.onnx')) {

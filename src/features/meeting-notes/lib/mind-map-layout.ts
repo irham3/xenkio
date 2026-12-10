@@ -6,6 +6,7 @@ export const LINE_HEIGHT = 18;
 const PADDING = 9;
 const GAP = 12;
 const LINE_CHARS = 28;
+const MAX_LINES = 10;
 
 export interface MapNode {
     id: string;
@@ -37,7 +38,8 @@ export function wrap(text: string, size = LINE_CHARS): string[] {
         }
     }
     if (line) lines.push(line);
-    return lines.length > 4 ? [...lines.slice(0, 3), `${lines[3].slice(0, size - 1)}…`] : lines;
+    if (lines.length <= MAX_LINES) return lines;
+    return [...lines.slice(0, MAX_LINES - 1), `${lines[MAX_LINES - 1].slice(0, size - 1)}…`];
 }
 
 /** A left-to-right tree: leaves stack downwards and each parent sits beside the middle of its children. */

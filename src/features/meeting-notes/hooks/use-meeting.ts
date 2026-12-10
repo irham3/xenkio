@@ -77,6 +77,10 @@ export function useMeeting() {
     const pendingPartial = useRef(false);
     const lastPartial = useRef(0);
     const nextId = useRef(0);
+    /** Set when a better model will rewrite everything, so waiting live work can be dropped. */
+    const skipLive = useRef(false);
+    /** Raised to abandon the notes being written. */
+    const writing_ = useRef(0);
 
     const publish = useCallback(() => setSegments([...list.current]), []);
 
@@ -113,6 +117,7 @@ export function useMeeting() {
         liveQueue.current = Promise.resolve();
         pendingPartial.current = false;
         nextId.current = 0;
+        skipLive.current = false;
         setPhase('idle');
         setSegments([]);
         setNames({});
@@ -152,7 +157,7 @@ export function useMeeting() {
                     liveQueue.current = liveQueue.current
                         .then(async () => {
                             const model = engine.current;
-                            if (id !== run.current || !model || !settings.current) return;
+                            if (id !== run.current || skipLive.current || !model || !settings.current) return;
                             await transcribeSegment(segment, model, settings.current.language);
                             setPartial('');
                         })
@@ -234,9 +239,14 @@ export function useMeeting() {
             setPartial('');
             segmenters.current.forEach((segmenter) => segmenter.flush());
             if (tracks.current.size > 0) setAudioUrl(URL.createObjectURL(toWav([...tracks.current.values()])));
+            skipLive.current = options.final !== null && options.final.id !== options.live?.id;
+            let failed = false;
             try {
-                setTask({ label: 'Finishing the live text', percent: null });
-                await liveQueue.current;
+                // Waiting for the live model is pointless when a better one rewrites everything.
+                if (!skipLive.current) {
+                    setTask({ label: 'Finishing the live text', percent: null });
+                    await liveQueue.current;
+                }
                 if (id !== run.current) return;
 
                 const missing = list.current.some((s) => !s.text);
@@ -261,12 +271,16 @@ export function useMeeting() {
                 if (options.separateSpeakers) await assignSpeakers(id, options);
             } catch (error) {
                 if (id !== run.current) return;
-                toast.error('Processing stopped early', { description: message(error) });
+                failed = true;
+                toast.error('Processing stopped early', {
+                    description: `${message(error)} You can use "Transcribe again" below.`,
+                });
             }
             if (id !== run.current) return;
             engine.current?.dispose();
             engine.current = null;
-            list.current = list.current.filter((s) => s.text);
+            // After a failure the empty sentences stay, so they can be transcribed again.
+            if (!failed) list.current = list.current.filter((s) => s.text);
             publish();
             setTask(null);
             setPhase('review');
@@ -292,7 +306,7 @@ export function useMeeting() {
             setLiveStatus(`Downloading the live model (once): ${percent}%`),
         ).then(
             (created) => {
-                if (id !== run.current) return created.dispose();
+                if (id !== run.current || skipLive.current) return created.dispose();
                 engine.current = created;
                 setLiveStatus('');
             },
@@ -380,9 +394,29 @@ export function useMeeting() {
         [begin, feed, finish, reset],
     );
 
+    /** Rewrites the whole transcript from the recording with another speech model. */
+    const retranscribe = useCallback(
+        (model: ModelOption) => {
+            if (!settings.current) return;
+            settings.current = { ...settings.current, live: null, final: model };
+            void finish(run.current);
+        },
+        [finish],
+    );
+
+    const stopNotes = useCallback(() => {
+        writing_.current++;
+        notesModel.current?.dispose();
+        notesModel.current = null;
+        setWriting(false);
+        setTask(null);
+    }, []);
+
     const writeNotes = useCallback(
         async (writer: NotesWriter, language: NotesLanguage) => {
             const id = run.current;
+            const attempt = ++writing_.current;
+            const stale = () => id !== run.current || attempt !== writing_.current;
             setWriting(true);
             try {
                 let llm: Pick<Engine, 'generate' | 'dispose'>;
@@ -391,17 +425,14 @@ export function useMeeting() {
                 } else {
                     const loading = 'Downloading the notes model (once)';
                     setTask({ label: loading, percent: 0 });
-                    const load = () =>
-                        createEngine(writer.model.spec, (percent) => setTask({ label: loading, percent }));
-                    // Downloading and starting at once can run out of memory; once saved, starting alone often fits.
-                    llm = await load().catch(load);
+                    llm = await createEngine(writer.model.spec, (percent) => setTask({ label: loading, percent }));
                 }
-                if (id !== run.current) return llm.dispose();
+                if (stale()) return llm.dispose();
                 notesModel.current = llm;
                 let draft = '';
                 const stream = (text: string) => {
                     draft += text;
-                    if (id === run.current) setNotes(draft);
+                    if (!stale()) setNotes(draft);
                 };
                 const chunks = chunkLines(
                     transcriptLines(list.current, { ...channelName, ...names }),
@@ -418,11 +449,11 @@ export function useMeeting() {
                 }
                 setTask({ label: 'Writing the notes', percent: null });
                 const result = await llm.generate(notesPrompt(source, language), 800, stream);
-                if (id === run.current) setNotes(result);
+                if (!stale()) setNotes(result);
             } catch (error) {
-                if (id === run.current) toast.error('Could not write the notes', { description: message(error) });
+                if (!stale()) toast.error('Could not write the notes', { description: message(error) });
             } finally {
-                if (id === run.current) {
+                if (!stale()) {
                     notesModel.current?.dispose();
                     notesModel.current = null;
                     setWriting(false);
@@ -450,6 +481,8 @@ export function useMeeting() {
         togglePause,
         openFile,
         writeNotes,
+        stopNotes,
+        retranscribe,
         reset,
         setNotes,
         renameSpeaker: (key: string, name: string) => setNames((current) => ({ ...current, [key]: name })),

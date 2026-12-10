@@ -15,6 +15,8 @@ export interface CompressionResult {
     size: number;
     /** The result held in memory; null when the file was written straight to disk. */
     blob: Blob | null;
+    /** The result for the preview: the blob, or the file just written to disk, which is read lazily. */
+    preview: Blob;
     /** Name of the file written to the chosen folder, when written straight to disk. */
     savedAs: string | null;
     fileName: string;

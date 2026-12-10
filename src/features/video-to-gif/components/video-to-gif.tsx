@@ -8,6 +8,7 @@ import { DriveLinkImport } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { BatchList } from '@/components/tools/batch-list';
+import { GifCompare, PreviewDialog } from '@/components/tools/media-preview';
 import { downloadAll } from '@/lib/batch-download';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { useFFmpegEngine } from '@/features/video-compressor/hooks/use-ffmpeg-engine';
@@ -41,7 +42,8 @@ const PRESETS: Preset[] = [
 ];
 
 /** What a finished file shows: its size and the way to get it. */
-function DoneSummary({ result, original }: { result: GifResult; original: number }) {
+function DoneSummary({ result, file }: { result: GifResult; file: File }) {
+    const original = file.size;
     const save = () => void downloadAll([{ name: result.fileName, blob: result.blob }], result.fileName);
     return (
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
@@ -51,6 +53,9 @@ function DoneSummary({ result, original }: { result: GifResult; original: number
                     <span className="ml-1 text-amber-700">(GIFs are often larger than video)</span>
                 )}
             </p>
+            <PreviewDialog name={file.name}>
+                <GifCompare before={file} after={result.blob} />
+            </PreviewDialog>
             <button type="button" onClick={save} className="btn-primary text-sm">
                 <DownloadSimple className="w-4 h-4" weight="bold" />
                 Download
@@ -201,9 +206,7 @@ export function VideoToGif() {
                         </p>
                         <BatchList
                             items={items}
-                            renderDone={(item) =>
-                                item.result && <DoneSummary result={item.result} original={item.file.size} />
-                            }
+                            renderDone={(item) => item.result && <DoneSummary result={item.result} file={item.file} />}
                             onRemove={remove}
                             onRetry={retry}
                             onCancel={cancelOne}

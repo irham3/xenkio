@@ -592,6 +592,62 @@ html.dark .theme-fixed.bg-gray-800 {
     }
 }
 
+/* Navigation: paper folders. The tape rule sits under a group label, never behind its text. */
+.tape-rule {
+    display: inline-block;
+    border-bottom: 4px solid #ffd666;
+    font-weight: 700;
+}
+.dark .tape-rule {
+    border-color: #c99a3a;
+}
+.folder-tile {
+    position: relative;
+    border-radius: 3px 12px 12px;
+}
+.folder-tile::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -8px;
+    width: 44%;
+    height: 9px;
+    border-radius: 8px 12px 0 0;
+    background: inherit;
+}
+.menu-sheet {
+    clip-path: polygon(
+        0 14px,
+        4% 4px,
+        9% 12px,
+        15% 2px,
+        21% 10px,
+        28% 0,
+        35% 9px,
+        41% 3px,
+        48% 13px,
+        55% 1px,
+        62% 10px,
+        68% 3px,
+        75% 13px,
+        82% 2px,
+        88% 11px,
+        94% 3px,
+        100% 9px,
+        100% 100%,
+        0 100%
+    );
+}
+.search-dialog::backdrop {
+    background: rgb(5 15 25 / 0.55);
+}
+/* The page stays put behind an open sheet; Lenis stops with it (autoToggle). */
+html:has(.search-dialog[open]),
+html:has(.menu-sheet:popover-open) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+}
+
 /* The torn strip of paper under the second line of the homepage headline. */
 .hero-tape {
     isolation: isolate;

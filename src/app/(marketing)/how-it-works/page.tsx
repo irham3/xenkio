@@ -49,8 +49,8 @@ export default function HowItWorksPage() {
                     <section data-reveal="" className="flex flex-col gap-3">
                         <h2 className="text-2xl font-semibold text-gray-950">What is Xenkio?</h2>
                         <p className="leading-relaxed text-gray-600">
-                            Xenkio is a website with {TOOLS.length} free tools for PDFs, images, video, text and code.
-                            There is no account to create. File tools such as{' '}
+                            Xenkio is a free, open source website with tools for PDFs, images, video, audio, text and
+                            code. There is no account to create and no daily limit. File tools such as{' '}
                             <Link href="/tools/merge-pdf" className="text-primary-700 hover:text-primary-800">
                                 Merge PDF
                             </Link>{' '}

@@ -13,7 +13,7 @@ const fontSans = Gabarito({ subsets: ['latin', 'latin-ext'], variable: '--font-g
 const fontMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
 
 const SITE_DESCRIPTION =
-    'Free tools for PDFs, images, video and code that run in your browser. Files are processed on your device, with no upload and no sign-up.';
+    'Free, open source tools for PDFs, images, video and code. Your files are processed on your device: no upload, no sign-up, no daily limit, no ads.';
 
 export const metadata: Metadata = {
     metadataBase: new URL('https://xenkio.com'),
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
         siteName: 'Xenkio',
         images: [
             {
-                url: '/og-image.jpg?v=3',
+                url: '/og-image.jpg?v=4',
                 width: 1200,
                 height: 630,
                 alt: 'Xenkio: your files stay on your device',
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
             },
         ],
     },
-    twitter: { card: 'summary_large_image', images: ['/og-image.jpg?v=3'] },
+    twitter: { card: 'summary_large_image', images: ['/og-image.jpg?v=4'] },
     robots: { index: true, follow: true },
     alternates: { canonical: './' },
     applicationName: 'Xenkio',

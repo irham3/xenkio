@@ -34,10 +34,7 @@ export function Shelves() {
                                     className="mb-3 h-3 w-11"
                                     style={{ backgroundColor: CATEGORY_COLORS[category.id] }}
                                 />
-                                <h3 className="flex items-baseline gap-2 text-xl font-semibold text-ink">
-                                    <span className="flex-1">{category.name}</span>
-                                    <span className="font-mono text-xs font-medium text-gray-600">{tools.length}</span>
-                                </h3>
+                                <h3 className="text-xl font-semibold text-ink">{category.name}</h3>
                                 <ul className="mt-3 flex-1">
                                     {tools.slice(0, 5).map((tool) => (
                                         <li key={tool.id} className="border-b border-dashed border-gray-200">
@@ -59,7 +56,7 @@ export function Shelves() {
                                     href={`/tools#${category.id}`}
                                     className="pt-4 text-sm font-semibold text-primary-800 hover:text-ink"
                                 >
-                                    All {tools.length} in {category.name}
+                                    All of {category.name}
                                 </Link>
                             </li>
                         );
@@ -69,7 +66,7 @@ export function Shelves() {
                     href="/tools"
                     className="flex h-13 items-center self-center rounded-full bg-solid px-8 font-semibold text-white transition-colors hover:bg-solid-hover"
                 >
-                    Show all {TOOLS.length} tools
+                    Show all tools
                 </Link>
             </ScrollReveal>
         </section>

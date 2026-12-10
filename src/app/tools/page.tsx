@@ -10,14 +10,15 @@ import { toolSlug } from '@/lib/tool-slug';
 
 export const metadata: Metadata = {
     title: 'All free browser tools',
-    description: 'Browse every Xenkio tool for PDFs, images, video, text and development. Free, with no sign-up.',
+    description:
+        'Find the Xenkio tool for your job: PDF, image, video, audio, text and developer tools that run on your device. Free, no sign-up.',
 };
 
 export default function ToolsPage() {
     return (
         <div className="mx-auto flex max-w-[74rem] flex-col gap-10 px-4 py-12 sm:px-8">
             <div className="flex flex-col gap-4">
-                <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-5xl">All {TOOLS.length} tools</h1>
+                <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-5xl">All tools</h1>
             </div>
             <CategoryNav
                 items={CATEGORIES.map((category) => ({

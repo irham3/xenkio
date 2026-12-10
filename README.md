@@ -8,7 +8,8 @@
 </p>
 
 <p align="center">
-  Free tools for PDFs, images, video, text and code that run in your browser.<br>
+  Edit PDFs, photos, video, audio and code in your browser. Your files stay on your device.<br>
+  No upload, no account, no daily limit, no ads.<br>
   <a href="https://xenkio.com"><strong>xenkio.com</strong></a>
 </p>
 
@@ -27,30 +28,62 @@
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-![Xenkio: your files stay on your device](public/og-image.jpg)
+![Xenkio home page: search for a job and open the tool](public/og-image.jpg)
 
-## What it is
-
-Xenkio is a static web app with 144 tools. There is no account, no paid tier and no application server: your browser does the work, so the files you open are processed on your own device.
-
-Most online PDF and image sites upload your file to their server, cap how many files you can process, and ask for an account or a subscription past that. Xenkio does the same jobs in the tab, with no limit, and you can run your own copy with one Docker command.
+You have a contract to sign, a bank statement to black out, or a clip that is too big to email. The usual route is to upload it to a stranger's server and hope it gets deleted. Xenkio brings the code to the file: the page loads, your own processor does the work, and you download the result.
 
 ![Merge PDF merging three files after the network is switched off](docs/demo/merge-pdf-offline.gif)
 
-<sub>Merge PDF on xenkio.com with the network switched off after the page loads. The files are merged in the tab and nothing is uploaded.</sub>
+<sub>Merge PDF with the network switched off after the page loads. The three files are merged in the tab.</sub>
 
-| Category | Tools | Examples |
-|---|---:|---|
-| Media and images | 26 | Compress, resize, background remover, video editor, AI upscaler |
-| Developer tools | 25 | JSON formatter, CSV editor, JWT debugger, regex tester |
-| PDF and documents | 22 | Merge, split, organize pages, redact, sign, PDF to Word |
-| Text utilities | 18 | Diff checker, case converter, Markdown editor, word counter |
-| Security and privacy | 14 | Password generator, text encryptor, hashes, TOTP |
-| Design tools | 13 | Palettes, gradients, contrast checker, flexbox generator |
-| Web and SEO | 13 | Meta tags, sitemap, schema markup, DNS lookup |
-| Calculators | 13 | Age, BMI, unit, subnet, scientific |
+## Why Xenkio
 
-The full registry is in [`src/data/tools.ts`](src/data/tools.ts).
+- **Private by construction.** There is no application server to send your documents to. Open the network tab and check.
+- **No meter.** No daily task count, no file-count cap, no watermark added to your results, no paid tier. The practical ceiling is your device's memory.
+- **Real work, beyond format converters.** Edit the text already inside a PDF, redact so the words are really gone, trim video without re-encoding, remove noise from audio.
+- **AI that runs locally.** Background removal, image upscaling, speech to text and face blurring download their model once, then run on your machine.
+- **Works offline.** Save the tools you need and use them with no connection.
+- **Yours to keep.** The source is AGPL-3.0 and one Docker command runs the whole site on your own hardware.
+
+![Edit PDF changing a line of text that is already in a statement](docs/demo/edit-pdf.gif)
+
+<sub>Edit PDF. Click a line that is already in the document and type over it.</sub>
+
+![Redact PDF removing account details from a statement](docs/demo/redact-pdf.gif)
+
+<sub>Redact PDF. The marked text is removed from the file, so it cannot be copied back out.</sub>
+
+## How it compares
+
+| | Xenkio | [iLovePDF](https://www.ilovepdf.com/pricing) free | [Smallpdf](https://smallpdf.com/blog/smallpdf-free-vs-pro-plan-comparison) free |
+|---|---|---|---|
+| Where your file is processed | On your device | On their servers | On their servers, [deleted after an hour for most tools](https://smallpdf.com/support) |
+| Free use | No daily limit | Limited tools and processing | Limited downloads |
+| Account or paid plan | None | Premium for full access | Pro for full access |
+| Also covers images, video, audio and code | Yes | Mainly documents | Mainly documents |
+| Works offline | Yes, after saving the tools | Not in the browser version | Not in the browser version |
+| Source code and self-hosting | Open, Docker image | Closed | Closed |
+
+<sub>Competitor details are taken from their own pages as of December 2026 and can change.</sub>
+
+**Where those services are the better choice:** you need team accounts, polished mobile apps, to collect signatures from other people, or to push very large files through a weak phone. A server can do that heavy lifting; a browser tab is limited by your device.
+
+**Compared with other offline tool sites,** do not judge by the length of the tool list. Check three things: can you read the source, can you run it yourself, and does it say plainly what still touches the network? Xenkio is open source, ships a Docker image, and lists every exception below.
+
+## What you can do
+
+| Category | Examples |
+|---|---|
+| PDF and documents | Edit text, merge, split, organize pages, redact, sign, watermark, PDF to Word |
+| Media and images | Background remover, AI upscaler, compress, video editor, audio editor, screenshot framing |
+| Developer tools | JSON formatter, CSV editor with SQL, JWT debugger, regex tester |
+| Text utilities | Diff checker, case converter, Markdown editor, word counter |
+| Security and privacy | File encryption (age), password generator, hashes, TOTP |
+| Design tools | Palettes, gradients, contrast checker, flexbox generator |
+| Web and SEO | Meta tags, sitemap, schema markup, DNS lookup |
+| Calculators | Age, BMI, unit, subnet, scientific |
+
+[Browse them all](https://xenkio.com/tools), or read the registry in [`src/data/tools.ts`](src/data/tools.ts).
 
 ## What uses the network
 

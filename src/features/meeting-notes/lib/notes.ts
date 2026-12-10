@@ -75,7 +75,8 @@ export function parseOutline(markdown: string, title: string): OutlineNode {
     let stack: { depth: number; node: OutlineNode }[] = [{ depth: 0, node: root }];
     let headingDepth = 0;
     for (const line of markdown.split('\n')) {
-        const heading = /^(#{1,6})\s+(.*)/.exec(line);
+        // Small models often write a heading as a line of bold text.
+        const heading = /^(#{1,6})\s+(.*)/.exec(line) ?? /^(\*\*)([^*]+)\*\*:?\s*$/.exec(line);
         const bullet = /^(\s*)(?:[-*•]|\d+[.)])\s+(.*)/.exec(line);
         let depth: number;
         let text: string;

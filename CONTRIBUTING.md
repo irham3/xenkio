@@ -45,7 +45,11 @@ Versions follow [Semantic Versioning](https://semver.org/) and are tagged `vX.Y.
 
 Other types, such as `docs:` or `chore:`, do not cause a release on their own.
 
-After changes reach `master`, [release-please](https://github.com/googleapis/release-please) opens or updates a release pull request with the new version and [changelog](CHANGELOG.md). Merging it creates the tag and the GitHub release. Do not edit the version or create tags by hand.
+After changes reach `master`, [release-please](https://github.com/googleapis/release-please) opens or updates a release pull request with the new version and [changelog](CHANGELOG.md). Merging it creates the tag, the GitHub release and the Docker image. Do not edit the version or create tags by hand.
+
+Pull requests are squash merged, so the pull request title is the commit release-please reads. A check rejects titles that are not [Conventional Commits](https://www.conventionalcommits.org/).
+
+The release pull request merges itself when the repository has auto-merge enabled and a `RELEASE_PLEASE_TOKEN` secret: a fine-grained token for this repository with read and write access to contents and pull requests. Without the secret, a maintainer approves and merges it.
 
 ## License of contributions
 

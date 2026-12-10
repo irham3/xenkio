@@ -2,6 +2,7 @@ import type { InferenceSession, Tensor } from 'onnxruntime-web';
 import { MODEL_SCALE, SMALL_TILE_WINDOW, TILE_BLEND, TILE_MARGIN, TILE_WINDOW, UPSCALE_MODELS } from '../constants';
 import type { Device, UpscaleJob, UpscaleModelId, WorkerRequest, WorkerResponse } from '../types';
 import { outputSizeProblem } from './limits';
+import { outputSize } from './tiles';
 import { upscalePixels, type TileOptions } from './upscale';
 
 type Ort = typeof import('onnxruntime-web');
@@ -128,8 +129,8 @@ async function readPixels(image: Blob, job: UpscaleJob): Promise<Picture> {
         throw new Error('This file could not be opened as an image. Try a PNG, JPEG or WebP file.');
     }
     const { width, height } = bitmap;
-    // Checked before the pixels are copied, so a huge picture gets this answer and not a memory error.
-    const problem = outputSizeProblem(width, height, scaleFor(job, width));
+    // Checked before any work, so a picture the browser cannot save fails now and not minutes later.
+    const problem = outputSizeProblem(outputSize(width, height, scaleFor(job, width)));
     if (problem) {
         bitmap.close();
         throw new Error(problem);

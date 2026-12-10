@@ -44,7 +44,6 @@ import { Preview, type PreviewHandle } from './preview';
 import { Timeline } from './timeline';
 
 const ACCEPT = { 'video/*': ['.mp4', '.m4v', '.mov', '.webm', '.mkv'] };
-const DRIVE_MAX_BYTES = 1024 * 1024 * 1024;
 const SHEET_SIZES = [6, 9, 12, 16];
 const MIN_CUT = 0.1;
 
@@ -543,7 +542,7 @@ export function VideoEditor() {
                             {openError}
                         </p>
                     )}
-                    <DriveLinkImport maxBytes={DRIVE_MAX_BYTES} onFile={(next) => void open(next)} />
+                    <DriveLinkImport onFile={(next) => void open(next)} />
                 </div>
             ) : (
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">

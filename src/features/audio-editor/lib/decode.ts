@@ -2,9 +2,6 @@ import { ALL_FORMATS, BlobSource, Input } from 'mediabunny';
 import { extractWithEngine, type EngineJob } from './engine';
 import { frameCount, type Pcm } from './pcm';
 
-/** Most samples (frames × channels) the editor holds: 30 minutes of 48 kHz stereo, about 690 MB. */
-export const MAX_SAMPLES = 48_000 * 2 * 60 * 30;
-
 /** Files above this are not read whole into memory; ffmpeg reads them in parts instead. */
 const BROWSER_DECODE_LIMIT = 400 * 1024 * 1024;
 
@@ -12,9 +9,15 @@ const DEFAULT_RATE = 48_000;
 
 export class AudioReadError extends Error {}
 
-const TOO_LONG = new AudioReadError(
-    'This is longer than the editor can hold in memory (about 30 minutes of stereo). Cut it into shorter parts with another app first.',
-);
+/** Past this many samples (4 bytes each) a failed decode is most likely out of memory, not a bad file. */
+const MEMORY_SUSPECT_SAMPLES = 100_000_000;
+
+function outOfMemory(samples: number): AudioReadError {
+    const size = ((samples * 4) / 1024 ** 3).toFixed(1);
+    return new AudioReadError(
+        `This sound needs about ${size} GB of memory and the browser could not provide it. Close other tabs, or cut the file into shorter parts first.`,
+    );
+}
 const NO_AUDIO = new AudioReadError('This file has no sound track to edit.');
 const UNREADABLE = new AudioReadError(
     'This file could not be read. It may be damaged or use a codec this browser lacks; convert it to a common format such as MP4, MP3 or WAV first.',
@@ -72,7 +75,6 @@ export async function decodeFile(file: File, sampleRate: number | null, job: Eng
     job.signal.throwIfAborted();
     const rate = sampleRate ?? info?.sampleRate ?? DEFAULT_RATE;
     const channels = Math.min(2, info?.channels ?? 2);
-    if (info && info.duration * rate * channels > MAX_SAMPLES) throw TOO_LONG;
 
     let pcm = file.size <= BROWSER_DECODE_LIMIT ? await decodeInBrowser(file, rate) : null;
     job.signal.throwIfAborted();
@@ -82,10 +84,10 @@ export async function decodeFile(file: File, sampleRate: number | null, job: Eng
         } catch (err) {
             if (job.signal.aborted) throw err;
             console.error('Audio decode failed', err);
-            throw UNREADABLE;
+            const samples = info ? info.duration * rate * channels : 0;
+            throw samples > MEMORY_SUSPECT_SAMPLES || err instanceof RangeError ? outOfMemory(samples) : UNREADABLE;
         }
     }
     if (frameCount(pcm) === 0) throw NO_AUDIO;
-    if (frameCount(pcm) * pcm.channels.length > MAX_SAMPLES) throw TOO_LONG;
     return pcm;
 }

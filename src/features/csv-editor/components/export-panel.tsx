@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Choice } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 import { DELIMITERS } from '../lib/delimiter';
-import { EXPORT_FORMATS, MARKDOWN_ROW_LIMIT, type ExportFormat, type ExportSettings } from '../lib/export';
+import { EXPORT_FORMATS, type ExportFormat, type ExportSettings } from '../lib/export';
 import { viewClauses, type TableInfo, type ViewState } from '../lib/studio';
 import type { SqlDialect } from '../lib/writers';
 import { SelectField } from './table-bar';
@@ -140,12 +140,6 @@ export function ExportPanel({ table, view, onExport, disabled }: ExportPanelProp
                         onChange={(createTable) => setSql({ ...sql, createTable })}
                     />
                 </div>
-            )}
-            {format === 'markdown' && table.rows > MARKDOWN_ROW_LIMIT && (
-                <p className="text-sm text-gray-600">
-                    Markdown tables are for reading, so only the first{' '}
-                    <span className="font-mono">{MARKDOWN_ROW_LIMIT.toLocaleString()}</span> rows are written.
-                </p>
             )}
             {narrowed && (
                 <Check

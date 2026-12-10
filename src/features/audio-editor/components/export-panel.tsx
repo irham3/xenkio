@@ -18,12 +18,17 @@ interface ExportPanelProps {
     pcm: Pcm;
     sourceName: string;
     /** Total size and length of the files that were opened. */
-    before: { size: number; duration: number };
+    before: { size: number; duration: number; loudness: number | null };
+    /** Loudness of the audio as it is now: undefined while measuring, null when it cannot be measured. */
+    loudness: number | null | undefined;
     busy: BusyState | null;
     onCancel: () => void;
     defaultFormat: ExportFormat;
     onExport: (format: ExportFormat, bitrate: number) => Promise<ExportResult | null>;
 }
+
+const lufs = (value: number | null | undefined) =>
+    value === undefined ? 'measuring' : value === null ? 'not measured' : value.toFixed(1);
 
 const save = (result: ExportResult) => void downloadAll([{ name: result.name, blob: result.blob }], result.name);
 
@@ -96,6 +101,12 @@ export function ExportPanel(props: ExportPanelProps) {
                     <dt className="text-gray-600">Length</dt>
                     <dd className="font-mono tabular-nums text-ink">
                         {formatDuration(before.duration)} → {formatDuration(after)}
+                    </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3 border-b border-dashed border-gray-200 py-2">
+                    <dt className="text-gray-600">Loudness</dt>
+                    <dd className="font-mono tabular-nums text-ink">
+                        {lufs(before.loudness)} → {lufs(props.loudness)} LUFS
                     </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-3 border-b border-dashed border-gray-200 py-2">

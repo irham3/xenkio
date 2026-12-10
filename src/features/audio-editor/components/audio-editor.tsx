@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { cn } from '@/lib/utils';
 import { useAudioEditor } from '../hooks/use-audio-editor';
-import { usePeaks } from '../hooks/use-peaks';
+import { useAnalysis } from '../hooks/use-analysis';
 import { usePlayback } from '../hooks/use-playback';
 import { FRAMES_PER_PEAK } from '../lib/peaks';
 import { setEdge } from '../lib/region';
@@ -111,7 +111,8 @@ function PositionReadout({
 export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
     const editor = useAudioEditor();
     const { pcm, duration, selection, playhead, busy, edits } = editor;
-    const peaks = usePeaks(pcm);
+    const analysis = useAnalysis(pcm);
+    const peaks = analysis?.peaks ?? null;
     const shortcutsId = useId();
     const [viewWidth, setViewWidth] = useState(0);
     const [zoom, setZoom] = useState(1);
@@ -505,6 +506,7 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
                                 onFadeIn={edits.fadeIn}
                                 onFadeOut={edits.fadeOut}
                                 onGain={edits.gain}
+                                onDenoise={() => void edits.denoise()}
                                 onNormalize={(target) => void edits.normalize(target)}
                                 onSpeed={(rate) => void edits.speed(rate)}
                                 onRemoveSilence={edits.removeSilence}
@@ -520,6 +522,7 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
                             pcm={pcm}
                             sourceName={sourceName}
                             before={editor.before}
+                            loudness={analysis ? analysis.loudness : undefined}
                             busy={busy}
                             onCancel={editor.cancel}
                             defaultFormat="mp3"

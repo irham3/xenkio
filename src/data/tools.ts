@@ -480,7 +480,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '170',
         title: 'Audio Editor',
-        description: 'Trim, fade, join, speed up and normalise audio, then save it as MP3, WAV, M4A, Ogg or FLAC',
+        description: 'Trim, join, reduce noise and set loudness, then save as MP3, WAV, M4A, Ogg or FLAC',
         keywords: [
             'audio trimmer',
             'mp3 cutter',

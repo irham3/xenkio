@@ -15,6 +15,7 @@ interface EffectsListProps {
     onFadeOut: (seconds: number) => void;
     onGain: (db: number) => void;
     onNormalize: (target: LoudnessTarget) => void;
+    onDenoise: () => void;
     onSpeed: (rate: number) => void;
     onRemoveSilence: (options: SilenceOptions) => void;
     onMono: () => void;
@@ -99,6 +100,11 @@ export function EffectsList(props: EffectsListProps) {
 
     return (
         <div>
+            <Row
+                title="Reduce noise"
+                hint={`Takes hiss, hum and room noise out of speech (RNNoise). Not for music. ${scope}. Downloads about 3\u00a0MB the first time.`}
+                action={applyButton('noise reduction', props.onDenoise)}
+            />
             <Row
                 title="Fade in"
                 hint="Rises from silence at the start"

@@ -52,13 +52,22 @@ const Row = memo(function Row({ segment, text, speaker, names, used, active, onP
                         </option>
                     ))}
             </select>
-            <textarea
-                value={text}
-                onChange={(event) => onEdit(segment.id, { text: event.target.value })}
-                aria-label={`Text at ${clock(segment.start)}`}
-                rows={1}
-                className="min-h-9 w-full resize-none rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-sm leading-relaxed text-ink [field-sizing:content] hover:border-gray-300 focus:border-ink"
-            />
+            {/* The hidden copy sizes the box, as not every browser can grow a textarea itself. */}
+            <div className="grid w-full min-w-0 text-sm leading-relaxed">
+                <span
+                    aria-hidden="true"
+                    className="invisible col-start-1 row-start-1 border px-2 py-1.5 break-words whitespace-pre-wrap"
+                >
+                    {text}{' '}
+                </span>
+                <textarea
+                    value={text}
+                    onChange={(event) => onEdit(segment.id, { text: event.target.value })}
+                    aria-label={`Text at ${clock(segment.start)}`}
+                    rows={1}
+                    className="col-start-1 row-start-1 min-h-9 resize-none overflow-hidden rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-ink hover:border-gray-300 focus:border-ink"
+                />
+            </div>
         </li>
     );
 });

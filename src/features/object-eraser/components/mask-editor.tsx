@@ -1,6 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+    type Dispatch,
+    type KeyboardEvent,
+    type PointerEvent,
+    type SetStateAction,
+} from 'react';
 import { MAX_OVERLAY_SIDE, MAX_ZOOM } from '../constants';
 import type { Point, Stroke } from '../types';
 import type { OpenImage } from '../hooks/use-object-eraser';
@@ -8,6 +17,17 @@ import { drawStrokes } from '../lib/draw';
 
 const PAINT_COLOR = '#e5484d';
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+export type Tool = 'brush' | 'rectangle' | 'lasso' | 'move';
+
+const rectangle = (a: Point, b: Point): Point[] => [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }];
+
+/** An outline too small to be meant: a click rather than a drag. */
+const isEmptyShape = ({ closed, points }: Stroke) =>
+    Boolean(closed) &&
+    (points.length < 3 ||
+        Math.max(...points.map((p) => p.x)) - Math.min(...points.map((p) => p.x)) < 1 ||
+        Math.max(...points.map((p) => p.y)) - Math.min(...points.map((p) => p.y)) < 1);
 
 /** Which part of the picture is shown: the zoom over "fit", and the picture point at the centre. */
 export interface View {
@@ -27,20 +47,23 @@ interface MaskEditorProps {
     strokes: Stroke[];
     /** Brush diameter in screen pixels, so zooming in paints finer detail. */
     brush: number;
-    tool: 'paint' | 'move';
+    tool: Tool;
+    /** New marks take away from the selection. Holding Alt does the same for one mark. */
+    subtract: boolean;
     view: View;
-    onView: (view: View) => void;
+    onView: Dispatch<SetStateAction<View>>;
     onStroke: (stroke: Stroke) => void;
     onBrush: (step: number) => void;
     disabled: boolean;
 }
 
-/** The picture with the painted area over it: brush, pan, wheel and pinch zoom, and a keyboard cursor. */
+/** The picture with the selection over it: brush, rectangle, lasso, pan, zoom and a keyboard cursor. */
 export function MaskEditor({
     image,
     strokes,
     brush,
     tool,
+    subtract,
     view,
     onView,
     onStroke,
@@ -92,36 +115,36 @@ export function MaskEditor({
         drawStrokes(context, strokes, overlayScale);
     }, [strokes, overlayScale, paintContext]);
 
-    /** Zooms around a frame point, so what is under the pointer stays there. */
+    /**
+     * Zooms around a frame point, so what is under the pointer stays there. Both this and `pan` start from the
+     * latest view: two fingers report several moves between renders, and each has to add to the one before.
+     */
     const zoomAt = useCallback(
-        (zoom: number, at: Point, moved: Point = { x: 0, y: 0 }) => {
-            const next = clamp(zoom, 1, MAX_ZOOM);
-            const nextScale = fit * next;
-            const x = (at.x - left) / scale;
-            const y = (at.y - top) / scale;
-            onView({
-                zoom: next,
-                x:
-                    next === 1
-                        ? image.width / 2
-                        : clamp((size.width / 2 - at.x - moved.x) / nextScale + x, 0, image.width),
-                y:
-                    next === 1
-                        ? image.height / 2
-                        : clamp((size.height / 2 - at.y - moved.y) / nextScale + y, 0, image.height),
-            });
-        },
-        [fit, left, top, scale, size, image, onView],
+        (factor: number, at: Point, moved: Point = { x: 0, y: 0 }) =>
+            onView((current) => {
+                const zoom = clamp(current.zoom * factor, 1, MAX_ZOOM);
+                if (zoom === 1) return fitView(image);
+                const from = fit * current.zoom;
+                const to = fit * zoom;
+                const x = current.x + (at.x - size.width / 2) / from;
+                const y = current.y + (at.y - size.height / 2) / from;
+                return {
+                    zoom,
+                    x: clamp(x + (size.width / 2 - at.x - moved.x) / to, 0, image.width),
+                    y: clamp(y + (size.height / 2 - at.y - moved.y) / to, 0, image.height),
+                };
+            }),
+        [fit, size, image, onView],
     );
 
     const pan = useCallback(
         (dx: number, dy: number) =>
-            onView({
-                zoom: view.zoom,
-                x: clamp(view.x - dx / scale, 0, image.width),
-                y: clamp(view.y - dy / scale, 0, image.height),
-            }),
-        [view, scale, image, onView],
+            onView((current) => ({
+                zoom: current.zoom,
+                x: clamp(current.x - dx / (fit * current.zoom), 0, image.width),
+                y: clamp(current.y - dy / (fit * current.zoom), 0, image.height),
+            })),
+        [fit, image, onView],
     );
 
     const local = useCallback((event: { clientX: number; clientY: number }): Point => {
@@ -138,14 +161,22 @@ export function MaskEditor({
             const zooming = event.ctrlKey || event.metaKey;
             if (!zooming && view.zoom === 1) return;
             event.preventDefault();
-            if (zooming) zoomAt(view.zoom * Math.exp(-event.deltaY / 200), local(event));
+            if (zooming) zoomAt(Math.exp(-event.deltaY / 200), local(event));
             else pan(-event.deltaX, -event.deltaY);
         };
         node.addEventListener('wheel', onWheel, { passive: false });
         return () => node.removeEventListener('wheel', onWheel);
     }, [view.zoom, zoomAt, pan, local]);
 
-    const drawTail = (stroke: Stroke) => {
+    const redraw = (extra: Stroke[] = []) => {
+        const context = paintContext();
+        if (!context) return;
+        context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+        drawStrokes(context, [...strokes, ...extra], overlayScale);
+    };
+    /** A brush line only needs its newest piece; an outline changes shape, so everything is drawn again. */
+    const preview = (stroke: Stroke) => {
+        if (stroke.closed) return redraw([stroke]);
         const context = paintContext();
         if (context) drawStrokes(context, [{ ...stroke, points: stroke.points.slice(-2) }], overlayScale);
     };
@@ -160,11 +191,7 @@ export function MaskEditor({
             // A second finger means pinching, so the dot the first one started is dropped.
             drawing.current = null;
             panning.current = false;
-            const context = paintContext();
-            if (context) {
-                context.clearRect(0, 0, context.canvas.width, context.canvas.height);
-                drawStrokes(context, strokes, overlayScale);
-            }
+            redraw();
             return;
         }
         if (tool === 'move' || event.button === 1 || spaceHeld.current) {
@@ -172,8 +199,14 @@ export function MaskEditor({
             return;
         }
         if (disabled || !scale) return;
-        drawing.current = { points: [toImage(local(event))], radius: brush / 2 / scale };
-        drawTail(drawing.current);
+        const outline = tool !== 'brush';
+        drawing.current = {
+            points: [toImage(local(event))],
+            radius: outline ? 0 : brush / 2 / scale,
+            closed: outline,
+            subtract: subtract || event.altKey,
+        };
+        preview(drawing.current);
     };
 
     const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -187,22 +220,25 @@ export function MaskEditor({
             const [other] = others;
             const spread = (a: Point) => Math.hypot(a.x - other.x, a.y - other.y) || 1;
             const middle = { x: (previous.x + other.x) / 2, y: (previous.y + other.y) / 2 };
-            zoomAt((view.zoom * spread(at)) / spread(previous), middle, {
+            zoomAt(spread(at) / spread(previous), middle, {
                 x: (at.x - previous.x) / 2,
                 y: (at.y - previous.y) / 2,
             });
         } else if (panning.current) {
             pan(at.x - previous.x, at.y - previous.y);
         } else if (drawing.current) {
-            drawing.current.points.push(toImage(at));
-            drawTail(drawing.current);
+            const stroke = drawing.current;
+            if (tool === 'rectangle') stroke.points = rectangle(stroke.points[0], toImage(at));
+            else stroke.points.push(toImage(at));
+            preview(stroke);
         }
     };
 
     const onPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
         pointers.current.delete(event.pointerId);
         if (pointers.current.size > 0) return;
-        if (drawing.current) onStroke(drawing.current);
+        if (drawing.current && !isEmptyShape(drawing.current)) onStroke(drawing.current);
+        else if (drawing.current) redraw();
         drawing.current = null;
         panning.current = false;
         if (event.pointerType !== 'mouse') setCursor(null);
@@ -224,9 +260,9 @@ export function MaskEditor({
             else setCursor({ x: clamp(at.x + dx, 0, size.width), y: clamp(at.y + dy, 0, size.height) });
         } else if (event.key === 'Enter' && !disabled && scale) {
             setCursor(at);
-            onStroke({ points: [toImage(at)], radius: brush / 2 / scale });
-        } else if (event.key === '+' || event.key === '=') zoomAt(view.zoom * 1.5, at);
-        else if (event.key === '-') zoomAt(view.zoom / 1.5, at);
+            onStroke({ points: [toImage(at)], radius: brush / 2 / scale, subtract });
+        } else if (event.key === '+' || event.key === '=') zoomAt(1.5, at);
+        else if (event.key === '-') zoomAt(1 / 1.5, at);
         else if (event.key === '0') onView(fitView(image));
         else if (event.key === '[') onBrush(-4);
         else if (event.key === ']') onBrush(4);
@@ -240,7 +276,7 @@ export function MaskEditor({
             ref={frame}
             tabIndex={0}
             role="application"
-            aria-label="Paint over what to erase. Arrow keys move the brush, Enter paints, plus and minus zoom, Shift with arrows moves the picture."
+            aria-label="Mark what to erase. Arrow keys move the brush, Enter paints, plus and minus zoom, Shift with arrows moves the picture."
             className={`relative h-[min(62vh,640px)] min-h-72 w-full touch-none select-none overflow-hidden rounded-lg bg-washi-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                 tool === 'move' ? 'cursor-grab active:cursor-grabbing' : 'cursor-crosshair'
             }`}
@@ -271,7 +307,7 @@ export function MaskEditor({
                     aria-hidden
                 />
             </div>
-            {cursor && tool === 'paint' && !disabled && (
+            {cursor && tool === 'brush' && !disabled && (
                 <span
                     aria-hidden
                     className="pointer-events-none absolute z-20 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,0.6)]"

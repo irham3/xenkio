@@ -5,7 +5,7 @@ import { whenCachingReady } from '@/lib/service-worker';
 import { encodeMozjpegPixels } from '@/features/image-compressor/lib/mozjpeg';
 import { ERASE_MODELS, MODEL_SIZE, STRIP_PIXELS } from '../constants';
 import type { EraseModelId, OutputFormat, Stroke, WorkerRequest, WorkerResponse } from '../types';
-import { modelInput, rasterize } from '../lib/draw';
+import { isSelected, modelInput, rasterize } from '../lib/draw';
 import {
     clearPending,
     EMPTY_HISTORY,
@@ -207,7 +207,9 @@ export function useObjectEraser() {
         const controller = new AbortController();
         abortRef.current = () => controller.abort();
         setError('');
-        const groups = groupStrokes(strokes.map((s) => strokeBounds(s, image.width, image.height)));
+        // Areas come from what was added; subtractions only trim them, in the order they were made.
+        const added = strokes.filter((s) => !s.subtract);
+        const groups = groupStrokes(added.map((s) => strokeBounds(s, image.width, image.height)));
         const patches: Patch[] = [];
         setActivity({ area: 1, areas: groups.length });
         try {
@@ -217,6 +219,9 @@ export function useObjectEraser() {
                 setActivity({ area: index + 1, areas: groups.length });
                 const crop = cropFor(group.box, image.width, image.height);
                 if (crop.width === 0 || crop.height === 0) continue;
+                const mine = new Set(group.strokes.map((i) => added[i]));
+                const own = strokes.filter((s) => s.subtract || mine.has(s));
+                if (!isSelected(own, group.box, MODEL_SIZE)) continue;
                 const radius = featherRadius(crop.width, crop.height);
                 const input = modelInput(image.canvas, crop, strokes, 2 * radius, MODEL_SIZE);
                 await ask(
@@ -224,7 +229,6 @@ export function useObjectEraser() {
                     [input.image, input.hole],
                     controller.signal,
                 );
-                const own = group.strokes.map((i) => strokes[i]);
                 // Only the paint and its soft edge can change, so only that much is read, blended and kept.
                 const target = expand(group.box, 2 * radius, image.width, image.height);
                 for (const strip of strips(target, STRIP_PIXELS)) {
@@ -241,6 +245,10 @@ export function useObjectEraser() {
                     context.putImageData(after, strip.x, strip.y);
                     patches.push({ box: strip, before, after });
                 }
+            }
+            if (patches.length === 0) {
+                setError('Nothing is selected: everything marked was subtracted again.');
+                return;
             }
             setHistory((h) => push(h, { type: 'erase', patches }));
             setReady((r) => ({ ...r, [model]: true }));

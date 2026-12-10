@@ -6,10 +6,15 @@ export interface Point {
     y: number;
 }
 
-/** One brush stroke, in image pixels. */
+/** One mark of the selection, in image pixels: a brush line, or a filled outline (rectangle or lasso). */
 export interface Stroke {
     points: Point[];
+    /** Half the brush width; 0 for an outline. */
     radius: number;
+    /** The points close into a shape that is filled. */
+    closed?: boolean;
+    /** Takes away from the selection made before it. */
+    subtract?: boolean;
 }
 
 export interface Box {

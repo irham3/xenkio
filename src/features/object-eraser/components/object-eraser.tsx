@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
 import { useDropzone } from 'react-dropzone';
 import {
     ArrowUUpLeft,
@@ -9,7 +9,9 @@ import {
     Hand,
     MagnifyingGlassMinus,
     MagnifyingGlassPlus,
+    Lasso,
     PaintBrush,
+    Rectangle,
     UploadSimple,
 } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
@@ -26,11 +28,17 @@ import { cn } from '@/lib/utils';
 import { BRUSH, ERASE_MODELS, MAX_ZOOM } from '../constants';
 import type { EraseModelId, OutputFormat } from '../types';
 import { useObjectEraser, type Activity } from '../hooks/use-object-eraser';
-import { fitView, MaskEditor, type View } from './mask-editor';
+import { fitView, MaskEditor, type Tool, type View } from './mask-editor';
 
 const MB = 1024 * 1024;
 const megabytes = (bytes: number) => `${Math.round(bytes / MB)} MB`;
 const isImage = (file: File) => file.type.startsWith('image/') || /\.(avif|bmp|gif|jpe?g|png|webp)$/i.test(file.name);
+const TOOLS: { id: Tool; label: string; key: string; icon: typeof PaintBrush }[] = [
+    { id: 'brush', label: 'Brush', key: 'b', icon: PaintBrush },
+    { id: 'rectangle', label: 'Rectangle', key: 'r', icon: Rectangle },
+    { id: 'lasso', label: 'Lasso', key: 'l', icon: Lasso },
+    { id: 'move', label: 'Move the picture', key: 'm', icon: Hand },
+];
 const FORMAT_OPTIONS: [OutputFormat, string][] = [
     ['image/png', 'PNG'],
     ['image/jpeg', 'JPEG'],
@@ -113,10 +121,12 @@ export function ObjectEraser() {
     const eraser = useObjectEraser();
     const { image, activity, pending, model, unsaved } = eraser;
     const busy = Boolean(activity);
+    const marked = pending.some((stroke) => !stroke.subtract);
     const brushId = useId();
     const qualityId = useId();
     const [brush, setBrush] = useState(BRUSH.initial);
-    const [tool, setTool] = useState<'paint' | 'move'>('paint');
+    const [tool, setTool] = useState<Tool>('brush');
+    const [subtract, setSubtract] = useState(false);
     const [view, setView] = useState<View>({ zoom: 1, x: 0, y: 0 });
     const [shown, setShown] = useState<string>();
     const [compare, setCompare] = useState<{ after: string }>();
@@ -136,7 +146,8 @@ export function ObjectEraser() {
     if (image && shown !== image.originalUrl) {
         setShown(image.originalUrl);
         setView(fitView(image));
-        setTool('paint');
+        setTool('brush');
+        setSubtract(false);
         setCompare(undefined);
     }
 
@@ -198,14 +209,28 @@ export function ObjectEraser() {
             setSaving(false);
         }
     };
-    const onShortcut = (event: KeyboardEvent) => {
-        if (!(event.metaKey || event.ctrlKey) || busy || compare) return;
-        const key = event.key.toLowerCase();
-        if (key === 'z' && !event.shiftKey) eraser.undo();
-        else if (key === 'y' || key === 'z') eraser.redo();
-        else return;
-        event.preventDefault();
-    };
+    // On the window, not the tool: pressing Erase takes its button away and the focus with it.
+    useEffect(() => {
+        const onShortcut = (event: KeyboardEvent) => {
+            if (!image || busy || compare) return;
+            // Single letters and undo belong to a field that is being typed in.
+            const field = event.target instanceof HTMLElement && event.target.closest('input, textarea, select');
+            if (field && !(field instanceof HTMLInputElement && field.type === 'radio')) return;
+            const key = event.key.toLowerCase();
+            if (!(event.metaKey || event.ctrlKey)) {
+                if (event.altKey) return;
+                const picked = TOOLS.find((t) => t.key === key);
+                if (picked) setTool(picked.id);
+                else if (key === 'x') setSubtract((s) => !s);
+                else return;
+            } else if (key === 'z' && !event.shiftKey) eraser.undo();
+            else if (key === 'y' || key === 'z') eraser.redo();
+            else return;
+            event.preventDefault();
+        };
+        window.addEventListener('keydown', onShortcut);
+        return () => window.removeEventListener('keydown', onShortcut);
+    });
 
     const dropTarget = (
         <div
@@ -234,7 +259,7 @@ export function ObjectEraser() {
     );
 
     return (
-        <div className="w-full space-y-6" onKeyDown={onShortcut}>
+        <div className="w-full space-y-6">
             <section className="space-y-4" aria-label="Image">
                 {image && <StepHeading step={1}>Image</StepHeading>}
                 {dropTarget}
@@ -249,63 +274,86 @@ export function ObjectEraser() {
             {image && (
                 <>
                     <section className="panel min-w-0 space-y-4 p-4 sm:p-6">
-                        <StepHeading step={2}>Paint over it, then erase</StepHeading>
+                        <StepHeading step={2}>Mark it, then erase</StepHeading>
                         <div className="flex flex-wrap items-center gap-2">
-                            <ToolButton
-                                label="Brush"
-                                pressed={tool === 'paint'}
-                                disabled={Boolean(compare)}
-                                onClick={() => setTool('paint')}
-                            >
-                                <PaintBrush weight="bold" className="size-5" />
-                            </ToolButton>
-                            <ToolButton
-                                label="Move the picture"
-                                pressed={tool === 'move'}
-                                disabled={Boolean(compare)}
-                                onClick={() => setTool('move')}
-                            >
-                                <Hand weight="bold" className="size-5" />
-                            </ToolButton>
-                            <ToolButton label="Zoom out" disabled={view.zoom <= 1} onClick={() => zoomBy(1 / 1.5)}>
-                                <MagnifyingGlassMinus weight="bold" className="size-5" />
-                            </ToolButton>
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                className="h-11 min-w-20 font-mono text-xs"
-                                aria-label="Fit the picture"
-                                onClick={() => setView(fitView(image))}
-                            >
-                                {view.zoom === 1 ? 'Fit' : `${view.zoom.toFixed(1)}×`}
-                            </Button>
-                            <ToolButton label="Zoom in" disabled={view.zoom >= MAX_ZOOM} onClick={() => zoomBy(1.5)}>
-                                <MagnifyingGlassPlus weight="bold" className="size-5" />
-                            </ToolButton>
-                            <span className="grow" />
-                            <ToolButton label="Undo" disabled={!eraser.canUndo || busy} onClick={eraser.undo}>
-                                <ArrowUUpLeft weight="bold" className="size-5" />
-                            </ToolButton>
-                            <ToolButton label="Redo" disabled={!eraser.canRedo || busy} onClick={eraser.redo}>
-                                <ArrowUUpRight weight="bold" className="size-5" />
-                            </ToolButton>
-                        </div>
-                        <div className="space-y-1">
-                            <div className="flex items-baseline justify-between">
-                                <span id={brushId} className="text-sm font-medium text-ink">
-                                    Brush size
-                                </span>
-                                <span className="font-mono text-xs text-gray-600">{brush} px</span>
+                            {TOOLS.map(({ id, label, key, icon: Icon }) => (
+                                <ToolButton
+                                    key={id}
+                                    label={`${label} (${key.toUpperCase()})`}
+                                    pressed={tool === id}
+                                    disabled={Boolean(compare)}
+                                    onClick={() => setTool(id)}
+                                >
+                                    <Icon weight="bold" className="size-5" />
+                                </ToolButton>
+                            ))}
+                            {/* Grouped so a narrow screen moves them down together. */}
+                            <div className="flex gap-2">
+                                <ToolButton label="Zoom out" disabled={view.zoom <= 1} onClick={() => zoomBy(1 / 1.5)}>
+                                    <MagnifyingGlassMinus weight="bold" className="size-5" />
+                                </ToolButton>
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="h-11 min-w-20 font-mono text-xs"
+                                    aria-label="Fit the picture"
+                                    onClick={() => setView(fitView(image))}
+                                >
+                                    {view.zoom === 1 ? 'Fit' : `${view.zoom.toFixed(1)}×`}
+                                </Button>
+                                <ToolButton
+                                    label="Zoom in"
+                                    disabled={view.zoom >= MAX_ZOOM}
+                                    onClick={() => zoomBy(1.5)}
+                                >
+                                    <MagnifyingGlassPlus weight="bold" className="size-5" />
+                                </ToolButton>
                             </div>
-                            <Slider
-                                aria-labelledby={brushId}
-                                className="py-4"
-                                min={BRUSH.min}
-                                max={BRUSH.max}
-                                value={[brush]}
-                                onValueChange={([value]) => setBrush(value)}
-                            />
+                            <div className="ml-auto flex gap-2">
+                                <ToolButton label="Undo" disabled={!eraser.canUndo || busy} onClick={eraser.undo}>
+                                    <ArrowUUpLeft weight="bold" className="size-5" />
+                                </ToolButton>
+                                <ToolButton label="Redo" disabled={!eraser.canRedo || busy} onClick={eraser.redo}>
+                                    <ArrowUUpRight weight="bold" className="size-5" />
+                                </ToolButton>
+                            </div>
                         </div>
+                        <fieldset className="flex flex-wrap gap-2" disabled={Boolean(compare)}>
+                            <legend className="sr-only">What a new mark does</legend>
+                            {([false, true] as const).map((value) => (
+                                <label
+                                    key={String(value)}
+                                    className="flex min-h-11 cursor-pointer items-center rounded-full bg-washi-deep px-5 text-sm font-medium text-ink has-checked:bg-solid has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
+                                >
+                                    <input
+                                        type="radio"
+                                        name="erase-mode"
+                                        className="sr-only"
+                                        checked={subtract === value}
+                                        onChange={() => setSubtract(value)}
+                                    />
+                                    {value ? 'Subtract' : 'Add'}
+                                </label>
+                            ))}
+                        </fieldset>
+                        {tool === 'brush' && (
+                            <div className="space-y-1">
+                                <div className="flex items-baseline justify-between">
+                                    <span id={brushId} className="text-sm font-medium text-ink">
+                                        Brush size
+                                    </span>
+                                    <span className="font-mono text-xs text-gray-600">{brush} px</span>
+                                </div>
+                                <Slider
+                                    aria-labelledby={brushId}
+                                    className="py-4"
+                                    min={BRUSH.min}
+                                    max={BRUSH.max}
+                                    value={[brush]}
+                                    onValueChange={([value]) => setBrush(value)}
+                                />
+                            </div>
+                        )}
 
                         {/* The editor stays mounted while comparing, so zoom and paint are as they were. */}
                         <div className={cn(compare && 'hidden')}>
@@ -314,6 +362,7 @@ export function ObjectEraser() {
                                 strokes={pending}
                                 brush={brush}
                                 tool={tool}
+                                subtract={subtract}
                                 view={view}
                                 onView={setView}
                                 onStroke={eraser.addStroke}
@@ -342,15 +391,15 @@ export function ObjectEraser() {
                         <div className="flex flex-wrap items-center gap-3">
                             <Button
                                 className="h-12 px-8"
-                                variant={pending.length > 0 || !eraser.hasErased ? 'default' : 'outline'}
-                                disabled={pending.length === 0 || busy || Boolean(compare)}
+                                variant={marked || !eraser.hasErased ? 'default' : 'outline'}
+                                disabled={!marked || busy || Boolean(compare)}
                                 onClick={() => void eraser.erase()}
                             >
                                 Erase
                             </Button>
                             {pending.length > 0 && (
                                 <Button variant="outline" className="h-11" disabled={busy} onClick={eraser.clearPaint}>
-                                    Clear paint
+                                    Clear selection
                                 </Button>
                             )}
                             {eraser.hasErased && (
@@ -366,11 +415,11 @@ export function ObjectEraser() {
                             )}
                         </div>
                         <p className="text-sm text-gray-600">
-                            {pending.length > 0
+                            {marked
                                 ? 'Cover the whole object, including its shadow.'
                                 : eraser.hasErased
                                   ? 'Paint again to touch up what is left.'
-                                  : 'Drag over what you want gone.'}{' '}
+                                  : 'Paint, box or lasso what you want gone.'}{' '}
                             {!eraser.modelReady &&
                                 `The first erase downloads ${megabytes(ERASE_MODELS[model].bytes)} once.`}
                         </p>
@@ -442,7 +491,7 @@ export function ObjectEraser() {
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                                 <Button
                                     className="h-12 px-8"
-                                    variant={pending.length === 0 ? 'default' : 'outline'}
+                                    variant={marked ? 'outline' : 'default'}
                                     disabled={busy || saving}
                                     onClick={() => void download()}
                                 >

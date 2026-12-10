@@ -142,12 +142,16 @@ function boxSum(values: ArrayLike<number>, width: number, height: number, radius
     return out;
 }
 
+/** The mask grown by `radius` pixels on every side. */
+export const dilate = (mask: Uint8Array, width: number, height: number, radius: number): Uint8Array =>
+    Uint8Array.from(boxSum(mask, width, height, radius), (sum) => (sum > 0 ? 1 : 0));
+
 /**
  * How much of the new picture each pixel takes, 0 to 255. Painted pixels take all of it; the fade lies
  * outside the paint and ends `2 × radius` away, beyond which the old pixels are not touched at all.
  */
 export function featherAlpha(paint: Uint8Array, width: number, height: number, radius: number): Uint8Array {
-    const grown = boxSum(paint, width, height, radius).map((sum) => (sum > 0 ? 1 : 0));
+    const grown = dilate(paint, width, height, radius);
     const area = (2 * radius + 1) ** 2;
     return Uint8Array.from(boxSum(grown, width, height, radius), (sum) => Math.round((sum * 255) / area));
 }

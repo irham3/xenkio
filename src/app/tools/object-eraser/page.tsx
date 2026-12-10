@@ -30,11 +30,11 @@ export default function ObjectEraserPage() {
             category="MultimediaApplication"
             description={DESCRIPTION}
             features={[
-                'Paint over what to remove, with mouse, touch or keyboard',
+                'Mark what to remove with a brush, rectangle or lasso, and subtract from the selection',
                 'LaMa model for quality, MI-GAN for a small, fast download',
                 'Only the area around the paint is processed; the rest of the picture is not changed',
                 'Full resolution at any size your browser can hold, with soft edges where new pixels meet old',
-                'Undo, redo, zoom and a before and after slider',
+                'Undo, redo, pinch or scroll zoom, and a before and after slider',
                 'Save PNG, JPEG or WebP',
                 'Images never leave your device',
             ]}
@@ -50,7 +50,7 @@ export default function ObjectEraserPage() {
                     },
                     {
                         question: 'How do I get a clean result?',
-                        answer: 'Paint over the whole object with a little margin, including its shadow or reflection. If something is left over, paint over just that part and erase again. Very large areas come out softer, because the model draws them at a lower resolution.',
+                        answer: 'Mark the whole object with a little margin (brush, rectangle or lasso; Subtract trims the selection), including its shadow or reflection. If something is left over, paint over just that part and erase again. Very large areas come out softer, because the model draws them at a lower resolution.',
                     },
                     {
                         question: 'May I remove a watermark?',

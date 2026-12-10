@@ -3,6 +3,12 @@
   Cross-Origin-Embedder-Policy: require-corp
   Cross-Origin-Opener-Policy: same-origin
 
+# Cross-origin isolation lets the upscaler's processor fallback use several threads. `credentialless`
+# keeps the footer's third-party badge loading; browsers without it simply run one thread.
+/tools/image-upscaler*
+  Cross-Origin-Embedder-Policy: credentialless
+  Cross-Origin-Opener-Policy: same-origin
+
 /vendor/*
   Cross-Origin-Embedder-Policy: require-corp
 
@@ -21,12 +27,18 @@
   Cache-Control: no-cache
 
 /_next/static/*
+  # A worker started by an isolated page must carry this header too.
+  Cross-Origin-Embedder-Policy: credentialless
   Cache-Control: public, max-age=31536000, immutable
 
 /images/*
   Cache-Control: public, max-age=31536000, immutable
 
 /fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Model files are never changed in place; a new version gets a new name.
+/models/*
   Cache-Control: public, max-age=31536000, immutable
 
 /icons/*

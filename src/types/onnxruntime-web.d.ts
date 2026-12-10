@@ -1,0 +1,35 @@
+// onnxruntime-web ships its typings as an ambient file that its package.json "exports" does not
+// expose, so TypeScript cannot find them. This declares only the surface the app uses
+// (Face Anonymizer and Image Upscaler).
+declare module 'onnxruntime-web' {
+    export class Tensor {
+        constructor(type: 'float32', data: Float32Array, dims: readonly number[]);
+        readonly data: Float32Array;
+        readonly dims: readonly number[];
+        dispose(): void;
+    }
+
+    export interface InferenceSession {
+        readonly inputNames: readonly string[];
+        readonly outputNames: readonly string[];
+        run(feeds: Record<string, Tensor>): Promise<Record<string, Tensor>>;
+        release(): Promise<void>;
+    }
+
+    export interface SessionOptions {
+        executionProviders?: string[];
+        graphOptimizationLevel?: 'disabled' | 'basic' | 'extended' | 'all';
+        /** 0 verbose to 4 fatal. */
+        logSeverityLevel?: 0 | 1 | 2 | 3 | 4;
+    }
+
+    export const InferenceSession: {
+        create(model: string | Uint8Array, options?: SessionOptions): Promise<InferenceSession>;
+    };
+
+    export const env: {
+        versions: { web: string };
+        logLevel?: 'verbose' | 'info' | 'warning' | 'error' | 'fatal';
+        wasm: { wasmPaths?: string; numThreads?: number };
+    };
+}

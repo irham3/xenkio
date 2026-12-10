@@ -42,7 +42,12 @@ async function bundledWorkerResponse(event) {
         const saved = await cache.match(base);
         if (!saved) throw error;
         const script = (await saved.text()).replace('new URL(location.href)', 'new URL(' + JSON.stringify(event.request.url) + ')');
-        return new Response(script, { headers: { 'Content-Type': 'text/javascript' } });
+        // The saved headers stay: a worker of a cross-origin isolated page is refused without them.
+        const headers = new Headers(saved.headers);
+        headers.set('Content-Type', 'text/javascript');
+        headers.delete('Content-Length');
+        headers.delete('Content-Encoding');
+        return new Response(script, { headers });
     }
 }
 
@@ -113,6 +118,12 @@ self.addEventListener('fetch', (event) => {
 
     // Short links and their API are live server answers (an edit must show at once), never cached.
     if (url.pathname.startsWith('/s/') || url.pathname.startsWith('/api/')) return;
+
+    // Models this site serves itself are kept with the other engines, across app updates.
+    if (url.pathname.startsWith('/models/')) {
+        event.respondWith(engineResponse(event));
+        return;
+    }
 
     if (event.request.destination === 'worker' && event.request.url.includes('#')) {
         event.respondWith(bundledWorkerResponse(event));

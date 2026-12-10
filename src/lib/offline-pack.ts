@@ -30,6 +30,12 @@ export const PACK_ITEMS: PackItem[] = [
             import('@/features/background-remover/lib/prefetch').then((m) => m.prefetchBackgroundModel('standard')),
     },
     {
+        id: 'image-upscaler',
+        label: 'Image upscaling models (Photo, Anime and line art, Faithful)',
+        tools: 'AI Image Upscaler',
+        run: () => import('@/features/image-upscaler/lib/prefetch').then((m) => m.prefetchUpscaleModels()),
+    },
+    {
         id: 'image-encoder',
         label: 'Smaller JPEG encoder (MozJPEG)',
         tools: 'Image Compressor',

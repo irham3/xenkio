@@ -46,6 +46,15 @@ export function fitSide(width: number, height: number, maxSide: number): { width
     return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
 }
 
+/** Encodes opaque RGBA pixels (the buffer is transferred to the worker) as MozJPEG bytes. */
+export function encodeMozjpegPixels(pixels: ArrayBuffer, width: number, height: number, quality: number) {
+    const id = nextId++;
+    return new Promise<ArrayBuffer>((resolve, reject) => {
+        waiting.set(id, { resolve, reject });
+        getWorker().postMessage({ id, pixels, width, height, quality: mozQuality(quality) }, [pixels]);
+    });
+}
+
 /** Encodes any image the browser can read as a MozJPEG file of at most `maxSide` pixels on the long side. */
 export async function encodeMozjpeg(file: File, maxSide: number, quality: number): Promise<File> {
     const bitmap = await createImageBitmap(file);
@@ -57,12 +66,12 @@ export async function encodeMozjpeg(file: File, maxSide: number, quality: number
         ctx.fillStyle = '#ffffff'; // JPEG has no transparency
         ctx.fillRect(0, 0, width, height);
         ctx.drawImage(bitmap, 0, 0, width, height);
-        const pixels = ctx.getImageData(0, 0, width, height).data.buffer;
-        const id = nextId++;
-        const bytes = await new Promise<ArrayBuffer>((resolve, reject) => {
-            waiting.set(id, { resolve, reject });
-            getWorker().postMessage({ id, pixels, width, height, quality: mozQuality(quality) }, [pixels]);
-        });
+        const bytes = await encodeMozjpegPixels(
+            ctx.getImageData(0, 0, width, height).data.buffer,
+            width,
+            height,
+            quality,
+        );
         return new File([bytes], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
     } finally {
         bitmap.close();

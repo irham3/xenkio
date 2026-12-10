@@ -18,6 +18,22 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Shape d="M12 40C13 31 18 29 25 29S37 31 38 40Z" />
         </>
     ),
+    'image-upscaler': (k) => (
+        <>
+            <Box x={6} y={24} w={17} h={17} rx={3} o={0.35} />
+            {[
+                [8.5, 26.5],
+                [15, 26.5],
+                [8.5, 33],
+                [15, 33],
+            ].map(([x, y]) => (
+                <Box key={`${x}-${y}`} x={x} y={y} w={5.5} h={5.5} rx={0.8} o={0.55} />
+            ))}
+            <Box x={20} y={6} w={22} h={22} rx={4} />
+            <Hills x={22.5} y={13} w={17} h={12} c={k} />
+            <Line d="M29 42L41 30M34 30H41V37" w={3.2} />
+        </>
+    ),
     'image-compressor': (k) => (
         <>
             <Box x={13} y={13} w={22} h={22} rx={4} />

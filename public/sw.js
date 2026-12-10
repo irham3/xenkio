@@ -127,6 +127,9 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    // A download the person started writes its own copy, so nothing is stored here on the way.
+    if (event.request.cache === 'no-store') return;
+
     // Short links and their API are live server answers (an edit must show at once), never cached.
     if (url.pathname.startsWith('/s/') || url.pathname.startsWith('/api/')) return;
 
@@ -148,8 +151,10 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Static assets (Cache First, then Network).
-    if (STATIC_DESTINATIONS.includes(event.request.destination)) {
+    // Static assets (Cache First, then Network). The engines under /vendor/ are too, so a downloaded one
+    // is not fetched again each time it starts. Their folders are named by content (src/lib/engine-path.ts),
+    // so a saved file is never from another version.
+    if (STATIC_DESTINATIONS.includes(event.request.destination) || url.pathname.startsWith('/vendor/')) {
         event.respondWith(
             caches
                 .match(event.request, { ignoreSearch: event.request.destination === 'worker' })

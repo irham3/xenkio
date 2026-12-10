@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState, useSyncExternalStore } from 'react';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { TranscriptEditor } from '@/features/speech-to-text/components/transcript-editor';
 import { LanguageSelector } from '@/features/speech-to-text/components/language-selector';
 import { ModelSelector } from '@/features/speech-to-text/components/model-selector';
@@ -30,7 +31,7 @@ const readModel = (): WhisperModelId => {
 export default function SpeechToTextClient() {
     const [language, setLanguage] = useState(DEFAULT_LANGUAGE);
     const [doc, setDoc] = useState<{ transcript: string; chunks: TranscriptChunk[] }>({ transcript: '', chunks: [] });
-    // Null on the server and until hydration, so the hook never downloads the wrong model first.
+    // Null on the server and until hydration, so the hook never starts the wrong model first.
     const model = useSyncExternalStore(subscribeToModel, readModel, () => null);
 
     const appendResult = useCallback((result: { text: string; chunks: TranscriptChunk[] }, label: string | null) => {
@@ -57,10 +58,11 @@ export default function SpeechToTextClient() {
                     <div className="panel divide-y divide-gray-200">
                         <div className="space-y-4 p-5">
                             <p className="text-sm text-gray-600">
-                                Whisper runs in this tab and works offline after the first download
+                                Whisper runs in this tab. Download a model once and it works offline
                             </p>
                             <LanguageSelector value={language} onChange={setLanguage} disabled={busy} />
                             <ModelSelector value={model} onChange={chooseModel} disabled={busy} />
+                            <DownloadRows ids={['whisper-fast', 'whisper-accurate']} compact />
                         </div>
 
                         <div className="p-5">
@@ -71,6 +73,7 @@ export default function SpeechToTextClient() {
                                 transcribeProgress={whisper.transcribeProgress}
                                 device={whisper.device}
                                 isPreloading={whisper.isPreloading}
+                                modelSaved={whisper.modelSaved}
                                 onStartRecording={whisper.startRecording}
                                 onStopRecording={whisper.stopRecording}
                                 onFiles={whisper.transcribeFiles}

@@ -8,6 +8,7 @@ import {
     untilAborted,
     type FFmpeg,
 } from '@/features/video-compressor/lib/ffmpeg';
+import { MissingDownloadError } from '@/lib/downloads';
 import {
     encodeArgs,
     loudnormApplyFilter,
@@ -28,7 +29,7 @@ export interface EngineJob {
     signal: AbortSignal;
     /** 0..1 */
     onProgress: (ratio: number) => void;
-    /** Called with true while the engine is being downloaded for the first time. */
+    /** Called with true while the engine is starting for the first time. */
     onEngineLoading?: (loading: boolean) => void;
 }
 
@@ -45,8 +46,8 @@ async function withEngine<T>(job: EngineJob, work: (ffmpeg: FFmpeg, stamp: numbe
     try {
         ffmpeg = await untilAborted(getFFmpeg(), job.signal);
     } catch (err) {
-        if (job.signal.aborted) throw err;
-        throw new Error('The audio engine could not be downloaded. Check your connection and try again.');
+        if (job.signal.aborted || err instanceof MissingDownloadError) throw err;
+        throw new Error('The audio engine did not start. Reload the page and try again.');
     } finally {
         if (firstLoad) job.onEngineLoading?.(false);
     }

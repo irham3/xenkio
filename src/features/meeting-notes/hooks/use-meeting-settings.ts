@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { DEFAULT_LANGUAGE } from '@/features/speech-to-text/constants';
-import { webGpuFeatures } from '@/lib/prefetch';
+import { detectDevice } from '@/lib/downloads/device';
 import { speechModels, summaryModels, type GpuSupport } from '../lib/models';
 
 export const SETTINGS_KEY = 'xenkio-meeting-settings';
@@ -26,7 +26,7 @@ const DEFAULTS: MeetingSettings = {
     call: false,
     live: 'base',
     final: 'small',
-    notes: 'gemma3-1b',
+    notes: 'qwen3-0.6b',
     ollamaModel: '',
     separateSpeakers: true,
     speakers: 'auto',
@@ -61,8 +61,8 @@ export function useMeetingSettings() {
 
     useEffect(() => {
         let current = true;
-        void webGpuFeatures().then((features) => {
-            if (current) setGpu({ webgpu: features !== null, f16: features?.has('shader-f16') ?? false });
+        void detectDevice().then((device) => {
+            if (current) setGpu({ webgpu: device.gpu, f16: device.f16 });
         });
         return () => {
             current = false;

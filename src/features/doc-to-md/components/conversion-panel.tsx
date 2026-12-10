@@ -84,7 +84,7 @@ export function ConversionPanel({
     const [isConvertingAll, setIsConvertingAll] = useState(false);
     useLeaveGuard(isConvertingAll || files.some((file) => file.status === 'converting'));
     // After a failed load, converting again retries the download.
-    const isReady = engineStatus !== 'loading';
+    const isReady = engineStatus === 'ready' || engineStatus === 'error';
 
     const activeFile = files.find((f) => f.id === activeFileId) ?? files[0];
     const canConvertActive = activeFile?.status === 'pending' || activeFile?.status === 'error';

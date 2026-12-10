@@ -46,7 +46,7 @@ export default function ObjectEraserPage() {
                 questions={[
                     {
                         question: 'Which model should I use?',
-                        answer: 'Best (LaMa, 88 MB) rebuilds textures, edges and repeating patterns well and takes a few seconds per area. Quick (MI-GAN, 14 MB) downloads fast and answers almost at once on a graphics card, but is softer on busy backgrounds. Both are downloaded once and then work offline.',
+                        answer: 'Best (LaMa) rebuilds textures, edges and repeating patterns well and takes a few seconds per area. Quick (MI-GAN) is a much smaller download and answers almost at once on a graphics card, but is softer on busy backgrounds. You download the one you want with a button, and it then works offline.',
                     },
                     {
                         question: 'How do I get a clean result?',

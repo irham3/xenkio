@@ -6,7 +6,7 @@ import type { BusyState } from '../hooks/use-audio-editor';
 /** Progress of slow work with a way to stop it. */
 export function BusyBar({ busy, onCancel }: { busy: BusyState; onCancel: () => void }) {
     const percent = busy.progress === null ? null : Math.round(busy.progress * 100);
-    const label = busy.engineLoading ? 'Downloading the audio engine (about 7\u00a0MB, only once)' : busy.label;
+    const label = busy.engineLoading ? 'Starting the audio engine' : busy.label;
     return (
         <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-surface p-3">
             <div className="min-w-0 flex-1 space-y-2">

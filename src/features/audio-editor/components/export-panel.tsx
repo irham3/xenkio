@@ -5,7 +5,8 @@ import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { downloadAll } from '@/lib/batch-download';
-import { isFFmpegLoaded } from '@/features/video-compressor/lib/ffmpeg';
+import { DownloadRows } from '@/components/tools/download-rows';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import type { BusyState, ExportResult } from '../hooks/use-audio-editor';
 import { estimateSize, exportName, formatBytes, formatInfo, FORMATS, type ExportFormat } from '../lib/formats';
 import { frameCount, type Pcm } from '../lib/pcm';
@@ -41,6 +42,9 @@ export function ExportPanel(props: ExportPanelProps) {
     const [bitrates, setBitrates] = useState<Partial<Record<ExportFormat, number>>>({});
     const [result, setResult] = useState<(ExportResult & { source: Pcm }) | null>(null);
     const info = formatInfo(format);
+    const engine = useDownloaded('ffmpeg');
+    // WAV needs no encoder, and Ogg tries the browser's own one first.
+    const needsEngine = !engine && format !== 'wav' && format !== 'ogg';
     const bitrate = bitrates[format] ?? info.defaultBitrate;
     const frames = frameCount(pcm);
     const after = frames / pcm.sampleRate;
@@ -126,7 +130,12 @@ export function ExportPanel(props: ExportPanelProps) {
 
             <div className="space-y-3">
                 {props.busy?.task === 'export' && <BusyBar busy={props.busy} onCancel={props.onCancel} />}
-                <Button type="button" className="w-full gap-2 font-semibold" onClick={() => void run()} disabled={busy}>
+                <Button
+                    type="button"
+                    className="w-full gap-2 font-semibold"
+                    onClick={() => void run()}
+                    disabled={busy || needsEngine}
+                >
                     <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
                     Export {info.label}
                 </Button>
@@ -145,13 +154,10 @@ export function ExportPanel(props: ExportPanelProps) {
                         </>
                     )}
                 </p>
-                {format !== 'wav' && !isFFmpegLoaded() && (
-                    <p className="text-xs text-gray-600">
-                        {format === 'ogg'
-                            ? 'Ogg uses your browser’s own Opus encoder. Where there is none, the audio engine downloads once, about 7\u00a0MB.'
-                            : `${info.label} needs the audio engine, a one-time download of about 7\u00a0MB. WAV export works without it.`}
-                    </p>
-                )}
+                <p className="text-xs text-gray-600">
+                    MP3, M4A, FLAC, speed and loudness use the video engine. WAV works without it.
+                </p>
+                <DownloadRows ids={['ffmpeg']} />
             </div>
         </section>
     );

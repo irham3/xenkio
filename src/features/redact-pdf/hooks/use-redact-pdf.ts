@@ -13,6 +13,7 @@ import {
     undo as undoStep,
     type History,
 } from '@/features/edit-pdf/lib/history';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { createOcrWorker } from '@/features/pdf-to-word/utils/ocr';
 import { apply, boundsOf, coverage, viewSize, viewTransform, type Rect } from '../lib/geometry';
 import { matchPreset, matchTerm, type PresetId, type TextMatch } from '../lib/patterns';
@@ -79,6 +80,12 @@ export function useRedactPdf() {
 
     const boxes = history.present;
     const busy = exportState.status === 'running' || ocr.status === 'running';
+
+    // A downloaded engine starts while the person marks the file. Nothing is fetched here.
+    const engineSaved = useDownloaded('mupdf');
+    useEffect(() => {
+        if (doc && engineSaved) loadEngine();
+    }, [doc, engineSaved]);
     const cancel = useCallback(() => abortRef.current?.abort(), []);
     useLeaveGuard(busy, cancel);
 
@@ -124,8 +131,6 @@ export function useRedactPdf() {
                 for (const [id] of layers) layers.setVisibility(id, true);
                 resetWork();
                 setDoc({ name: file.name, bytes, pdf, pages, layers });
-                // The export engine is fetched while the person marks the file.
-                loadEngine();
                 // Pages with no text are found in the background; only they can use OCR.
                 void (async () => {
                     const scanned: number[] = [];
@@ -376,6 +381,7 @@ export function useRedactPdf() {
         accept,
         reject,
         scannedPages,
+        engineSaved,
         ocr,
         runOcr,
         exportState,

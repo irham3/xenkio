@@ -8,13 +8,14 @@ import {
     Trash,
     UploadSimple,
 } from '@phosphor-icons/react/dist/ssr';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { RESULT_TABLE, useStudio } from '../hooks/use-studio';
 import { ACCEPTED_EXTENSIONS, EMPTY_VIEW, type TableInfo, type ViewState } from '../lib/studio';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { AddData } from './add-data';
 import { ChartPanel } from './chart-panel';
 import { CleanPanel } from './clean-panel';
@@ -51,9 +52,26 @@ export function CsvEditor() {
     const disabled = studio.busy !== null || studio.engineState.status === 'loading';
     const { addFiles, undo, redo, undoLabel, redoLabel, version } = studio;
 
+    // Files added before the engine is downloaded wait here, and open once it is.
+    const engineSaved = useDownloaded('duckdb');
+    const [held, setHeld] = useState<File[]>([]);
+    const openedRef = useRef<File[]>(null);
+    const addWhenReady = useCallback(
+        (files: File[]) => {
+            if (engineSaved) void addFiles(files);
+            else setHeld((waiting) => [...waiting, ...files]);
+        },
+        [engineSaved, addFiles],
+    );
+    useEffect(() => {
+        if (!engineSaved || held.length === 0 || openedRef.current === held) return;
+        openedRef.current = held;
+        void addFiles(held);
+    }, [engineSaved, held, addFiles]);
+
     const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
         // Rejected files are passed on too, so the person is told why nothing opened.
-        onDrop: (files, rejected) => void addFiles([...files, ...rejected.map(({ file }) => file)]),
+        onDrop: (files, rejected) => addWhenReady([...files, ...rejected.map(({ file }) => file)]),
         noClick: true,
         noKeyboard: true,
         multiple: true,
@@ -144,7 +162,9 @@ export function CsvEditor() {
                     <BusyLine busy={studio.busy} onCancel={studio.cancel} />
                     <AddData
                         onChoose={open}
-                        onFiles={(files) => void addFiles(files)}
+                        onFiles={addWhenReady}
+                        engineSaved={engineSaved}
+                        waiting={engineSaved ? [] : held}
                         onPaste={(text) => void studio.addText(text)}
                         onSample={() => void studio.addSample()}
                         disabled={disabled}

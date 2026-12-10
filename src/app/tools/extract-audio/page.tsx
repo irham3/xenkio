@@ -50,8 +50,8 @@ export default function ExtractAudioPage() {
                             <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
                                 <li>No set length limit. Very long videos need a lot of free memory.</li>
                                 <li>
-                                    Videos your browser cannot read are opened with an audio engine (ffmpeg) that
-                                    downloads once, about 7 MB. MP3, M4A, Ogg and FLAC export use it too.
+                                    Videos your browser cannot read, and MP3, M4A, Ogg and FLAC export, need an audio
+                                    engine (ffmpeg). You download it with a button.
                                 </li>
                                 <li>A video without a sound track cannot be used.</li>
                             </ul>

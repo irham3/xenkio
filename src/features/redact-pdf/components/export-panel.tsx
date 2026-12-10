@@ -4,6 +4,7 @@ import { useId } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle, DownloadSimple, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Choice } from '@/components/shared/choice';
@@ -104,7 +105,7 @@ function Checked({ result }: { result: ExportResult }) {
 }
 
 const STAGES: Record<ExportStage, [number, string]> = {
-    engine: [15, 'Downloading the redaction engine'],
+    engine: [15, 'Starting the redaction engine'],
     redacting: [55, 'Removing the boxed content'],
     checking: [85, 'Checking the new file'],
 };
@@ -188,9 +189,10 @@ export function ExportPanel({
             <p className="text-xs text-gray-600">
                 {method === 'remove'
                     ? 'Text and picture pixels under each box are cut out, and so is any drawing a box touches. Other text stays selectable.'
-                    : 'The same cut, then pages with a box become pictures: nothing on them can be selected or searched. Larger file.'}{' '}
-                The engine is about 10 MB and is downloaded once.
+                    : 'The same cut, then pages with a box become pictures: nothing on them can be selected or searched. Larger file.'}
             </p>
+
+            <DownloadRows ids={['mupdf']} compact className="border-t border-dashed border-gray-200 pt-3" />
 
             {running ? (
                 <div className="space-y-2">
@@ -215,7 +217,7 @@ export function ExportPanel({
                 <div className="space-y-2">
                     <Button
                         className="w-full font-semibold"
-                        disabled={blocker !== null}
+                        disabled={blocker !== null || !api.engineSaved}
                         aria-describedby={blocker ? blockerId : undefined}
                         onClick={() => void start()}
                     >

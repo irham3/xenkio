@@ -52,7 +52,7 @@ export default function ScreenshotBeautifierPage() {
                     },
                     {
                         question: 'Is my screenshot uploaded?',
-                        answer: 'No. Reading the text, hiding it and drawing the picture all happen in your browser. The language data for text recognition downloads once.',
+                        answer: 'No. Reading the text, hiding it and drawing the picture all happen in your browser. You download the language data for text recognition with a button.',
                     },
                     {
                         question: 'Can I make a browser or phone mockup?',

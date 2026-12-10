@@ -3,7 +3,10 @@
 import { useId, useState, type FormEvent } from 'react';
 import { MagnifyingGlass, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
+import { ocrDownloadId } from '@/lib/downloads';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { Progress } from '@/components/ui/progress';
 import { StepHeading } from '@/components/tools/step-heading';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr';
@@ -21,6 +24,7 @@ export function FindPanel({ api, onFound }: { api: RedactPdfApi; onFound: (messa
     const ids = { terms: useId(), hint: useId(), language: useId() };
     const terms = parseTerms(input);
     const ready = terms.length > 0 || presets.length > 0;
+    const languageSaved = useDownloaded(ocrDownloadId(language));
 
     const toggle = (id: PresetId) =>
         setPresets((current) => (current.includes(id) ? current.filter((p) => p !== id) : [...current, id]));
@@ -54,7 +58,7 @@ export function FindPanel({ api, onFound }: { api: RedactPdfApi; onFound: (messa
                 return;
             }
             console.error(error);
-            toast.error('The text reader could not start. Check your connection: it downloads its language data once.');
+            toast.error('The text reader could not start. Remove the language download and add it again.');
         }
     };
 
@@ -135,7 +139,7 @@ export function FindPanel({ api, onFound }: { api: RedactPdfApi; onFound: (messa
                         {api.scannedPages.length === 1 ? 'Page' : 'Pages'} {pageList(api.scannedPages)}{' '}
                         {api.scannedPages.length === 1 ? 'has' : 'have'} no text layer, so search cannot see{' '}
                         {api.scannedPages.length === 1 ? 'it' : 'them'} yet.
-                        {unread && ' Read them with OCR first. The language data downloads once, then it runs here.'}
+                        {unread && ' Read them with OCR first. It needs the language data below.'}
                     </p>
                     {api.ocr.status === 'running' ? (
                         <div className="space-y-2">
@@ -181,9 +185,15 @@ export function FindPanel({ api, onFound }: { api: RedactPdfApi; onFound: (messa
                                     ))}
                                 </select>
                             </div>
-                            <Button type="button" variant="outline" onClick={() => void readScans()}>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                disabled={!languageSaved}
+                                onClick={() => void readScans()}
+                            >
                                 Read scanned pages
                             </Button>
+                            <DownloadRows ids={[ocrDownloadId(language)]} compact className="basis-full" />
                         </div>
                     ) : (
                         <p className="text-sm text-gray-700">Scanned pages are read. Search now covers them.</p>

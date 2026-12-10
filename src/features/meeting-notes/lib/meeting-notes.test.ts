@@ -4,6 +4,8 @@ import { parseOutline } from './notes';
 import { localModels, readReply } from './ollama';
 import { Segmenter, type Utterance } from './segmenter';
 import { clusterVoices } from './speakers';
+import { DOWNLOADS } from '@/lib/downloads/catalog';
+import { requiredModels, speakerModel, speechModels, summaryModels } from './models';
 
 describe('meeting notes', () => {
     it('splits speech at pauses and ignores clicks', () => {
@@ -27,6 +29,7 @@ describe('meeting notes', () => {
         const tree = parseOutline('## Topics\n- **Login**\n  - done\n- Payments\n## Tasks\n- Budi: fix', 'Meeting');
         expect(tree.children.map((c) => c.text)).toEqual(['Topics', 'Tasks']);
         expect(tree.children[0].children[0]).toEqual({ text: 'Login', children: [{ text: 'done', children: [] }] });
+        expect(parseOutline('**Topics**  \n- Login', 'Meeting').children[0].children[0].text).toBe('Login');
     });
 
     it('offers only Ollama models that run here and joins a streamed reply', async () => {
@@ -34,5 +37,32 @@ describe('meeting notes', () => {
         expect(localModels([...tags, { name: 'far', remote_host: 'https://ollama.com' }])).toEqual(['gemma3:12b']);
         const body = new Response('{"message":{"content":"## Ring"}}\n{"message":{"content":"kasan"}}\n').body!;
         expect(await readReply(body, () => undefined)).toBe('## Ringkasan');
+    });
+});
+
+describe('meeting models', () => {
+    it('are all in the download catalogue, from the repository the engine loads', async () => {
+        const gpu = { webgpu: true, f16: true };
+        const options = [...speechModels(gpu), speakerModel(), ...summaryModels(gpu)];
+        for (const { downloadId, spec } of options) {
+            const files = await DOWNLOADS.find((item) => item.id === downloadId)?.files({
+                gpu: true,
+                f16: true,
+                simd: true,
+                relaxedSimd: true,
+            });
+            expect(files?.[0].url).toContain(`/${spec.repo}/`);
+        }
+    });
+
+    it('asks only for the models a run loads, each once', () => {
+        const [base, small] = speechModels({ webgpu: false, f16: false });
+        const ids = (models: { downloadId: string }[]) => models.map((model) => model.downloadId);
+        const run = { live: base, final: small, separateSpeakers: true };
+        expect(ids(requiredModels(run, 'record'))).toEqual(['whisper-fast', 'whisper-accurate', 'voice']);
+        expect(ids(requiredModels(run, 'file'))).toEqual(['whisper-accurate', 'voice']);
+        expect(ids(requiredModels({ live: base, final: base, separateSpeakers: false }, 'record'))).toEqual([
+            'whisper-fast',
+        ]);
     });
 });

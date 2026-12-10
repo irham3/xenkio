@@ -5,6 +5,7 @@ import { useState, useCallback, useSyncExternalStore } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { DocumentUploader } from '@/features/doc-to-md/components/document-uploader';
 import { ConversionPanel } from '@/features/doc-to-md/components/conversion-panel';
+import { ConverterChoice } from '@/features/doc-to-md/components/converter-choice';
 import { useDocToMd } from '@/features/doc-to-md/hooks/use-doc-to-md';
 import { DocFileState, LoadingStrategy } from '@/features/doc-to-md/types';
 import { DriveLinkImport } from '@/components/shared';
@@ -121,12 +122,7 @@ export function DocToMdClient() {
 
             {files.length === 0 ? (
                 <>
-                    <DocumentUploader
-                        isDragActive={isDragActive}
-                        openDialog={open}
-                        strategy={strategy}
-                        onStrategyChange={handleStrategyChange}
-                    />
+                    <DocumentUploader isDragActive={isDragActive} openDialog={open} />
                     <DriveLinkImport onFile={(file) => onDrop([file])} />
                 </>
             ) : (
@@ -140,6 +136,8 @@ export function DocToMdClient() {
                     onAddFiles={open}
                 />
             )}
+
+            <ConverterChoice strategy={strategy} onStrategyChange={handleStrategyChange} />
 
             <p className="text-center text-sm text-gray-600">
                 Powered by{' '}

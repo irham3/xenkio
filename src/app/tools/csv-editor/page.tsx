@@ -57,7 +57,7 @@ export default function CsvEditorPage() {
                     },
                     {
                         question: 'Is my data uploaded?',
-                        answer: 'No. Files are read on your device. The only download is the DuckDB engine (about 7.7 MB) and, the first time you open Parquet, JSON or Excel, a small reader for that format, all from this site.',
+                        answer: 'No. Files are read on your device. The only download is the DuckDB engine with its Parquet, JSON and Excel readers, which you start with a button and which comes from this site.',
                     },
                     {
                         question: 'Which export should I pick for Excel?',

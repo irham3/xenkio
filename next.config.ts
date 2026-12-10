@@ -1,6 +1,23 @@
 import type { NextConfig } from 'next';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import path from 'path';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+
+/** The hashes behind src/lib/engine-path.ts. predev and prebuild have written public/vendor by now. */
+function engineVersions(): Record<string, string> {
+    const versions: Record<string, string> = {};
+    for (const folder of existsSync('public/vendor') ? readdirSync('public/vendor') : []) {
+        versions[`/vendor/${folder}`] = readdirSync(`public/vendor/${folder}`)[0];
+    }
+    for (const folder of readdirSync('public/scripts')) {
+        for (const file of readdirSync(`public/scripts/${folder}`)) {
+            const hash = createHash('sha256').update(readFileSync(`public/scripts/${folder}/${file}`));
+            versions[`/scripts/${folder}/${file}`] = hash.digest('hex').slice(0, 8);
+        }
+    }
+    return versions;
+}
 
 const nextConfig = (phase: string): NextConfig => {
     const isExport = phase === PHASE_PRODUCTION_BUILD;
@@ -8,6 +25,8 @@ const nextConfig = (phase: string): NextConfig => {
     const config: NextConfig = {
         // Static export for Cloudflare Pages deployment (only during build)
         output: isExport ? 'export' : undefined,
+
+        env: { NEXT_PUBLIC_ENGINE_VERSIONS: JSON.stringify(engineVersions()) },
 
         // Disable image optimization (required for static export)
         images: {

@@ -99,7 +99,7 @@ export function GestureOverlay({
                             <div className="w-5 h-5 rounded-xl bg-amber-50 flex items-center justify-center animate-spin">
                                 <WifiHigh className="w-3 h-3 text-amber-600" weight="bold" />
                             </div>
-                            <span className="text-xs font-semibold text-amber-800">Loading hand model...</span>
+                            <span className="text-xs font-semibold text-amber-800">Starting hand tracking...</span>
                         </>
                     ) : (
                         <>

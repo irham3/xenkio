@@ -1,11 +1,29 @@
 // Copies workers and WebAssembly engines from node_modules into public/vendor: Tesseract (OCR), FFmpeg,
 // MozJPEG, pdf.js fonts and DuckDB. Workers started from a CDN go through a blob, which the service worker cannot
 // cache, so serving them from this site is what lets these tools work offline.
+// Each engine lands in public/vendor/<engine>/<hash of its contents>/, so a changed engine gets a new address
+// and a saved copy of the old one is never used by new code (see src/lib/engine-path.ts).
 import { createHash } from 'node:crypto';
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { gzipSync } from 'node:zlib';
+import {
+    copyFileSync,
+    cpSync,
+    existsSync,
+    mkdirSync,
+    readdirSync,
+    readFileSync,
+    renameSync,
+    rmSync,
+    statSync,
+    writeFileSync,
+} from 'node:fs';
+import { join, relative } from 'node:path';
+import { gunzipSync, gzipSync } from 'node:zlib';
 
-const target = 'public/vendor/tesseract';
+// Filled first, then moved under public/vendor once each folder's hash is known.
+const stage = 'node_modules/.cache/vendor';
+rmSync(stage, { recursive: true, force: true });
+
+const target = `${stage}/tesseract`;
 const files = [
     ['node_modules/tesseract.js/dist/worker.min.js', 'worker.min.js'],
     // The small LSTM-only core for most languages and the full one for the few that need it, each for
@@ -15,7 +33,7 @@ const files = [
         .map((name) => [`node_modules/tesseract.js-core/${name}.wasm.js`, `${name}.wasm.js`]),
 ];
 
-const ffmpegTarget = 'public/vendor/ffmpeg';
+const ffmpegTarget = `${stage}/ffmpeg`;
 const ffmpegFiles = ['worker.js', 'const.js', 'errors.js'];
 
 mkdirSync(target, { recursive: true });
@@ -23,7 +41,7 @@ for (const [from, name] of files) copyFileSync(from, `${target}/${name}`);
 mkdirSync(ffmpegTarget, { recursive: true });
 for (const name of ffmpegFiles) copyFileSync(`node_modules/@ffmpeg/ffmpeg/dist/esm/${name}`, `${ffmpegTarget}/${name}`);
 
-const mozjpegTarget = 'public/vendor/mozjpeg';
+const mozjpegTarget = `${stage}/mozjpeg`;
 const mozjpegSource = 'node_modules/@jsquash/jpeg';
 mkdirSync(`${mozjpegTarget}/codec/enc`, { recursive: true });
 for (const name of ['encode.js', 'meta.js', 'utils.js', 'codec/enc/mozjpeg_enc.js', 'codec/enc/mozjpeg_enc.wasm']) {
@@ -31,9 +49,9 @@ for (const name of ['encode.js', 'meta.js', 'utils.js', 'codec/enc/mozjpeg_enc.j
 }
 copyFileSync('scripts/vendor/mozjpeg-worker.js', `${mozjpegTarget}/worker.js`);
 
-cpSync('node_modules/pdfjs-dist/standard_fonts', 'public/vendor/pdfjs/standard_fonts', { recursive: true });
+cpSync('node_modules/pdfjs-dist/standard_fonts', `${stage}/pdfjs/standard_fonts`, { recursive: true });
 
-const mupdfTarget = 'public/vendor/mupdf';
+const mupdfTarget = `${stage}/mupdf`;
 mkdirSync(mupdfTarget, { recursive: true });
 for (const name of ['mupdf.js', 'mupdf-wasm.js', 'mupdf-wasm.wasm']) {
     copyFileSync(`node_modules/mupdf/dist/${name}`, `${mupdfTarget}/${name}`);
@@ -46,7 +64,7 @@ for (const name of ['worker.mjs', 'redact-core.mjs']) {
 // so it is stored gzipped (7.6 MB) and unpacked in the browser. Its parquet, json and excel extensions
 // are not in the npm package; they are fetched once from DuckDB's extension site, checked against the
 // hashes below, and cached in node_modules/.cache so the page never loads code from another host.
-const duckdbTarget = 'public/vendor/duckdb';
+const duckdbTarget = `${stage}/duckdb`;
 const duckdbSource = 'node_modules/@duckdb/duckdb-wasm/dist';
 const DUCKDB_PACKAGE = '1.32.0';
 const DUCKDB_ENGINE = 'v1.4.3';
@@ -67,10 +85,11 @@ if (installed !== DUCKDB_PACKAGE) {
 mkdirSync(duckdbTarget, { recursive: true });
 copyFileSync(`${duckdbSource}/duckdb-browser-eh.worker.js`, `${duckdbTarget}/duckdb-browser-eh.worker.js`);
 const engineFrom = `${duckdbSource}/duckdb-eh.wasm`;
-const engineTo = `${duckdbTarget}/duckdb-eh.wasm.gz`;
-if (!existsSync(engineTo) || statSync(engineTo).mtimeMs < statSync(engineFrom).mtimeMs) {
-    writeFileSync(engineTo, gzipSync(readFileSync(engineFrom), { level: 9 }));
+const engineCache = 'node_modules/.cache/duckdb-eh.wasm.gz';
+if (!existsSync(engineCache) || statSync(engineCache).mtimeMs < statSync(engineFrom).mtimeMs) {
+    writeFileSync(engineCache, gzipSync(readFileSync(engineFrom), { level: 9 }));
 }
+copyFileSync(engineCache, `${duckdbTarget}/duckdb-eh.wasm.gz`);
 
 const extensionDir = `${duckdbTarget}/ext/${DUCKDB_ENGINE}/wasm_eh`;
 const extensionCache = `node_modules/.cache/duckdb-ext/${DUCKDB_ENGINE}`;
@@ -101,4 +120,23 @@ if (missing.length > 0) {
     // A dev server may start offline; a production build must ship every extension.
     if (process.env.npm_lifecycle_event === 'predev') console.warn(message);
     else throw new Error(message);
+}
+
+/** Names and contents of every file, gzipped ones unpacked: another zlib must not look like another engine. */
+function folderHash(folder) {
+    const hash = createHash('sha256');
+    const files = readdirSync(folder, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => join(entry.parentPath, entry.name));
+    for (const file of files.sort()) {
+        const bytes = readFileSync(file);
+        hash.update(relative(folder, file)).update(file.endsWith('.gz') ? gunzipSync(bytes) : bytes);
+    }
+    return hash.digest('hex').slice(0, 8);
+}
+
+rmSync('public/vendor', { recursive: true, force: true });
+for (const engine of readdirSync(stage)) {
+    mkdirSync(`public/vendor/${engine}`, { recursive: true });
+    renameSync(`${stage}/${engine}`, `public/vendor/${engine}/${folderHash(`${stage}/${engine}`)}`);
 }

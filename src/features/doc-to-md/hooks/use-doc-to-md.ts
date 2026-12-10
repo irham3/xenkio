@@ -1,14 +1,17 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { EngineStatus, LoadingStrategy } from '../types';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { convertDocument, prepareEngine } from '../lib/engine';
 
 export function useDocToMd(strategy: LoadingStrategy) {
     const [status, setStatus] = useState<EngineStatus>('loading');
     const [error, setError] = useState<string | null>(null);
+    const saved = useDownloaded(strategy === 'lazy' ? 'python-documents' : 'python-markitdown');
 
     useEffect(() => {
+        if (!saved) return;
         let active = true;
-        // Deferred, so a stored strategy applied right after hydration wins before any download.
+        // Deferred, so a stored strategy applied right after hydration wins before anything starts.
         const timeout = setTimeout(() => {
             setStatus('loading');
             setError(null);
@@ -32,13 +35,13 @@ export function useDocToMd(strategy: LoadingStrategy) {
             active = false;
             clearTimeout(timeout);
         };
-    }, [strategy]);
+    }, [strategy, saved]);
 
     const convertFile = useCallback((file: File) => convertDocument(file, strategy), [strategy]);
 
     return {
-        engineStatus: status,
-        engineError: error,
+        engineStatus: saved ? status : ('missing' as const),
+        engineError: saved ? error : null,
         convertFile,
     };
 }

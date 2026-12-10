@@ -1,5 +1,8 @@
 'use client';
 
+import { DownloadRows } from '@/components/tools/download-rows';
+import { ocrDownloadId } from '@/lib/downloads';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { Plus, Trash } from '@phosphor-icons/react/dist/ssr';
 import { Choice } from '@/components/shared';
 import { Button } from '@/components/ui/button';
@@ -29,7 +32,9 @@ interface RedactPanelProps {
 function status(scan: Scan, found: number) {
     if (scan.status === 'queued') return 'Waiting for the other screenshots to be read…';
     if (scan.status === 'running') return 'Reading the text on your device…';
-    if (scan.status === 'failed') return 'The text reader did not load. Connect to the internet once, then scan again.';
+    if (scan.status === 'failed') return 'The text reader did not start. Scan again, or download it again.';
+    if (scan.status === 'missing')
+        return 'Not checked: the English text reader is not downloaded. You can draw boxes yourself.';
     if (scan.status === 'stopped') return 'Scan stopped. Scan again, or draw boxes yourself.';
     if (found === 0)
         return 'No emails, phone numbers, IP addresses or keys found. Check the picture yourself: text recognition can miss things.';
@@ -38,6 +43,7 @@ function status(scan: Scan, found: number) {
 
 export function RedactPanel(props: RedactPanelProps) {
     const { boxes, scan, style, drawing } = props;
+    const saved = useDownloaded(ocrDownloadId('eng'));
     const found = boxes.filter((box) => box.found).length;
     const percent = scan.status === 'running' ? Math.round(scan.progress * 100) : 0;
 
@@ -53,9 +59,10 @@ export function RedactPanel(props: RedactPanelProps) {
                         </Button>
                     </>
                 )}
-                {(scan.status === 'failed' || scan.status === 'stopped') && (
+                {scan.status === 'missing' && <DownloadRows ids={[ocrDownloadId('eng')]} compact />}
+                {(scan.status === 'failed' || scan.status === 'stopped' || (scan.status === 'missing' && saved)) && (
                     <Button variant="outline" size="sm" className="h-11" onClick={props.onRescan}>
-                        Scan again
+                        {scan.status === 'missing' ? 'Scan the picture' : 'Scan again'}
                     </Button>
                 )}
             </div>

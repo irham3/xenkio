@@ -1,3 +1,4 @@
+import { enginePath } from '@/lib/engine-path';
 /**
  * Centralized pdfjs worker setup.
  * Uses a local copy of the worker from /public instead of fetching from unpkg.com,
@@ -10,7 +11,7 @@ type PdfjsModule = typeof import('pdfjs-dist');
 type PdfSource = Parameters<PdfjsModule['getDocument']>[0];
 
 // Fonts a PDF may use without embedding them, served from this site (see scripts/vendor-workers.mjs).
-const STANDARD_FONTS_URL = '/vendor/pdfjs/standard_fonts/';
+const STANDARD_FONTS_URL = enginePath('/vendor/pdfjs/standard_fonts/');
 
 function toParameters(source: PdfSource) {
     if (typeof source === 'string' || source instanceof URL) return { url: source };

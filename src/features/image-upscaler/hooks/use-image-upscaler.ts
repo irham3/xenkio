@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBatch, type BatchJob } from '@/hooks/use-batch';
+import { assertDownloaded } from '@/lib/downloads';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { whenCachingReady } from '@/lib/service-worker';
 import { encodeMozjpegPixels } from '@/features/image-compressor/lib/mozjpeg';
 import { DEFAULT_SETTINGS, UPSCALE_MODELS } from '../constants';
-import type { Device, UpscaleModelId, UpscaleSettings, WorkerRequest, WorkerResponse } from '../types';
+import type { Device, UpscaleSettings, WorkerRequest, WorkerResponse } from '../types';
 
 export interface UpscaledImage {
     blob: Blob;
@@ -53,15 +55,6 @@ export function resultName(fileName: string, settings: UpscaleSettings): string 
     return `${base}-${size}.${EXTENSIONS[settings.format]}`;
 }
 
-async function isModelSaved(model: UpscaleModelId): Promise<boolean> {
-    if (typeof caches === 'undefined') return false;
-    try {
-        return Boolean(await caches.match(new URL(UPSCALE_MODELS[model].url, location.href).href));
-    } catch {
-        return false;
-    }
-}
-
 type Pending = {
     resolve: (message: Extract<WorkerResponse, { type: 'done' }>) => void;
     reject: (error: Error) => void;
@@ -71,7 +64,6 @@ type Pending = {
 export function useImageUpscaler() {
     const [settings, setSettings] = useState<UpscaleSettings>(DEFAULT_SETTINGS);
     const [activity, setActivity] = useState<Activity | null>(null);
-    const [ready, setReady] = useState<Partial<Record<UpscaleModelId, boolean>>>({});
     const workerRef = useRef<Worker | null>(null);
     const pending = useRef(new Map<number, Pending>());
     const nextId = useRef(0);
@@ -79,18 +71,6 @@ export function useImageUpscaler() {
     useEffect(() => {
         settingsRef.current = settings;
     }, [settings]);
-
-    useEffect(() => {
-        let live = true;
-        void Promise.all(
-            (Object.keys(UPSCALE_MODELS) as UpscaleModelId[]).map(async (id) => [id, await isModelSaved(id)] as const),
-        ).then((entries) => {
-            if (live) setReady((current) => ({ ...Object.fromEntries(entries), ...current }));
-        });
-        return () => {
-            live = false;
-        };
-    }, []);
 
     const onMessage = useCallback(({ data }: MessageEvent<WorkerResponse>) => {
         const job = pending.current.get(data.id);
@@ -145,6 +125,8 @@ export function useImageUpscaler() {
         async (file: File, job: BatchJob): Promise<UpscaledImage> => {
             const current = settingsRef.current;
             const started = performance.now();
+            // A retry from the list must not fetch a model that was removed or never downloaded.
+            await assertDownloaded(`upscale-${current.model}`);
             await whenCachingReady();
             job.signal.throwIfAborted();
             const id = nextId.current++;
@@ -176,7 +158,6 @@ export function useImageUpscaler() {
                     );
                     worker.postMessage(request);
                 });
-                setReady((r) => ({ ...r, [current.model]: true }));
                 const blob =
                     done.blob ??
                     new Blob([await encodeMozjpegPixels(done.pixels!, done.width, done.height, current.quality)], {
@@ -201,7 +182,8 @@ export function useImageUpscaler() {
     );
 
     const widthMissing = settings.size === 'width' && !settings.width;
-    const batch = useBatch(process, { concurrency: 1, autoStart: Boolean(ready[settings.model]) && !widthMissing });
+    const modelReady = useDownloaded(`upscale-${settings.model}`);
+    const batch = useBatch(process, { concurrency: 1, autoStart: modelReady && !widthMissing });
 
     // Object URLs of results that are gone (removed, cleared or replaced) are released.
     const urls = useRef(new Set<string>());
@@ -223,7 +205,7 @@ export function useImageUpscaler() {
         setSettings,
         resetSettings: () => setSettings(DEFAULT_SETTINGS),
         activity,
-        modelReady: Boolean(ready[settings.model]),
+        modelReady,
         stale,
         widthMissing,
     };

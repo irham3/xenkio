@@ -1,7 +1,9 @@
 'use client';
 
 import { useId, useState, type ReactNode } from 'react';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { Slider } from '@/components/ui/slider';
 import { LOUDNESS_TARGETS, MAX_SPEED, MIN_SPEED, type LoudnessTarget } from '../lib/ffmpeg-args';
 import { DEFAULT_SILENCE, type SilenceOptions } from '../lib/pcm';
@@ -96,19 +98,23 @@ export function EffectsList(props: EffectsListProps) {
     const [silence, setSilence] = useState<SilenceOptions>(DEFAULT_SILENCE);
     const maxFade = Math.max(0.1, Math.min(10, Math.floor(props.duration * 10) / 10));
     const scope = props.hasSelection ? 'Applies to the selection' : 'Applies to the whole clip';
+    const engine = useDownloaded('ffmpeg');
+    const noise = useDownloaded('rnnoise');
     const signed = (db: number) => `${db > 0 ? '+' : ''}${db.toFixed(1)} dB`;
 
     return (
         <div>
             <Row
                 title="Reduce noise"
-                hint={`Takes hiss, hum and room noise out of speech (RNNoise). Not for music. ${scope}. Downloads about 3\u00a0MB the first time.`}
-                action={applyButton('noise reduction', props.onDenoise)}
-            />
+                hint={`Takes hiss, hum and room noise out of speech (RNNoise). Not for music. ${scope}.`}
+                action={applyButton('noise reduction', props.onDenoise, !noise)}
+            >
+                <DownloadRows ids={['rnnoise']} />
+            </Row>
             <Row
                 title="Normalise loudness"
                 hint="Sets the average loudness (EBU R128) and keeps peaks under −1.5 dB"
-                action={applyButton('loudness', () => props.onNormalize(target))}
+                action={applyButton('loudness', () => props.onNormalize(target), !engine)}
             >
                 <fieldset className="grid min-w-0 grid-cols-3 gap-2">
                     <legend className="sr-only">Loudness target</legend>
@@ -126,6 +132,7 @@ export function EffectsList(props: EffectsListProps) {
                 <p className="text-xs text-gray-600">
                     {LOUDNESS_TARGETS.find((option) => option.lufs === target)?.hint}
                 </p>
+                <DownloadRows ids={['ffmpeg']} />
             </Row>
             <details>
                 <summary className="min-h-11 cursor-pointer content-center rounded-md text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -174,8 +181,8 @@ export function EffectsList(props: EffectsListProps) {
                 </Row>
                 <Row
                     title="Speed"
-                    hint="Faster or slower at the same pitch"
-                    action={applyButton('speed', () => props.onSpeed(speed), speed === 1)}
+                    hint="Faster or slower at the same pitch. Uses the video engine"
+                    action={applyButton('speed', () => props.onSpeed(speed), speed === 1 || !engine)}
                 >
                     <LabelledSlider
                         label="Speed"

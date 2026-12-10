@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { PdfFile, ConversionResult, ConversionStatus, ConversionMode } from '../types';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { loadEngine } from '../utils/engine';
 import { scanPdf } from '../utils/ocr';
 import { convertLayout } from '../utils/layout-docx';
@@ -23,10 +24,11 @@ export function usePdfToWord(mode: ConversionMode) {
     const [jobError, setJobError] = useState<string | null>(null);
     const [result, setResult] = useState<ConversionResult | null>(null);
     const abortRef = useRef<AbortController | null>(null);
+    const engineSaved = useDownloaded('python-pdf');
     useLeaveGuard(job === 'processing', () => abortRef.current?.abort());
 
     useEffect(() => {
-        if (mode === 'layout') return;
+        if (mode === 'layout' || !engineSaved) return;
         let mounted = true;
         loadEngine().then(
             () => {
@@ -42,7 +44,7 @@ export function usePdfToWord(mode: ConversionMode) {
         return () => {
             mounted = false;
         };
-    }, [mode]);
+    }, [mode, engineSaved]);
 
     useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -144,7 +146,7 @@ export function usePdfToWord(mode: ConversionMode) {
         setResult(null);
     }, []);
 
-    const status: ConversionStatus = job === 'idle' ? (mode === 'layout' ? 'ready' : engine) : job;
+    const status: ConversionStatus = job === 'idle' ? (mode === 'layout' || !engineSaved ? 'ready' : engine) : job;
 
     return {
         convertToWord,

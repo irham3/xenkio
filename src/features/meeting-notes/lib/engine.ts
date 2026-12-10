@@ -1,6 +1,7 @@
+import { assertDownloaded } from '@/lib/downloads';
 import { whenCachingReady } from '@/lib/service-worker';
 import type { EngineRequest, EngineResponse } from './engine.worker';
-import type { ModelSpec } from './models';
+import type { ModelOption, ModelSpec } from './models';
 
 export interface Engine {
     transcribe(audio: Float32Array, language: string): Promise<string>;
@@ -14,7 +15,7 @@ function explain(message: string): string {
     // A bare number is how the runtime reports that it ran out of memory.
     if (/^\d+$/.test(message)) return 'Not enough memory for this model. Choose a smaller one.';
     if (/network|failed to fetch|load failed/i.test(message)) {
-        return 'The model download was interrupted. Check your connection and try again.';
+        return 'A model file is missing. Remove the model and download it again.';
     }
     return message;
 }
@@ -23,10 +24,13 @@ function explain(message: string): string {
  * One model in its own worker, so disposing it frees all of its memory before the next one loads.
  * Calls are answered one at a time, in order.
  */
-export async function createEngine(spec: ModelSpec, onProgress?: (percent: number) => void): Promise<Engine> {
+export async function createEngine(
+    { spec, downloadId }: ModelOption,
+    onProgress?: (percent: number) => void,
+): Promise<Engine> {
+    await assertDownloaded(downloadId);
     await whenCachingReady();
-    // A dropped download or a first run that is short on memory often works the second time,
-    // and files that already arrived are not downloaded again.
+    // A first load that is short on memory often works the second time.
     return startEngine(spec, onProgress).catch(() => startEngine(spec, onProgress));
 }
 

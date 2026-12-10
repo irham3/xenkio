@@ -129,6 +129,12 @@ export function useBatch<R>(
         pump();
     }, [commit, pump]);
 
+    /** Runs the files that were added before they could start. */
+    const startIdle = useCallback(() => {
+        commit((all) => all.map((item) => (item.status === 'idle' ? { ...item, status: 'queued' } : item)));
+        pump();
+    }, [commit, pump]);
+
     /** Drops finished results, for when settings changed and they no longer match. */
     const reset = useCallback(
         () =>
@@ -191,5 +197,5 @@ export function useBatch<R>(
     const idleCount = items.filter((item) => item.status === 'idle').length;
     const done = items.filter((item) => item.status === 'done');
 
-    return { items, add, start, reset, remove, retry, cancelOne, cancelAll, clear, isBusy, idleCount, done };
+    return { items, add, start, startIdle, reset, remove, retry, cancelOne, cancelAll, clear, isBusy, idleCount, done };
 }

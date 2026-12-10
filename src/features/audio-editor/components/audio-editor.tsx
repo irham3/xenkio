@@ -26,6 +26,7 @@ import { setEdge } from '../lib/region';
 import { formatTime } from '../lib/time';
 import { BusyBar } from './busy-bar';
 import { EffectsList } from './effects-list';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { ExportPanel } from './export-panel';
 import { TimeField } from './time-field';
 import { Waveform } from './waveform';
@@ -324,6 +325,13 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
                             void editor.addFiles(files);
                         }}
                     />
+                </div>
+            )}
+
+            {editor.needsEngine && (
+                <div className="panel p-4">
+                    <DownloadRows ids={['ffmpeg']} />
+                    <p className="mt-2 text-xs text-gray-600">Download it, then add the file again.</p>
                 </div>
             )}
 

@@ -44,7 +44,7 @@ async function download(model: EraseModelId, id: number): Promise<Uint8Array> {
         }
         return file;
     } catch (error) {
-        throw new Error(`Could not download the ${label} model. Check your connection and try again.`, {
+        throw new Error(`Could not load the ${label} model. Download it again and retry.`, {
             cause: error,
         });
     }
@@ -161,7 +161,7 @@ self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
         post({
             type: 'error',
             id: data.id,
-            message: message.startsWith('Could not download')
+            message: message.startsWith('Could not load')
                 ? message
                 : memory
                   ? 'The browser ran out of memory. Try the Quick model, or close other tabs and try again.'

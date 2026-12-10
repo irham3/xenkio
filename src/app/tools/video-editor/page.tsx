@@ -67,7 +67,7 @@ export default function VideoEditorPage() {
                     },
                     {
                         question: 'Is my video uploaded?',
-                        answer: 'No. The video is read and written in your browser. Browsers without a built-in video encoder download ffmpeg.wasm, about 32 MB, once, and that runs on your device too.',
+                        answer: 'No. The video is read and written in your browser. Browsers without a built-in video encoder need ffmpeg.wasm, which you download with a button. It runs on your device too.',
                     },
                     {
                         question: 'Can I save stills from the video?',

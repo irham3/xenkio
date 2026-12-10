@@ -4,16 +4,18 @@ import { useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowCounterClockwise, Copy, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useDownloads } from '@/lib/downloads/use-downloads';
 import { toSrt, toVtt } from '@/features/speech-to-text/lib/subtitles';
 import { SUPPORTED_LANGUAGES } from '@/features/speech-to-text/constants';
 import type { Meeting } from '../hooks/use-meeting';
 import type { MeetingSettings } from '../hooks/use-meeting-settings';
 import { download, transcriptText } from '../lib/export';
-import type { ModelOption } from '../lib/models';
+import { requiredModels, type ModelOption } from '../lib/models';
 import { findSource, parseOutline } from '../lib/notes';
 import { MindMap } from './mind-map';
 import { ModelPicker } from './model-picker';
@@ -48,12 +50,20 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
           : null;
     const [again, setAgain] = useState('');
     const hasText = segments.some((segment) => segment.text.trim());
+    const next = speechModels?.find((option) => option.id === again);
+    const againIds = next
+        ? requiredModels({ live: null, final: next, separateSpeakers: settings.separateSpeakers }, 'file').map(
+              (option) => option.downloadId,
+          )
+        : [];
+    const { items } = useDownloads(model ? [...againIds, model.downloadId] : againIds);
+    const saved = (id: string) => items[id]?.status === 'saved';
     const transcribeAgain = () => {
-        const next = speechModels?.find((option) => option.id === again);
         if (next && (!hasText || window.confirm('Replace the transcript? Your edits to the text will be lost.'))) {
             meeting.retranscribe(next);
         }
     };
+    const writerReady = writer !== null && ('ollama' in writer || saved(writer.model.downloadId));
     const write = () => {
         if (!writer || (notes && !window.confirm('Replace the current notes?'))) return;
         void meeting.writeNotes(writer, language);
@@ -157,9 +167,15 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
                                         ))}
                                 </SelectContent>
                             </Select>
-                            <Button variant="outline" size="sm" disabled={!again || writing} onClick={transcribeAgain}>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={!next || writing || !againIds.every(saved)}
+                                onClick={transcribeAgain}
+                            >
                                 Transcribe again
                             </Button>
+                            {againIds.length > 0 && <DownloadRows ids={againIds} compact className="w-full" />}
                         </div>
                     )}
                     <div className="flex flex-wrap gap-2 border-t border-gray-200 pt-4">
@@ -196,6 +212,7 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
                                     extra={{ value: 'ollama', label: OLLAMA_CHOICE }}
                                 />
                             )}
+                            {!ollama && model?.supported && <DownloadRows ids={[model.downloadId]} compact />}
                             {ollama && (
                                 <OllamaPanel
                                     model={settings.ollamaModel}
@@ -203,7 +220,7 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
                                     disabled={writing}
                                 />
                             )}
-                            <Button className="w-full" disabled={writing || !writer || !hasText} onClick={write}>
+                            <Button className="w-full" disabled={writing || !writerReady || !hasText} onClick={write}>
                                 {writing ? 'Writing…' : notes ? 'Write again' : 'Write notes'}
                             </Button>
                             {writing && (

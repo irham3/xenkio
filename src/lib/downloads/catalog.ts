@@ -10,6 +10,7 @@ import { UPSCALE_MODELS } from '@/features/image-upscaler/constants';
 import type { UpscaleModelId } from '@/features/image-upscaler/types';
 import { ERASE_MODELS } from '@/features/object-eraser/constants';
 import type { EraseModelId } from '@/features/object-eraser/types';
+import { MEETING_REPOS } from '@/features/meeting-notes/lib/models';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr-languages';
 import { WHISPER_MODELS, type WhisperModelId } from '@/features/speech-to-text/constants';
 import { enginePath } from '@/lib/engine-path';
@@ -179,6 +180,78 @@ const whisper = (modelId: WhisperModelId, name: string, purpose: string): Downlo
     },
 });
 
+// The Meeting Notes models. Their files are the ones transformers.js asks for with the dtype set in
+// src/features/meeting-notes/lib/models.ts.
+const modelFiles = (repo: string, files: [string, number][]): DownloadFile[] => [
+    ...huggingFace(repo, 'main', files),
+    ...TRANSFORMERS_RUNTIME,
+];
+
+const needsWebGpu = (device: Device) => (device.gpu ? null : 'Needs a browser with WebGPU');
+
+const MEETING_DOWNLOADS: DownloadItem[] = [
+    {
+        id: 'whisper-turbo',
+        name: 'Most accurate speech model',
+        purpose: 'Whisper large turbo: meeting transcripts, needs a recent GPU',
+        group: 'Video and audio',
+        unavailable: needsWebGpu,
+        files: () =>
+            modelFiles(MEETING_REPOS.turbo, [
+                ['config.json', 1_332],
+                ['generation_config.json', 3_897],
+                ['preprocessor_config.json', 340],
+                ['tokenizer_config.json', 282_843],
+                ['tokenizer.json', 2_480_617],
+                ['onnx/encoder_model_q4.onnx', 424_942_775],
+                ['onnx/decoder_model_merged_q4.onnx', 334_147_222],
+            ]),
+    },
+    {
+        id: 'voice',
+        name: 'Voice matching model',
+        purpose: 'Tells the speakers in a meeting apart',
+        group: 'Video and audio',
+        files: () =>
+            modelFiles(MEETING_REPOS.voice, [
+                ['config.json', 38],
+                ['preprocessor_config.json', 371],
+                ['onnx/model.onnx', 26_535_549],
+            ]),
+    },
+    {
+        id: 'notes-qwen',
+        name: 'Light notes model',
+        purpose: 'Qwen3 0.6B: writes short meeting notes',
+        group: 'Documents and data',
+        unavailable: needsWebGpu,
+        files: (device) =>
+            modelFiles(MEETING_REPOS.qwen, [
+                ['config.json', 912],
+                ['generation_config.json', 219],
+                ['tokenizer_config.json', 10_369],
+                ['tokenizer.json', 9_117_040],
+                device.f16 ? ['onnx/model_q4f16.onnx', 569_789_750] : ['onnx/model_q4.onnx', 919_096_585],
+            ]),
+    },
+    {
+        id: 'notes-gemma',
+        name: 'Balanced notes model',
+        purpose: 'Gemma 3 1B: meeting notes, better Indonesian',
+        group: 'Documents and data',
+        unavailable: needsWebGpu,
+        files: () =>
+            modelFiles(MEETING_REPOS.gemma, [
+                ['config.json', 1_975],
+                ['generation_config.json', 244],
+                ['tokenizer_config.json', 2_327],
+                ['tokenizer.json', 20_323_013],
+                ['onnx/model_q4.onnx', 347_363],
+                ['onnx/model_q4.onnx_data', 859_106_816],
+            ]),
+    },
+];
+
 const TESSDATA_BYTES: Record<string, number> = {
     ara: 1_661_906,
     chi_sim: 1_718_768,
@@ -307,6 +380,7 @@ export const DOWNLOADS: DownloadItem[] = [
     },
     whisper('fast', 'Fast speech model', 'Whisper base: recordings to text'),
     whisper('accurate', 'Accurate speech model', 'Whisper small: better with Indonesian and noisy audio'),
+    ...MEETING_DOWNLOADS,
     {
         id: 'hand',
         name: 'Hand tracking model',

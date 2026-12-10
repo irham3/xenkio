@@ -26,7 +26,7 @@ const DEFAULTS: MeetingSettings = {
     call: false,
     live: 'base',
     final: 'small',
-    notes: 'gemma3-1b',
+    notes: 'qwen3-0.6b',
     ollamaModel: '',
     separateSpeakers: true,
     speakers: 'auto',

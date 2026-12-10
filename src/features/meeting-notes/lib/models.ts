@@ -91,7 +91,7 @@ export function summaryModels(gpu: GpuSupport): ModelOption[] {
             'gemma3-1b',
             'notes-gemma3',
             'Balanced',
-            'Better Indonesian.',
+            'Better Indonesian, but needs plenty of memory.',
             'onnx-community/gemma-3-1b-it-ONNX',
             gpu,
             'q4',

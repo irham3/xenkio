@@ -30,6 +30,15 @@ for (const name of ['encode.js', 'meta.js', 'utils.js', 'codec/enc/mozjpeg_enc.j
 }
 copyFileSync('scripts/vendor/mozjpeg-worker.js', `${mozjpegTarget}/worker.js`);
 
+const mupdfTarget = 'public/vendor/mupdf';
+mkdirSync(mupdfTarget, { recursive: true });
+for (const name of ['mupdf.js', 'mupdf-wasm.js', 'mupdf-wasm.wasm']) {
+    copyFileSync(`node_modules/mupdf/dist/${name}`, `${mupdfTarget}/${name}`);
+}
+for (const name of ['worker.mjs', 'redact-core.mjs']) {
+    copyFileSync(`src/features/redact-pdf/worker/${name}`, `${mupdfTarget}/${name}`);
+}
+
 // DuckDB-WASM for the CSV editor. The engine is 34 MB, over the 25 MiB file limit of Cloudflare Pages,
 // so it is stored gzipped (7.6 MB) and unpacked in the browser. Its parquet, json and excel extensions
 // are not in the npm package; they are fetched once from DuckDB's extension site, checked against the

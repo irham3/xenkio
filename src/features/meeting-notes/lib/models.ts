@@ -101,7 +101,7 @@ export function summaryModels(gpu: GpuSupport): ModelOption[] {
         {
             id: 'gemma3-1b',
             label: 'Balanced',
-            detail: 'Better Indonesian.',
+            detail: 'Better Indonesian, but needs plenty of memory.',
             supported: gpu.webgpu,
             spec: { kind: 'llm', repo: MEETING_REPOS.gemma, device: 'webgpu', dtype: 'q4' },
             downloadId: 'notes-gemma',

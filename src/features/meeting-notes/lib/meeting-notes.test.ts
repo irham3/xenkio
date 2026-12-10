@@ -29,6 +29,7 @@ describe('meeting notes', () => {
         const tree = parseOutline('## Topics\n- **Login**\n  - done\n- Payments\n## Tasks\n- Budi: fix', 'Meeting');
         expect(tree.children.map((c) => c.text)).toEqual(['Topics', 'Tasks']);
         expect(tree.children[0].children[0]).toEqual({ text: 'Login', children: [{ text: 'done', children: [] }] });
+        expect(parseOutline('**Topics**  \n- Login', 'Meeting').children[0].children[0].text).toBe('Login');
     });
 
     it('offers only Ollama models that run here and joins a streamed reply', async () => {

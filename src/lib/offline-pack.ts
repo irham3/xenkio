@@ -79,6 +79,12 @@ export const PACK_ITEMS: PackItem[] = [
         run: () => import('@/features/csv-editor/lib/prefetch').then((m) => m.prefetchCsvEngine()),
     },
     {
+        id: 'redact-engine',
+        label: 'Redaction engine (MuPDF)',
+        tools: 'Redact PDF',
+        run: () => import('@/features/redact-pdf/lib/prefetch').then((m) => m.prefetchRedactEngine()),
+    },
+    {
         id: 'ocr',
         label: 'Text recognition (OCR) for Indonesian and English',
         tools: 'PDF to Word, Screenshot Beautifier',

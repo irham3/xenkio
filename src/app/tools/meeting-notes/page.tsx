@@ -40,6 +40,10 @@ export default function MeetingNotesPage() {
                         answer: 'Yes in a browser tab on a computer with Chrome or Edge: turn on Call audio, pick the meeting tab and share its audio. Phones and other browsers can record the microphone only.',
                     },
                     {
+                        question: 'Can I get better notes?',
+                        answer: 'If you run Ollama on your computer, choose it as the notes model. A larger model writes better notes, and the transcript only goes to Ollama on the same computer. Ollama has to allow this site first, and Safari blocks the connection.',
+                    },
+                    {
                         question: 'How accurate is it?',
                         answer: 'Clear speech with one person talking at a time works best. Names, numbers, mixed languages and people talking over each other cause mistakes, so check the transcript and notes before you share them.',
                     },

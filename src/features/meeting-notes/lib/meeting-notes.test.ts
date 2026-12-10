@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SAMPLE_RATE } from './audio';
 import { parseOutline } from './notes';
+import { localModels, readReply } from './ollama';
 import { Segmenter, type Utterance } from './segmenter';
 import { clusterVoices } from './speakers';
 
@@ -26,5 +27,12 @@ describe('meeting notes', () => {
         const tree = parseOutline('## Topics\n- **Login**\n  - done\n- Payments\n## Tasks\n- Budi: fix', 'Meeting');
         expect(tree.children.map((c) => c.text)).toEqual(['Topics', 'Tasks']);
         expect(tree.children[0].children[0]).toEqual({ text: 'Login', children: [{ text: 'done', children: [] }] });
+    });
+
+    it('offers only Ollama models that run here and joins a streamed reply', async () => {
+        const tags = [{ name: 'gemma3:12b' }, { name: 'embeddinggemma' }, { name: 'gpt-oss:120b-cloud' }];
+        expect(localModels([...tags, { name: 'far', remote_host: 'https://ollama.com' }])).toEqual(['gemma3:12b']);
+        const body = new Response('{"message":{"content":"## Ring"}}\n{"message":{"content":"kasan"}}\n').body!;
+        expect(await readReply(body, () => undefined)).toBe('## Ringkasan');
     });
 });

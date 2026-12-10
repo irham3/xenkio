@@ -16,7 +16,10 @@ import type { ModelOption } from '../lib/models';
 import { findSource, parseOutline } from '../lib/notes';
 import { MindMap } from './mind-map';
 import { ModelPicker } from './model-picker';
+import { OllamaPanel } from './ollama-panel';
 import { TranscriptView } from './transcript-view';
+
+const OLLAMA_CHOICE = 'Ollama on this computer';
 
 interface ReviewViewProps {
     meeting: Meeting;
@@ -33,6 +36,14 @@ export function ReviewView({ meeting, settings, onChange, notesModels, onNew }: 
     const audio = useRef<HTMLAudioElement>(null);
     const tree = useMemo(() => parseOutline(notes, 'Meeting'), [notes]);
     const model = notesModels?.find((option) => option.id === settings.notes);
+    const ollama = settings.notes === 'ollama';
+    const writer = ollama
+        ? settings.ollamaModel
+            ? { ollama: settings.ollamaModel }
+            : null
+        : model?.supported
+          ? { model }
+          : null;
     const language = {
         code: settings.language.split('-')[0],
         name:
@@ -133,12 +144,20 @@ export function ReviewView({ meeting, settings, onChange, notesModels, onNew }: 
                                     value={settings.notes}
                                     onChange={(value) => onChange({ notes: value })}
                                     disabled={writing}
+                                    extra={{ value: 'ollama', label: OLLAMA_CHOICE }}
+                                />
+                            )}
+                            {ollama && (
+                                <OllamaPanel
+                                    model={settings.ollamaModel}
+                                    onChange={(ollamaModel) => onChange({ ollamaModel })}
+                                    disabled={writing}
                                 />
                             )}
                             <Button
                                 className="w-full"
-                                disabled={writing || !model?.supported || segments.length === 0}
-                                onClick={() => model && void meeting.writeNotes(model, language)}
+                                disabled={writing || !writer || segments.length === 0}
+                                onClick={() => writer && void meeting.writeNotes(writer, language)}
                             >
                                 {writing ? 'Writing…' : notes ? 'Write again' : 'Write notes'}
                             </Button>
@@ -148,9 +167,9 @@ export function ReviewView({ meeting, settings, onChange, notesModels, onNew }: 
                                     {task.percent !== null && `: ${task.percent}%`}
                                 </p>
                             )}
-                            {!model?.supported && (
+                            {!ollama && !model?.supported && (
                                 <p className="text-sm text-gray-600">
-                                    Writing notes needs WebGPU. You can still type your own here.
+                                    This model needs WebGPU. Use Ollama, or type your own notes.
                                 </p>
                             )}
                         </div>

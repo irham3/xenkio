@@ -11,6 +11,7 @@ import type { MeetingSettings } from '../hooks/use-meeting-settings';
 import type { ModelOption } from '../lib/models';
 import { speakerModel } from '../lib/models';
 import { ModelDownload, ModelPicker } from './model-picker';
+import { OllamaPanel } from './ollama-panel';
 
 const VOICE_MODEL = speakerModel();
 
@@ -123,7 +124,7 @@ export function SetupView({ settings, onChange, speech, notes, callSupported, on
                                 options={speech}
                                 value={settings.live}
                                 onChange={(live) => onChange({ live })}
-                                none="Off, transcribe afterwards"
+                                extra={{ value: 'none', label: 'Off, transcribe afterwards' }}
                             />
                             <ModelPicker
                                 legend="Final transcript"
@@ -132,16 +133,25 @@ export function SetupView({ settings, onChange, speech, notes, callSupported, on
                                 options={speech}
                                 value={settings.final}
                                 onChange={(final) => onChange({ final })}
-                                none="Keep the live text"
+                                extra={{ value: 'none', label: 'Keep the live text' }}
                             />
-                            <ModelPicker
-                                legend="Notes and mind map"
-                                hint="Used when you ask for notes."
-                                name="meeting-notes"
-                                options={notes}
-                                value={settings.notes}
-                                onChange={(value) => onChange({ notes: value })}
-                            />
+                            <div className="space-y-2">
+                                <ModelPicker
+                                    legend="Notes and mind map"
+                                    hint="Used when you ask for notes."
+                                    name="meeting-notes"
+                                    options={notes}
+                                    value={settings.notes}
+                                    onChange={(value) => onChange({ notes: value })}
+                                    extra={{ value: 'ollama', label: 'Ollama on this computer' }}
+                                />
+                                {settings.notes === 'ollama' && (
+                                    <OllamaPanel
+                                        model={settings.ollamaModel}
+                                        onChange={(ollamaModel) => onChange({ ollamaModel })}
+                                    />
+                                )}
+                            </div>
                         </div>
                         <div className="space-y-3 border-t border-gray-200 pt-5">
                             <Toggle

@@ -14,6 +14,8 @@ export interface MeetingSettings {
     live: string;
     final: string;
     notes: string;
+    /** Model name in Ollama, used when `notes` is 'ollama'. */
+    ollamaModel: string;
     separateSpeakers: boolean;
     speakers: string;
 }
@@ -25,6 +27,7 @@ const DEFAULTS: MeetingSettings = {
     live: 'base',
     final: 'small',
     notes: 'gemma3-1b',
+    ollamaModel: '',
     separateSpeakers: true,
     speakers: 'auto',
 };
@@ -43,7 +46,7 @@ function parse(raw: string): MeetingSettings {
         const saved = JSON.parse(raw) as Partial<MeetingSettings>;
         const settings = { ...DEFAULTS, ...saved };
         // A model that is no longer offered falls back to the default.
-        if (!['qwen3-0.6b', 'gemma3-1b'].includes(settings.notes)) settings.notes = DEFAULTS.notes;
+        if (!['qwen3-0.6b', 'gemma3-1b', 'ollama'].includes(settings.notes)) settings.notes = DEFAULTS.notes;
         return settings;
     } catch {
         return DEFAULTS;

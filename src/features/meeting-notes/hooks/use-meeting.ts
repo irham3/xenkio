@@ -7,6 +7,7 @@ import { decodeFile, SAMPLE_RATE, Track, toWav } from '../lib/audio';
 import { startCapture, type Capture, type Sources } from '../lib/capture';
 import { createEngine, type Engine } from '../lib/engine';
 import { speakerModel, type ModelOption } from '../lib/models';
+import { createOllama, OLLAMA_CHUNK_CHARS } from '../lib/ollama';
 import { chunkLines, notesPrompt, pointsPrompt, transcriptLines, type NotesLanguage } from '../lib/notes';
 import { Segmenter } from '../lib/segmenter';
 import { clusterVoices } from '../lib/speakers';
@@ -34,6 +35,9 @@ export interface RunSettings {
 /** Voice matching is unreliable on very short sentences; they follow their neighbour instead. */
 const MIN_VOICE_SECONDS = 1.2;
 const PARTIAL_EVERY_MS = 2500;
+
+/** Where notes are written: a model in this browser, or one in Ollama. */
+export type NotesWriter = { model: ModelOption } | { ollama: string };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -64,6 +68,7 @@ export function useMeeting() {
     const run = useRef(0);
     const capture = useRef<Capture | null>(null);
     const engine = useRef<Engine | null>(null);
+    const notesModel = useRef<Pick<Engine, 'dispose'> | null>(null);
     const tracks = useRef(new Map<Channel, Track>());
     const segmenters = useRef(new Map<Channel, Segmenter>());
     const list = useRef<Segment[]>([]);
@@ -80,6 +85,8 @@ export function useMeeting() {
         capture.current = null;
         engine.current?.dispose();
         engine.current = null;
+        notesModel.current?.dispose();
+        notesModel.current = null;
     }, []);
 
     useEffect(
@@ -374,23 +381,32 @@ export function useMeeting() {
     );
 
     const writeNotes = useCallback(
-        async (model: ModelOption, language: NotesLanguage) => {
+        async (writer: NotesWriter, language: NotesLanguage) => {
             const id = run.current;
             setWriting(true);
             try {
-                const loading = 'Downloading the notes model (once)';
-                setTask({ label: loading, percent: 0 });
-                const load = () => createEngine(model.spec, (percent) => setTask({ label: loading, percent }));
-                // Downloading and starting at once can run out of memory; once saved, starting alone often fits.
-                const llm = await load().catch(load);
+                let llm: Pick<Engine, 'generate' | 'dispose'>;
+                if ('ollama' in writer) {
+                    llm = createOllama(writer.ollama);
+                } else {
+                    const loading = 'Downloading the notes model (once)';
+                    setTask({ label: loading, percent: 0 });
+                    const load = () =>
+                        createEngine(writer.model.spec, (percent) => setTask({ label: loading, percent }));
+                    // Downloading and starting at once can run out of memory; once saved, starting alone often fits.
+                    llm = await load().catch(load);
+                }
                 if (id !== run.current) return llm.dispose();
-                engine.current = llm;
+                notesModel.current = llm;
                 let draft = '';
                 const stream = (text: string) => {
                     draft += text;
                     if (id === run.current) setNotes(draft);
                 };
-                const chunks = chunkLines(transcriptLines(list.current, { ...channelName, ...names }));
+                const chunks = chunkLines(
+                    transcriptLines(list.current, { ...channelName, ...names }),
+                    'ollama' in writer ? OLLAMA_CHUNK_CHARS : undefined,
+                );
                 let source = chunks.join('\n');
                 if (chunks.length > 1) {
                     const points: string[] = [];
@@ -407,8 +423,8 @@ export function useMeeting() {
                 if (id === run.current) toast.error('Could not write the notes', { description: message(error) });
             } finally {
                 if (id === run.current) {
-                    engine.current?.dispose();
-                    engine.current = null;
+                    notesModel.current?.dispose();
+                    notesModel.current = null;
                     setWriting(false);
                     setTask(null);
                 }

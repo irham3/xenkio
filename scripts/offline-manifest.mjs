@@ -11,7 +11,8 @@ function walk(dir) {
     );
 }
 
-const files = [...walk('out/_next/static'), 'out/gif.worker.js'].map(
+// pdf.js asks for a standard font only when a PDF needs it, so they are saved with the app.
+const files = [...walk('out/_next/static'), ...walk('out/vendor/pdfjs'), 'out/gif.worker.js'].map(
     (file) => '/' + relative('out', file).split(sep).join('/'),
 );
 writeFileSync('out/offline-manifest.json', JSON.stringify(files));

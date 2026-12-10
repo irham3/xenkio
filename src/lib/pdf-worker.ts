@@ -7,18 +7,30 @@
  */
 
 type PdfjsModule = typeof import('pdfjs-dist');
+type PdfSource = Parameters<PdfjsModule['getDocument']>[0];
+
+// Fonts a PDF may use without embedding them, served from this site (see scripts/vendor-workers.mjs).
+const STANDARD_FONTS_URL = '/vendor/pdfjs/standard_fonts/';
+
+function toParameters(source: PdfSource) {
+    if (typeof source === 'string' || source instanceof URL) return { url: source };
+    if (source instanceof ArrayBuffer || ArrayBuffer.isView(source)) return { data: source };
+    return source;
+}
 
 let pdfjsPromise: Promise<PdfjsModule> | null = null;
 
 /**
- * Lazily initializes pdfjs-dist with the local worker.
+ * Lazily initializes pdfjs-dist with the local worker and fonts.
  * Safe to call multiple times — only initializes once.
  * Must be awaited before using the returned module.
  */
 export function getPdfjs(): Promise<PdfjsModule> {
     pdfjsPromise ??= import('pdfjs-dist').then((lib) => {
         lib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
-        return lib;
+        const getDocument: PdfjsModule['getDocument'] = (source) =>
+            lib.getDocument({ standardFontDataUrl: STANDARD_FONTS_URL, ...toParameters(source) });
+        return { ...lib, getDocument };
     });
     return pdfjsPromise;
 }

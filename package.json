@@ -134,7 +134,9 @@
     "@smithy/config-resolver": "^4.4.6",
     "@smithy/util-defaults-mode-node": "^4.2.32",
     "onnxruntime-node": "npm:onnxruntime-common@1.21.0",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "css-what": "^8.1.0",
+    "rimraf": "^6.1.4"
   },
   "browserslist": [
     "chrome >= 95",

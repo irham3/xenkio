@@ -1,3 +1,5 @@
+import { WHISPER_MODELS } from '@/features/speech-to-text/constants';
+
 export type ModelDtype = 'fp32' | 'q4' | 'q4f16' | 'q8' | Record<string, 'fp32' | 'q4' | 'q8'>;
 
 export interface ModelSpec {
@@ -16,95 +18,103 @@ export interface ModelOption {
     id: string;
     label: string;
     detail: string;
-    /** Download size in MB for this device. */
-    size: number;
     /** False when this device cannot run it. */
     supported: boolean;
     spec: ModelSpec;
-    /** One weight file; if it is in the browser cache the model counts as saved. */
-    probe: string;
+    /** Its entry in the download catalogue (src/lib/downloads/catalog.ts). */
+    downloadId: string;
 }
 
-const probeUrl = (repo: string, file: string) => `https://huggingface.co/${repo}/resolve/main/onnx/${file}`;
+/** The speech models other tools do not use; the catalogue lists their files. */
+export const MEETING_REPOS = {
+    turbo: 'onnx-community/whisper-large-v3-turbo',
+    voice: 'onnx-community/wespeaker-voxceleb-resnet34-LM',
+    qwen: 'onnx-community/Qwen3-0.6B-ONNX',
+    gemma: 'onnx-community/gemma-3-1b-it-ONNX',
+};
 
-function whisper(id: string, label: string, detail: string, gpu: GpuSupport, size: [number, number]): ModelOption {
-    const repo = `onnx-community/whisper-${id}`;
-    const large = id.startsWith('large');
-    const dtype: ModelDtype = !gpu.webgpu ? 'q8' : { encoder_model: large ? 'q4' : 'fp32', decoder_model_merged: 'q4' };
-    const encoder = !gpu.webgpu
-        ? 'encoder_model_quantized.onnx'
-        : large
-          ? 'encoder_model_q4.onnx'
-          : 'encoder_model.onnx';
-    return {
-        id,
-        label,
-        detail,
-        size: gpu.webgpu ? size[0] : size[1],
-        supported: !large || gpu.webgpu,
-        spec: { kind: 'asr', repo, device: gpu.webgpu ? 'webgpu' : 'wasm', dtype },
-        probe: probeUrl(repo, encoder),
-    };
-}
-
-export function speechModels(gpu: GpuSupport): ModelOption[] {
-    return [
-        whisper('base', 'Light', 'Quick on most devices. Misses more words.', gpu, [195, 75]),
-        whisper('small', 'Balanced', 'Good for Indonesian and mixed-language talk on a laptop.', gpu, [560, 240]),
-        whisper('large-v3-turbo', 'Most accurate', 'Needs a recent GPU and plenty of memory.', gpu, [725, 725]),
-    ];
-}
-
-export function speakerModel(): ModelOption {
-    const repo = 'onnx-community/wespeaker-voxceleb-resnet34-LM';
-    return {
-        id: 'speaker',
-        label: 'Voice matching',
-        detail: 'Groups sentences by who is speaking.',
-        size: 26,
-        supported: true,
-        spec: { kind: 'speaker', repo, device: 'wasm', dtype: 'fp32' },
-        probe: probeUrl(repo, 'model.onnx'),
-    };
-}
-
-function llm(
+function whisper(
     id: string,
     label: string,
     detail: string,
     repo: string,
+    downloadId: string,
     gpu: GpuSupport,
-    dtype: 'q4' | 'q4f16',
-    size: number,
 ): ModelOption {
-    const file = dtype === 'q4' ? 'model_q4.onnx' : 'model_q4f16.onnx';
+    const large = id.startsWith('large');
+    const dtype: ModelDtype = !gpu.webgpu ? 'q8' : { encoder_model: large ? 'q4' : 'fp32', decoder_model_merged: 'q4' };
     return {
         id,
         label,
         detail,
-        size,
-        supported: gpu.webgpu,
-        spec: { kind: 'llm', repo, device: 'webgpu', dtype },
-        probe: probeUrl(repo, file),
+        supported: !large || gpu.webgpu,
+        spec: { kind: 'asr', repo, device: gpu.webgpu ? 'webgpu' : 'wasm', dtype },
+        downloadId,
+    };
+}
+
+// The first two are the models Speech to Text uses, so one download serves both tools.
+export function speechModels(gpu: GpuSupport): ModelOption[] {
+    const { fast, accurate } = WHISPER_MODELS;
+    return [
+        whisper('base', 'Fast', 'Quick on most devices. Misses more words.', fast.repo, 'whisper-fast', gpu),
+        whisper(
+            'small',
+            'Accurate',
+            'Good for Indonesian and mixed-language talk on a laptop.',
+            accurate.repo,
+            'whisper-accurate',
+            gpu,
+        ),
+        whisper(
+            'large-v3-turbo',
+            'Most accurate',
+            'Needs a recent GPU and plenty of memory.',
+            MEETING_REPOS.turbo,
+            'whisper-turbo',
+            gpu,
+        ),
+    ];
+}
+
+export function speakerModel(): ModelOption {
+    return {
+        id: 'speaker',
+        label: 'Voice matching',
+        detail: 'Groups sentences by who is speaking.',
+        supported: true,
+        spec: { kind: 'speaker', repo: MEETING_REPOS.voice, device: 'wasm', dtype: 'fp32' },
+        downloadId: 'voice',
     };
 }
 
 export function summaryModels(gpu: GpuSupport): ModelOption[] {
     return [
-        llm(
-            'qwen3-0.6b',
-            'Light',
-            'Short, rough notes. Check them carefully.',
-            'onnx-community/Qwen3-0.6B-ONNX',
-            gpu,
-            gpu.f16 ? 'q4f16' : 'q4',
-            gpu.f16 ? 545 : 880,
-        ),
-        llm('gemma3-1b', 'Balanced', 'Better Indonesian.', 'onnx-community/gemma-3-1b-it-ONNX', gpu, 'q4', 820),
+        {
+            id: 'qwen3-0.6b',
+            label: 'Light',
+            detail: 'Short, rough notes. Check them carefully.',
+            supported: gpu.webgpu,
+            spec: { kind: 'llm', repo: MEETING_REPOS.qwen, device: 'webgpu', dtype: gpu.f16 ? 'q4f16' : 'q4' },
+            downloadId: 'notes-qwen',
+        },
+        {
+            id: 'gemma3-1b',
+            label: 'Balanced',
+            detail: 'Better Indonesian.',
+            supported: gpu.webgpu,
+            spec: { kind: 'llm', repo: MEETING_REPOS.gemma, device: 'webgpu', dtype: 'q4' },
+            downloadId: 'notes-gemma',
+        },
     ];
 }
 
-export async function isSaved(option: ModelOption): Promise<boolean> {
-    if (!('caches' in window)) return false;
-    return Boolean(await caches.match(option.probe));
+/** The models a run loads: recording needs the live and final ones, an opened file only one of them. */
+export function requiredModels(
+    run: { live: ModelOption | null; final: ModelOption | null; separateSpeakers: boolean },
+    source: 'record' | 'file',
+): ModelOption[] {
+    const speech = source === 'record' ? [run.live, run.final] : [run.final ?? run.live];
+    const needed = [...speech, run.separateSpeakers ? speakerModel() : null];
+    return [...new Map(needed.flatMap((model) => (model ? [[model.downloadId, model]] : []))).values()];
 }

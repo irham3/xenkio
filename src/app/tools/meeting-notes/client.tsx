@@ -9,7 +9,8 @@ import { SetupView } from '@/features/meeting-notes/components/setup-view';
 import { useMeeting, type RunSettings } from '@/features/meeting-notes/hooks/use-meeting';
 import { useMeetingSettings } from '@/features/meeting-notes/hooks/use-meeting-settings';
 import { canCaptureCall } from '@/features/meeting-notes/lib/capture';
-import type { ModelOption } from '@/features/meeting-notes/lib/models';
+import { requiredModels, type ModelOption } from '@/features/meeting-notes/lib/models';
+import { useDownloads } from '@/lib/downloads/use-downloads';
 
 const noSubscription = () => () => {};
 
@@ -30,6 +31,14 @@ export default function MeetingNotesClient() {
         speakerCount: settings.speakers === 'auto' ? undefined : Number(settings.speakers),
     });
 
+    const run = runSettings();
+    const idsFor = (source: 'record' | 'file') => requiredModels(run, source).map((model) => model.downloadId);
+    const notesModel = models?.notes.find((option) => option.id === settings.notes && option.supported);
+    const downloadIds = models ? [...idsFor('record'), ...(notesModel ? [notesModel.downloadId] : [])] : [];
+    const { items } = useDownloads(downloadIds);
+    const saved = (source: 'record' | 'file') =>
+        models !== null && idsFor(source).every((id) => items[id]?.status === 'saved');
+
     const startOver = () => {
         if (window.confirm('Discard this meeting? Download anything you want to keep first.')) meeting.reset();
     };
@@ -43,13 +52,16 @@ export default function MeetingNotesClient() {
                     speech={models?.speech ?? null}
                     notes={models?.notes ?? null}
                     callSupported={callSupported}
+                    downloadIds={downloadIds}
+                    canRecord={saved('record')}
+                    canOpen={saved('file')}
                     onRecord={() =>
-                        void meeting.record(runSettings(), {
+                        void meeting.record(run, {
                             mic: settings.mic,
                             call: settings.call && callSupported,
                         })
                     }
-                    onFile={(file) => void meeting.openFile(file, runSettings())}
+                    onFile={(file) => void meeting.openFile(file, run)}
                 />
             )}
             {(meeting.phase === 'starting' || meeting.phase === 'recording' || meeting.phase === 'paused') && (

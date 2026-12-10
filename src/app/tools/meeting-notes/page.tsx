@@ -33,7 +33,7 @@ export default function MeetingNotesPage() {
                 questions={[
                     {
                         question: 'Is the meeting uploaded?',
-                        answer: 'No. The speech and notes models are downloaded to your browser, then run there. The recording and text stay on your device and are lost when you close the tab, so download what you want to keep.',
+                        answer: 'No. You download the speech and notes models you choose, then they run in your browser. The recording and text stay on your device and are lost when you close the tab, so download what you want to keep.',
                     },
                     {
                         question: 'Does it work with Google Meet and Zoom?',

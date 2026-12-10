@@ -9,7 +9,8 @@ import { MissingDownloadError } from '@/lib/downloads';
 import { commit, emptyHistory, redo, setFound, undo, type History } from '../lib/history';
 import type { Box, Rect, RedactStyle } from '../types';
 
-export type Scan = { status: 'running'; progress: number } | { status: 'queued' | 'done' | 'stopped' | 'failed' | 'missing' };
+export type Scan =
+    { status: 'running'; progress: number } | { status: 'queued' | 'done' | 'stopped' | 'failed' | 'missing' };
 
 export interface Screenshot {
     id: string;

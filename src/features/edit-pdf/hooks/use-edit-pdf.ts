@@ -645,7 +645,8 @@ export function useEditPdf() {
     // A page with no text layer is a scan: read it once, if the default language is already downloaded.
     const defaultLanguageSaved = useDownloaded(ocrDownloadId(OCR_LANGUAGES[0].value));
     useEffect(() => {
-        if (!defaultLanguageSaved || !textMode || !current || current.scanned || current.list.length > 0 || isScanning) return;
+        if (!defaultLanguageSaved || !textMode || !current || current.scanned || current.list.length > 0 || isScanning)
+            return;
         if (autoScanned.current.has(pageKey)) return;
         autoScanned.current.add(pageKey);
         void scanImages(OCR_LANGUAGES[0].value);

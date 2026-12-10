@@ -54,7 +54,10 @@ const assets = [...staticFiles, ...walk('out/vendor/pdfjs'), 'out/gif.worker.js'
 const pageFile = (page) => join('out', page === '/' ? 'index.html' : `${page}.html`);
 writeFileSync(
     'out/offline-manifest.json',
-    JSON.stringify([...pages.map((page) => [page, statSync(pageFile(page)).size]), ...[...pageData, ...assets].map(entry)]),
+    JSON.stringify([
+        ...pages.map((page) => [page, statSync(pageFile(page)).size]),
+        ...[...pageData, ...assets].map(entry),
+    ]),
 );
 
 const CHUNK_NAME = /static\/(?:chunks|media)\/[\w.-]+\.(?:m?js|wasm|css|woff2)/g;

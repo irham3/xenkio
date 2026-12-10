@@ -31,7 +31,6 @@ export function DocumentUploader({ isDragActive, openDialog }: DocumentUploaderP
                     </Button>
                 </div>
             </div>
-
         </div>
     );
 }

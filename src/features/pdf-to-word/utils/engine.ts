@@ -27,12 +27,10 @@ async function createEngine(): Promise<PyodideInterface> {
 
     // Exact files with no dependency lookup. pdfplumber's pypdfium2 has no WebAssembly wheel and is not needed.
     await pyodide.loadPackage(PDF_TO_WORD_PACKAGES.builtins);
-    await pyodide
-        .pyimport('micropip')
-        .install.callKwargs(
-            PDF_TO_WORD_PACKAGES.wheels.map((wheel) => wheel.url),
-            { deps: false },
-        );
+    await pyodide.pyimport('micropip').install.callKwargs(
+        PDF_TO_WORD_PACKAGES.wheels.map((wheel) => wheel.url),
+        { deps: false },
+    );
 
     const response = await fetch('/scripts/pdf-to-word/converter.py');
     if (!response.ok) throw new Error(`Could not load the converter script (${response.status}).`);

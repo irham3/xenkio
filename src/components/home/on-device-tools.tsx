@@ -41,7 +41,8 @@ export function OnDeviceTools() {
                         Runs on your device
                     </h2>
                     <p className="text-gray-700">
-                        Your files are not uploaded. These tools use a model on your device, which you choose to download.
+                        Your files are not uploaded. These tools use a model on your device, which you choose to
+                        download.
                     </p>
                 </div>
                 <ul className="grid gap-3 sm:grid-cols-2">

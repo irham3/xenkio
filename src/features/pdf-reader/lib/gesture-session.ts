@@ -118,7 +118,10 @@ export function startGestureSession(video: HTMLVideoElement, handlers: GestureHa
             }
             detector = created;
         } catch (err) {
-            fail('The hand tracking model did not start. It needs WebGL. If this repeats, remove the download and add it again.', err);
+            fail(
+                'The hand tracking model did not start. It needs WebGL. If this repeats, remove the download and add it again.',
+                err,
+            );
             return;
         }
 

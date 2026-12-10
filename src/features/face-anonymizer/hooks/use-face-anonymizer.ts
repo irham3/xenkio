@@ -121,38 +121,35 @@ export function useFaceAnonymizer() {
         applyAnonymization(ctx, imgEl, activeFaces, mode, intensity, imageDimensions.width, imageDimensions.height);
     }, [faces, mode, applyTo, intensity, imageDimensions]);
 
-    const handleImageUpload = useCallback(
-        async (file: File) => {
-            if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
+    const handleImageUpload = useCallback(async (file: File) => {
+        if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
 
-            const url = URL.createObjectURL(file);
-            imageUrlRef.current = url;
-            setImageFile(file);
-            setImageUrl(url);
-            setFaces([]);
+        const url = URL.createObjectURL(file);
+        imageUrlRef.current = url;
+        setImageFile(file);
+        setImageUrl(url);
+        setFaces([]);
 
-            const img = new Image();
-            try {
-                img.src = url;
-                await img.decode();
-            } catch {
-                toast.error('This image could not be opened');
-                return;
-            }
-            if (imageUrlRef.current !== url) return;
-            imageElRef.current = img;
+        const img = new Image();
+        try {
+            img.src = url;
+            await img.decode();
+        } catch {
+            toast.error('This image could not be opened');
+            return;
+        }
+        if (imageUrlRef.current !== url) return;
+        imageElRef.current = img;
 
-            // Scale to fit within display constraints
-            const ratio = Math.min(MAX_DISPLAY_WIDTH / img.naturalWidth, MAX_DISPLAY_HEIGHT / img.naturalHeight, 1);
-            setImageDimensions({
-                width: Math.round(img.naturalWidth * ratio),
-                height: Math.round(img.naturalHeight * ratio),
-            });
-            setNaturalDimensions({ width: img.naturalWidth, height: img.naturalHeight });
-            setPendingImage(img);
-        },
-        [],
-    );
+        // Scale to fit within display constraints
+        const ratio = Math.min(MAX_DISPLAY_WIDTH / img.naturalWidth, MAX_DISPLAY_HEIGHT / img.naturalHeight, 1);
+        setImageDimensions({
+            width: Math.round(img.naturalWidth * ratio),
+            height: Math.round(img.naturalHeight * ratio),
+        });
+        setNaturalDimensions({ width: img.naturalWidth, height: img.naturalHeight });
+        setPendingImage(img);
+    }, []);
 
     const toggleFaceSelection = useCallback((id: string) => {
         setFaces((prev) => prev.map((f) => (f.id === id ? { ...f, selected: !f.selected } : f)));

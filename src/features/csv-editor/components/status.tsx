@@ -21,7 +21,6 @@ export function EngineProgressLine({ state }: { state: EngineState }) {
                     {megabytes(loaded)}
                     {total ? ` of ${megabytes(total)}` : ''}
                 </span>
-
             </p>
             <div
                 role="progressbar"

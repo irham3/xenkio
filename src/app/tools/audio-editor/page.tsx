@@ -73,8 +73,8 @@ export default function AudioEditorPage() {
                                     loudness use an audio engine (ffmpeg) that you download with a button.
                                 </li>
                                 <li>
-                                    Noise reduction (RNNoise, a small separate download) is made for speech. It can thin out
-                                    music, so undo it if it does.
+                                    Noise reduction (RNNoise, a small separate download) is made for speech. It can thin
+                                    out music, so undo it if it does.
                                 </li>
                                 <li>
                                     Loudness targets: -14 LUFS suits streaming services, -16 LUFS podcasts, -23 LUFS

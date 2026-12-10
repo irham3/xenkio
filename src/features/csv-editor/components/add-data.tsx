@@ -98,8 +98,8 @@ export function AddData({ onChoose, onFiles, onPaste, onSample, disabled, engine
 
             <p className="text-sm text-gray-600">
                 The engine is DuckDB, <span className="font-mono">34 MB</span> once unpacked. Everything runs on this
-                device and nothing is uploaded. A table takes about 1.5 to 2 times its CSV size in memory, and each undo step keeps one more
-                copy, so a <span className="font-mono">200 MB</span> CSV wants about{' '}
+                device and nothing is uploaded. A table takes about 1.5 to 2 times its CSV size in memory, and each undo
+                step keeps one more copy, so a <span className="font-mono">200 MB</span> CSV wants about{' '}
                 <span className="font-mono">1 GB</span> free.
             </p>
         </section>

@@ -84,11 +84,11 @@ export default function HowItWorksPage() {
                         <h2 className="text-2xl font-semibold text-gray-950">What does use the network</h2>
                         <p className="leading-relaxed text-gray-600">
                             The site itself loads over the network, and it may be measured with privacy-focused page
-                            analytics. Some tools need an engine or an AI model. Nothing of that size is downloaded until
-                            you press its Download button, and then the tool works on your file locally. File tools can also fetch a public Google Drive file when you
-                            paste its link: the browser sends Google only the file ID and downloads the file, and
-                            nothing of yours is uploaded. These tools cannot work without contacting a service or
-                            another device:
+                            analytics. Some tools need an engine or an AI model. Nothing of that size is downloaded
+                            until you press its Download button, and then the tool works on your file locally. File
+                            tools can also fetch a public Google Drive file when you paste its link: the browser sends
+                            Google only the file ID and downloads the file, and nothing of yours is uploaded. These
+                            tools cannot work without contacting a service or another device:
                         </p>
                         <ul className="grid gap-2 sm:grid-cols-2">
                             {networkTools.map((tool) => (

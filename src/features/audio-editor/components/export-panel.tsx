@@ -130,7 +130,12 @@ export function ExportPanel(props: ExportPanelProps) {
 
             <div className="space-y-3">
                 {props.busy?.task === 'export' && <BusyBar busy={props.busy} onCancel={props.onCancel} />}
-                <Button type="button" className="w-full gap-2 font-semibold" onClick={() => void run()} disabled={busy || needsEngine}>
+                <Button
+                    type="button"
+                    className="w-full gap-2 font-semibold"
+                    onClick={() => void run()}
+                    disabled={busy || needsEngine}
+                >
                     <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
                     Export {info.label}
                 </Button>

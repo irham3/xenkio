@@ -36,10 +36,17 @@ function Row({ id, name, purpose, state }: RowProps) {
                     <p className="font-medium text-ink">{name}</p>
                     {purpose && <p className="text-gray-600">{purpose}</p>}
                     <p
-                        className={cn('flex items-center gap-1.5 text-gray-600', state?.status === 'saved' && 'text-ink')}
+                        className={cn(
+                            'flex items-center gap-1.5 text-gray-600',
+                            state?.status === 'saved' && 'text-ink',
+                        )}
                     >
                         {state?.status === 'saved' && (
-                            <CheckCircle className="size-4 shrink-0 text-primary-600" weight="fill" aria-hidden="true" />
+                            <CheckCircle
+                                className="size-4 shrink-0 text-primary-600"
+                                weight="fill"
+                                aria-hidden="true"
+                            />
                         )}
                         {state ? statusLine(state) : 'Checking…'}
                     </p>

@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MobileMenu } from '@/components/layout/mobile-menu';
 import { ThemeMenu } from '@/components/layout/theme-menu';
 import { ToolsMenu } from '@/components/layout/tools-menu';
-import { usePopoverPanel } from '@/components/layout/use-popover-panel';
+import { useHoverOpen, usePopoverPanel } from '@/components/layout/use-popover-panel';
 import { XenkioLogo } from '@/components/ui/xenkio-logo';
 import { TOOLS } from '@/data/tools';
 import { usePendingLeave } from '@/lib/leave-guard';
@@ -35,6 +35,7 @@ export function Navbar() {
     const bar = useRef<HTMLDivElement>(null);
     const tools = usePopoverPanel(bar);
     const theme = usePopoverPanel(bar);
+    const toolsHover = useHoverOpen();
     const mobile = usePopoverPanel(bar);
     const pendingLeave = usePendingLeave();
     const [searchOpen, setSearchOpen] = useState(false);
@@ -93,7 +94,12 @@ export function Navbar() {
                 </Link>
 
                 <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-                    <button type="button" popoverTarget="tools-menu" className={`${LINK} flex`}>
+                    <button
+                        type="button"
+                        popoverTarget="tools-menu"
+                        {...toolsHover.triggerProps}
+                        className={`${LINK} flex`}
+                    >
                         Tools
                         <CaretDown
                             weight="bold"
@@ -148,7 +154,7 @@ export function Navbar() {
                 <ToolsMenu
                     id="tools-menu"
                     open={tools.open}
-                    panelProps={tools.panelProps}
+                    panelProps={{ ...tools.panelProps, ...toolsHover.panelProps }}
                     activeCategory={activeCategory}
                 />
                 <MobileMenu id="mobile-menu" open={mobile.open} panelProps={mobile.panelProps} close={closeOverlays} />

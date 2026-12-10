@@ -17,9 +17,9 @@ import { useLeaveGuard } from '@/lib/leave-guard';
 import { cn } from '@/lib/utils';
 import { DEFAULT_SETTINGS, UPSCALE_MODELS } from '../constants';
 import { settingsKey, useImageUpscaler, type Activity, type UpscaledImage } from '../hooks/use-image-upscaler';
-import { useWindowDrop } from '../hooks/use-window-drop';
+import { useWindowDrop } from '@/hooks/use-window-drop';
 import type { OutputFormat, SizeChoice, UpscaleModelId } from '../types';
-import { CompareView } from './compare-view';
+import { CompareView } from '@/components/tools/compare-view';
 
 const MB = 1024 * 1024;
 const megabytes = (bytes: number) => `${(bytes / MB).toFixed(bytes < 10 * MB ? 1 : 0)} MB`;
@@ -126,7 +126,7 @@ export function ImageUpscaler() {
         },
         [add],
     );
-    const dragging = useWindowDrop(addImages);
+    const dragging = useWindowDrop(addImages, true);
     const { getRootProps, getInputProps } = useDropzone({
         // Rejected files are passed on too, so a wrong file gets the same message as a dropped one.
         onDrop: (files, rejected) => addImages([...files, ...rejected.map(({ file }) => file)]),
@@ -371,6 +371,8 @@ export function ImageUpscaler() {
                         {result ? (
                             <div className="panel space-y-4 p-4 sm:p-5">
                                 <CompareView
+                                    beforeAlt="Before: the original, enlarged by the browser"
+                                    afterAlt="After: upscaled"
                                     before={result.sourceUrl}
                                     after={result.url}
                                     width={result.width}

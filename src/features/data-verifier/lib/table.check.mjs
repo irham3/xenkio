@@ -7,11 +7,20 @@ assert.deepEqual(parseDelimited('﻿a,b\r\n"x,y","he said ""hi""\nbye"\r\n'), [
     ['x,y', 'he said "hi"\nbye'],
 ]);
 // stray quotes stay literal; empty quoted last field is kept
-assert.deepEqual(parseDelimited('a;b\n5" pipe;""'), [['a', 'b'], ['5" pipe', '']]);
-assert.deepEqual(parseDelimited('a,b\n"open,1'), [['a', 'b'], ['"open', '1']]);
+assert.deepEqual(parseDelimited('a;b\n5" pipe;""'), [
+    ['a', 'b'],
+    ['5" pipe', ''],
+]);
+assert.deepEqual(parseDelimited('a,b\n"open,1'), [
+    ['a', 'b'],
+    ['"open', '1'],
+]);
 // semicolon wins over decimal commas; leading empty tab cell survives
 assert.deepEqual(parseDelimited('name;price, EUR;qty\nA;1,5;2')[1], ['A', '1,5', '2']);
-assert.deepEqual(parseDelimited('\tb\n\t2'), [['', 'b'], ['', '2']]);
+assert.deepEqual(parseDelimited('\tb\n\t2'), [
+    ['', 'b'],
+    ['', '2'],
+]);
 
 const table = parseTable('id,id,,x\n00123,é,12345678901234567890\n\n1,2,3,4,5\n');
 assert.deepEqual(table.headers, ['id', 'id (2)', 'Column 3', 'x', 'Column 5']);

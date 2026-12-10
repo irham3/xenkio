@@ -46,6 +46,7 @@ Plan 016, step 5. Checked on the staging build, 10 tools, 375 and 1280 px, light
 | Screenshot Beautifier | Meets the standard | New tool. `panel` cards, one ink pill (Download), shared `Slider` and `Switch`, mono only for sizes and found values. Checked with a screenshot loaded at 375 and 1280 px, light and dark. Found items show as dashed amber outlines, as in Redact PDF. |
 | CSV Editor and SQL Studio | Meets the standard | New tool. `panel` cards, ink pill Export button, mono only for the grid, SQL and figures, dashed row dividers. Checked by eye at 375 and 1280 px in both themes. |
 | File Encryptor | Meets the standard | New tool. `panel` cards, one ink pill (Encrypt, Decrypt or Download), mono only for keys, sizes and percent, dashed file rows. Checked at 375 and 1280 px, light and dark, in both modes. |
+| AI Object Eraser | Meets the standard | New tool. `panel` cards, ink pill Erase while paint is waiting and Download after, step 3 only once something is erased, model choice in a collapsed section, shared `Slider`, 44 px tool buttons, mono only for sizes and readouts. Checked at 375 and 1280 px, light and dark, with a picture loaded. |
 
 ## Sliders
 

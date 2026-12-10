@@ -9,6 +9,11 @@
   Cross-Origin-Embedder-Policy: credentialless
   Cross-Origin-Opener-Policy: same-origin
 
+# The same for the object eraser, whose Best model runs on the processor.
+/tools/object-eraser*
+  Cross-Origin-Embedder-Policy: credentialless
+  Cross-Origin-Opener-Policy: same-origin
+
 /vendor/*
   Cross-Origin-Embedder-Policy: require-corp
 

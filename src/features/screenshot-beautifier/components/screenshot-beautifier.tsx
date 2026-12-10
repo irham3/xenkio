@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 import { DEFAULT_SETTINGS, SIZES } from '../constants';
 import { useScreenshot } from '../hooks/use-screenshot';
 import { encode } from '../lib/export';
-import { layoutScene, outputScale } from '../lib/layout';
+import { layoutScene } from '../lib/layout';
 import type { Scene } from '../lib/render';
 import type { Settings } from '../types';
 import { Preview } from './preview';
@@ -43,6 +43,7 @@ export function ScreenshotBeautifier() {
             }
             setFont(getComputedStyle(document.body).fontFamily);
             setDrawing(false);
+            if (files.length > 1) toast.info('One screenshot at a time. The first picture was opened.');
             void load(image);
         },
         [load],
@@ -53,7 +54,7 @@ export function ScreenshotBeautifier() {
         // Rejected files are passed on too, so a wrong file gets the same message as a dropped one.
         onDrop: (files, rejected) => add([...files, ...rejected.map(({ file }) => file)]),
         noDrag: true,
-        multiple: false,
+        multiple: true,
         accept: { 'image/*': [] },
     });
 
@@ -126,12 +127,18 @@ export function ScreenshotBeautifier() {
 
     const copy = async () => {
         if (!scene) return;
+        // The clipboard hides why a promise failed, so keep the reason.
+        let reason = 'This browser would not copy the picture. Use Download instead.';
+        const picture = encode(scene, 'image/png', 1).catch((error: Error) => {
+            reason = error.message;
+            throw error;
+        });
         try {
             // The promise is handed over unresolved: Safari only allows a write during the click.
-            await navigator.clipboard.write([new ClipboardItem({ 'image/png': encode(scene, 'image/png', 1) })]);
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': picture })]);
             toast.success('Picture copied.');
         } catch {
-            toast.error('This browser would not copy the picture. Use Download instead.');
+            toast.error(reason);
         }
     };
 
@@ -143,7 +150,7 @@ export function ScreenshotBeautifier() {
         requestAnimationFrame(() => document.getElementById(`box-${id}`)?.focus());
     };
 
-    const scale = scene ? outputScale(scene.layout.width, scene.layout.height, settings.double ? 2 : 1) : 1;
+    const scale = settings.double ? 2 : 1;
     const sizeName = SIZES.find((size) => size.id === settings.size)?.label;
 
     return (
@@ -198,6 +205,13 @@ export function ScreenshotBeautifier() {
                 </div>
                 <DriveLinkImport onFile={(file) => add([file])} />
             </section>
+
+            {shot && !scene && (
+                <p role="alert" className="panel p-5 text-sm text-ink">
+                    This browser does not have the memory to hide details in a picture this large. Remove it and use a
+                    smaller one, or open it in a desktop browser.
+                </p>
+            )}
 
             {shot && scene && (
                 <motion.div
@@ -273,7 +287,6 @@ export function ScreenshotBeautifier() {
                                 onAdd={addCentredBox}
                                 onChange={updateBox}
                                 onRemove={removeBox}
-                                onHideAll={screenshot.hideAll}
                                 onCancel={screenshot.cancelScan}
                                 onRescan={screenshot.rescan}
                             />

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { detectSecrets } from '../lib/detect';
-import { MAX_PIXELS, MAX_SIDE, outputScale } from '../lib/layout';
+import { createCanvas } from '../lib/canvas';
 import { destroyRegions } from '../lib/redact';
 import type { Box, Rect, RedactStyle } from '../types';
 
@@ -17,33 +17,34 @@ export type Scan = { status: 'running'; progress: number } | { status: 'done' } 
 async function open(file: File): Promise<Screenshot> {
     const bitmap = await createImageBitmap(file);
     try {
-        const scale = outputScale(bitmap.width, bitmap.height, 1);
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.floor(bitmap.width * scale));
-        canvas.height = Math.max(1, Math.floor(bitmap.height * scale));
-        const ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('no canvas');
-        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        if (scale < 1)
-            toast.info(`Large picture: it was reduced to fit ${MAX_SIDE} px and ${MAX_PIXELS / 1e6} megapixels.`);
+        const { canvas, ctx } = createCanvas(bitmap.width, bitmap.height);
+        ctx.drawImage(bitmap, 0, 0);
         return { canvas, name: file.name.replace(/\.[^.]+$/, '') || 'screenshot' };
     } finally {
         bitmap.close();
     }
 }
 
-/** A copy of the screenshot with the boxes destroyed. Everything drawn or saved starts from this. */
+/**
+ * A copy of the screenshot with the boxes destroyed. Everything drawn or saved starts from this.
+ * Only the pixels around each box are read, so a huge picture does not need a second full buffer.
+ */
 function applyBoxes(source: HTMLCanvasElement, rects: Rect[], style: RedactStyle) {
     if (rects.length === 0) return source;
-    const canvas = document.createElement('canvas');
-    canvas.width = source.width;
-    canvas.height = source.height;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) throw new Error('Canvas is not available in this browser.');
+    const { canvas, ctx } = createCanvas(source.width, source.height);
     ctx.drawImage(source, 0, 0);
-    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    destroyRegions(pixels, rects, style);
-    ctx.putImageData(pixels, 0, 0);
+    for (const rect of rects) {
+        // Two pixels more on every side: the blur takes its colours from there.
+        const left = Math.max(0, Math.floor(rect.x) - 2);
+        const top = Math.max(0, Math.floor(rect.y) - 2);
+        const width = Math.min(canvas.width, Math.ceil(rect.x + rect.width) + 2) - left;
+        const height = Math.min(canvas.height, Math.ceil(rect.y + rect.height) + 2) - top;
+        if (width <= 0 || height <= 0) continue;
+        const pixels = ctx.getImageData(left, top, width, height);
+        const local = (r: Rect) => ({ ...r, x: r.x - left, y: r.y - top });
+        destroyRegions(pixels, rects.map(local), style, [local(rect)]);
+        ctx.putImageData(pixels, left, top);
+    }
     return canvas;
 }
 
@@ -88,8 +89,12 @@ export function useScreenshot() {
             let next: Screenshot;
             try {
                 next = await open(file);
-            } catch {
-                toast.error(`${file.name} could not be opened. Choose a PNG, JPEG or WebP picture.`);
+            } catch (error) {
+                const reason =
+                    error instanceof Error && error.message.includes('memory')
+                        ? error.message
+                        : 'Choose a PNG, JPEG or WebP picture. A very large one may not fit in this browser.';
+                toast.error(`${file.name} could not be opened. ${reason}`);
                 return;
             }
             // A newer picture was chosen while this one was opening.
@@ -124,16 +129,19 @@ export function useScreenshot() {
     const removeBox = (id: string) => setBoxes((current) => current.filter((box) => box.id !== id));
     const hideAll = () => setBoxes((current) => current.map((box) => ({ ...box, on: true })));
 
-    const redacted = useMemo(
-        () =>
-            shot &&
-            applyBoxes(
+    const redacted = useMemo(() => {
+        if (!shot) return null;
+        try {
+            return applyBoxes(
                 shot.canvas,
                 boxes.filter((box) => box.on).map((box) => box.rect),
                 style,
-            ),
-        [shot, boxes, style],
-    );
+            );
+        } catch {
+            // Never fall back to the picture with the secrets still in it.
+            return null;
+        }
+    }, [shot, boxes, style]);
 
     return {
         shot,

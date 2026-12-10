@@ -100,14 +100,6 @@ export function StylePanel({ settings, hasBackgroundImage, onChange, onBackgroun
                             `radial-gradient(circle at ${preset.washes[0].x * 100}% ${preset.washes[0].y * 100}%, ${preset.washes[0].color}, ${preset.base} 55%, ${preset.washes[1].color})`,
                         ),
                     )}
-                    {SOLIDS.map((solid) =>
-                        option(
-                            { kind: 'solid', color: solid.color },
-                            solid.label,
-                            background.kind === 'solid' && background.color === solid.color,
-                            solid.color,
-                        ),
-                    )}
                     {option(
                         { kind: 'transparent' },
                         'Transparent',
@@ -117,15 +109,6 @@ export function StylePanel({ settings, hasBackgroundImage, onChange, onBackgroun
                     )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
-                        <input
-                            type="color"
-                            className="size-11 cursor-pointer rounded-lg border border-gray-300 bg-surface p-1 focus-visible:ring-2 focus-visible:ring-primary"
-                            value={background.kind === 'solid' ? background.color : '#f4efe6'}
-                            onChange={(event) => onChange({ background: { kind: 'solid', color: event.target.value } })}
-                        />
-                        Any colour
-                    </label>
                     <Button
                         variant="outline"
                         size="sm"
@@ -163,18 +146,6 @@ export function StylePanel({ settings, hasBackgroundImage, onChange, onBackgroun
                     value={frame}
                     onChange={(next) => onChange({ frame: next })}
                 />
-                {frame !== 'none' && (
-                    <Choice
-                        legend="Frame colour"
-                        name="frame-theme"
-                        options={[
-                            ['light', 'Light'],
-                            ['dark', 'Dark'],
-                        ]}
-                        value={settings.frameTheme}
-                        onChange={(frameTheme) => onChange({ frameTheme })}
-                    />
-                )}
                 {frame === 'browser' && (
                     <div className="space-y-1">
                         <label htmlFor={urlId} className="text-sm font-medium text-ink">
@@ -210,62 +181,107 @@ export function StylePanel({ settings, hasBackgroundImage, onChange, onBackgroun
                         </SelectContent>
                     </Select>
                 </div>
-                <RangeRow
-                    label="Padding"
-                    value={settings.padding}
-                    max={25}
-                    unit="%"
-                    onChange={(padding) => onChange({ padding })}
-                />
-                {!device && (
-                    <RangeRow
-                        label="Corner radius"
-                        value={settings.radius}
-                        max={60}
-                        onChange={(radius) => onChange({ radius })}
-                    />
-                )}
-                <RangeRow
-                    label="Shadow"
-                    value={settings.shadow}
-                    max={100}
-                    unit="%"
-                    onChange={(shadow) => onChange({ shadow })}
-                />
             </div>
 
-            <div className="space-y-4 border-t border-dashed border-gray-200 pt-5">
-                <Choice
-                    legend="Save as"
-                    name="format"
-                    options={FORMATS}
-                    value={settings.format}
-                    onChange={(format) => onChange({ format })}
-                />
-                {settings.format !== 'image/png' && (
+            <details className="border-t border-dashed border-gray-200 pt-2">
+                <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink focus-visible:ring-2 focus-visible:ring-primary">
+                    More options
+                </summary>
+                <div className="space-y-4 pt-2">
+                    <fieldset className="space-y-2">
+                        <legend className="mb-2 text-sm font-medium text-ink">Plain colour</legend>
+                        <div className="flex flex-wrap gap-2.5">
+                            {SOLIDS.map((solid) =>
+                                option(
+                                    { kind: 'solid', color: solid.color },
+                                    solid.label,
+                                    background.kind === 'solid' && background.color === solid.color,
+                                    solid.color,
+                                ),
+                            )}
+                        </div>
+                        <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+                            <input
+                                type="color"
+                                className="size-11 cursor-pointer rounded-lg border border-gray-300 bg-surface p-1 focus-visible:ring-2 focus-visible:ring-primary"
+                                value={background.kind === 'solid' ? background.color : '#f4efe6'}
+                                onChange={(event) =>
+                                    onChange({ background: { kind: 'solid', color: event.target.value } })
+                                }
+                            />
+                            Any colour
+                        </label>
+                    </fieldset>
+                    {frame !== 'none' && (
+                        <Choice
+                            legend="Frame colour"
+                            name="frame-theme"
+                            options={[
+                                ['light', 'Light'],
+                                ['dark', 'Dark'],
+                            ]}
+                            value={settings.frameTheme}
+                            onChange={(frameTheme) => onChange({ frameTheme })}
+                        />
+                    )}
                     <RangeRow
-                        label="Quality"
-                        value={Math.round(settings.quality * 100)}
+                        label="Padding"
+                        value={settings.padding}
+                        max={25}
+                        unit="%"
+                        onChange={(padding) => onChange({ padding })}
+                    />
+                    {!device && (
+                        <RangeRow
+                            label="Corner radius"
+                            value={settings.radius}
+                            max={60}
+                            onChange={(radius) => onChange({ radius })}
+                        />
+                    )}
+                    <RangeRow
+                        label="Shadow"
+                        value={settings.shadow}
                         max={100}
                         unit="%"
-                        onChange={(quality) => onChange({ quality: Math.max(40, quality) / 100 })}
+                        onChange={(shadow) => onChange({ shadow })}
                     />
-                )}
-                <label htmlFor={doubleId} className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
-                    <span className="text-sm font-medium text-ink">2× size, for sharp screens</span>
-                    <Switch
-                        id={doubleId}
-                        checked={settings.double}
-                        onCheckedChange={(double) => onChange({ double })}
+                    <Choice
+                        legend="Save as"
+                        name="format"
+                        options={FORMATS}
+                        value={settings.format}
+                        onChange={(format) => onChange({ format })}
                     />
-                </label>
-                {!isDefault && (
-                    <Button variant="ghost" size="sm" className="h-11" onClick={onReset}>
-                        <ArrowCounterClockwise className="mr-1.5 size-4" weight="bold" aria-hidden />
-                        Reset to defaults
-                    </Button>
-                )}
-            </div>
+                    {settings.format !== 'image/png' && (
+                        <RangeRow
+                            label="Quality"
+                            value={Math.round(settings.quality * 100)}
+                            max={100}
+                            unit="%"
+                            onChange={(quality) => onChange({ quality: Math.max(40, quality) / 100 })}
+                        />
+                    )}
+                    <label
+                        htmlFor={doubleId}
+                        className="flex min-h-11 cursor-pointer items-center justify-between gap-3"
+                    >
+                        <span className="text-sm font-medium text-ink">2× size, for sharp screens</span>
+                        <Switch
+                            id={doubleId}
+                            checked={settings.double}
+                            onCheckedChange={(double) => onChange({ double })}
+                        />
+                    </label>
+                </div>
+            </details>
+
+            {!isDefault && (
+                <Button variant="ghost" size="sm" className="h-11" onClick={onReset}>
+                    <ArrowCounterClockwise className="mr-1.5 size-4" weight="bold" aria-hidden />
+                    Reset to defaults
+                </Button>
+            )}
         </div>
     );
 }

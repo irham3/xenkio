@@ -50,11 +50,11 @@ export function pixelBounds(rect: Rect, width: number, height: number) {
  * mosaic of text can be worked back, so the "blur" is painted from the colours just outside the box
  * plus smudges made from random numbers.
  */
-export function destroyRegions(image: Pixels, rects: Rect[], style: RedactStyle) {
+export function destroyRegions(image: Pixels, rects: Rect[], style: RedactStyle, paint: Rect[] = rects) {
     const bounds = rects.map((rect) => pixelBounds(rect, image.width, image.height));
     // A colour under any box, even one not painted over yet, must never be sampled.
     const hidden: Hidden = (x, y) => bounds.some((b) => x >= b.left && x < b.right && y >= b.top && y < b.bottom);
-    for (const box of bounds) destroy(image, box, style, hidden);
+    for (const rect of paint) destroy(image, pixelBounds(rect, image.width, image.height), style, hidden);
 }
 
 function destroy(image: Pixels, bounds: ReturnType<typeof pixelBounds>, style: RedactStyle, hidden: Hidden) {

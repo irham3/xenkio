@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boxFromPoints, frameInsets, layoutScene, MAX_PIXELS, outputScale } from './layout';
+import { boxFromPoints, frameInsets, layoutScene } from './layout';
 
 describe('layoutScene', () => {
     it('fits the canvas around the frame and padding', () => {
@@ -15,12 +15,6 @@ describe('layoutScene', () => {
         expect(layout.image.height).toBeCloseTo(504);
         expect(layout.image.x).toBeCloseTo((1200 - 504) / 2);
         expect(layout.image.y).toBeCloseTo(63);
-    });
-
-    it('keeps the export within what a canvas can hold', () => {
-        expect(outputScale(1200, 630, 2)).toBe(2);
-        const scale = outputScale(5000, 3000, 2);
-        expect(5000 * scale * 3000 * scale).toBeLessThanOrEqual(MAX_PIXELS + 1);
     });
 
     it('makes a box from a drag in any direction, inside the picture', () => {

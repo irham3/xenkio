@@ -94,15 +94,6 @@ export function layoutScene(
     return { width, height, box, image, scale };
 }
 
-/** Browsers refuse bigger canvases, Safari first. */
-export const MAX_PIXELS = 16_777_216;
-export const MAX_SIDE = 8192;
-
-/** How much to multiply the layout by for the file: the wish, cut down to what a canvas can hold. */
-export function outputScale(width: number, height: number, wish: number): number {
-    return Math.min(wish, MAX_SIDE / Math.max(width, height), Math.sqrt(MAX_PIXELS / (width * height)));
-}
-
 /** A rectangle between two drag points, kept inside the screenshot. */
 export function boxFromPoints(
     a: { x: number; y: number },

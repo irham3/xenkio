@@ -3,13 +3,12 @@ import { createOcrWorker } from '@/features/pdf-to-word/utils/ocr';
 import { union } from '@/features/redact-pdf/lib/geometry';
 import type { Box, Rect } from '../types';
 import { findSecrets } from './secrets';
+import { mergeBoxes, tilesFor } from './tiles';
 
 export interface Word {
     text: string;
     rect: Rect;
 }
-
-const MAX_OCR_PIXELS = 16_000_000;
 
 /**
  * Boxes for every secret in the recognised lines. A match covers whole words, plus a margin,
@@ -47,17 +46,19 @@ export function boxesFromLines(lines: Word[][]): Box[] {
     return boxes;
 }
 
-/** A larger, dark-on-light copy of the screenshot: small and light-on-dark text is read far better. */
-function prepare(source: HTMLCanvasElement) {
-    const scale = Math.min(2, Math.sqrt(MAX_OCR_PIXELS / (source.width * source.height)));
+/**
+ * One tile, doubled and made dark-on-light: small and light-on-dark text is read far better. Each tile
+ * decides by its own brightness, so a dark terminal on a light page is handled too.
+ */
+function prepare(source: HTMLCanvasElement, tile: Rect) {
     const canvas = document.createElement('canvas');
-    canvas.width = Math.round(source.width * scale);
-    canvas.height = Math.round(source.height * scale);
+    canvas.width = tile.width * 2;
+    canvas.height = tile.height * 2;
     const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) throw new Error('Canvas is not available in this browser.');
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    context.drawImage(source, tile.x, tile.y, tile.width, tile.height, 0, 0, canvas.width, canvas.height);
 
     const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
     let sum = 0;
@@ -70,11 +71,11 @@ function prepare(source: HTMLCanvasElement) {
         context.globalCompositeOperation = 'difference';
         context.fillRect(0, 0, canvas.width, canvas.height);
     }
-    return { canvas, scale };
+    return canvas;
 }
 
-async function recognise(worker: Worker, source: HTMLCanvasElement): Promise<Box[]> {
-    const { canvas, scale } = prepare(source);
+async function recognise(worker: Worker, source: HTMLCanvasElement, tile: Rect): Promise<Box[]> {
+    const canvas = prepare(source, tile);
     const { data } = await worker.recognize(canvas, {}, { blocks: true });
     canvas.width = 0;
     const lines = (data.blocks ?? [])
@@ -83,10 +84,10 @@ async function recognise(worker: Worker, source: HTMLCanvasElement): Promise<Box
             line.words.map(({ text, bbox }) => ({
                 text,
                 rect: {
-                    x: bbox.x0 / scale,
-                    y: bbox.y0 / scale,
-                    width: (bbox.x1 - bbox.x0) / scale,
-                    height: (bbox.y1 - bbox.y0) / scale,
+                    x: tile.x + bbox.x0 / 2,
+                    y: tile.y + bbox.y0 / 2,
+                    width: (bbox.x1 - bbox.x0) / 2,
+                    height: (bbox.y1 - bbox.y0) / 2,
                 },
             })),
         );
@@ -100,15 +101,23 @@ export async function detectSecrets(
     onProgress: (fraction: number) => void,
 ): Promise<Box[]> {
     const run = async () => {
+        const tiles = tilesFor(source.width, source.height);
+        let done = 0;
         const worker = await createOcrWorker('eng', ({ status, progress }) => {
-            if (status === 'recognizing text') onProgress(progress);
+            if (status === 'recognizing text') onProgress((done + progress) / tiles.length);
         });
         const stop = () => void worker.terminate();
         try {
             // The worker may have started after the abort, so look before listening.
             signal.throwIfAborted();
             signal.addEventListener('abort', stop, { once: true });
-            return await recognise(worker, source);
+            const found: Box[] = [];
+            for (const tile of tiles) {
+                signal.throwIfAborted();
+                found.push(...(await recognise(worker, source, tile)));
+                done++;
+            }
+            return mergeBoxes(found);
         } finally {
             signal.removeEventListener('abort', stop);
             stop();

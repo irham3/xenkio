@@ -19,7 +19,6 @@ interface RedactPanelProps {
     onAdd: () => void;
     onChange: (id: string, change: Partial<Box>) => void;
     onRemove: (id: string) => void;
-    onHideAll: () => void;
     onCancel: () => void;
     onRescan: () => void;
 }
@@ -36,7 +35,6 @@ function status(scan: Scan, found: number) {
 export function RedactPanel(props: RedactPanelProps) {
     const { boxes, scan, style, drawing } = props;
     const found = boxes.filter((box) => box.found).length;
-    const visible = boxes.filter((box) => !box.on).length;
     const percent = scan.status === 'running' ? Math.round(scan.progress * 100) : 0;
 
     return (
@@ -57,12 +55,6 @@ export function RedactPanel(props: RedactPanelProps) {
                     </Button>
                 )}
             </div>
-
-            {visible > 0 && (
-                <Button variant="outline" className="w-full" onClick={props.onHideAll}>
-                    Hide all {visible}
-                </Button>
-            )}
 
             {boxes.length > 0 && (
                 <ul className="max-h-72 overflow-y-auto">
@@ -107,37 +99,42 @@ export function RedactPanel(props: RedactPanelProps) {
                 </ul>
             )}
 
-            <div className="space-y-4 border-t border-dashed border-gray-200 pt-4">
-                <div className="flex flex-wrap gap-2">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        className="h-11 aria-pressed:border-solid aria-pressed:bg-washi-deep"
-                        aria-pressed={drawing}
-                        onClick={() => props.onDrawing(!drawing)}
-                    >
-                        {drawing ? 'Stop drawing' : 'Draw boxes'}
-                    </Button>
+            <Button
+                variant="outline"
+                size="sm"
+                className="h-11 aria-pressed:bg-washi-deep"
+                aria-pressed={drawing}
+                onClick={() => props.onDrawing(!drawing)}
+            >
+                {drawing ? 'Stop drawing' : 'Draw a box'}
+            </Button>
+            {drawing && <p className="text-xs text-gray-600">Drag on the picture over what should be hidden.</p>}
+
+            <details className="border-t border-dashed border-gray-200 pt-2">
+                <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink focus-visible:ring-2 focus-visible:ring-primary">
+                    More options
+                </summary>
+                <div className="space-y-4 pt-2">
+                    <Choice
+                        legend="Hide with"
+                        name="redact-style"
+                        options={REDACT_STYLES}
+                        value={style}
+                        onChange={props.onStyle}
+                    />
+                    <p className="text-xs text-gray-600">
+                        Both overwrite the pixels. The blur is painted from the colours around the box, so the file
+                        holds nothing of the text to recover.
+                    </p>
                     <Button variant="ghost" size="sm" className="h-11" onClick={props.onAdd}>
                         <Plus className="mr-1.5 size-4" weight="bold" aria-hidden />
-                        Add a box
+                        Add a box with the keyboard
                     </Button>
+                    <p className="text-xs text-gray-600">
+                        A focused box moves with the arrow keys, resizes with Shift and is removed with Delete.
+                    </p>
                 </div>
-                <p className="text-xs text-gray-600">
-                    Drag on the picture to draw. A focused box moves with the arrow keys and resizes with Shift.
-                </p>
-                <Choice
-                    legend="Hide with"
-                    name="redact-style"
-                    options={REDACT_STYLES}
-                    value={style}
-                    onChange={props.onStyle}
-                />
-                <p className="text-xs text-gray-600">
-                    Both overwrite the pixels. The blur is painted from the colours around the box, so the file holds
-                    nothing of the text to recover.
-                </p>
-            </div>
+            </details>
         </div>
     );
 }

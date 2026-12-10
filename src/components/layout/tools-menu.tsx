@@ -4,7 +4,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { motion } from 'motion/react';
 import Link from 'next/link';
-import { useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent } from 'react';
+import { useRef, useState, type ComponentProps, type KeyboardEvent } from 'react';
 import { CATEGORY_COLORS, ToolIcon } from '@/components/icons/ki';
 import { CATEGORIES } from '@/data/categories';
 import { SHORT_NAMES, toolColumns } from '@/data/tool-groups';
@@ -98,16 +98,16 @@ function Folder({ activeCategory }: { activeCategory: string | undefined }) {
                 id="tools-folder"
                 role="tabpanel"
                 aria-labelledby={`tab-${selected}`}
-                style={{ borderColor: CATEGORY_COLORS[selected], '--columns': columns.length } as CSSProperties}
-                className="grid max-h-[calc(100dvh-var(--below)-5rem)] grid-cols-[repeat(var(--columns),minmax(0,1fr))] overflow-y-auto rounded-t-lg rounded-b-3xl border-t-[6px] bg-surface px-2 py-5 shadow-lift"
+                style={{ borderColor: CATEGORY_COLORS[selected] }}
+                className="flex max-h-[calc(100dvh-var(--below)-5rem)] overflow-hidden rounded-t-lg rounded-b-3xl border-t-[6px] bg-surface px-2 py-5 shadow-lift"
             >
                 {columns.map((column, index) => (
                     <div
-                        key={column.label ?? index}
-                        className="border-l border-dashed border-gray-200 px-3 first:border-l-0"
+                        key={`${selected}-${column.label ?? index}`}
+                        className="flex min-w-0 flex-1 flex-col border-l border-dashed border-gray-200 px-1 first:border-l-0"
                     >
-                        {column.label && <h2 className="tape-rule mb-2 ml-1 text-[0.9375rem]">{column.label}</h2>}
-                        <ul>
+                        {column.label && <h2 className="tape-rule mb-2 ml-3 self-start text-[0.9375rem]">{column.label}</h2>}
+                        <ul className="min-h-0 overflow-y-auto overscroll-contain px-2 [scrollbar-width:thin]">
                             {column.tools.map((tool) => (
                                 <li key={tool.id} data-row>
                                     <Link

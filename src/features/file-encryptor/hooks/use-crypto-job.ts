@@ -26,7 +26,7 @@ interface State {
     done: number;
     total: number;
     results: Result[];
-    errors: { name: string; message: string }[];
+    errors: { index: number; name: string; message: string }[];
 }
 
 const IDLE: State = { status: 'idle', done: 0, total: 0, results: [], errors: [] };
@@ -89,7 +89,7 @@ function start(job: Job, destination: Destination, update: (change: (state: Stat
         return output.zip ? destination.names[index] : output.names[0];
     };
     const finish = (message?: string) => {
-        const errors = message ? [...pending].map((i) => ({ name: label(i), message })) : [];
+        const errors = message ? [...pending].map((index) => ({ index, name: label(index), message })) : [];
         stop();
         update((state) => ({ ...state, status: 'finished', errors: [...state.errors, ...errors] }));
     };
@@ -104,7 +104,7 @@ function start(job: Job, destination: Destination, update: (change: (state: Stat
         } else if (data.type === 'failed') {
             pending.delete(data.index);
             destination.discard(data.index).catch(() => {});
-            const error = { name: label(data.index), message: data.message };
+            const error = { index: data.index, name: label(data.index), message: data.message };
             update((state) => ({ ...state, errors: [...state.errors, error] }));
         } else {
             finish(data.type === 'crashed' ? CRASHED : undefined);

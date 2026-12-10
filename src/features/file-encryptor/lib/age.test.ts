@@ -1,6 +1,15 @@
 import { armor, Encrypter } from 'age-encryption';
 import { describe, expect, it } from 'vitest';
-import { createKeyPair, DAMAGED_MESSAGE, lockKindOf, parseIdentities, parseRecipients, unarmor, type Key } from './age';
+import {
+    createKeyPair,
+    DAMAGED_MESSAGE,
+    lockKindOf,
+    parseIdentities,
+    parseRecipients,
+    recipientsFromFile,
+    unarmor,
+    type Key,
+} from './age';
 import { runJob, type Job, type JobEvent } from './job';
 
 // Larger than one 64 KiB age chunk, so the stream has a middle and an end.
@@ -94,5 +103,7 @@ describe('age files', () => {
         expect(parseRecipients(pair.identity).error).toMatch(/secret key/);
         expect(parseRecipients('age1nope').error).toMatch(/Line 1/);
         expect(parseIdentities(`# public key: ${pair.recipient}\n${pair.identity}`)).toEqual([pair.identity]);
+        expect(await recipientsFromFile(pair.identity)).toEqual([pair.recipient]);
+        expect(await recipientsFromFile('shopping list')).toEqual([]);
     });
 });

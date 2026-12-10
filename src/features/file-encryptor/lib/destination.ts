@@ -2,7 +2,7 @@
  * Where results go. With the File System Access API they are written straight to disk;
  * elsewhere they are built as Blobs and downloaded.
  */
-import { numbered } from './names';
+import { baseName, numbered } from './names';
 
 interface PickerWindow {
     showSaveFilePicker?: (options: { suggestedName: string }) => Promise<FileSystemFileHandle>;
@@ -36,6 +36,13 @@ async function freeName(folder: FileSystemDirectoryHandle, name: string): Promis
     }
 }
 
+/** The folder a path ends in, creating the folders on the way. */
+async function folderFor(root: FileSystemDirectoryHandle, path: string): Promise<FileSystemDirectoryHandle> {
+    let folder = root;
+    for (const part of path.split('/').slice(0, -1)) folder = await folder.getDirectoryHandle(part, { create: true });
+    return folder;
+}
+
 const isEmpty = async (handle: FileSystemFileHandle) => (await handle.getFile()).size === 0;
 
 /**
@@ -47,7 +54,7 @@ export async function chooseDestination(names: string[]): Promise<Destination | 
     if (!canSaveToDisk(names.length)) return inMemory;
     try {
         if (names.length === 1) {
-            const handle = await pickers().showSaveFilePicker!({ suggestedName: names[0] });
+            const handle = await pickers().showSaveFilePicker!({ suggestedName: baseName(names[0]) });
             return {
                 handles: [handle],
                 names: [handle.name],
@@ -57,19 +64,22 @@ export async function chooseDestination(names: string[]): Promise<Destination | 
                 },
             };
         }
-        const folder = await pickers().showDirectoryPicker!({ mode: 'readwrite' });
+        const root = await pickers().showDirectoryPicker!({ mode: 'readwrite' });
         const handles: FileSystemFileHandle[] = [];
+        const parents: FileSystemDirectoryHandle[] = [];
         const saved: string[] = [];
         for (const name of names) {
-            const free = await freeName(folder, name);
+            const folder = await folderFor(root, name);
+            const free = await freeName(folder, baseName(name));
             handles.push(await folder.getFileHandle(free, { create: true }));
-            saved.push(free);
+            parents.push(folder);
+            saved.push(name.slice(0, name.length - baseName(name).length) + free);
         }
         return {
             handles,
             names: saved,
             discard: async (index) => {
-                if (await isEmpty(handles[index])) await folder.removeEntry(saved[index]);
+                if (await isEmpty(handles[index])) await parents[index].removeEntry(handles[index].name);
             },
         };
     } catch (error) {

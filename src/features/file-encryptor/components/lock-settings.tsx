@@ -1,7 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-import { ArrowsClockwise, CaretDown, DownloadSimple, Key as KeyIcon } from '@phosphor-icons/react/dist/ssr';
+import { useRef, useState } from 'react';
+import {
+    ArrowsClockwise,
+    CaretDown,
+    DownloadSimple,
+    Key as KeyIcon,
+    UploadSimple,
+} from '@phosphor-icons/react/dist/ssr';
 import { CopyButton } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -9,7 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { calculatePasswordStrength } from '@/features/password-strength/lib/password-utils';
 import { save } from '@/lib/batch-download';
 import { cn } from '@/lib/utils';
-import { createKeyPair, keyFileText, parseRecipients, type Lock } from '../lib/age';
+import { createKeyPair, keyFileText, parseRecipients, recipientsFromFile, type Lock } from '../lib/age';
 import { wordPassphrase } from '../lib/passphrase';
 import { PassphraseField } from './passphrase-field';
 
@@ -133,6 +139,15 @@ function PassphraseLock({ form, onChange }: LockSettingsProps) {
 
 function KeyLock({ form, onChange }: LockSettingsProps) {
     const { recipients, error } = parseRecipients(form.recipients);
+    const picker = useRef<HTMLInputElement>(null);
+    const [fileError, setFileError] = useState<string | null>(null);
+    const loadKeys = async (files: File[]) => {
+        const lists = await Promise.all(files.map(async (file) => recipientsFromFile(await file.text())));
+        const empty = files.filter((_, i) => !lists[i].length).map((file) => file.name);
+        setFileError(empty.length ? `No age key found in ${empty.join(', ')}.` : null);
+        const found = lists.flat();
+        if (found.length) onChange({ recipients: [form.recipients.trim(), ...found].filter(Boolean).join('\n') });
+    };
     const createKey = async () => {
         const pair = await createKeyPair();
         const lines = form.recipients.trim();
@@ -169,6 +184,25 @@ function KeyLock({ form, onChange }: LockSettingsProps) {
                             : 'Paste the public key of each person who should open the files.')}
                 </p>
             </div>
+            <input
+                ref={picker}
+                type="file"
+                multiple
+                className="hidden"
+                onChange={(event) => {
+                    void loadKeys([...(event.target.files ?? [])]);
+                    event.target.value = '';
+                }}
+            />
+            <Button type="button" variant="outline" onClick={() => picker.current?.click()}>
+                <UploadSimple className="mr-2 size-4" weight="bold" aria-hidden />
+                Add keys from a file
+            </Button>
+            {fileError && (
+                <p role="alert" className="text-sm text-error-600">
+                    {fileError}
+                </p>
+            )}
             {form.pair ? (
                 <div className="space-y-3 rounded-lg bg-washi-deep p-4">
                     <p className="text-sm text-ink">

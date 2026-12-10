@@ -1,3 +1,5 @@
+export const baseName = (path: string) => path.slice(path.lastIndexOf('/') + 1);
+
 /** "a.txt", "a.txt" becomes "a.txt", "a (2).txt". */
 export function uniqueNames(names: string[]): string[] {
     const taken = new Set<string>();
@@ -11,7 +13,8 @@ export function uniqueNames(names: string[]): string[] {
 
 export function numbered(name: string, n: number): string {
     const dot = name.lastIndexOf('.');
-    return dot > 0 ? `${name.slice(0, dot)} (${n})${name.slice(dot)}` : `${name} (${n})`;
+    // Only a dot inside the file name counts, not one in a folder name or at the start.
+    return dot > name.lastIndexOf('/') + 1 ? `${name.slice(0, dot)} (${n})${name.slice(dot)}` : `${name} (${n})`;
 }
 
 export const encryptedName = (name: string) => `${name}.age`;

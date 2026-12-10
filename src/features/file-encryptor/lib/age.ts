@@ -160,6 +160,16 @@ export function parseRecipients(text: string): { recipients: string[]; error: st
     return { recipients, error: null };
 }
 
+/**
+ * The public keys in a file: a list like `age -R` reads, or the public halves of a secret key file.
+ * Empty when there are none.
+ */
+export async function recipientsFromFile(text: string): Promise<string[]> {
+    const { recipients, error } = parseRecipients(text);
+    if (!error) return recipients;
+    return Promise.all(parseIdentities(text).map((identity) => identityToRecipient(identity)));
+}
+
 /** The secret keys in a pasted string or a key file. */
 export function parseIdentities(text: string): string[] {
     return meaningfulLines(text)

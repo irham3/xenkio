@@ -5,7 +5,7 @@ import { UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { parseIdentities, type Key, type LockKind } from '../lib/age';
+import { lockKindOf, parseIdentities, unarmor, type Key, type LockKind } from '../lib/age';
 import { PassphraseField } from './passphrase-field';
 
 export interface UnlockForm {
@@ -51,11 +51,24 @@ export function UnlockSettings({ form, kinds, onChange }: UnlockSettingsProps) {
     const [fileError, setFileError] = useState<string | null>(null);
     const picker = useRef<HTMLInputElement>(null);
 
-    const loadKeyFile = async (file: File | undefined) => {
-        if (!file) return;
-        const keys = parseIdentities(await file.text());
-        setFileError(keys.length ? null : `${file.name} has no age secret key in it.`);
-        if (keys.length) onChange({ fileKeys: keys });
+    const loadKeyFiles = async (files: File[]) => {
+        const keys: string[] = [];
+        const problems: string[] = [];
+        for (const file of files) {
+            const found = parseIdentities(await file.text());
+            keys.push(...found);
+            if (found.length) continue;
+            const locked = await unarmor(file)
+                .then(lockKindOf)
+                .catch(() => null);
+            problems.push(
+                locked
+                    ? `${file.name} is itself encrypted. Decrypt it here first, then load the result.`
+                    : `${file.name} has no age secret key in it.`,
+            );
+        }
+        setFileError(problems.length ? problems.join(' ') : null);
+        if (keys.length) onChange({ fileKeys: [...new Set([...form.fileKeys, ...keys])] });
     };
 
     if (kinds.includes('passphrase')) {
@@ -77,10 +90,10 @@ export function UnlockSettings({ form, kinds, onChange }: UnlockSettingsProps) {
             <input
                 ref={picker}
                 type="file"
-                accept=".txt,.key,text/plain"
+                multiple
                 className="hidden"
                 onChange={(event) => {
-                    void loadKeyFile(event.target.files?.[0]);
+                    void loadKeyFiles([...(event.target.files ?? [])]);
                     event.target.value = '';
                 }}
             />
@@ -90,7 +103,8 @@ export function UnlockSettings({ form, kinds, onChange }: UnlockSettingsProps) {
                     Load key file
                 </Button>
                 <p className="text-sm text-gray-700" aria-live="polite">
-                    {form.fileKeys.length > 0 && 'Key file loaded.'}
+                    {form.fileKeys.length > 0 &&
+                        `${form.fileKeys.length} secret ${form.fileKeys.length === 1 ? 'key' : 'keys'} loaded.`}
                 </p>
             </div>
             {fileError && (

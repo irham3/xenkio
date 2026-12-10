@@ -8,7 +8,11 @@ import { Progress } from '@/components/ui/progress';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 import { safeName, save } from '@/lib/batch-download';
 import { downloadZipped } from '../lib/zip-download';
+import { baseName } from '../lib/names';
 import type { useCryptoJob } from '../hooks/use-crypto-job';
+
+/** Longer lists are summarised, so a large folder stays quick. */
+const SHOWN = 100;
 
 interface RunPanelProps {
     action: 'Encrypt' | 'Decrypt';
@@ -17,13 +21,16 @@ interface RunPanelProps {
     problem: string | null;
     onRun: () => void;
     onStartOver: () => void;
+    /** Keeps only the files at these positions, to try them with another key. */
+    onRetry: (indexes: number[]) => void;
 }
 
-export function RunPanel({ action, job, problem, onRun, onStartOver }: RunPanelProps) {
+export function RunPanel({ action, job, problem, onRun, onStartOver, onRetry }: RunPanelProps) {
     const { status, done, total, results, errors } = job;
     const percent = total ? Math.min(100, Math.floor((done / total) * 100)) : 0;
     const blobs = results.flatMap(({ name, blob }) => (blob ? [{ name, blob }] : []));
     const onDisk = results.filter((result) => !result.blob);
+    const savedShown = onDisk.slice(0, SHOWN);
     const Icon = action === 'Encrypt' ? LockSimple : LockSimpleOpen;
     const [zipError, setZipError] = useState<string | null>(null);
     const downloadZip = () => {
@@ -66,11 +73,12 @@ export function RunPanel({ action, job, problem, onRun, onStartOver }: RunPanelP
         <div className="space-y-4">
             {errors.length > 0 && (
                 <ul role="alert" className="space-y-1.5 text-sm text-error-600">
-                    {errors.map((error, i) => (
-                        <li key={i}>
+                    {errors.slice(0, SHOWN).map((error) => (
+                        <li key={error.index} className="break-all">
                             <span className="font-medium">{error.name}:</span> {error.message}
                         </li>
                     ))}
+                    {errors.length > SHOWN && <li>And {errors.length - SHOWN} more.</li>}
                 </ul>
             )}
 
@@ -81,12 +89,13 @@ export function RunPanel({ action, job, problem, onRun, onStartOver }: RunPanelP
                         Saved to your disk
                     </p>
                     <ul className="text-sm text-gray-700">
-                        {onDisk.map((result) => (
+                        {savedShown.map((result) => (
                             <li key={result.name} className="break-all">
                                 {result.name}{' '}
                                 <span className="font-mono text-xs tabular-nums">{formatSize(result.size)}</span>
                             </li>
                         ))}
+                        {onDisk.length > SHOWN && <li>And {onDisk.length - SHOWN} more.</li>}
                     </ul>
                 </div>
             )}
@@ -101,7 +110,7 @@ export function RunPanel({ action, job, problem, onRun, onStartOver }: RunPanelP
                         type="button"
                         size="lg"
                         className="w-full"
-                        onClick={() => save(blobs[0].blob, safeName(blobs[0].name))}
+                        onClick={() => save(blobs[0].blob, safeName(baseName(blobs[0].name)))}
                     >
                         <DownloadSimple className="mr-2 size-5" weight="bold" aria-hidden />
                         Download
@@ -122,9 +131,21 @@ export function RunPanel({ action, job, problem, onRun, onStartOver }: RunPanelP
             )}
 
             {results.length > 0 ? (
-                <Button type="button" variant="outline" onClick={onStartOver}>
-                    Start over
-                </Button>
+                <div className="space-y-2">
+                    <div className="flex flex-wrap gap-2">
+                        {errors.length > 0 && (
+                            <Button type="button" variant="outline" onClick={() => onRetry(errors.map((e) => e.index))}>
+                                Try the failed files again
+                            </Button>
+                        )}
+                        <Button type="button" variant="outline" onClick={onStartOver}>
+                            Start over
+                        </Button>
+                    </div>
+                    {errors.length > 0 && blobs.length > 0 && (
+                        <p className="text-sm text-gray-600">Download the finished files before trying again.</p>
+                    )}
+                </div>
             ) : (
                 <div className="space-y-2">
                     <Button type="button" size="lg" className="w-full" disabled={problem !== null} onClick={onRun}>

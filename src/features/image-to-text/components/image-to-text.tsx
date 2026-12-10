@@ -9,7 +9,9 @@ import { DriveLinkImport, EmptyState } from '@/components/shared';
 import { BatchList } from '@/components/tools/batch-list';
 import { Label } from '@/components/ui/label';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { downloadAll } from '@/lib/batch-download';
+import { ocrDownloadId } from '@/lib/downloads';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { cn } from '@/lib/utils';
 import { useImageToText, type OcrText } from '../hooks/use-image-to-text';
@@ -113,8 +115,9 @@ export function ImageToText() {
                                 </option>
                             ))}
                         </select>
+                        <DownloadRows ids={[ocrDownloadId(language)]} compact />
                         <p className="text-[11px] text-gray-600">
-                            The first read of a language downloads its data once. After that it works offline
+                            Each language is a separate download. Images added before it is saved are read afterwards
                         </p>
                     </div>
                 </div>

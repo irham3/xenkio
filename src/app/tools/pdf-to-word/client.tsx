@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { PDFDocument } from 'pdf-lib';
 import { DriveLinkImport } from '@/components/shared';
@@ -8,7 +8,6 @@ import { PdfUploader } from '@/features/pdf-to-word/components/pdf-uploader';
 import { ConversionPanel } from '@/features/pdf-to-word/components/conversion-panel';
 import { usePdfToWord } from '@/features/pdf-to-word/hooks/use-pdf-to-word';
 import { PdfFile, ConversionMode } from '@/features/pdf-to-word/types';
-import { warmOcr } from '@/features/pdf-to-word/utils/ocr';
 
 export function PdfToWordClient() {
     const [pdfFile, setPdfFile] = useState<PdfFile | null>(null);
@@ -16,12 +15,6 @@ export function PdfToWordClient() {
     const [mode, setMode] = useState<ConversionMode>('layout');
 
     const { convertToWord, downloadResult, status, progress, error, result, reset } = usePdfToWord(mode);
-
-    // Fetch the default OCR language data now so scanned pages also convert offline.
-    useEffect(() => {
-        if (mode !== 'flow') return;
-        warmOcr('ind+eng').catch(() => undefined);
-    }, [mode]);
 
     const onDrop = useCallback(
         async (acceptedFiles: File[]) => {
@@ -108,8 +101,8 @@ export function PdfToWordClient() {
                             OCR, which is slower.
                         </p>
                         <p className="text-sm leading-relaxed">
-                            Exact layout needs no download. Editable text flow loads its converter and OCR language data
-                            from a public CDN.
+                            Exact layout needs no download. Editable text flow needs a converter, and OCR language data
+                            for scans. You download them with a button.
                         </p>
                     </section>
                 </div>

@@ -14,6 +14,8 @@ interface WhisperPanelProps {
     transcribeProgress: number;
     device: 'webgpu' | 'wasm' | null;
     isPreloading: boolean;
+    /** Recording and files wait until the chosen model is downloaded. */
+    modelSaved: boolean;
     onStartRecording: () => void;
     onStopRecording: () => void;
     onFiles: (files: File[]) => void;
@@ -22,7 +24,7 @@ interface WhisperPanelProps {
 
 const PHASE_LABEL: Record<WhisperPhase, string> = {
     idle: '',
-    'loading-model': 'Downloading the Whisper model (once)…',
+    'loading-model': 'Starting the Whisper model…',
     recording: 'Recording…',
     decoding: 'Reading audio…',
     transcribing: 'Transcribing on your device…',
@@ -35,6 +37,7 @@ export function WhisperPanel({
     transcribeProgress,
     device,
     isPreloading,
+    modelSaved,
     onStartRecording,
     onStopRecording,
     onFiles,
@@ -52,7 +55,7 @@ export function WhisperPanel({
                         Stop and transcribe
                     </Button>
                 ) : (
-                    <Button onClick={onStartRecording} disabled={busy}>
+                    <Button onClick={onStartRecording} disabled={busy || !modelSaved}>
                         <Microphone className="h-4 w-4 mr-2" weight="bold" />
                         Record from microphone
                     </Button>
@@ -61,7 +64,7 @@ export function WhisperPanel({
                     variant="outline"
                     className="h-auto min-h-11 whitespace-normal py-2"
                     onClick={() => fileInputRef.current?.click()}
-                    disabled={busy || phase === 'recording'}
+                    disabled={busy || !modelSaved || phase === 'recording'}
                 >
                     <UploadSimple className="h-4 w-4 mr-2" weight="bold" />
                     Transcribe audio or video files
@@ -79,7 +82,13 @@ export function WhisperPanel({
                         e.target.value = '';
                     }}
                 />
-                <DriveLinkImport onFile={(file) => onFiles([file])} disabled={busy || phase === 'recording'} />
+                <DriveLinkImport
+                    onFile={(file) => onFiles([file])}
+                    disabled={busy || !modelSaved || phase === 'recording'}
+                />
+                {!modelSaved && (
+                    <p className="text-sm text-gray-600">Download the chosen model above to record or add files.</p>
+                )}
             </div>
 
             {queue && queue.total > 1 && (
@@ -101,7 +110,7 @@ export function WhisperPanel({
                         {phase !== 'recording' && <CircleNotch className="h-4 w-4 animate-spin" weight="bold" />}
                         {PHASE_LABEL[phase]}
                     </p>
-                    {phase === 'loading-model' && <Progress value={progress} aria-label="Model download progress" />}
+                    {phase === 'loading-model' && <Progress value={progress} aria-label="Model loading progress" />}
                     {phase === 'transcribing' && (
                         <Progress value={transcribeProgress} aria-label="Transcription progress" />
                     )}
@@ -112,9 +121,9 @@ export function WhisperPanel({
                 <div role="status" className="space-y-2 text-sm text-gray-600">
                     <p className="flex items-center gap-2">
                         <CircleNotch className="h-4 w-4 animate-spin" weight="bold" />
-                        Downloading the speech model so this tool works offline…
+                        Starting the speech model…
                     </p>
-                    <Progress value={progress} aria-label="Model download progress" />
+                    <Progress value={progress} aria-label="Model loading progress" />
                 </div>
             )}
 

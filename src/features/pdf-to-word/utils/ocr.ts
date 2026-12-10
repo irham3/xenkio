@@ -1,7 +1,11 @@
 import type { PDFPageProxy } from 'pdfjs-dist';
 import type { Worker } from 'tesseract.js';
+import { assertDownloaded, ocrDownloadId } from '@/lib/downloads';
+import { NEEDS_FULL_CORE } from '@/lib/downloads/catalog';
 import { getPdfjs } from '@/lib/pdf-worker';
 import { whenCachingReady } from '@/lib/service-worker';
+import { OCR_LANGUAGES } from './ocr-languages';
+import { enginePath } from '@/lib/engine-path';
 
 /** Shape read by converter.py; each entry is one recognised line of text. */
 export interface OCRLine {
@@ -60,9 +64,11 @@ export async function recognisePage(page: PDFPageProxy, worker: Worker, rotation
     }
 }
 
+export { OCR_LANGUAGES };
+
 // The Chinese, Japanese and Hindi language data sets options of Tesseract's older recogniser. The small
-// LSTM-only core is built without them and logs an error for each, so these three load the full core.
-const NEEDS_FULL_CORE = /\b(chi_sim|jpn|hin)\b/;
+// LSTM-only core is built without them and logs an error for each, so these three load the full core
+// (NEEDS_FULL_CORE in the download catalogue).
 // The full core would then follow the data's request for a vertical-text add-on that is never downloaded,
 // and log errors about it. Recognised text is the same without it.
 const NO_SUB_LANGUAGES = 'tessedit_load_sublangs \n';
@@ -75,8 +81,10 @@ export async function createOcrWorker(
     languages: string,
     logger?: (message: { status: string; progress: number }) => void,
 ): Promise<Worker> {
+    await assertDownloaded(ocrDownloadId(languages));
+    await whenCachingReady();
     const { createWorker } = await import('tesseract.js');
-    const base = `${window.location.origin}/vendor/tesseract`;
+    const base = `${window.location.origin}${enginePath('/vendor/tesseract')}`;
     const fullCore = NEEDS_FULL_CORE.test(languages);
     return createWorker(
         languages,
@@ -86,41 +94,13 @@ export async function createOcrWorker(
             corePath: base,
             workerBlobURL: false,
             legacyCore: fullCore,
+            // The download manager keeps the language data; a second copy in IndexedDB would outlive Remove.
+            cacheMethod: 'none',
             // An explicit `logger: undefined` replaces Tesseract's no-op default, and every progress message then throws.
             ...(logger && { logger }),
         },
         fullCore ? NO_SUB_LANGUAGES : undefined,
     );
-}
-
-export const OCR_LANGUAGES = [
-    { value: 'ind+eng', label: 'Indonesian + English' },
-    { value: 'eng', label: 'English' },
-    { value: 'spa+eng', label: 'Spanish' },
-    { value: 'fra+eng', label: 'French' },
-    { value: 'deu+eng', label: 'German' },
-    { value: 'rus+eng', label: 'Russian' },
-    { value: 'ara+eng', label: 'Arabic' },
-    { value: 'hin+eng', label: 'Hindi' },
-    { value: 'chi_sim+eng', label: 'Chinese (Simplified)' },
-    { value: 'jpn+eng', label: 'Japanese' },
-    { value: 'kor+eng', label: 'Korean' },
-];
-
-const warmed = new Set<string>();
-
-/** Downloads the OCR engine and language data ahead of a scan so they are saved for offline use. Rejects on failure. */
-export async function warmOcr(languages: string): Promise<void> {
-    if (warmed.has(languages)) return;
-    warmed.add(languages);
-    try {
-        await whenCachingReady();
-        const worker = await createOcrWorker(languages);
-        await worker.terminate();
-    } catch (error) {
-        warmed.delete(languages);
-        throw error;
-    }
 }
 
 /**

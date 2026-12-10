@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { downloadAll, save } from '@/lib/batch-download';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { cn } from '@/lib/utils';
@@ -48,7 +49,7 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
                 <p className="min-w-0 flex-1 text-sm text-ink">
                     {download ? (
                         <>
-                            Downloading the model{' '}
+                            Loading the model{' '}
                             <span className="font-mono text-xs text-gray-600">
                                 {megabytes(download.loaded)} of {megabytes(download.total)}
                             </span>
@@ -216,14 +217,16 @@ export function ImageUpscaler() {
                                             />
                                             <span className="flex items-baseline justify-between gap-3">
                                                 <span className="text-sm font-medium text-ink">{option.label}</span>
-                                                <span className="font-mono text-xs text-gray-600">
-                                                    {megabytes(option.bytes)}
-                                                </span>
                                             </span>
                                             <span className="mt-0.5 block text-xs text-gray-600">{option.hint}</span>
                                         </label>
                                     );
                                 })}
+                                <DownloadRows
+                                    ids={Object.keys(UPSCALE_MODELS).map((id) => `upscale-${id}`)}
+                                    compact
+                                    className="pt-2"
+                                />
                             </fieldset>
 
                             <div className="space-y-3 border-t border-dashed border-gray-200 pt-5">
@@ -292,6 +295,7 @@ export function ImageUpscaler() {
                                     value={settings.format}
                                     onChange={(format) => update({ format })}
                                 />
+                                {settings.format === 'image/jpeg' && <DownloadRows ids={['mozjpeg']} compact />}
                                 {settings.format !== 'image/png' && (
                                     <div className="space-y-2">
                                         <div className="flex items-baseline justify-between">
@@ -323,15 +327,15 @@ export function ImageUpscaler() {
                                 </Button>
                             ) : (
                                 canRun && (
-                                    <Button className="w-full" onClick={start} disabled={widthMissing}>
+                                    <Button className="w-full" onClick={start} disabled={widthMissing || !modelReady}>
                                         {runLabel}
                                     </Button>
                                 )
                             )}
                             {!modelReady && !isBusy && (
                                 <p className="text-xs text-gray-600">
-                                    The first run downloads the {model.label} model once ({megabytes(model.bytes)}). It
-                                    stays on this device, and later runs start at once, offline too
+                                    Download the {model.label} model above to upscale. It stays on this device and works
+                                    offline
                                 </p>
                             )}
                             {!isDefault && (
@@ -420,7 +424,7 @@ export function ImageUpscaler() {
                                           ? 'Nothing to compare yet. The list below says what happened'
                                           : modelReady
                                             ? 'Your images start as soon as they are added'
-                                            : `Choose the settings, then press ${runLabel}`}
+                                            : `Download the model, then press ${runLabel}`}
                                 </EmptyState>
                             )
                         )}

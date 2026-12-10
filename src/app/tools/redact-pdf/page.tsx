@@ -50,7 +50,7 @@ export default function RedactPdfPage() {
                     },
                     {
                         question: 'Can it find text in a scanned PDF?',
-                        answer: 'Yes. Pages without a text layer can be read with OCR first. The language data downloads once; after that the reading runs on your device.',
+                        answer: 'Yes. Pages without a text layer can be read with OCR first. You download the language data with a button; after that the reading runs on your device.',
                     },
                     {
                         question: 'Is my PDF uploaded?',

@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { startGestureSession, warmHandModel } from '../lib/gesture-session';
+import { startGestureSession } from '../lib/gesture-session';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import type { GestureDirection, GesturePhase } from '../types';
 
 const FEEDBACK_MS = 400;
@@ -11,6 +12,8 @@ interface UseGestureControlReturn {
     isHandDetected: boolean;
     lowLightWarning: boolean;
     isModelLoading: boolean;
+    /** Gestures were asked for before the hand model is downloaded. */
+    needsDownload: boolean;
     gestureDirection: GestureDirection;
     error: string | null;
     videoRef: React.RefObject<HTMLVideoElement | null>;
@@ -24,10 +27,8 @@ export function useGestureControl(onNext: () => void, onPrev: () => void): UseGe
     const [lowLightWarning, setLowLightWarning] = useState(false);
     const [gestureDirection, setGestureDirection] = useState<GestureDirection>('none');
     const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        warmHandModel().catch(() => undefined);
-    }, []);
+    const handSaved = useDownloaded('hand');
+    const [askedForModel, setAskedForModel] = useState(false);
 
     const videoRef = useRef<HTMLVideoElement | null>(null);
     const onNextRef = useRef(onNext);
@@ -79,13 +80,16 @@ export function useGestureControl(onNext: () => void, onPrev: () => void): UseGe
     const toggleGesture = useCallback(() => {
         if (isEnabled) {
             stopGesture();
+        } else if (!handSaved) {
+            setAskedForModel((asked) => !asked);
         } else {
             setError(null);
             setPhase('loading');
         }
-    }, [isEnabled, stopGesture]);
+    }, [isEnabled, handSaved, stopGesture]);
 
     return {
+        needsDownload: askedForModel && !handSaved,
         isActive: phase === 'active',
         isHandDetected,
         lowLightWarning,

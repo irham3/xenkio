@@ -1,7 +1,9 @@
 /** MuPDF runs in a worker served from this site (see scripts/vendor-workers.mjs). */
+import { assertDownloaded } from '@/lib/downloads';
 import type { RedactRequest, RedactResult } from '../worker/redact-core.mjs';
+import { enginePath } from '@/lib/engine-path';
 
-const WORKER_URL = '/vendor/mupdf/worker.mjs';
+const WORKER_URL = enginePath('/vendor/mupdf/worker.mjs');
 
 type Reply = { ready?: boolean; result?: RedactResult; error?: string };
 
@@ -39,13 +41,13 @@ function waitFor<T>(worker: Worker, pick: (reply: Reply) => T | undefined): Prom
     });
 }
 
-/** Starts downloading the engine (about 10 MB) so that exporting does not wait for it. */
+/** Starts the downloaded engine ahead of time so that exporting does not wait for it. */
 export function loadEngine(): Engine {
     if (engine) return engine;
     const worker = new Worker(WORKER_URL, { type: 'module' });
     const ready = waitFor(worker, (reply) => reply.ready).then(() => undefined);
     engine = { worker, ready };
-    // A failed start is dropped, so the next try downloads it again.
+    // A failed start is dropped, so the next try starts it again.
     ready.catch(drop);
     return engine;
 }
@@ -57,6 +59,7 @@ export async function redactInWorker(
     signal: AbortSignal,
     onReady: () => void,
 ): Promise<RedactResult> {
+    await assertDownloaded('mupdf');
     signal.throwIfAborted();
     const { worker, ready } = loadEngine();
     let abort: () => void = () => {};

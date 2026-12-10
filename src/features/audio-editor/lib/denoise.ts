@@ -1,3 +1,4 @@
+import { assertDownloaded } from '@/lib/downloads';
 import type { DenoiseReply, DenoiseRequest } from './denoise.worker';
 import type { EngineJob } from './engine';
 import type { Pcm } from './pcm';
@@ -46,6 +47,7 @@ export async function reduceNoise(pcm: Pcm, region: Region | null, job: EngineJo
     const length = pcm.channels[0].length;
     const { from, to } = region ? toFrames(region, pcm.sampleRate, length) : { from: 0, to: length };
     if (to <= from) return pcm;
+    await assertDownloaded('rnnoise');
     const part = pcm.channels.map((channel) => channel.slice(from, to));
     const cleaned = await resample(
         await runWorker(await resample(part, pcm.sampleRate, RATE), job),

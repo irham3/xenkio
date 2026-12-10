@@ -1,5 +1,6 @@
 'use client';
 
+import { DownloadRows } from '@/components/tools/download-rows';
 import { useId, useRef } from 'react';
 import { ArrowCounterClockwise, Checkerboard, ImageSquare } from '@phosphor-icons/react/dist/ssr';
 import { Choice } from '@/components/shared';
@@ -253,6 +254,7 @@ export function StylePanel({ settings, hasBackgroundImage, onChange, onBackgroun
                         value={settings.format}
                         onChange={(format) => onChange({ format })}
                     />
+                    {settings.format === 'image/jpeg' && <DownloadRows ids={['mozjpeg']} compact />}
                     {settings.format !== 'image/png' && (
                         <RangeRow
                             label="Quality"

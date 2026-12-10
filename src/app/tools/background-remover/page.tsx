@@ -31,11 +31,11 @@ export default function BackgroundRemoverPage() {
                 questions={[
                     {
                         question: 'Are my photos uploaded?',
-                        answer: "No, images are processed on your device. Model files download from Hugging Face the first time, and the editor's sample background photos load from Unsplash.",
+                        answer: "No, images are processed on your device. Model files come from Hugging Face when you press Download, and the editor's sample background photos load from Unsplash.",
                     },
                     {
                         question: 'How do Standard and High detail differ?',
-                        answer: 'Standard (RMBG-1.4) downloads about 44 to 88 MB and works without a graphics processor. High detail (BiRefNet lite, about 123 MB) handles hair and edges better but needs 16-bit WebGPU.',
+                        answer: 'Standard (RMBG-1.4) is the smaller download and works without a graphics processor. High detail (BiRefNet lite) handles hair and edges better but needs 16-bit WebGPU. The Download button shows the size for your device.',
                     },
                     {
                         question: 'Which model is used, and under what license?',

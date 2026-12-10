@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { MissingDownloadError } from '@/lib/downloads';
 import { decodeFile } from '../lib/decode';
 import { reduceNoise } from '../lib/denoise';
 import { changeSpeed, encodeAudio, normalizeLoudness, type EngineJob } from '../lib/engine';
@@ -46,7 +47,7 @@ export interface BusyState {
     label: string;
     /** 0..1, or null while the length of the work is unknown. */
     progress: number | null;
-    /** True while the audio engine is downloaded for the first time. */
+    /** True while the audio engine is starting for the first time. */
     engineLoading: boolean;
 }
 
@@ -72,6 +73,8 @@ export function useAudioEditor() {
     const [playhead, setPlayhead] = useState(0);
     const [busy, setBusy] = useState<BusyState | null>(null);
     const [error, setError] = useState<string | null>(null);
+    /** The last job needed the audio engine, which is not downloaded. */
+    const [needsEngine, setNeedsEngine] = useState(false);
     const [exported, setExported] = useState<Pcm | null>(null);
     const [openedDuration, setOpenedDuration] = useState(0);
     const [openedLoudness, setOpenedLoudness] = useState<number | null>(null);
@@ -88,6 +91,7 @@ export function useAudioEditor() {
             const controller = new AbortController();
             abortRef.current = controller;
             setError(null);
+            setNeedsEngine(false);
             setBusy({ task, label, progress: null, engineLoading: false });
             const job: EngineJob = {
                 signal: controller.signal,
@@ -97,6 +101,7 @@ export function useAudioEditor() {
             try {
                 return await work(job);
             } catch (err) {
+                if (err instanceof MissingDownloadError) setNeedsEngine(true);
                 if (!controller.signal.aborted && !isAbort(err)) setError(messageOf(err));
                 return null;
             } finally {
@@ -261,6 +266,7 @@ export function useAudioEditor() {
         busy,
         error,
         setError,
+        needsEngine,
         cancel,
         addFiles,
         close,

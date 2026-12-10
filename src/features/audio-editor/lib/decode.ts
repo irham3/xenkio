@@ -1,4 +1,5 @@
 import { ALL_FORMATS, BlobSource, Input } from 'mediabunny';
+import { MissingDownloadError } from '@/lib/downloads';
 import { extractWithEngine, type EngineJob } from './engine';
 import { frameCount, type Pcm } from './pcm';
 
@@ -82,7 +83,8 @@ export async function decodeFile(file: File, sampleRate: number | null, job: Eng
         try {
             pcm = await extractWithEngine(file, sampleRate ?? info?.sampleRate ?? null, job);
         } catch (err) {
-            if (job.signal.aborted) throw err;
+            // A missing engine is not a bad file: the person is offered the download.
+            if (job.signal.aborted || err instanceof MissingDownloadError) throw err;
             console.error('Audio decode failed', err);
             const samples = info ? info.duration * rate * channels : 0;
             throw samples > MEMORY_SUSPECT_SAMPLES || err instanceof RangeError ? outOfMemory(samples) : UNREADABLE;

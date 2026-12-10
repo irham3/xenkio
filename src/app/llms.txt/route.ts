@@ -26,7 +26,7 @@ export function GET() {
             '- Price: free, no account, no ads, no daily limit or paid tier.',
             '- Compared with upload-based converters: files are not sent to a server. Practical limits come from the device.',
             '- Source: AGPL-3.0, self-hostable with Docker (https://github.com/irham3/xenkio).',
-            '- Processing: file tools work on the visitor’s own device with JavaScript and WebAssembly. Some download an engine or AI model on first use.',
+            '- Processing: file tools work on the visitor’s own device with JavaScript and WebAssembly. Some need an engine or AI model, which the visitor downloads with a button.',
             '- Exceptions: tools that need a third-party service or another device are marked below.',
             `- Details: [How the tools work in your browser](${SITE_URL}/how-it-works)`,
         ].join('\n'),

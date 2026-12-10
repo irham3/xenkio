@@ -70,7 +70,7 @@ export default function EditPdfPage() {
                     there. A changed line is drawn over the old one. Turn on &ldquo;Erase the original&rdquo; to remove
                     the old text from the file; the pages with changes are then saved as pictures. Text inside a picture
                     or scan can be found with &ldquo;Find text in pictures&rdquo; and changed the same way. That one
-                    step downloads language data the first time you use a language; the file itself is never uploaded.
+                    step needs language data, which you download with a button; the file itself is never uploaded.
                 </p>
                 <p className="text-sm leading-relaxed text-gray-600">
                     A box placed over something hides it from view only, unless &ldquo;Erase the original&rdquo; is on.

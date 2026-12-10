@@ -6,6 +6,7 @@ import { useDropzone } from 'react-dropzone';
 import { UploadSimple, FileText, ArrowsOut } from '@phosphor-icons/react/dist/ssr';
 
 import { usePdfReader } from '../hooks/use-pdf-reader';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { useGestureControl } from '../hooks/use-gesture-control';
 import { PdfViewer } from './pdf-viewer';
 import { PdfControls } from './pdf-controls';
@@ -219,6 +220,15 @@ export function PdfReader() {
                     onReset={closeDocument}
                 />
             </div>
+
+            {gesture.needsDownload && (
+                <div className="panel p-4">
+                    <DownloadRows ids={['hand']} />
+                    <p className="mt-2 text-xs text-gray-600">
+                        Download it, then press the gesture button again. The reader works without it.
+                    </p>
+                </div>
+            )}
 
             {gesture.error && (
                 <div role="alert" className="flex flex-col gap-1 p-4 rounded-xl bg-error-50 border border-red-100">

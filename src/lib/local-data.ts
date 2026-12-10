@@ -45,7 +45,7 @@ export const LOCAL_DATA_KINDS: LocalDataKind[] = [
         tool: '/my-desk',
         keys: [FAVORITES_KEY, RECENT_KEY, REMEMBER_KEY],
     },
-    { label: 'Offline pack status', keys: ['xenkio-offline-pack'], portable: false },
+    { label: 'Old offline pack status', keys: ['xenkio-offline-pack'], portable: false },
     { label: 'Theme', keys: ['theme'] },
     { label: 'Usage analytics identifiers', keys: ['ph_*', '__ph_*'], portable: false },
 ];

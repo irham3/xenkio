@@ -89,7 +89,7 @@ You have a contract to sign, a bank statement to black out, or a clip that is to
 
 Most tools make no request with your input. The exceptions are listed here so you can decide before using them.
 
-**Download code or models on first use.** Your files stay local, but the host sees your IP address.
+**Download code or models when you press Download.** Nothing of this kind is fetched on its own. Your files stay local, but the host sees your IP address.
 
 | Tool | Downloads from |
 |---|---|

@@ -155,5 +155,11 @@
     "ios >= 15.4",
     "not dead",
     "not ie 11"
-  ]
+  ],
+  "allowScripts": {
+    "core-js": false,
+    "fsevents": false,
+    "protobufjs": false,
+    "tesseract.js": false
+  }
 }

@@ -58,6 +58,7 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
         : [];
     const { items } = useDownloads(model ? [...againIds, model.downloadId] : againIds);
     const saved = (id: string) => items[id]?.status === 'saved';
+    const missing = (id: string) => items[id] !== undefined && !saved(id);
     const transcribeAgain = () => {
         if (next && (!hasText || window.confirm('Replace the transcript? Your edits to the text will be lost.'))) {
             meeting.retranscribe(next);
@@ -175,7 +176,9 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
                             >
                                 Transcribe again
                             </Button>
-                            {againIds.length > 0 && <DownloadRows ids={againIds} compact className="w-full" />}
+                            {againIds.some(missing) && (
+                                <DownloadRows ids={againIds.filter(missing)} compact className="w-full" />
+                            )}
                         </div>
                     )}
                     <div className="flex flex-wrap gap-2 border-t border-gray-200 pt-4">
@@ -212,7 +215,9 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
                                     extra={{ value: 'ollama', label: OLLAMA_CHOICE }}
                                 />
                             )}
-                            {!ollama && model?.supported && <DownloadRows ids={[model.downloadId]} compact />}
+                            {!ollama && model?.supported && missing(model.downloadId) && (
+                                <DownloadRows ids={[model.downloadId]} compact />
+                            )}
                             {ollama && (
                                 <OllamaPanel
                                     model={settings.ollamaModel}
@@ -246,9 +251,7 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
                                 onChange={(event) => meeting.setNotes(event.target.value)}
                                 readOnly={writing}
                                 aria-label="Meeting notes in Markdown"
-                                placeholder={
-                                    '## Topics\n- Release plan\n  - Fix the payment bug\n## Action items\n- Budi: fix it by Friday'
-                                }
+                                placeholder="Notes appear here after you press Write notes. You can also type your own."
                                 className="min-h-96 text-sm leading-relaxed"
                             />
                             <div className="flex flex-wrap gap-2">

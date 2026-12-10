@@ -8,7 +8,7 @@ import { startCapture, type Capture, type Sources } from '../lib/capture';
 import { createEngine, type Engine } from '../lib/engine';
 import { speakerModel, type ModelOption } from '../lib/models';
 import { createOllama, OLLAMA_CHUNK_CHARS } from '../lib/ollama';
-import { chunkLines, notesPrompt, pointsPrompt, transcriptLines, type NotesLanguage } from '../lib/notes';
+import { chunkLines, notesPrompt, pointsPrompt, transcriptLines, visibleReply, type NotesLanguage } from '../lib/notes';
 import { Segmenter } from '../lib/segmenter';
 import { clusterVoices } from '../lib/speakers';
 import type { Channel, Segment } from '../types';
@@ -428,7 +428,7 @@ export function useMeeting() {
                 let draft = '';
                 const stream = (text: string) => {
                     draft += text;
-                    if (!stale()) setNotes(draft);
+                    if (!stale()) setNotes(visibleReply(draft));
                 };
                 const chunks = chunkLines(
                     transcriptLines(list.current, { ...channelName, ...names }),

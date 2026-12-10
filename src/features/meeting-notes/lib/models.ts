@@ -93,7 +93,7 @@ export function summaryModels(gpu: GpuSupport): ModelOption[] {
         {
             id: 'qwen3-0.6b',
             label: 'Light',
-            detail: 'Short, rough notes. Check them carefully.',
+            detail: 'A rough draft that often gets details wrong. Check every line.',
             supported: gpu.webgpu,
             spec: { kind: 'llm', repo: MEETING_REPOS.qwen, device: 'webgpu', dtype: gpu.f16 ? 'q4f16' : 'q4' },
             downloadId: 'notes-qwen',

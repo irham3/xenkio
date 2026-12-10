@@ -1,4 +1,5 @@
 import type { ModelSpec } from './models';
+import { visibleReply } from './notes';
 
 export type EngineRequest =
     | { type: 'load'; spec: ModelSpec }
@@ -72,7 +73,9 @@ async function load(spec: ModelSpec): Promise<Run> {
             skip_special_tokens: true,
             callback_function: (text: string) => post({ type: 'token', text }),
         });
-        const output = await generator([{ role: 'user', content: request.prompt }], {
+        // Qwen reasons out loud unless told not to, which wastes the length meant for the notes.
+        const content = spec.repo.includes('Qwen3') ? `${request.prompt}\n/no_think` : request.prompt;
+        const output = await generator([{ role: 'user', content }], {
             max_new_tokens: request.maxTokens,
             do_sample: false,
             repetition_penalty: 1.15,
@@ -81,7 +84,7 @@ async function load(spec: ModelSpec): Promise<Run> {
         const first = Array.isArray(output[0]) ? output[0][0] : output[0];
         const reply = first.generated_text;
         const text = typeof reply === 'string' ? reply : (reply.at(-1)?.content ?? '');
-        return { text: text.replace(/<think>[\s\S]*?<\/think>/g, '').trim() };
+        return { text: visibleReply(text).trim() };
     };
 }
 

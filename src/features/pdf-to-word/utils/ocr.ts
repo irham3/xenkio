@@ -60,6 +60,13 @@ export async function recognisePage(page: PDFPageProxy, worker: Worker, rotation
     }
 }
 
+// The Chinese, Japanese and Hindi language data sets options of Tesseract's older recogniser. The small
+// LSTM-only core is built without them and logs an error for each, so these three load the full core.
+const NEEDS_FULL_CORE = /\b(chi_sim|jpn|hin)\b/;
+// The full core would then follow the data's request for a vertical-text add-on that is never downloaded,
+// and log errors about it. Recognised text is the same without it.
+const NO_SUB_LANGUAGES = 'tessedit_load_sublangs \n';
+
 /**
  * Tesseract's worker and core are served from this site. Its default is a CDN script loaded
  * through a blob worker, which the service worker cannot cache, so OCR would fail offline.
@@ -70,13 +77,20 @@ export async function createOcrWorker(
 ): Promise<Worker> {
     const { createWorker } = await import('tesseract.js');
     const base = `${window.location.origin}/vendor/tesseract`;
-    return createWorker(languages, undefined, {
-        workerPath: `${base}/worker.min.js`,
-        corePath: base,
-        workerBlobURL: false,
-        // An explicit `logger: undefined` replaces Tesseract's no-op default, and every progress message then throws.
-        ...(logger && { logger }),
-    });
+    const fullCore = NEEDS_FULL_CORE.test(languages);
+    return createWorker(
+        languages,
+        undefined,
+        {
+            workerPath: `${base}/worker.min.js`,
+            corePath: base,
+            workerBlobURL: false,
+            legacyCore: fullCore,
+            // An explicit `logger: undefined` replaces Tesseract's no-op default, and every progress message then throws.
+            ...(logger && { logger }),
+        },
+        fullCore ? NO_SUB_LANGUAGES : undefined,
+    );
 }
 
 export const OCR_LANGUAGES = [

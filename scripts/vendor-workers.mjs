@@ -8,10 +8,11 @@ import { gzipSync } from 'node:zlib';
 const target = 'public/vendor/tesseract';
 const files = [
     ['node_modules/tesseract.js/dist/worker.min.js', 'worker.min.js'],
-    ...['tesseract-core-lstm', 'tesseract-core-simd-lstm', 'tesseract-core-relaxedsimd-lstm'].map((name) => [
-        `node_modules/tesseract.js-core/${name}.wasm.js`,
-        `${name}.wasm.js`,
-    ]),
+    // The small LSTM-only core for most languages and the full one for the few that need it, each for
+    // the browser's level of SIMD support.
+    ...['', '-simd', '-relaxedsimd']
+        .flatMap((simd) => [`tesseract-core${simd}-lstm`, `tesseract-core${simd}`])
+        .map((name) => [`node_modules/tesseract.js-core/${name}.wasm.js`, `${name}.wasm.js`]),
 ];
 
 const ffmpegTarget = 'public/vendor/ffmpeg';

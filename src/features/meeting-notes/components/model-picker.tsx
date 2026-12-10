@@ -42,6 +42,9 @@ export function ModelPicker({ legend, hint, name, options, value, onChange, extr
                         <span className="block font-medium text-ink">
                             {option.label} <span className="font-normal text-gray-600">{size(option)}</span>
                         </span>
+                        {items[option.downloadId]?.status === 'saved' && (
+                            <span className="block font-medium text-primary-800">Downloaded</span>
+                        )}
                         <span className="block text-gray-600">
                             {option.supported ? option.detail : 'Needs WebGPU, which this browser does not offer.'}
                         </span>

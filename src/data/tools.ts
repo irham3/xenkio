@@ -976,7 +976,8 @@ export const TOOLS: ToolData[] = [
     {
         id: '201',
         title: 'Meeting Notes',
-        description: 'Record a meeting and get a transcript, speakers, notes and a mind map on your device',
+        description:
+            'Record a meeting or open an audio or video file to get a transcript, speakers, notes and a mind map on your device',
         keywords: [
             'meeting recorder',
             'ai meeting notes',
@@ -985,6 +986,8 @@ export const TOOLS: ToolData[] = [
             'speaker diarization',
             'notulen rapat',
             'rekam rapat',
+            'transcribe audio file',
+            'transcribe video',
         ],
         href: '/tools/meeting-notes',
         slug: 'meeting-notes',

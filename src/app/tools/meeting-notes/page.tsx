@@ -6,7 +6,7 @@ import { ToolJsonLd } from '@/components/tools/tool-page';
 export const metadata: Metadata = {
     title: 'AI Meeting Notes, Recorded on Your Device',
     description:
-        'Record a meeting, get a live transcript with speaker names, notes and a mind map. Models run in your browser, so audio and text are never uploaded.',
+        'Record a meeting or open an audio or video file for a transcript, speakers, notes and a mind map. Runs in your browser, nothing is uploaded.',
     alternates: { canonical: '/tools/meeting-notes' },
 };
 
@@ -20,6 +20,7 @@ export default function MeetingNotesPage() {
                 description={metadata.description ?? undefined}
                 features={[
                     'Live transcript while recording',
+                    'Transcribes audio and video files',
                     'Speakers told apart by voice',
                     'Summary, decisions and action items',
                     'Mind map with PNG and SVG export',
@@ -38,6 +39,10 @@ export default function MeetingNotesPage() {
                     {
                         question: 'Does it work with Google Meet and Zoom?',
                         answer: 'Yes in a browser tab on a computer with Chrome or Edge: turn on Call audio, pick the meeting tab and share its audio. Phones and other browsers can record the microphone only.',
+                    },
+                    {
+                        question: 'Can I use a recording I already have?',
+                        answer: 'Yes. Choose or drop an audio or video file next to the record button, then press Transcribe this file. The file is read on your device and never uploaded. A file this browser cannot play will not open, and very long recordings may need more memory than a phone has.',
                     },
                     {
                         question: 'Can I get better notes?',

@@ -14,7 +14,9 @@ export interface PackItem {
  */
 export const PACK_ITEMS: PackItem[] = [
     {
-        id: 'app',
+        // The id is what the browser remembers as saved. Change it when this list of files grows, so
+        // someone who saved before is offered the download again.
+        id: 'app-2',
         label: 'Every tool page and its code',
         tools: 'All tools',
         run: async () => {

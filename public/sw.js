@@ -63,6 +63,19 @@ async function engineResponse(event) {
     if (response.ok) event.waitUntil(cache.put(event.request, response.clone()));
     return response;
 }
+
+// Next's link prefetch checks a page with HEAD before loading it. With no network the saved page
+// answers, so the check does not fail.
+async function headResponse(request) {
+    try {
+        return await fetch(request);
+    } catch (error) {
+        const saved = await caches.match(request.url, { ignoreSearch: true, ignoreVary: true });
+        if (!saved) throw error;
+        return new Response(null, { status: saved.status, headers: saved.headers });
+    }
+}
+
 const STATIC_ASSETS = [
     '/',
     '/favicon.svg',
@@ -114,10 +127,15 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    if (event.request.method !== 'GET' || event.request.headers.has('range')) return;
-
     // Short links and their API are live server answers (an edit must show at once), never cached.
     if (url.pathname.startsWith('/s/') || url.pathname.startsWith('/api/')) return;
+
+    if (event.request.method === 'HEAD') {
+        event.respondWith(headResponse(event.request));
+        return;
+    }
+
+    if (event.request.method !== 'GET' || event.request.headers.has('range')) return;
 
     // Models this site serves itself are kept with the other engines, across app updates.
     if (url.pathname.startsWith('/models/')) {
@@ -143,7 +161,11 @@ self.addEventListener('fetch', (event) => {
     // Pages and data (Network First): fresh when online, the last visited copy when not.
     event.respondWith(
         fetchAndStore(event, true).catch(async () => {
-            const cached = await caches.match(event.request, { ignoreSearch: event.request.mode === 'navigate' });
+            // Page data has a cache-busting query (_rsc) that differs from visit to visit; the file does not.
+            const anyQuery = event.request.mode === 'navigate' || url.searchParams.has('_rsc');
+            const cached =
+                (await caches.match(event.request)) ??
+                (anyQuery ? await caches.match(event.request, { ignoreSearch: true }) : undefined);
             if (cached) return cached;
             if (event.request.mode === 'navigate') {
                 const home = await caches.match('/'); // Fallback to home/offline

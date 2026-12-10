@@ -31,7 +31,7 @@ The hard part was not the conversion. It was scanned pages. A page with no text 
 
 ## Tesseract and the CDN default
 
-Tesseract.js loads its worker from a CDN by default, through a blob. Same problem as FFmpeg: no offline caching, and a network dependency I had promised not to have. The worker and the three WebAssembly cores are copied into `public/vendor/tesseract` and `createWorker` is pointed at them. Language data is downloaded once per language and kept by the service worker.
+Tesseract.js loads its worker from a CDN by default, through a blob. Same problem as FFmpeg: no offline caching, and a network dependency I had promised not to have. The worker and its WebAssembly cores are copied into `public/vendor/tesseract` and `createWorker` is pointed at them. Language data is downloaded once per language and kept by the service worker.
 
 ## Background removal and model weights
 

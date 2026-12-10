@@ -46,6 +46,8 @@ async function createRemover(modelId: BgModelId): Promise<Remover> {
         revision: model.revision,
         device: gpu ? 'webgpu' : 'wasm',
         dtype: gpu ? 'fp16' : 'q8',
+        // Each session has its own log level; at the default it prints routine node placement as errors.
+        session_options: { logSeverityLevel: 3 },
         progress_callback: (info) => {
             if (info.status === 'progress' && info.file.endsWith('.onnx')) {
                 post({ type: 'progress', progress: Math.round(info.progress) });

@@ -18,7 +18,8 @@ async function saveCurrentPage() {
 async function saveToolCode() {
     await whenCachingReady();
     const tool = window.location.pathname.replace(/\/$/, '');
-    if (!tool.startsWith('/tools/')) return;
+    // Offline there is nothing to fetch the code from.
+    if (!tool.startsWith('/tools/') || !navigator.onLine) return;
     const response = await fetch('/offline-tools.json');
     const lists: unknown = response.ok ? await response.json() : {};
     const urls: unknown = (lists as Record<string, unknown>)[tool];

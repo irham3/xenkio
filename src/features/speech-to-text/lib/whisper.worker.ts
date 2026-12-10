@@ -36,6 +36,8 @@ async function load(model: WhisperModelId): Promise<Transcribe> {
         device: gpu ? 'webgpu' : 'wasm',
         // fp32 encoder + 4-bit decoder is the recommended WebGPU mix; 8-bit is fastest on CPU.
         dtype: gpu ? { encoder_model: 'fp32', decoder_model_merged: 'q4' } : 'q8',
+        // Each session has its own log level; at the default it prints routine node placement as errors.
+        session_options: { logSeverityLevel: 3 },
         progress_callback: (info) => {
             if (info.status === 'progress' && info.file.endsWith('.onnx')) {
                 post({ type: 'progress', file: info.file, loaded: info.loaded, total: info.total });

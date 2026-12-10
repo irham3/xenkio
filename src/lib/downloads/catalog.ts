@@ -179,6 +179,89 @@ const whisper = (modelId: WhisperModelId, name: string, purpose: string): Downlo
     },
 });
 
+// Meeting notes: models its own workers load through transformers.js.
+const transformersItem = (
+    id: string,
+    name: string,
+    purpose: string,
+    group: DownloadGroup,
+    repo: string,
+    files: (device: Device) => [string, number][],
+    unavailable?: DownloadItem['unavailable'],
+): DownloadItem => ({
+    id,
+    name,
+    purpose,
+    group,
+    unavailable,
+    files: (device) => [...huggingFace(repo, 'main', files(device)), ...TRANSFORMERS_RUNTIME],
+});
+
+const needsGpu = (device: Device) => (device.gpu ? null : 'Needs a browser with WebGPU');
+
+const MEETING_MODELS: DownloadItem[] = [
+    transformersItem(
+        'whisper-turbo',
+        'Most accurate speech model',
+        'Whisper large turbo: meeting transcripts',
+        'Video and audio',
+        'onnx-community/whisper-large-v3-turbo',
+        () => [
+            ['config.json', 1_332],
+            ['generation_config.json', 3_897],
+            ['preprocessor_config.json', 340],
+            ['tokenizer_config.json', 282_843],
+            ['tokenizer.json', 2_480_617],
+            ['onnx/encoder_model_q4.onnx', 424_942_775],
+            ['onnx/decoder_model_merged_q4.onnx', 334_147_222],
+        ],
+        needsGpu,
+    ),
+    transformersItem(
+        'voice',
+        'Voice matching model',
+        'Tells speakers apart in meeting notes',
+        'Video and audio',
+        'onnx-community/wespeaker-voxceleb-resnet34-LM',
+        () => [
+            ['config.json', 38],
+            ['preprocessor_config.json', 371],
+            ['onnx/model.onnx', 26_535_549],
+        ],
+    ),
+    transformersItem(
+        'notes-qwen3',
+        'Light notes model',
+        'Qwen3 0.6B: drafts meeting notes',
+        'Documents and data',
+        'onnx-community/Qwen3-0.6B-ONNX',
+        (device) => [
+            ['config.json', 912],
+            ['generation_config.json', 219],
+            ['tokenizer_config.json', 10_369],
+            ['tokenizer.json', 9_117_040],
+            device.f16 ? ['onnx/model_q4f16.onnx', 569_789_750] : ['onnx/model_q4.onnx', 919_096_585],
+        ],
+        needsGpu,
+    ),
+    transformersItem(
+        'notes-gemma3',
+        'Balanced notes model',
+        'Gemma 3 1B: meeting notes, better Indonesian',
+        'Documents and data',
+        'onnx-community/gemma-3-1b-it-ONNX',
+        () => [
+            ['config.json', 1_975],
+            ['generation_config.json', 244],
+            ['tokenizer_config.json', 2_327],
+            ['tokenizer.json', 20_323_013],
+            ['onnx/model_q4.onnx', 347_363],
+            ['onnx/model_q4.onnx_data', 859_106_816],
+        ],
+        needsGpu,
+    ),
+];
+
 const TESSDATA_BYTES: Record<string, number> = {
     ara: 1_661_906,
     chi_sim: 1_718_768,
@@ -307,6 +390,7 @@ export const DOWNLOADS: DownloadItem[] = [
     },
     whisper('fast', 'Fast speech model', 'Whisper base: recordings to text'),
     whisper('accurate', 'Accurate speech model', 'Whisper small: better with Indonesian and noisy audio'),
+    ...MEETING_MODELS,
     {
         id: 'hand',
         name: 'Hand tracking model',

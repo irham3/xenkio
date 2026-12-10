@@ -6,7 +6,7 @@ import { useLeaveGuard } from '@/lib/leave-guard';
 import { decodeFile, SAMPLE_RATE, Track, toWav } from '../lib/audio';
 import { startCapture, type Capture, type Sources } from '../lib/capture';
 import { createEngine, type Engine } from '../lib/engine';
-import { speakerModel, type ModelOption } from '../lib/models';
+import { VOICE_MODEL, type ModelOption } from '../lib/models';
 import { createOllama, OLLAMA_CHUNK_CHARS } from '../lib/ollama';
 import { chunkLines, notesPrompt, pointsPrompt, transcriptLines, type NotesLanguage } from '../lib/notes';
 import { Segmenter } from '../lib/segmenter';
@@ -199,11 +199,9 @@ export function useMeeting() {
             const separable = list.current.filter((s) => s.channel !== 'mic' || !tracks.current.has('call'));
             const voiced = separable.filter((s) => s.end - s.start >= MIN_VOICE_SECONDS);
             if (voiced.length < 2) return;
-            const spec = speakerModel().spec;
-            setTask({ label: 'Downloading the voice model (once)', percent: 0 });
-            const model = await createEngine(spec, (percent) =>
-                setTask({ label: 'Downloading the voice model (once)', percent }),
-            );
+            const loading = 'Loading the voice model';
+            setTask({ label: loading, percent: 0 });
+            const model = await createEngine(VOICE_MODEL, (percent) => setTask({ label: loading, percent }));
             engine.current = model;
             const vectors: Float32Array[] = [];
             for (const [i, segment] of voiced.entries()) {
@@ -253,7 +251,7 @@ export function useMeeting() {
                 const model = options.final ?? (missing ? options.live : null);
                 if (model && (model.id !== options.live?.id || missing)) {
                     engine.current?.dispose();
-                    const loading = `Downloading the ${model.label.toLowerCase()} speech model (once)`;
+                    const loading = `Loading the ${model.label.toLowerCase()} speech model`;
                     setTask({ label: loading, percent: 0 });
                     const asr = await createEngine(model.spec, (percent) => setTask({ label: loading, percent }));
                     if (id !== run.current) return asr.dispose();
@@ -303,7 +301,7 @@ export function useMeeting() {
         setLiveStatus('Loading the live model…');
         // Queued first, so sentences spoken while it loads are written once it is ready.
         liveQueue.current = createEngine(model.spec, (percent) =>
-            setLiveStatus(`Downloading the live model (once): ${percent}%`),
+            setLiveStatus(`Loading the live model: ${percent}%`),
         ).then(
             (created) => {
                 if (id !== run.current || skipLive.current) return created.dispose();
@@ -423,7 +421,7 @@ export function useMeeting() {
                 if ('ollama' in writer) {
                     llm = createOllama(writer.ollama);
                 } else {
-                    const loading = 'Downloading the notes model (once)';
+                    const loading = 'Loading the notes model';
                     setTask({ label: loading, percent: 0 });
                     llm = await createEngine(writer.model.spec, (percent) => setTask({ label: loading, percent }));
                 }

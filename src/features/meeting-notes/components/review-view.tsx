@@ -4,12 +4,14 @@ import { useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowCounterClockwise, Copy, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toSrt, toVtt } from '@/features/speech-to-text/lib/subtitles';
 import { SUPPORTED_LANGUAGES } from '@/features/speech-to-text/constants';
+import { useDownloads } from '@/lib/downloads/use-downloads';
 import type { Meeting } from '../hooks/use-meeting';
 import type { MeetingSettings } from '../hooks/use-meeting-settings';
 import { download, transcriptText } from '../lib/export';
@@ -39,19 +41,21 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
     const tree = useMemo(() => parseOutline(notes, 'Meeting'), [notes]);
     const model = notesModels?.find((option) => option.id === settings.notes);
     const ollama = settings.notes === 'ollama';
+    const [again, setAgain] = useState('');
+    const speech = speechModels?.find((option) => option.id === again);
+    const { items } = useDownloads([model?.spec.download, speech?.spec.download].filter((id) => id !== undefined));
+    const saved = (option?: ModelOption) => option !== undefined && items[option.spec.download]?.status === 'saved';
     const writer = ollama
         ? settings.ollamaModel
             ? { ollama: settings.ollamaModel }
             : null
-        : model?.supported
+        : model?.supported && saved(model)
           ? { model }
           : null;
-    const [again, setAgain] = useState('');
     const hasText = segments.some((segment) => segment.text.trim());
     const transcribeAgain = () => {
-        const next = speechModels?.find((option) => option.id === again);
-        if (next && (!hasText || window.confirm('Replace the transcript? Your edits to the text will be lost.'))) {
-            meeting.retranscribe(next);
+        if (speech && (!hasText || window.confirm('Replace the transcript? Your edits to the text will be lost.'))) {
+            meeting.retranscribe(speech);
         }
     };
     const write = () => {
@@ -157,11 +161,17 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
                                         ))}
                                 </SelectContent>
                             </Select>
-                            <Button variant="outline" size="sm" disabled={!again || writing} onClick={transcribeAgain}>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={!saved(speech) || writing}
+                                onClick={transcribeAgain}
+                            >
                                 Transcribe again
                             </Button>
                         </div>
                     )}
+                    {speech && !saved(speech) && <DownloadRows ids={[speech.spec.download]} compact />}
                     <div className="flex flex-wrap gap-2 border-t border-gray-200 pt-4">
                         <Button
                             variant="outline"

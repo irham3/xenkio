@@ -1,3 +1,4 @@
+import { assertDownloaded } from '@/lib/downloads';
 import { whenCachingReady } from '@/lib/service-worker';
 import type { EngineRequest, EngineResponse } from './engine.worker';
 import type { ModelSpec } from './models';
@@ -24,9 +25,9 @@ function explain(message: string): string {
  * Calls are answered one at a time, in order.
  */
 export async function createEngine(spec: ModelSpec, onProgress?: (percent: number) => void): Promise<Engine> {
+    await assertDownloaded(spec.download);
     await whenCachingReady();
-    // A dropped download or a first run that is short on memory often works the second time,
-    // and files that already arrived are not downloaded again.
+    // A first run that is short on memory often works the second time.
     return startEngine(spec, onProgress).catch(() => startEngine(spec, onProgress));
 }
 

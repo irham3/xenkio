@@ -2,18 +2,18 @@
 
 import { useRef } from 'react';
 import { Microphone, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { LanguageSelector } from '@/features/speech-to-text/components/language-selector';
+import { useDownloads } from '@/lib/downloads/use-downloads';
 import type { MeetingSettings } from '../hooks/use-meeting-settings';
 import type { ModelOption } from '../lib/models';
-import { speakerModel } from '../lib/models';
-import { ModelDownload, ModelPicker } from './model-picker';
+import { VOICE_MODEL } from '../lib/models';
+import { ModelPicker } from './model-picker';
 import { OllamaPanel } from './ollama-panel';
-
-const VOICE_MODEL = speakerModel();
 
 interface SetupViewProps {
     settings: MeetingSettings;
@@ -54,7 +54,16 @@ function Toggle({
 export function SetupView({ settings, onChange, speech, notes, callSupported, onRecord, onFile }: SetupViewProps) {
     const fileRef = useRef<HTMLInputElement>(null);
     const call = settings.call && callSupported;
-    const ready = speech !== null && (settings.mic || call);
+    // What recording will load. Notes can be downloaded later, so they do not hold it back.
+    const needed = [
+        ...(speech ?? [])
+            .filter((option) => option.supported && (option.id === settings.live || option.id === settings.final))
+            .map((option) => option.spec.download),
+        ...(settings.separateSpeakers ? [VOICE_MODEL.download] : []),
+    ];
+    const { items } = useDownloads(needed);
+    const downloaded = speech !== null && needed.every((id) => items[id]?.status === 'saved');
+    const ready = downloaded && (settings.mic || call);
 
     return (
         <div className="grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
@@ -88,12 +97,17 @@ export function SetupView({ settings, onChange, speech, notes, callSupported, on
                         Turn on the microphone or call audio to record.
                     </p>
                 )}
+                {speech && !downloaded && (
+                    <p role="status" className="text-sm text-gray-700">
+                        Press Download on each chosen model first.
+                    </p>
+                )}
                 <div className="flex flex-col gap-2">
                     <Button size="lg" onClick={onRecord} disabled={!ready}>
                         <Microphone className="mr-2 size-4" weight="bold" />
                         Start recording
                     </Button>
-                    <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={!speech}>
+                    <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={!downloaded}>
                         <UploadSimple className="mr-2 size-4" weight="bold" />
                         Open a recording
                     </Button>
@@ -116,7 +130,7 @@ export function SetupView({ settings, onChange, speech, notes, callSupported, on
                 <div>
                     <StepHeading step={2}>Choose the models</StepHeading>
                     <p className="mt-2 max-w-[65ch] text-sm text-gray-600">
-                        Each model downloads once, then works offline. Your audio and text stay on this device.
+                        Download a model once and it works offline. Your audio and text stay on this device.
                     </p>
                 </div>
                 {speech && notes ? (
@@ -167,7 +181,7 @@ export function SetupView({ settings, onChange, speech, notes, callSupported, on
                                 onChange={(separateSpeakers) => onChange({ separateSpeakers })}
                             />
                             {settings.separateSpeakers && (
-                                <div className="flex flex-wrap items-center gap-4">
+                                <div className="space-y-3">
                                     <Select
                                         value={settings.speakers}
                                         onValueChange={(speakers) => onChange({ speakers })}
@@ -187,7 +201,7 @@ export function SetupView({ settings, onChange, speech, notes, callSupported, on
                                             ))}
                                         </SelectContent>
                                     </Select>
-                                    <ModelDownload option={VOICE_MODEL} />
+                                    <DownloadRows ids={[VOICE_MODEL.download]} compact />
                                 </div>
                             )}
                         </div>

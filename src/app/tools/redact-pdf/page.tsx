@@ -46,7 +46,7 @@ export default function RedactPdfPage() {
                     },
                     {
                         question: 'What happens to the pages I redact?',
-                        answer: 'With Remove text they keep their other text and links, and only what is under a box is cut out. With Flatten pages they become pictures at 150, 200 or 300 dpi, so nothing on them can be selected.',
+                        answer: 'With Remove text they keep their other text and their web, email and in-file links, and only what is under a box is cut out. With Flatten pages they become pictures at 150, 200 or 300 dpi, so nothing on them can be selected.',
                     },
                     {
                         question: 'Can it find text in a scanned PDF?',

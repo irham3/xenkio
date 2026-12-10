@@ -35,10 +35,35 @@ const PAGE_KEYS = new Set([
 const HIDDEN_KEYS = new Set(['AF', 'Alternates', 'OPI', 'PieceInfo', 'Metadata']);
 // Replacement text. Only string values are dropped: a font or picture may also be named /E or /Alt.
 const TEXT_KEYS = new Set(['ActualText', 'Alt', 'E']);
-const KEEP_LINK_ACTIONS = new Set(['URI', 'GoTo']);
+// A kept link is only a rectangle and a target: no script, no follow-up action, no other schemes.
+const LINK_KEYS = new Set(['Type', 'Subtype', 'Rect', 'QuadPoints', 'Border', 'BS', 'C', 'H', 'F', 'Dest', 'A']);
+const SAFE_URI = /^(?:https?|mailto):/i;
 
 /** @param {import('mupdf').PDFObject} obj */
 const present = (obj) => !obj.isNull();
+
+/**
+ * Whether a link action, or anything chained to it, runs a script.
+ * @param {import('mupdf').PDFObject} action
+ * @param {Set<number>} [seen]
+ * @returns {boolean}
+ */
+function runsScript(action, seen = new Set()) {
+    if (action.isIndirect()) {
+        if (seen.has(action.asIndirect())) return false;
+        seen.add(action.asIndirect());
+    }
+    if (action.isArray()) {
+        let found = false;
+        action.forEach((next) => (found ||= runsScript(next, seen)));
+        return found;
+    }
+    if (!action.isDictionary()) return false;
+    const uri = action.get('URI');
+    if (action.get('S').toString() === '/JavaScript') return true;
+    if (uri.isString() && /^\s*javascript:/i.test(uri.asString())) return true;
+    return runsScript(action.get('Next'), seen);
+}
 
 /**
  * Lists what the file carries besides its pages, before anything is changed.
@@ -57,7 +82,7 @@ function inventory(doc) {
     count(doc.loadOutline() ?? []);
 
     const action = root.get('OpenAction');
-    const scripts =
+    let scripts =
         present(root.get('Names', 'JavaScript')) ||
         present(root.get('AA')) ||
         (action.isDictionary() && action.get('S').asName() === 'JavaScript');
@@ -72,6 +97,7 @@ function inventory(doc) {
     for (let index = 0; index < doc.countPages(); index++) {
         const annots = doc.findPage(index).get('Annots');
         annots.forEach((ref) => {
+            scripts ||= present(ref.get('AA')) || runsScript(ref.get('A'));
             const subtype = ref.get('Subtype').asName();
             if (subtype === 'Widget') formFields += 1;
             else if (subtype !== 'Link' && subtype !== 'Popup') comments += 1;
@@ -210,15 +236,41 @@ function stripContentText(doc) {
 }
 
 /**
- * Removes links that run anything but a web address or a jump inside the file.
- * @param {import('mupdf').PDFPage} page
+ * A copy of a link's action with nothing attached to it, or null when the target is not allowed.
+ * @param {import('mupdf').PDFDocument} doc
+ * @param {import('mupdf').PDFObject} action
  */
-function dropUnsafeLinks(page) {
-    for (const annot of page.getAnnotations()) {
-        if (annot.getType() !== 'Link') continue;
-        const action = annot.getObject().get('A');
-        if (present(action) && !KEEP_LINK_ACTIONS.has(action.get('S').asName())) page.deleteAnnotation(annot);
+function safeAction(doc, action) {
+    if (!action.isDictionary()) return null;
+    const type = action.get('S').toString();
+    const uri = action.get('URI');
+    if (type === '/URI' && uri.isString() && SAFE_URI.test(uri.asString())) {
+        return doc.addObject({ S: 'URI', URI: doc.newString(uri.asString()) });
     }
+    const target = action.get('D');
+    return type === '/GoTo' && present(target) ? doc.addObject({ S: 'GoTo', D: target }) : null;
+}
+
+/**
+ * Keeps only links to a web or mail address or a place in the file. Works on the page's own list,
+ * because MuPDF's getAnnotations() leaves links out.
+ * @param {import('mupdf').PDFDocument} doc
+ * @param {number} index
+ */
+function cleanAnnotations(doc, index) {
+    const page = doc.findPage(index);
+    const annots = page.get('Annots');
+    if (!annots.isArray()) return;
+    const kept = doc.newArray();
+    annots.forEach((annot) => {
+        if (annot.get('Subtype').toString() !== '/Link') return;
+        keepOnly(annot, LINK_KEYS);
+        const action = safeAction(doc, annot.get('A'));
+        if (action) annot.put('A', action);
+        else annot.delete('A');
+        if (action || present(annot.get('Dest'))) kept.push(annot);
+    });
+    page.put('Annots', kept);
 }
 
 /**
@@ -288,7 +340,7 @@ export function redact(mupdf, bytes, request) {
         );
     }
 
-    for (let index = 0; index < doc.countPages(); index++) dropUnsafeLinks(doc.loadPage(index));
+    for (let index = 0; index < doc.countPages(); index++) cleanAnnotations(doc, index);
     stripContentText(doc);
 
     const redacted = [...byPage.keys()].sort((a, b) => a - b);

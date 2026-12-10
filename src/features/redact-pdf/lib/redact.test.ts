@@ -108,6 +108,50 @@ describe('hidden extras', () => {
     });
 });
 
+describe('links', () => {
+    it('keeps web, mail and in-file targets and drops scripts, other schemes and attached actions', () => {
+        const doc = new mupdf.PDFDocument();
+        doc.insertPage(-1, doc.addPage([0, 0, 600, 800], 0, {}, ''));
+        const script = (code: string) => ({ S: 'JavaScript', JS: doc.newString(code) });
+        const uri = (target: string, extra = {}) => ({ S: 'URI', URI: doc.newString(target), ...extra });
+        const link = (row: number, entries: object) =>
+            doc.addObject({ Type: 'Annot', Subtype: 'Link', Rect: [10, row, 100, row + 20], ...entries });
+        doc.findPage(0).put('Annots', [
+            link(10, { A: uri('https://ok.example', { Next: script('FROM_NEXT') }) }),
+            link(40, { A: uri('mailto:a@mail.example'), AA: { E: script('FROM_AA') }, PA: uri('FROM_PA') }),
+            link(70, { A: uri('javascript:FROM_SCHEME') }),
+            link(100, { A: { S: 'Launch', F: doc.newString('FROM_LAUNCH') } }),
+            link(130, { A: script('FROM_ACTION') }),
+            link(160, { A: { S: 'GoTo', D: [doc.findPage(0), 'Fit'], Next: [script('FROM_GOTO')] } }),
+        ]);
+        const source = doc.saveToBuffer('').asUint8Array().slice();
+
+        const result = redact(mupdf, source, { areas: [], fill: 'black', flatten: false, dpi: 150 });
+
+        const out = mupdf.Document.openDocument(result.bytes, 'application/pdf').asPDF();
+        const plain = new TextDecoder('latin1').decode(out?.saveToBuffer('decompress').asUint8Array());
+        expect(plain).not.toContain('FROM_');
+        expect(plain).toContain('https://ok.example');
+        expect(plain).toContain('mailto:a@mail.example');
+        expect(out?.loadPage(0).getLinks()).toHaveLength(3);
+        expect(result.removed.scripts).toBe(true);
+    });
+
+    it('drops a link that sits under a box', () => {
+        const source = fixture();
+        const result = redact(mupdf, source, {
+            areas: boxOver('Budi Santoso', source),
+            fill: 'black',
+            flatten: false,
+            dpi: 150,
+        });
+        const out = mupdf.Document.openDocument(result.bytes, 'application/pdf').asPDF();
+        expect(new TextDecoder('latin1').decode(out?.saveToBuffer('decompress').asUint8Array())).not.toContain(
+            'budi@example.com',
+        );
+    });
+});
+
 describe('stripReplacementText', () => {
     it('drops replacement strings, even after bytes that would confuse a parser', () => {
         const input = 'BI ID \x01 EI ( EI /Span<</Actual#54ext(x \\) (y) z)/MCID 0>> BDC /E 12 Tf';

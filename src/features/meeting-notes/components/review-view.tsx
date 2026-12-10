@@ -1,0 +1,204 @@
+'use client';
+
+import { useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { ArrowCounterClockwise, Copy, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import { toSrt, toVtt } from '@/features/speech-to-text/lib/subtitles';
+import { SUPPORTED_LANGUAGES } from '@/features/speech-to-text/constants';
+import type { Meeting } from '../hooks/use-meeting';
+import type { MeetingSettings } from '../hooks/use-meeting-settings';
+import { download, transcriptText } from '../lib/export';
+import type { ModelOption } from '../lib/models';
+import { findSource, parseOutline } from '../lib/notes';
+import { MindMap } from './mind-map';
+import { ModelPicker } from './model-picker';
+import { TranscriptView } from './transcript-view';
+
+interface ReviewViewProps {
+    meeting: Meeting;
+    settings: MeetingSettings;
+    onChange: (changes: Partial<MeetingSettings>) => void;
+    notesModels: ModelOption[] | null;
+    onNew: () => void;
+}
+
+export function ReviewView({ meeting, settings, onChange, notesModels, onNew }: ReviewViewProps) {
+    const { segments, names, notes, writing, task, audioUrl } = meeting;
+    const [tab, setTab] = useState('transcript');
+    const [activeId, setActiveId] = useState<number | null>(null);
+    const audio = useRef<HTMLAudioElement>(null);
+    const tree = useMemo(() => parseOutline(notes, 'Meeting'), [notes]);
+    const model = notesModels?.find((option) => option.id === settings.notes);
+    const language = {
+        code: settings.language.split('-')[0],
+        name:
+            new Intl.DisplayNames('en', { type: 'language' }).of(settings.language.split('-')[0]) ??
+            SUPPORTED_LANGUAGES[0].name,
+    };
+
+    const play = (start: number) => {
+        const player = audio.current;
+        if (!player) return;
+        player.currentTime = start;
+        void player.play();
+    };
+
+    const showSource = (text: string) => {
+        const found = findSource(text, segments);
+        if (!found) return void toast.info('No matching sentence in the transcript');
+        setActiveId(found.id);
+        play(found.start);
+        setTab('transcript');
+    };
+
+    const copy = (text: string) =>
+        navigator.clipboard.writeText(text).then(
+            () => toast.success('Copied'),
+            () => toast.error('Could not copy'),
+        );
+
+    const chunks = () => segments.map((s) => ({ start: s.start, end: s.end, text: `${names[s.speaker]}: ${s.text}` }));
+    const exports: [string, () => void][] = [
+        ['TXT', () => download(transcriptText(segments, names), 'meeting-transcript.txt')],
+        ['SRT', () => download(toSrt(chunks()), 'meeting-transcript.srt')],
+        ['VTT', () => download(toVtt(chunks()), 'meeting-transcript.vtt')],
+    ];
+
+    return (
+        <motion.div className="space-y-4" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="panel flex flex-wrap items-center gap-3 p-4">
+                {audioUrl && (
+                    <audio
+                        ref={audio}
+                        src={audioUrl}
+                        controls
+                        className="h-11 min-w-64 flex-1"
+                        aria-label="Meeting recording"
+                        onTimeUpdate={(event) => {
+                            const now = event.currentTarget.currentTime;
+                            const current = segments.findLast((s) => s.start <= now + 0.05);
+                            setActiveId(current?.id ?? null);
+                        }}
+                    />
+                )}
+                {audioUrl && (
+                    <Button variant="outline" asChild>
+                        <a href={audioUrl} download="meeting-recording.wav">
+                            <DownloadSimple className="mr-2 size-4" weight="bold" />
+                            Audio (WAV)
+                        </a>
+                    </Button>
+                )}
+                <Button variant="outline" onClick={onNew}>
+                    <ArrowCounterClockwise className="mr-2 size-4" weight="bold" />
+                    New meeting
+                </Button>
+            </div>
+
+            <Tabs value={tab} onValueChange={setTab} className="panel p-5">
+                <TabsList>
+                    <TabsTrigger value="transcript">Transcript</TabsTrigger>
+                    <TabsTrigger value="notes">Notes</TabsTrigger>
+                    <TabsTrigger value="map">Mind map</TabsTrigger>
+                </TabsList>
+                <TabsContent value="transcript" className="space-y-4 pt-3">
+                    <TranscriptView meeting={meeting} activeId={activeId} onPlay={play} />
+                    <div className="flex flex-wrap gap-2 border-t border-gray-200 pt-4">
+                        <Button variant="outline" size="sm" onClick={() => copy(transcriptText(segments, names))}>
+                            <Copy className="mr-2 size-4" weight="bold" />
+                            Copy
+                        </Button>
+                        {exports.map(([label, run]) => (
+                            <Button key={label} variant="outline" size="sm" onClick={run}>
+                                <DownloadSimple className="mr-2 size-4" weight="bold" />
+                                {label}
+                            </Button>
+                        ))}
+                    </div>
+                </TabsContent>
+
+                <TabsContent value="notes" className="space-y-4 pt-3">
+                    <div className="grid items-start gap-6 md:grid-cols-[18rem_minmax(0,1fr)]">
+                        <div className="space-y-3">
+                            {notesModels && (
+                                <ModelPicker
+                                    legend="Notes model"
+                                    hint="Check names, numbers and dates afterwards."
+                                    name="review-notes"
+                                    options={notesModels}
+                                    value={settings.notes}
+                                    onChange={(value) => onChange({ notes: value })}
+                                    disabled={writing}
+                                />
+                            )}
+                            <Button
+                                className="w-full"
+                                disabled={writing || !model?.supported || segments.length === 0}
+                                onClick={() => model && void meeting.writeNotes(model, language)}
+                            >
+                                {writing ? 'Writing…' : notes ? 'Write again' : 'Write notes'}
+                            </Button>
+                            {writing && task && (
+                                <p role="status" className="text-sm text-gray-600">
+                                    {task.label}
+                                    {task.percent !== null && `: ${task.percent}%`}
+                                </p>
+                            )}
+                            {!model?.supported && (
+                                <p className="text-sm text-gray-600">
+                                    Writing notes needs WebGPU. You can still type your own here.
+                                </p>
+                            )}
+                        </div>
+                        <div className="space-y-3">
+                            <Textarea
+                                value={notes}
+                                onChange={(event) => meeting.setNotes(event.target.value)}
+                                readOnly={writing}
+                                aria-label="Meeting notes in Markdown"
+                                placeholder={
+                                    '## Topics\n- Release plan\n  - Fix the payment bug\n## Action items\n- Budi: fix it by Friday'
+                                }
+                                className="min-h-96 text-sm leading-relaxed"
+                            />
+                            <div className="flex flex-wrap gap-2">
+                                <Button variant="outline" size="sm" disabled={!notes} onClick={() => copy(notes)}>
+                                    <Copy className="mr-2 size-4" weight="bold" />
+                                    Copy
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={!notes}
+                                    onClick={() => download(notes, 'meeting-notes.md')}
+                                >
+                                    <DownloadSimple className="mr-2 size-4" weight="bold" />
+                                    Markdown
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </TabsContent>
+
+                <TabsContent value="map" className="pt-3">
+                    {tree.children.length > 0 ? (
+                        <MindMap tree={tree} onSelect={showSource} />
+                    ) : (
+                        <div className="space-y-3 py-8 text-center">
+                            <p className="text-sm text-gray-600">
+                                The mind map is drawn from your notes. Write them first.
+                            </p>
+                            <Button variant="outline" onClick={() => setTab('notes')}>
+                                Go to notes
+                            </Button>
+                        </div>
+                    )}
+                </TabsContent>
+            </Tabs>
+        </motion.div>
+    );
+}

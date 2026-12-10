@@ -106,7 +106,9 @@ function Folder({ activeCategory }: { activeCategory: string | undefined }) {
                         key={`${selected}-${column.label ?? index}`}
                         className="flex min-w-0 flex-1 flex-col border-l border-dashed border-gray-200 px-1 first:border-l-0"
                     >
-                        {column.label && <h2 className="tape-rule mb-2 ml-3 self-start text-[0.9375rem]">{column.label}</h2>}
+                        {column.label && (
+                            <h2 className="tape-rule mb-2 ml-3 self-start text-[0.9375rem]">{column.label}</h2>
+                        )}
                         <ul className="min-h-0 overflow-y-auto overscroll-contain px-2 [scrollbar-width:thin]">
                             {column.tools.map((tool) => (
                                 <li key={tool.id} data-row>

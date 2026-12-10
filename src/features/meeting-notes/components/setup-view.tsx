@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { Microphone, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -9,11 +10,8 @@ import { Switch } from '@/components/ui/switch';
 import { LanguageSelector } from '@/features/speech-to-text/components/language-selector';
 import type { MeetingSettings } from '../hooks/use-meeting-settings';
 import type { ModelOption } from '../lib/models';
-import { speakerModel } from '../lib/models';
-import { ModelDownload, ModelPicker } from './model-picker';
+import { ModelPicker } from './model-picker';
 import { OllamaPanel } from './ollama-panel';
-
-const VOICE_MODEL = speakerModel();
 
 interface SetupViewProps {
     settings: MeetingSettings;
@@ -21,6 +19,11 @@ interface SetupViewProps {
     speech: ModelOption[] | null;
     notes: ModelOption[] | null;
     callSupported: boolean;
+    /** Catalogue ids of the chosen models, each once. */
+    downloadIds: string[];
+    /** Whether the models each way of starting needs are saved. */
+    canRecord: boolean;
+    canOpen: boolean;
     onRecord: () => void;
     onFile: (file: File) => void;
 }
@@ -51,7 +54,9 @@ function Toggle({
     );
 }
 
-export function SetupView({ settings, onChange, speech, notes, callSupported, onRecord, onFile }: SetupViewProps) {
+export function SetupView(props: SetupViewProps) {
+    const { settings, onChange, speech, notes, callSupported, downloadIds, canRecord, canOpen, onRecord, onFile } =
+        props;
     const fileRef = useRef<HTMLInputElement>(null);
     const call = settings.call && callSupported;
     const ready = speech !== null && (settings.mic || call);
@@ -88,12 +93,17 @@ export function SetupView({ settings, onChange, speech, notes, callSupported, on
                         Turn on the microphone or call audio to record.
                     </p>
                 )}
+                {speech && !canRecord && (
+                    <p role="status" className="text-sm text-gray-700">
+                        Download the chosen models to start.
+                    </p>
+                )}
                 <div className="flex flex-col gap-2">
-                    <Button size="lg" onClick={onRecord} disabled={!ready}>
+                    <Button size="lg" onClick={onRecord} disabled={!ready || !canRecord}>
                         <Microphone className="mr-2 size-4" weight="bold" />
                         Start recording
                     </Button>
-                    <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={!speech}>
+                    <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={!canOpen}>
                         <UploadSimple className="mr-2 size-4" weight="bold" />
                         Open a recording
                     </Button>
@@ -116,7 +126,7 @@ export function SetupView({ settings, onChange, speech, notes, callSupported, on
                 <div>
                     <StepHeading step={2}>Choose the models</StepHeading>
                     <p className="mt-2 max-w-[65ch] text-sm text-gray-600">
-                        Each model downloads once, then works offline. Your audio and text stay on this device.
+                        Download each model once, then it works offline. Your audio and text stay on this device.
                     </p>
                 </div>
                 {speech && notes ? (
@@ -167,29 +177,27 @@ export function SetupView({ settings, onChange, speech, notes, callSupported, on
                                 onChange={(separateSpeakers) => onChange({ separateSpeakers })}
                             />
                             {settings.separateSpeakers && (
-                                <div className="flex flex-wrap items-center gap-4">
-                                    <Select
-                                        value={settings.speakers}
-                                        onValueChange={(speakers) => onChange({ speakers })}
+                                <Select value={settings.speakers} onValueChange={(speakers) => onChange({ speakers })}>
+                                    <SelectTrigger
+                                        className="h-11 w-56 rounded-xl border-gray-300 bg-surface text-ink"
+                                        aria-label="Number of voices"
                                     >
-                                        <SelectTrigger
-                                            className="h-11 w-56 rounded-xl border-gray-300 bg-surface text-ink"
-                                            aria-label="Number of voices"
-                                        >
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent className="z-[100] border bg-surface text-ink shadow-medium">
-                                            <SelectItem value="auto">Count voices for me</SelectItem>
-                                            {[2, 3, 4, 5, 6, 7, 8].map((n) => (
-                                                <SelectItem key={n} value={String(n)}>
-                                                    {n} voices
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <ModelDownload option={VOICE_MODEL} />
-                                </div>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent className="z-[100] border bg-surface text-ink shadow-medium">
+                                        <SelectItem value="auto">Count voices for me</SelectItem>
+                                        {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+                                            <SelectItem key={n} value={String(n)}>
+                                                {n} voices
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             )}
+                        </div>
+                        <div className="space-y-3 border-t border-gray-200 pt-5">
+                            <h3 className="text-sm font-semibold text-ink">Downloads for these choices</h3>
+                            <DownloadRows ids={downloadIds} compact />
                         </div>
                     </>
                 ) : (

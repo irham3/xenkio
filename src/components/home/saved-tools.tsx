@@ -29,7 +29,7 @@ function Group({ title, slugs }: { title: string; slugs: string[] }) {
     );
 }
 
-/** Favorites and recent tools from this browser. Renders nothing until there is something to show. */
+/** Saved and recent tools from this browser. Renders nothing until there is something to show. */
 export function SavedTools() {
     const { favorites, recent } = useSavedTools();
     if (favorites.length === 0 && recent.length === 0) return null;
@@ -41,9 +41,14 @@ export function SavedTools() {
                     <h2 id="your-tools" className="text-2xl font-semibold tracking-tight text-ink">
                         Your tools
                     </h2>
-                    <p className="text-sm text-gray-600">Saved in this browser only.</p>
+                    <p className="text-sm text-gray-600">
+                        Kept in this browser only.{' '}
+                        <Link href="/my-desk" className="font-semibold text-brand underline underline-offset-4">
+                            Edit on My desk
+                        </Link>
+                    </p>
                 </div>
-                <Group title="Favorites" slugs={favorites} />
+                <Group title="Saved" slugs={favorites} />
                 <Group title="Recent" slugs={recent} />
             </div>
         </section>

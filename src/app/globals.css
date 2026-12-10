@@ -648,6 +648,29 @@ html:has(.menu-sheet:popover-open) {
     scrollbar-gutter: stable;
 }
 
+/* A saved tool on My desk: a paper slip held by a piece of tape. */
+.slip {
+    position: relative;
+    rotate: -0.5deg;
+}
+li:nth-child(even) > .slip {
+    rotate: 0.6deg;
+}
+.slip::before {
+    content: '';
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    width: 4.5rem;
+    height: 18px;
+    translate: -50% 0;
+    rotate: -2deg;
+    background: #ffd666;
+}
+.dark .slip::before {
+    background: #c99a3a;
+}
+
 /* The torn strip of paper under the second line of the homepage headline. */
 .hero-tape {
     isolation: isolate;

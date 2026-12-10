@@ -1,5 +1,6 @@
 // What Xenkio keeps in this browser, and how to move or remove it. Everything here reads and writes the
 // page's own localStorage; nothing is sent anywhere.
+import { FAVORITES_KEY, RECENT_KEY, REMEMBER_KEY } from './saved-tools';
 
 export interface LocalDataKind {
     label: string;
@@ -39,6 +40,11 @@ export const LOCAL_DATA_KINDS: LocalDataKind[] = [
     { label: 'Speech to text model choice', tool: '/tools/speech-to-text', keys: ['xenkio-stt-model'] },
     { label: 'Document to Markdown setting', tool: '/tools/doc-to-md', keys: ['docToMdStrategy'] },
     { label: 'PDF reader gesture guide', tool: '/tools/pdf-reader', keys: ['xenkio-gesture-guide-seen'] },
+    {
+        label: 'Saved and recent tools',
+        tool: '/my-desk',
+        keys: [FAVORITES_KEY, RECENT_KEY, REMEMBER_KEY],
+    },
     { label: 'Offline pack status', keys: ['xenkio-offline-pack'], portable: false },
     { label: 'Theme', keys: ['theme'] },
     { label: 'Usage analytics identifiers', keys: ['ph_*', '__ph_*'], portable: false },

@@ -50,6 +50,9 @@ export function MobileMenu({ id, open, panelProps, close }: MobileMenuProps) {
                         </li>
                     ))}
                 </ul>
+                <Link href="/my-desk" onClick={close} className={ROW}>
+                    My desk
+                </Link>
                 <Link href="/how-it-works" onClick={close} className={ROW}>
                     How it works
                 </Link>

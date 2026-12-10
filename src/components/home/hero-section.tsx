@@ -2,7 +2,6 @@ import { HeroScene } from '@/components/home/hero-scene';
 import { HeroSearch } from '@/components/home/hero-search';
 import { HeroSlips } from '@/components/home/hero-slips';
 import { ProofLine } from '@/components/home/proof-line';
-import { TOOLS } from '@/data/tools';
 
 /** Each word rises on its own; `after` continues the stagger from the line above. */
 function Words({ text, after = 0 }: { text: string; after?: number }) {
@@ -29,7 +28,7 @@ export function HeroSection() {
                     </span>
                 </h1>
                 <p className="text-pretty text-lg text-primary-950 sm:text-xl">
-                    {TOOLS.length} free tools for files, text and code. Your browser does the work
+                    Edit PDFs, photos, video and code in your browser. Free, with no upload and no daily limit
                 </p>
                 <div className="mt-8 flex w-full justify-center px-2">
                     <HeroSearch />

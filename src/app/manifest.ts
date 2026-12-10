@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
         name: 'Xenkio | Free Browser-Based Tools',
         short_name: 'Xenkio',
         description:
-            'Free tools for PDFs, images, and developer utilities. Everything runs locally in your browser | your files never leave your device.',
+            'PDF, image, video, audio and developer tools that run on your device and work offline. Free, with no upload and no sign-up.',
         start_url: '/',
         display: 'standalone',
         background_color: '#ffffff',

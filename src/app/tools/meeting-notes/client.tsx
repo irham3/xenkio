@@ -34,8 +34,9 @@ export default function MeetingNotesClient() {
     const run = runSettings();
     const idsFor = (source: 'record' | 'file') => requiredModels(run, source).map((model) => model.downloadId);
     const notesModel = models?.notes.find((option) => option.id === settings.notes && option.supported);
-    const downloadIds = models ? [...idsFor('record'), ...(notesModel ? [notesModel.downloadId] : [])] : [];
-    const { items } = useDownloads(downloadIds);
+    const recordIds = models ? idsFor('record') : [];
+    const { items } = useDownloads(notesModel ? [...recordIds, notesModel.downloadId] : recordIds);
+    const missing = recordIds.some((id) => items[id] && items[id].status !== 'saved');
     const saved = (source: 'record' | 'file') =>
         models !== null && idsFor(source).every((id) => items[id]?.status === 'saved');
 
@@ -52,7 +53,8 @@ export default function MeetingNotesClient() {
                     speech={models?.speech ?? null}
                     notes={models?.notes ?? null}
                     callSupported={callSupported}
-                    downloadIds={downloadIds}
+                    missingIds={missing ? recordIds : []}
+                    notesDownloadId={notesModel?.downloadId}
                     canRecord={saved('record')}
                     canOpen={saved('file')}
                     onRecord={() =>

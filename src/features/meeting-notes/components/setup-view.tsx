@@ -1,7 +1,7 @@
 'use client';
 
-import { useRef } from 'react';
-import { Microphone, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { useState } from 'react';
+import { Microphone } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { LanguageSelector } from '@/features/speech-to-text/components/language-selector';
 import type { MeetingSettings } from '../hooks/use-meeting-settings';
 import type { ModelOption } from '../lib/models';
+import { FileUpload } from './file-upload';
 import { ModelPicker } from './model-picker';
 import { OllamaPanel } from './ollama-panel';
 
@@ -19,8 +20,9 @@ interface SetupViewProps {
     speech: ModelOption[] | null;
     notes: ModelOption[] | null;
     callSupported: boolean;
-    /** Catalogue ids of the chosen models, each once. */
-    downloadIds: string[];
+    /** Models that recording or opening a file needs, while any of them is not saved. */
+    missingIds: string[];
+    notesDownloadId?: string;
     /** Whether the models each way of starting needs are saved. */
     canRecord: boolean;
     canOpen: boolean;
@@ -55,16 +57,27 @@ function Toggle({
 }
 
 export function SetupView(props: SetupViewProps) {
-    const { settings, onChange, speech, notes, callSupported, downloadIds, canRecord, canOpen, onRecord, onFile } =
-        props;
-    const fileRef = useRef<HTMLInputElement>(null);
+    const {
+        settings,
+        onChange,
+        speech,
+        notes,
+        callSupported,
+        missingIds,
+        notesDownloadId,
+        canRecord,
+        canOpen,
+        onRecord,
+        onFile,
+    } = props;
+    const [file, setFile] = useState<File | null>(null);
     const call = settings.call && callSupported;
     const ready = speech !== null && (settings.mic || call);
 
     return (
         <div className="grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
             <section className="panel space-y-5 p-5">
-                <StepHeading step={1}>Record</StepHeading>
+                <StepHeading step={1}>Record or open a file</StepHeading>
                 <LanguageSelector value={settings.language} onChange={(language) => onChange({ language })} />
                 <Toggle
                     id="meeting-mic"
@@ -93,33 +106,26 @@ export function SetupView(props: SetupViewProps) {
                         Turn on the microphone or call audio to record.
                     </p>
                 )}
-                {speech && !canRecord && (
-                    <p role="status" className="text-sm text-gray-700">
-                        Download the chosen models to start.
-                    </p>
+                {missingIds.length > 0 && (
+                    <div className="space-y-3 rounded-xl border border-gray-300 p-4">
+                        <div>
+                            <h3 className="text-sm font-semibold text-ink">Download these to start</h3>
+                            <p className="text-sm text-gray-600">Needed once. After that they work offline.</p>
+                        </div>
+                        <DownloadRows ids={missingIds} compact />
+                    </div>
                 )}
-                <div className="flex flex-col gap-2">
-                    <Button size="lg" onClick={onRecord} disabled={!ready || !canRecord}>
-                        <Microphone className="mr-2 size-4" weight="bold" />
-                        Start recording
-                    </Button>
-                    <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={!canOpen}>
-                        <UploadSimple className="mr-2 size-4" weight="bold" />
-                        Open a recording
-                    </Button>
-                    <input
-                        ref={fileRef}
-                        type="file"
-                        accept="audio/*,video/*"
-                        className="hidden"
-                        aria-label="Audio or video recording of a meeting"
-                        onChange={(event) => {
-                            const file = event.target.files?.[0];
-                            if (file) onFile(file);
-                            event.target.value = '';
-                        }}
-                    />
-                </div>
+                <Button
+                    size="lg"
+                    className="w-full"
+                    variant={file ? 'outline' : 'default'}
+                    onClick={onRecord}
+                    disabled={!ready || !canRecord}
+                >
+                    <Microphone className="mr-2 size-4" weight="bold" />
+                    Start recording
+                </Button>
+                <FileUpload file={file} onChoose={setFile} ready={canOpen} onTranscribe={onFile} />
             </section>
 
             <section className="panel space-y-6 p-5">
@@ -160,6 +166,7 @@ export function SetupView(props: SetupViewProps) {
                                     onChange={(value) => onChange({ notes: value })}
                                     extra={{ value: 'ollama', label: 'Ollama on this computer' }}
                                 />
+                                {notesDownloadId && <DownloadRows ids={[notesDownloadId]} compact />}
                                 {settings.notes === 'ollama' && (
                                     <OllamaPanel
                                         model={settings.ollamaModel}
@@ -194,10 +201,6 @@ export function SetupView(props: SetupViewProps) {
                                     </SelectContent>
                                 </Select>
                             )}
-                        </div>
-                        <div className="space-y-3 border-t border-gray-200 pt-5">
-                            <h3 className="text-sm font-semibold text-ink">Downloads for these choices</h3>
-                            <DownloadRows ids={downloadIds} compact />
                         </div>
                     </>
                 ) : (

@@ -383,7 +383,7 @@ export function useMeeting() {
                 if (id !== run.current) return;
                 reset();
                 toast.error('Could not read audio from this file', {
-                    description: 'It may have no audio track or use a format this browser cannot play.',
+                    description: 'It may have no audio track, use a format this browser cannot play or be too large.',
                 });
             }
         },

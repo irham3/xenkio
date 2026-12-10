@@ -1,6 +1,6 @@
 'use client';
 
-import { CaretDown, ListBullets, MagnifyingGlass, X } from '@phosphor-icons/react';
+import { BookmarkSimple, CaretDown, ListBullets, MagnifyingGlass, X } from '@phosphor-icons/react';
 import { motion, useMotionValueEvent, useScroll } from 'motion/react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -18,7 +18,7 @@ const SearchModal = dynamic(() => import('./search-modal').then((mod) => mod.Sea
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 34 } as const;
 const LINK =
-    'relative flex h-11 items-center gap-1.5 rounded-full px-4 text-[0.9375rem] font-semibold text-ink hover:bg-washi-deep';
+    'relative h-11 items-center gap-1.5 rounded-full px-4 text-[0.9375rem] font-semibold text-ink hover:bg-washi-deep';
 
 /** Closes every panel the bar opened: they sit in the top layer, above anything else on the page. */
 function closeOverlays() {
@@ -93,7 +93,7 @@ export function Navbar() {
                 </Link>
 
                 <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-                    <button type="button" popoverTarget="tools-menu" className={LINK}>
+                    <button type="button" popoverTarget="tools-menu" className={`${LINK} flex`}>
                         Tools
                         <CaretDown
                             weight="bold"
@@ -105,7 +105,7 @@ export function Navbar() {
                     <Link
                         href="/how-it-works"
                         aria-current={pathname === '/how-it-works' ? 'page' : undefined}
-                        className={LINK}
+                        className={`${LINK} flex`}
                     >
                         How it works
                         {pathname === '/how-it-works' && <ActiveMark />}
@@ -122,6 +122,15 @@ export function Navbar() {
                     <span className="hidden lg:inline">Search tools</span>
                     <kbd className="ml-auto hidden font-mono text-xs lg:inline">⌘K</kbd>
                 </button>
+                <Link
+                    href="/my-desk"
+                    aria-current={pathname === '/my-desk' ? 'page' : undefined}
+                    className={`${LINK} hidden lg:flex`}
+                >
+                    <BookmarkSimple aria-hidden="true" weight="bold" className="size-4" />
+                    My desk
+                    {pathname === '/my-desk' && <ActiveMark />}
+                </Link>
                 <ThemeMenu id="theme-menu" panelProps={theme.panelProps} />
                 <button
                     type="button"

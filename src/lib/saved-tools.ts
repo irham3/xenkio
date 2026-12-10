@@ -1,6 +1,7 @@
 export const FAVORITES_KEY = 'xenkio-favorites';
 export const RECENT_KEY = 'xenkio-recent';
 export const RECENT_LIMIT = 8;
+export const REMEMBER_KEY = 'xenkio-remember-recent';
 
 /** Keeps only strings that are known slugs, once each, in order. */
 export function cleanSlugs(value: unknown, valid: ReadonlySet<string>): string[] {
@@ -30,4 +31,20 @@ export function pushRecent(list: string[], slug: string, limit = RECENT_LIMIT): 
 /** Adds `slug` to the end when missing, removes it when present. */
 export function toggleFavorite(list: string[], slug: string): string[] {
     return list.includes(slug) ? list.filter((entry) => entry !== slug) : [...list, slug];
+}
+
+/** Swaps `slug` with its neighbour; `step` is -1 for earlier, 1 for later. Unchanged at the ends. */
+export function moveSlug(list: string[], slug: string, step: -1 | 1): string[] {
+    const from = list.indexOf(slug);
+    const to = from + step;
+    if (from < 0 || to < 0 || to >= list.length) return list;
+    const next = [...list];
+    [next[from], next[to]] = [next[to], next[from]];
+    return next;
+}
+
+/** Puts a removed slug back where it was. */
+export function insertSlug(list: string[], slug: string, index: number): string[] {
+    const rest = list.filter((entry) => entry !== slug);
+    return [...rest.slice(0, index), slug, ...rest.slice(index)];
 }

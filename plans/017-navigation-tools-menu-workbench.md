@@ -1,6 +1,6 @@
 # 017: Navigation: Tools folder, one search, and a My desk page
 
-Status: v3 approved. PR 1 built; PR 2 (My desk) not started. The My desk entry joins the bar and the mobile menu in PR 2, together with the page, so PR 1 ships no broken link. The mockup in `prototypes/navigation/` is local only.
+Status: v3 approved. PR 1 merged (#356). PR 2 built. The mockup in `prototypes/navigation/` is local only.
 
 Base the work on `origin/master`; `staging` is behind it.
 

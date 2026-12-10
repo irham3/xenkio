@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CATEGORY_COLORS, ToolIcon } from '@/components/icons/ki';
 import { ScrollReveal } from '@/components/motion/scroll-reveal';
-import { OfflinePack } from '@/components/tools/offline-pack';
 import { CategoryNav } from '@/components/tools/category-nav';
 import { CATEGORIES } from '@/data/categories';
 import { TOOLS } from '@/data/tools';
@@ -59,7 +58,6 @@ export default function ToolsPage() {
                     </section>
                 ))}
             </ScrollReveal>
-            <OfflinePack />
         </div>
     );
 }

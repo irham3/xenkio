@@ -55,6 +55,13 @@ export interface LosslessPlan {
     reason: string | null;
 }
 
+/** Codecs a WebM file can hold, so their frames can be copied into one. */
+const WEBM_VIDEO = new Set(['vp8', 'vp9', 'av1']);
+const WEBM_AUDIO = new Set(['opus', 'vorbis']);
+
+const fitsWebm = (info: SourceInfo, edit: Edit) =>
+    WEBM_VIDEO.has(info.videoCodec ?? '') && (edit.muted || !info.hasAudio || WEBM_AUDIO.has(info.audioCodec ?? ''));
+
 /**
  * Whether the export can copy the frames as they are. Trimming, muting and (in MP4) quarter turns need no re-encode;
  * the cut then starts on the keyframe nearest the in point.
@@ -63,6 +70,7 @@ export function planLossless(info: SourceInfo, edit: Edit): LosslessPlan {
     const fail = (reason: string): LosslessPlan => ({ start: null, reason });
     if (activeCrop(info, edit)) return fail('Cropping re-encodes the video.');
     if (edit.flipH || edit.flipV) return fail('Flipping re-encodes the video.');
+    if (edit.format === 'webm' && !fitsWebm(info, edit)) return fail('Changing to WebM re-encodes the video.');
     if (edit.rotation !== 0 && edit.format !== 'mp4') return fail('Rotating a WebM re-encodes the video.');
     if (edit.speed !== 1) return fail('Changing speed re-encodes the video.');
     if (!edit.muted && edit.volume !== 1) return fail('Changing volume re-encodes the audio.');

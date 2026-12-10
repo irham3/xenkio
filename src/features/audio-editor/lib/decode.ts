@@ -17,7 +17,7 @@ const TOO_LONG = new AudioReadError(
 );
 const NO_AUDIO = new AudioReadError('This file has no sound track to edit.');
 const UNREADABLE = new AudioReadError(
-    'This file could not be read. It may be damaged or use a codec this browser lacks; convert it to MP3 or WAV first.',
+    'This file could not be read. It may be damaged or use a codec this browser lacks; convert it to a common format such as MP4, MP3 or WAV first.',
 );
 
 interface Probe {

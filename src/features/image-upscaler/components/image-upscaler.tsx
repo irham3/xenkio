@@ -128,7 +128,8 @@ export function ImageUpscaler() {
     );
     const dragging = useWindowDrop(addImages);
     const { getRootProps, getInputProps } = useDropzone({
-        onDrop: addImages,
+        // Rejected files are passed on too, so a wrong file gets the same message as a dropped one.
+        onDrop: (files, rejected) => addImages([...files, ...rejected.map(({ file }) => file)]),
         noDrag: true,
         multiple: true,
         accept: { 'image/*': [] },

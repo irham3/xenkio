@@ -6,14 +6,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { FeedbackForm } from './feedback-form';
 
 /** A "Send feedback" button that opens the form; the caller styles the button. */
-export function FeedbackDialog({ className }: { className: string }) {
+export function FeedbackDialog({ className, onTrigger }: { className: string; onTrigger?: () => void }) {
     const [open, setOpen] = useState(false);
     // Stable, so the form's success effect runs once and shows one toast.
     const close = useCallback(() => setOpen(false), []);
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger className={className}>
+            <DialogTrigger className={className} onClick={onTrigger}>
                 <ChatCircle aria-hidden="true" weight="fill" className="size-5" />
                 Send feedback
             </DialogTrigger>

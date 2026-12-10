@@ -21,6 +21,9 @@ const nextConfig = (phase: string): NextConfig => {
             resolveAlias: {
                 'node:crypto': 'crypto',
                 '@mediapipe/hands': './src/lib/mediapipe-hands-shim.ts',
+                // Its separate source files import each other in a circle, which Turbopack runs twice
+                // ("Mediabunny was loaded twice"). The prebuilt module is one file.
+                mediabunny: './node_modules/mediabunny/dist/bundles/mediabunny.mjs',
             },
         },
 

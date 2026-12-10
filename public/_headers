@@ -4,7 +4,7 @@
   Cross-Origin-Opener-Policy: same-origin
 
 # Cross-origin isolation lets the upscaler's processor fallback use several threads. `credentialless`
-# keeps the footer's third-party badge loading; browsers without it simply run one thread.
+# lets third-party resources load; browsers without it simply run one thread.
 /tools/image-upscaler*
   Cross-Origin-Embedder-Policy: credentialless
   Cross-Origin-Opener-Policy: same-origin

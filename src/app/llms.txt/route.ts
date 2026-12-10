@@ -21,9 +21,11 @@ export function GET() {
 
     const body = [
         '# Xenkio',
-        `> Xenkio is a website with ${available.length} free tools for PDFs, images, video, text and development that run in the browser, with no sign-up.`,
+        '> Xenkio is a free, open source website with tools for PDFs, images, video, audio, text and development that run in the browser, with no sign-up.',
         [
-            '- Price: free, no account.',
+            '- Price: free, no account, no ads, no daily limit or paid tier.',
+            '- Compared with upload-based converters: files are not sent to a server. Practical limits come from the device.',
+            '- Source: AGPL-3.0, self-hostable with Docker (https://github.com/irham3/xenkio).',
             '- Processing: file tools work on the visitor’s own device with JavaScript and WebAssembly. Some download an engine or AI model on first use.',
             '- Exceptions: tools that need a third-party service or another device are marked below.',
             `- Details: [How the tools work in your browser](${SITE_URL}/how-it-works)`,

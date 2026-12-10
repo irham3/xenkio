@@ -235,7 +235,7 @@ export function Navbar() {
                         href="/tools"
                         className="hidden h-11 items-center whitespace-nowrap rounded-full bg-solid px-5 text-sm font-semibold text-white hover:bg-solid-hover sm:flex"
                     >
-                        All {TOOLS.length} tools
+                        All tools
                     </Link>
                     <button
                         type="button"

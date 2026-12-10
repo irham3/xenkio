@@ -4,6 +4,7 @@ import { MostUsed } from '@/components/home/most-used';
 import { OnDeviceTools } from '@/components/home/on-device-tools';
 import { SavedTools } from '@/components/home/saved-tools';
 import { Shelves } from '@/components/home/shelves';
+import { WhyXenkio } from '@/components/home/why-xenkio';
 import { FileFinder } from '@/components/home/file-finder';
 import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
@@ -12,7 +13,7 @@ import { CATEGORIES } from '@/data/categories';
 export const metadata: Metadata = {
     title: { absolute: 'Xenkio: free browser tools for PDFs, images and code' },
     description:
-        'Merge and compress PDFs, remove image backgrounds, format JSON and more. Free tools that run on your device, with no upload and no sign-up.',
+        'Edit and redact PDFs, remove backgrounds, trim video and format JSON on your own device. Free, open source, no upload, no daily limit, no ads.',
 };
 
 const CATEGORY_SCHEMA = {
@@ -37,6 +38,7 @@ export default function Home() {
                 <SavedTools />
                 <FileFinder />
                 <OnDeviceTools />
+                <WhyXenkio />
                 <Shelves />
             </main>
             <Footer />

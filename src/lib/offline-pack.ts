@@ -44,7 +44,7 @@ export const PACK_ITEMS: PackItem[] = [
     {
         id: 'image-encoder',
         label: 'Smaller JPEG encoder (MozJPEG)',
-        tools: 'Image Compressor',
+        tools: 'Image Compressor, Screenshot Beautifier',
         run: () => import('@/features/image-compressor/lib/mozjpeg').then((m) => m.warmMozjpeg()),
     },
     {
@@ -81,7 +81,7 @@ export const PACK_ITEMS: PackItem[] = [
     {
         id: 'ocr',
         label: 'Text recognition (OCR) for Indonesian and English',
-        tools: 'PDF to Word',
+        tools: 'PDF to Word, Screenshot Beautifier',
         run: () => import('@/features/pdf-to-word/utils/ocr').then((m) => m.warmOcr('ind+eng')),
     },
     {

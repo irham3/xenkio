@@ -2,41 +2,40 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-const hasFiles = (event: DragEvent) => Boolean(event.dataTransfer?.types.includes('Files'));
+const carriesFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
 
-/** Accepts files dropped anywhere on the page; `dragging` is true while files are held over it. */
-export function useWindowDrop(onFiles: (files: File[]) => void) {
+/** Accepts files dropped anywhere in the window. Returns whether files are being dragged over it. */
+export function useWindowDrop(onFiles: (files: File[], data: DataTransfer | null) => void, enabled: boolean) {
     const [dragging, setDragging] = useState(false);
-    const onFilesRef = useRef(onFiles);
+    const depth = useRef(0);
+    const handler = useRef(onFiles);
     useEffect(() => {
-        onFilesRef.current = onFiles;
-    }, [onFiles]);
+        handler.current = onFiles;
+    });
 
     useEffect(() => {
-        // dragenter and dragleave fire for every child element, so count them.
-        let depth = 0;
+        if (!enabled) return;
         const enter = (event: DragEvent) => {
-            if (!hasFiles(event)) return;
-            depth += 1;
+            if (!carriesFiles(event)) return;
+            depth.current++;
             setDragging(true);
         };
         const over = (event: DragEvent) => {
-            if (!hasFiles(event)) return;
+            if (!carriesFiles(event)) return;
             event.preventDefault();
             if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
         };
         const leave = (event: DragEvent) => {
-            if (!hasFiles(event)) return;
-            depth = Math.max(0, depth - 1);
-            if (depth === 0) setDragging(false);
+            if (!carriesFiles(event)) return;
+            depth.current = Math.max(0, depth.current - 1);
+            if (depth.current === 0) setDragging(false);
         };
         const drop = (event: DragEvent) => {
-            if (!hasFiles(event)) return;
+            if (!carriesFiles(event)) return;
             event.preventDefault();
-            depth = 0;
+            depth.current = 0;
             setDragging(false);
-            const files = Array.from(event.dataTransfer?.files ?? []);
-            if (files.length > 0) onFilesRef.current(files);
+            handler.current([...(event.dataTransfer?.files ?? [])], event.dataTransfer);
         };
         window.addEventListener('dragenter', enter);
         window.addEventListener('dragover', over);
@@ -47,8 +46,10 @@ export function useWindowDrop(onFiles: (files: File[]) => void) {
             window.removeEventListener('dragover', over);
             window.removeEventListener('dragleave', leave);
             window.removeEventListener('drop', drop);
+            depth.current = 0;
+            setDragging(false);
         };
-    }, []);
+    }, [enabled]);
 
     return dragging;
 }

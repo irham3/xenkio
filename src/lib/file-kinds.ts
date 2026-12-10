@@ -1,4 +1,4 @@
-export type FileKind = 'image' | 'pdf' | 'video' | 'audio' | 'document' | 'data' | 'archive' | 'text';
+export type FileKind = 'image' | 'pdf' | 'video' | 'audio' | 'document' | 'data' | 'archive' | 'text' | 'encrypted';
 
 /** Tool slugs worth suggesting for each kind of file, best first. */
 export const KIND_TOOLS: Record<FileKind, string[]> = {
@@ -24,14 +24,16 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
         'object-eraser',
         'image-to-pdf',
         'image-to-text',
+        'screenshot-beautifier',
         'exif-viewer',
     ],
     video: ['video-editor', 'video-compressor', 'video-to-gif', 'extract-audio', 'speech-to-text'],
     audio: ['audio-editor', 'speech-to-text', 'sound-recorder'],
     document: ['doc-to-md', 'word-to-pdf'],
     data: ['csv-editor', 'json-formatter', 'json-to-csv', 'data-checker'],
-    archive: ['zip-extractor'],
+    archive: ['zip-extractor', 'file-encryptor'],
     text: ['markdown-editor', 'word-counter', 'text-cleaner', 'html-formatter', 'svg-optimizer'],
+    encrypted: ['file-encryptor'],
 };
 
 export const KIND_LABEL: Record<FileKind, string> = {
@@ -43,6 +45,7 @@ export const KIND_LABEL: Record<FileKind, string> = {
     data: 'a data file',
     archive: 'a ZIP archive',
     text: 'a text file',
+    encrypted: 'an encrypted age file',
 };
 
 const EXTENSIONS: Record<string, FileKind> = {
@@ -76,6 +79,7 @@ const EXTENSIONS: Record<string, FileKind> = {
     xlsx: 'data',
     ndjson: 'data',
     zip: 'archive',
+    age: 'encrypted',
     txt: 'text',
     md: 'text',
     html: 'text',

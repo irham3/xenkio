@@ -15,10 +15,12 @@ interface OutputFilesProps {
     /** Name of the ZIP behind "Download all". */
     zipName: string;
     onClose?: () => void;
+    /** Replaces the built-in "Download all", for output too large to zip in memory. */
+    onDownloadAll?: () => void;
 }
 
 /** Lists every output file with its own download button; the ZIP is an extra, never the only way. */
-export function OutputFiles({ files, zipName, onClose }: OutputFilesProps) {
+export function OutputFiles({ files, zipName, onClose, onDownloadAll }: OutputFilesProps) {
     if (files.length === 0) return null;
     return (
         <section aria-label="Output files" className="space-y-3">
@@ -28,7 +30,7 @@ export function OutputFiles({ files, zipName, onClose }: OutputFilesProps) {
                 </p>
                 <div className="flex flex-wrap gap-2">
                     {files.length > 1 && (
-                        <Button size="sm" onClick={() => void downloadAll(files, zipName)}>
+                        <Button size="sm" onClick={onDownloadAll ?? (() => void downloadAll(files, zipName))}>
                             Download all (ZIP)
                         </Button>
                     )}

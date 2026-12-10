@@ -172,7 +172,7 @@ export function ObjectEraser() {
         },
         [load, unsaved],
     );
-    const dragging = useWindowDrop(addFiles);
+    const dragging = useWindowDrop(addFiles, true);
     const { getRootProps, getInputProps } = useDropzone({
         // Rejected files are passed on too, so a wrong file gets the same message as a dropped one.
         onDrop: (files, rejected) => addFiles([...files, ...rejected.map(({ file }) => file)]),

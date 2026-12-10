@@ -106,47 +106,6 @@ export function EffectsList(props: EffectsListProps) {
                 action={applyButton('noise reduction', props.onDenoise)}
             />
             <Row
-                title="Fade in"
-                hint="Rises from silence at the start"
-                action={applyButton('fade in', () => props.onFadeIn(Math.min(fadeIn, maxFade)))}
-            >
-                <LabelledSlider
-                    label="Length"
-                    value={Math.min(fadeIn, maxFade)}
-                    readout={`${Math.min(fadeIn, maxFade).toFixed(1)} s`}
-                    min={0.1}
-                    max={maxFade}
-                    step={0.1}
-                    onChange={setFadeIn}
-                />
-            </Row>
-            <Row
-                title="Fade out"
-                hint="Falls to silence at the end"
-                action={applyButton('fade out', () => props.onFadeOut(Math.min(fadeOut, maxFade)))}
-            >
-                <LabelledSlider
-                    label="Length"
-                    value={Math.min(fadeOut, maxFade)}
-                    readout={`${Math.min(fadeOut, maxFade).toFixed(1)} s`}
-                    min={0.1}
-                    max={maxFade}
-                    step={0.1}
-                    onChange={setFadeOut}
-                />
-            </Row>
-            <Row title="Volume" hint={scope} action={applyButton('volume', () => props.onGain(gain), gain === 0)}>
-                <LabelledSlider
-                    label="Change"
-                    value={gain}
-                    readout={signed(gain)}
-                    min={-20}
-                    max={20}
-                    step={0.5}
-                    onChange={setGain}
-                />
-            </Row>
-            <Row
                 title="Normalise loudness"
                 hint="Sets the average loudness (EBU R128) and keeps peaks under −1.5 dB"
                 action={applyButton('loudness', () => props.onNormalize(target))}
@@ -168,51 +127,101 @@ export function EffectsList(props: EffectsListProps) {
                     {LOUDNESS_TARGETS.find((option) => option.lufs === target)?.hint}
                 </p>
             </Row>
-            <Row
-                title="Speed"
-                hint="Faster or slower at the same pitch"
-                action={applyButton('speed', () => props.onSpeed(speed), speed === 1)}
-            >
-                <LabelledSlider
-                    label="Speed"
-                    value={speed}
-                    readout={`${speed.toFixed(2)}×`}
-                    min={MIN_SPEED}
-                    max={MAX_SPEED}
-                    step={0.05}
-                    onChange={setSpeed}
+            <details>
+                <summary className="min-h-11 cursor-pointer content-center rounded-md text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    More effects: fades, volume, speed, silence, mono, reverse
+                </summary>
+                <Row
+                    title="Fade in"
+                    hint="Rises from silence at the start"
+                    action={applyButton('fade in', () => props.onFadeIn(Math.min(fadeIn, maxFade)))}
+                >
+                    <LabelledSlider
+                        label="Length"
+                        value={Math.min(fadeIn, maxFade)}
+                        readout={`${Math.min(fadeIn, maxFade).toFixed(1)} s`}
+                        min={0.1}
+                        max={maxFade}
+                        step={0.1}
+                        onChange={setFadeIn}
+                    />
+                </Row>
+                <Row
+                    title="Fade out"
+                    hint="Falls to silence at the end"
+                    action={applyButton('fade out', () => props.onFadeOut(Math.min(fadeOut, maxFade)))}
+                >
+                    <LabelledSlider
+                        label="Length"
+                        value={Math.min(fadeOut, maxFade)}
+                        readout={`${Math.min(fadeOut, maxFade).toFixed(1)} s`}
+                        min={0.1}
+                        max={maxFade}
+                        step={0.1}
+                        onChange={setFadeOut}
+                    />
+                </Row>
+                <Row title="Volume" hint={scope} action={applyButton('volume', () => props.onGain(gain), gain === 0)}>
+                    <LabelledSlider
+                        label="Change"
+                        value={gain}
+                        readout={signed(gain)}
+                        min={-20}
+                        max={20}
+                        step={0.5}
+                        onChange={setGain}
+                    />
+                </Row>
+                <Row
+                    title="Speed"
+                    hint="Faster or slower at the same pitch"
+                    action={applyButton('speed', () => props.onSpeed(speed), speed === 1)}
+                >
+                    <LabelledSlider
+                        label="Speed"
+                        value={speed}
+                        readout={`${speed.toFixed(2)}×`}
+                        min={MIN_SPEED}
+                        max={MAX_SPEED}
+                        step={0.05}
+                        onChange={setSpeed}
+                    />
+                </Row>
+                <Row
+                    title="Remove silence"
+                    hint="Shortens long pauses, leaving 0.1 s at each side"
+                    action={applyButton('silence removal', () => props.onRemoveSilence(silence))}
+                >
+                    <LabelledSlider
+                        label="Quieter than"
+                        value={silence.thresholdDb}
+                        readout={`${silence.thresholdDb} dB`}
+                        min={-70}
+                        max={-20}
+                        step={1}
+                        onChange={(thresholdDb) => setSilence((prev) => ({ ...prev, thresholdDb }))}
+                    />
+                    <LabelledSlider
+                        label="For at least"
+                        value={silence.minSilence}
+                        readout={`${silence.minSilence.toFixed(1)} s`}
+                        min={0.3}
+                        max={3}
+                        step={0.1}
+                        onChange={(minSilence) => setSilence((prev) => ({ ...prev, minSilence }))}
+                    />
+                </Row>
+                <Row
+                    title="Mono"
+                    hint={props.isMono ? 'Already one channel' : 'Mixes left and right into one channel'}
+                    action={actionButton('Make mono', props.onMono, props.isMono)}
                 />
-            </Row>
-            <Row
-                title="Remove silence"
-                hint="Shortens long pauses, leaving 0.1 s at each side"
-                action={applyButton('silence removal', () => props.onRemoveSilence(silence))}
-            >
-                <LabelledSlider
-                    label="Quieter than"
-                    value={silence.thresholdDb}
-                    readout={`${silence.thresholdDb} dB`}
-                    min={-70}
-                    max={-20}
-                    step={1}
-                    onChange={(thresholdDb) => setSilence((prev) => ({ ...prev, thresholdDb }))}
+                <Row
+                    title="Reverse"
+                    hint={`Plays backwards. ${scope}`}
+                    action={actionButton('Reverse', props.onReverse)}
                 />
-                <LabelledSlider
-                    label="For at least"
-                    value={silence.minSilence}
-                    readout={`${silence.minSilence.toFixed(1)} s`}
-                    min={0.3}
-                    max={3}
-                    step={0.1}
-                    onChange={(minSilence) => setSilence((prev) => ({ ...prev, minSilence }))}
-                />
-            </Row>
-            <Row
-                title="Mono"
-                hint={props.isMono ? 'Already one channel' : 'Mixes left and right into one channel'}
-                action={actionButton('Make mono', props.onMono, props.isMono)}
-            />
-            <Row title="Reverse" hint={`Plays backwards. ${scope}`} action={actionButton('Reverse', props.onReverse)} />
+            </details>
         </div>
     );
 }

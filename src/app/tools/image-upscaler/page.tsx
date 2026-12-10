@@ -56,7 +56,7 @@ export default function ImageUpscalerPage() {
                     },
                     {
                         question: 'How large can the result be?',
-                        answer: 'Up to 50 megapixels, so a 12 MP photo can be doubled but not quadrupled. Choose Fit to width to get the largest size that fits. The first run downloads the model once; after that the tool also works offline.',
+                        answer: 'There is no set limit. The result has to fit in your browser memory and in one canvas, which on a desktop browser is usually well over 100 megapixels. If it does not fit, the tool says so before it starts, and Fit to width gives you a smaller result. The first run downloads the model once; after that the tool also works offline.',
                     },
                     {
                         question: 'Which licences do the models use?',

@@ -7,6 +7,7 @@ import {
     ColorField,
     FIELD,
     NumberField,
+    MoreSettings,
     SettingGroup,
     SliderField,
     SpotPicker,
@@ -252,7 +253,7 @@ export function PageNumbersTool() {
                         )}
                     </SettingGroup>
 
-                    <SettingGroup title="Style">
+                    <MoreSettings label="Style: font, size, colour">
                         <ChoiceGroup
                             legend="Font"
                             value={settings.font}
@@ -278,7 +279,7 @@ export function PageNumbersTool() {
                             onChange={(margin) => update({ margin })}
                         />
                         <ColorField label="Colour" value={settings.color} onChange={(color) => update({ color })} />
-                    </SettingGroup>
+                    </MoreSettings>
                 </div>
             }
         />

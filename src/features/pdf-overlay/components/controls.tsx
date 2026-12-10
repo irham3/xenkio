@@ -20,6 +20,18 @@ export function SettingGroup({ title, children }: { title?: string; children: Re
     );
 }
 
+/** Settings most files never need, closed until asked for. */
+export function MoreSettings({ label, children }: { label: string; children: ReactNode }) {
+    return (
+        <details className="space-y-4 border-b border-dashed border-gray-200 pb-5 last:border-b-0 last:pb-0">
+            <summary className="min-h-11 cursor-pointer content-center rounded-md text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                {label}
+            </summary>
+            {children}
+        </details>
+    );
+}
+
 interface Option<T extends string> {
     value: T;
     label: string;

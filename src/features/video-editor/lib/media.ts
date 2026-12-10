@@ -11,6 +11,7 @@ import {
     Mp4OutputFormat,
     Output,
     QUALITY_HIGH,
+    StreamTarget,
     WebMOutputFormat,
     getFirstEncodableAudioCodec,
     getFirstEncodableVideoCodec,
@@ -19,6 +20,7 @@ import {
     type InputVideoTrack,
     type VideoSample,
 } from 'mediabunny';
+import { scratchFile } from '@/lib/scratch-file';
 import type { Edit, ExportResult, SourceInfo } from '../types';
 import {
     activeCrop,
@@ -103,25 +105,39 @@ async function run(conversion: Conversion, { signal, onProgress }: Job) {
     }
 }
 
-function makeOutput(format: Edit['format']) {
-    const target = new BufferTarget();
+/** Writes the output to disk as it is made, so its size is not bound by memory; in memory where it cannot. */
+async function makeOutput(format: Edit['format']) {
+    const scratch = await scratchFile(format);
+    const memory = new BufferTarget();
     const output = new Output({
-        format: format === 'mp4' ? new Mp4OutputFormat({ fastStart: 'in-memory' }) : new WebMOutputFormat(),
-        target,
+        // An index at the front would have to be held in memory until the end.
+        format:
+            format === 'mp4'
+                ? new Mp4OutputFormat({ fastStart: scratch ? false : 'in-memory' })
+                : new WebMOutputFormat(),
+        target: scratch ? new StreamTarget(scratch.writable, { chunked: true }) : memory,
     });
-    return { output, target };
-}
-
-function toBlob(target: BufferTarget, format: Edit['format']): Blob {
-    if (!target.buffer || target.buffer.byteLength < 100) throw new Error('The export produced an empty file.');
-    return new Blob([target.buffer], { type: MIME[format] });
+    let finished = false;
+    return {
+        output,
+        async finish(): Promise<Blob> {
+            const parts = scratch ? [await scratch.read()] : memory.buffer ? [memory.buffer] : [];
+            const blob = new Blob(parts, { type: MIME[format] });
+            if (blob.size < 100) throw new Error('The export produced an empty file.');
+            finished = true;
+            return blob;
+        },
+        async dispose(): Promise<void> {
+            if (!finished) await scratch?.discard();
+        },
+    };
 }
 
 /** Copies the frames from a keyframe on, untouched. Returns null when a stream turns out not to be copyable. */
 async function exportLossless(file: File, info: SourceInfo, edit: Edit, start: number, job: Job) {
     const input = openInput(file);
+    const { output, finish, dispose } = await makeOutput(edit.format);
     try {
-        const { output, target } = makeOutput(edit.format);
         const conversion = await Conversion.init({
             input,
             output,
@@ -135,8 +151,9 @@ async function exportLossless(file: File, info: SourceInfo, edit: Edit, start: n
         const lost = conversion.discardedTracks.filter((entry) => entry.reason !== 'discarded_by_user');
         if (!conversion.isValid || lost.length > 0) return null;
         await run(conversion, job);
-        return toBlob(target, edit.format);
+        return await finish();
     } finally {
+        await dispose();
         input.dispose();
     }
 }
@@ -222,8 +239,8 @@ async function exportReencode(file: File, info: SourceInfo, edit: Edit, job: Job
     const crop = activeCrop(info, edit);
     const { rotate, flip } = transformFor(edit);
     const input = openInput(file);
+    const { output, finish, dispose } = await makeOutput(edit.format);
     try {
-        const { output, target } = makeOutput(edit.format);
         const conversion = await Conversion.init({
             input,
             output,
@@ -253,8 +270,9 @@ async function exportReencode(file: File, info: SourceInfo, edit: Edit, job: Job
             throw new Error('This video uses a format the browser cannot decode. Try an MP4 or WebM file.');
         }
         await run(conversion, job);
-        return toBlob(target, edit.format);
+        return await finish();
     } finally {
+        await dispose();
         input.dispose();
     }
 }

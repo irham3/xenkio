@@ -48,7 +48,7 @@ export default function ExtractAudioPage() {
                         <div className="space-y-3">
                             <h2 className="text-xl font-semibold tracking-tight text-ink">Limits</h2>
                             <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>Up to about 30 minutes of stereo sound per video.</li>
+                                <li>No set length limit. Very long videos need a lot of free memory.</li>
                                 <li>
                                     Videos your browser cannot read are opened with an audio engine (ffmpeg) that
                                     downloads once, about 7 MB. MP3, M4A, Ogg and FLAC export use it too.

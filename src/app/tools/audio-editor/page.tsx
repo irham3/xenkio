@@ -65,8 +65,8 @@ export default function AudioEditorPage() {
                             <h2 className="text-xl font-semibold tracking-tight text-ink">Limits</h2>
                             <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
                                 <li>
-                                    The editor holds up to about 30 minutes of stereo sound in memory; mono audio can be
-                                    twice as long.
+                                    There is no set length limit. The sound is held in memory while you edit, about 23
+                                    MB for each minute of stereo, so very long recordings need a lot of free memory.
                                 </li>
                                 <li>
                                     WAV export and most edits need nothing extra. MP3, M4A, Ogg, FLAC, speed and

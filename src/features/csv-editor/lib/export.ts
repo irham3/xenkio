@@ -38,8 +38,6 @@ export interface ExportSettings {
 
 /** Statements per INSERT; large enough to load fast, small enough for any server's packet limit. */
 const ROWS_PER_INSERT = 500;
-/** Markdown is for reading; past this many rows the file stops being useful. */
-export const MARKDOWN_ROW_LIMIT = 5000;
 
 export async function exportTable(
     engine: Engine,
@@ -88,7 +86,7 @@ export async function exportTable(
         });
     } else if (format === 'markdown') {
         parts.push(markdownHeader(names));
-        await engine.stream(select(textColumns(table), ` LIMIT ${MARKDOWN_ROW_LIMIT}`), (rows) => {
+        await engine.stream(select(textColumns(table)), (rows) => {
             parts.push(rows.map(markdownRow).join(''));
             done += rows.length;
             onRows(done);

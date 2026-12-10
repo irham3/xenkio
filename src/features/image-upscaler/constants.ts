@@ -51,13 +51,6 @@ export const SMALL_TILE_WINDOW = 128;
 export const TILE_MARGIN = 16;
 export const TILE_BLEND = 16;
 
-/**
- * The biggest output this tool builds. A 12 MP photo at 2× is 48 MP; at 4× it would be 192 MP, which needs over
- * 1.5 GB in a tab. Canvas sides over 16384 px also fail in some browsers.
- */
-export const MAX_OUTPUT_PIXELS = 50_000_000;
-export const MAX_OUTPUT_SIDE = 16_384;
-
 export const DEFAULT_SETTINGS: UpscaleSettings = {
     model: 'photo',
     size: '4x',

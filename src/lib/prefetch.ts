@@ -57,7 +57,15 @@ export async function prefetchApp(pages: string[]): Promise<void> {
     const response = await fetch('/offline-manifest.json');
     if (!response.ok) throw new Error('The list of app files is missing');
     const assets: unknown = await response.json();
-    const queue = [...new Set(['/', '/tools', ...pages, ...(Array.isArray(assets) ? assets.map(String) : [])])];
+    const queue = [
+        ...new Set([
+            '/',
+            '/tools',
+            '/offline-tools.json',
+            ...pages,
+            ...(Array.isArray(assets) ? assets.map(String) : []),
+        ]),
+    ];
     const failed: string[] = [];
     await Promise.all(
         Array.from({ length: PARALLEL_DOWNLOADS }, async () => {

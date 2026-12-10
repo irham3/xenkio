@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import {
     ChoiceGroup,
     ColorField,
+    MoreSettings,
     SettingGroup,
     SliderField,
     SpotPicker,
@@ -154,17 +155,6 @@ export function WatermarkTool() {
                                     maxLength={120}
                                     onChange={(text) => update({ text })}
                                 />
-                                <ChoiceGroup
-                                    legend="Font"
-                                    value={settings.font}
-                                    options={FONTS}
-                                    onChange={(font) => update({ font })}
-                                />
-                                <SwitchField
-                                    label="Bold"
-                                    checked={settings.bold}
-                                    onChange={(bold) => update({ bold })}
-                                />
                                 <SliderField
                                     label="Size"
                                     value={settings.size}
@@ -244,15 +234,6 @@ export function WatermarkTool() {
                             max={100}
                             onChange={(value) => update({ opacity: value / 100 })}
                         />
-                        <SliderField
-                            label="Rotation"
-                            value={settings.rotation}
-                            display={`${settings.rotation}°`}
-                            min={-90}
-                            max={90}
-                            step={5}
-                            onChange={(rotation) => update({ rotation })}
-                        />
                     </SettingGroup>
 
                     <SettingGroup>
@@ -315,6 +296,32 @@ export function WatermarkTool() {
                             hint="For example 1-3, 7 or 2-"
                         />
                     </SettingGroup>
+                    <MoreSettings label="More settings: font, rotation">
+                        {settings.mode === 'text' && (
+                            <>
+                                <ChoiceGroup
+                                    legend="Font"
+                                    value={settings.font}
+                                    options={FONTS}
+                                    onChange={(font) => update({ font })}
+                                />
+                                <SwitchField
+                                    label="Bold"
+                                    checked={settings.bold}
+                                    onChange={(bold) => update({ bold })}
+                                />
+                            </>
+                        )}
+                        <SliderField
+                            label="Rotation"
+                            value={settings.rotation}
+                            display={`${settings.rotation}°`}
+                            min={-90}
+                            max={90}
+                            step={5}
+                            onChange={(rotation) => update({ rotation })}
+                        />
+                    </MoreSettings>
                 </div>
             }
         />

@@ -56,8 +56,13 @@ export interface ExportResult {
 }
 
 const isAbort = (err: unknown) => err instanceof DOMException && err.name === 'AbortError';
-const messageOf = (err: unknown) =>
-    err instanceof Error && err.message ? err.message : 'Something went wrong. Try again or reload the page.';
+const messageOf = (err: unknown) => {
+    // The browser's own wording ("Array buffer allocation failed") does not say what to do.
+    if (err instanceof RangeError && /alloc|memory/i.test(err.message)) {
+        return 'The browser ran out of memory. Close other tabs, or work on a shorter part of this sound.';
+    }
+    return err instanceof Error && err.message ? err.message : 'Something went wrong. Try again or reload the page.';
+};
 
 /** State and actions of the audio editor: the decoded audio with undo history, selection, playhead and slow jobs. */
 export function useAudioEditor() {

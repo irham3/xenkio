@@ -20,7 +20,7 @@ Execute in the order below unless dependencies say otherwise. Each executor: rea
 | 012  | Format entry pages (png-to-jpg and friends) | P2 | M | 010 | DONE (#280) |
 | 013  | Show on-device tools with honest download sizes | P1 | M | 003 | DONE (#278) |
 | 014  | Standalone Image to Text (OCR) tool | P2 | M | — (measure first) | DONE (#284; accuracy on real photos unmeasured) |
-| 015  | Own link shortener on Cloudflare Pages with edit and delete | P2 | L | — (needs KV and Turnstile from the operator) | TODO |
+| 015  | Own link shortener on Cloudflare Pages with edit and delete | P2 | L | — (needs KV and Turnstile from the operator) | DONE (#298; real-token create not checked, needs a human click on Turnstile) |
 | 016  | Tool pages follow the landing page design language | P1 | L | 011 | TODO |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale)

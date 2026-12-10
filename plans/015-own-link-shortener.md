@@ -48,13 +48,14 @@ The current tool sends the visitor's URL to v.gd. That is a third party, and it 
 ## Scope
 
 **In scope**:
-- `functions/s/[[alias]].ts` (create): `GET /s/<alias>` redirect.
+- `functions/s/[alias].ts` (create): `GET /s/<alias>` redirect.
 - `functions/api/links/index.ts` (create): `POST` create.
-- `functions/api/links/[[alias]].ts` (create): `PATCH` edit, `DELETE` remove.
+- `functions/api/links/[alias].ts` (create): `GET` (reload by key), `PATCH` edit, `DELETE` remove.
 - `functions/_lib/` (create): validation, token hashing, rate limit, Turnstile check, shared by the three files.
 - `src/features/link-shortener/**` (replace the v.gd client with a client for our API; keep the file layout).
 - `src/app/tools/link-shortener/page.tsx` (copy and metadata).
-- `public/_headers` only if the redirect route needs cache headers.
+- `public/sw.js`: skip `/s/` and `/api/` so the service worker never caches a redirect.
+- `vitest.config.ts` and `package.json` (`format` scripts) to cover `functions/`.
 - `wrangler.toml` (create, KV binding names only; no secrets).
 - `docs/` one short operator note on the KV namespace and Turnstile keys.
 
@@ -68,6 +69,18 @@ The current tool sends the visitor's URL to v.gd. That is a third party, and it 
 - Conventional commits, e.g. `feat(link-shortener): redirect and create endpoints`. No AI attribution lines.
 - Merge to `master` goes through an issue and a PR that links it with `Closes #<n>`, as the repo rules require.
 - Do NOT push or open a PR unless the operator asks.
+
+## Implementation notes (2026-12-09)
+
+- Built on `feat/own-link-shortener`. Create order is: size and JSON check, rate limit, format checks, Turnstile, then write (cheap checks before the Cloudflare call).
+- The public Turnstile site key sits in `src/features/link-shortener/lib/config.ts`; localhost uses Cloudflare's always-pass test key. No site-key variable in the dashboard.
+- Stored destinations are normalised with `new URL(url).href`.
+- Old v.gd history (`link-shortener-history`) is left in localStorage and no longer shown; the list now uses `link-shortener-links`.
+
+## Accepted limits (2026-12-09)
+
+- KV has no atomic check-and-set, so two creates of the same alias within a fraction of a second can both succeed and the later write wins. Accepted for now. If abuse shows up, move link records to D1 with a UNIQUE alias column or a Durable Object.
+- A deleted alias is free again. Chosen on purpose by the owner: old shared links to it can later point somewhere else.
 
 ## Steps
 

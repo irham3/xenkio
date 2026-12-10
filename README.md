@@ -97,11 +97,13 @@ Most tools make no request with your input. The exceptions are listed here so yo
 | AI image upscaler | jsDelivr (runtime; the models come from this site) |
 | PDF to Word, Doc to Markdown | jsDelivr and PyPI (Pyodide and Python packages), plus OCR data for scanned PDFs |
 | Edit PDF (only when reading text in pictures) | OCR language data, as for scanned PDFs in PDF to Word |
-| Background remover, speech to text | Hugging Face (models) |
+| Background remover, speech to text, meeting notes | Hugging Face (models) |
 | Face anonymizer | Hugging Face and jsDelivr (model and runtime) |
 | PDF reader gesture control | TensorFlow Hub, served by Kaggle (hand-tracking model) |
 | Font pairing | Google Fonts |
 | Background remover sample backdrops | Unsplash |
+
+**Talk to your own computer.** Meeting notes can send the transcript to [Ollama](https://ollama.com) on the same machine (127.0.0.1), only if you choose it as the notes model. Nothing leaves the device.
 
 **Fetch a file you point to.** Upload tools with a "paste a public Google Drive link" field read that file from Google's Drive API straight into your browser. Only the file ID and a public, referrer-restricted API key go to Google. Nothing from your device is uploaded. The field only appears when the site is built with `NEXT_PUBLIC_GOOGLE_DRIVE_API_KEY`.
 

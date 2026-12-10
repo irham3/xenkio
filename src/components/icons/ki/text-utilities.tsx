@@ -14,6 +14,14 @@ export const textGlyphs: Record<string, Glyph> = {
             <Line d="M28 17H40M28 24H40M28 31H35" w={3.6} />
         </>
     ),
+    'meeting-notes': (k) => (
+        <>
+            <Ring x={13} y={15} r={5.5} w={3.4} />
+            <Line d="M5 33C5 27 8 24 13 24S21 27 21 33" w={3.4} />
+            <Line d="M27 14H42M27 23H42" w={3.4} o={0.55} />
+            <Line d="M27 32H36" c={k} w={3.4} />
+        </>
+    ),
     teleprompter: (k) => (
         <>
             <Line d="M17 7H36M17 14H40" w={3.4} o={0.35} />

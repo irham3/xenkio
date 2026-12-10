@@ -1,0 +1,101 @@
+import type { ModelSpec } from './models';
+
+export type EngineRequest =
+    | { type: 'load'; spec: ModelSpec }
+    | { type: 'asr'; audio: Float32Array; language: string }
+    | { type: 'embed'; audio: Float32Array }
+    | { type: 'generate'; prompt: string; maxTokens: number };
+
+export type EngineResponse =
+    | { type: 'progress'; file: string; loaded: number; total: number }
+    | { type: 'token'; text: string }
+    | { type: 'done'; text?: string; vector?: Float32Array }
+    | { type: 'error'; error: string };
+
+type Run = (request: EngineRequest) => Promise<{ text?: string; vector?: Float32Array }>;
+
+let run: Run | null = null;
+
+const post = (message: EngineResponse) => self.postMessage(message);
+
+const unexpected = () => Promise.reject(new Error('This model cannot do that'));
+
+async function load(spec: ModelSpec): Promise<Run> {
+    const transformers = await import('@huggingface/transformers');
+    transformers.env.allowLocalModels = false;
+    // The service worker already saves every download for offline use.
+    transformers.env.useBrowserCache = false;
+    const options = {
+        device: spec.device,
+        // The runtime logs routine placement notes as errors; keep real errors only.
+        session_options: { logSeverityLevel: 3 as const },
+        dtype: spec.dtype,
+        progress_callback: (info: { status: string; file?: string; loaded?: number; total?: number }) => {
+            if (info.status === 'progress' && info.file?.includes('.onnx')) {
+                post({ type: 'progress', file: info.file, loaded: info.loaded ?? 0, total: info.total ?? 0 });
+            }
+        },
+    };
+
+    if (spec.kind === 'asr') {
+        const asr = await transformers.pipeline('automatic-speech-recognition', spec.repo, options);
+        return async (request) => {
+            if (request.type !== 'asr') return unexpected();
+            const output = await asr(request.audio, {
+                language: request.language,
+                task: 'transcribe',
+                chunk_length_s: 30,
+            });
+            const result = Array.isArray(output) ? output[0] : output;
+            return { text: result.text.trim() };
+        };
+    }
+
+    if (spec.kind === 'speaker') {
+        const [processor, model] = await Promise.all([
+            transformers.AutoProcessor.from_pretrained(spec.repo, options),
+            transformers.AutoModel.from_pretrained(spec.repo, options),
+        ]);
+        return async (request) => {
+            if (request.type !== 'embed') return unexpected();
+            const output = await model(await processor(request.audio));
+            const [tensor] = Object.values(output) as { data: Float32Array }[];
+            return { vector: Float32Array.from(tensor.data) };
+        };
+    }
+
+    const generator = await transformers.pipeline('text-generation', spec.repo, options);
+    return async (request) => {
+        if (request.type !== 'generate') return unexpected();
+        const streamer = new transformers.TextStreamer(generator.tokenizer, {
+            skip_prompt: true,
+            skip_special_tokens: true,
+            callback_function: (text: string) => post({ type: 'token', text }),
+        });
+        const output = await generator([{ role: 'user', content: request.prompt }], {
+            max_new_tokens: request.maxTokens,
+            do_sample: false,
+            repetition_penalty: 1.15,
+            streamer,
+        });
+        const first = Array.isArray(output[0]) ? output[0][0] : output[0];
+        const reply = first.generated_text;
+        const text = typeof reply === 'string' ? reply : (reply.at(-1)?.content ?? '');
+        return { text: text.replace(/<think>[\s\S]*?<\/think>/g, '').trim() };
+    };
+}
+
+self.addEventListener('message', async (event: MessageEvent<EngineRequest>) => {
+    const request = event.data;
+    try {
+        if (request.type === 'load') {
+            run = await load(request.spec);
+            post({ type: 'done' });
+        } else {
+            if (!run) throw new Error('The model is not loaded');
+            post({ type: 'done', ...(await run(request)) });
+        }
+    } catch (error) {
+        post({ type: 'error', error: error instanceof Error ? error.message : String(error) });
+    }
+});

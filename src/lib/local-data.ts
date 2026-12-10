@@ -38,6 +38,7 @@ export const LOCAL_DATA_KINDS: LocalDataKind[] = [
         sensitive: true,
     },
     { label: 'Speech to text model choice', tool: '/tools/speech-to-text', keys: ['xenkio-stt-model'] },
+    { label: 'Meeting notes settings', tool: '/tools/meeting-notes', keys: ['xenkio-meeting-settings'] },
     { label: 'Document to Markdown setting', tool: '/tools/doc-to-md', keys: ['docToMdStrategy'] },
     { label: 'PDF reader gesture guide', tool: '/tools/pdf-reader', keys: ['xenkio-gesture-guide-seen'] },
     {

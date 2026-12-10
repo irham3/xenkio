@@ -46,11 +46,11 @@ export function BatchList<R>({
                 </p>
                 <div className="flex flex-wrap gap-2">
                     {onDownloadAll && doneCount > 1 && (
-                        <Button size="sm" onClick={onDownloadAll}>
+                        <Button size="sm" className="pointer-coarse:h-11" onClick={onDownloadAll}>
                             {downloadAllLabel}
                         </Button>
                     )}
-                    <Button size="sm" variant="outline" onClick={onClear}>
+                    <Button size="sm" className="pointer-coarse:h-11" variant="outline" onClick={onClear}>
                         Clear all
                     </Button>
                 </div>
@@ -81,16 +81,31 @@ export function BatchList<R>({
                         </div>
                         <div className="flex gap-2">
                             {(item.status === 'queued' || item.status === 'processing') && (
-                                <Button size="sm" variant="outline" onClick={() => onCancel(item.id)}>
+                                <Button
+                                    size="sm"
+                                    className="pointer-coarse:h-11"
+                                    variant="outline"
+                                    onClick={() => onCancel(item.id)}
+                                >
                                     Cancel
                                 </Button>
                             )}
                             {(item.status === 'error' || item.status === 'cancelled') && (
-                                <Button size="sm" variant="outline" onClick={() => onRetry(item.id)}>
+                                <Button
+                                    size="sm"
+                                    className="pointer-coarse:h-11"
+                                    variant="outline"
+                                    onClick={() => onRetry(item.id)}
+                                >
                                     Try again
                                 </Button>
                             )}
-                            <Button size="sm" variant="ghost" onClick={() => onRemove(item.id)}>
+                            <Button
+                                size="sm"
+                                className="pointer-coarse:h-11"
+                                variant="ghost"
+                                onClick={() => onRemove(item.id)}
+                            >
                                 Remove
                             </Button>
                         </div>

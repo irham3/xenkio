@@ -10,7 +10,7 @@ import { DriveLinkImport } from '@/components/shared';
 import { StepHeading } from '@/components/tools/step-heading';
 import { cn } from '@/lib/utils';
 import { useRedactPdf } from '../hooks/use-redact-pdf';
-import { useWindowDrop } from '../hooks/use-window-drop';
+import { useWindowDrop } from '@/hooks/use-window-drop';
 import type { BoxColor, Method, Quality } from '../types';
 import { ExportPanel } from './export-panel';
 import { FindPanel } from './find-panel';

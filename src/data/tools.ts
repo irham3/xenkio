@@ -521,6 +521,16 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
+        id: '200',
+        title: 'Video Telemetry Map',
+        description: 'Play drone or action camera video beside its GPS route, altitude and speed',
+        keywords: ['dji srt viewer', 'gopro gps map', 'gpx video sync', 'drone flight map'],
+        href: '/tools/video-telemetry-map',
+        slug: 'video-telemetry-map',
+        categoryId: 'media-images',
+        isNew: true,
+    },
+    {
         id: '170',
         title: 'Audio Editor',
         description: 'Trim, join, reduce noise and set loudness, then save as MP3, WAV, M4A, Ogg or FLAC',

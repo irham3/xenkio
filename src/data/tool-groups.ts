@@ -51,6 +51,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'video-compressor',
                 'video-downloader',
                 'video-to-gif',
+                'video-telemetry-map',
                 'audio-editor',
                 'extract-audio',
                 'screen-recorder',

@@ -16,14 +16,21 @@ export function WhyXenkio() {
     return (
         <section aria-labelledby="why" className="mx-auto w-full max-w-[56rem] px-4 py-20 sm:px-8">
             <ScrollReveal className="flex flex-col gap-6">
-                <h2 id="why" data-reveal="" className="text-center text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+                <h2
+                    id="why"
+                    data-reveal=""
+                    className="text-center text-3xl font-semibold tracking-tight text-ink sm:text-4xl"
+                >
                     Why not just upload it?
                 </h2>
                 <p data-reveal="" className="mx-auto max-w-2xl text-center text-lg text-gray-600">
                     A contract or a bank statement should not have to visit a stranger&apos;s server to be merged,
                     shrunk or redacted. Xenkio sends the tool to your browser instead.
                 </p>
-                <div data-reveal="" className="overflow-x-auto rounded-2xl border border-gray-200 bg-surface shadow-soft">
+                <div
+                    data-reveal=""
+                    className="overflow-x-auto rounded-2xl border border-gray-200 bg-surface shadow-soft"
+                >
                     <table className="w-full text-left text-sm sm:text-base">
                         <thead>
                             <tr className="border-b border-gray-200 text-ink">

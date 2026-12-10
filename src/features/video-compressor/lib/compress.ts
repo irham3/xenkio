@@ -33,6 +33,7 @@ interface EncodeOptions {
 interface EncodedFile {
     /** The result held in memory; null when it was written straight to disk. */
     blob: Blob | null;
+    preview: Blob;
     size: number;
 }
 
@@ -109,11 +110,13 @@ async function encode(
         if (handle) {
             const saved = await handle.getFile();
             if (saved.size < 1000) throw new Error(EMPTY);
-            return { blob: null, size: saved.size };
+            // A File from disk: the preview streams it without loading it into memory
+            return { blob: null, preview: saved, size: saved.size };
         }
         const bytes = buffer.buffer;
         if (!bytes || bytes.byteLength < 1000) throw new Error(EMPTY);
-        return { blob: new Blob([bytes], { type: 'video/mp4' }), size: bytes.byteLength };
+        const blob = new Blob([bytes], { type: 'video/mp4' });
+        return { blob, preview: blob, size: blob.size };
     } catch (err) {
         // Nothing reaches the chosen file until the stream closes, so aborting leaves it as it was
         await writable?.abort().catch(() => undefined);
@@ -170,6 +173,7 @@ export async function compressVideo(
 
         return {
             blob: encoded.blob,
+            preview: encoded.preview,
             size: encoded.size,
             savedAs: handle?.name ?? null,
             fileName,

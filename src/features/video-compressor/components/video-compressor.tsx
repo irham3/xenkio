@@ -18,9 +18,10 @@ import { useWakeLock } from '../hooks/use-wake-lock';
 import { CompressionSettings, CompressionResult } from '../types';
 import { DEFAULT_SETTINGS, DISK_RESULT_BYTES, RESOLUTION_OPTIONS, SIZE_PRESETS } from '../constants';
 import { mayNeedDisk } from '../lib/compress';
-import { driveStub } from '../lib/inputs';
+import { driveStub, isDriveStub } from '../lib/inputs';
 import { canSaveToDisk } from '../lib/save-picker';
 import { StepHeading } from '@/components/tools/step-heading';
+import { PreviewDialog, VideoCompare } from '@/components/tools/media-preview';
 
 const MB = 1024 * 1024;
 
@@ -41,7 +42,8 @@ function formatTime(ms: number): string {
 }
 
 /** What a finished file shows: how much it shrank, how long it took and the way to get it. */
-function DoneSummary({ result, original }: { result: CompressionResult; original: number }) {
+function DoneSummary({ result, file }: { result: CompressionResult; file: File }) {
+    const original = file.size;
     const saved = Math.round(((original - result.size) / original) * 100);
     const notSmaller = result.size >= original;
     const save = () => {
@@ -64,6 +66,9 @@ function DoneSummary({ result, original }: { result: CompressionResult; original
                 {result.savedAs && <p className="truncate text-xs text-gray-600">Saved as {result.savedAs}</p>}
                 {result.note && <p className="text-xs text-gray-600">{result.note}</p>}
             </div>
+            <PreviewDialog name={file.name}>
+                <VideoCompare before={isDriveStub(file) ? null : file} after={result.preview} />
+            </PreviewDialog>
             {result.blob && (
                 <Button size="sm" onClick={save}>
                     <DownloadSimple className="mr-1.5 h-3.5 w-3.5" weight="bold" />
@@ -190,9 +195,7 @@ export function VideoCompressor() {
                         </p>
                         <BatchList
                             items={items}
-                            renderDone={(item) =>
-                                item.result && <DoneSummary result={item.result} original={item.file.size} />
-                            }
+                            renderDone={(item) => item.result && <DoneSummary result={item.result} file={item.file} />}
                             onRemove={remove}
                             onRetry={retry}
                             onCancel={cancelOne}

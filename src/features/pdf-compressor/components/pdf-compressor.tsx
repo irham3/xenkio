@@ -8,6 +8,8 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { BatchList } from '@/components/tools/batch-list';
+import { PreviewDialog } from '@/components/tools/media-preview';
+import { PdfCompare } from '@/components/tools/pdf-compare';
 import type { BatchItem } from '@/hooks/use-batch';
 import { downloadAll } from '@/lib/batch-download';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
@@ -81,6 +83,9 @@ export function PDFCompressor() {
                         </span>
                     )}
                 </span>
+                <PreviewDialog name={file.name}>
+                    <PdfCompare before={file} after={blob} layout="slider" />
+                </PreviewDialog>
                 <Button
                     size="sm"
                     variant="outline"

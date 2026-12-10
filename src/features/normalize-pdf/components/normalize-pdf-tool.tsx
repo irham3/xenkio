@@ -19,6 +19,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { BatchList } from '@/components/tools/batch-list';
+import { PreviewDialog } from '@/components/tools/media-preview';
+import { PdfCompare } from '@/components/tools/pdf-compare';
 import type { BatchItem } from '@/hooks/use-batch';
 import { downloadAll } from '@/lib/batch-download';
 import { useNormalizePdf } from '../hooks/use-normalize-pdf';
@@ -434,6 +436,9 @@ export default function NormalizePdfTool() {
         return (
             <>
                 <span className="min-w-0 flex-1 text-xs text-gray-700">{formatBytes(result.size)}</span>
+                <PreviewDialog name={file.name}>
+                    <PdfCompare before={file} after={result} layout="side" />
+                </PreviewDialog>
                 <Button size="sm" variant="outline" onClick={() => downloadAll([{ name, blob: result }], name)}>
                     <DownloadSimple className="mr-1.5 size-4" weight="bold" />
                     Download

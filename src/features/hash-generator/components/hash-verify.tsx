@@ -135,14 +135,11 @@ export function HashVerify() {
                             >
                                 {isVerifying ? (
                                     <>
-                                        <ShieldCheck className="w-4 h-4 mr-2 animate-pulse" weight="bold" />
+                                        <CircleNotch className="w-4 h-4 mr-2 animate-spin" weight="bold" />
                                         Verifying...
                                     </>
                                 ) : (
-                                    <>
-                                        <ShieldCheck className="w-4 h-4 mr-2" weight="bold" />
-                                        Verify hash
-                                    </>
+                                    <>Verify hash</>
                                 )}
                             </Button>
                             <Button

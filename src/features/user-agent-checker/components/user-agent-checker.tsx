@@ -7,14 +7,10 @@ import {
     CaretUp,
     Check,
     Copy,
-    Cpu,
     Desktop,
     DeviceMobile,
     DeviceTablet,
-    GearSix,
     Globe,
-    Info,
-    Robot,
 } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -23,19 +19,15 @@ import { EmptyState } from '@/components/shared';
 import { useUserAgent } from '../hooks/use-user-agent';
 
 interface InfoCardProps {
-    icon: React.ReactNode;
     label: string;
     value: string;
     sub?: string;
 }
 
-function InfoCard({ icon, label, value, sub }: InfoCardProps) {
+function InfoCard({ label, value, sub }: InfoCardProps) {
     return (
         <div className="panel p-5 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                {icon}
-                {label}
-            </div>
+            <div className="text-xs font-semibold text-gray-600">{label}</div>
             <div>
                 <p className="font-semibold text-ink text-sm leading-snug break-words">{value || '—'}</p>
                 {sub && <p className="text-xs text-gray-600 mt-0.5 break-words">{sub}</p>}
@@ -69,7 +61,7 @@ export function UserAgentChecker() {
         : parsed?.isTablet
           ? DeviceTablet
           : parsed?.isBot
-            ? Robot
+            ? Globe
             : Desktop;
 
     const getDeviceTypeColor = (): string => {
@@ -117,33 +109,21 @@ export function UserAgentChecker() {
                             <div className="flex-1 space-y-3">
                                 <div className="flex flex-wrap gap-3">
                                     <div className="flex items-center gap-1.5 text-sm text-gray-700 bg-gray-50 rounded-lg px-3 py-1.5">
-                                        <Desktop
-                                            weight="bold"
-                                            className="w-4 h-4 text-gray-600"
-                                            aria-label="Operating system"
-                                        />
+                                        <span className="text-gray-600">OS</span>
                                         <span className="font-medium">{parsed.os.name}</span>
                                         {parsed.os.version && (
                                             <span className="text-gray-600">{parsed.os.version}</span>
                                         )}
                                     </div>
                                     <div className="flex items-center gap-1.5 text-sm text-gray-700 bg-gray-50 rounded-lg px-3 py-1.5">
-                                        <GearSix
-                                            weight="bold"
-                                            className="w-4 h-4 text-gray-600"
-                                            aria-label="Rendering engine"
-                                        />
+                                        <span className="text-gray-600">Engine</span>
                                         <span className="font-medium">{parsed.engine.name}</span>
                                         {parsed.engine.version && (
                                             <span className="text-gray-600">{parsed.engine.version}</span>
                                         )}
                                     </div>
                                     <div className="flex items-center gap-1.5 text-sm text-gray-700 bg-gray-50 rounded-lg px-3 py-1.5">
-                                        <Cpu
-                                            weight="bold"
-                                            className="w-4 h-4 text-gray-600"
-                                            aria-label="CPU architecture"
-                                        />
+                                        <span className="text-gray-600">CPU</span>
                                         <span className="font-medium">{parsed.cpu.architecture}</span>
                                     </div>
                                 </div>
@@ -203,10 +183,7 @@ export function UserAgentChecker() {
                         onClick={() => setShowRaw((v) => !v)}
                         className="w-full flex items-center justify-between px-6 py-3 text-xs font-medium text-gray-600 hover:text-gray-600 hover:bg-gray-50 transition-colors"
                     >
-                        <span className="flex items-center gap-1.5">
-                            <Info weight="bold" className="w-3.5 h-3.5" />
-                            Raw user agent string
-                        </span>
+                        <span>Raw user agent string</span>
                         {showRaw ? (
                             <CaretUp weight="bold" className="w-3.5 h-3.5" />
                         ) : (
@@ -227,49 +204,34 @@ export function UserAgentChecker() {
             {parsed && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <InfoCard
-                        icon={<Globe weight="bold" className="w-3.5 h-3.5 text-brand" />}
                         label="Browser"
                         value={`${parsed.browser.name}${parsed.browser.majorVersion ? ` ${parsed.browser.majorVersion}` : ''}`}
                         sub={parsed.browser.version ? `Full version: ${parsed.browser.version}` : undefined}
                     />
                     <InfoCard
-                        icon={<Desktop weight="bold" className="w-3.5 h-3.5 text-brand" />}
                         label="Operating system"
                         value={parsed.os.name}
                         sub={parsed.os.version ? `Version: ${parsed.os.version}` : undefined}
                     />
                     <InfoCard
-                        icon={<DeviceMobile weight="bold" className="w-3.5 h-3.5 text-brand" />}
                         label="Device type"
                         value={parsed.device.type}
                         sub={parsed.device.model || parsed.device.brand || undefined}
                     />
                     <InfoCard
-                        icon={<GearSix weight="bold" className="w-3.5 h-3.5 text-brand" />}
                         label="Rendering engine"
                         value={parsed.engine.name}
                         sub={parsed.engine.version ? `Version: ${parsed.engine.version}` : undefined}
                     />
-                    <InfoCard
-                        icon={<Cpu weight="bold" className="w-3.5 h-3.5 text-brand" />}
-                        label="CPU architecture"
-                        value={parsed.cpu.architecture}
-                    />
-                    <InfoCard
-                        icon={<Robot weight="bold" className="w-3.5 h-3.5 text-brand" />}
-                        label="Bot / crawler"
-                        value={parsed.isBot ? 'Detected' : 'No'}
-                    />
+                    <InfoCard label="CPU architecture" value={parsed.cpu.architecture} />
+                    <InfoCard label="Bot / crawler" value={parsed.isBot ? 'Detected' : 'No'} />
                 </div>
             )}
 
             {parsed && parsed.notes.length > 0 && (
-                <ul className="space-y-1 text-xs text-gray-600">
+                <ul className="list-disc space-y-1 pl-4 text-xs text-gray-600">
                     {parsed.notes.map((note) => (
-                        <li key={note} className="flex items-start gap-1.5">
-                            <Info weight="bold" className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                            {note}
-                        </li>
+                        <li key={note}>{note}</li>
                     ))}
                 </ul>
             )}

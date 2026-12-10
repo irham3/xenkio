@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { ArrowCounterClockwise, DownloadSimple, Info } from '@phosphor-icons/react/dist/ssr';
+import { ArrowCounterClockwise, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/shared';
 import { cn } from '@/lib/utils';
@@ -152,8 +152,7 @@ export function UTMBuilderTool() {
                         </div>
 
                         {missingFields.length > 0 && (
-                            <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
-                                <Info className="h-4 w-4 mt-0.5 shrink-0" weight="bold" />
+                            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
                                 <p>
                                     Still needed: {missingFields.join(', ')}. Existing utm_ parameters in the base URL
                                     are replaced.

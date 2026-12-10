@@ -12,7 +12,6 @@ import {
     Plus,
     Eye,
     EyeSlash,
-    ShieldCheck,
     FileText,
 } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
@@ -156,11 +155,7 @@ export function ProtectUnlockForm() {
                             )}
                         >
                             <input {...getInputProps()} />
-                            {action === 'protect' ? (
-                                <ShieldCheck className="size-10 text-brand" weight="bold" />
-                            ) : (
-                                <FileText className="size-10 text-brand" weight="bold" />
-                            )}
+                            <FileText className="size-10 text-brand" weight="bold" />
                             <div className="space-y-1">
                                 <h2 className="text-lg font-semibold text-ink">Drop your PDFs here</h2>
                                 <p className="text-gray-600">As many PDF files as you like, or click to browse</p>
@@ -260,15 +255,12 @@ export function ProtectUnlockForm() {
                                         {action === 'protect' && (
                                             <div className="space-y-4">
                                                 <div className="flex items-center justify-between">
-                                                    <div className="flex items-center space-x-2">
-                                                        <ShieldCheck className="size-5 text-brand" weight="bold" />
-                                                        <Label
-                                                            htmlFor="advanced"
-                                                            className="text-base font-semibold text-ink"
-                                                        >
-                                                            Advanced options
-                                                        </Label>
-                                                    </div>
+                                                    <Label
+                                                        htmlFor="advanced"
+                                                        className="text-base font-semibold text-ink"
+                                                    >
+                                                        Advanced options
+                                                    </Label>
                                                     <Switch
                                                         id="advanced"
                                                         checked={advancedOptions}

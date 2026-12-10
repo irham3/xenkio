@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useMemo, useDeferredValue } from 'react';
-import { CaretDown, CaretUp, Check, Copy, Info, MagnifyingGlass, Trash, Warning } from '@phosphor-icons/react/dist/ssr';
+import { CaretDown, CaretUp, Check, Copy, MagnifyingGlass, Trash, Warning } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import {
     MAX_ANALYZED_CODE_POINTS,
@@ -355,8 +355,7 @@ export function UnicodeAnalyzerTool() {
 
                             {/* NFC status */}
                             {!analysis.isAlreadyNFC && (
-                                <div className="flex items-start gap-3 rounded-xl border border-primary-200 bg-primary-50 p-3.5">
-                                    <Info weight="bold" className="w-4 h-4 text-brand mt-0.5 shrink-0" />
+                                <div className="rounded-xl border border-primary-200 bg-primary-50 p-3.5">
                                     <p className="text-sm text-primary-900">
                                         Text is <strong>not in NFC form</strong>; see the Normalization tab
                                     </p>

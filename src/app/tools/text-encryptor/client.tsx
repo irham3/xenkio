@@ -1,6 +1,5 @@
 'use client';
 
-import { Key, ShieldCheck } from '@phosphor-icons/react/dist/ssr';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SymmetricPanel } from '@/features/text-encryptor/components/symmetric-panel';
 import { AsymmetricPanel } from '@/features/text-encryptor/components/asymmetric-panel';
@@ -12,11 +11,9 @@ export default function TextEncryptorClient() {
             <Tabs defaultValue="symmetric" className="w-full">
                 <TabsList className="grid w-full grid-cols-2 mb-8">
                     <TabsTrigger value="symmetric" className="cursor-pointer">
-                        <ShieldCheck className="w-4 h-4 mr-2" weight="bold" />
                         Symmetric encryption
                     </TabsTrigger>
                     <TabsTrigger value="asymmetric" className="cursor-pointer">
-                        <Key weight="bold" className="w-4 h-4 mr-2" />
                         Asymmetric (RSA/PGP)
                     </TabsTrigger>
                 </TabsList>

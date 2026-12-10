@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { Info, CaretDown, CaretUp } from '@phosphor-icons/react/dist/ssr';
+import { CaretDown, CaretUp } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { analyzeCode, type ComplexityResult } from '../lib/analyze';
 import type { Complexity, ComplexityClass } from '../lib/growth';
@@ -238,9 +238,7 @@ export function TimeComplexityCalculator() {
 
                     {/* Explanation */}
                     <div className="bg-primary-50 border border-primary-100 rounded-lg p-4 space-y-1.5">
-                        <p className="text-xs font-semibold text-primary-700 flex items-center gap-1.5">
-                            <Info className="w-3.5 h-3.5" weight="bold" /> Explanation
-                        </p>
+                        <p className="text-xs font-semibold text-primary-700">Explanation</p>
                         <ul className="space-y-1">
                             {result.explanation.map((line, i) => (
                                 <li key={i} className="text-sm text-primary-800">

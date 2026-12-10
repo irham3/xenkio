@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { X, CaretLeft, CaretRight, HandPalm, Lightbulb, Ruler } from '@phosphor-icons/react/dist/ssr';
-import type { Icon } from '@phosphor-icons/react';
+import { X, CaretLeft, CaretRight } from '@phosphor-icons/react/dist/ssr';
 
 interface GestureGuideProps {
     onClose: () => void;
@@ -253,13 +252,9 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
                 {/* Tips Section */}
                 <div className="px-6 py-4">
                     <div className="grid gap-2 sm:grid-cols-3">
-                        <TipCard
-                            icon={Lightbulb}
-                            title="Good lighting"
-                            description="Ensure your face and hand are well-lit"
-                        />
-                        <TipCard icon={Ruler} title="Arm distance" description="Keep hand 30-60 cm from the camera" />
-                        <TipCard icon={HandPalm} title="Open palm" description="Spread fingers for best detection" />
+                        <TipCard title="Good lighting" description="Ensure your face and hand are well-lit" />
+                        <TipCard title="Arm distance" description="Keep hand 30-60 cm from the camera" />
+                        <TipCard title="Open palm" description="Spread fingers for best detection" />
                     </div>
                 </div>
 
@@ -331,10 +326,9 @@ export function GestureGuide({ onClose }: GestureGuideProps) {
     );
 }
 
-function TipCard({ icon: TipIcon, title, description }: { icon: Icon; title: string; description: string }) {
+function TipCard({ title, description }: { title: string; description: string }) {
     return (
         <div className="flex flex-col items-center text-center p-3 rounded-xl bg-gray-50 border border-gray-200">
-            <TipIcon className="w-5 h-5 mb-1.5 text-brand" weight="bold" />
             <h3 className="text-xs font-semibold text-ink mb-0.5">{title}</h3>
             <p className="text-xs text-gray-600 leading-snug">{description}</p>
         </div>

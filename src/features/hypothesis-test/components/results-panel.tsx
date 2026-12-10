@@ -1,7 +1,7 @@
 'use client';
 
 import { Badge } from '@/components/ui/badge';
-import { WarningCircle, CheckCircle, XCircle, CaretDown, CaretUp } from '@phosphor-icons/react/dist/ssr';
+import { WarningCircle, CaretDown, CaretUp } from '@phosphor-icons/react/dist/ssr';
 import { fmt } from '../lib/input';
 import type { HypothesisTestResult } from '../types';
 import { DescStats } from './desc-stats';
@@ -37,11 +37,6 @@ export function ResultsPanel({ result, showDesc, onToggleDesc }: ResultsPanelPro
                     }`}
                     variant="outline"
                 >
-                    {result.reject ? (
-                        <XCircle className="w-3.5 h-3.5" weight="bold" />
-                    ) : (
-                        <CheckCircle className="w-3.5 h-3.5" weight="bold" />
-                    )}
                     {result.reject ? 'Reject H₀' : 'Fail to reject H₀'}
                 </Badge>
             </div>
@@ -197,13 +192,8 @@ export function ResultsPanel({ result, showDesc, onToggleDesc }: ResultsPanelPro
 
             {/* Conclusion */}
             <div
-                className={`flex items-start gap-3 rounded-xl p-4 ${result.reject ? 'bg-primary-50 border border-primary-200' : 'bg-gray-50 border border-gray-200'}`}
+                className={`rounded-xl p-4 ${result.reject ? 'bg-primary-50 border border-primary-200' : 'bg-gray-50 border border-gray-200'}`}
             >
-                {result.reject ? (
-                    <XCircle className="w-5 h-5 text-primary-700 shrink-0 mt-0.5" weight="bold" />
-                ) : (
-                    <CheckCircle className="w-5 h-5 text-gray-600 shrink-0 mt-0.5" weight="bold" />
-                )}
                 <p className={`text-sm ${result.reject ? 'text-primary-800' : 'text-ink'}`}>{result.conclusion}</p>
             </div>
         </div>

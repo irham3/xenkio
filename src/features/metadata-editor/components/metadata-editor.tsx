@@ -3,7 +3,7 @@
 import { DriveLinkImport } from '@/components/shared';
 import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Info, UploadSimple, WarningCircle } from '@phosphor-icons/react';
+import { CheckCircle, UploadSimple, WarningCircle } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { BatchList } from '@/components/tools/batch-list';
@@ -407,7 +407,11 @@ export function MetadataEditor() {
                                 : 'border-red-200 bg-error-50 text-error-600',
                         )}
                     >
-                        <Info weight="bold" className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                        {result.ok ? (
+                            <CheckCircle weight="bold" className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                        ) : (
+                            <WarningCircle weight="bold" className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                        )}
                         {result.message}
                     </motion.p>
                 )}

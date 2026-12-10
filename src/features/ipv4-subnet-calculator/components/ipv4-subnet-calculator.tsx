@@ -1,16 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import {
-    ArrowCounterClockwise,
-    Calculator,
-    Check,
-    Copy,
-    Globe,
-    GridFour,
-    HardDrives,
-    Shield,
-} from '@phosphor-icons/react/dist/ssr';
+import { ArrowCounterClockwise, Calculator, Check, Copy, Globe, HardDrives } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/shared';
 import { Button } from '@/components/ui/button';
@@ -77,16 +68,11 @@ function ResultTile({ label, value, detail }: { label: string; value: string; de
     );
 }
 
-function StatTile({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
+function StatTile({ label, value }: { label: string; value: string }) {
     return (
         <div className="rounded-xl border border-gray-200 bg-surface p-4">
-            <div className="flex items-center justify-between gap-3">
-                <div>
-                    <p className="text-xs font-medium text-gray-600">{label}</p>
-                    <p className="mt-1 text-xl font-semibold text-ink">{value}</p>
-                </div>
-                <div className="text-brand">{icon}</div>
-            </div>
+            <p className="text-xs font-medium text-gray-600">{label}</p>
+            <p className="mt-1 text-xl font-semibold text-ink">{value}</p>
             <div className="mt-3">
                 <CopyButton value={value} />
             </div>
@@ -172,21 +158,9 @@ function SubnetResults({ result }: { result: Ipv4SubnetCalculation }) {
             </div>
 
             <div className="grid gap-3 md:grid-cols-3">
-                <StatTile
-                    label="Subnet mask"
-                    value={result.subnetMask}
-                    icon={<HardDrives className="h-5 w-5" weight="bold" />}
-                />
-                <StatTile
-                    label="Wildcard mask"
-                    value={result.wildcardMask}
-                    icon={<GridFour className="h-5 w-5" weight="bold" />}
-                />
-                <StatTile
-                    label="Network bits"
-                    value={`/${result.networkBits}`}
-                    icon={<Shield className="h-5 w-5" weight="bold" />}
-                />
+                <StatTile label="Subnet mask" value={result.subnetMask} />
+                <StatTile label="Wildcard mask" value={result.wildcardMask} />
+                <StatTile label="Network bits" value={`/${result.networkBits}`} />
             </div>
 
             <div className="panel p-5">

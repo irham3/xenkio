@@ -1,7 +1,6 @@
 'use client';
 
 import { motion, AnimatePresence } from 'motion/react';
-import { Scales, Pulse, TrendDown, TrendUp, Minus, Heart } from '@phosphor-icons/react/dist/ssr';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { EmptyState } from '@/components/shared';
@@ -75,12 +74,9 @@ interface StatCardProps {
     label: string;
     value: string;
     sublabel?: string;
-    icon: React.ReactNode;
-    color: string;
-    bgColor: string;
 }
 
-function StatCard({ label, value, sublabel, icon, color, bgColor }: StatCardProps) {
+function StatCard({ label, value, sublabel }: StatCardProps) {
     return (
         <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -90,15 +86,10 @@ function StatCard({ label, value, sublabel, icon, color, bgColor }: StatCardProp
                 'transition-shadow duration-200 hover:shadow-soft',
             )}
         >
-            <div className="flex items-start justify-between">
-                <div className="space-y-1">
-                    <p className="text-xs font-medium text-gray-600">{label}</p>
-                    <p className="text-2xl font-semibold text-ink tracking-tight">{value}</p>
-                    {sublabel && <p className="text-xs text-gray-600">{sublabel}</p>}
-                </div>
-                <div className={cn('p-2 rounded-lg', bgColor)}>
-                    <div className={color}>{icon}</div>
-                </div>
+            <div className="space-y-1">
+                <p className="text-xs font-medium text-gray-600">{label}</p>
+                <p className="text-2xl font-semibold text-ink tracking-tight">{value}</p>
+                {sublabel && <p className="text-xs text-gray-600">{sublabel}</p>}
             </div>
         </motion.div>
     );
@@ -364,15 +355,9 @@ export function BmiCalculator() {
                                                     'border-opacity-50',
                                                 )}
                                             >
-                                                <div className="flex items-start gap-2">
-                                                    <Heart
-                                                        className={cn('w-4 h-4 mt-0.5 shrink-0', result.color)}
-                                                        weight="bold"
-                                                    />
-                                                    <p className="text-xs text-gray-700 leading-relaxed">
-                                                        {result.healthRisk}
-                                                    </p>
-                                                </div>
+                                                <p className="text-xs text-gray-700 leading-relaxed">
+                                                    {result.healthRisk}
+                                                </p>
                                             </div>
 
                                             {/* Weight to goal */}
@@ -380,28 +365,8 @@ export function BmiCalculator() {
                                                 <motion.div
                                                     initial={{ opacity: 0, y: 4 }}
                                                     animate={{ opacity: 1, y: 0 }}
-                                                    className="p-3 bg-surface rounded-lg border border-gray-200 flex items-center gap-3"
+                                                    className="p-3 bg-surface rounded-lg border border-gray-200"
                                                 >
-                                                    <div
-                                                        className={cn(
-                                                            'p-2 rounded-lg',
-                                                            weightToGoal.direction === 'lose'
-                                                                ? 'bg-amber-50'
-                                                                : 'bg-primary-50',
-                                                        )}
-                                                    >
-                                                        {weightToGoal.direction === 'lose' ? (
-                                                            <TrendDown
-                                                                className="w-4 h-4 text-amber-600"
-                                                                weight="bold"
-                                                            />
-                                                        ) : (
-                                                            <TrendUp
-                                                                className="w-4 h-4 text-primary-600"
-                                                                weight="bold"
-                                                            />
-                                                        )}
-                                                    </div>
                                                     <div>
                                                         <p className="text-xs text-gray-600">To reach healthy weight</p>
                                                         <p className="text-sm font-semibold text-ink">
@@ -423,22 +388,8 @@ export function BmiCalculator() {
             {/* Stats Grid */}
             {isCalculated && result && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <StatCard
-                        label="BMI value"
-                        value={result.bmi.toFixed(1)}
-                        sublabel="kg/m²"
-                        icon={<Pulse className="w-4 h-4" weight="bold" />}
-                        color={result.color}
-                        bgColor={result.bgColor}
-                    />
-                    <StatCard
-                        label="Category"
-                        value={result.label}
-                        sublabel={`BMI ${result.range}`}
-                        icon={<Scales className="w-4 h-4" weight="bold" />}
-                        color={result.color}
-                        bgColor={result.bgColor}
-                    />
+                    <StatCard label="BMI value" value={result.bmi.toFixed(1)} sublabel="kg/m²" />
+                    <StatCard label="Category" value={result.label} sublabel={`BMI ${result.range}`} />
                     <StatCard
                         label={
                             result.category === 'normal'
@@ -455,29 +406,6 @@ export function BmiCalculator() {
                                   : '—'
                         }
                         sublabel={result.category === 'normal' ? 'You are in range' : 'to reach healthy BMI'}
-                        icon={
-                            result.category === 'normal' ? (
-                                <Minus className="w-4 h-4" weight="bold" />
-                            ) : result.category === 'underweight' ? (
-                                <TrendUp className="w-4 h-4" weight="bold" />
-                            ) : (
-                                <TrendDown className="w-4 h-4" weight="bold" />
-                            )
-                        }
-                        color={
-                            result.category === 'normal'
-                                ? 'text-primary-600'
-                                : result.category === 'underweight'
-                                  ? 'text-primary-600'
-                                  : 'text-amber-600'
-                        }
-                        bgColor={
-                            result.category === 'normal'
-                                ? 'bg-primary-50'
-                                : result.category === 'underweight'
-                                  ? 'bg-primary-50'
-                                  : 'bg-amber-50'
-                        }
                     />
                 </div>
             )}

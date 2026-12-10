@@ -1,7 +1,6 @@
 'use client';
 
 import { Switch } from '@/components/ui/switch';
-import { Lock, Brain } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { type PasswordConfig } from '../types';
 import { Slider } from '@/components/ui/slider';
@@ -25,7 +24,6 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                             config.type === 'random' ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700',
                         )}
                     >
-                        <Lock className="h-4 w-4" weight="bold" />
                         Random
                     </button>
                     <button
@@ -35,7 +33,6 @@ export function ConfigPanel({ config, updateConfig }: ConfigPanelProps) {
                             config.type === 'memorable' ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700',
                         )}
                     >
-                        <Brain weight="bold" className="h-4 w-4" />
                         Memorable
                     </button>
                 </div>

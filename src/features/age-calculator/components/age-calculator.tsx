@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'motion/react';
-import { Calendar, Cake, Clock, CalendarDots, Confetti, Star } from '@phosphor-icons/react/dist/ssr';
+import { Calendar, Clock, CalendarDots } from '@phosphor-icons/react/dist/ssr';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { EmptyState } from '@/components/shared';
@@ -43,21 +43,14 @@ function StatCard({ label, value, sublabel, icon, color, bgColor }: StatCardProp
 }
 
 interface DetailRowProps {
-    icon: React.ReactNode;
     label: string;
     value: string;
-    color?: string;
 }
 
-function DetailRow({ icon, label, value, color = 'text-gray-600' }: DetailRowProps) {
+function DetailRow({ label, value }: DetailRowProps) {
     return (
         <div className="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
-            <div className="flex items-center gap-3">
-                <div className={cn('w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center', color)}>
-                    {icon}
-                </div>
-                <span className="text-sm text-gray-600">{label}</span>
-            </div>
+            <span className="text-sm text-gray-600">{label}</span>
             <span className="text-sm font-semibold text-ink">{value}</span>
         </div>
     );
@@ -236,9 +229,6 @@ export function AgeCalculator() {
                                             {/* Next Birthday */}
                                             <div className="p-3 bg-surface rounded-lg border border-gray-200">
                                                 <div className="flex items-center gap-3">
-                                                    <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center">
-                                                        <Confetti weight="bold" className="w-4 h-4 text-primary-600" />
-                                                    </div>
                                                     <div className="flex-1">
                                                         <p className="text-xs text-gray-600">
                                                             {ageDetails.daysUntilBirthday === 0
@@ -313,30 +303,10 @@ export function AgeCalculator() {
                 <div className="panel p-5">
                     <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">Birth details</h3>
                     <div>
-                        <DetailRow
-                            icon={<Calendar weight="bold" className="w-4 h-4" />}
-                            label="Born on"
-                            value={ageDetails.dayOfBirth}
-                            color="text-primary-700"
-                        />
-                        <DetailRow
-                            icon={<Cake weight="bold" className="w-4 h-4" />}
-                            label="Birthstone"
-                            value={ageDetails.birthstone}
-                            color="text-primary-700"
-                        />
-                        <DetailRow
-                            icon={<CalendarDots weight="bold" className="w-4 h-4" />}
-                            label="Birth season (Northern Hemisphere)"
-                            value={ageDetails.season}
-                            color="text-primary-700"
-                        />
-                        <DetailRow
-                            icon={<Star weight="bold" className="w-4 h-4" />}
-                            label="Leap year birth"
-                            value={ageDetails.leapYearBorn ? 'Yes' : 'No'}
-                            color="text-primary-700"
-                        />
+                        <DetailRow label="Born on" value={ageDetails.dayOfBirth} />
+                        <DetailRow label="Birthstone" value={ageDetails.birthstone} />
+                        <DetailRow label="Birth season (Northern Hemisphere)" value={ageDetails.season} />
+                        <DetailRow label="Leap year birth" value={ageDetails.leapYearBorn ? 'Yes' : 'No'} />
                     </div>
                 </div>
             )}

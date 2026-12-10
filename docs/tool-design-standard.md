@@ -43,6 +43,7 @@ Plan 016, step 5. Checked on the staging build, 10 tools, 375 and 1280 px, light
 | Redact PDF | Exception to rule 2 | Editor checked at 375 and 1280 px, light and dark, with boxes, pending matches and the result shown. The page toolbar's icon buttons (page, zoom, undo) and the Redact and Skip buttons on a found match are round, like the page buttons in Crop PDF, because they sit on the page as one dense toolbar. Found matches show as dashed amber outlines: the colour means waiting for review. |
 | Add Page Numbers to PDF | Meets the standard | New tool. Panels, ink pill Download, shared `Slider`, dashed setting rows, mono only for values. Checked at 375 and 1280 px, light and dark, with a PDF loaded. |
 | Watermark PDF | Meets the standard | Same shared controls as Add Page Numbers. Checked at 375 and 1280 px, light and dark, with a PDF loaded. |
+| Screenshot Beautifier | Meets the standard | New tool. `panel` cards, one ink pill (Download), shared `Slider` and `Switch`, mono only for sizes and found values. Checked with a screenshot loaded at 375 and 1280 px, light and dark. Found items show as dashed amber outlines, as in Redact PDF. |
 | CSV Editor and SQL Studio | Meets the standard | New tool. `panel` cards, ink pill Export button, mono only for the grid, SQL and figures, dashed row dividers. Checked by eye at 375 and 1280 px in both themes. |
 
 ## Sliders

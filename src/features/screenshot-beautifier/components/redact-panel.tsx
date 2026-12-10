@@ -5,8 +5,9 @@ import { Choice } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
 import { KIND_NAMES, REDACT_STYLES } from '../constants';
-import type { Scan } from '../hooks/use-screenshot';
+import type { Scan } from '../hooks/use-screenshots';
 import type { Box, RedactStyle } from '../types';
 
 interface RedactPanelProps {
@@ -21,9 +22,12 @@ interface RedactPanelProps {
     onRemove: (id: string) => void;
     onCancel: () => void;
     onRescan: () => void;
+    active: string | null;
+    onActive: (id: string) => void;
 }
 
 function status(scan: Scan, found: number) {
+    if (scan.status === 'queued') return 'Waiting for the other screenshots to be read…';
     if (scan.status === 'running') return 'Reading the text on your device…';
     if (scan.status === 'failed') return 'The text reader did not load. Connect to the internet once, then scan again.';
     if (scan.status === 'stopped') return 'Scan stopped. Scan again, or draw boxes yourself.';
@@ -41,7 +45,7 @@ export function RedactPanel(props: RedactPanelProps) {
         <div className="space-y-4">
             <div className="space-y-2" role="status" aria-live="polite">
                 <p className="text-sm text-gray-600">{status(scan, found)}</p>
-                {scan.status === 'running' && (
+                {(scan.status === 'running' || scan.status === 'queued') && (
                     <>
                         <Progress value={percent} className="h-2" aria-label="Reading text" aria-valuenow={percent} />
                         <Button variant="outline" size="sm" className="h-11" onClick={props.onCancel}>
@@ -63,7 +67,12 @@ export function RedactPanel(props: RedactPanelProps) {
                         return (
                             <li
                                 key={box.id}
-                                className="flex min-h-12 items-center gap-3 border-b border-dashed border-gray-200 py-1 last:border-b-0"
+                                onPointerEnter={() => props.onActive(box.id)}
+                                onFocus={() => props.onActive(box.id)}
+                                className={cn(
+                                    'flex min-h-12 items-center gap-3 border-b border-dashed border-gray-200 py-1 last:border-b-0',
+                                    props.active === box.id && 'bg-primary-50',
+                                )}
                             >
                                 <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-between gap-3">
                                     <span className="min-w-0">
@@ -131,7 +140,8 @@ export function RedactPanel(props: RedactPanelProps) {
                         Add a box with the keyboard
                     </Button>
                     <p className="text-xs text-gray-600">
-                        A focused box moves with the arrow keys, resizes with Shift and is removed with Delete.
+                        Drag a box to move it and its corner to resize it. From the keyboard: arrow keys move, Shift
+                        resizes, Delete removes.
                     </p>
                 </div>
             </details>

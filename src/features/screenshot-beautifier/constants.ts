@@ -49,6 +49,9 @@ export const KIND_NAMES: Record<SecretKind, string> = {
     phone: 'Phone number',
     ip: 'IP address',
     secret: 'Key or token',
+    card: 'Card number',
+    iban: 'Bank account (IBAN)',
+    id: 'ID or tax number',
 };
 
 export const SOLIDS: { color: string; label: string }[] = [

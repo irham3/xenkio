@@ -18,6 +18,12 @@ describe('findSecrets', () => {
         ]);
     });
 
+    it('finds card, bank and ID numbers', () => {
+        expect(found('Card 4111 1111 1111 1111').map(([kind]) => kind)).toEqual(['card']);
+        expect(found('IBAN GB82 WEST 1234 5698 7654 32').map(([kind]) => kind)).toEqual(['iban']);
+        expect(found('NIK 3201014107900001, NPWP 09.254.294.3-407.000').map(([kind]) => kind)).toEqual(['id', 'id']);
+    });
+
     it('finds keys by prefix, by name and by shape', () => {
         expect(found(`key ${KEY}`)).toEqual([['secret', KEY]]);
         expect(found('password: Tr0ub4dor&3')).toEqual([['secret', 'Tr0ub4dor&3']]);

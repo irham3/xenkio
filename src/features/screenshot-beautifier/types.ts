@@ -31,7 +31,7 @@ export interface Settings {
     double: boolean;
 }
 
-export type SecretKind = 'email' | 'phone' | 'ip' | 'secret';
+export type SecretKind = 'email' | 'phone' | 'ip' | 'secret' | 'card' | 'iban' | 'id';
 
 /** A box over the screenshot, in screenshot pixels. */
 export interface Box {

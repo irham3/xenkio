@@ -26,11 +26,12 @@ export default function ScreenshotBeautifierPage() {
             name="Screenshot Beautifier"
             category="DesignApplication"
             features={[
-                'Paste, drop or choose a screenshot',
+                'Paste, drop or choose one or many screenshots, and download them as a ZIP',
                 'Solid, two-tone, transparent or your own background, with padding, corners and shadow',
                 'macOS, Windows, browser, phone and laptop frames, with an address you can edit',
                 'Square, 4:5, 16:9, X, LinkedIn and 1200 × 630 sizes, with a 2× option',
-                'Finds emails, phone numbers, IP addresses, API keys and tokens with on-device OCR',
+                'Finds emails, phone numbers, IP addresses, API keys, card, bank and ID numbers with on-device OCR',
+                'Draw, move and resize boxes by hand, with undo',
                 'Blurs or covers them by overwriting the pixels',
                 'Saves PNG, WebP or JPEG, or copies the picture',
                 'Runs in your browser; the screenshot is not uploaded',
@@ -39,7 +40,7 @@ export default function ScreenshotBeautifierPage() {
         >
             <ToolGuide
                 title="How do I hide private details in a screenshot?"
-                summary="Paste the screenshot and its text is read on your device. Emails, phone numbers, IP addresses and keys are outlined; press Hide all, then look over the picture and draw a box over anything that was missed. The saved file has new pixels where each box was."
+                summary="Paste the screenshot and its text is read on your device. Emails, phone numbers, IP addresses, keys and card, bank or ID numbers are outlined; press Hide all, then look over the picture and draw a box over anything that was missed. The saved file has new pixels where each box was."
                 questions={[
                     {
                         question: 'Is a blurred word safe to share?',

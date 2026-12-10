@@ -17,11 +17,21 @@ interface PreviewProps {
     onDraw: (rect: Rect) => void;
     onChange: (id: string, change: Partial<Box>) => void;
     onRemove: (id: string) => void;
+    onDragStart: () => void;
+    onDrag: (id: string, rect: Rect) => void;
+    /** The box to outline, picked here or in the list. */
+    active: string | null;
+    onActive: (id: string) => void;
 }
 
 type Point = { x: number; y: number };
 
-export function Preview({ scene, boxes, drawing, onDraw, onChange, onRemove }: PreviewProps) {
+export function Preview(props: PreviewProps) {
+    const { scene, boxes, drawing, onDraw, onChange, onRemove, active } = props;
+    const area = useRef<HTMLDivElement>(null);
+    const drag = useRef<{ id: string; size: boolean; from: Point; rect: Rect; moved: boolean } | null>(null);
+    /** Set after a drag, so the click that ends it does not also toggle the box. */
+    const dragged = useRef(false);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [draft, setDraft] = useState<{ from: Point; to: Point } | null>(null);
     const { layout, image, settings } = scene;
@@ -44,12 +54,49 @@ export function Preview({ scene, boxes, drawing, onDraw, onChange, onRemove }: P
     });
 
     /** A pointer position in screenshot pixels. */
-    const point = (event: PointerEvent<HTMLDivElement>): Point => {
-        const bounds = event.currentTarget.getBoundingClientRect();
+    const point = (event: PointerEvent): Point => {
+        const bounds = area.current!.getBoundingClientRect();
         const x = ((event.clientX - bounds.left) / bounds.width) * layout.width;
         const y = ((event.clientY - bounds.top) / bounds.height) * layout.height;
         return { x: (x - layout.image.x) / layout.scale, y: (y - layout.image.y) / layout.scale };
     };
+
+    /** Moving a box, or resizing it from its corner. */
+    const dragHandlers = (box: Box, size: boolean) => ({
+        onPointerDown: (event: PointerEvent<HTMLElement>) => {
+            if (drawing || event.button !== 0) return;
+            event.stopPropagation();
+            event.currentTarget.setPointerCapture(event.pointerId);
+            drag.current = { id: box.id, size, from: point(event), rect: box.rect, moved: false };
+            dragged.current = false;
+            props.onActive(box.id);
+        },
+        onPointerMove: (event: PointerEvent<HTMLElement>) => {
+            const current = drag.current;
+            if (!current) return;
+            const to = point(event);
+            const dx = to.x - current.from.x;
+            const dy = to.y - current.from.y;
+            // A few screen pixels of wobble is still a click.
+            if (!current.moved && Math.hypot(dx, dy) * layout.scale < layout.width / 200) return;
+            if (!current.moved) props.onDragStart();
+            current.moved = true;
+            dragged.current = true;
+            const { x, y, width, height } = current.rect;
+            props.onDrag(
+                current.id,
+                current.size
+                    ? { x, y, width: Math.max(4, width + dx), height: Math.max(4, height + dy) }
+                    : { x: x + dx, y: y + dy, width, height },
+            );
+        },
+        onPointerUp: () => {
+            drag.current = null;
+        },
+        onPointerCancel: () => {
+            drag.current = null;
+        },
+    });
     const rectOf = ({ from, to }: { from: Point; to: Point }) => boxFromPoints(from, to, image.width, image.height);
 
     const keys = (event: KeyboardEvent, box: Box) => {
@@ -77,6 +124,7 @@ export function Preview({ scene, boxes, drawing, onDraw, onChange, onRemove }: P
 
     return (
         <div
+            ref={area}
             className={cn(
                 'relative mx-auto w-full overflow-hidden rounded-lg',
                 settings.background.kind === 'transparent' &&
@@ -120,10 +168,17 @@ export function Preview({ scene, boxes, drawing, onDraw, onChange, onRemove }: P
                         aria-pressed={box.on}
                         aria-label={`${what}, ${box.on ? 'hidden' : 'still visible'}`}
                         title={what}
-                        onClick={() => !drawing && box.found && onChange(box.id, { on: !box.on })}
+                        onClick={() => {
+                            if (!drawing && !dragged.current && box.found) onChange(box.id, { on: !box.on });
+                            dragged.current = false;
+                        }}
+                        onFocus={() => props.onActive(box.id)}
                         onKeyDown={(event) => keys(event, box)}
+                        {...dragHandlers(box, false)}
                         className={cn(
-                            'absolute cursor-pointer rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+                            'absolute cursor-move rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+                            !drawing && 'touch-none',
+                            active === box.id && 'outline-2 outline-offset-1 outline-primary',
                             box.on
                                 ? 'hover:outline-1 hover:outline-white'
                                 : 'border-2 border-dashed border-amber-500 bg-amber-400/20',
@@ -132,6 +187,26 @@ export function Preview({ scene, boxes, drawing, onDraw, onChange, onRemove }: P
                     />
                 );
             })}
+            {!drawing &&
+                boxes
+                    .filter((box) => box.id === active)
+                    .map((box) => {
+                        const at = percent(box.rect);
+                        return (
+                            // The keyboard resizes with Shift and the arrows, so this is for pointers only.
+                            <span
+                                key={box.id}
+                                aria-hidden
+                                data-resize
+                                className="absolute size-3 -translate-1/2 cursor-nwse-resize touch-none rounded-full border-2 border-white bg-primary after:absolute after:-inset-3"
+                                style={{
+                                    left: `calc(${at.left} + ${at.width})`,
+                                    top: `calc(${at.top} + ${at.height})`,
+                                }}
+                                {...dragHandlers(box, true)}
+                            />
+                        );
+                    })}
             {draft && (
                 <span
                     className="absolute border-2 border-dashed border-amber-500 bg-amber-400/20"

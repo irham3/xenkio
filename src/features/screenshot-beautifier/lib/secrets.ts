@@ -1,4 +1,4 @@
-import { matchPreset, type TextMatch } from '@/features/redact-pdf/lib/patterns';
+import { matchPreset, type PresetId, type TextMatch } from '@/features/redact-pdf/lib/patterns';
 import type { SecretKind } from '../types';
 
 export interface SecretMatch extends TextMatch {
@@ -52,16 +52,21 @@ function all(text: string, pattern: RegExp, kind: SecretKind, accept: (match: st
 
 /** Everything in one line worth hiding, left to right, without overlaps. */
 export function findSecrets(line: string): SecretMatch[] {
-    // The order settles overlaps: an address is not also a token, nor an IP a phone number.
+    const preset = (id: PresetId, kind: SecretKind) => matchPreset(line, id).map((m) => ({ ...m, kind }));
+    // The order settles overlaps: an address is not also a token, nor a card number a phone number.
     const candidates: SecretMatch[] = [
-        ...matchPreset(line, 'email').map((m) => ({ ...m, kind: 'email' as const })),
+        ...preset('email', 'email'),
+        ...preset('iban', 'iban'),
+        ...preset('card', 'card'),
+        ...preset('nik', 'id'),
+        ...preset('npwp', 'id'),
         ...KNOWN_KEYS.flatMap((pattern) => all(line, pattern, 'secret')),
         // A value that is only a word is more likely prose ("password: required").
         ...all(line, ASSIGNED, 'secret', (value) => /[^A-Za-z]/.test(value.replace(/[.,:;!?)]+$/, ''))),
         ...all(line, IPV4, 'ip'),
         ...all(line, IPV6, 'ip'),
         ...all(line, LONG_RUN, 'secret', looksRandom),
-        ...matchPreset(line, 'phone').map((m) => ({ ...m, kind: 'phone' as const })),
+        ...preset('phone', 'phone'),
     ];
     const kept: SecretMatch[] = [];
     for (const match of candidates) {

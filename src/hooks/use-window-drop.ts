@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 const carriesFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
 
 /** Accepts files dropped anywhere in the window. Returns whether files are being dragged over it. */
-export function useWindowDrop(onFiles: (files: File[]) => void, enabled: boolean) {
+export function useWindowDrop(onFiles: (files: File[], data: DataTransfer | null) => void, enabled: boolean) {
     const [dragging, setDragging] = useState(false);
     const depth = useRef(0);
     const handler = useRef(onFiles);
@@ -35,7 +35,7 @@ export function useWindowDrop(onFiles: (files: File[]) => void, enabled: boolean
             event.preventDefault();
             depth.current = 0;
             setDragging(false);
-            handler.current([...(event.dataTransfer?.files ?? [])]);
+            handler.current([...(event.dataTransfer?.files ?? [])], event.dataTransfer);
         };
         window.addEventListener('dragenter', enter);
         window.addEventListener('dragover', over);

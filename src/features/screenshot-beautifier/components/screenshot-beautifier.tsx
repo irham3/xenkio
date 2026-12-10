@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 import { DriveLinkImport } from '@/components/shared';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
-import { useWindowDrop } from '@/features/redact-pdf/hooks/use-window-drop';
+import { useWindowDrop } from '@/hooks/use-window-drop';
 import { downloadAll, save } from '@/lib/batch-download';
 import { cn } from '@/lib/utils';
 import { DEFAULT_SETTINGS, SIZES } from '../constants';

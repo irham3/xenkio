@@ -24,6 +24,14 @@ export const securityGlyphs: Record<string, Glyph> = {
             <Cross x={24} y={30.5} r={4} c={k} />
         </>
     ),
+    'file-encryptor': (k) => (
+        <>
+            <Sheet x={8} y={5} w={26} h={36} o={0.42} />
+            <Line d="M25 31V27C25 20 37 20 37 27V31" w={3.4} />
+            <Box x={21} y={30} w={20} h={14} rx={4} />
+            <Dot x={31} y={37} r={2.6} c={k} />
+        </>
+    ),
     'hash-generator': () => (
         <>
             <Line d="M8 8H34M8 15H20" w={3.4} o={0.48} />

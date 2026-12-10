@@ -16,6 +16,7 @@ import {
     SpeakerSimpleSlash,
     UploadSimple,
 } from '@phosphor-icons/react/dist/ssr';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Progress } from '@/components/ui/progress';
@@ -25,6 +26,7 @@ import { StepHeading } from '@/components/tools/step-heading';
 import { save } from '@/lib/batch-download';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { cn } from '@/lib/utils';
+import { MissingDownloadError } from '@/lib/downloads';
 import { useWakeLock } from '@/features/video-compressor/hooks/use-wake-lock';
 import { useHistory } from '../hooks/use-history';
 import { ASPECTS, centeredCrop, type AspectId } from '../lib/crop';
@@ -199,7 +201,7 @@ type ExportState =
     | { status: 'idle' }
     | { status: 'running'; progress: number }
     | { status: 'done'; result: ExportResult; url: string }
-    | { status: 'error'; message: string };
+    | { status: 'error'; message: string; needsEngine: boolean };
 
 const SHORTCUTS: [string, string][] = [
     ['Space or K', 'Play or pause'],
@@ -398,7 +400,11 @@ export function VideoEditor() {
                 err instanceof Error && err.message
                     ? err.message
                     : 'The export failed. Try MP4, a smaller size, or another browser.';
-            setExportState({ status: 'error', message: friendly(message) });
+            setExportState({
+                status: 'error',
+                message: friendly(message),
+                needsEngine: err instanceof MissingDownloadError,
+            });
         } finally {
             if (abortRef.current === controller) abortRef.current = null;
         }
@@ -1027,6 +1033,11 @@ function ExportPanel({ info, edit, state, onUpdate, onExport, onCancel, onRetry 
             )}
             {!changed && state.status === 'idle' && (
                 <p className="text-xs text-gray-600">Make a change first: cut, crop, rotate, speed, sound or format.</p>
+            )}
+
+            {/* Only browsers without their own video encoder fall back to the engine. */}
+            {(typeof VideoEncoder === 'undefined' || (state.status === 'error' && state.needsEngine)) && (
+                <DownloadRows ids={['ffmpeg']} />
             )}
 
             {state.status === 'error' && (

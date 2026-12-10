@@ -16,7 +16,9 @@ import {
     Trash,
     Plus,
 } from '@phosphor-icons/react/dist/ssr';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { EmptyState } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { useBackgroundRemover } from '../hooks/use-background-remover';
@@ -70,10 +72,12 @@ export function BackgroundRemover() {
         },
     });
 
+    const modelSaved = useDownloaded(`bg-${modelStatus.modelId}`);
+
     const handleProcess = (id: string) => {
         if (modelStatus.isReady) {
             processImage(id);
-        } else {
+        } else if (modelSaved) {
             pendingIdRef.current = id;
             if (!modelStatus.isLoading) initModel();
         }
@@ -86,34 +90,22 @@ export function BackgroundRemover() {
         }
     };
 
-    // Download the model as soon as the page opens, so it is ready (and cached for offline use)
-    // before any image is added. Also covers switching to the other model.
+    // Start a model that is already downloaded, so the first image does not wait. Nothing is fetched here.
     useEffect(() => {
-        if (!modelStatus.isReady && !modelStatus.isLoading && !modelStatus.error) initModel();
-    }, [modelStatus.isReady, modelStatus.isLoading, modelStatus.error, initModel]);
-
-    // Once the model in use is saved, quietly save High detail too (when this device can run it), so
-    // switching to it later works with no connection. Skipped when the browser asks to save data.
-    const detailedSaved = useRef(false);
-    useEffect(() => {
-        if (!modelStatus.isReady || detailedSaved.current) return;
-        detailedSaved.current = true;
-        const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-        if (saveData) return;
-        void import('../lib/prefetch').then((m) => m.prefetchBackgroundModel('detailed')).catch(() => undefined);
-    }, [modelStatus.isReady]);
+        if (modelSaved && !modelStatus.isReady && !modelStatus.isLoading && !modelStatus.error) initModel();
+    }, [modelSaved, modelStatus.isReady, modelStatus.isLoading, modelStatus.error, initModel]);
 
     // Auto-process newly added images
     useEffect(() => {
         const idleImage = images.find((img) => img.status === 'idle');
-        if (idleImage && !modelStatus.error) {
+        if (idleImage && modelSaved && !modelStatus.error) {
             if (modelStatus.isReady) {
                 processImage(idleImage.id);
             } else if (!modelStatus.isLoading) {
                 initModel();
             }
         }
-    }, [images, modelStatus.isReady, modelStatus.isLoading, modelStatus.error, initModel, processImage]);
+    }, [images, modelSaved, modelStatus.isReady, modelStatus.isLoading, modelStatus.error, initModel, processImage]);
 
     useEffect(() => {
         if (modelStatus.isReady && pendingIdRef.current) {
@@ -140,7 +132,6 @@ export function BackgroundRemover() {
                     )}
                 >
                     {BG_MODELS[id].label}
-                    <span className="ml-1 font-mono text-xs">{BG_MODELS[id].size}</span>
                 </button>
             ))}
         </div>
@@ -152,15 +143,16 @@ export function BackgroundRemover() {
             <div className="mx-auto w-full max-w-3xl space-y-6">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     {modelPicker}
-                    <p className="text-sm text-gray-600">
-                        {modelStatus.isReady
-                            ? 'Model downloaded. This tool now works offline.'
-                            : modelStatus.error
-                              ? `The model did not load: ${modelStatus.error}. If you are offline, connect once and reload this page.`
-                              : modelStatus.isLoading
-                                ? `Downloading the model so this tool works offline… ${Math.round(modelStatus.progress)}%`
-                                : 'High detail needs WebGPU'}
+                    <p className="text-sm text-gray-600" role="status">
+                        {modelStatus.error
+                            ? `The model did not start: ${modelStatus.error}. Reload the page and try again.`
+                            : modelSaved
+                              ? 'Model downloaded. This tool works offline.'
+                              : 'Download a model to remove backgrounds. High detail needs WebGPU.'}
                     </p>
+                </div>
+                <div className="panel p-4">
+                    <DownloadRows ids={['bg-standard', 'bg-detailed']} />
                 </div>
 
                 <div
@@ -230,6 +222,13 @@ export function BackgroundRemover() {
                     </Button>
                 </div>
             </div>
+
+            {!modelSaved && (
+                <div className="panel p-4">
+                    <DownloadRows ids={[`bg-${modelStatus.modelId}`]} />
+                    <p className="mt-2 text-xs text-gray-600">Your images wait here until the model is downloaded.</p>
+                </div>
+            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start lg:h-[calc(100vh-200px)] lg:min-h-150">
                 {/* Thumbnails Sidebar */}
@@ -342,7 +341,7 @@ export function BackgroundRemover() {
                                     {(activeImage.status === 'error' ||
                                         activeImage.status === 'cancelled' ||
                                         (activeImage.status === 'idle' && !modelStatus.isLoading)) && (
-                                        <Button onClick={() => handleProcess(activeImage.id)}>
+                                        <Button onClick={() => handleProcess(activeImage.id)} disabled={!modelSaved}>
                                             {activeImage.status === 'error' || activeImage.status === 'cancelled'
                                                 ? 'Try again'
                                                 : 'Remove background'}
@@ -444,10 +443,9 @@ export function BackgroundRemover() {
                             </span>
                         </div>
                         <div>
-                            <p className="font-semibold text-ink text-sm">Loading AI model</p>
+                            <p className="font-semibold text-ink text-sm">Starting AI model</p>
                             <p className="text-xs text-gray-600 mt-0.5">
-                                {BG_MODELS[modelStatus.modelId].label} model, {BG_MODELS[modelStatus.modelId].size}.
-                                Downloads once, then cached
+                                {BG_MODELS[modelStatus.modelId].label} model, read from this browser
                             </p>
                         </div>
                     </motion.div>

@@ -1,3 +1,5 @@
+import { assertDownloaded } from '@/lib/downloads';
+import { PDF_TO_WORD_PACKAGES } from '@/lib/downloads/python';
 import { addPyodideScript } from '../../../lib/pyodide-script';
 import type { PyodideInterface } from '../types';
 
@@ -19,16 +21,18 @@ async function getPyodideLoader(): Promise<PyodideLoader> {
 }
 
 async function createEngine(): Promise<PyodideInterface> {
+    await assertDownloaded('python-pdf');
     const loadPyodide = await getPyodideLoader();
     const pyodide = await loadPyodide();
 
-    await pyodide.loadPackage('micropip');
-    const micropip = pyodide.pyimport('micropip');
-    // The dependency goes first so its version is fixed too. Pillow ships with Pyodide.
-    await micropip.install(['typing-extensions==4.16.0']);
-    await micropip.install(['pdfminer.six==20260107', 'Pillow', 'python-docx==1.2.0', 'pypdf==7.2.0']);
-    // pdfplumber also depends on pypdfium2, which has no WebAssembly wheel and is not needed here.
-    await micropip.install.callKwargs(['pdfplumber==0.11.11'], { deps: false });
+    // Exact files with no dependency lookup. pdfplumber's pypdfium2 has no WebAssembly wheel and is not needed.
+    await pyodide.loadPackage(PDF_TO_WORD_PACKAGES.builtins);
+    await pyodide
+        .pyimport('micropip')
+        .install.callKwargs(
+            PDF_TO_WORD_PACKAGES.wheels.map((wheel) => wheel.url),
+            { deps: false },
+        );
 
     const response = await fetch('/scripts/pdf-to-word/converter.py');
     if (!response.ok) throw new Error(`Could not load the converter script (${response.status}).`);

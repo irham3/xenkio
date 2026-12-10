@@ -1,0 +1,118 @@
+'use client';
+
+import { CheckCircle, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { downloads } from '@/lib/downloads';
+import { DOWNLOADS } from '@/lib/downloads/catalog';
+import { formatDownloadSize } from '@/lib/downloads/format';
+import type { ItemState } from '@/lib/downloads/store';
+import { useDownloads } from '@/lib/downloads/use-downloads';
+import { cn } from '@/lib/utils';
+
+function statusLine(state: ItemState): string {
+    const size = formatDownloadSize(state.size);
+    if (state.note) return state.note;
+    if (state.status === 'downloading') return `Downloading, ${formatDownloadSize(state.loaded)} of ${size}`;
+    if (state.status === 'missing') return `Not downloaded, ${size}`;
+    return state.usedBy.length > 0 ? `Saved, ${size}, part of ${state.usedBy.join(', ')}` : `Saved, ${size}`;
+}
+
+interface RowProps {
+    id: string;
+    name: string;
+    /** Left out where the choice above already says it. */
+    purpose?: string;
+    state?: ItemState;
+}
+
+function Row({ id, name, purpose, state }: RowProps) {
+    const percent = state?.size ? Math.min(99, Math.round((state.loaded / state.size) * 100)) : 0;
+
+    return (
+        <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <div className="min-w-0 flex-1 basis-56 text-sm">
+                    <p className="font-medium text-ink">{name}</p>
+                    {purpose && <p className="text-gray-600">{purpose}</p>}
+                    <p
+                        className={cn('flex items-center gap-1.5 text-gray-600', state?.status === 'saved' && 'text-ink')}
+                    >
+                        {state?.status === 'saved' && (
+                            <CheckCircle className="size-4 shrink-0 text-primary-600" weight="fill" aria-hidden="true" />
+                        )}
+                        {state ? statusLine(state) : 'Checking…'}
+                    </p>
+                </div>
+                {state && (
+                    <div className="flex shrink-0 gap-2">
+                        {state.status === 'missing' && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => void downloads.download(id)}
+                                aria-label={`${state.error ? 'Try again' : 'Download'}: ${name}`}
+                            >
+                                <DownloadSimple className="mr-2 size-4" weight="bold" aria-hidden="true" />
+                                {state.error ? 'Try again' : 'Download'}
+                            </Button>
+                        )}
+                        {state.status === 'downloading' && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => downloads.cancel(id)}
+                                aria-label={`Cancel: ${name}`}
+                            >
+                                Cancel
+                            </Button>
+                        )}
+                        {state.status !== 'downloading' && state.removable && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => void downloads.remove(id)}
+                                aria-label={`Remove: ${name}`}
+                            >
+                                Remove
+                            </Button>
+                        )}
+                    </div>
+                )}
+            </div>
+            {state?.status === 'downloading' && (
+                <Progress
+                    value={percent}
+                    role="progressbar"
+                    aria-label={`${name} download`}
+                    aria-valuenow={percent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                />
+            )}
+            {state?.error && (
+                <p role="alert" className="text-sm text-destructive">
+                    {state.error}
+                </p>
+            )}
+        </li>
+    );
+}
+
+/** The downloads a tool or My desk offers, one row each. Nothing is fetched until a row's button is used. */
+export function DownloadRows({ ids, className, compact }: { ids: string[]; className?: string; compact?: boolean }) {
+    const { items } = useDownloads(ids);
+
+    return (
+        <ul className={cn('flex flex-col divide-y divide-dashed divide-gray-200', className)}>
+            {ids.map((id) => {
+                const item = DOWNLOADS.find((entry) => entry.id === id);
+                const purpose = compact ? undefined : item?.purpose;
+                return item && <Row key={id} id={id} name={item.name} purpose={purpose} state={items[id]} />;
+            })}
+        </ul>
+    );
+}

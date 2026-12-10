@@ -42,6 +42,8 @@ import { MAX_SIZE, MIN_SIZE, measureText, BASELINE, customFace } from '../lib/te
 import { extractRuns, runArea } from '../lib/runs';
 import { extractImageRuns } from '../lib/image-text';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr';
+import { ocrDownloadId } from '@/lib/downloads';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { sampleColors } from '../lib/sample';
 import { bounds, cloneItems } from '../lib/clipboard';
 import { commit, createHistory, redo, undo, type History } from '../lib/history';
@@ -632,7 +634,7 @@ export function useEditPdf() {
                 if (found.length === 0) toast.info('No more text was found on this page.');
             } catch (cause) {
                 console.error(cause);
-                toast.error('Could not read text from the page. Check your connection and try again.');
+                toast.error('Could not read text from the page. Download the language again and retry.');
             } finally {
                 setIsScanning(false);
             }
@@ -640,13 +642,14 @@ export function useEditPdf() {
         [currentRef, current, sources, pageKey, turn],
     );
 
-    // A page with no text layer is a scan: read it once without waiting for a click.
+    // A page with no text layer is a scan: read it once, if the default language is already downloaded.
+    const defaultLanguageSaved = useDownloaded(ocrDownloadId(OCR_LANGUAGES[0].value));
     useEffect(() => {
-        if (!textMode || !current || current.scanned || current.list.length > 0 || isScanning) return;
+        if (!defaultLanguageSaved || !textMode || !current || current.scanned || current.list.length > 0 || isScanning) return;
         if (autoScanned.current.has(pageKey)) return;
         autoScanned.current.add(pageKey);
         void scanImages(OCR_LANGUAGES[0].value);
-    }, [textMode, current, isScanning, pageKey, scanImages]);
+    }, [defaultLanguageSaved, textMode, current, isScanning, pageKey, scanImages]);
 
     /** Hides a line of the page and puts the same text in its place, ready to type over. */
     const editRun = useCallback(

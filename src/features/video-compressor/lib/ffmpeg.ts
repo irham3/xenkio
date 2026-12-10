@@ -1,11 +1,12 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { fetchFile, toBlobURL } from '@ffmpeg/util';
+import { assertDownloaded } from '@/lib/downloads';
+import { FFMPEG_CORE_VERSION } from '@/lib/downloads/catalog';
 import { whenCachingReady } from '@/lib/service-worker';
 
 export type { FFmpeg };
 
 // Single-thread core: needs no SharedArrayBuffer, so no COOP/COEP headers.
-const CORE_VERSION = '0.12.9';
 const CDNS = ['https://cdn.jsdelivr.net/npm', 'https://unpkg.com'];
 const LOAD_TIMEOUT_MS = 60_000;
 
@@ -20,7 +21,7 @@ let instance: Promise<FFmpeg> | null = null;
 let ready = false;
 
 async function fetchEngine(cdn: string): Promise<EngineURLs> {
-    const coreBase = `${cdn}/@ffmpeg/core@${CORE_VERSION}/dist/esm`;
+    const coreBase = `${cdn}/@ffmpeg/core@${FFMPEG_CORE_VERSION}/dist/esm`;
     const [coreURL, wasmURL] = await Promise.all([
         toBlobURL(`${coreBase}/ffmpeg-core.js`, 'text/javascript'),
         toBlobURL(`${coreBase}/ffmpeg-core.wasm`, 'application/wasm'),
@@ -54,6 +55,7 @@ export function getFFmpeg(): Promise<FFmpeg> {
 
 /** Tries each CDN until one loads; the blob URLs are kept for fresh instances after terminate(). */
 async function loadEngine(): Promise<FFmpeg> {
+    await assertDownloaded('ffmpeg');
     await whenCachingReady();
     if (engineURLs) {
         const cached = engineURLs;

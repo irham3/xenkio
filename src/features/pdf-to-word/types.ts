@@ -30,7 +30,7 @@ export interface MicropipInterface {
 }
 
 export interface PyodideInterface {
-    loadPackage: (names: string) => Promise<void>;
+    loadPackage: (names: string[]) => Promise<void>;
     pyimport: (name: 'micropip') => MicropipInterface;
     runPython: (code: string) => unknown;
     runPythonAsync: (code: string) => Promise<unknown>;

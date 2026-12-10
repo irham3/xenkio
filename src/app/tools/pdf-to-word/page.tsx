@@ -43,7 +43,7 @@ export default function PdfToWordPage() {
                     },
                     {
                         question: 'Why does the converter need a download?',
-                        answer: 'Its in-browser Python engine is fetched from public servers when the page opens. Optional OCR, for pages without selectable text, fetches language data when used.',
+                        answer: 'Editable text flow runs on a Python engine, and OCR for pages without selectable text needs language data. Both come from public servers only when you press Download, and then work offline. Exact layout needs neither.',
                     },
                 ]}
             />

@@ -1,9 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { assertDownloaded } from '@/lib/downloads';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { whenCachingReady } from '@/lib/service-worker';
 import { encodeMozjpegPixels } from '@/features/image-compressor/lib/mozjpeg';
-import { ERASE_MODELS, MODEL_SIZE, STRIP_PIXELS } from '../constants';
+import { MODEL_SIZE, STRIP_PIXELS } from '../constants';
 import type { EraseModelId, OutputFormat, Stroke, WorkerRequest, WorkerResponse } from '../types';
 import { isSelected, modelInput, rasterize } from '../lib/draw';
 import {
@@ -83,16 +85,7 @@ async function openImage(file: File): Promise<OpenImage> {
     }
 }
 
-export async function isModelSaved(model: EraseModelId): Promise<boolean> {
-    if (typeof caches === 'undefined') return false;
-    try {
-        return Boolean(await caches.match(new URL(ERASE_MODELS[model].url, location.href).href));
-    } catch {
-        return false;
-    }
-}
-
-const lastErase = (history: History) => history.done.findLast((entry) => entry.type === 'erase');
+export const lastErase = (history: History) => history.done.findLast((entry) => entry.type === 'erase');
 
 function applyPatches(image: OpenImage, patches: Patch[], side: 'before' | 'after') {
     const context = context2d(image.canvas);
@@ -105,19 +98,13 @@ export function useObjectEraser() {
     const [image, setImage] = useState<OpenImage | null>(null);
     const [history, setHistory] = useState<History>(EMPTY_HISTORY);
     const [model, setModel] = useState<EraseModelId>('best');
-    const [ready, setReady] = useState<Partial<Record<EraseModelId, boolean>>>({});
     const [activity, setActivity] = useState<Activity | null>(null);
     const [error, setError] = useState('');
     const [saved, setSaved] = useState<Entry>();
+    const modelReady = useDownloaded(`erase-${model}`);
     const workerRef = useRef<Worker | null>(null);
     const abortRef = useRef<(() => void) | null>(null);
     const nextId = useRef(0);
-
-    useEffect(() => {
-        void Promise.all(
-            (Object.keys(ERASE_MODELS) as EraseModelId[]).map(async (id) => [id, await isModelSaved(id)] as const),
-        ).then((entries) => setReady((current) => ({ ...Object.fromEntries(entries), ...current })));
-    }, []);
 
     const originalUrl = image?.originalUrl;
     useEffect(
@@ -213,6 +200,7 @@ export function useObjectEraser() {
         const patches: Patch[] = [];
         setActivity({ area: 1, areas: groups.length });
         try {
+            await assertDownloaded(`erase-${model}`);
             await whenCachingReady();
             const context = context2d(image.canvas);
             for (const [index, group] of groups.entries()) {
@@ -251,7 +239,6 @@ export function useObjectEraser() {
                 return;
             }
             setHistory((h) => push(h, { type: 'erase', patches }));
-            setReady((r) => ({ ...r, [model]: true }));
         } catch (problem) {
             // All or nothing: areas already filled go back, and the paint stays for another try.
             applyPatches(image, patches, 'before');
@@ -312,7 +299,7 @@ export function useObjectEraser() {
         error,
         model,
         setModel,
-        modelReady: Boolean(ready[model]),
+        modelReady,
         hasErased: Boolean(erased),
         unsaved: Boolean(erased) && erased !== saved,
         markSaved: () => setSaved(erased),

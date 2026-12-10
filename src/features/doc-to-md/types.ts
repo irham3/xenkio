@@ -13,17 +13,20 @@ export interface DocFileState extends DocFile {
     error?: string;
 }
 
-export type EngineStatus = 'loading' | 'ready' | 'error';
+export type EngineStatus = 'missing' | 'loading' | 'ready' | 'error';
 
 export type LoadingStrategy = 'preload' | 'lazy';
 
 export interface MicropipInterface {
-    install: (pkg: string | string[]) => Promise<void>;
+    install: {
+        /** Python keyword arguments: a plain second argument would be read positionally. */
+        callKwargs: (pkg: string[], kwargs: { deps: boolean }) => Promise<void>;
+    };
     add_mock_package: (name: string, version: string) => void;
 }
 
 export interface PyodideInterface {
-    loadPackage: (names: string) => Promise<void>;
+    loadPackage: (names: string[]) => Promise<void>;
     pyimport: (name: 'micropip') => MicropipInterface;
     runPython: (code: string) => unknown;
     FS: {

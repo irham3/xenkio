@@ -232,7 +232,7 @@ export function LocalDataManager() {
                                   ? `, ${formatBytes(storage.usage)} used of about ${formatBytes(storage.quota)} the browser allows for this site`
                                   : ''
                           }.`}{' '}
-                    Removing them frees space. Tools download what they need again the next time you use them.
+                    Removing them frees space. Models and engines come back only when you press Download again.
                 </p>
                 <div>
                     <Button variant="outline" size="sm" onClick={() => void handleRemoveOffline()}>

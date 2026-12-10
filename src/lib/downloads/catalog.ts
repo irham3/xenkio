@@ -1,0 +1,381 @@
+/**
+ * Every model and engine this app downloads separately from its pages: the one list that tool pages,
+ * My desk and the engine loaders read. Sizes are the bytes each file takes in the browser cache.
+ * Versions in the addresses are checked against package.json by catalog.test.ts.
+ */
+import { BG_MODELS } from '@/features/background-remover/constants';
+import type { BgModelId } from '@/features/background-remover/types';
+import { YUNET_URL } from '@/features/face-anonymizer/lib/model';
+import { UPSCALE_MODELS } from '@/features/image-upscaler/constants';
+import type { UpscaleModelId } from '@/features/image-upscaler/types';
+import { ERASE_MODELS } from '@/features/object-eraser/constants';
+import type { EraseModelId } from '@/features/object-eraser/types';
+import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr-languages';
+import { WHISPER_MODELS, type WhisperModelId } from '@/features/speech-to-text/constants';
+import {
+    DOCUMENT_PACKAGES,
+    DOCUMENT_SCRIPTS,
+    engineFiles,
+    MARKITDOWN_PACKAGES,
+    PDF_SCRIPTS,
+    PDF_TO_WORD_PACKAGES,
+} from './python';
+
+export interface DownloadFile {
+    url: string;
+    bytes: number;
+    /** A second host for the same bytes, tried when the first fails. Saved under `url`. */
+    mirror?: string;
+}
+
+/** What this browser can run; model weights and engine builds are picked from it. */
+export interface Device {
+    gpu: boolean;
+    f16: boolean;
+    simd: boolean;
+    relaxedSimd: boolean;
+}
+
+export type DownloadGroup = 'Pictures' | 'Text reading' | 'Video and audio' | 'Documents and data' | 'The app';
+
+export const DOWNLOAD_GROUPS: DownloadGroup[] = [
+    'Pictures',
+    'Text reading',
+    'Video and audio',
+    'Documents and data',
+    'The app',
+];
+
+export interface DownloadItem {
+    id: string;
+    name: string;
+    /** What it is for, one short line. */
+    purpose: string;
+    group: DownloadGroup;
+    /** Listed only where asked for: its file list comes over the network. */
+    onRequest?: boolean;
+    /** Set when some devices cannot run it. */
+    unavailable?: (device: Device) => string | null;
+    files: (device: Device) => DownloadFile[] | Promise<DownloadFile[]>;
+}
+
+export const FFMPEG_CORE_VERSION = '0.12.9';
+export const ORT_VERSION = '1.22.0-dev.20250409-89f8206ba4';
+export const TRANSFORMERS_VERSION = '3.8.1';
+
+/** The Chinese, Japanese and Hindi data need Tesseract's full core. */
+export const NEEDS_FULL_CORE = /\b(chi_sim|jpn|hin)\b/;
+
+const JSDELIVR = 'https://cdn.jsdelivr.net/npm';
+
+const runtimeFiles = (base: string): DownloadFile[] => [
+    { url: `${base}ort-wasm-simd-threaded.jsep.mjs`, bytes: 44_484 },
+    { url: `${base}ort-wasm-simd-threaded.jsep.wasm`, bytes: 21_596_019 },
+];
+const ORT_RUNTIME = runtimeFiles(`${JSDELIVR}/onnxruntime-web@${ORT_VERSION}/dist/`);
+const TRANSFORMERS_RUNTIME = runtimeFiles(`${JSDELIVR}/@huggingface/transformers@${TRANSFORMERS_VERSION}/dist/`);
+
+const vendor = (folder: string, files: [string, number][]): DownloadFile[] =>
+    files.map(([file, bytes]) => ({ url: `/vendor/${folder}/${file}`, bytes }));
+
+const huggingFace = (repo: string, revision: string, files: [string, number][]): DownloadFile[] =>
+    files.map(([file, bytes]) => ({ url: `https://huggingface.co/${repo}/resolve/${revision}/${file}`, bytes }));
+
+// Background removal. The worker takes 16-bit weights on a GPU that has them and 8-bit weights otherwise.
+function backgroundFiles(modelId: BgModelId, device: Device): DownloadFile[] {
+    const { repo, revision } = BG_MODELS[modelId];
+    const sizes = {
+        standard: { config: 548, preprocessor: 345, fp16: 88_217_533, quantized: 44_403_226 },
+        detailed: { config: 82, preprocessor: 350, fp16: 123_210_389, quantized: 0 },
+    }[modelId];
+    const fp16 = device.f16 || modelId === 'detailed';
+    return [
+        ...huggingFace(repo, revision, [
+            ['config.json', sizes.config],
+            ['preprocessor_config.json', sizes.preprocessor],
+            fp16 ? ['onnx/model_fp16.onnx', sizes.fp16] : ['onnx/model_quantized.onnx', sizes.quantized],
+        ]),
+        ...TRANSFORMERS_RUNTIME,
+    ];
+}
+
+const background = (modelId: BgModelId, name: string, purpose: string): DownloadItem => ({
+    id: `bg-${modelId}`,
+    name,
+    purpose,
+    group: 'Pictures',
+    unavailable: BG_MODELS[modelId].requiresWebGpu
+        ? (device) => (device.f16 ? null : 'Needs a browser with WebGPU (16-bit)')
+        : undefined,
+    files: (device) => backgroundFiles(modelId, device),
+});
+
+const upscale = (modelId: UpscaleModelId): DownloadItem => {
+    const model = UPSCALE_MODELS[modelId];
+    return {
+        id: `upscale-${modelId}`,
+        name: `${model.label} upscaling model`,
+        purpose: model.hint,
+        group: 'Pictures',
+        files: () => [{ url: model.url, bytes: model.bytes }, ...ORT_RUNTIME],
+    };
+};
+
+const erase = (modelId: EraseModelId): DownloadItem => {
+    const model = ERASE_MODELS[modelId];
+    return {
+        id: `erase-${modelId}`,
+        name: `${model.label} eraser model`,
+        purpose: model.hint,
+        group: 'Pictures',
+        files: () => [{ url: model.url, bytes: model.bytes }, ...ORT_RUNTIME],
+    };
+};
+
+const WHISPER_TEXT: Record<WhisperModelId, [string, number][]> = {
+    fast: [
+        ['config.json', 2_243],
+        ['generation_config.json', 3_832],
+        ['preprocessor_config.json', 339],
+        ['tokenizer_config.json', 282_682],
+        ['tokenizer.json', 2_480_466],
+    ],
+    accurate: [
+        ['config.json', 2_227],
+        ['generation_config.json', 3_893],
+        ['preprocessor_config.json', 339],
+        ['tokenizer_config.json', 282_683],
+        ['tokenizer.json', 2_480_466],
+    ],
+};
+
+// With WebGPU: full-precision encoder and 4-bit decoder. Without: 8-bit both.
+const WHISPER_WEIGHTS: Record<WhisperModelId, { gpu: [number, number]; cpu: [number, number] }> = {
+    fast: { gpu: [82_468_078, 123_602_419], cpu: [23_201_314, 53_693_315] },
+    accurate: { gpu: [352_825_870, 233_149_327], cpu: [92_326_160, 156_750_845] },
+};
+
+const whisper = (modelId: WhisperModelId, name: string, purpose: string): DownloadItem => ({
+    id: `whisper-${modelId}`,
+    name,
+    purpose,
+    group: 'Video and audio',
+    files: (device) => {
+        const [encoder, decoder] = WHISPER_WEIGHTS[modelId][device.gpu ? 'gpu' : 'cpu'];
+        const weights: [string, number][] = device.gpu
+            ? [
+                  ['onnx/encoder_model.onnx', encoder],
+                  ['onnx/decoder_model_merged_q4.onnx', decoder],
+              ]
+            : [
+                  ['onnx/encoder_model_quantized.onnx', encoder],
+                  ['onnx/decoder_model_merged_quantized.onnx', decoder],
+              ];
+        return [
+            ...huggingFace(WHISPER_MODELS[modelId].repo, 'main', [...WHISPER_TEXT[modelId], ...weights]),
+            ...TRANSFORMERS_RUNTIME,
+        ];
+    },
+});
+
+const TESSDATA_BYTES: Record<string, number> = {
+    ara: 1_661_906,
+    chi_sim: 1_718_768,
+    deu: 1_333_102,
+    eng: 2_952_873,
+    fra: 707_406,
+    hin: 1_389_692,
+    ind: 1_194_182,
+    jpn: 2_030_256,
+    kor: 1_572_336,
+    rus: 2_679_598,
+    spa: 2_100_190,
+};
+
+// The same choice tesseract.js makes when it picks a core from /vendor/tesseract.
+function tesseractCore(device: Device, full: boolean): DownloadFile {
+    const level = device.relaxedSimd ? '-relaxedsimd' : device.simd ? '-simd' : '';
+    const sizes: Record<string, [lstm: number, full: number]> = {
+        '-relaxedsimd': [3_905_767, 4_697_227],
+        '-simd': [3_899_472, 4_690_932],
+        '': [3_896_484, 4_687_944],
+    };
+    return {
+        url: `/vendor/tesseract/tesseract-core${level}${full ? '' : '-lstm'}.wasm.js`,
+        bytes: sizes[level][full ? 1 : 0],
+    };
+}
+
+const ocr = ({ value, label }: { value: string; label: string }): DownloadItem => ({
+    id: `ocr-${value}`,
+    name: `${label} reading`,
+    purpose: 'Reads text in scans and pictures',
+    group: 'Text reading',
+    files: (device) => [
+        { url: '/vendor/tesseract/worker.min.js', bytes: 111_307 },
+        tesseractCore(device, NEEDS_FULL_CORE.test(value)),
+        ...value.split('+').map((lang) => ({
+            url: `${JSDELIVR}/@tesseract.js-data/${lang}/4.0.0_best_int/${lang}.traineddata.gz`,
+            bytes: TESSDATA_BYTES[lang],
+        })),
+    ],
+});
+
+const ffmpegCore = (file: string, bytes: number): DownloadFile => ({
+    url: `${JSDELIVR}/@ffmpeg/core@${FFMPEG_CORE_VERSION}/dist/esm/${file}`,
+    mirror: `https://unpkg.com/@ffmpeg/core@${FFMPEG_CORE_VERSION}/dist/esm/${file}`,
+    bytes,
+});
+
+const HAND_BASE = 'https://tfhub.dev/mediapipe/tfjs-model/handpose_3d';
+const handFile = (path: string, bytes: number): DownloadFile => ({
+    url: `${HAND_BASE}/${path}?tfjs-format=file`,
+    bytes,
+});
+
+/** The pages, their data and every script, from the list the build writes. */
+async function appFiles(): Promise<DownloadFile[]> {
+    const response = await fetch('/offline-manifest.json');
+    if (!response.ok) throw new Error('The list of app files is missing');
+    const list = (await response.json()) as [url: string, bytes: number][];
+    return list.map(([url, bytes]) => ({ url, bytes }));
+}
+
+/** RNNoise is bundled as a chunk of its own; the build writes its name. Development builds have no list. */
+async function noiseFiles(): Promise<DownloadFile[]> {
+    const response = await fetch('/offline-engines.json');
+    if (response.status === 404) return [];
+    if (!response.ok) throw new Error('The list of engine files is missing');
+    const { rnnoise } = (await response.json()) as { rnnoise: [url: string, bytes: number][] };
+    return rnnoise.map(([url, bytes]) => ({ url, bytes }));
+}
+
+export const DOWNLOADS: DownloadItem[] = [
+    background('standard', 'Standard cutout model', 'Removes the background of most photos'),
+    background('detailed', 'High detail cutout model', 'Finer hair and edges'),
+    upscale('photo'),
+    upscale('anime'),
+    upscale('faithful'),
+    erase('best'),
+    erase('quick'),
+    {
+        id: 'face',
+        name: 'Face finder',
+        purpose: 'Finds the faces to blur',
+        group: 'Pictures',
+        files: () => [{ url: YUNET_URL, bytes: 232_589 }, ...ORT_RUNTIME],
+    },
+    {
+        id: 'mozjpeg',
+        name: 'JPEG encoder (MozJPEG)',
+        purpose: 'Smaller JPEG files than your browser makes',
+        group: 'Pictures',
+        files: () =>
+            vendor('mozjpeg', [
+                ['worker.js', 536],
+                ['encode.js', 1_623],
+                ['meta.js', 683],
+                ['utils.js', 1_272],
+                ['codec/enc/mozjpeg_enc.js', 38_422],
+                ['codec/enc/mozjpeg_enc.wasm', 251_524],
+            ]),
+    },
+    ...OCR_LANGUAGES.map(ocr),
+    {
+        id: 'ffmpeg',
+        name: 'Video engine (FFmpeg)',
+        purpose: 'Converts, compresses and cuts video and audio',
+        group: 'Video and audio',
+        files: () => [
+            ffmpegCore('ffmpeg-core.js', 111_804),
+            ffmpegCore('ffmpeg-core.wasm', 32_232_419),
+            ...vendor('ffmpeg', [
+                ['worker.js', 5_085],
+                ['const.js', 1_016],
+                ['errors.js', 332],
+            ]),
+        ],
+    },
+    {
+        id: 'rnnoise',
+        name: 'Noise reduction (RNNoise)',
+        purpose: 'Takes hiss and room noise out of speech',
+        group: 'Video and audio',
+        onRequest: true,
+        files: noiseFiles,
+    },
+    whisper('fast', 'Fast speech model', 'Whisper base: recordings to text'),
+    whisper('accurate', 'Accurate speech model', 'Whisper small: better with Indonesian and noisy audio'),
+    {
+        id: 'hand',
+        name: 'Hand tracking model',
+        purpose: 'Turns PDF pages with a swipe in the air',
+        group: 'Documents and data',
+        files: () => [
+            handFile('detector/lite/1/model.json', 108_902),
+            handFile('detector/lite/1/group1-shard1of1.bin', 1_919_420),
+            handFile('landmark/lite/1/model.json', 81_452),
+            handFile('landmark/lite/1/group1-shard1of1.bin', 2_023_432),
+        ],
+    },
+    {
+        id: 'mupdf',
+        name: 'Redaction engine (MuPDF)',
+        purpose: 'Opens PDFs and removes what you redact',
+        group: 'Documents and data',
+        files: () =>
+            vendor('mupdf', [
+                ['worker.mjs', 611],
+                ['redact-core.mjs', 13_997],
+                ['mupdf.js', 103_250],
+                ['mupdf-wasm.js', 28_861],
+                ['mupdf-wasm.wasm', 10_416_688],
+            ]),
+    },
+    {
+        id: 'duckdb',
+        name: 'Table engine (DuckDB)',
+        purpose: 'Opens CSV, Excel and Parquet files',
+        group: 'Documents and data',
+        files: () =>
+            // The version folder matches DUCKDB_ENGINE in scripts/vendor-workers.mjs.
+            vendor('duckdb', [
+                ['duckdb-eh.wasm.gz', 7_677_553],
+                ['duckdb-browser-eh.worker.js', 772_759],
+                ['ext/v1.4.3/wasm_eh/parquet.duckdb_extension.wasm', 3_045_039],
+                ['ext/v1.4.3/wasm_eh/json.duckdb_extension.wasm', 820_646],
+                ['ext/v1.4.3/wasm_eh/excel.duckdb_extension.wasm', 601_479],
+            ]),
+    },
+    {
+        id: 'python-pdf',
+        name: 'PDF to Word engine',
+        purpose: 'Rebuilds a PDF as an editable document',
+        group: 'Documents and data',
+        files: () => engineFiles([PDF_TO_WORD_PACKAGES], PDF_SCRIPTS),
+    },
+    {
+        id: 'python-documents',
+        name: 'Document engine, light',
+        purpose: 'Converts documents to Markdown with small readers',
+        group: 'Documents and data',
+        files: () => engineFiles([DOCUMENT_PACKAGES], DOCUMENT_SCRIPTS),
+    },
+    {
+        id: 'python-markitdown',
+        name: 'Document engine, full (MarkItDown)',
+        purpose: 'More formats and cleaner Markdown',
+        group: 'Documents and data',
+        files: () => engineFiles([DOCUMENT_PACKAGES, MARKITDOWN_PACKAGES], DOCUMENT_SCRIPTS),
+    },
+    {
+        id: 'app',
+        name: 'All tool pages',
+        purpose: 'Opens every tool with no connection',
+        group: 'The app',
+        onRequest: true,
+        files: appFiles,
+    },
+];
+
+export const ocrDownloadId = (languages: string) => `ocr-${languages}`;

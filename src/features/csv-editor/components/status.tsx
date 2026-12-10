@@ -8,7 +8,7 @@ import type { Busy, EngineState, Notice } from '../hooks/use-studio';
 
 const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
-/** Download progress of the engine, shown once on first use. */
+/** Progress while the downloaded engine is read and unpacked. */
 export function EngineProgressLine({ state }: { state: EngineState }) {
     if (state.status !== 'loading') return null;
     const { loaded, total } = state.progress;
@@ -16,16 +16,16 @@ export function EngineProgressLine({ state }: { state: EngineState }) {
     return (
         <div className="space-y-2" role="status">
             <p className="text-sm text-gray-700">
-                Downloading the data engine{' '}
+                Opening the data engine{' '}
                 <span className="font-mono tabular-nums">
                     {megabytes(loaded)}
                     {total ? ` of ${megabytes(total)}` : ''}
                 </span>
-                . The browser keeps it for next time.
+
             </p>
             <div
                 role="progressbar"
-                aria-label="Data engine download"
+                aria-label="Data engine loading"
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={percent ?? undefined}

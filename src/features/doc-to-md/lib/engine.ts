@@ -1,37 +1,8 @@
+import { assertDownloaded } from '@/lib/downloads';
+import { DOCUMENT_PACKAGES, MARKITDOWN_PACKAGES } from '@/lib/downloads/python';
 import { addPyodideScript } from '../../../lib/pyodide-script';
 import type { LoadingStrategy, PyodideInterface } from '../types';
 import { fileExtension, unsupportedReason } from './formats';
-
-// PyPI dependencies of the packages below, installed first so their versions are fixed too.
-const DEPENDENCIES = [
-    'typing-extensions==4.16.0',
-    'cobble==0.1.4',
-    'XlsxWriter==3.3.4',
-    'et-xmlfile==2.0.0',
-    'defusedxml==0.7.1',
-];
-const PDFMINER = 'pdfminer.six==20260107';
-const DOCX = 'python-docx==1.2.0';
-const XLSX = 'openpyxl==3.1.5';
-const PPTX = 'python-pptx==1.0.2';
-const RTF = 'striprtf==0.0.35';
-
-/**
- * Mapping of file extensions to the pip packages they require.
- * Extensions not listed here use only Python built-in modules.
- */
-const EXTENSION_DEPS: Record<string, string> = {
-    pdf: PDFMINER,
-    docx: DOCX,
-    xlsx: XLSX,
-    pptx: PPTX,
-    html: 'beautifulsoup4',
-    htm: 'beautifulsoup4',
-    rtf: RTF,
-};
-
-/** All format libraries needed for the preload strategy. Names without a version ship with Pyodide. */
-const PRELOAD_PACKAGES = [PDFMINER, DOCX, PPTX, XLSX, 'pandas', 'xlrd', 'mammoth==1.13.0', 'beautifulsoup4', RTF];
 
 let enginePromise: Promise<PyodideInterface> | null = null;
 let preloadPromise: Promise<void> | null = null;
@@ -60,13 +31,22 @@ async function fetchPythonScript(path: string): Promise<string> {
     return response.text();
 }
 
+/** Exact files with no dependency lookup, so nothing is fetched beyond the saved download. */
+async function installPackages(pyodide: PyodideInterface, set: typeof DOCUMENT_PACKAGES): Promise<void> {
+    await pyodide.loadPackage(set.builtins);
+    await pyodide.pyimport('micropip').install.callKwargs(
+        set.wheels.map((wheel) => wheel.url),
+        { deps: false },
+    );
+}
+
 async function createEngine(): Promise<PyodideInterface> {
+    await assertDownloaded('python-documents');
     const loadPyodide = await getPyodideLoader();
     const pyodide = await loadPyodide();
 
-    await pyodide.loadPackage('micropip');
+    await installPackages(pyodide, DOCUMENT_PACKAGES);
     const micropip = pyodide.pyimport('micropip');
-    await micropip.install(DEPENDENCIES);
 
     // Fetch & run mock setup (onnxruntime, magika, requests, pdfplumber)
     micropip.add_mock_package('onnxruntime', '1.17.0');
@@ -88,10 +68,8 @@ function loadEngine(): Promise<PyodideInterface> {
 
 function loadMarkItDown(pyodide: PyodideInterface): Promise<void> {
     preloadPromise ??= (async () => {
-        const micropip = pyodide.pyimport('micropip');
-        await Promise.all(PRELOAD_PACKAGES.map((pkg) => micropip.install(pkg)));
-        await micropip.install(['markdownify==1.2.4', 'magika==1.0.3']);
-        await micropip.install('markitdown==0.1.9');
+        await assertDownloaded('python-markitdown');
+        await installPackages(pyodide, MARKITDOWN_PACKAGES);
         pyodide.runPython('init_preload()');
     })().catch((err: unknown) => {
         preloadPromise = null;
@@ -146,9 +124,6 @@ export async function convertDocument(file: File, strategy: LoadingStrategy): Pr
     let markdown: unknown;
 
     try {
-        if (mode === 'lazy' && EXTENSION_DEPS[ext]) {
-            await pyodide.pyimport('micropip').install(EXTENSION_DEPS[ext]);
-        }
         await writeToFs(pyodide, fsPath, file);
         // Python blocks the main thread: let the "converting" state paint first.
         await new Promise((resolve) => setTimeout(resolve, 50));

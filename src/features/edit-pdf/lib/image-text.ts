@@ -37,7 +37,7 @@ const measureWidth = (text: string, size: number, family: StandardFamily) =>
 
 /**
  * Reads the page as a picture and returns the lines it finds, skipping any that sit on text
- * the PDF already has. The language data is fetched the first time a language is used.
+ * the PDF already has. The language data must be downloaded first.
  */
 export async function extractImageRuns(
     page: PDFPageProxy,

@@ -3,6 +3,7 @@
 import { ClipboardText, Table, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useId, useState } from 'react';
 import { DriveLinkImport } from '@/components/shared';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 
@@ -12,10 +13,13 @@ interface AddDataProps {
     onPaste: (text: string) => void;
     onSample: () => void;
     disabled: boolean;
+    /** Pasting and the sample need the engine; chosen files wait for it. */
+    engineSaved: boolean;
+    waiting: File[];
 }
 
 /** Step 1 before any data is loaded: choose, drop, paste, import from Drive, or try the sample. */
-export function AddData({ onChoose, onFiles, onPaste, onSample, disabled }: AddDataProps) {
+export function AddData({ onChoose, onFiles, onPaste, onSample, disabled, engineSaved, waiting }: AddDataProps) {
     const pasteId = useId();
     const [pasting, setPasting] = useState(false);
     const [text, setText] = useState('');
@@ -52,7 +56,7 @@ export function AddData({ onChoose, onFiles, onPaste, onSample, disabled }: AddD
                 <button
                     type="button"
                     onClick={onSample}
-                    disabled={disabled}
+                    disabled={disabled || !engineSaved}
                     className="min-h-11 text-sm font-medium text-primary-800 underline-offset-4 hover:underline disabled:opacity-50"
                 >
                     Try it with sample orders and customers
@@ -74,7 +78,7 @@ export function AddData({ onChoose, onFiles, onPaste, onSample, disabled }: AddD
                         className="field font-mono text-sm"
                     />
                     <div className="flex justify-end">
-                        <Button onClick={() => onPaste(text)} disabled={disabled || text.trim() === ''}>
+                        <Button onClick={() => onPaste(text)} disabled={disabled || !engineSaved || text.trim() === ''}>
                             Read pasted data
                         </Button>
                     </div>
@@ -83,10 +87,18 @@ export function AddData({ onChoose, onFiles, onPaste, onSample, disabled }: AddD
 
             <DriveLinkImport onFile={(file) => onFiles([file])} disabled={disabled} />
 
+            <div className="panel space-y-2 p-4">
+                <DownloadRows ids={['duckdb']} />
+                {waiting.length > 0 && (
+                    <p className="text-sm text-gray-700" role="status">
+                        Waiting for the engine: {waiting.map((file) => file.name).join(', ')}
+                    </p>
+                )}
+            </div>
+
             <p className="text-sm text-gray-600">
-                The engine is DuckDB, about <span className="font-mono">7.7 MB</span> to download the first time (
-                <span className="font-mono">34 MB</span> unpacked). Everything runs on this device and nothing is
-                uploaded. A table takes about 1.5 to 2 times its CSV size in memory, and each undo step keeps one more
+                The engine is DuckDB, <span className="font-mono">34 MB</span> once unpacked. Everything runs on this
+                device and nothing is uploaded. A table takes about 1.5 to 2 times its CSV size in memory, and each undo step keeps one more
                 copy, so a <span className="font-mono">200 MB</span> CSV wants about{' '}
                 <span className="font-mono">1 GB</span> free.
             </p>

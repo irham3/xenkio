@@ -77,7 +77,7 @@ async function download(model: UpscaleModelId, id: number): Promise<Uint8Array> 
     } catch (error) {
         if (controller.signal.aborted) throw new Cancelled();
         throw new Error(
-            `Could not download the ${UPSCALE_MODELS[model].label} model. Check your connection and try again.`,
+            `Could not load the ${UPSCALE_MODELS[model].label} model. Download it again and retry.`,
             { cause: error },
         );
     } finally {

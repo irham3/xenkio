@@ -31,7 +31,7 @@ export default function SpeechToTextPage() {
                 questions={[
                     {
                         question: 'Is my audio uploaded?',
-                        answer: 'No. The tool downloads a model when the page opens, about 250 MB for the default Accurate setting or about 80 MB for Fast, then transcribes in your browser and works offline. Nothing is sent anywhere.',
+                        answer: 'No. You download a speech model with a button: Fast is the default and smaller, Accurate is larger and catches more words. The tool then transcribes in your browser and works offline. Nothing is sent anywhere.',
                     },
                     {
                         question: 'How do I get subtitles?',

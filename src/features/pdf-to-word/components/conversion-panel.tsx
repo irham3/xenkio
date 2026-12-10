@@ -10,10 +10,13 @@ import {
     ArrowsClockwise,
     FileArrowDown,
 } from '@phosphor-icons/react/dist/ssr';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
+import { ocrDownloadId } from '@/lib/downloads';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { Choice } from '@/components/shared';
 import { PdfFile, ConversionResult, ConversionStatus, ConversionMode } from '../types';
-import { OCR_LANGUAGES, warmOcr } from '../utils/ocr';
+import { OCR_LANGUAGES } from '../utils/ocr';
 
 interface ConversionPanelProps {
     file: PdfFile;
@@ -56,7 +59,10 @@ export function ConversionPanel({
 
     const [useOcr, setUseOcr] = useState(false);
     const [ocrLanguage, setOcrLanguage] = useState(OCR_LANGUAGES[0].value);
-    const convert = () => onConvert(mode === 'flow' && useOcr ? ocrLanguage : null);
+    const engineSaved = useDownloaded('python-pdf');
+    const ocrSaved = useDownloaded(ocrDownloadId(ocrLanguage));
+    // Without the language data scanned pages are left unread, and the result says how many.
+    const convert = () => onConvert(mode === 'flow' && useOcr && ocrSaved ? ocrLanguage : null);
 
     return (
         <div className="mx-auto w-full max-w-3xl space-y-4">
@@ -86,8 +92,8 @@ export function ConversionPanel({
                 {isInitializing && (
                     <div className="text-center py-8" role="status">
                         <SpinnerGap weight="bold" className="mx-auto mb-4 size-10 animate-spin text-brand" />
-                        <h3 className="text-lg font-semibold text-ink mb-2">Loading converter...</h3>
-                        <p className="text-gray-600 text-sm">Downloading the Python runtime and PDF libraries</p>
+                        <h3 className="text-lg font-semibold text-ink mb-2">Starting the converter...</h3>
+                        <p className="text-gray-600 text-sm">Loading the saved Python runtime and PDF libraries</p>
                     </div>
                 )}
 
@@ -131,10 +137,7 @@ export function ConversionPanel({
                                             Document language
                                             <select
                                                 value={ocrLanguage}
-                                                onChange={(e) => {
-                                                    setOcrLanguage(e.target.value);
-                                                    warmOcr(e.target.value).catch(() => undefined);
-                                                }}
+                                                onChange={(e) => setOcrLanguage(e.target.value)}
                                                 className="field w-auto text-sm"
                                             >
                                                 {OCR_LANGUAGES.map((language) => (
@@ -145,11 +148,20 @@ export function ConversionPanel({
                                             </select>
                                         </label>
                                     )}
+                                    <DownloadRows
+                                        ids={['python-pdf', ...(useOcr ? [ocrDownloadId(ocrLanguage)] : [])]}
+                                        className="mt-4 border-t border-dashed border-gray-200 pt-4 text-left"
+                                    />
+                                    {useOcr && !ocrSaved && (
+                                        <p className="mt-2 text-xs text-gray-600">
+                                            Scanned pages are read only after the language is downloaded.
+                                        </p>
+                                    )}
                                 </>
                             )}
                         </div>
 
-                        <Button size="lg" onClick={convert}>
+                        <Button size="lg" onClick={convert} disabled={mode === 'flow' && !engineSaved}>
                             <FileArrowDown weight="bold" className="w-5 h-5 mr-3" />
                             Convert to Word
                         </Button>

@@ -87,7 +87,7 @@ function explain(error: unknown, fileName?: string): Notice {
         return {
             tone: 'error',
             text: 'The reader for this format did not load.',
-            hint: 'Check the connection and reload the page. Parquet, JSON and Excel readers download on first use.',
+            hint: 'Reload the page. If it happens again, remove the table engine download and add it again.',
         };
     }
     return {

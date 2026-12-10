@@ -1,3 +1,4 @@
+import { assertDownloaded } from '@/lib/downloads';
 import type { AsyncDuckDB, AsyncDuckDBConnection } from '@duckdb/duckdb-wasm';
 import type { Cell } from './writers';
 
@@ -21,10 +22,10 @@ function asCancelled(error: unknown): unknown {
     return error instanceof Error && /interrupt|cancel/i.test(error.message) ? new CancelledError() : error;
 }
 
-async function downloadEngine(onProgress: (progress: EngineProgress) => void): Promise<string> {
+async function openEngine(onProgress: (progress: EngineProgress) => void): Promise<string> {
     const response = await fetch(`${VENDOR}/duckdb-eh.wasm.gz`);
     if (!response.ok || !response.body) {
-        throw new Error(`The data engine did not download (HTTP ${response.status}). Check the connection and reload.`);
+        throw new Error(`The data engine did not open (HTTP ${response.status}). Download it again and reload.`);
     }
     const total = Number(response.headers.get('content-length')) || null;
     const reader = response.body.getReader();
@@ -58,8 +59,9 @@ export class Engine {
     ) {}
 
     static async start(onProgress: (progress: EngineProgress) => void): Promise<Engine> {
+        await assertDownloaded('duckdb');
         const duckdb = await import('@duckdb/duckdb-wasm');
-        const wasmUrl = await downloadEngine(onProgress);
+        const wasmUrl = await openEngine(onProgress);
         const worker = new Worker(`${VENDOR}/duckdb-browser-eh.worker.js`);
         const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), worker);
         try {

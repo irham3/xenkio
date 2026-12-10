@@ -12,6 +12,7 @@ import {
     CircleNotch,
     UserFocus,
 } from '@phosphor-icons/react/dist/ssr';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
 import { DriveLinkImport } from '@/components/shared';
 import { Slider } from '@/components/ui/slider';
@@ -30,6 +31,7 @@ export function FaceAnonymizer() {
         applyTo,
         intensity,
         status,
+        modelSaved,
         canvasRef,
         handleImageUpload,
         toggleFaceSelection,
@@ -106,7 +108,7 @@ export function FaceAnonymizer() {
                 {status.isModelLoading && (
                     <div className="flex items-center justify-center gap-2 text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
                         <CircleNotch className="w-4 h-4 animate-spin text-primary-700" weight="bold" />
-                        <span>Loading face detection model…</span>
+                        <span>Starting face detection…</span>
                     </div>
                 )}
 
@@ -133,6 +135,14 @@ export function FaceAnonymizer() {
                     </div>
                 </div>
                 <DriveLinkImport onFile={handleImageUpload} />
+                <div className="panel p-4">
+                    <DownloadRows ids={['face']} />
+                    {!modelSaved && (
+                        <p className="mt-2 text-xs text-gray-600">
+                            Without it you can still cover faces by dragging over them.
+                        </p>
+                    )}
+                </div>
             </div>
         );
     }
@@ -161,7 +171,7 @@ export function FaceAnonymizer() {
                         </span>
                     ) : (
                         <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-xs font-medium">
-                            No faces detected
+                            {modelSaved ? 'No faces detected' : 'Face detection is not downloaded'}
                         </span>
                     )}
                 </div>
@@ -170,6 +180,15 @@ export function FaceAnonymizer() {
                     New image
                 </Button>
             </div>
+
+            {!modelSaved && (
+                <div className="panel p-4">
+                    <DownloadRows ids={['face']} />
+                    <p className="mt-2 text-xs text-gray-600">
+                        Faces are found after the download. Until then, drag over them to cover them.
+                    </p>
+                </div>
+            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Canvas + overlay */}

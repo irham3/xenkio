@@ -38,11 +38,11 @@ export default function DocToMdPage() {
                 questions={[
                     {
                         question: 'Are my documents uploaded to a server?',
-                        answer: 'No. It does need internet: the Pyodide Python runtime loads from the jsDelivr CDN, followed by the Python packages for each format.',
+                        answer: 'No. It does need internet: the first time, you download the Python converter with a button. After that it works offline, and your documents stay in the browser.',
                     },
                     {
                         question: 'Which files will it not read?',
-                        answer: 'Scanned PDFs, since there is no OCR, and old .doc, .xls, .ppt or Outlook .msg files. EPUB and ZIP need the Preload all mode.',
+                        answer: 'Scanned PDFs, since there is no OCR, and old .doc, .xls, .ppt or Outlook .msg files. EPUB and ZIP need the full converter.',
                     },
                 ]}
             />

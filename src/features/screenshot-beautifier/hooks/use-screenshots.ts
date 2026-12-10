@@ -5,10 +5,11 @@ import { toast } from 'sonner';
 import { applyBoxes } from '../lib/apply';
 import { createCanvas } from '../lib/canvas';
 import { detectSecrets } from '../lib/detect';
+import { MissingDownloadError } from '@/lib/downloads';
 import { commit, emptyHistory, redo, setFound, undo, type History } from '../lib/history';
 import type { Box, Rect, RedactStyle } from '../types';
 
-export type Scan = { status: 'running'; progress: number } | { status: 'queued' | 'done' | 'stopped' | 'failed' };
+export type Scan = { status: 'running'; progress: number } | { status: 'queued' | 'done' | 'stopped' | 'failed' | 'missing' };
 
 export interface Screenshot {
     id: string;
@@ -73,8 +74,14 @@ export function useScreenshots() {
                     patch(id, () => ({ scan: { status: 'running', progress } })),
                 );
                 patch(id, (item) => ({ history: setFound(item.history, found), scan: { status: 'done' } }));
-            } catch {
-                patch(id, () => ({ scan: { status: controller.signal.aborted ? 'stopped' : 'failed' } }));
+            } catch (error) {
+                const status =
+                    error instanceof MissingDownloadError
+                        ? 'missing'
+                        : controller.signal.aborted
+                          ? 'stopped'
+                          : 'failed';
+                patch(id, () => ({ scan: { status } }));
             }
         }
         active.current = null;
@@ -138,7 +145,7 @@ export function useScreenshots() {
 
     const rescan = () => {
         for (const item of items) {
-            if (item.scan.status !== 'stopped' && item.scan.status !== 'failed') continue;
+            if (!['stopped', 'failed', 'missing'].includes(item.scan.status)) continue;
             queue.current.push({ id: item.id, canvas: item.canvas });
             patch(item.id, () => ({ scan: { status: 'queued' } }));
         }

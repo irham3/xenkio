@@ -4,6 +4,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import type { DetectedFace, AnonymizationMode, ApplyMode, FaceAnonymizerStatus } from '../types';
 import { toast } from 'sonner';
 import { loadFaceDetector, detectFaces } from '../lib/face-detection';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { applyAnonymization, renderToBlob, type FaceRegion } from '../lib/anonymizer';
 import {
     DEFAULT_BLUR_INTENSITY,
@@ -30,6 +31,9 @@ export function useFaceAnonymizer() {
         error: null,
     });
     useLeaveGuard(status.isDetecting);
+    const modelSaved = useDownloaded('face');
+    const [pendingImage, setPendingImage] = useState<HTMLImageElement | null>(null);
+    const detectedRef = useRef<HTMLImageElement | null>(null);
 
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const imageElRef = useRef<HTMLImageElement | null>(null);
@@ -42,17 +46,8 @@ export function useFaceAnonymizer() {
         [],
     );
 
-    // Fetch the detector when the page opens, so it is cached for offline use before any upload.
-    useEffect(() => {
-        loadFaceDetector().then(
-            () => setStatus((s) => ({ ...s, modelReady: true })),
-            () => undefined, // runDetection retries and reports the error
-        );
-    }, []);
-
     const runDetection = useCallback(async (imgEl: HTMLImageElement) => {
         setStatus((s) => ({ ...s, isDetecting: true, isModelLoading: !s.modelReady, error: null }));
-        setFaces([]);
 
         try {
             await loadFaceDetector();
@@ -79,7 +74,8 @@ export function useFaceAnonymizer() {
                 return { id: crypto.randomUUID(), topLeft, bottomRight, probability: f.probability, selected: true };
             });
 
-            setFaces(detected);
+            // Boxes drawn by hand before the detector ran stay.
+            setFaces((manual) => [...detected, ...manual]);
             setStatus((s) => ({ ...s, isDetecting: false }));
             if (detected.length === 0) toast.info('No faces found in this image');
         } catch (err) {
@@ -88,6 +84,21 @@ export function useFaceAnonymizer() {
             toast.error('Face detection failed', { description: msg });
         }
     }, []);
+
+    // Detection waits for the downloaded model. Until then the image is open and boxes can be drawn by hand.
+    useEffect(() => {
+        if (!modelSaved) return;
+        const detect = () => {
+            if (!pendingImage || detectedRef.current === pendingImage) return;
+            detectedRef.current = pendingImage;
+            void runDetection(pendingImage);
+        };
+        // A failed start is reported by runDetection, which tries again.
+        loadFaceDetector().then(() => {
+            setStatus((s) => ({ ...s, modelReady: true }));
+            detect();
+        }, detect);
+    }, [modelSaved, pendingImage, runDetection]);
 
     // Draw on canvas whenever relevant state changes
     useEffect(() => {
@@ -138,10 +149,9 @@ export function useFaceAnonymizer() {
                 height: Math.round(img.naturalHeight * ratio),
             });
             setNaturalDimensions({ width: img.naturalWidth, height: img.naturalHeight });
-
-            await runDetection(img);
+            setPendingImage(img);
         },
-        [runDetection],
+        [],
     );
 
     const toggleFaceSelection = useCallback((id: string) => {
@@ -192,6 +202,7 @@ export function useFaceAnonymizer() {
         setNaturalDimensions(null);
         setFaces([]);
         imageElRef.current = null;
+        setPendingImage(null);
     }, []);
 
     /** Adds a region the detector missed, in natural-image pixels. */
@@ -226,6 +237,7 @@ export function useFaceAnonymizer() {
         applyTo,
         intensity,
         status,
+        modelSaved,
         canvasRef,
         handleImageUpload,
         toggleFaceSelection,

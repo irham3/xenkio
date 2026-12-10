@@ -36,7 +36,7 @@ export default function ImageUpscalerPage() {
                 'Noise cleanup for grainy and JPEG-damaged photos',
                 'Before and after slider with a 100% view',
                 'Large photos run in blended tiles, so 12 MP images fit in memory',
-                'WebGPU with a processor fallback; works offline after the first run',
+                'WebGPU with a processor fallback; works offline once its model is downloaded',
                 'Batch upscaling with Download all (ZIP)',
                 'Images never leave your device',
             ]}
@@ -48,7 +48,7 @@ export default function ImageUpscalerPage() {
                 questions={[
                     {
                         question: 'Which model should I pick?',
-                        answer: 'Photo (Real-ESRGAN general, 4.7 MB) is quick and cleans noise and JPEG blocks; it is the default. Anime and line art (Real-ESRGAN anime 6B, 8.6 MB) keeps drawn edges and text crisp. Faithful (RealPLKSR, 14 MB) stays closest to the original and keeps faces natural, but it is slower and does not remove noise.',
+                        answer: 'Photo (Real-ESRGAN general) is quick and cleans noise and JPEG blocks; it is the default. Anime and line art (Real-ESRGAN anime 6B) keeps drawn edges and text crisp. Faithful (RealPLKSR) stays closest to the original and keeps faces natural, but it is slower and does not remove noise.',
                     },
                     {
                         question: 'Is it better than resizing in an image editor?',
@@ -56,7 +56,7 @@ export default function ImageUpscalerPage() {
                     },
                     {
                         question: 'How large can the result be?',
-                        answer: 'There is no set limit. The result has to fit in your browser memory and in one canvas, which on a desktop browser is usually well over 100 megapixels. If it does not fit, the tool says so before it starts, and Fit to width gives you a smaller result. The first run downloads the model once; after that the tool also works offline.',
+                        answer: 'There is no set limit. The result has to fit in your browser memory and in one canvas, which on a desktop browser is usually well over 100 megapixels. If it does not fit, the tool says so before it starts, and Fit to width gives you a smaller result. You download the model with a button; after that the tool also works offline.',
                     },
                     {
                         question: 'Which licences do the models use?',

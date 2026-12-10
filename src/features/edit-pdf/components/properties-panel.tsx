@@ -20,7 +20,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr';
+import { ocrDownloadId } from '@/lib/downloads';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import type { useEditPdf } from '../hooks/use-edit-pdf';
 import { cleanUrl } from '../lib/links';
 import type { LinkItem } from '../types';
@@ -493,6 +496,7 @@ function EraseOption({ editor }: { editor: Editor }) {
 
 function FindInPictures({ editor }: { editor: Editor }) {
     const [language, setLanguage] = useState<string>(OCR_LANGUAGES[0].value);
+    const languageSaved = useDownloaded(ocrDownloadId(language));
     return (
         <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -502,7 +506,9 @@ function FindInPictures({ editor }: { editor: Editor }) {
                         Text that is part of a picture or a scan is not a line you can click yet. Reading the page finds
                         it, and then it can be changed like any other line.
                     </p>
-                    <p>The first read of each language downloads its data. The file itself is never uploaded.</p>
+                    <p>
+                        Each language is a separate download that you start yourself. The file itself is never uploaded.
+                    </p>
                 </InfoDialog>
             </div>
             <select
@@ -522,7 +528,7 @@ function FindInPictures({ editor }: { editor: Editor }) {
                 type="button"
                 variant="outline"
                 className="w-full"
-                disabled={editor.isScanning || !editor.runs}
+                disabled={editor.isScanning || !editor.runs || !languageSaved}
                 onClick={() => void editor.scanImages(language)}
             >
                 {editor.isScanning
@@ -531,6 +537,7 @@ function FindInPictures({ editor }: { editor: Editor }) {
                       ? 'Read this page again'
                       : 'Find text in pictures'}
             </Button>
+            <DownloadRows ids={[ocrDownloadId(language)]} compact />
         </div>
     );
 }

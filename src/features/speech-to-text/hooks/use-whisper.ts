@@ -1,7 +1,8 @@
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { whenCachingReady } from '@/lib/service-worker';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { WHISPER_SAMPLE_RATE, type WhisperModelId } from '../constants';
+import { DEFAULT_WHISPER_MODEL, WHISPER_SAMPLE_RATE, type WhisperModelId } from '../constants';
 import type { TranscriptChunk, WhisperRequest, WhisperResponse } from '../types';
 import { useLeaveGuard } from '@/lib/leave-guard';
 
@@ -38,13 +39,14 @@ async function decodeToMono16k(blob: Blob): Promise<Float32Array> {
 }
 
 /** On-device speech recognition with Whisper running in a Web Worker. Audio never leaves the tab. */
-/** `model` is null until the saved choice is known, so the wrong model is never downloaded first. */
+/** `model` is null until the saved choice is known. Nothing starts until that model is downloaded. */
 export function useWhisper(
     language: string,
     model: WhisperModelId | null,
     /** `label` names the file the text came from when several files are transcribed in a row. */
     onResult: (result: WhisperResult, label: string | null) => void,
 ) {
+    const modelSaved = useDownloaded(`whisper-${model ?? DEFAULT_WHISPER_MODEL}`) && model !== null;
     const [phase, setPhase] = useState<WhisperPhase>('idle');
     const [progress, setProgress] = useState(0);
     const [transcribeProgress, setTranscribeProgress] = useState(0);
@@ -81,15 +83,14 @@ export function useWhisper(
     }, []);
 
     useEffect(() => {
-        if (!model) return;
-        const downloads = fileProgressRef.current;
+        if (!model || !modelSaved) return;
+        const files = fileProgressRef.current;
         let worker: Worker | undefined;
         let disposed = false;
         const handleMessage = (event: MessageEvent<WhisperResponse>) => {
             const message = event.data;
             switch (message.type) {
                 case 'progress': {
-                    const files = fileProgressRef.current;
                     files.set(message.file, { loaded: message.loaded, total: message.total });
                     let loaded = 0;
                     let total = 0;
@@ -128,8 +129,7 @@ export function useWhisper(
                 }
             }
         };
-        // The worker starts after the offline cache is active, then downloads the model right away
-        // so it is saved for offline use before the user records or uploads anything.
+        // The worker starts after the offline cache is active, then reads the saved model.
         const ready = whenCachingReady().then(() => {
             worker = new Worker(new URL('../lib/whisper.worker.ts', import.meta.url), { type: 'module' });
             worker.onmessage = handleMessage;
@@ -139,8 +139,8 @@ export function useWhisper(
         });
         workerRef.current = ready;
         return () => {
-            // Back to "downloading" for whichever model is chosen next.
-            downloads.clear();
+            // Back to "starting" for whichever model is chosen next.
+            files.clear();
             setProgress(0);
             setDevice(null);
             setIsPreloading(true);
@@ -152,12 +152,12 @@ export function useWhisper(
             recorderRef.current?.stop();
             stopStream();
         };
-    }, [model, stopStream]);
+    }, [model, modelSaved, stopStream]);
 
     /** Transcribes one recording or file and resolves once its text has been delivered or it has failed. */
     const transcribe = useCallback(
         async (blob: Blob, label: string | null = null): Promise<void> => {
-            if (!model) return;
+            if (!model || !modelSaved) return;
             setPhase('decoding');
             setTranscribeProgress(0);
             let audio: Float32Array;
@@ -180,7 +180,7 @@ export function useWhisper(
                 worker.postMessage(request, [audio.buffer]);
             });
         },
-        [language, model],
+        [language, model, modelSaved],
     );
 
     /** Transcribes files one after another; the model handles one at a time. */
@@ -238,7 +238,8 @@ export function useWhisper(
         progress,
         transcribeProgress,
         device,
-        isPreloading,
+        isPreloading: modelSaved && isPreloading,
+        modelSaved,
         startRecording,
         stopRecording,
         transcribeFiles,

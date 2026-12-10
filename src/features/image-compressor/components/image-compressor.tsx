@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { CompareSlider } from '@/features/background-remover/components/compare-slider';
 import { encodeMozjpeg } from '../lib/mozjpeg';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { findQualityForTarget } from '../lib/target-size';
 import { runPool } from '@/lib/pool';
 
@@ -143,7 +144,7 @@ export function ImageCompressor() {
                     initialQuality: quality,
                     fileType: type,
                 });
-            // MozJPEG makes smaller JPEGs than the browser at the same picture quality; the browser's encoder is the fallback.
+            // A downloaded MozJPEG makes smaller JPEGs at the same picture quality; the browser's encoder is the fallback.
             const encode = async (quality: number) => {
                 if (type !== 'image/jpeg') return browserEncode(quality);
                 try {
@@ -516,6 +517,11 @@ export function ImageCompressor() {
                                             black. Choose WebP to keep them.
                                         </p>
                                     )}
+                                {(outputChoice === 'image/jpeg' ||
+                                    (outputChoice === 'same' &&
+                                        images.some((i) => i.originalFile.type === 'image/jpeg'))) && (
+                                    <DownloadRows ids={['mozjpeg']} compact />
+                                )}
                             </div>
 
                             <details className="group/adv space-y-3">

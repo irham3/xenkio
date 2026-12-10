@@ -1,4 +1,5 @@
 import type { HandDetector } from '@tensorflow-models/hand-pose-detection';
+import { assertDownloaded } from '@/lib/downloads';
 import { whenCachingReady } from '@/lib/service-worker';
 import { createSwipeTracker } from './swipe-tracker';
 import type { GestureDirection } from '../types';
@@ -15,8 +16,10 @@ export interface GestureHandlers {
     onError: (message: string) => void;
 }
 
-/** TensorFlow.js is only downloaded once gestures are switched on. */
+/** TensorFlow.js is only loaded once gestures are switched on, with the downloaded hand model. */
 async function createHandDetector(): Promise<HandDetector> {
+    await assertDownloaded('hand');
+    await whenCachingReady();
     const [tf, handPoseDetection] = await Promise.all([
         import('@tensorflow/tfjs-core'),
         import('@tensorflow-models/hand-pose-detection'),
@@ -32,21 +35,6 @@ async function createHandDetector(): Promise<HandDetector> {
         modelType: 'lite',
         maxHands: 1,
     });
-}
-
-let warmed = false;
-
-/** Downloads TensorFlow.js and the hand model without the camera, so gestures also work offline. Rejects on failure. */
-export async function warmHandModel(): Promise<void> {
-    if (warmed) return;
-    warmed = true;
-    try {
-        await whenCachingReady();
-        (await createHandDetector()).dispose();
-    } catch (error) {
-        warmed = false;
-        throw error;
-    }
 }
 
 function describeCameraError(err: unknown): string {
@@ -130,7 +118,7 @@ export function startGestureSession(video: HTMLVideoElement, handlers: GestureHa
             }
             detector = created;
         } catch (err) {
-            fail('The hand tracking model could not be loaded. It needs WebGL and a network connection.', err);
+            fail('The hand tracking model did not start. It needs WebGL. If this repeats, remove the download and add it again.', err);
             return;
         }
 

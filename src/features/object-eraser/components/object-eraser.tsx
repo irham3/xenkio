@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
 import { useWindowDrop } from '@/hooks/use-window-drop';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { save } from '@/lib/batch-download';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { cn } from '@/lib/utils';
@@ -85,7 +86,7 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
                 <p className="min-w-0 flex-1 text-sm text-ink">
                     {download && download.loaded < download.total ? (
                         <>
-                            Downloading the model{' '}
+                            Loading the model{' '}
                             <span className="font-mono text-xs text-gray-600">
                                 {megabytes(download.loaded)} of {megabytes(download.total)}
                             </span>
@@ -392,7 +393,7 @@ export function ObjectEraser() {
                             <Button
                                 className="h-12 px-8"
                                 variant={marked || !eraser.hasErased ? 'default' : 'outline'}
-                                disabled={!marked || busy || Boolean(compare)}
+                                disabled={!marked || busy || Boolean(compare) || !eraser.modelReady}
                                 onClick={() => void eraser.erase()}
                             >
                                 Erase
@@ -420,8 +421,7 @@ export function ObjectEraser() {
                                 : eraser.hasErased
                                   ? 'Paint again to touch up what is left.'
                                   : 'Paint, box or lasso what you want gone.'}{' '}
-                            {!eraser.modelReady &&
-                                `The first erase downloads ${megabytes(ERASE_MODELS[model].bytes)} once.`}
+                            {!eraser.modelReady && `Download the ${ERASE_MODELS[model].label} model below first.`}
                         </p>
                         <details className="border-t border-dashed border-gray-200 pt-2">
                             <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink">
@@ -443,18 +443,18 @@ export function ObjectEraser() {
                                                 checked={model === id}
                                                 onChange={() => eraser.setModel(id)}
                                             />
-                                            <span className="flex items-baseline justify-between gap-3">
-                                                <span className="text-sm font-medium text-ink">{option.label}</span>
-                                                <span className="font-mono text-xs text-gray-600">
-                                                    {megabytes(option.bytes)}
-                                                </span>
-                                            </span>
+                                            <span className="block text-sm font-medium text-ink">{option.label}</span>
                                             <span className="mt-0.5 block text-xs text-gray-600">{option.hint}</span>
                                         </label>
                                     );
                                 })}
                             </fieldset>
                         </details>
+                        <DownloadRows
+                            ids={Object.keys(ERASE_MODELS).map((id) => `erase-${id}`)}
+                            compact
+                            className="border-t border-dashed border-gray-200 pt-4"
+                        />
                     </section>
 
                     {eraser.hasErased && (
@@ -467,6 +467,7 @@ export function ObjectEraser() {
                                 value={format}
                                 onChange={setFormat}
                             />
+                            {format === 'image/jpeg' && <DownloadRows ids={['mozjpeg']} compact />}
                             {format !== 'image/png' && (
                                 <div className="space-y-2">
                                     <div className="flex items-baseline justify-between">

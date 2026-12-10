@@ -29,7 +29,7 @@ export default function ImageToTextPage() {
                 'Many images at once',
                 'Indonesian, English and nine more languages',
                 'Copy text or download .txt',
-                'Works offline after the first read of a language',
+                'Works offline once a language is downloaded',
                 '100% client-side: images are never uploaded',
             ]}
             tool={<ImageToText />}

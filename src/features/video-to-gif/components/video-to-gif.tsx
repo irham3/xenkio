@@ -11,6 +11,7 @@ import { BatchList } from '@/components/tools/batch-list';
 import { GifCompare, PreviewDialog } from '@/components/tools/media-preview';
 import { downloadAll } from '@/lib/batch-download';
 import { useLeaveGuard } from '@/lib/leave-guard';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { useFFmpegEngine } from '@/features/video-compressor/hooks/use-ffmpeg-engine';
 import { GifPreview } from './gif-preview';
 import { useVideoToGif } from '../hooks/use-video-to-gif';
@@ -66,7 +67,7 @@ function DoneSummary({ result, file }: { result: GifResult; file: File }) {
 
 // ─── Main Component ───
 export function VideoToGif() {
-    const { loaded, error: ffmpegError, downloadProgress } = useFFmpegEngine();
+    const { loaded, error: ffmpegError } = useFFmpegEngine();
     const [settings, setSettings] = useState<GifSettings>(DEFAULT_GIF_SETTINGS);
     const [activePreset, setActivePreset] = useState(1); // Medium
     const { items, add, start, reset, remove, retry, cancelOne, cancelAll, clear, isBusy, idleCount, done } =
@@ -99,54 +100,18 @@ export function VideoToGif() {
             'gifs.zip',
         );
 
-    // ─── Loading FFmpeg ───
-    if (!loaded) {
-        return (
-            <div className="w-full max-w-3xl mx-auto">
-                <div className="panel p-8 sm:p-12">
-                    <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        {ffmpegError ? (
-                            <>
-                                <WarningCircle className="w-10 h-10 text-error-600" weight="bold" />
-                                <p className="text-error-600 text-sm">{ffmpegError}</p>
-                                <button
-                                    type="button"
-                                    onClick={() => window.location.reload()}
-                                    className="btn-secondary text-sm"
-                                >
-                                    Reload page
-                                </button>
-                            </>
-                        ) : (
-                            <>
-                                <div className="relative">
-                                    <div className="animate-spin rounded-full h-12 w-12 border-2 border-gray-200 border-t-primary-600" />
-                                </div>
-                                <div className="space-y-1">
-                                    <p className="text-sm font-medium text-gray-700">
-                                        {downloadProgress?.label || 'Initializing...'}
-                                    </p>
-                                    {downloadProgress && (
-                                        <div className="w-48 h-1.5 bg-gray-100 rounded-full overflow-hidden mx-auto">
-                                            <div
-                                                className="h-full bg-primary-500 rounded-full transition-[width] duration-500"
-                                                style={{ width: `${downloadProgress.overallPercent}%` }}
-                                            />
-                                        </div>
-                                    )}
-                                    <p className="text-xs text-gray-500">Loading video engine (~5MB)</p>
-                                </div>
-                            </>
-                        )}
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
     // ─── Main UI ───
     return (
         <div className="w-full space-y-5">
+            <div className="panel p-4 sm:p-5">
+                <DownloadRows ids={['ffmpeg']} />
+                {ffmpegError && (
+                    <p role="alert" className="mt-3 flex items-center gap-2 text-sm text-error-600">
+                        <WarningCircle className="size-4 shrink-0" weight="bold" aria-hidden="true" />
+                        {ffmpegError}
+                    </p>
+                )}
+            </div>
             <div
                 {...getRootProps()}
                 className={cn(
@@ -187,7 +152,7 @@ export function VideoToGif() {
                             </button>
                         ) : (
                             idleCount > 0 && (
-                                <button type="button" onClick={start} className="btn-primary w-full">
+                                <button type="button" onClick={start} disabled={!loaded} className="btn-primary w-full">
                                     <ImageIcon weight="bold" className="w-4 h-4" aria-hidden="true" />
                                     {idleCount === 1 ? 'Convert 1 video to GIF' : `Convert ${idleCount} videos to GIF`}
                                 </button>

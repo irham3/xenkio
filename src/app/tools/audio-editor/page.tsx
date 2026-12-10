@@ -70,10 +70,10 @@ export default function AudioEditorPage() {
                                 </li>
                                 <li>
                                     WAV export and most edits need nothing extra. MP3, M4A, Ogg, FLAC, speed and
-                                    loudness use an audio engine (ffmpeg) that downloads once, about 7 MB.
+                                    loudness use an audio engine (ffmpeg) that you download with a button.
                                 </li>
                                 <li>
-                                    Noise reduction (RNNoise, about 3 MB once) is made for speech. It can thin out
+                                    Noise reduction (RNNoise, a small separate download) is made for speech. It can thin out
                                     music, so undo it if it does.
                                 </li>
                                 <li>

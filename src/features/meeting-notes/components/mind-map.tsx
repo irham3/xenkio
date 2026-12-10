@@ -23,6 +23,9 @@ function link(node: MapNode): string {
     return `M${from.x} ${from.y}C${middle} ${from.y} ${middle} ${to.y} ${to.x} ${to.y}`;
 }
 
+/** Small enough to show the whole width on a phone. */
+const MIN_ZOOM = 0.4;
+
 interface MindMapProps {
     tree: OutlineNode;
     /** Jumps to the moment a note came from. */
@@ -39,7 +42,7 @@ export function MindMap({ tree, onSelect }: MindMapProps) {
     /** Opens the map shrunk to the width of its box, as far as it stays readable. */
     const fit = useCallback((box: HTMLDivElement | null) => {
         const drawing = box?.querySelector('svg')?.viewBox.baseVal;
-        if (box && drawing?.width) setZoom(Math.max(0.5, Math.min(1, box.clientWidth / drawing.width)));
+        if (box && drawing?.width) setZoom(Math.max(MIN_ZOOM, Math.min(1, box.clientWidth / drawing.width)));
     }, []);
 
     const activate = (node: MapNode) => {
@@ -77,7 +80,7 @@ export function MindMap({ tree, onSelect }: MindMapProps) {
     return (
         <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-                <Button variant="outline" size="sm" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}>
+                <Button variant="outline" size="sm" onClick={() => setZoom((z) => Math.max(MIN_ZOOM, z - 0.25))}>
                     <Minus className="size-4" weight="bold" />
                     <span className="sr-only">Zoom out</span>
                 </Button>

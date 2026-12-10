@@ -91,7 +91,10 @@ export function parseOutline(markdown: string, title: string): OutlineNode {
             depth = headingDepth + 1;
             text = line;
         }
-        text = text.replace(/\*\*|__|`/g, '').trim();
+        text = text
+            .replace(/\*\*|__|`/g, '')
+            .replace(/\*([^*]+)\*/g, '$1')
+            .trim();
         if (!text) continue;
         const node: OutlineNode = { text, children: [] };
         stack = stack.filter((entry) => entry.depth < depth);
@@ -117,4 +120,9 @@ export function findSource(text: string, segments: Segment[]): Segment | null {
         }
     }
     return best;
+}
+
+/** A reply without the model's own reasoning, also while that reasoning is still being written. */
+export function visibleReply(text: string): string {
+    return text.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trimStart();
 }

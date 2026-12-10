@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SAMPLE_RATE } from './audio';
-import { parseOutline } from './notes';
+import { parseOutline, visibleReply } from './notes';
 import { localModels, readReply } from './ollama';
 import { Segmenter, type Utterance } from './segmenter';
 import { clusterVoices } from './speakers';
@@ -30,6 +30,7 @@ describe('meeting notes', () => {
         expect(tree.children.map((c) => c.text)).toEqual(['Topics', 'Tasks']);
         expect(tree.children[0].children[0]).toEqual({ text: 'Login', children: [{ text: 'done', children: [] }] });
         expect(parseOutline('**Topics**  \n- Login', 'Meeting').children[0].children[0].text).toBe('Login');
+        expect(parseOutline('- *by Friday*', 'Meeting').children[0].text).toBe('by Friday');
     });
 
     it('offers only Ollama models that run here and joins a streamed reply', async () => {
@@ -64,5 +65,12 @@ describe('meeting models', () => {
         expect(ids(requiredModels({ live: base, final: base, separateSpeakers: false }, 'record'))).toEqual([
             'whisper-fast',
         ]);
+    });
+});
+
+describe('visibleReply', () => {
+    it('hides reasoning, finished or not', () => {
+        expect(visibleReply('<think>\nplan</think>\n\n## Topics')).toBe('## Topics');
+        expect(visibleReply('<think>\nstill thinking')).toBe('');
     });
 });

@@ -71,6 +71,7 @@ export async function stampFile(
     if (signal.aborted) throw abortError();
     const stamper = await prepare(doc, file.name, offset);
     const pages = doc.getPages();
+    if (pages.length === 0) throw new Error('The PDF has no pages.');
     let stampedPages = 0;
     for (let i = 0; i < pages.length; i++) {
         if (stampPage(doc, pages[i], stamper, i, pages.length)) stampedPages++;

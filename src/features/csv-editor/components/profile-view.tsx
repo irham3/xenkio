@@ -94,7 +94,7 @@ function ProfileCard({ profile, onCast }: { profile: ColumnProfile; onCast: Prof
                 </div>
             )}
             {profile.histogram.length === 0 && profile.min !== null && (
-                <p className="truncate text-sm text-gray-600">
+                <p className="text-sm wrap-anywhere text-gray-600">
                     From <span className="font-mono text-ink">{profile.min}</span> to{' '}
                     <span className="font-mono text-ink">{profile.max}</span>
                 </p>
@@ -187,7 +187,7 @@ export function ProfileView({ engine, table, version, onCast }: ProfileViewProps
                     ? `Profiling column ${profiles.length + 1} of ${table.columns.length}`
                     : `${table.columns.length} columns profiled over ${table.rows.toLocaleString()} ${plural(table.rows, 'row')}`}
             </p>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {profiles.map((profile) => (
                     <ProfileCard key={profile.name} profile={profile} onCast={onCast} />
                 ))}

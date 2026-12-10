@@ -43,7 +43,7 @@ export function formatOf(fileName: string): SourceFormat | null {
     return null;
 }
 
-function readerSql(source: SourceFile): string {
+function readerSql(source: SourceFile, extra: string[] = []): string {
     const path = str(source.path);
     if (source.format === 'parquet') return `read_parquet(${path})`;
     if (source.format === 'json') return `read_json_auto(${path})`;
@@ -51,12 +51,34 @@ function readerSql(source: SourceFile): string {
     const options = [`encoding = ${str(source.read.encoding)}`];
     if (source.read.delimiter) options.push(`delim = ${str(source.read.delimiter)}`);
     if (source.read.header !== 'auto') options.push(`header = ${source.read.header === 'yes'}`);
-    return `read_csv(${path}, ${options.join(', ')})`;
+    return `read_csv(${path}, ${[...options, ...extra].join(', ')})`;
 }
 
-/** Same reader, tolerant of rows with a different number of fields. Used after a strict read fails. */
-function lenientCsvSql(source: SourceFile): string {
-    return readerSql(source).replace(/\)$/, ', strict_mode = false, null_padding = true, ignore_errors = true)');
+/** Tolerates rows with a different number of fields. Used after a strict read fails. */
+const LENIENT = ['strict_mode = false', 'null_padding = true', 'ignore_errors = true'];
+
+/** Whole parts of 16 digits or more do not fit a floating-point number exactly. */
+const LONG_NUMBER = str('[+-]?[0-9]{16,}([.][0-9]*)?');
+
+/**
+ * Reads again, as text, the columns whose long numbers were rounded to floating point, so account
+ * and order numbers are exported with every digit.
+ */
+async function keepLongNumbers(engine: Engine, source: SourceFile, name: string, extra: string[]): Promise<void> {
+    const doubles = await engine.rows<{ column_name: string }>(
+        `SELECT column_name FROM duckdb_columns() WHERE table_name = ${str(name)} AND data_type = 'DOUBLE'`,
+    );
+    if (doubles.length === 0) return;
+    const checks = doubles.map(
+        ({ column_name }, i) => `bool_or(regexp_full_match(trim(${ident(column_name)}), ${LONG_NUMBER})) AS c${i}`,
+    );
+    const text = readerSql(source, [...new Set([...extra, 'all_varchar = true', 'ignore_errors = true'])]);
+    const [found] = await engine.rows<Record<string, boolean | null>>(`SELECT ${checks.join(', ')} FROM ${text}`);
+    const long = doubles.filter((_, i) => found?.[`c${i}`]);
+    if (long.length === 0) return;
+    const types = long.map(({ column_name }) => `${str(column_name)}: 'VARCHAR'`).join(', ');
+    const typed = readerSql(source, [...extra, `types = {${types}}`]);
+    await engine.run(`CREATE OR REPLACE TABLE ${ident(name)} AS SELECT * FROM ${typed}`);
 }
 
 /** Loads `source` into table `name`. Returns a note when rows had to be read leniently. */
@@ -64,11 +86,13 @@ export async function loadTable(engine: Engine, source: SourceFile, name: string
     if (source.format === 'xlsx') await engine.useExtension('excel');
     try {
         await engine.run(`CREATE OR REPLACE TABLE ${ident(name)} AS SELECT * FROM ${readerSql(source)}`);
+        if (source.format === 'csv') await keepLongNumbers(engine, source, name, []);
         return null;
     } catch (error) {
         if (source.format !== 'csv' || !(error instanceof Error) || !/CSV|sniff|column/i.test(error.message))
             throw error;
-        await engine.run(`CREATE OR REPLACE TABLE ${ident(name)} AS SELECT * FROM ${lenientCsvSql(source)}`);
+        await engine.run(`CREATE OR REPLACE TABLE ${ident(name)} AS SELECT * FROM ${readerSql(source, LENIENT)}`);
+        await keepLongNumbers(engine, source, name, LENIENT);
         return 'Some lines did not match the header. They were padded with empty cells or skipped.';
     }
 }

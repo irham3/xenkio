@@ -165,26 +165,29 @@ export function PageView({
                         <Plus className="mr-1 size-4" weight="bold" aria-hidden="true" />
                         Add box
                     </Button>
-                    <button
-                        type="button"
-                        className={tool}
-                        aria-label="Undo"
-                        title="Undo (Ctrl+Z)"
-                        disabled={!api.canUndo}
-                        onClick={api.undo}
-                    >
-                        <ArrowCounterClockwise className="size-5" weight="bold" aria-hidden="true" />
-                    </button>
-                    <button
-                        type="button"
-                        className={tool}
-                        aria-label="Redo"
-                        title="Redo (Ctrl+Shift+Z)"
-                        disabled={!api.canRedo}
-                        onClick={api.redo}
-                    >
-                        <ArrowClockwise className="size-5" weight="bold" aria-hidden="true" />
-                    </button>
+                    {/* One group, so Redo never wraps away from Undo on a narrow screen. */}
+                    <div className="flex gap-1">
+                        <button
+                            type="button"
+                            className={tool}
+                            aria-label="Undo"
+                            title="Undo (Ctrl+Z)"
+                            disabled={!api.canUndo}
+                            onClick={api.undo}
+                        >
+                            <ArrowCounterClockwise className="size-5" weight="bold" aria-hidden="true" />
+                        </button>
+                        <button
+                            type="button"
+                            className={tool}
+                            aria-label="Redo"
+                            title="Redo (Ctrl+Shift+Z)"
+                            disabled={!api.canRedo}
+                            onClick={api.redo}
+                        >
+                            <ArrowClockwise className="size-5" weight="bold" aria-hidden="true" />
+                        </button>
+                    </div>
                 </div>
             </div>
 

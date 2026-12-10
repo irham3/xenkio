@@ -52,7 +52,8 @@ export function CsvEditor() {
     const { addFiles, undo, redo, undoLabel, redoLabel, version } = studio;
 
     const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
-        onDrop: (files) => void addFiles(files),
+        // Rejected files are passed on too, so the person is told why nothing opened.
+        onDrop: (files, rejected) => void addFiles([...files, ...rejected.map(({ file }) => file)]),
         noClick: true,
         noKeyboard: true,
         multiple: true,

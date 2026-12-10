@@ -59,12 +59,18 @@ export const PACK_ITEMS: PackItem[] = [
     {
         id: 'video-engine',
         label: 'Video engine (FFmpeg)',
-        tools: 'Video to GIF',
+        tools: 'Video to GIF, Video Editor, Audio Editor, Extract Audio',
         run: () =>
             import('@/features/video-compressor/lib/ffmpeg').then(async (m) => {
                 await m.getFFmpeg();
                 m.terminateFFmpeg();
             }),
+    },
+    {
+        id: 'csv-engine',
+        label: 'Database engine (DuckDB)',
+        tools: 'CSV Editor',
+        run: () => import('@/features/csv-editor/lib/prefetch').then((m) => m.prefetchCsvEngine()),
     },
     {
         id: 'ocr',

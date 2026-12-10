@@ -23,7 +23,7 @@ import { verifyOutput } from '../lib/verify';
 import type { BoxColor, ExportState, LoadedPdf, Method, Quality, RedactBox } from '../types';
 
 export const PASSWORD_MESSAGE =
-    'This PDF is password protected. Remove the password with Unlock PDF, then open the copy here.';
+    'This PDF is password protected. Remove the password with Protect / Unlock PDF, then open the copy here.';
 const DAMAGED_MESSAGE =
     'This file could not be read as a PDF. It may be damaged: open it in another app, save a new copy and try that.';
 
@@ -112,6 +112,7 @@ export function useRedactPdf() {
             const task = pdfjs.getDocument({ data: bytes.slice() });
             try {
                 const pdf = await task.promise;
+                if (pdf.numPages === 0) throw new Error('The PDF has no pages.');
                 // pdf-lib builds the result, so it has to be able to read the file too.
                 await PDFDocument.load(bytes, { updateMetadata: false });
                 const pages = [];

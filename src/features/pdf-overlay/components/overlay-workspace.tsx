@@ -142,7 +142,8 @@ export function OverlayWorkspace({
     });
 
     const finished = done.flatMap(({ file, result }) =>
-        result ? [{ name: outputName(file), blob: result.blob }] : [],
+        // A file with nothing stamped would be an unchanged copy, so it is not offered.
+        result && result.stampedPages > 0 ? [{ name: outputName(file), blob: result.blob }] : [],
     );
     const encrypted = items.some((item) => item.status === 'error' && item.error === ENCRYPTED_MESSAGE);
     const working = items.filter((item) => item.status === 'queued' || item.status === 'processing').length;

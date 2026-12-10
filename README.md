@@ -31,7 +31,7 @@
 
 ## What it is
 
-Xenkio is a static web app with 130 tools. There is no account, no paid tier and no application server: your browser does the work, so the files you open are processed on your own device.
+Xenkio is a static web app with 144 tools. There is no account, no paid tier and no application server: your browser does the work, so the files you open are processed on your own device.
 
 Most online PDF and image sites upload your file to their server, cap how many files you can process, and ask for an account or a subscription past that. Xenkio does the same jobs in the tab, with no limit, and you can run your own copy with one Docker command.
 
@@ -41,11 +41,11 @@ Most online PDF and image sites upload your file to their server, cap how many f
 
 | Category | Tools | Examples |
 |---|---:|---|
-| Developer tools | 24 | JSON formatter, JWT debugger, regex tester, cron generator |
-| Media and images | 20 | Compress, resize, background remover, video compressor |
+| Media and images | 26 | Compress, resize, background remover, video editor, AI upscaler |
+| Developer tools | 25 | JSON formatter, CSV editor, JWT debugger, regex tester |
+| PDF and documents | 22 | Merge, split, organize pages, redact, sign, PDF to Word |
 | Text utilities | 18 | Diff checker, case converter, Markdown editor, word counter |
-| PDF and documents | 16 | Merge, split, compress, sign, PDF to Word |
-| Security and privacy | 13 | Password generator, text encryptor, hashes, TOTP |
+| Security and privacy | 14 | Password generator, text encryptor, hashes, TOTP |
 | Design tools | 13 | Palettes, gradients, contrast checker, flexbox generator |
 | Web and SEO | 13 | Meta tags, sitemap, schema markup, DNS lookup |
 | Calculators | 13 | Age, BMI, unit, subnet, scientific |
@@ -60,7 +60,8 @@ Most tools make no request with your input. The exceptions are listed here so yo
 
 | Tool | Downloads from |
 |---|---|
-| Video compressor | jsDelivr or unpkg (FFmpeg) |
+| Video compressor, video to GIF, video editor, audio editor, extract audio | jsDelivr or unpkg (FFmpeg) |
+| AI image upscaler | jsDelivr (runtime; the models come from this site) |
 | PDF to Word, Doc to Markdown | jsDelivr and PyPI (Pyodide and Python packages), plus OCR data for scanned PDFs |
 | Edit PDF (only when reading text in pictures) | OCR language data, as for scanned PDFs in PDF to Word |
 | Background remover, speech to text | Hugging Face (models) |

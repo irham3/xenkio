@@ -255,8 +255,9 @@ export function useStudio() {
                         if (note) setNotice({ tone: 'info', text: note });
                         last = name;
                     } catch (error) {
-                        await engine.dropFile(path);
                         setNotice(explain(error, file.name));
+                        // The engine may still hold a file it failed to read; that must not hide the reason.
+                        await engine.dropFile(path).catch(() => undefined);
                     }
                 });
             }

@@ -61,7 +61,7 @@ export function TableBar({
                         <span
                             className={cn(
                                 'font-mono text-xs tabular-nums',
-                                entry.name === active ? 'text-white/80' : 'text-gray-600',
+                                entry.name === active ? 'text-white/80' : 'text-gray-700',
                             )}
                         >
                             {entry.rows.toLocaleString()}

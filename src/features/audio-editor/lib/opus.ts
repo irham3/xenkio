@@ -32,7 +32,8 @@ export async function encodeOpusInBrowser(
     const output = new Output({ format: new OggOutputFormat(), target });
     const source = new AudioSampleSource({
         codec: 'opus',
-        quality: new Quality(bitrate),
+        // A bare number would be read as a quality level, not as bits per second.
+        quality: new Quality({ bitrate }),
         transform: pcm.sampleRate === OPUS_RATE ? undefined : { sampleRate: OPUS_RATE },
     });
     output.addAudioTrack(source);

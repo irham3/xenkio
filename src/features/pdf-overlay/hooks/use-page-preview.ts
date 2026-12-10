@@ -46,7 +46,11 @@ export function usePagePreview({
         let cancelled = false;
         file.arrayBuffer()
             .then((bytes) => loadPdfDocument(bytes, { updateMetadata: false }))
-            .then((doc) => !cancelled && setLoaded({ file, doc }))
+            .then((doc) => {
+                // pdf-lib opens some damaged files and only fails once the pages are read.
+                if (doc.getPageCount() === 0) throw new Error('The PDF has no pages.');
+                if (!cancelled) setLoaded({ file, doc });
+            })
             .catch((error: unknown) => !cancelled && setLoaded({ file, error: describeStampError(error) }));
         return () => {
             cancelled = true;

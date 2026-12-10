@@ -29,7 +29,9 @@ export async function loadPdfDocument(data: ArrayBuffer, options: LoadOptions = 
 }
 
 export function describeLoadError(error: unknown): string {
-    return error instanceof EncryptedFileError ? 'password protected or restricted' : 'damaged or not a PDF';
+    return error instanceof EncryptedFileError
+        ? 'password protected or restricted, remove that with Protect / Unlock PDF first'
+        : 'damaged or not a PDF';
 }
 
 interface InternalLink {

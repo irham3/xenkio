@@ -75,7 +75,7 @@ interface PageCardBodyProps extends PageCardProps {
 }
 
 const actionClass =
-    'relative grid size-8 place-items-center rounded-full border border-gray-200 bg-surface text-gray-600 shadow-soft transition-colors after:absolute after:-inset-1.5 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary cursor-pointer';
+    'relative grid size-8 place-items-center rounded-full border border-gray-200 bg-surface text-gray-600 shadow-soft transition-colors after:absolute after:-inset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary cursor-pointer';
 
 export function PageCardBody({
     page,

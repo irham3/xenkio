@@ -55,10 +55,21 @@ function isEngineHost(hostname) {
     return ENGINE_HOSTS.some((host) => hostname === host || hostname.endsWith('.' + host));
 }
 
+// A saved copy has no Content-Length, because the server compressed it on the way down, or keeps the
+// compressed one. Model loaders size their buffer and progress from it and warn without it.
+async function withLength(saved) {
+    if (saved.headers.has('Content-Length') && !saved.headers.has('Content-Encoding')) return saved;
+    const body = await saved.blob();
+    const headers = new Headers(saved.headers);
+    headers.delete('Content-Encoding');
+    headers.set('Content-Length', String(body.size));
+    return new Response(body, { status: saved.status, headers });
+}
+
 async function engineResponse(event) {
     const cache = await caches.open(ENGINE_CACHE);
     const hit = await cache.match(event.request, { ignoreVary: true });
-    if (hit) return hit;
+    if (hit) return withLength(hit);
     const response = await fetch(event.request);
     if (response.ok) event.waitUntil(cache.put(event.request, response.clone()));
     return response;
@@ -82,6 +93,9 @@ const STATIC_ASSETS = [
     '/manifest.webmanifest',
     '/offline.html',
     '/pdf.worker.min.mjs',
+    // The lists the build writes of what each tool and engine loads, so pages can read them offline.
+    '/offline-tools.json',
+    '/offline-engines.json',
 ];
 
 self.addEventListener('install', (event) => {

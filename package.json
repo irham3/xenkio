@@ -136,7 +136,16 @@
     "onnxruntime-node": "npm:onnxruntime-common@1.21.0",
     "sharp": "0.35.5",
     "css-what": "^8.1.0",
-    "rimraf": "^6.1.4"
+    "rimraf": "^6.1.4",
+    "eslint-plugin-import": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-react": {
+      "eslint": "$eslint"
+    }
   },
   "browserslist": [
     "chrome >= 95",

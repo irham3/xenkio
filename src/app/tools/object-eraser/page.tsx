@@ -33,7 +33,7 @@ export default function ObjectEraserPage() {
                 'Paint over what to remove, with mouse, touch or keyboard',
                 'LaMa model for quality, MI-GAN for a small, fast download',
                 'Only the area around the paint is processed; the rest of the picture is not changed',
-                'Full resolution, with soft edges where new pixels meet old',
+                'Full resolution at any size your browser can hold, with soft edges where new pixels meet old',
                 'Undo, redo, zoom and a before and after slider',
                 'Save PNG, JPEG or WebP',
                 'Images never leave your device',

@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { whenCachingReady } from '@/lib/service-worker';
 import { encodeMozjpegPixels } from '@/features/image-compressor/lib/mozjpeg';
-import { ERASE_MODELS, MAX_IMAGE_PIXELS, MAX_IMAGE_SIDE } from '../constants';
+import { ERASE_MODELS, MODEL_SIZE, STRIP_PIXELS } from '../constants';
 import type { EraseModelId, OutputFormat, Stroke, WorkerRequest, WorkerResponse } from '../types';
-import { rasterize } from '../lib/draw';
+import { modelInput, rasterize } from '../lib/draw';
 import {
     clearPending,
     EMPTY_HISTORY,
@@ -15,7 +15,7 @@ import {
     type History,
     type Patch,
 } from '../lib/history';
-import { cropFor, groupStrokes, strokeBounds } from '../lib/region';
+import { cropFor, expand, featherRadius, groupStrokes, strips, strokeBounds } from '../lib/region';
 
 export interface OpenImage {
     name: string;
@@ -37,10 +37,28 @@ export interface Activity {
 
 const EXTENSIONS: Record<OutputFormat, string> = { 'image/png': 'png', 'image/webp': 'webp', 'image/jpeg': 'jpg' };
 
+const TOO_LARGE =
+    'This picture is too large for the memory this browser gives a page. Try a computer, or a smaller copy.';
+
+const isMemoryError = (problem: unknown) =>
+    problem instanceof RangeError || (problem instanceof Error && /memory|allocat/i.test(problem.message));
+
 function context2d(canvas: HTMLCanvasElement) {
     const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (!context) throw new Error('This browser cannot open a picture this large. Try a smaller one.');
+    if (!context) throw new Error(TOO_LARGE);
     return context;
+}
+
+/** A canvas of this size, or an error: past a browser's limit it stays blank without complaining. */
+function createCanvas(width: number, height: number) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = context2d(canvas);
+    context.fillRect(width - 1, height - 1, 1, 1);
+    if (context.getImageData(width - 1, height - 1, 1, 1).data[3] !== 255) throw new Error(TOO_LARGE);
+    context.clearRect(width - 1, height - 1, 1, 1);
+    return canvas;
 }
 
 async function openImage(file: File): Promise<OpenImage> {
@@ -51,21 +69,18 @@ async function openImage(file: File): Promise<OpenImage> {
         throw new Error('This file could not be opened as an image. Try a PNG, JPEG or WebP file.');
     }
     const { width, height } = bitmap;
-    if (width * height > MAX_IMAGE_PIXELS || Math.max(width, height) > MAX_IMAGE_SIDE) {
+    try {
+        const canvas = createCanvas(width, height);
+        context2d(canvas).drawImage(bitmap, 0, 0);
+        canvas.className = 'absolute inset-0 size-full';
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', `The picture being edited: ${file.name}`);
+        return { name: file.name, width, height, canvas, originalUrl: URL.createObjectURL(file) };
+    } catch (problem) {
+        throw isMemoryError(problem) ? new Error(TOO_LARGE) : problem;
+    } finally {
         bitmap.close();
-        throw new Error(
-            `This image is ${width} × ${height}. The eraser handles up to ${MAX_IMAGE_PIXELS / 1e6} megapixels; resize it first.`,
-        );
     }
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    context2d(canvas).drawImage(bitmap, 0, 0);
-    canvas.className = 'absolute inset-0 size-full';
-    canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', `The picture being edited: ${file.name}`);
-    bitmap.close();
-    return { name: file.name, width, height, canvas, originalUrl: URL.createObjectURL(file) };
 }
 
 export async function isModelSaved(model: EraseModelId): Promise<boolean> {
@@ -153,13 +168,13 @@ export function useObjectEraser() {
         setHistory({ done: [...history.done, entry], undone: history.undone.slice(0, -1) });
     };
 
-    const fill = (request: Omit<Extract<WorkerRequest, { type: 'run' }>, 'type' | 'id'>, signal: AbortSignal) =>
-        new Promise<ArrayBuffer>((resolve, reject) => {
+    /** One message to the worker and its answer. Stopping a run means stopping the worker. */
+    const ask = (request: WorkerRequest, transfer: Transferable[], signal: AbortSignal) =>
+        new Promise<ArrayBuffer | undefined>((resolve, reject) => {
             signal.throwIfAborted();
             const worker = (workerRef.current ??= new Worker(new URL('../lib/eraser.worker.ts', import.meta.url), {
                 type: 'module',
             }));
-            const id = nextId.current++;
             const abort = () => {
                 stopWorker();
                 reject(signal.reason);
@@ -172,10 +187,10 @@ export function useObjectEraser() {
             worker.onerror = () =>
                 settle(() => {
                     stopWorker();
-                    reject(new Error('The eraser stopped. Try the Quick model, or a smaller image.'));
+                    reject(new Error('The eraser stopped. Try the Quick model, or close other tabs.'));
                 });
             worker.onmessage = ({ data }: MessageEvent<WorkerResponse>) => {
-                if (data.id !== id) return;
+                if (data.id !== request.id) return;
                 if (data.type === 'download') {
                     setActivity((a) => a && { ...a, download: { loaded: data.loaded, total: data.total } });
                 } else if (data.type === 'working') {
@@ -183,11 +198,7 @@ export function useObjectEraser() {
                 } else if (data.type === 'done') settle(() => resolve(data.pixels));
                 else settle(() => reject(new Error(data.message)));
             };
-            worker.postMessage({ type: 'run', id, ...request } satisfies WorkerRequest, [
-                request.pixels,
-                request.paint,
-                request.allPaint,
-            ]);
+            worker.postMessage(request, transfer);
         });
 
     const erase = async () => {
@@ -204,24 +215,32 @@ export function useObjectEraser() {
             const context = context2d(image.canvas);
             for (const [index, group] of groups.entries()) {
                 setActivity({ area: index + 1, areas: groups.length });
-                const box = cropFor(group.box, image.width, image.height);
-                if (box.width === 0 || box.height === 0) continue;
-                const before = context.getImageData(box.x, box.y, box.width, box.height);
-                const own = group.strokes.map((i) => strokes[i]);
-                const result = await fill(
-                    {
-                        model,
-                        width: box.width,
-                        height: box.height,
-                        pixels: before.data.slice().buffer,
-                        paint: rasterize(own, box).buffer as ArrayBuffer,
-                        allPaint: rasterize(strokes, box).buffer as ArrayBuffer,
-                    },
+                const crop = cropFor(group.box, image.width, image.height);
+                if (crop.width === 0 || crop.height === 0) continue;
+                const radius = featherRadius(crop.width, crop.height);
+                const input = modelInput(image.canvas, crop, strokes, 2 * radius, MODEL_SIZE);
+                await ask(
+                    { type: 'fill', id: nextId.current++, model, ...input },
+                    [input.image, input.hole],
                     controller.signal,
                 );
-                const after = new ImageData(new Uint8ClampedArray(result), box.width, box.height);
-                context.putImageData(after, box.x, box.y);
-                patches.push({ box, before, after });
+                const own = group.strokes.map((i) => strokes[i]);
+                // Only the paint and its soft edge can change, so only that much is read, blended and kept.
+                const target = expand(group.box, 2 * radius, image.width, image.height);
+                for (const strip of strips(target, STRIP_PIXELS)) {
+                    const padded = expand(strip, 2 * radius, image.width, image.height);
+                    const before = context.getImageData(strip.x, strip.y, strip.width, strip.height);
+                    const pixels = before.data.slice().buffer;
+                    const paint = rasterize(own, padded).buffer as ArrayBuffer;
+                    const result = await ask(
+                        { type: 'blend', id: nextId.current++, crop, strip, padded, radius, pixels, paint },
+                        [pixels, paint],
+                        controller.signal,
+                    );
+                    const after = new ImageData(new Uint8ClampedArray(result!), strip.width, strip.height);
+                    context.putImageData(after, strip.x, strip.y);
+                    patches.push({ box: strip, before, after });
+                }
             }
             setHistory((h) => push(h, { type: 'erase', patches }));
             setReady((r) => ({ ...r, [model]: true }));
@@ -229,7 +248,13 @@ export function useObjectEraser() {
             // All or nothing: areas already filled go back, and the paint stays for another try.
             applyPatches(image, patches, 'before');
             if (!controller.signal.aborted) {
-                setError(problem instanceof Error ? problem.message : 'Erasing failed. Try again.');
+                setError(
+                    isMemoryError(problem)
+                        ? TOO_LARGE
+                        : problem instanceof Error
+                          ? problem.message
+                          : 'Erasing failed. Try again.',
+                );
             }
         } finally {
             abortRef.current = null;
@@ -243,9 +268,7 @@ export function useObjectEraser() {
         let blob: Blob;
         if (format === 'image/jpeg') {
             // JPEG has no transparency: see-through pixels are laid on white, as other tools here do.
-            const flat = document.createElement('canvas');
-            flat.width = image.width;
-            flat.height = image.height;
+            const flat = createCanvas(image.width, image.height);
             const context = context2d(flat);
             context.fillStyle = '#ffffff';
             context.fillRect(0, 0, image.width, image.height);
@@ -256,7 +279,7 @@ export function useObjectEraser() {
         } else {
             const encoded = await new Promise<Blob | null>((done) => image.canvas.toBlob(done, format, quality));
             if (encoded?.type !== format) {
-                throw new Error('This browser cannot save that format. Choose PNG or JPEG.');
+                throw new Error(encoded ? 'This browser cannot save that format. Choose PNG or JPEG.' : TOO_LARGE);
             }
             blob = encoded;
         }

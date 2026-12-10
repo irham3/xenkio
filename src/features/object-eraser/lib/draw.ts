@@ -21,13 +21,42 @@ export function drawStrokes(context: Context, strokes: Stroke[], scale: number, 
     }
 }
 
-/** One byte per pixel of `crop`: 1 where a stroke covers it. */
-export function rasterize(strokes: Stroke[], crop: Box): Uint8Array {
-    const context = new OffscreenCanvas(crop.width, crop.height).getContext('2d', { willReadFrequently: true });
+function offscreen(width: number, height: number) {
+    const context = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true });
     if (!context) throw new Error('Canvas is not available in this browser.');
-    drawStrokes(context, strokes, 1, crop);
-    const { data } = context.getImageData(0, 0, crop.width, crop.height);
-    const mask = new Uint8Array(crop.width * crop.height);
+    return context;
+}
+
+/** One byte per pixel of `box`: 1 where a stroke covers it. */
+export function rasterize(strokes: Stroke[], box: Box): Uint8Array {
+    const context = offscreen(box.width, box.height);
+    drawStrokes(context, strokes, 1, box);
+    const { data } = context.getImageData(0, 0, box.width, box.height);
+    const mask = new Uint8Array(box.width * box.height);
     for (let p = 0; p < mask.length; p++) mask[p] = data[p * 4 + 3] >= 128 ? 1 : 0;
     return mask;
+}
+
+/**
+ * The crop brought to model size straight from the picture: see-through parts on white, and the painted
+ * area, grown by the soft edge, as the hole.
+ */
+export function modelInput(picture: HTMLCanvasElement, crop: Box, strokes: Stroke[], grow: number, size: number) {
+    const image = offscreen(size, size);
+    image.fillStyle = '#ffffff';
+    image.fillRect(0, 0, size, size);
+    image.imageSmoothingQuality = 'high';
+    image.drawImage(picture, crop.x, crop.y, crop.width, crop.height, 0, 0, size, size);
+    const hole = offscreen(size, size);
+    hole.setTransform(size / crop.width, 0, 0, size / crop.height, 0, 0);
+    drawStrokes(
+        hole,
+        strokes.map((s) => ({ ...s, radius: s.radius + grow })),
+        1,
+        crop,
+    );
+    return {
+        image: image.getImageData(0, 0, size, size).data.buffer,
+        hole: hole.getImageData(0, 0, size, size).data.buffer,
+    };
 }

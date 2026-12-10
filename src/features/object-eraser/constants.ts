@@ -38,9 +38,8 @@ export const ERASE_MODELS: Record<EraseModelId, EraseModel> = {
 export const MODEL_SIZE = 512;
 /** Replaced pixels kept for undo. Each takes 8 bytes (before and after), so this is about 480 MB at most. */
 export const MAX_UNDO_PIXELS = 60_000_000;
-/** Bigger pictures need more memory than a browser tab can rely on. */
-export const MAX_IMAGE_PIXELS = 40_000_000;
-export const MAX_IMAGE_SIDE = 16_384;
+/** New pixels are blended in strips of about this size, so a big picture never needs one huge buffer. */
+export const STRIP_PIXELS = 2_000_000;
 /** The painted overlay is drawn no larger than this, to spare memory on big photos. */
 export const MAX_OVERLAY_SIDE = 2048;
 export const BRUSH = { min: 8, max: 120, initial: 36 };

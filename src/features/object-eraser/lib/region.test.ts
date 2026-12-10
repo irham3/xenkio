@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { composite, cropFor, featherAlpha, groupStrokes, strokeBounds } from './region';
+import { composite, cropFor, expand, featherAlpha, groupStrokes, stripAlpha, strips, strokeBounds } from './region';
 
 describe('crop', () => {
     it('keeps a small mark at the model size and inside the picture', () => {
@@ -58,5 +58,20 @@ describe('composite', () => {
         expect(at(6, 9)[0]).toBeGreaterThan(100);
         expect(at(6, 9)[0]).toBeLessThan(200);
         expect(at(3, 9)).toEqual([100, 100, 100, 100]);
+    });
+});
+
+describe('strips', () => {
+    it('give the same soft edge as doing the whole box at once', () => {
+        const size = 40;
+        const paint = Uint8Array.from({ length: size * size }, (_, p) => ((p * 7919) % 31 === 0 ? 1 : 0));
+        const radius = 3;
+        const whole = featherAlpha(paint, size, size, radius);
+        const joined = strips({ x: 0, y: 0, width: size, height: size }, size * 7).flatMap((strip) => {
+            const padded = expand(strip, 2 * radius, size, size);
+            const part = paint.slice(padded.y * size, (padded.y + padded.height) * size);
+            return Array.from(stripAlpha(part, padded, strip, radius));
+        });
+        expect(joined).toEqual(Array.from(whole));
     });
 });

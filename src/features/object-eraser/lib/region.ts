@@ -75,6 +75,42 @@ export function cropFor(box: Box, width: number, height: number): Box {
 /** How far the new pixels fade into the old ones, in image pixels. */
 export const featherRadius = (width: number, height: number) => clamp(Math.round(Math.max(width, height) / 256), 2, 24);
 
+/** The box grown on every side, kept inside the picture. */
+export function expand(box: Box, by: number, width: number, height: number): Box {
+    const x = Math.max(0, box.x - by);
+    const y = Math.max(0, box.y - by);
+    return {
+        x,
+        y,
+        width: Math.min(width, box.x + box.width + by) - x,
+        height: Math.min(height, box.y + box.height + by) - y,
+    };
+}
+
+/** Cuts a box into rows of at most `pixels` each, top to bottom. */
+export function strips({ x, y, width, height }: Box, pixels: number): Box[] {
+    const rows = Math.max(1, Math.floor(pixels / Math.max(1, width)));
+    return Array.from({ length: Math.ceil(height / rows) }, (_, i) => ({
+        x,
+        y: y + i * rows,
+        width,
+        height: Math.min(rows, height - i * rows),
+    }));
+}
+
+/** The soft edge for one strip, worked out with enough of its surroundings that strips join without a seam. */
+export function stripAlpha(paint: Uint8Array, padded: Box, strip: Box, radius: number): Uint8Array {
+    const alpha = featherAlpha(paint, padded.width, padded.height, radius);
+    const out = new Uint8Array(strip.width * strip.height);
+    const left = strip.x - padded.x;
+    const top = strip.y - padded.y;
+    for (let row = 0; row < strip.height; row++) {
+        const start = (top + row) * padded.width + left;
+        out.set(alpha.subarray(start, start + strip.width), row * strip.width);
+    }
+    return out;
+}
+
 /** Number of set pixels within `radius` along one axis, by a running sum. */
 function slidingSum(
     from: ArrayLike<number>,

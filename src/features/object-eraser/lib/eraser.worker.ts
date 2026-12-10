@@ -1,10 +1,11 @@
 import type { InferenceSession, Tensor } from 'onnxruntime-web';
 import { ERASE_MODELS, MODEL_SIZE } from '../constants';
 import type { EraseModelId, WorkerRequest, WorkerResponse } from '../types';
-import { composite, featherAlpha, featherRadius } from './region';
+import { composite, stripAlpha } from './region';
 
 type Ort = typeof import('onnxruntime-web');
-type Run = Extract<WorkerRequest, { type: 'run' }>;
+type Fill = Extract<WorkerRequest, { type: 'fill' }>;
+type Blend = Extract<WorkerRequest, { type: 'blend' }>;
 
 const post = (message: WorkerResponse, transfer: Transferable[] = []) => self.postMessage(message, { transfer });
 
@@ -80,28 +81,8 @@ function canvas2d(width: number, height: number) {
     return context;
 }
 
-/** Draws the pixels scaled to another size, which is how crops are brought to and from the model size. */
-function resize(image: ImageData, width: number, height: number): ImageData {
-    const source = canvas2d(image.width, image.height);
-    source.putImageData(image, 0, 0);
-    const target = canvas2d(width, height);
-    target.imageSmoothingQuality = 'high';
-    target.drawImage(source.canvas, 0, 0, width, height);
-    return target.getImageData(0, 0, width, height);
-}
-
-/** The marked area as an opaque black and white picture, so scaling it down keeps thin marks. */
-function maskImage(alpha: Uint8Array, allPaint: Uint8Array, width: number, height: number): ImageData {
-    const mask = new ImageData(width, height);
-    for (let p = 0; p < alpha.length; p++) {
-        const value = alpha[p] > 0 || allPaint[p] ? 255 : 0;
-        mask.data.set([value, value, value, 255], p * 4);
-    }
-    return mask;
-}
-
 /** Runs the model on a square picture and returns its RGBA output. */
-async function inpaint(model: EraseModelId, id: number, image: ImageData, mask: ImageData): Promise<ImageData> {
+async function inpaint(model: EraseModelId, id: number, image: Uint8Array, mask: Uint8Array): Promise<ImageData> {
     const ort = await loadOrt();
     const { session, device } = await sessionFor(model, id);
     post({ type: 'working', id });
@@ -111,8 +92,8 @@ async function inpaint(model: EraseModelId, id: number, image: ImageData, mask: 
     const rgb = new Uint8Array(3 * count);
     const holes = new Uint8Array(count);
     for (let p = 0; p < count; p++) {
-        for (let c = 0; c < 3; c++) rgb[c * count + p] = image.data[p * 4 + c];
-        holes[p] = mask.data[p * 4] > 0 ? 1 : 0;
+        for (let c = 0; c < 3; c++) rgb[c * count + p] = image[p * 4 + c];
+        holes[p] = mask[p * 4 + 3] > 0 ? 1 : 0;
     }
     // LaMa takes 0..1 floats with 1 marking the hole; MI-GAN takes bytes with 0 marking it. Both answer 0..255.
     const feeds: Record<string, Tensor> = {};
@@ -150,26 +131,31 @@ async function inpaint(model: EraseModelId, id: number, image: ImageData, mask: 
     return result;
 }
 
-async function run({ id, model, width, height, pixels, paint, allPaint }: Run) {
-    const crop = new ImageData(new Uint8ClampedArray(pixels), width, height);
-    const alpha = featherAlpha(new Uint8Array(paint), width, height, featherRadius(width, height));
-    // The model sees the crop on white where it is see-through, and the transparency is kept after.
-    const seen = new ImageData(new Uint8ClampedArray(crop.data), width, height);
-    for (let i = 0; i < seen.data.length; i += 4) {
-        const a = seen.data[i + 3] / 255;
-        if (a === 1) continue;
-        for (let c = 0; c < 3; c++) seen.data[i + c] = seen.data[i + c] * a + 255 * (1 - a);
-        seen.data[i + 3] = 255;
-    }
-    const mask = maskImage(alpha, new Uint8Array(allPaint), width, height);
-    const small = resize(mask, MODEL_SIZE, MODEL_SIZE);
-    const output = await inpaint(model, id, resize(seen, MODEL_SIZE, MODEL_SIZE), small);
-    composite(crop.data, resize(output, width, height).data, alpha);
-    post({ type: 'done', id, pixels: crop.data.buffer }, [crop.data.buffer]);
+/** The model's last answer, drawn once and scaled into each strip. */
+let answer: OffscreenCanvas | null = null;
+
+async function fill({ id, model, image, hole }: Fill) {
+    const result = await inpaint(model, id, new Uint8Array(image), new Uint8Array(hole));
+    const context = canvas2d(MODEL_SIZE, MODEL_SIZE);
+    context.putImageData(result, 0, 0);
+    answer = context.canvas;
+    post({ type: 'done', id });
+}
+
+async function blend({ id, crop, strip, padded, radius, pixels, paint }: Blend) {
+    if (!answer) throw new Error('There is no answer to blend.');
+    const context = canvas2d(strip.width, strip.height);
+    context.imageSmoothingQuality = 'high';
+    // The whole answer, scaled to the crop and moved so that only this strip lands on the canvas.
+    context.drawImage(answer, crop.x - strip.x, crop.y - strip.y, crop.width, crop.height);
+    const data = new Uint8ClampedArray(pixels);
+    const generated = context.getImageData(0, 0, strip.width, strip.height).data;
+    composite(data, generated, stripAlpha(new Uint8Array(paint), padded, strip, radius));
+    post({ type: 'done', id, pixels }, [pixels]);
 }
 
 self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
-    run(data).catch((error: unknown) => {
+    (data.type === 'fill' ? fill(data) : blend(data)).catch((error: unknown) => {
         const message = error instanceof Error ? error.message : String(error);
         const memory = error instanceof RangeError || /memory|allocat/i.test(message);
         post({
@@ -178,7 +164,7 @@ self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
             message: message.startsWith('Could not download')
                 ? message
                 : memory
-                  ? 'Ran out of memory. Try the Quick model, or close other tabs and try again.'
+                  ? 'The browser ran out of memory. Try the Quick model, or close other tabs and try again.'
                   : 'Erasing failed in this browser. Try the other model.',
         });
     });

@@ -181,7 +181,10 @@ export function ObjectEraser() {
             setCompare(undefined);
             return;
         }
-        image.canvas.toBlob((blob) => blob && setCompare({ after: URL.createObjectURL(blob) }));
+        image.canvas.toBlob((blob) => {
+            if (blob) setCompare({ after: URL.createObjectURL(blob) });
+            else toast.error('This picture is too large to compare in this browser.');
+        });
     };
     const download = async () => {
         setSaving(true);
@@ -244,8 +247,8 @@ export function ObjectEraser() {
             </section>
 
             {image && (
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                    <section className="panel min-w-0 space-y-4 p-4 sm:p-6 lg:col-span-2">
+                <>
+                    <section className="panel min-w-0 space-y-4 p-4 sm:p-6">
                         <StepHeading step={2}>Paint over it, then erase</StepHeading>
                         <div className="flex flex-wrap items-center gap-2">
                             <ToolButton
@@ -338,44 +341,45 @@ export function ObjectEraser() {
                         )}
                         <div className="flex flex-wrap items-center gap-3">
                             <Button
-                                className="h-11"
-                                variant={pending.length > 0 ? 'default' : 'outline'}
+                                className="h-12 px-8"
+                                variant={pending.length > 0 || !eraser.hasErased ? 'default' : 'outline'}
                                 disabled={pending.length === 0 || busy || Boolean(compare)}
                                 onClick={() => void eraser.erase()}
                             >
                                 Erase
                             </Button>
-                            <Button
-                                variant="outline"
-                                className="h-11"
-                                disabled={pending.length === 0 || busy}
-                                onClick={eraser.clearPaint}
-                            >
-                                Clear paint
-                            </Button>
-                            <Button
-                                variant="outline"
-                                className="h-11"
-                                aria-pressed={Boolean(compare)}
-                                disabled={!compare && (!eraser.hasErased || busy)}
-                                onClick={toggleCompare}
-                            >
-                                {compare ? 'Back to editing' : 'Compare with original'}
-                            </Button>
-                            <span className="text-sm text-gray-600">
-                                {pending.length > 0
-                                    ? 'Cover the whole object, including its shadow.'
-                                    : eraser.hasErased
-                                      ? 'Paint again to touch up what is left.'
-                                      : 'Nothing painted yet.'}
-                            </span>
+                            {pending.length > 0 && (
+                                <Button variant="outline" className="h-11" disabled={busy} onClick={eraser.clearPaint}>
+                                    Clear paint
+                                </Button>
+                            )}
+                            {eraser.hasErased && (
+                                <Button
+                                    variant="outline"
+                                    className="h-11"
+                                    aria-pressed={Boolean(compare)}
+                                    disabled={busy}
+                                    onClick={toggleCompare}
+                                >
+                                    {compare ? 'Back to editing' : 'Compare with original'}
+                                </Button>
+                            )}
                         </div>
-                    </section>
-
-                    <div className="space-y-6">
-                        <section className="panel space-y-3 p-5 sm:p-6">
-                            <fieldset className="space-y-2 disabled:opacity-60" disabled={busy}>
-                                <legend className="mb-2 text-sm font-medium text-ink">Model</legend>
+                        <p className="text-sm text-gray-600">
+                            {pending.length > 0
+                                ? 'Cover the whole object, including its shadow.'
+                                : eraser.hasErased
+                                  ? 'Paint again to touch up what is left.'
+                                  : 'Drag over what you want gone.'}{' '}
+                            {!eraser.modelReady &&
+                                `The first erase downloads ${megabytes(ERASE_MODELS[model].bytes)} once.`}
+                        </p>
+                        <details className="border-t border-dashed border-gray-200 pt-2">
+                            <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink">
+                                Model: {ERASE_MODELS[model].label}
+                            </summary>
+                            <fieldset className="grid gap-2 pt-2 disabled:opacity-60 sm:grid-cols-2" disabled={busy}>
+                                <legend className="sr-only">Model</legend>
                                 {(Object.keys(ERASE_MODELS) as EraseModelId[]).map((id) => {
                                     const option = ERASE_MODELS[id];
                                     return (
@@ -401,14 +405,11 @@ export function ObjectEraser() {
                                     );
                                 })}
                             </fieldset>
-                            <p className="text-xs text-gray-600">
-                                {eraser.modelReady
-                                    ? 'This model is saved on your device.'
-                                    : `The first erase downloads ${megabytes(ERASE_MODELS[model].bytes)} once.`}
-                            </p>
-                        </section>
+                        </details>
+                    </section>
 
-                        <section className="panel space-y-5 p-5 sm:p-6">
+                    {eraser.hasErased && (
+                        <section className="panel space-y-5 p-4 sm:p-6">
                             <StepHeading step={3}>Download</StepHeading>
                             <Choice
                                 legend="Format"
@@ -438,21 +439,23 @@ export function ObjectEraser() {
                                     />
                                 </div>
                             )}
-                            <p className="font-mono text-xs text-gray-600">
-                                {image.width} × {image.height} px
-                            </p>
-                            <Button
-                                className="h-12 w-full"
-                                variant={eraser.hasErased && pending.length === 0 ? 'default' : 'outline'}
-                                disabled={!eraser.hasErased || busy || saving}
-                                onClick={() => void download()}
-                            >
-                                <DownloadSimple weight="bold" aria-hidden />
-                                {saving ? 'Saving' : 'Download'}
-                            </Button>
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                <Button
+                                    className="h-12 px-8"
+                                    variant={pending.length === 0 ? 'default' : 'outline'}
+                                    disabled={busy || saving}
+                                    onClick={() => void download()}
+                                >
+                                    <DownloadSimple weight="bold" aria-hidden />
+                                    {saving ? 'Saving' : 'Download'}
+                                </Button>
+                                <span className="font-mono text-xs text-gray-600">
+                                    {image.width} × {image.height} px
+                                </span>
+                            </div>
                         </section>
-                    </div>
-                </div>
+                    )}
+                </>
             )}
         </div>
     );

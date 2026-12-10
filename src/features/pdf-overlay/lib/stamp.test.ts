@@ -4,6 +4,8 @@ import { DEFAULT_SETTINGS as NUMBER_DEFAULTS, numberStamper } from '@/features/p
 import { DEFAULT_SETTINGS as WATERMARK_DEFAULTS, watermarkStamper } from '@/features/watermark-pdf/lib/plan';
 import { stampFile, stampPage } from './stamp';
 
+const STANDARD_FONTS = `${process.cwd()}/node_modules/pdfjs-dist/standard_fonts/`;
+
 /** Plain, rotated 90, cropped, and rotated 270 with a CropBox offset from the origin. */
 async function samplePdf() {
     const doc = await PDFDocument.create();
@@ -32,7 +34,12 @@ interface Placed {
 /** Reopens the PDF with pdf.js and returns each text run in view space (as a viewer shows the page). */
 async function textOnScreen(bytes: Uint8Array): Promise<{ runs: Placed[][]; textFirst: boolean[] }> {
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-    const doc = await pdfjs.getDocument({ data: bytes, useWorkerFetch: false, isEvalSupported: false }).promise;
+    const doc = await pdfjs.getDocument({
+        data: bytes,
+        useWorkerFetch: false,
+        isEvalSupported: false,
+        standardFontDataUrl: STANDARD_FONTS,
+    }).promise;
     const pages: Placed[][] = [];
     const textFirst: boolean[] = [];
     for (let i = 1; i <= doc.numPages; i++) {
@@ -132,7 +139,12 @@ describe('stamping rotated and cropped pages', () => {
 
         const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
         const bytes = new Uint8Array(await result.blob.arrayBuffer());
-        const doc = await pdfjs.getDocument({ data: bytes, useWorkerFetch: false, isEvalSupported: false }).promise;
+        const doc = await pdfjs.getDocument({
+            data: bytes,
+            useWorkerFetch: false,
+            isEvalSupported: false,
+            standardFontDataUrl: STANDARD_FONTS,
+        }).promise;
         expect(await doc.getPageLabels()).toEqual(['i', '1', '2', '3']);
         const printed: string[][] = [];
         let artifacts = 0;

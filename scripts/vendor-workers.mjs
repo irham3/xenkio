@@ -1,8 +1,8 @@
 // Copies workers and WebAssembly engines from node_modules into public/vendor: Tesseract (OCR), FFmpeg,
-// MozJPEG and DuckDB. Workers started from a CDN go through a blob, which the service worker cannot
+// MozJPEG, pdf.js fonts and DuckDB. Workers started from a CDN go through a blob, which the service worker cannot
 // cache, so serving them from this site is what lets these tools work offline.
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
 const target = 'public/vendor/tesseract';
@@ -29,6 +29,8 @@ for (const name of ['encode.js', 'meta.js', 'utils.js', 'codec/enc/mozjpeg_enc.j
     copyFileSync(`${mozjpegSource}/${name}`, `${mozjpegTarget}/${name}`);
 }
 copyFileSync('scripts/vendor/mozjpeg-worker.js', `${mozjpegTarget}/worker.js`);
+
+cpSync('node_modules/pdfjs-dist/standard_fonts', 'public/vendor/pdfjs/standard_fonts', { recursive: true });
 
 const mupdfTarget = 'public/vendor/mupdf';
 mkdirSync(mupdfTarget, { recursive: true });

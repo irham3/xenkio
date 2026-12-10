@@ -13,12 +13,14 @@ interface CompareViewProps {
     height: number;
     /** 'fit' shows the whole picture; 'actual' shows one output pixel per screen pixel, scrollable. */
     zoom: 'fit' | 'actual';
+    beforeAlt: string;
+    afterAlt: string;
 }
 
 const STEP = 5;
 
 /** Before and after, split by a divider that follows the pointer and the arrow keys. */
-export function CompareView({ before, after, width, height, zoom }: CompareViewProps) {
+export function CompareView({ before, after, width, height, zoom, beforeAlt, afterAlt }: CompareViewProps) {
     const [split, setSplit] = useState(50);
     const [scroll, setScroll] = useState({ left: 0, width: 0 });
     const frame = useRef<HTMLDivElement>(null);
@@ -84,21 +86,8 @@ export function CompareView({ before, after, width, height, zoom }: CompareViewP
 
     const pictures = (
         <>
-            <Image
-                src={before}
-                alt="Before: the original, enlarged by the browser"
-                fill
-                unoptimized
-                draggable={false}
-            />
-            <Image
-                src={after}
-                alt="After: upscaled"
-                fill
-                unoptimized
-                draggable={false}
-                style={{ clipPath: afterClip }}
-            />
+            <Image src={before} alt={beforeAlt} fill unoptimized draggable={false} />
+            <Image src={after} alt={afterAlt} fill unoptimized draggable={false} style={{ clipPath: afterClip }} />
         </>
     );
 

@@ -34,6 +34,15 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M29 42L41 30M34 30H41V37" w={3.2} />
         </>
     ),
+    'object-eraser': () => (
+        <>
+            <Box x={6} y={8} w={36} h={32} rx={4} o={0.35} />
+            <Hills x={9} y={22} w={22} h={15} o={0.55} />
+            <Ring x={31} y={18} r={7} w={2.4} o={0.7} />
+            <Line d="M24 41L38 27L43 32L34 41Z" w={2.6} />
+            <Shape d="M27 38L33 32L38 37L35 41H30Z" />
+        </>
+    ),
     'image-compressor': (k) => (
         <>
             <Box x={13} y={13} w={22} h={22} rx={4} />

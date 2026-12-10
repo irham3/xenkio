@@ -1,0 +1,459 @@
+'use client';
+
+import { useCallback, useEffect, useId, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useDropzone } from 'react-dropzone';
+import {
+    ArrowUUpLeft,
+    ArrowUUpRight,
+    DownloadSimple,
+    Hand,
+    MagnifyingGlassMinus,
+    MagnifyingGlassPlus,
+    PaintBrush,
+    UploadSimple,
+} from '@phosphor-icons/react/dist/ssr';
+import { toast } from 'sonner';
+import { Choice, DriveLinkImport } from '@/components/shared';
+import { CompareView } from '@/components/tools/compare-view';
+import { StepHeading } from '@/components/tools/step-heading';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { Slider } from '@/components/ui/slider';
+import { useWindowDrop } from '@/hooks/use-window-drop';
+import { save } from '@/lib/batch-download';
+import { useLeaveGuard } from '@/lib/leave-guard';
+import { cn } from '@/lib/utils';
+import { BRUSH, ERASE_MODELS, MAX_ZOOM } from '../constants';
+import type { EraseModelId, OutputFormat } from '../types';
+import { useObjectEraser, type Activity } from '../hooks/use-object-eraser';
+import { fitView, MaskEditor, type View } from './mask-editor';
+
+const MB = 1024 * 1024;
+const megabytes = (bytes: number) => `${Math.round(bytes / MB)} MB`;
+const isImage = (file: File) => file.type.startsWith('image/') || /\.(avif|bmp|gif|jpe?g|png|webp)$/i.test(file.name);
+const FORMAT_OPTIONS: [OutputFormat, string][] = [
+    ['image/png', 'PNG'],
+    ['image/jpeg', 'JPEG'],
+    ['image/webp', 'WebP'],
+];
+
+function ToolButton({
+    label,
+    onClick,
+    disabled,
+    pressed,
+    children,
+}: {
+    label: string;
+    onClick: () => void;
+    disabled?: boolean;
+    pressed?: boolean;
+    children: ReactNode;
+}) {
+    return (
+        <button
+            type="button"
+            title={label}
+            aria-label={label}
+            aria-pressed={pressed}
+            onClick={onClick}
+            disabled={disabled}
+            className={cn(
+                'grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg border border-gray-200 text-ink transition-colors hover:border-primary-600/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40',
+                pressed ? 'border-solid bg-solid text-white' : 'bg-surface',
+            )}
+        >
+            {children}
+        </button>
+    );
+}
+
+function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: () => void }) {
+    const { download, working, area, areas } = activity;
+    const percent = download ? (download.loaded / download.total) * 100 : ((area - 1) / areas) * 100;
+    return (
+        <div className="space-y-2 rounded-lg border border-gray-200 bg-surface p-4" role="status" aria-live="polite">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <p className="min-w-0 flex-1 text-sm text-ink">
+                    {download && download.loaded < download.total ? (
+                        <>
+                            Downloading the model{' '}
+                            <span className="font-mono text-xs text-gray-600">
+                                {megabytes(download.loaded)} of {megabytes(download.total)}
+                            </span>
+                        </>
+                    ) : working ? (
+                        areas > 1 ? (
+                            `Erasing area ${area} of ${areas}`
+                        ) : (
+                            'Erasing'
+                        )
+                    ) : (
+                        'Starting the model'
+                    )}
+                </p>
+                <Button size="sm" variant="outline" className="h-11" onClick={onCancel}>
+                    Cancel
+                </Button>
+            </div>
+            <Progress
+                value={percent}
+                className={cn('h-2', !download && 'motion-safe:animate-pulse')}
+                role="progressbar"
+                aria-label="Progress"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(percent)}
+            />
+        </div>
+    );
+}
+
+export function ObjectEraser() {
+    const eraser = useObjectEraser();
+    const { image, activity, pending, model, unsaved } = eraser;
+    const busy = Boolean(activity);
+    const brushId = useId();
+    const qualityId = useId();
+    const [brush, setBrush] = useState(BRUSH.initial);
+    const [tool, setTool] = useState<'paint' | 'move'>('paint');
+    const [view, setView] = useState<View>({ zoom: 1, x: 0, y: 0 });
+    const [shown, setShown] = useState<string>();
+    const [compare, setCompare] = useState<{ after: string }>();
+    const [format, setFormat] = useState<OutputFormat>('image/png');
+    const [quality, setQuality] = useState(0.9);
+    const [saving, setSaving] = useState(false);
+
+    useLeaveGuard(busy, eraser.cancel);
+    useLeaveGuard(unsaved && !busy, undefined, {
+        title: 'Leave without downloading?',
+        description: 'The erased picture has not been downloaded yet and will be lost.',
+        leave: 'Leave',
+        stay: 'Stay',
+    });
+
+    // A new picture starts fitted. Set while rendering, so the first paint is already right.
+    if (image && shown !== image.originalUrl) {
+        setShown(image.originalUrl);
+        setView(fitView(image));
+        setTool('paint');
+        setCompare(undefined);
+    }
+
+    const afterUrl = compare?.after;
+    useEffect(
+        () => () => {
+            if (afterUrl) URL.revokeObjectURL(afterUrl);
+        },
+        [afterUrl],
+    );
+
+    const { load } = eraser;
+    const addFiles = useCallback(
+        (files: File[]) => {
+            const file = files.find(isImage);
+            if (!file) {
+                toast.error('Choose an image: PNG, JPEG, WebP, AVIF, GIF or BMP.');
+                return;
+            }
+            if (unsaved && !window.confirm('Replace the picture? The erased one has not been downloaded.')) return;
+            void load(file);
+        },
+        [load, unsaved],
+    );
+    const dragging = useWindowDrop(addFiles);
+    const { getRootProps, getInputProps } = useDropzone({
+        // Rejected files are passed on too, so a wrong file gets the same message as a dropped one.
+        onDrop: (files, rejected) => addFiles([...files, ...rejected.map(({ file }) => file)]),
+        noDrag: true,
+        multiple: false,
+        accept: { 'image/*': [] },
+    });
+
+    const changeBrush = (step: number) => setBrush((b) => Math.min(BRUSH.max, Math.max(BRUSH.min, b + step)));
+    const zoomBy = (factor: number) => {
+        if (!image) return;
+        const zoom = Math.min(MAX_ZOOM, Math.max(1, view.zoom * factor));
+        setView(zoom === 1 ? fitView(image) : { ...view, zoom });
+    };
+    const toggleCompare = () => {
+        if (compare || !image) {
+            setCompare(undefined);
+            return;
+        }
+        image.canvas.toBlob((blob) => blob && setCompare({ after: URL.createObjectURL(blob) }));
+    };
+    const download = async () => {
+        setSaving(true);
+        try {
+            const file = await eraser.exportImage(format, quality);
+            save(file.blob, file.name);
+            eraser.markSaved();
+        } catch (problem) {
+            toast.error(problem instanceof Error ? problem.message : 'The file could not be saved.');
+        } finally {
+            setSaving(false);
+        }
+    };
+    const onShortcut = (event: KeyboardEvent) => {
+        if (!(event.metaKey || event.ctrlKey) || busy || compare) return;
+        const key = event.key.toLowerCase();
+        if (key === 'z' && !event.shiftKey) eraser.undo();
+        else if (key === 'y' || key === 'z') eraser.redo();
+        else return;
+        event.preventDefault();
+    };
+
+    const dropTarget = (
+        <div
+            {...getRootProps({ 'aria-label': 'Choose an image' })}
+            className={cn(
+                'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 text-center',
+                image ? 'p-4' : 'px-6 py-14 sm:py-20',
+                dragging && 'border-primary bg-primary-50',
+            )}
+        >
+            <input {...getInputProps()} />
+            {!image && <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden />}
+            <p className="text-base font-medium text-ink">
+                {dragging
+                    ? 'Drop to open the image'
+                    : image
+                      ? 'Choose another image'
+                      : 'Drop an image anywhere on this page, or click to choose'}
+            </p>
+            {!image && (
+                <p className="text-sm text-gray-600">
+                    PNG, JPEG, WebP or AVIF. Use pictures you have the right to edit; they stay on this device
+                </p>
+            )}
+        </div>
+    );
+
+    return (
+        <div className="w-full space-y-6" onKeyDown={onShortcut}>
+            <section className="space-y-4" aria-label="Image">
+                {image && <StepHeading step={1}>Image</StepHeading>}
+                {dropTarget}
+                <DriveLinkImport onFile={(file) => addFiles([file])} />
+                {eraser.error && !image && (
+                    <p role="alert" className="text-sm text-red-700">
+                        {eraser.error}
+                    </p>
+                )}
+            </section>
+
+            {image && (
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                    <section className="panel min-w-0 space-y-4 p-4 sm:p-6 lg:col-span-2">
+                        <StepHeading step={2}>Paint over it, then erase</StepHeading>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <ToolButton
+                                label="Brush"
+                                pressed={tool === 'paint'}
+                                disabled={Boolean(compare)}
+                                onClick={() => setTool('paint')}
+                            >
+                                <PaintBrush weight="bold" className="size-5" />
+                            </ToolButton>
+                            <ToolButton
+                                label="Move the picture"
+                                pressed={tool === 'move'}
+                                disabled={Boolean(compare)}
+                                onClick={() => setTool('move')}
+                            >
+                                <Hand weight="bold" className="size-5" />
+                            </ToolButton>
+                            <ToolButton label="Zoom out" disabled={view.zoom <= 1} onClick={() => zoomBy(1 / 1.5)}>
+                                <MagnifyingGlassMinus weight="bold" className="size-5" />
+                            </ToolButton>
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-11 min-w-20 font-mono text-xs"
+                                aria-label="Fit the picture"
+                                onClick={() => setView(fitView(image))}
+                            >
+                                {view.zoom === 1 ? 'Fit' : `${view.zoom.toFixed(1)}×`}
+                            </Button>
+                            <ToolButton label="Zoom in" disabled={view.zoom >= MAX_ZOOM} onClick={() => zoomBy(1.5)}>
+                                <MagnifyingGlassPlus weight="bold" className="size-5" />
+                            </ToolButton>
+                            <span className="grow" />
+                            <ToolButton label="Undo" disabled={!eraser.canUndo || busy} onClick={eraser.undo}>
+                                <ArrowUUpLeft weight="bold" className="size-5" />
+                            </ToolButton>
+                            <ToolButton label="Redo" disabled={!eraser.canRedo || busy} onClick={eraser.redo}>
+                                <ArrowUUpRight weight="bold" className="size-5" />
+                            </ToolButton>
+                        </div>
+                        <div className="space-y-1">
+                            <div className="flex items-baseline justify-between">
+                                <span id={brushId} className="text-sm font-medium text-ink">
+                                    Brush size
+                                </span>
+                                <span className="font-mono text-xs text-gray-600">{brush} px</span>
+                            </div>
+                            <Slider
+                                aria-labelledby={brushId}
+                                className="py-4"
+                                min={BRUSH.min}
+                                max={BRUSH.max}
+                                value={[brush]}
+                                onValueChange={([value]) => setBrush(value)}
+                            />
+                        </div>
+
+                        {/* The editor stays mounted while comparing, so zoom and paint are as they were. */}
+                        <div className={cn(compare && 'hidden')}>
+                            <MaskEditor
+                                image={image}
+                                strokes={pending}
+                                brush={brush}
+                                tool={tool}
+                                view={view}
+                                onView={setView}
+                                onStroke={eraser.addStroke}
+                                onBrush={changeBrush}
+                                disabled={busy}
+                            />
+                        </div>
+                        {compare && (
+                            <CompareView
+                                before={image.originalUrl}
+                                after={compare.after}
+                                width={image.width}
+                                height={image.height}
+                                zoom="fit"
+                                beforeAlt="Before: the original picture"
+                                afterAlt="After: with the marked parts erased"
+                            />
+                        )}
+
+                        {activity && <ActivityLine activity={activity} onCancel={eraser.cancel} />}
+                        {eraser.error && (
+                            <p role="alert" className="text-sm text-red-700">
+                                {eraser.error}
+                            </p>
+                        )}
+                        <div className="flex flex-wrap items-center gap-3">
+                            <Button
+                                className="h-11"
+                                variant={pending.length > 0 ? 'default' : 'outline'}
+                                disabled={pending.length === 0 || busy || Boolean(compare)}
+                                onClick={() => void eraser.erase()}
+                            >
+                                Erase
+                            </Button>
+                            <Button
+                                variant="outline"
+                                className="h-11"
+                                disabled={pending.length === 0 || busy}
+                                onClick={eraser.clearPaint}
+                            >
+                                Clear paint
+                            </Button>
+                            <Button
+                                variant="outline"
+                                className="h-11"
+                                aria-pressed={Boolean(compare)}
+                                disabled={!compare && (!eraser.hasErased || busy)}
+                                onClick={toggleCompare}
+                            >
+                                {compare ? 'Back to editing' : 'Compare with original'}
+                            </Button>
+                            <span className="text-sm text-gray-600">
+                                {pending.length > 0
+                                    ? 'Cover the whole object, including its shadow.'
+                                    : eraser.hasErased
+                                      ? 'Paint again to touch up what is left.'
+                                      : 'Nothing painted yet.'}
+                            </span>
+                        </div>
+                    </section>
+
+                    <div className="space-y-6">
+                        <section className="panel space-y-3 p-5 sm:p-6">
+                            <fieldset className="space-y-2 disabled:opacity-60" disabled={busy}>
+                                <legend className="mb-2 text-sm font-medium text-ink">Model</legend>
+                                {(Object.keys(ERASE_MODELS) as EraseModelId[]).map((id) => {
+                                    const option = ERASE_MODELS[id];
+                                    return (
+                                        <label
+                                            key={id}
+                                            className="block cursor-pointer rounded-lg border border-gray-200 p-3 transition-colors hover:border-primary-600/50 has-checked:border-primary has-checked:bg-primary-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="erase-model"
+                                                className="sr-only"
+                                                checked={model === id}
+                                                onChange={() => eraser.setModel(id)}
+                                            />
+                                            <span className="flex items-baseline justify-between gap-3">
+                                                <span className="text-sm font-medium text-ink">{option.label}</span>
+                                                <span className="font-mono text-xs text-gray-600">
+                                                    {megabytes(option.bytes)}
+                                                </span>
+                                            </span>
+                                            <span className="mt-0.5 block text-xs text-gray-600">{option.hint}</span>
+                                        </label>
+                                    );
+                                })}
+                            </fieldset>
+                            <p className="text-xs text-gray-600">
+                                {eraser.modelReady
+                                    ? 'This model is saved on your device.'
+                                    : `The first erase downloads ${megabytes(ERASE_MODELS[model].bytes)} once.`}
+                            </p>
+                        </section>
+
+                        <section className="panel space-y-5 p-5 sm:p-6">
+                            <StepHeading step={3}>Download</StepHeading>
+                            <Choice
+                                legend="Format"
+                                name="erase-format"
+                                options={FORMAT_OPTIONS}
+                                value={format}
+                                onChange={setFormat}
+                            />
+                            {format !== 'image/png' && (
+                                <div className="space-y-2">
+                                    <div className="flex items-baseline justify-between">
+                                        <span id={qualityId} className="text-sm font-medium text-ink">
+                                            Quality
+                                        </span>
+                                        <span className="font-mono text-xs text-gray-600">
+                                            {Math.round(quality * 100)}
+                                        </span>
+                                    </div>
+                                    <Slider
+                                        aria-labelledby={qualityId}
+                                        className="py-3"
+                                        min={0.4}
+                                        max={1}
+                                        step={0.05}
+                                        value={[quality]}
+                                        onValueChange={([value]) => setQuality(value)}
+                                    />
+                                </div>
+                            )}
+                            <p className="font-mono text-xs text-gray-600">
+                                {image.width} × {image.height} px
+                            </p>
+                            <Button
+                                className="h-12 w-full"
+                                variant={eraser.hasErased && pending.length === 0 ? 'default' : 'outline'}
+                                disabled={!eraser.hasErased || busy || saving}
+                                onClick={() => void download()}
+                            >
+                                <DownloadSimple weight="bold" aria-hidden />
+                                {saving ? 'Saving' : 'Download'}
+                            </Button>
+                        </section>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}

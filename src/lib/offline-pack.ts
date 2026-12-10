@@ -36,6 +36,12 @@ export const PACK_ITEMS: PackItem[] = [
         run: () => import('@/features/image-upscaler/lib/prefetch').then((m) => m.prefetchUpscaleModels()),
     },
     {
+        id: 'object-eraser',
+        label: 'Object erasing models (Best and Quick)',
+        tools: 'AI Object Eraser',
+        run: () => import('@/features/object-eraser/lib/prefetch').then((m) => m.prefetchEraserModels()),
+    },
+    {
         id: 'image-encoder',
         label: 'Smaller JPEG encoder (MozJPEG)',
         tools: 'Image Compressor',

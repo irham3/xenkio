@@ -1,0 +1,67 @@
+import { Metadata } from 'next';
+import { ObjectEraser } from '@/features/object-eraser/components/object-eraser';
+import { ToolGuide } from '@/components/tools/tool-guide';
+import { ToolPage } from '@/components/tools/tool-page';
+
+const DESCRIPTION =
+    'Remove people, objects and blemishes from photos: paint over them and an AI model on your device fills the gap. No upload, full resolution.';
+
+export const metadata: Metadata = {
+    title: 'AI Object Eraser: Remove Objects From Photos',
+    description: DESCRIPTION,
+    keywords: [
+        'object eraser',
+        'remove object from photo',
+        'remove person from photo',
+        'ai eraser',
+        'magic eraser',
+        'inpainting online',
+        'photo cleanup',
+        'hapus objek di foto',
+        'hapus orang di foto',
+    ],
+};
+
+export default function ObjectEraserPage() {
+    return (
+        <ToolPage
+            slug="object-eraser"
+            name="AI Object Eraser"
+            category="MultimediaApplication"
+            description={DESCRIPTION}
+            features={[
+                'Paint over what to remove, with mouse, touch or keyboard',
+                'LaMa model for quality, MI-GAN for a small, fast download',
+                'Only the area around the paint is processed; the rest of the picture is not changed',
+                'Full resolution, with soft edges where new pixels meet old',
+                'Undo, redo, zoom and a before and after slider',
+                'Save PNG, JPEG or WebP',
+                'Images never leave your device',
+            ]}
+            tool={<ObjectEraser />}
+        >
+            <ToolGuide
+                title="How does the AI Object Eraser work?"
+                summary="The AI Object Eraser removes a person, an object or a blemish from a photo. You paint over it, and an inpainting model running in your browser draws what should be behind it. It works on the part of the picture around your paint and blends the result back at full resolution, so everything else stays exactly as it was. Nothing is uploaded. Use it on pictures you own or have permission to edit."
+                questions={[
+                    {
+                        question: 'Which model should I use?',
+                        answer: 'Best (LaMa, 88 MB) rebuilds textures, edges and repeating patterns well and takes a few seconds per area. Quick (MI-GAN, 14 MB) downloads fast and answers almost at once on a graphics card, but is softer on busy backgrounds. Both are downloaded once and then work offline.',
+                    },
+                    {
+                        question: 'How do I get a clean result?',
+                        answer: 'Paint over the whole object with a little margin, including its shadow or reflection. If something is left over, paint over just that part and erase again. Very large areas come out softer, because the model draws them at a lower resolution.',
+                    },
+                    {
+                        question: 'May I remove a watermark?',
+                        answer: 'Only from pictures you have the right to edit, such as your own photos or your own watermark. Removing a watermark or credit from someone else’s picture can break copyright law.',
+                    },
+                    {
+                        question: 'Which licences do the models use?',
+                        answer: 'LaMa is Apache-2.0 (Samsung AI), in the ONNX file published by OpenCV. MI-GAN is MIT (Picsart AI Research); its weights were stored at half precision for this site.',
+                    },
+                ]}
+            />
+        </ToolPage>
+    );
+}

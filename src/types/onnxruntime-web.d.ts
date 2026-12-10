@@ -1,9 +1,11 @@
 // onnxruntime-web ships its typings as an ambient file that its package.json "exports" does not
 // expose, so TypeScript cannot find them. This declares only the surface the app uses
-// (Face Anonymizer and Image Upscaler).
+// (Face Anonymizer, Image Upscaler and Object Eraser).
 declare module 'onnxruntime-web' {
     export class Tensor {
         constructor(type: 'float32', data: Float32Array, dims: readonly number[]);
+        constructor(type: 'uint8', data: Uint8Array, dims: readonly number[]);
+        /** Float32 for every model here except the eraser's MI-GAN, which answers in bytes. */
         readonly data: Float32Array;
         readonly dims: readonly number[];
         dispose(): void;

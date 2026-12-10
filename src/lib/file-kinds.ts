@@ -23,6 +23,7 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
         'background-remover',
         'image-to-pdf',
         'image-to-text',
+        'screenshot-beautifier',
         'exif-viewer',
     ],
     video: ['video-editor', 'video-compressor', 'video-to-gif', 'extract-audio', 'speech-to-text'],

@@ -1,4 +1,4 @@
-import { to16k } from './audio';
+import { createResampler } from './audio';
 import type { Channel } from '../types';
 
 export interface Sources {
@@ -46,7 +46,9 @@ export async function startCapture(
         }
         if (sources.mic) {
             const stream = await navigator.mediaDevices.getUserMedia({
-                audio: { echoCancellation: true, noiseSuppression: true },
+                // Noise suppression eats distant voices, and echo cancellation removes a call playing through
+                // the speakers unless that call is recorded on its own track.
+                audio: { echoCancellation: sources.call, noiseSuppression: false, autoGainControl: true },
             });
             streams.push({ channel: 'mic', stream });
         }
@@ -59,8 +61,8 @@ export async function startCapture(
         await context.resume();
         for (const { channel, stream } of streams) {
             const tap = new AudioWorkletNode(context, 'tap');
-            tap.port.onmessage = (event: MessageEvent<Float32Array>) =>
-                onSamples(channel, to16k(event.data, context.sampleRate));
+            const resample = createResampler(context.sampleRate);
+            tap.port.onmessage = (event: MessageEvent<Float32Array>) => onSamples(channel, resample(event.data));
             context.createMediaStreamSource(new MediaStream(stream.getAudioTracks())).connect(tap);
         }
     } catch (error) {

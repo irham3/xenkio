@@ -61,7 +61,7 @@ export function speechModels(gpu: GpuSupport): ModelOption[] {
         whisper(
             'small',
             'Accurate',
-            'Good for Indonesian and mixed-language talk on a laptop.',
+            'Good for clear speech close to the microphone.',
             accurate.repo,
             'whisper-accurate',
             gpu,
@@ -69,7 +69,7 @@ export function speechModels(gpu: GpuSupport): ModelOption[] {
         whisper(
             'large-v3-turbo',
             'Most accurate',
-            'Needs a recent GPU and plenty of memory.',
+            'Best for Indonesian and distant voices. Needs a recent GPU.',
             MEETING_REPOS.turbo,
             'whisper-turbo',
             gpu,

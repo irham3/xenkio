@@ -1,18 +1,42 @@
 export const SAMPLE_RATE = 16000;
+const TARGET_PEAK = 0.9;
+const MAX_GAIN = 30;
 
-/** Box-filter resampling to 16 kHz, enough for speech models. */
-export function to16k(input: Float32Array, rate: number): Float32Array {
-    if (rate === SAMPLE_RATE) return input.slice();
+/**
+ * Box-filter resampling to 16 kHz, enough for speech models. A microphone arrives in small blocks, so the
+ * samples left over from one block are carried into the next; dropping them distorts the speech.
+ */
+export function createResampler(rate: number): (input: Float32Array) => Float32Array {
+    if (rate === SAMPLE_RATE) return (input) => input.slice();
     const step = rate / SAMPLE_RATE;
-    const out = new Float32Array(Math.floor(input.length / step));
-    for (let i = 0; i < out.length; i++) {
-        const from = Math.floor(i * step);
-        const to = Math.max(from + 1, Math.floor((i + 1) * step));
-        let sum = 0;
-        for (let j = from; j < to; j++) sum += input[j];
-        out[i] = sum / (to - from);
-    }
-    return out;
+    let rest = new Float32Array(0);
+    /** Where the next output sample starts inside the first leftover sample. */
+    let offset = 0;
+    return (input) => {
+        const data = new Float32Array(rest.length + input.length);
+        data.set(rest);
+        data.set(input, rest.length);
+        const out = new Float32Array(Math.max(0, Math.floor((data.length - offset) / step)));
+        for (let i = 0; i < out.length; i++) {
+            const from = Math.floor(offset + i * step);
+            const to = Math.max(from + 1, Math.floor(offset + (i + 1) * step));
+            let sum = 0;
+            for (let j = from; j < to; j++) sum += data[j];
+            out[i] = sum / (to - from);
+        }
+        const used = offset + out.length * step;
+        rest = data.slice(Math.floor(used));
+        offset = used - Math.floor(used);
+        return out;
+    };
+}
+
+/** Raises quiet speech to a level the models were trained on. */
+export function normalize(samples: Float32Array): Float32Array {
+    let peak = 0;
+    for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+    const gain = peak > 0 ? Math.min(MAX_GAIN, TARGET_PEAK / peak) : 1;
+    return gain > 1 ? samples.map((sample) => sample * gain) : samples;
 }
 
 /** A growing 16-bit mono recording; two bytes a sample keeps an hour near 115 MB. */

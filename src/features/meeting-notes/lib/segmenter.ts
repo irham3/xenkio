@@ -5,7 +5,12 @@ const SILENCE_FRAMES = 30; // 0.6 s of quiet ends a sentence
 const MAX_FRAMES = 50 * 14;
 const MIN_VOICED_FRAMES = 12;
 const LEAD_FRAMES = 10;
-const FLOOR = 0.008;
+// A speaker across the room reaches the microphone very quietly, so this stays low.
+const FLOOR = 0.0015;
+const SPEECH_OVER_NOISE = 2.5;
+const NOISE_RISE = 1.005;
+// Digital silence must not drive the background level to zero, where it could never rise again.
+const MIN_NOISE = FLOOR / SPEECH_OVER_NOISE;
 
 export interface Utterance {
     /** Seconds from the start of the stream. */
@@ -20,7 +25,7 @@ export class Segmenter {
     private first: number | null = null;
     private voiced = 0;
     private silence = 0;
-    private noise = FLOOR / 3;
+    private noise = MIN_NOISE;
 
     constructor(private readonly onUtterance: (utterance: Utterance) => void) {}
 
@@ -57,9 +62,11 @@ export class Segmenter {
         let sum = 0;
         for (const sample of frame) sum += sample * sample;
         const level = Math.sqrt(sum / frame.length);
-        const loud = level > Math.max(FLOOR, this.noise * 3);
-        // Follow the room quickly when it gets quieter and slowly when it gets louder.
-        if (!loud) this.noise += (level - this.noise) * (level < this.noise ? 0.2 : 0.02);
+        const loud = level > Math.max(FLOOR, this.noise * SPEECH_OVER_NOISE);
+        // The background level: follows quiet moments quickly and creeps up otherwise, so that a fan
+        // starting mid-meeting stops counting as speech after a few seconds.
+        const next = level < this.noise ? this.noise + (level - this.noise) * 0.2 : this.noise * NOISE_RISE;
+        this.noise = Math.max(MIN_NOISE, level < this.noise ? next : Math.min(level, next));
         this.frame++;
         if (loud) {
             this.first ??= this.frame - 1;

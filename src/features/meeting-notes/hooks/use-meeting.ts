@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { decodeFile, SAMPLE_RATE, Track, toWav } from '../lib/audio';
+import { decodeFile, normalize, SAMPLE_RATE, Track, toWav } from '../lib/audio';
 import { startCapture, type Capture, type Sources } from '../lib/capture';
 import { createEngine, type Engine } from '../lib/engine';
 import { speakerModel, type ModelOption } from '../lib/models';
@@ -35,6 +35,8 @@ export interface RunSettings {
 /** Voice matching is unreliable on very short sentences; they follow their neighbour instead. */
 const MIN_VOICE_SECONDS = 1.2;
 const PARTIAL_EVERY_MS = 2500;
+/** On less audio than this the model makes words up. */
+const MIN_PARTIAL_SECONDS = 1.5;
 
 /** Where notes are written: a model in this browser, or one in Ollama. */
 export type NotesWriter = { model: ModelOption } | { ollama: string };
@@ -134,7 +136,8 @@ export function useMeeting() {
     const transcribeSegment = useCallback(
         async (segment: Segment, model: Engine, language: string) => {
             const track = tracks.current.get(segment.channel);
-            if (track) segment.text = await model.transcribe(track.slice(segment.start, segment.end), language);
+            if (track)
+                segment.text = await model.transcribe(normalize(track.slice(segment.start, segment.end)), language);
             publish();
         },
         [publish],
@@ -179,11 +182,11 @@ export function useMeeting() {
         for (const [channel, segmenter] of segmenters.current) {
             const open = segmenter.current();
             const track = tracks.current.get(channel);
-            if (!open || !track) continue;
+            if (!open || !track || open.end - open.start < MIN_PARTIAL_SECONDS) continue;
             pendingPartial.current = true;
             lastPartial.current = performance.now();
             void model
-                .transcribe(track.slice(open.start, open.end), settings.current.language)
+                .transcribe(normalize(track.slice(open.start, open.end)), settings.current.language)
                 .then((text) => {
                     // Skip a guess for a sentence that has since been finished.
                     if (segmenter.current()?.start === open.start) setPartial(text);

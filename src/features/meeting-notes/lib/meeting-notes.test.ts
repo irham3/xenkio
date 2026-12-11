@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SAMPLE_RATE } from './audio';
+import { createResampler, normalize, SAMPLE_RATE } from './audio';
 import { parseOutline, visibleReply } from './notes';
 import { localModels, readReply } from './ollama';
 import { Segmenter, type Utterance } from './segmenter';
@@ -7,15 +7,39 @@ import { clusterVoices } from './speakers';
 import { DOWNLOADS } from '@/lib/downloads/catalog';
 import { requiredModels, speakerModel, speechModels, summaryModels } from './models';
 
+const tone = (seconds: number, level: number) =>
+    new Float32Array(Math.round(seconds * SAMPLE_RATE)).map((_, i) => (i % 2 ? level : -level));
+
 describe('meeting notes', () => {
     it('splits speech at pauses and ignores clicks', () => {
         const found: Utterance[] = [];
         const segmenter = new Segmenter((u) => found.push(u));
-        const tone = (seconds: number, level: number) =>
-            new Float32Array(Math.round(seconds * SAMPLE_RATE)).map((_, i) => (i % 2 ? level : -level));
         for (const part of [tone(1, 0.2), tone(1, 0), tone(0.05, 0.2), tone(1, 0), tone(2, 0.2)]) segmenter.push(part);
         segmenter.flush();
         expect(found.map((u) => Math.round(u.end - u.start))).toEqual([2, 2]);
+    });
+
+    it('hears a quiet speaker', () => {
+        const found: Utterance[] = [];
+        const segmenter = new Segmenter((u) => found.push(u));
+        for (const part of [tone(1, 0), tone(2, 0.006), tone(1, 0)]) segmenter.push(part);
+        expect(found).toHaveLength(1);
+        expect(Math.max(...normalize(tone(1, 0.006)))).toBeGreaterThan(0.1);
+    });
+
+    it('stops taking a steady noise for speech', () => {
+        const found: Utterance[] = [];
+        const segmenter = new Segmenter((u) => found.push(u));
+        segmenter.push(tone(1, 0));
+        segmenter.push(tone(60, 0.01));
+        expect(found.at(-1)?.end).toBeLessThan(20);
+    });
+
+    it('keeps every sample when resampling microphone blocks', () => {
+        const resample = createResampler(48000);
+        let length = 0;
+        for (let i = 0; i < 375; i++) length += resample(new Float32Array(128)).length;
+        expect(length).toBe(SAMPLE_RATE);
     });
 
     it('groups voices in the order they first speak', () => {

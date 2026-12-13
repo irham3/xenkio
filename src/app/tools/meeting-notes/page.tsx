@@ -46,7 +46,7 @@ export default function MeetingNotesPage() {
                     },
                     {
                         question: 'Can I get better notes?',
-                        answer: 'If you run Ollama on your computer, choose it as the notes model. A larger model writes better notes, and the transcript only goes to Ollama on the same computer. Ollama has to allow this site first, and Safari blocks the connection.',
+                        answer: 'On a computer with a recent GPU and a lot of memory, choose the Best notes model. You can also choose Ollama if you run it: the transcript only goes to Ollama on the same computer. Ollama has to allow this site first, and Safari blocks the connection.',
                     },
                     {
                         question: 'How accurate is it?',

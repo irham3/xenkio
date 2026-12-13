@@ -83,7 +83,7 @@ async function load(spec: ModelSpec): Promise<Run> {
             callback_function: (text: string) => post({ type: 'token', text }),
         });
         // Qwen reasons out loud unless told not to, which wastes the length meant for the notes.
-        const content = spec.repo.includes('Qwen3') ? `${request.prompt}\n/no_think` : request.prompt;
+        const content = spec.repo.includes('Qwen3-0.6B') ? `${request.prompt}\n/no_think` : request.prompt;
         const output = await generator([{ role: 'user', content }], {
             max_new_tokens: request.maxTokens,
             do_sample: false,

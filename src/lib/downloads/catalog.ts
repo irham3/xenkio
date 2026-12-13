@@ -250,6 +250,23 @@ const MEETING_DOWNLOADS: DownloadItem[] = [
                 ['onnx/model_q4.onnx_data', 859_106_816],
             ]),
     },
+    {
+        id: 'notes-qwen-large',
+        name: 'Best notes model',
+        purpose: 'Qwen3 4B: the most reliable meeting notes, needs a recent GPU',
+        group: 'Documents and data',
+        unavailable: (device) => (device.gpu && device.f16 ? null : 'Needs a recent GPU with WebGPU'),
+        files: () =>
+            modelFiles(MEETING_REPOS.qwenLarge, [
+                ['config.json', 1_834],
+                ['generation_config.json', 247],
+                ['tokenizer_config.json', 4_047],
+                ['tokenizer.json', 9_117_040],
+                ['onnx/model_q4f16.onnx', 437_655],
+                ['onnx/model_q4f16.onnx_data', 2_094_347_264],
+                ['onnx/model_q4f16.onnx_data_1', 794_787_840],
+            ]),
+    },
 ];
 
 const TESSDATA_BYTES: Record<string, number> = {

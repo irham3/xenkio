@@ -31,6 +31,7 @@ export const MEETING_REPOS = {
     voice: 'onnx-community/wespeaker-voxceleb-resnet34-LM',
     qwen: 'onnx-community/Qwen3-0.6B-ONNX',
     gemma: 'onnx-community/gemma-3-1b-it-ONNX',
+    qwenLarge: 'onnx-community/Qwen3-4B-Instruct-2507-ONNX',
 };
 
 function whisper(
@@ -105,6 +106,15 @@ export function summaryModels(gpu: GpuSupport): ModelOption[] {
             supported: gpu.webgpu,
             spec: { kind: 'llm', repo: MEETING_REPOS.gemma, device: 'webgpu', dtype: 'q4' },
             downloadId: 'notes-gemma',
+        },
+        {
+            id: 'qwen3-4b',
+            label: 'Best',
+            detail: 'The most reliable notes. Needs a recent GPU and a lot of memory.',
+            // Its 16-bit weights are the only build small enough for a browser tab.
+            supported: gpu.webgpu && gpu.f16,
+            spec: { kind: 'llm', repo: MEETING_REPOS.qwenLarge, device: 'webgpu', dtype: 'q4f16' },
+            downloadId: 'notes-qwen-large',
         },
     ];
 }

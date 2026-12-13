@@ -11,6 +11,7 @@ import { createOllama, OLLAMA_CHUNK_CHARS } from '../lib/ollama';
 import { chunkLines, notesPrompt, pointsPrompt, transcriptLines, visibleReply, type NotesLanguage } from '../lib/notes';
 import { Segmenter } from '../lib/segmenter';
 import { clusterVoices } from '../lib/speakers';
+import { groupWindows, spreadText, type Window } from '../lib/windows';
 import type { Channel, Segment } from '../types';
 
 export type Phase = 'idle' | 'starting' | 'recording' | 'paused' | 'processing' | 'review';
@@ -143,6 +144,19 @@ export function useMeeting() {
         [publish],
     );
 
+    /** The better pass after recording, several sentences at a time so the model has their context. */
+    const transcribeWindow = useCallback(
+        async (window: Window, model: Engine, language: string) => {
+            const track = tracks.current.get(window.segments[0].channel);
+            if (!track) return;
+            const audio = normalize(track.slice(window.start, window.end));
+            const texts = spreadText(window, await model.transcribeTimed(audio, language));
+            window.segments.forEach((segment, i) => (segment.text = texts[i]));
+            publish();
+        },
+        [publish],
+    );
+
     /** Adds samples to a channel, cutting finished sentences and queueing them for live text. */
     const feed = useCallback(
         (channel: Channel, samples: Float32Array) => {
@@ -259,13 +273,11 @@ export function useMeeting() {
                     const asr = await createEngine(model, (percent) => setTask({ label: loading, percent }));
                     if (id !== run.current) return asr.dispose();
                     engine.current = asr;
-                    for (const [i, segment] of list.current.entries()) {
+                    const windows = groupWindows(list.current);
+                    for (const [i, window] of windows.entries()) {
                         if (id !== run.current) return;
-                        setTask({
-                            label: 'Writing the transcript',
-                            percent: Math.round((i / list.current.length) * 100),
-                        });
-                        await transcribeSegment(segment, asr, options.language);
+                        setTask({ label: 'Writing the transcript', percent: Math.round((i / windows.length) * 100) });
+                        await transcribeWindow(window, asr, options.language);
                     }
                 }
                 engine.current?.dispose();
@@ -287,7 +299,7 @@ export function useMeeting() {
             setPhase('review');
             if (list.current.length === 0) toast.info('No speech was recognised');
         },
-        [assignSpeakers, publish, transcribeSegment],
+        [assignSpeakers, publish, transcribeWindow],
     );
 
     const begin = useCallback(

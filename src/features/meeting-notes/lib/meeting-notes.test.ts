@@ -4,6 +4,7 @@ import { parseOutline, visibleReply } from './notes';
 import { localModels, readReply } from './ollama';
 import { Segmenter, type Utterance } from './segmenter';
 import { clusterVoices } from './speakers';
+import { groupWindows, spreadText } from './windows';
 import { DOWNLOADS } from '@/lib/downloads/catalog';
 import { requiredModels, speakerModel, speechModels, summaryModels } from './models';
 
@@ -40,6 +41,17 @@ describe('meeting notes', () => {
         let length = 0;
         for (let i = 0; i < 375; i++) length += resample(new Float32Array(128)).length;
         expect(length).toBe(SAMPLE_RATE);
+    });
+
+    it('joins neighbouring sentences and gives each back its own words', () => {
+        const segment = (id: number, start: number, end: number) =>
+            ({ id, channel: 'mic', start, end, text: '', speaker: 'mic' }) as const;
+        const windows = groupWindows([segment(0, 0, 2), segment(1, 2.5, 4), segment(2, 40, 42)]);
+        expect(windows.map((w) => w.segments.length)).toEqual([2, 1]);
+        expect(spreadText(windows[0], [{ start: 0, end: 4, text: ' Sudah siap? Sudah.' }])).toEqual([
+            'Sudah siap?',
+            'Sudah.',
+        ]);
     });
 
     it('groups voices in the order they first speak', () => {

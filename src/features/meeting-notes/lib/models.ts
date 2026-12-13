@@ -20,6 +20,8 @@ export interface ModelOption {
     detail: string;
     /** False when this device cannot run it. */
     supported: boolean;
+    /** Why not, where the usual reason (no WebGPU) would be wrong. */
+    unsupportedReason?: string;
     spec: ModelSpec;
     /** Its entry in the download catalogue (src/lib/downloads/catalog.ts). */
     downloadId: string;
@@ -113,6 +115,7 @@ export function summaryModels(gpu: GpuSupport): ModelOption[] {
             detail: 'The most reliable notes. Needs a recent GPU and a lot of memory.',
             // Its 16-bit weights are the only build small enough for a browser tab.
             supported: gpu.webgpu && gpu.f16,
+            unsupportedReason: gpu.webgpu ? 'This GPU lacks the 16-bit support it needs.' : undefined,
             spec: { kind: 'llm', repo: MEETING_REPOS.qwenLarge, device: 'webgpu', dtype: 'q4f16' },
             downloadId: 'notes-qwen-large',
         },

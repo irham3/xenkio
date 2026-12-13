@@ -65,6 +65,14 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
         }
     };
     const writerReady = writer !== null && ('ollama' in writer || saved(writer.model.downloadId));
+    const blocked = !hasText
+        ? 'There is no transcript to write notes from.'
+        : writerReady
+          ? ''
+          : ollama
+            ? 'Connect to Ollama and choose a model first.'
+            : 'Download the model above first.';
+    const strongest = speechModels?.filter((option) => option.supported).at(-1);
     const write = () => {
         if (!writer || (notes && !window.confirm('Replace the current notes?'))) return;
         void meeting.writeNotes(writer, language);
@@ -133,6 +141,9 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
                     <ArrowCounterClockwise className="mr-2 size-4" weight="bold" />
                     New meeting
                 </Button>
+                <p className="w-full text-sm text-gray-600">
+                    Closing this tab erases the meeting. Download the audio, transcript and notes you want to keep.
+                </p>
             </div>
 
             <Tabs value={tab} onValueChange={setTab} className="panel p-5">
@@ -147,10 +158,23 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
                             No text yet. Your recording is safe: choose a model below and press Transcribe again.
                         </p>
                     )}
+                    {hasText && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-washi-deep p-3">
+                            <p className="min-w-0 flex-1 basis-64 text-sm text-ink">
+                                Select any line to correct it. The notes are written from this text, so fix wrong words
+                                first.
+                            </p>
+                            <Button size="sm" onClick={() => setTab('notes')}>
+                                Go to notes
+                            </Button>
+                        </div>
+                    )}
                     <TranscriptView meeting={meeting} activeId={activeId} onPlay={play} />
                     {speechModels && (
                         <div className="flex flex-wrap items-center gap-2 border-t border-gray-200 pt-4">
-                            <p className="text-sm text-gray-600">{hasText ? 'Text not right?' : 'Speech model'}</p>
+                            <p className="text-sm text-gray-600">
+                                {hasText && strongest ? `Many words wrong? Try ${strongest.label}.` : 'Speech model'}
+                            </p>
                             <Select value={again} onValueChange={setAgain}>
                                 <SelectTrigger
                                     className="h-9 w-48 rounded-full border-gray-300 bg-surface text-sm text-ink"
@@ -206,7 +230,7 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
                             {notesModels && (
                                 <ModelPicker
                                     legend="Notes model"
-                                    hint="Check names, numbers and dates afterwards."
+                                    hint="Written from your transcript. Check names, numbers and dates."
                                     name="review-notes"
                                     options={notesModels}
                                     value={settings.notes}
@@ -228,6 +252,9 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
                             <Button className="w-full" disabled={writing || !writerReady || !hasText} onClick={write}>
                                 {writing ? 'Writing…' : notes ? 'Write again' : 'Write notes'}
                             </Button>
+                            {!writing && blocked && (!model || model.supported || ollama) && (
+                                <p className="text-sm text-gray-600">{blocked}</p>
+                            )}
                             {writing && (
                                 <Button variant="outline" className="w-full" onClick={meeting.stopNotes}>
                                     Stop writing
@@ -241,7 +268,8 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
                             )}
                             {!ollama && !model?.supported && (
                                 <p className="text-sm text-gray-600">
-                                    This model needs WebGPU. Use Ollama, or type your own notes.
+                                    This model cannot run on this device. Choose another, use Ollama, or type your own
+                                    notes.
                                 </p>
                             )}
                         </div>

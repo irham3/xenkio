@@ -1,19 +1,21 @@
+import { SAMPLE_RATE } from './audio';
 import type { ModelSpec } from './models';
 import { visibleReply } from './notes';
+import type { TimedText } from './windows';
 
 export type EngineRequest =
     | { type: 'load'; spec: ModelSpec }
-    | { type: 'asr'; audio: Float32Array; language: string }
+    | { type: 'asr'; audio: Float32Array; language: string; timestamps?: boolean }
     | { type: 'embed'; audio: Float32Array }
     | { type: 'generate'; prompt: string; maxTokens: number };
 
 export type EngineResponse =
     | { type: 'progress'; file: string; loaded: number; total: number }
     | { type: 'token'; text: string }
-    | { type: 'done'; text?: string; vector?: Float32Array }
+    | { type: 'done'; text?: string; chunks?: TimedText[]; vector?: Float32Array }
     | { type: 'error'; error: string };
 
-type Run = (request: EngineRequest) => Promise<{ text?: string; vector?: Float32Array }>;
+type Run = (request: EngineRequest) => Promise<{ text?: string; chunks?: TimedText[]; vector?: Float32Array }>;
 
 let run: Run | null = null;
 
@@ -46,9 +48,16 @@ async function load(spec: ModelSpec): Promise<Run> {
                 language: request.language,
                 task: 'transcribe',
                 chunk_length_s: 30,
+                return_timestamps: request.timestamps,
             });
             const result = Array.isArray(output) ? output[0] : output;
-            return { text: result.text.trim() };
+            const chunks = result.chunks?.map(({ timestamp: [start, end], text }) => ({
+                start,
+                // The model leaves the end open when speech runs to the end of the audio.
+                end: end ?? request.audio.length / SAMPLE_RATE,
+                text,
+            }));
+            return { text: result.text.trim(), chunks };
         };
     }
 

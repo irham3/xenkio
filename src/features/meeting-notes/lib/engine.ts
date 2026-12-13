@@ -2,9 +2,12 @@ import { assertDownloaded } from '@/lib/downloads';
 import { whenCachingReady } from '@/lib/service-worker';
 import type { EngineRequest, EngineResponse } from './engine.worker';
 import type { ModelOption, ModelSpec } from './models';
+import type { TimedText } from './windows';
 
 export interface Engine {
     transcribe(audio: Float32Array, language: string): Promise<string>;
+    /** The same with the time of each phrase, for audio holding several sentences. */
+    transcribeTimed(audio: Float32Array, language: string): Promise<TimedText[]>;
     embed(audio: Float32Array): Promise<Float32Array>;
     generate(prompt: string, maxTokens: number, onToken: (text: string) => void): Promise<string>;
     /** Stops the worker and frees its memory. A call still waiting is rejected. */
@@ -80,6 +83,8 @@ async function startEngine(spec: ModelSpec, onProgress?: (percent: number) => vo
 
     const engine: Engine = {
         transcribe: async (audio, language) => (await call({ type: 'asr', audio, language })).text ?? '',
+        transcribeTimed: async (audio, language) =>
+            (await call({ type: 'asr', audio, language, timestamps: true })).chunks ?? [],
         embed: async (audio) => (await call({ type: 'embed', audio })).vector ?? new Float32Array(0),
         generate: async (prompt, maxTokens, listener) => {
             onToken = listener;

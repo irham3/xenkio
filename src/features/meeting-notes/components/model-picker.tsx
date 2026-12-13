@@ -46,7 +46,9 @@ export function ModelPicker({ legend, hint, name, options, value, onChange, extr
                             <span className="block font-medium text-primary-800">Downloaded</span>
                         )}
                         <span className="block text-gray-600">
-                            {option.supported ? option.detail : 'Needs WebGPU, which this browser does not offer.'}
+                            {option.supported
+                                ? option.detail
+                                : (option.unsupportedReason ?? 'Needs WebGPU, which this browser does not offer.')}
                         </span>
                     </span>
                 </label>

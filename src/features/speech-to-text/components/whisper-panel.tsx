@@ -1,7 +1,7 @@
 'use client';
 
 import { DriveLinkImport } from '@/components/shared';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Microphone, Stop, UploadSimple, CircleNotch } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -44,6 +44,8 @@ export function WhisperPanel({
     onStopQueue,
 }: WhisperPanelProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
+    // Files that arrived before the model did, such as one handed over from the homepage.
+    const [waiting, setWaiting] = useState<File[]>([]);
     const busy = (phase !== 'idle' && phase !== 'recording') || queue !== null;
 
     return (
@@ -78,10 +80,25 @@ export function WhisperPanel({
                     aria-label="Audio or video files to transcribe"
                     onChange={(e) => {
                         const files = Array.from(e.target.files ?? []);
-                        if (files.length > 0) onFiles(files);
+                        if (files.length > 0) {
+                            if (modelSaved) onFiles(files);
+                            else setWaiting(files);
+                        }
                         e.target.value = '';
                     }}
                 />
+                {waiting.length > 0 && (
+                    <Button
+                        className="h-auto min-h-11 whitespace-normal break-all py-2"
+                        disabled={busy || !modelSaved}
+                        onClick={() => {
+                            onFiles(waiting);
+                            setWaiting([]);
+                        }}
+                    >
+                        Transcribe {waiting[0].name}
+                    </Button>
+                )}
                 <DriveLinkImport
                     onFile={(file) => onFiles([file])}
                     disabled={busy || !modelSaved || phase === 'recording'}

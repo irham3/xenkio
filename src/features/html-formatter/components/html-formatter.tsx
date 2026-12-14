@@ -20,12 +20,14 @@ import {
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/shared';
 import { motion, AnimatePresence } from 'motion/react';
+import { useHandedText } from '@/components/tools/use-handed-text';
 
 type TabMode = 'format' | 'minify';
 
 export function HtmlFormatter() {
     const { options, result, stats, validationError, updateOption, format, minify, reset, loadSample } =
         useHtmlFormatter();
+    useHandedText((text) => updateOption('html', text));
 
     const [copied, setCopied] = useState(false);
     const [activeTab, setActiveTab] = useState<TabMode>('format');

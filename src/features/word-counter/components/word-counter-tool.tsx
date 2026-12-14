@@ -3,6 +3,7 @@
 import { useState, useCallback, useMemo, useDeferredValue } from 'react';
 import { Copy, Check, Trash } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
+import { useHandedText } from '@/components/tools/use-handed-text';
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/shared';
 import { computeStats, computeTopWords } from '../lib/text-stats';
@@ -10,6 +11,7 @@ import { computeStats, computeTopWords } from '../lib/text-stats';
 export function WordCounterTool() {
     const [text, setText] = useState('');
     const [copied, setCopied] = useState(false);
+    useHandedText(setText);
     const deferredText = useDeferredValue(text);
     const stats = useMemo(() => computeStats(deferredText), [deferredText]);
     const topWords = useMemo(() => computeTopWords(deferredText, 10), [deferredText]);

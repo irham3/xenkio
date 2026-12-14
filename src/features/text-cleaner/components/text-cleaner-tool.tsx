@@ -3,6 +3,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import { Copy, Check, Trash, Play } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
+import { useHandedText } from '@/components/tools/use-handed-text';
 import { cn } from '@/lib/utils';
 import { countWords } from '@/features/word-counter/lib/text-stats';
 import { cleanText, type CleaningKey, type CleaningOptions } from '../lib/clean-text';
@@ -32,6 +33,7 @@ export function TextCleanerTool() {
     // `source` changes only on Clean; toggling an option re-cleans it.
     const [source, setSource] = useState<string>('');
     const [copied, setCopied] = useState<boolean>(false);
+    useHandedText(setInput);
     const [options, setOptions] = useState<CleaningOptions>({
         trimLines: true,
         multipleSpaces: true,

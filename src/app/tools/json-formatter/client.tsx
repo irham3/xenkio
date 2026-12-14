@@ -6,10 +6,12 @@ import { BracketsCurly, CornersIn, Graph, CodeSimple } from '@phosphor-icons/rea
 import { cn } from '@/lib/utils';
 import { JsonInputPanel } from '@/features/json-formatter/components/json-input-panel';
 import { JsonOutputPanel } from '@/features/json-formatter/components/json-output-panel';
+import { useHandedText } from '@/components/tools/use-handed-text';
 
 export default function JsonFormatterClient() {
     const { options, result, stats, isFormatting, validationError, updateOption, format, minify, reset, loadSample } =
         useJsonFormatter();
+    useHandedText((text) => updateOption('json', text));
 
     const [activeTab, setActiveTab] = useState<'format' | 'minify' | 'graph' | 'typescript'>('format');
 

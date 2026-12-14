@@ -17,6 +17,9 @@ const CASES: [string, string[], number][] = [
     ['gabung pdf', ['merge-pdf'], 1],
     ['kompres gambar', ['image-compressor'], 1],
     ['ubah pdf ke word', ['pdf-to-word'], 1],
+    ['word to pdf', ['word-to-pdf'], 1],
+    ['ip', ['my-ip-address'], 3],
+    ['epoch', ['unix-timestamp'], 1],
     ['hapus background', ['background-remover'], 1],
 ];
 

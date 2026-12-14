@@ -18,8 +18,9 @@ export async function goOffline(context, page) {
     await context.setOffline(true);
     await page.reload();
     // Text typed before React has taken over the controls never reaches its state.
+    // Hidden inputs are left out: the Turnstile script adds its own, which React does not own.
     await page.waitForFunction(() => {
-        const controls = [...document.querySelectorAll('main :is(button, input, textarea, select)')];
+        const controls = [...document.querySelectorAll('main :is(button, input:not([type=hidden]), textarea, select)')];
         return (
             controls.length > 0 &&
             controls.every((control) => Object.keys(control).some((key) => key.startsWith('__reactProps')))

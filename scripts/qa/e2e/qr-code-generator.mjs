@@ -1,9 +1,9 @@
 // QR Code Generator offline: encode text and download a full-size PNG.
+import { goOffline } from '../offline-ready.mjs';
+
 export default async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/qr-code-generator`);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
     await page.getByPlaceholder('Enter text or URL').fill('https://example.com/halo?x=1');
     const [download] = await Promise.all([
         page.waitForEvent('download', { timeout: 15_000 }),

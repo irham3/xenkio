@@ -1,12 +1,11 @@
 // ZIP Extractor offline: a single file inside an uploaded archive downloads with its exact content.
 import { readFile } from 'node:fs/promises';
 import { makeZip, upload } from '../pdf-fixtures.mjs';
+import { goOffline } from '../offline-ready.mjs';
 
 export default async function flow({ page, context, origin, check }) {
     await page.goto(`${origin}/tools/zip-extractor`);
-    await page.waitForTimeout(3000);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     const zip = await makeZip({ 'notes/Résumé ünïcode.txt': 'héllo wörld', 'plain.txt': 'plain' });
     await page

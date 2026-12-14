@@ -56,7 +56,6 @@ const server = await new Promise((done) => {
     s.listen(0, () => done(s));
 });
 const origin = `http://localhost:${server.address().port}`;
-const browser = await chromium.launch({ executablePath: process.env.QA_CHROMIUM || undefined });
 
 let passed = 0;
 let failed = 0;
@@ -70,6 +69,8 @@ const fixture = (name) => join(root, 'scripts/qa/fixtures', name);
 try {
     const files = (await readdir(flowDir)).filter((f) => f.endsWith('.mjs') && (!filter || f.includes(filter))).sort();
     for (const file of files) {
+        // One browser per flow: with a shared one, a click hung now and then on the Linux runner after many flows.
+        const browser = await chromium.launch({ executablePath: process.env.QA_CHROMIUM || undefined });
         const context = await browser.newContext({ acceptDownloads: true });
         const page = await context.newPage();
         const errors = [];
@@ -82,10 +83,9 @@ try {
             check(`${label}: flow ran`, false, String(error.message).split('\n')[0]);
         }
         check(`${label}: no uncaught page errors`, errors.length === 0, errors[0] ?? '');
-        await context.close().catch(() => undefined);
+        await browser.close().catch(() => undefined);
     }
 } finally {
-    await browser.close();
     server.close();
 }
 console.log(`\n${passed} passed, ${failed} failed`);

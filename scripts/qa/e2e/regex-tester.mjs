@@ -1,10 +1,10 @@
 // Regex Tester works offline and survives catastrophic backtracking (the worker is stopped).
+import { goOffline } from '../offline-ready.mjs';
+
 const flow = async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/regex-tester`);
     // Only open the page online: the matching worker must already be saved, so the first use works offline.
-    await page.waitForTimeout(6000);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     await page.getByPlaceholder('Enter regex pattern...').fill('\\d+');
     await page.getByPlaceholder('Enter text to test against...').fill('a1 b22 c333');

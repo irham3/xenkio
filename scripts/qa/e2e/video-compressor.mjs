@@ -6,6 +6,7 @@ import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { goOffline } from '../offline-ready.mjs';
 
 const run = promisify(execFile);
 const RATE = 6000; // speech lives under 3 kHz, so 6 kHz keeps it and keeps the correlation cheap
@@ -70,9 +71,7 @@ const videoCompressorFlow = async ({ page, context, origin, check, fixture }) =>
         const input = await readFile(source);
 
         await page.goto(`${origin}/tools/video-compressor`);
-        await page.waitForTimeout(3000);
-        await context.setOffline(true);
-        await page.reload();
+        await goOffline(context, page);
 
         await page
             .locator('input[type=file]')

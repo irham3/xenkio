@@ -1,9 +1,9 @@
 // Barcode Generator offline: type a value and download a PNG.
+import { goOffline } from '../offline-ready.mjs';
+
 export default async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/barcode-generator`);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
     await page.getByPlaceholder('Enter barcode value').fill('XENKIO-2026');
     const [download] = await Promise.all([
         page.waitForEvent('download', { timeout: 15_000 }),

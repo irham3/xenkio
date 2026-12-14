@@ -93,8 +93,8 @@ export async function warmTool(page, url) {
         const queue = [...assets];
         await Promise.all(
             Array.from({ length: 8 }, async () => {
-                for (let u = queue.pop(); u; u = queue.pop())
-                    await fetch(u)
+                for (let e = queue.pop(); e; e = queue.pop())
+                    await fetch(e[0])
                         .then((r) => r.arrayBuffer())
                         .catch(() => undefined);
             }),

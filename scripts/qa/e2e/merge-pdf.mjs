@@ -1,12 +1,11 @@
 // Merge PDF offline: two uploaded files come back as one PDF with every page, in upload order.
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, makePdf, upload } from '../pdf-fixtures.mjs';
+import { goOffline } from '../offline-ready.mjs';
 
 export default async function flow({ page, context, origin, check }) {
     await page.goto(`${origin}/tools/merge-pdf`);
-    await page.waitForTimeout(3000);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     await page
         .locator('input[type=file]')

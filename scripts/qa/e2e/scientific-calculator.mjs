@@ -1,10 +1,10 @@
 // Scientific Calculator offline: keyboard input is parsed by the built-in evaluator.
+import { goOffline } from '../offline-ready.mjs';
+
 const flow = async ({ page, context, origin, check }) => {
     const url = `${origin}/tools/scientific-calculator`;
     await page.goto(url);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
     await page.locator('button[aria-label="Copy result"]').waitFor();
 
     const shows = async (keys, expected) => {

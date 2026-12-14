@@ -1,9 +1,9 @@
 // Sitemap generator offline: a base URL plus the default path becomes valid XML with escaping.
+import { goOffline } from '../offline-ready.mjs';
+
 export default async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/sitemap-generator`);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
     await page
         .getByPlaceholder(/https:\/\/example\.com/)
         .first()

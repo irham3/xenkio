@@ -1,4 +1,6 @@
 // Base64 Encoder works offline: encodes to RFC 4648 text and decodes URL-safe input back.
+import { goOffline } from '../offline-ready.mjs';
+
 const shown = (locator) =>
     locator.waitFor({ timeout: 5000 }).then(
         () => true,
@@ -7,9 +9,7 @@ const shown = (locator) =>
 
 const flow = async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/base64-encoder`);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     await page.locator('textarea').first().fill('héllo 👋');
     await page.getByRole('button', { name: 'Encode to Base64' }).click();

@@ -1,6 +1,7 @@
 // Document to Markdown offline: the Python converter is downloaded once while online, then a CSV
 // converts to a Markdown table with the network off.
 import { upload } from '../pdf-fixtures.mjs';
+import { goOffline } from '../offline-ready.mjs';
 
 export default async function flow({ page, context, origin, check }) {
     const convert = page.getByRole('button', { name: 'Convert', exact: true });
@@ -15,9 +16,7 @@ export default async function flow({ page, context, origin, check }) {
     await page.waitForFunction(() => !document.body.innerText.includes('Loading environment'), null, {
         timeout: 240000,
     });
-    await page.waitForTimeout(2000);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     await page
         .locator('input[type=file]')

@@ -1,11 +1,11 @@
 // Stamp PDF offline: an Approved stamp added to page 1 lands in the downloaded PDF as an image.
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, makePdf, upload, warmTool } from '../pdf-fixtures.mjs';
+import { goOffline } from '../offline-ready.mjs';
 
 export default async function flow({ page, context, origin, check }) {
     await warmTool(page, `${origin}/tools/stamp-pdf`);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     await page
         .locator('input[type=file]')

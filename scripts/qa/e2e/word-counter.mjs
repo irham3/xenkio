@@ -1,9 +1,9 @@
 // Word Counter offline: exact stats, then a 1 MB paste must not freeze the page.
+import { goOffline } from '../offline-ready.mjs';
+
 export default async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/word-counter`);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     const input = page.locator('#word-counter-input');
     const stat = (label) => page.locator(`div:has(> dt:text-is("${label}")) > dd`);

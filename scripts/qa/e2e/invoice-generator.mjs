@@ -1,9 +1,9 @@
 // Invoice Generator offline: the downloaded file is a real PDF.
+import { goOffline } from '../offline-ready.mjs';
+
 const flow = async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/invoice-generator`);
-    await page.waitForTimeout(2000);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     const button = page.getByRole('button', { name: 'Download PDF' }).first();
     await button.waitFor();

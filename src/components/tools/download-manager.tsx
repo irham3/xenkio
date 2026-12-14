@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { useEffect, useState } from 'react';
+import { DownloadSimple, Trash } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { HttpsNotice } from '@/components/tools/https-notice';
 import { Button } from '@/components/ui/button';
@@ -11,20 +11,42 @@ import { formatDownloadSize } from '@/lib/downloads/format';
 import { useDownloads } from '@/lib/downloads/use-downloads';
 
 const ALL_IDS = DOWNLOADS.map((item) => item.id);
+// The pages themselves are not a model or engine, so "Remove all" leaves them.
+const REMOVABLE_IDS = DOWNLOADS.filter((item) => item.group !== 'The app').map((item) => item.id);
 
 /** Every model and engine on one page, with the space they take. */
 export function DownloadManager() {
     const { items, used } = useDownloads(ALL_IDS);
     const [running, setRunning] = useState(false);
+    const [others, setOthers] = useState({ count: 0, bytes: 0 });
     const missing = ALL_IDS.filter((id) => items[id]?.status === 'missing');
+    const saved = REMOVABLE_IDS.some((id) => items[id]?.removable);
+
+    useEffect(() => {
+        let active = true;
+        void downloads.unlisted().then((files) => {
+            if (!active) return;
+            setOthers({ count: files.length, bytes: files.reduce((total, file) => total + file.bytes, 0) });
+        });
+        return () => {
+            active = false;
+        };
+    }, [items]);
 
     const downloadAll = async () => {
+        const size = missing.reduce((total, id) => total + (items[id]?.size ?? 0), 0);
+        if (!window.confirm(`Download ${missing.length} items, up to ${formatDownloadSize(size)}?`)) return;
         setRunning(true);
         // One at a time; an item another one already brought in is skipped.
         for (const id of missing) {
             if (downloads.getSnapshot().items[id]?.status === 'missing') await downloads.download(id);
         }
         setRunning(false);
+    };
+
+    const removeAll = () => {
+        if (window.confirm('Remove every downloaded model and engine? You can download them again later.'))
+            void downloads.removeAll(REMOVABLE_IDS);
     };
 
     return (
@@ -39,19 +61,30 @@ export function DownloadManager() {
                         keeps working with the connection off. Files only come down to this browser.
                     </p>
                     <p className="mt-2 text-sm font-medium text-ink" role="status">
-                        {formatDownloadSize(used)} saved in this browser
+                        {used + others.bytes === 0 ? 'Nothing' : formatDownloadSize(used + others.bytes)} saved in this
+                        browser
                     </p>
                 </div>
-                <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => void downloadAll()}
-                    disabled={running || missing.length === 0}
-                    className="shrink-0"
-                >
-                    <DownloadSimple className="mr-2 size-4" weight="bold" aria-hidden="true" />
-                    {running ? 'Downloading…' : 'Download all'}
-                </Button>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => void downloadAll()}
+                        disabled={running || missing.length === 0}
+                    >
+                        <DownloadSimple className="mr-2 size-4" weight="bold" aria-hidden="true" />
+                        {running ? 'Downloading…' : 'Download all'}
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={removeAll}
+                        disabled={running || (!saved && others.count === 0)}
+                    >
+                        <Trash className="mr-2 size-4" weight="bold" aria-hidden="true" />
+                        Remove all
+                    </Button>
+                </div>
             </div>
 
             <HttpsNotice>
@@ -65,6 +98,20 @@ export function DownloadManager() {
                     <DownloadRows ids={DOWNLOADS.filter((item) => item.group === group).map((item) => item.id)} />
                 </div>
             ))}
+
+            {others.count > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-gray-200 pt-4 text-sm">
+                    <div>
+                        <h3 className="font-semibold text-ink">Other saved files</h3>
+                        <p className="text-gray-600">
+                            {others.count} from older versions or no longer listed, {formatDownloadSize(others.bytes)}
+                        </p>
+                    </div>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => void downloads.removeUnlisted()}>
+                        Remove other files
+                    </Button>
+                </div>
+            )}
         </section>
     );
 }

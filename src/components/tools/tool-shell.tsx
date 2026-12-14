@@ -10,7 +10,7 @@ import { HttpsNotice } from '@/components/tools/https-notice';
 import { FavoriteButton } from '@/components/tools/favorite-button';
 import { LocalReadout } from '@/components/tools/local-readout';
 import { getCategoryById } from '@/data/categories';
-import { TOOLS } from '@/data/tools';
+import { relatedTools, TOOLS } from '@/data/tools';
 import { useSavedTools } from '@/hooks/use-saved-tools';
 import { HTTPS_NOTES } from '@/lib/https-notes';
 import { readoutNote, usesNetwork } from '@/lib/network-tools';
@@ -37,7 +37,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         { name: category.name, path: `/tools#${category.id}` },
         { name: tool.title, path: tool.href },
     ];
-    const related = TOOLS.filter((entry) => entry.categoryId === category.id && entry.id !== tool.id).slice(0, 8);
+    const related = relatedTools(tool, 8);
     const breadcrumbSchema = {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',

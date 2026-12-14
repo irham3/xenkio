@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { ImageConverterClient } from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
+import { FormatLinks } from '@/features/image-converter/components/format-links';
 
 export const metadata: Metadata = {
     title: 'Image Converter',
@@ -37,6 +38,12 @@ export default function ImageConverterPage() {
                     },
                 ]}
             />
+            <nav aria-labelledby="format-pairs" className="mx-auto w-full max-w-[74rem] px-4 pb-12 sm:px-8">
+                <h2 id="format-pairs" className="mb-3 text-xl font-semibold text-ink">
+                    Converters for one format pair
+                </h2>
+                <FormatLinks />
+            </nav>
         </ToolPage>
     );
 }

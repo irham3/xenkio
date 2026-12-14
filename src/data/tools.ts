@@ -1652,6 +1652,13 @@ export function getTool(slug: string): ToolData {
     return tool;
 }
 
+/** The tools listed after this one in its category, wrapping around, so every tool gets linked from others. */
+export function relatedTools(tool: ToolData, limit: number): ToolData[] {
+    const category = TOOLS.filter((entry) => entry.categoryId === tool.categoryId);
+    const at = category.indexOf(tool);
+    return [...category.slice(at + 1), ...category.slice(0, at)].slice(0, limit);
+}
+
 export const SEARCH_SUGGESTIONS = [
     { type: 'tool' as const, name: 'Merge PDF', category: 'Documents' },
     { type: 'tool' as const, name: 'Image Compressor', category: 'Media & Images' },

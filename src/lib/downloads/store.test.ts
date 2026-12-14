@@ -33,6 +33,7 @@ function setup(broken: string[] = []) {
                 [...kept].map((url) => ORIGIN + url),
                 ORIGIN,
             ),
+        unlisted: async (known) => [...kept].filter((url) => !known.includes(url)).map((url) => ({ url, bytes: 3 })),
     };
     const store = createDownloadStore({
         items: [
@@ -67,6 +68,16 @@ describe('download store', () => {
         await store.remove('full');
         expect([...kept].sort()).toEqual(['/a', '/c']);
         await store.remove('other');
+        expect(kept.size).toBe(0);
+    });
+
+    it('removes every download and leftover file at once', async () => {
+        const { store, kept } = setup();
+        await store.download('full');
+        await store.download('other');
+        kept.add('/leftover');
+        expect((await store.unlisted()).map((file) => file.url)).toEqual(['/leftover']);
+        await store.removeAll(['light', 'full', 'other']);
         expect(kept.size).toBe(0);
     });
 

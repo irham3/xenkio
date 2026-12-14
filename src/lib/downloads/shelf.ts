@@ -1,9 +1,13 @@
 import { unversioned } from '@/lib/engine-path';
+import { LEGACY_OCR_PREFIX, legacyOcrData, removeLegacyOcrData } from './legacy';
+import type { DownloadFile } from './catalog';
 import type { Shelf } from './store';
 
 // The names the service worker (public/sw.js) reads from.
 export const APP_CACHE = 'xenkio-cache-v6';
 export const ENGINE_CACHE = 'xenkio-engines-v1';
+// Kept by transformers.js in earlier versions of the app.
+const LEGACY_MODEL_CACHE = 'transformers-cache';
 
 /** Where the service worker looks for this file: engines survive app updates, pages and code do not. */
 function cacheFor(url: string): string {
@@ -27,11 +31,28 @@ export function olderCopies(urls: string[], saved: string[], origin: string): Ma
     return found;
 }
 
+async function unlistedCached(known: Set<string>): Promise<DownloadFile[]> {
+    const found: DownloadFile[] = [];
+    for (const name of [ENGINE_CACHE, LEGACY_MODEL_CACHE]) {
+        if (!(await caches.has(name))) continue;
+        const cache = await caches.open(name);
+        for (const request of await cache.keys()) {
+            if (known.has(request.url)) continue;
+            const response = await cache.match(request, { ignoreVary: true });
+            if (!response) continue;
+            const bytes = Number(response.headers.get('content-length')) || (await response.blob()).size;
+            found.push({ url: request.url, bytes });
+        }
+    }
+    return found;
+}
+
 const cacheShelf: Shelf = {
     // Every cache: transformers.js keeps its own copy of the models it has run.
     has: async (url) => Boolean(await caches.match(url, { ignoreVary: true })),
     put: async (url, response) => (await caches.open(cacheFor(url))).put(url, response),
     delete: async (url) => {
+        if (url.startsWith(LEGACY_OCR_PREFIX)) return removeLegacyOcrData();
         for (const name of await caches.keys()) await (await caches.open(name)).delete(url, { ignoreVary: true });
     },
     older: async (urls) => {
@@ -40,6 +61,10 @@ const cacheShelf: Shelf = {
             for (const request of await (await caches.open(name)).keys()) saved.push(request.url);
         }
         return olderCopies(urls, saved, window.location.origin);
+    },
+    unlisted: async (known) => {
+        const absolute = new Set(known.map((url) => new URL(url, window.location.origin).href));
+        return [...(await unlistedCached(absolute)), ...(await legacyOcrData())];
     },
 };
 
@@ -57,6 +82,7 @@ function memoryShelf(): Shelf {
         },
         // Nothing outlives the page, so nothing can be from an earlier version.
         older: async () => new Map(),
+        unlisted: async () => [],
     };
 }
 

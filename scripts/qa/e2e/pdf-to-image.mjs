@@ -13,10 +13,10 @@ export default async function flow({ page, context, origin, check }) {
         .first()
         .setInputFiles(upload('three.pdf', await makePdf(3), 'application/pdf'));
     await page.getByRole('button', { name: 'png', exact: true }).click();
-    await page.getByRole('button', { name: 'Convert PDF' }).click();
+    await page.getByRole('button', { name: 'Convert 1 file' }).click();
     const [download] = await Promise.all([
         page.waitForEvent('download', { timeout: 30000 }),
-        page.getByRole('button', { name: 'Download ZIP' }).click(),
+        page.getByRole('button', { name: 'Download all (ZIP)' }).click(),
     ]);
     const zip = await JSZip.loadAsync(await readFile(await download.path()));
     const names = Object.keys(zip.files).sort();

@@ -13,8 +13,8 @@ export default async function flow({ page, context, origin, check }) {
         .locator('input[type=file]')
         .first()
         .setInputFiles(upload('bulky.pdf', input, 'application/pdf'));
-    await page.getByRole('button', { name: 'Compress PDF' }).click();
-    const link = page.locator('a[download]').first();
+    await page.getByRole('button', { name: 'Compress 1 file' }).click();
+    const link = page.getByRole('button', { name: 'Download', exact: true });
     await link.waitFor({ timeout: 30000 });
     const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
     const output = await readFile(await download.path());

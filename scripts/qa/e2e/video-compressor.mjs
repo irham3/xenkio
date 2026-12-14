@@ -78,7 +78,7 @@ const videoCompressorFlow = async ({ page, context, origin, check, fixture }) =>
             .locator('input[type=file]')
             .first()
             .setInputFiles({ name: 'speech-clip.mp4', mimeType: 'video/mp4', buffer: input });
-        await page.getByRole('button', { name: /^Compress to/ }).click();
+        await page.getByRole('button', { name: 'Compress 1 video' }).click();
         const download = page.getByRole('button', { name: /^Download/ });
         await download.waitFor({ timeout: 120000 });
         const [file] = await Promise.all([page.waitForEvent('download'), download.click()]);

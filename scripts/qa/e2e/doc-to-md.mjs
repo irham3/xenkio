@@ -5,6 +5,8 @@ import { upload } from '../pdf-fixtures.mjs';
 export default async function flow({ page, context, origin, check }) {
     const convert = page.getByRole('button', { name: 'Convert', exact: true });
     await page.goto(`${origin}/tools/doc-to-md`);
+    await page.getByRole('button', { name: 'Download: Document engine, full (MarkItDown)' }).click();
+    await page.getByRole('button', { name: 'Remove: Document engine, full (MarkItDown)' }).waitFor({ timeout: 240000 });
     await page
         .locator('input[type=file]')
         .first()

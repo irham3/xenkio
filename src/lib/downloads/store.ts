@@ -13,6 +13,8 @@ export interface Shelf {
     delete(url: string): Promise<void>;
     /** Saved copies of another version of these files, by the address asked about. */
     older(urls: string[]): Promise<Map<string, string[]>>;
+    /** Model and engine files kept in this browser that are none of `known`. */
+    unlisted(known: string[]): Promise<DownloadFile[]>;
 }
 
 export interface ItemState {
@@ -237,6 +239,13 @@ export function createDownloadStore({ items, shelf, device, fetch }: StoreOption
         }
     }
 
+    /** Saved files no download lists any more, such as a model from before an upgrade. */
+    async function unlisted(): Promise<DownloadFile[]> {
+        // Lists that need the network are for this site's own files, which are never counted here.
+        const lists = await Promise.all(items.filter((item) => !item.onRequest).map(filesOf)).catch(() => null);
+        return lists ? shelf.unlisted(lists.flat().map((file) => file.url)) : [];
+    }
+
     return {
         subscribe(listener: () => void) {
             listeners.add(listener);
@@ -261,6 +270,24 @@ export function createDownloadStore({ items, shelf, device, fetch }: StoreOption
             const reading = await inspect(items.filter((item) => !item.onRequest || watched.has(item.id)));
             const files = await filesOf(byId(id));
             await Promise.all(removable(reading, id, files).urls.map((url) => shelf.delete(url)));
+            await refresh();
+        },
+        unlisted,
+        async removeUnlisted() {
+            await Promise.all((await unlisted()).map((file) => shelf.delete(file.url)));
+            await refresh();
+        },
+        /** Removes these downloads at once, shared files included, and every unlisted file. */
+        async removeAll(ids: string[]) {
+            for (const id of ids) {
+                running.get(id)?.controller.abort();
+                errors.delete(id);
+            }
+            const files = (await Promise.all(ids.map((id) => filesOf(byId(id)).catch(() => [])))).flat();
+            const urls = [...new Set(files.map((file) => file.url))];
+            const older = [...(await shelf.older(urls)).values()].flat();
+            const others = (await unlisted()).map((file) => file.url);
+            await Promise.all([...urls, ...older, ...others].map((url) => shelf.delete(url)));
             await refresh();
         },
         async isDownloaded(id: string) {

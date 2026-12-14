@@ -12,6 +12,7 @@ import {
     removeLocalData,
     type LocalDataEntry,
 } from '@/lib/local-data';
+import { removeLegacyOcrData } from '@/lib/downloads/legacy';
 
 const OFFLINE_PACK_KEY = 'xenkio-offline-pack';
 const CHANGE_EVENT = 'local-storage';
@@ -45,13 +46,22 @@ function formatBytes(bytes: number): string {
 interface BrowserStorage {
     usage: number | null;
     quota: number | null;
-    caches: number;
 }
 
 async function readBrowserStorage(): Promise<BrowserStorage> {
     const estimate = await navigator.storage?.estimate?.().catch(() => undefined);
-    const cacheNames = typeof caches === 'undefined' ? [] : await caches.keys().catch(() => []);
-    return { usage: estimate?.usage ?? null, quota: estimate?.quota ?? null, caches: cacheNames.length };
+    return { usage: estimate?.usage ?? null, quota: estimate?.quota ?? null };
+}
+
+/** Everything on disk besides localStorage: caches, leftover OCR data and unfinished export files. */
+async function removeStoredFiles(): Promise<void> {
+    if (typeof caches !== 'undefined') await Promise.all((await caches.keys()).map((name) => caches.delete(name)));
+    await removeLegacyOcrData();
+    try {
+        await (await navigator.storage.getDirectory()).removeEntry('scratch', { recursive: true });
+    } catch {
+        // Nothing there, or another tab is writing to it.
+    }
 }
 
 function downloadText(text: string, name: string) {
@@ -121,14 +131,15 @@ export function LocalDataManager() {
         )
             return;
         window.localStorage.clear();
-        if (typeof caches !== 'undefined') await Promise.all((await caches.keys()).map((name) => caches.delete(name)));
+        await removeStoredFiles();
         notifyChange();
         setStorageTick((n) => n + 1);
         toast.success('All local data deleted.');
     };
 
     const handleRemoveOffline = async () => {
-        if (typeof caches !== 'undefined') await Promise.all((await caches.keys()).map((name) => caches.delete(name)));
+        if (!window.confirm('Remove every offline file, model and engine? They have to be downloaded again.')) return;
+        await removeStoredFiles();
         window.localStorage.removeItem(OFFLINE_PACK_KEY);
         notifyChange();
         setStorageTick((n) => n + 1);
@@ -227,12 +238,13 @@ export function LocalDataManager() {
                 <p className="text-sm text-gray-600">
                     {storage === null
                         ? 'Checking browser storage.'
-                        : `${storage.caches} cache(s)${
-                              storage.usage !== null && storage.quota !== null
-                                  ? `, ${formatBytes(storage.usage)} used of about ${formatBytes(storage.quota)} the browser allows for this site`
-                                  : ''
-                          }.`}{' '}
-                    Removing them frees space. Models and engines come back only when you press Download again.
+                        : storage.usage !== null && storage.quota !== null
+                          ? `${formatBytes(storage.usage)} used of about ${formatBytes(storage.quota)} the browser allows for this site.`
+                          : ''}{' '}
+                    Removing them frees space. Models and engines come back only when you press Download again.{' '}
+                    <Link href="/my-desk" className="font-semibold text-brand underline underline-offset-4">
+                        Remove one model at a time on My desk
+                    </Link>
                 </p>
                 <div>
                     <Button variant="outline" size="sm" onClick={() => void handleRemoveOffline()}>

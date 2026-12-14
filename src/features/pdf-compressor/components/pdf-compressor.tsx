@@ -88,6 +88,7 @@ export function PDFCompressor() {
                 </PreviewDialog>
                 <Button
                     size="sm"
+                    className="pointer-coarse:h-11"
                     variant="outline"
                     onClick={() => downloadAll([{ name: outputName(file), blob }], outputName(file))}
                 >

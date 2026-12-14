@@ -5,6 +5,7 @@ import { FilePreview } from '@/components/tools/file-preview';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import type { BatchItem } from '@/hooks/use-batch';
+import { cn } from '@/lib/utils';
 
 function sizeLabel(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
@@ -66,7 +67,14 @@ export function BatchList<R>({
                             </p>
                             <p className="text-xs text-gray-600">{sizeLabel(item.file.size)}</p>
                         </div>
-                        <div className="flex min-w-0 flex-1 basis-56 items-center gap-3">
+                        {/* On phones a finished row's summary takes a full line, so its buttons cannot squeeze it. */}
+                        <div
+                            className={cn(
+                                'flex min-w-0 flex-1 basis-56 items-center gap-3',
+                                item.status === 'done' &&
+                                    'max-sm:basis-full max-sm:flex-wrap max-sm:[&>:first-child]:basis-full',
+                            )}
+                        >
                             {item.status === 'idle' && <span className="text-xs text-gray-600">Ready</span>}
                             {item.status === 'queued' && <span className="text-xs text-gray-600">Waiting</span>}
                             {item.status === 'processing' && (

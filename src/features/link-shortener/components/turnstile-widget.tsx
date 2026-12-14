@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { TURNSTILE_SITE_KEY, TURNSTILE_TEST_SITE_KEY } from '../lib/config';
 
 interface TurnstileApi {
@@ -31,10 +31,24 @@ function loadScript(): Promise<TurnstileApi> {
         if (window.turnstile) return resolve(window.turnstile);
         const existing = document.querySelector<HTMLScriptElement>(`script[src="${SCRIPT_SRC}"]`);
         const script = existing ?? Object.assign(document.createElement('script'), { src: SCRIPT_SRC, async: true });
-        script.addEventListener('load', () => (window.turnstile ? resolve(window.turnstile) : reject()));
-        script.addEventListener('error', () => reject(new Error('Turnstile did not load')));
+        // A failed tag never fires again, so drop it to let the next visit retry.
+        const fail = () => {
+            script.remove();
+            reject(new Error('Turnstile did not load'));
+        };
+        script.addEventListener('load', () => (window.turnstile ? resolve(window.turnstile) : fail()));
+        script.addEventListener('error', fail);
         if (!existing) document.head.appendChild(script);
     });
+}
+
+function subscribeOnline(onChange: () => void) {
+    window.addEventListener('online', onChange);
+    window.addEventListener('offline', onChange);
+    return () => {
+        window.removeEventListener('online', onChange);
+        window.removeEventListener('offline', onChange);
+    };
 }
 
 interface TurnstileWidgetProps {
@@ -48,6 +62,13 @@ export function TurnstileWidget({ onToken, resetKey }: TurnstileWidgetProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const widgetIdRef = useRef<string | null>(null);
     const onTokenRef = useRef(onToken);
+    const [loadFailed, setLoadFailed] = useState(false);
+    // Offline the cached script still loads, but its challenge never answers, so ask the browser too.
+    const online = useSyncExternalStore(
+        subscribeOnline,
+        () => navigator.onLine,
+        () => true,
+    );
 
     useEffect(() => {
         onTokenRef.current = onToken;
@@ -70,7 +91,11 @@ export function TurnstileWidget({ onToken, resetKey }: TurnstileWidgetProps) {
                     'error-callback': () => onTokenRef.current(null),
                 });
             })
-            .catch(() => onTokenRef.current(null));
+            .catch(() => {
+                if (cancelled) return;
+                onTokenRef.current(null);
+                setLoadFailed(true);
+            });
 
         return () => {
             cancelled = true;
@@ -83,5 +108,15 @@ export function TurnstileWidget({ onToken, resetKey }: TurnstileWidgetProps) {
         if (resetKey > 0 && widgetIdRef.current && window.turnstile) window.turnstile.reset(widgetIdRef.current);
     }, [resetKey]);
 
-    return <div ref={containerRef} />;
+    return (
+        <>
+            <div ref={containerRef} />
+            {(loadFailed || !online) && (
+                <p role="alert" className="text-sm text-error-600">
+                    The human check could not load, so no link can be created. Check your internet connection or content
+                    blocker, then reload the page.
+                </p>
+            )}
+        </>
+    );
 }

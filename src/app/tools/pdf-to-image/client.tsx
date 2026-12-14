@@ -72,7 +72,7 @@ export default function PdfToImageClient() {
                         />
                         {done.map(({ id, file, result }) =>
                             result ? (
-                                <div key={id} className="space-y-2">
+                                <div key={id} className="w-full space-y-2">
                                     <h2 className="truncate text-sm font-semibold text-ink" title={file.name}>
                                         {file.name}
                                     </h2>

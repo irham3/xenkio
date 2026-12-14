@@ -1,6 +1,7 @@
 'use client';
 
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { FilePreview } from '@/components/tools/file-preview';
 import { Button } from '@/components/ui/button';
 import { downloadAll, save, safeName, type BatchEntry } from '@/lib/batch-download';
 
@@ -41,9 +42,10 @@ export function OutputFiles({ files, zipName, onClose, onDownloadAll }: OutputFi
                     )}
                 </div>
             </div>
-            <ul className="max-h-80 divide-y divide-gray-200 overflow-y-auto rounded-2xl border border-gray-300 bg-surface">
+            <ul className="max-h-96 divide-y divide-gray-200 overflow-y-auto rounded-2xl border border-gray-300 bg-surface">
                 {files.map((file) => (
                     <li key={file.name} className="flex items-center gap-3 px-4 py-2.5">
+                        <FilePreview file={file.blob} name={file.name} />
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-medium text-ink" title={file.name}>
                                 {file.name}

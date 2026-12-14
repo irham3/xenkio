@@ -1,4 +1,4 @@
-import { getPdfjs } from '@/lib/pdf-worker';
+import { getPdfjs, getPdfPage } from '@/lib/pdf-worker';
 import { ConversionOptions, ConversionResult } from '../types';
 import { parsePageRange } from './page-range';
 
@@ -34,7 +34,7 @@ export async function convertPdfToImages(
 
         for (const [index, pageNumber] of pageNumbers.entries()) {
             signal.throwIfAborted();
-            const page = await pdf.getPage(pageNumber);
+            const page = await getPdfPage(pdf, pageNumber);
             const base = page.getViewport({ scale: 1 });
             const maxScale = Math.sqrt(MAX_CANVAS_PIXELS / (base.width * base.height));
             if (options.scale > maxScale) reducedPages++;

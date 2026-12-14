@@ -10,6 +10,7 @@ One checklist for how a tool behaves from choosing a file to downloading the res
 6. **Slow work (over about 2 seconds)** shows progress and a Cancel button, and the page stays responsive.
 7. **Errors say what to do**, for example "This PDF is encrypted. Remove its password first", not "Something went wrong".
 8. **Keyboard and phone.** Every control is reachable with Tab and has a visible focus ring. Touch targets are at least 44 px.
+9. **Files can be recognised at a glance.** Every list of files shows a thumbnail with a large preview on hover, focus or tap, and a PDF preview scrolls through all its pages. Use `FilePreview` from `src/components/tools/file-preview.tsx`; `BatchList` and `OutputFiles` already include it. A tool that opens its own PDF while previews are on the page reads pages with `getPdfPage`, never `document.getPage`.
 
 Editors such as Edit PDF, Audio Editor, Video Editor and the CSV Editor are exceptions to rule 1: the person decides what to change, so there is nothing to run first. Video Editor is also an exception to rule 3: Export comes first because a video export takes seconds, then Download is the main button on the result. Record exceptions in the table below instead of bending the tool.
 

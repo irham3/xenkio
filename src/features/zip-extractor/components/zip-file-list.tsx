@@ -2,9 +2,10 @@
 
 import { ZipDownloadProgress, ZipFileEntry } from '../types';
 import { displayName, formatSize } from '../lib/zip-utils';
-import { File, Folder, DownloadSimple, MagnifyingGlass, Trash, ArrowLeft } from '@phosphor-icons/react/dist/ssr';
+import { Folder, DownloadSimple, MagnifyingGlass, Trash, ArrowLeft } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared';
+import { ZipEntryPreview } from './zip-entry-preview';
 import { useState, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -128,9 +129,11 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                                 >
                                     <div className="flex min-w-0 items-center gap-3">
                                         {file.isDirectory ? (
-                                            <Folder className="size-6 shrink-0 text-amber-600" weight="bold" />
+                                            <span className="flex w-11 shrink-0 justify-center">
+                                                <Folder className="size-6 text-amber-600" weight="bold" />
+                                            </span>
                                         ) : (
-                                            <File className="size-6 shrink-0 text-brand" weight="bold" />
+                                            <ZipEntryPreview entry={file} />
                                         )}
                                         <div className="min-w-0">
                                             <p

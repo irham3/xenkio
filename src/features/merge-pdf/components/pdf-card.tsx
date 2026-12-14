@@ -2,6 +2,7 @@
 
 import { ArrowClockwise, X, SpinnerGap, DotsSixVertical } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import { PdfPreviewCard } from '@/components/tools/file-preview';
 import { PdfFile } from '../types';
 import { PdfThumbnail } from './pdf-thumbnail';
 import { useSortable } from '@dnd-kit/sortable';
@@ -136,6 +137,18 @@ export function PdfCard({
                             rotation={rotation}
                         />
                     </>
+                )}
+                {!isOverlay && (
+                    // Otherwise the card's keyboard drag sensor swallows Enter, Space and the arrows.
+                    <div className="absolute inset-0" onKeyDown={(e) => e.stopPropagation()}>
+                        <PdfPreviewCard
+                            file={pdf.file}
+                            name={pdf.name}
+                            pageCount={pdf.pageCount}
+                            rotation={rotation}
+                            triggerClassName="size-full rounded-xl"
+                        />
+                    </div>
                 )}
                 {/* Page count overlay */}
                 <div className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-black/60 text-xs font-medium text-white pointer-events-none">

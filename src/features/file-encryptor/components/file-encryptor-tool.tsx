@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { FolderPlus, Plus, UploadSimple, X } from '@phosphor-icons/react/dist/ssr';
 import { Choice, DriveLinkImport } from '@/components/shared';
 import { StepHeading } from '@/components/tools/step-heading';
+import { FilePreview } from '@/components/tools/file-preview';
 import { Button } from '@/components/ui/button';
 import { useWindowDrop } from '@/hooks/use-window-drop';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
@@ -245,6 +246,7 @@ export default function FileEncryptorTool() {
                                     key={item.id}
                                     className="flex items-center gap-3 border-b border-dashed border-gray-200 py-1.5 last:border-b-0"
                                 >
+                                    <FilePreview file={item.file} name={item.path} />
                                     <span className="min-w-0 flex-1 truncate text-sm text-ink" title={item.path}>
                                         {item.path}
                                     </span>

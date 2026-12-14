@@ -4,7 +4,7 @@ import { parseOutline, visibleReply } from './notes';
 import { localModels, readReply } from './ollama';
 import { Segmenter, type Utterance } from './segmenter';
 import { clusterVoices } from './speakers';
-import { groupWindows, spreadText } from './windows';
+import { groupWindows, spreadText, unheard } from './windows';
 import { DOWNLOADS } from '@/lib/downloads/catalog';
 import { requiredModels, speakerModel, speechModels, summaryModels } from './models';
 
@@ -104,7 +104,27 @@ describe('meeting models', () => {
     });
 });
 
+describe('unheard', () => {
+    it('finds the sentences the model stopped before', () => {
+        const segment = (id: number, start: number, end: number) =>
+            ({ id, start, end, text: '', channel: 'mic', speaker: 'mic' }) as const;
+        const [window] = groupWindows([segment(0, 10, 16), segment(1, 16, 30), segment(2, 31, 36)]);
+        const chunks = [
+            { start: 0, end: 6, text: ' Selamat pagi.' },
+            { start: 6, end: 0, text: ' Sampai ke bank.' },
+        ];
+        expect(unheard(window, chunks).map((s) => s.id)).toEqual([1, 2]);
+    });
+});
+
 describe('visibleReply', () => {
+    it('drops "none" below a list with items, and keeps it alone', () => {
+        expect(visibleReply('## Tugas\n- Kirim laporan\n- Tidak disebutkan')).toBe('## Tugas\n- Kirim laporan');
+        expect(visibleReply('## Tugas\n- Tidak disebutkan')).toBe('## Tugas\n- Tidak disebutkan');
+    });
+    it('drops a doubled bullet mark', () => {
+        expect(visibleReply('## Tugas\n- - Kirim laporan')).toBe('## Tugas\n- Kirim laporan');
+    });
     it('hides reasoning, finished or not', () => {
         expect(visibleReply('<think>\nplan</think>\n\n## Topics')).toBe('## Topics');
         expect(visibleReply('<think>\nstill thinking')).toBe('');

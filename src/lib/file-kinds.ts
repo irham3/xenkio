@@ -1,6 +1,9 @@
 export type FileKind = 'image' | 'pdf' | 'video' | 'audio' | 'document' | 'data' | 'archive' | 'text' | 'encrypted';
 
-/** Tool slugs worth suggesting for each kind of file, best first. */
+/**
+ * Tool slugs worth suggesting for each kind of file, best first. The chosen file is
+ * handed to the tool, so each needs a file input or `useHandedText`.
+ */
 export const KIND_TOOLS: Record<FileKind, string[]> = {
     pdf: [
         'edit-pdf',
@@ -35,7 +38,7 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
         'speech-to-text',
         'video-telemetry-map',
     ],
-    audio: ['audio-editor', 'speech-to-text', 'sound-recorder'],
+    audio: ['audio-editor', 'speech-to-text'],
     document: ['doc-to-md', 'word-to-pdf'],
     data: ['csv-editor', 'json-formatter', 'json-to-csv', 'data-checker'],
     archive: ['zip-extractor', 'file-encryptor'],

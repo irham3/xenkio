@@ -1,24 +1,44 @@
 'use client';
 
 import Link from 'next/link';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { CATEGORY_TINTS, ToolIcon } from '@/components/icons/ki';
+import { clearHandoff, handOff } from '@/lib/file-handoff';
 import { KIND_LABEL, KIND_TOOLS, kindOf, type FileKind } from '@/lib/file-kinds';
 import { cn } from '@/lib/utils';
 import { toolSlug, toolsBySlug } from '@/lib/tool-slug';
 
-type Picked = { name: string; kind: FileKind | null };
+type Picked = { file: File; kind: FileKind | null };
 
-/** Suggests tools from the name and type of a file. The file itself is never read. */
+/** Text being typed or pasted somewhere else is not a file for this box. */
+const isTyping = (target: EventTarget | null) =>
+    target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea'));
+
+/**
+ * Suggests tools from the name and type of a file, and passes the file to the one
+ * opened. It stays in this tab's memory: nothing here reads, stores or sends it.
+ */
 export function FileFinder() {
     const inputId = useId();
     const [picked, setPicked] = useState<Picked | null>(null);
     const [dragging, setDragging] = useState(false);
 
     const pick = (file: File | undefined) => {
-        if (file) setPicked({ name: file.name, kind: kindOf(file.name, file.type) });
+        if (file) setPicked({ file, kind: kindOf(file.name, file.type) });
     };
+    useEffect(() => {
+        // Back on this page, a file meant for a tool that never opened is dropped.
+        clearHandoff();
+        const onPaste = (event: ClipboardEvent) => {
+            const file = event.clipboardData?.files[0];
+            if (!file || isTyping(event.target)) return;
+            event.preventDefault();
+            setPicked({ file, kind: kindOf(file.name, file.type) });
+        };
+        window.addEventListener('paste', onPaste);
+        return () => window.removeEventListener('paste', onPaste);
+    }, []);
     const tools = picked?.kind ? toolsBySlug(KIND_TOOLS[picked.kind]) : [];
 
     return (
@@ -44,7 +64,7 @@ export function FileFinder() {
                     )}
                 >
                     <UploadSimple className="size-8 text-gray-600" weight="bold" aria-hidden="true" />
-                    <p className="text-pretty text-gray-700">Drop a file here and see which tools fit it.</p>
+                    <p className="text-pretty text-gray-700">Drop or paste a file here and see which tools fit it.</p>
                     <label
                         htmlFor={inputId}
                         className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-solid px-5 text-sm font-medium text-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-600"
@@ -58,7 +78,7 @@ export function FileFinder() {
                         />
                     </label>
                     <p className="text-sm text-gray-600">
-                        Nothing is read or uploaded. Pick the file again inside the tool.
+                        Nothing is uploaded. Pick a tool and it opens with your file.
                     </p>
                 </div>
 
@@ -67,7 +87,7 @@ export function FileFinder() {
                         {picked.kind ? (
                             <>
                                 <p className="px-1 text-sm font-semibold text-gray-700">
-                                    <span className="break-all">{picked.name}</span> looks like{' '}
+                                    <span className="break-all">{picked.file.name}</span> looks like{' '}
                                     {KIND_LABEL[picked.kind]}. These fit:
                                 </p>
                                 <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -75,6 +95,11 @@ export function FileFinder() {
                                         <li key={tool.id}>
                                             <Link
                                                 href={tool.href}
+                                                onClick={(event) => {
+                                                    // A new tab starts with empty memory.
+                                                    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                                                    handOff(picked.file, tool.href);
+                                                }}
                                                 style={{ backgroundColor: CATEGORY_TINTS[tool.categoryId] }}
                                                 className="theme-fixed flex min-h-16 items-center gap-3 rounded-[0.375rem_1.125rem_1.125rem_1.125rem] px-3.5 text-[0.9375rem] font-semibold tracking-tight text-ink shadow-soft transition-transform hover:-translate-y-0.5"
                                             >

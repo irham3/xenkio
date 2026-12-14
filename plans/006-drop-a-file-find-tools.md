@@ -110,6 +110,8 @@ Run `npm test && npm run build`. Then `npm run dev`: choose a PDF → Edit PDF, 
 
 ## Maintenance notes
 
+- Update 2026-12-14: the hand-off is built. `src/lib/file-handoff.ts` holds the file in memory, `FileHandoff` in the tools layout puts it into the tool's file input, and typing tools use `useHandedText`. `sound-recorder` left the audio list because it cannot open a file.
+
 - Adding a new tool means deciding whether it belongs in `KIND_TOOLS`; the "every slug exists" test only catches removals, not omissions.
 - Deferred and valuable: hand the chosen file to the tool so the visitor does not pick it again. That needs each tool to accept an initial file (for example through a short-lived in-memory store); start with `image-compressor`, `merge-pdf`, and `edit-pdf`, and only then change the copy of the privacy line.
 - Reviewer: confirm the privacy line is still true, i.e. still no reading, storing, or sending of the file.

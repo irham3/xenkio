@@ -10,6 +10,8 @@ import { Toolbar } from '@/features/markdown-editor/components/toolbar';
 import { MarkdownHeader } from '@/features/markdown-editor/components/markdown-header';
 import { EditorPanel } from '@/features/markdown-editor/components/editor-panel';
 import { PreviewPanel } from '@/features/markdown-editor/components/preview-panel';
+import { toast } from 'sonner';
+import { useHandedText } from '@/components/tools/use-handed-text';
 
 export function MarkdownEditorClient({
     initialValue,
@@ -31,6 +33,12 @@ export function MarkdownEditorClient({
         canRedo,
         isMounted,
     } = useMarkdownEditor(initialValue);
+
+    // After the saved draft is restored, or the draft would replace the file.
+    useHandedText((text) => {
+        updateMarkdown(text);
+        toast('Your file replaced the draft', { action: { label: 'Undo', onClick: undo } });
+    }, isMounted);
 
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const fsTextareaRef = useRef<HTMLTextAreaElement>(null);

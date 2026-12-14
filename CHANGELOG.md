@@ -2,6 +2,14 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.2.1](https://github.com/irham3/xenkio/compare/v1.2.0...v1.2.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **seo:** link every tool page from other pages ([#412](https://github.com/irham3/xenkio/issues/412)) ([1ebc244](https://github.com/irham3/xenkio/commit/1ebc2449aada34d7252d9bc581518e98c7f75d88))
+* **sign-pdf:** create typed signatures on systems without Arial ([#421](https://github.com/irham3/xenkio/issues/421)) ([209e160](https://github.com/irham3/xenkio/commit/209e160eacf7b53fd7e71030ce0b425577a7e301))
+
 ## [1.2.0](https://github.com/irham3/xenkio/compare/v1.1.0...v1.2.0) (2026-12-14)
 
 

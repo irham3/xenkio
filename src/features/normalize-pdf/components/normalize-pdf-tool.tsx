@@ -439,7 +439,12 @@ export default function NormalizePdfTool() {
                 <PreviewDialog name={file.name}>
                     <PdfCompare before={file} after={result} layout="side" />
                 </PreviewDialog>
-                <Button size="sm" variant="outline" onClick={() => downloadAll([{ name, blob: result }], name)}>
+                <Button
+                    size="sm"
+                    className="pointer-coarse:h-11"
+                    variant="outline"
+                    onClick={() => downloadAll([{ name, blob: result }], name)}
+                >
                     <DownloadSimple className="mr-1.5 size-4" weight="bold" />
                     Download
                 </Button>

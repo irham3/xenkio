@@ -2,6 +2,13 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.3.0](https://github.com/irham3/xenkio/compare/v1.2.1...v1.3.0) (2026-12-14)
+
+
+### Features
+
+* **tools:** preview files on hover in every file list ([#425](https://github.com/irham3/xenkio/issues/425)) ([da26912](https://github.com/irham3/xenkio/commit/da26912886b84efa65bfb661a48989190bdc6f88))
+
 ## [1.2.1](https://github.com/irham3/xenkio/compare/v1.2.0...v1.2.1) (2026-12-14)
 
 

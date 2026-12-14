@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { Gabarito, JetBrains_Mono } from 'next/font/google';
 import 'lenis/dist/lenis.css';
 import './globals.css';
-import '@/lib/polyfills';
 import { Providers } from './providers';
 import { PwaRegister } from '@/components/pwa-register';
 import { REPO_URL } from '@/data/site';

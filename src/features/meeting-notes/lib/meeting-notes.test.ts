@@ -4,6 +4,7 @@ import { parseOutline, visibleReply } from './notes';
 import { localModels, readReply } from './ollama';
 import { Segmenter, type Utterance } from './segmenter';
 import { clusterVoices } from './speakers';
+import { parseSettings } from '../hooks/use-meeting-settings';
 import { groupWindows, spreadText, unheard } from './windows';
 import { DOWNLOADS } from '@/lib/downloads/catalog';
 import { requiredModels, speakerModel, speechModels, summaryModels } from './models';
@@ -101,6 +102,20 @@ describe('meeting models', () => {
         expect(ids(requiredModels({ live: base, final: base, separateSpeakers: false }, 'record'))).toEqual([
             'whisper-fast',
         ]);
+    });
+});
+
+describe('parseSettings', () => {
+    const gpu = { webgpu: true, f16: true };
+
+    it('starts Indonesian on the best speech model this device runs', () => {
+        expect(parseSettings('{"language":"id-ID"}', gpu).final).toBe('large-v3-turbo');
+        expect(parseSettings('{"language":"id-ID"}', { webgpu: false, f16: false }).final).toBe('small');
+        expect(parseSettings('{"language":"en-US"}', gpu).final).toBe('small');
+    });
+
+    it('keeps a chosen model', () => {
+        expect(parseSettings('{"language":"id-ID","final":"small"}', gpu).final).toBe('small');
     });
 });
 

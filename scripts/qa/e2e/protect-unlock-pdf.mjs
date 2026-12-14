@@ -1,11 +1,11 @@
 // Protect/Unlock PDF offline: protecting encrypts the file, unlocking with the password gives back its pages.
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, makePdf, upload, warmTool } from '../pdf-fixtures.mjs';
+import { goOffline } from '../offline-ready.mjs';
 
 export default async function flow({ page, context, origin, check }) {
     await warmTool(page, `${origin}/tools/protect-unlock-pdf`);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     const input = page.locator('input[type=file]').first();
     await input.setInputFiles(upload('plain.pdf', await makePdf(2), 'application/pdf'));

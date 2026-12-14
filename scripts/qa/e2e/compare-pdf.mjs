@@ -1,10 +1,10 @@
 // Compare PDF offline: two PDFs with different text and page counts report differences on all 3 pages.
 import { makePdf, upload, warmTool } from '../pdf-fixtures.mjs';
+import { goOffline } from '../offline-ready.mjs';
 
 export default async function flow({ page, context, origin, check }) {
     await warmTool(page, `${origin}/tools/compare-pdf`);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     const input = page.locator('input[type=file]');
     await input.first().setInputFiles(upload('alpha.pdf', await makePdf(2, 'Alpha'), 'application/pdf'));

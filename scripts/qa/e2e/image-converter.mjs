@@ -1,5 +1,6 @@
 // Image Converter offline: PNG in, JPG download out, decoded in the browser with the network off.
 import { makePng } from '../png.mjs';
+import { goOffline } from '../offline-ready.mjs';
 
 export default async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/image-converter`);
@@ -8,9 +9,7 @@ export default async ({ page, context, origin, check }) => {
     // The conversion code loads on first use and is saved then, so convert once while online.
     await page.locator('input[type=file]').first().setInputFiles(source);
     await Promise.all([page.waitForEvent('download', { timeout: 15_000 }), convert.click()]);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
     await page.locator('input[type=file]').first().setInputFiles(source);
     await convert.waitFor({ timeout: 10_000 });
     const [download] = await Promise.all([page.waitForEvent('download', { timeout: 15_000 }), convert.click()]);

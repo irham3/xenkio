@@ -1,9 +1,9 @@
 // Text Sorter offline: sorts lines, then 100k lines (1 MB) without freezing.
+import { goOffline } from '../offline-ready.mjs';
+
 export default async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/text-sorter`);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     const input = page.getByLabel('Input text');
     const output = page.getByLabel('Sorted output');

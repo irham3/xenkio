@@ -1,5 +1,6 @@
 // PDF Reader offline: an uploaded PDF renders its text on a canvas and next page moves on.
 import { makePdf, upload, warmTool } from '../pdf-fixtures.mjs';
+import { goOffline } from '../offline-ready.mjs';
 
 const inkPixels = (page) =>
     page.evaluate(() => {
@@ -12,8 +13,7 @@ const inkPixels = (page) =>
 
 export default async function flow({ page, context, origin, check }) {
     await warmTool(page, `${origin}/tools/pdf-reader`);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     await page
         .locator('input[type=file]')

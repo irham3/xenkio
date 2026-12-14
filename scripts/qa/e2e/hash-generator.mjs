@@ -1,9 +1,9 @@
 // Hash Generator works offline and matches the FIPS 180-4 SHA-256 test vector for "abc".
+import { goOffline } from '../offline-ready.mjs';
+
 const flow = async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/hash-generator`);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     await page.getByPlaceholder('Type something to hash...').fill('abc');
     await page.getByRole('button', { name: 'Generate hash' }).click();

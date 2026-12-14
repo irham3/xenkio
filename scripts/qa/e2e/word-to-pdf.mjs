@@ -1,13 +1,13 @@
 // Word to PDF offline: an uploaded .docx converts to a downloadable PDF with at least one page.
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, makeDocx, upload, warmTool } from '../pdf-fixtures.mjs';
+import { goOffline } from '../offline-ready.mjs';
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 export default async function flow({ page, context, origin, check }) {
     await warmTool(page, `${origin}/tools/word-to-pdf`);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     await page
         .locator('input[type=file]')

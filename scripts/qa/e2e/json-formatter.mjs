@@ -1,9 +1,9 @@
 // JSON Formatter works offline and keeps integers beyond 2^53 exact.
+import { goOffline } from '../offline-ready.mjs';
+
 const flow = async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/json-formatter`);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     await page.getByPlaceholder(/Paste JSON/).fill('{"id":12345678901234567890,"pi":1.00000000000000000001}');
     await page.getByRole('button', { name: 'Apply formatting' }).click();

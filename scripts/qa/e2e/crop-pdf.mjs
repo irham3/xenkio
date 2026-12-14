@@ -1,11 +1,11 @@
 // Crop PDF offline: a square crop preset shrinks every page's boxes in the downloaded PDF.
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, makePdf, upload, warmTool } from '../pdf-fixtures.mjs';
+import { goOffline } from '../offline-ready.mjs';
 
 export default async function flow({ page, context, origin, check }) {
     await warmTool(page, `${origin}/tools/crop-pdf`);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     await page
         .locator('input[type=file]')

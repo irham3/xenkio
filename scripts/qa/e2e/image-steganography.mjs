@@ -1,11 +1,10 @@
 // Image Steganography offline: hide a message in a PNG, then reveal it from the downloaded file.
 import { makePng } from '../png.mjs';
+import { goOffline } from '../offline-ready.mjs';
 
 export default async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/image-steganography`);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
     const secret = 'rahasia ñ 🌏';
     await page
         .locator('#steg-upload')

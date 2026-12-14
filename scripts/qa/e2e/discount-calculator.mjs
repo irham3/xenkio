@@ -1,9 +1,9 @@
 // Discount Calculator offline: percent off plus tax, computed in whole cents.
+import { goOffline } from '../offline-ready.mjs';
+
 const flow = async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/discount-calculator`);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     await page.locator('#discount-price').fill('19.99');
     await page.locator('#discount-value').fill('15');

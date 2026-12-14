@@ -1,9 +1,9 @@
 // Text Reverser offline: emoji sequences stay whole, and 1 MB reverses without freezing.
+import { goOffline } from '../offline-ready.mjs';
+
 export default async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/text-reverser`);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     const input = page.getByLabel('Input', { exact: true });
     const output = page.getByLabel('Output', { exact: true });

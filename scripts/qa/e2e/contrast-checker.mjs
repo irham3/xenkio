@@ -1,9 +1,9 @@
 // Contrast checker offline: the default pair is measured and a known pair gives the WCAG ratio.
+import { goOffline } from '../offline-ready.mjs';
+
 export default async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/contrast-checker`);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
     const hex = (id, value) => page.locator(`[id="${id}"]`).fill(value);
     await hex('contrast-foreground', '#767676');
     await hex('contrast-background', '#FFFFFF');

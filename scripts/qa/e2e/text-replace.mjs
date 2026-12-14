@@ -1,5 +1,7 @@
 // Text Replace offline: regex characters stay literal in plain mode, the worker runs offline,
 // and a catastrophic pattern is stopped instead of freezing the tab.
+import { goOffline } from '../offline-ready.mjs';
+
 export default async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/text-replace`);
     // The replace worker is only saved once it has run, so run it once while online.
@@ -8,9 +10,7 @@ export default async ({ page, context, origin, check }) => {
     await page.locator('#replace-text').fill('y');
     await page.getByRole('button', { name: 'Replace', exact: true }).click();
     await page.waitForFunction(() => document.querySelector('#replace-output')?.value === 'y');
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     const input = page.locator('#replace-input');
     const output = page.locator('#replace-output');

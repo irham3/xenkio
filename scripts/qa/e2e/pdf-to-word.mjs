@@ -3,6 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import JSZip from 'jszip';
 import { makePdf, upload, warmTool } from '../pdf-fixtures.mjs';
+import { goOffline } from '../offline-ready.mjs';
 
 export default async function flow({ page, context, origin, check }) {
     const convert = page.getByRole('button', { name: 'Convert to Word' });
@@ -13,8 +14,7 @@ export default async function flow({ page, context, origin, check }) {
         .setInputFiles(upload('warm.pdf', await makePdf(1), 'application/pdf'));
     await convert.waitFor({ timeout: 240000 });
     await page.waitForTimeout(3000); // let the OCR language data finish saving
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     await page
         .locator('input[type=file]')

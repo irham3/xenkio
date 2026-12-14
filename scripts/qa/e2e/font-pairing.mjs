@@ -1,4 +1,6 @@
 // Font Pairing offline: previews use bundled fonts, no Google Fonts request, and no failure notice.
+import { goOffline } from '../offline-ready.mjs';
+
 export default async ({ page, context, origin, check }) => {
     const external = [];
     page.on(
@@ -6,9 +8,7 @@ export default async ({ page, context, origin, check }) => {
         (request) => /fonts\.(googleapis|gstatic)\.com/.test(request.url()) && external.push(request.url()),
     );
     await page.goto(`${origin}/tools/font-pairing`);
-    await page.waitForTimeout(3000);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
     await page.waitForTimeout(1500);
 
     const loaded = () =>

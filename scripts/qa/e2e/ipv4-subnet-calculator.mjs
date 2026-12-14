@@ -1,9 +1,9 @@
 // IPv4 Subnet Calculator offline: /26 block boundaries and the /31 special case.
+import { goOffline } from '../offline-ready.mjs';
+
 const flow = async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/ipv4-subnet-calculator`);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     await page.locator('#ipv4-address').fill('192.168.1.100');
     await page.locator('#cidr-prefix').fill('26');

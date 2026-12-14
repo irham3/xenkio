@@ -1,9 +1,9 @@
 // Slug Generator offline: accents fold, other scripts survive, 1 MB does not freeze.
+import { goOffline } from '../offline-ready.mjs';
+
 export default async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/slug-generator`);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
 
     const input = page.locator('#slug-input');
     const output = page.locator('#slug-output');

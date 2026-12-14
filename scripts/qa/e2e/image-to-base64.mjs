@@ -1,11 +1,10 @@
 // Image to Base64 offline: upload a PNG and see its data URL snippet.
 import { makePng } from '../png.mjs';
+import { goOffline } from '../offline-ready.mjs';
 
 export default async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/image-to-base64`);
-    await page.waitForTimeout(1500);
-    await context.setOffline(true);
-    await page.reload();
+    await goOffline(context, page);
     await page
         .locator('input[type=file]')
         .first()

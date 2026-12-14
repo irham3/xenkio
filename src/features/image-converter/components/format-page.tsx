@@ -2,9 +2,8 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ImageConverterClient } from '@/app/tools/image-converter/client';
-import { FORMAT_PAGES, getFormatPage, type FormatPageData } from '../format-pages';
-
-const SIBLING_COUNT = 2;
+import { getFormatPage, type FormatPageData } from '../format-pages';
+import { FormatLinks } from './format-links';
 
 /** `<` is escaped so a value containing "</script>" cannot end the tag early. */
 const serialize = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
@@ -44,7 +43,6 @@ function FormatJsonLd({ page }: { page: FormatPageData }) {
 /** Entry page for one format pair: the Image Converter with its output preset, plus text about that pair. */
 export function FormatPage({ slug }: { slug: string }) {
     const page = getFormatPage(slug);
-    const siblings = FORMAT_PAGES.filter((entry) => entry.slug !== slug).slice(0, SIBLING_COUNT);
 
     return (
         <div>
@@ -80,20 +78,9 @@ export function FormatPage({ slug }: { slug: string }) {
                         >
                             Open the full Image Converter
                         </Link>
-                        {siblings.map((entry) => (
-                            <span key={entry.slug}>
-                                {' '}
-                                or{' '}
-                                <Link
-                                    href={`/tools/${entry.slug}`}
-                                    className="font-medium text-ink underline underline-offset-4"
-                                >
-                                    {entry.from} to {entry.to}
-                                </Link>
-                            </span>
-                        ))}
-                        .
+                        , or pick a pair:
                     </p>
+                    <FormatLinks current={slug} />
                 </div>
             </section>
             <ToolGuide

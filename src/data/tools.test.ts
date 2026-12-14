@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { TOOLS, getTool } from './tools';
+import { TOOLS, getTool, relatedTools } from './tools';
 
 describe('tool registry', () => {
     it('has unique ids and slugs', () => {
@@ -13,6 +13,12 @@ describe('tool registry', () => {
             expect(tool.href).toBe(`/tools/${tool.slug}`);
             expect(existsSync(new URL(`../app/tools/${tool.slug}/page.tsx`, import.meta.url)), tool.slug).toBe(true);
         }
+    });
+
+    it('links every tool with a category neighbour from some related list', () => {
+        const linked = new Set(TOOLS.flatMap((tool) => relatedTools(tool, 8).map((entry) => entry.id)));
+        const alone = TOOLS.filter((tool) => relatedTools(tool, 8).length === 0);
+        expect(linked.size).toBe(TOOLS.length - alone.length);
     });
 
     it('throws for an unknown slug', () => {

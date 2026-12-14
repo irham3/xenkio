@@ -67,12 +67,13 @@ export function BatchList<R>({
                             </p>
                             <p className="text-xs text-gray-600">{sizeLabel(item.file.size)}</p>
                         </div>
-                        {/* On phones a finished row's summary takes a full line, so its buttons cannot squeeze it. */}
+                        {/* A finished row's buttons must not squeeze its summary: on phones the summary takes a full line,
+                            and on wider screens a result with two buttons moves below the file name. */}
                         <div
                             className={cn(
                                 'flex min-w-0 flex-1 basis-56 items-center gap-3',
                                 item.status === 'done' &&
-                                    'max-sm:basis-full max-sm:flex-wrap max-sm:[&>:first-child]:basis-full',
+                                    'max-sm:basis-full max-sm:flex-wrap max-sm:[&>:first-child]:basis-full sm:has-[>button~button]:order-last sm:has-[>button~button]:basis-full',
                             )}
                         >
                             {item.status === 'idle' && <span className="text-xs text-gray-600">Ready</span>}

@@ -41,24 +41,30 @@ const subscribe = (listener: () => void) => {
 };
 const read = () => localStorage.getItem(SETTINGS_KEY) ?? '{}';
 
-function parse(raw: string): MeetingSettings {
+function choices(raw: string): Partial<MeetingSettings> {
     try {
-        const saved = JSON.parse(raw) as Partial<MeetingSettings>;
-        const settings = { ...DEFAULTS, ...saved };
-        // A model that is no longer offered falls back to the default.
-        if (!['qwen3-0.6b', 'gemma3-1b', 'qwen3-4b', 'ollama'].includes(settings.notes))
-            settings.notes = DEFAULTS.notes;
-        return settings;
+        return JSON.parse(raw) as Partial<MeetingSettings>;
     } catch {
-        return DEFAULTS;
+        return {};
     }
+}
+
+/** The saved choices, and for everything not chosen the default that suits this device. */
+export function parseSettings(raw: string, gpu: GpuSupport | null): MeetingSettings {
+    const saved = choices(raw);
+    const settings = { ...DEFAULTS, ...saved };
+    // The smaller speech models are much weaker in Indonesian, so start with the best one that runs.
+    if (!saved.final && gpu?.webgpu && settings.language.startsWith('id')) settings.final = 'large-v3-turbo';
+    // A model that is no longer offered falls back to the default.
+    if (!['qwen3-0.6b', 'gemma3-1b', 'qwen3-4b', 'ollama'].includes(settings.notes)) settings.notes = DEFAULTS.notes;
+    return settings;
 }
 
 /** Choices remembered on this device, with the models that suit it. `gpu` is null until checked. */
 export function useMeetingSettings() {
     const raw = useSyncExternalStore(subscribe, read, () => '{}');
-    const settings = useMemo(() => parse(raw), [raw]);
     const [gpu, setGpu] = useState<GpuSupport | null>(null);
+    const settings = useMemo(() => parseSettings(raw, gpu), [raw, gpu]);
 
     useEffect(() => {
         let current = true;
@@ -73,7 +79,8 @@ export function useMeetingSettings() {
     const models = useMemo(() => (gpu ? { speech: speechModels(gpu), notes: summaryModels(gpu) } : null), [gpu]);
 
     const update = (changes: Partial<MeetingSettings>) => {
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...settings, ...changes }));
+        // Only real choices are saved, so a default can still follow the language.
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...choices(read()), ...changes }));
         listeners.forEach((listener) => listener());
     };
 

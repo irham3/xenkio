@@ -1,4 +1,3 @@
-import { SAMPLE_RATE } from './audio';
 import type { ModelSpec } from './models';
 import { visibleReply } from './notes';
 import type { TimedText } from './windows';
@@ -22,6 +21,9 @@ let run: Run | null = null;
 const post = (message: EngineResponse) => self.postMessage(message);
 
 const unexpected = () => Promise.reject(new Error('This model cannot do that'));
+
+/** Without the model's labels for noises, such as *suara*. */
+const withoutSounds = (text: string) => text.replace(/\*[^*]{1,30}\*/g, '');
 
 async function load(spec: ModelSpec): Promise<Run> {
     const transformers = await import('@huggingface/transformers');
@@ -53,11 +55,11 @@ async function load(spec: ModelSpec): Promise<Run> {
             const result = Array.isArray(output) ? output[0] : output;
             const chunks = result.chunks?.map(({ timestamp: [start, end], text }) => ({
                 start,
-                // The model leaves the end open when speech runs to the end of the audio.
-                end: end ?? request.audio.length / SAMPLE_RATE,
-                text,
+                // The model can leave the end open, also when it stops long before the audio does.
+                end: end ?? start,
+                text: withoutSounds(text),
             }));
-            return { text: result.text.trim(), chunks };
+            return { text: withoutSounds(result.text).trim(), chunks };
         };
     }
 

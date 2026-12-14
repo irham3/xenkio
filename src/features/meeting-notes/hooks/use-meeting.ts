@@ -11,7 +11,7 @@ import { createOllama, OLLAMA_CHUNK_CHARS } from '../lib/ollama';
 import { chunkLines, notesPrompt, pointsPrompt, transcriptLines, visibleReply, type NotesLanguage } from '../lib/notes';
 import { Segmenter } from '../lib/segmenter';
 import { clusterVoices } from '../lib/speakers';
-import { groupWindows, spreadText, type Window } from '../lib/windows';
+import { groupWindows, spreadText, unheard, type Window } from '../lib/windows';
 import type { Channel, Segment } from '../types';
 
 export type Phase = 'idle' | 'starting' | 'recording' | 'paused' | 'processing' | 'review';
@@ -150,11 +150,13 @@ export function useMeeting() {
             const track = tracks.current.get(window.segments[0].channel);
             if (!track) return;
             const audio = normalize(track.slice(window.start, window.end));
-            const texts = spreadText(window, await model.transcribeTimed(audio, language));
+            const chunks = await model.transcribeTimed(audio, language);
+            const texts = spreadText(window, chunks);
             window.segments.forEach((segment, i) => (segment.text = texts[i]));
             publish();
+            for (const segment of unheard(window, chunks)) await transcribeSegment(segment, model, language);
         },
-        [publish],
+        [publish, transcribeSegment],
     );
 
     /** Adds samples to a channel, cutting finished sentences and queueing them for live text. */

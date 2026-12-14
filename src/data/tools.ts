@@ -678,6 +678,7 @@ export const TOOLS: ToolData[] = [
         description: 'Encode and decode Base64 strings and files.',
         href: '/tools/base64-encoder',
         slug: 'base64-encoder',
+        keywords: ['b64', 'base64 decode'],
         categoryId: 'security-privacy',
     },
     {
@@ -856,6 +857,7 @@ export const TOOLS: ToolData[] = [
         description: 'Convert between Unix timestamps and human-readable dates.',
         href: '/tools/unix-timestamp',
         slug: 'unix-timestamp',
+        keywords: ['epoch', 'epoch converter'],
         categoryId: 'developer-tools',
     },
     {

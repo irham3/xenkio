@@ -6,11 +6,13 @@ import { useEffect } from 'react';
 import { ToolIcon } from '@/components/icons/ki';
 import { ScrollReveal } from '@/components/motion/scroll-reveal';
 import { FullscreenSurface } from '@/components/tools/fullscreen-surface';
+import { HttpsNotice } from '@/components/tools/https-notice';
 import { FavoriteButton } from '@/components/tools/favorite-button';
 import { LocalReadout } from '@/components/tools/local-readout';
 import { getCategoryById } from '@/data/categories';
 import { TOOLS } from '@/data/tools';
 import { useSavedTools } from '@/hooks/use-saved-tools';
+import { HTTPS_NOTES } from '@/lib/https-notes';
 import { readoutNote, usesNetwork } from '@/lib/network-tools';
 import { toolSlug } from '@/lib/tool-slug';
 
@@ -104,6 +106,11 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
                     className="absolute inset-x-0 bottom-0 h-4 bg-washi [clip-path:polygon(0_70%,4%_30%,9%_62%,15%_18%,21%_55%,28%_8%,35%_48%,41%_26%,48%_60%,55%_6%,62%_44%,68%_20%,75%_66%,82%_16%,88%_52%,94%_10%,100%_40%,100%_100%,0_100%)]"
                 />
             </header>
+            {HTTPS_NOTES[toolSlug(tool)] && (
+                <div className="mx-auto w-full max-w-[74rem] px-4 pt-4 sm:px-8 print:hidden">
+                    <HttpsNotice>This page is on plain HTTP. {HTTPS_NOTES[toolSlug(tool)]}</HttpsNotice>
+                </div>
+            )}
             <FullscreenSurface className="tool-body">{children}</FullscreenSurface>
             <nav
                 aria-labelledby="related-tools"

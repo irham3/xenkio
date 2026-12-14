@@ -15,7 +15,9 @@ function statusLine(state: ItemState): string {
     if (state.note) return state.note;
     if (state.status === 'downloading') return `Downloading, ${formatDownloadSize(state.loaded)} of ${size}`;
     if (state.status === 'missing') return state.outdated ? `Needs an update, ${size}` : `Not downloaded, ${size}`;
-    return state.usedBy.length > 0 ? `Saved, ${size}, part of ${state.usedBy.join(', ')}` : `Saved, ${size}`;
+    // Without the Cache API (plain HTTP) a download lasts only as long as the page.
+    const saved = typeof caches === 'undefined' ? 'Ready until reload' : 'Saved';
+    return state.usedBy.length > 0 ? `${saved}, ${size}, part of ${state.usedBy.join(', ')}` : `${saved}, ${size}`;
 }
 
 interface RowProps {

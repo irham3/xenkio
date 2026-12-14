@@ -1,3 +1,8 @@
+import { gcm } from '@noble/ciphers/aes.js';
+import { pbkdf2Async } from '@noble/hashes/pbkdf2.js';
+import { sha256 } from '@noble/hashes/sha2.js';
+
+// WebCrypto is missing on plain HTTP, so each step falls back to the same algorithm in JavaScript.
 const PREFIX = 'xk1.';
 // OWASP 2023 minimum for PBKDF2-HMAC-SHA256. Part of the format: changing it needs a new prefix.
 const ITERATIONS = 600_000;
@@ -16,7 +21,13 @@ export const bytesToBase64 = (bytes: Uint8Array): string => {
 
 export const base64ToBytes = (text: string) => Uint8Array.from(atob(text.replace(/\s+/g, '')), (c) => c.charCodeAt(0));
 
-export const derivePbkdf2 = async (passphrase: string, salt: BufferSource, iterations: number, length: number) => {
+export const derivePbkdf2 = async (
+    passphrase: string,
+    salt: Uint8Array<ArrayBuffer>,
+    iterations: number,
+    length: number,
+) => {
+    if (!crypto.subtle) return pbkdf2Async(sha256, passphrase, salt, { c: iterations, dkLen: length });
     const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, [
         'deriveBits',
     ]);
@@ -28,11 +39,18 @@ export const derivePbkdf2 = async (passphrase: string, salt: BufferSource, itera
     return new Uint8Array(bits);
 };
 
-const deriveAesKey = async (passphrase: string, salt: BufferSource) =>
-    crypto.subtle.importKey('raw', await derivePbkdf2(passphrase, salt, ITERATIONS, 32), 'AES-GCM', false, [
-        'encrypt',
-        'decrypt',
-    ]);
+async function aesGcm(
+    mode: 'encrypt' | 'decrypt',
+    passphrase: string,
+    salt: Uint8Array<ArrayBuffer>,
+    iv: Uint8Array<ArrayBuffer>,
+    data: Uint8Array<ArrayBuffer>,
+): Promise<Uint8Array> {
+    const bits = await derivePbkdf2(passphrase, salt, ITERATIONS, 32);
+    if (!crypto.subtle) return gcm(bits, iv)[mode](data);
+    const key = await crypto.subtle.importKey('raw', new Uint8Array(bits), 'AES-GCM', false, [mode]);
+    return new Uint8Array(await crypto.subtle[mode]({ name: 'AES-GCM', iv }, key, data));
+}
 
 export const isAesGcmMessage = (text: string) => text.trim().startsWith(PREFIX);
 
@@ -40,10 +58,7 @@ export const isAesGcmMessage = (text: string) => text.trim().startsWith(PREFIX);
 export const encryptAesGcm = async (plaintext: string, passphrase: string): Promise<string> => {
     const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
     const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
-    const key = await deriveAesKey(passphrase, salt);
-    const sealed = new Uint8Array(
-        await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plaintext)),
-    );
+    const sealed = await aesGcm('encrypt', passphrase, salt, iv, new TextEncoder().encode(plaintext));
 
     const packed = new Uint8Array(SALT_BYTES + IV_BYTES + sealed.length);
     packed.set(salt);
@@ -57,10 +72,11 @@ export const decryptAesGcm = async (message: string, passphrase: string): Promis
     if (packed.length < SALT_BYTES + IV_BYTES + TAG_BYTES) {
         throw new Error('The encrypted text is incomplete.');
     }
-    const key = await deriveAesKey(passphrase, packed.slice(0, SALT_BYTES));
-    const opened = await crypto.subtle.decrypt(
-        { name: 'AES-GCM', iv: packed.slice(SALT_BYTES, SALT_BYTES + IV_BYTES) },
-        key,
+    const opened = await aesGcm(
+        'decrypt',
+        passphrase,
+        packed.slice(0, SALT_BYTES),
+        packed.slice(SALT_BYTES, SALT_BYTES + IV_BYTES),
         packed.slice(SALT_BYTES + IV_BYTES),
     );
     return new TextDecoder().decode(opened);

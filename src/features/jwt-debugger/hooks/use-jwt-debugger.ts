@@ -41,7 +41,8 @@ async function decode({ token, secret, isBase64Secret }: JwtOptions): Promise<Jw
         decodedPayload: { ...decoded.payload },
         timing: describeTiming(decoded.payload),
     };
-    if (!secret) return result;
+    // Plain HTTP has no WebCrypto: the token is unchecked, not invalid.
+    if (!secret || !globalThis.crypto.subtle) return result;
 
     try {
         await verifySignature(compact, { key: secret, isBase64Secret });

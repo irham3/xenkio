@@ -162,7 +162,7 @@ services:
     restart: unless-stopped
 ```
 
-To build the image yourself, run `docker build -t xenkio .`. The image serves the export with nginx and the same headers as xenkio.com ([`docker/nginx.conf`](docker/nginx.conf)). Put it behind HTTPS: camera, microphone and service worker features need a secure context on any host other than `localhost`.
+To build the image yourself, run `docker build -t xenkio .`. The image serves the export with nginx and the same headers as xenkio.com ([`docker/nginx.conf`](docker/nginx.conf)). Put it behind HTTPS (a reverse proxy such as Caddy, nginx or Traefik with a certificate). Over plain HTTP on any host other than `localhost`, browsers turn off the camera, microphone, screen capture, notifications, JWT signature checks, key-pair encryption in the text encryptor, key pairs in the file encryptor, offline use and saving downloaded models. The other tools work.
 
 ### Configuration
 

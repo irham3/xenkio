@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
+import { HttpsNotice } from '@/components/tools/https-notice';
 import { Button } from '@/components/ui/button';
 import { downloads } from '@/lib/downloads';
 import { DOWNLOAD_GROUPS, DOWNLOADS } from '@/lib/downloads/catalog';
@@ -52,6 +53,11 @@ export function DownloadManager() {
                     {running ? 'Downloading…' : 'Download all'}
                 </Button>
             </div>
+
+            <HttpsNotice>
+                This page is on plain HTTP, so the browser cannot keep models or engines. They download again after you
+                reload, and nothing works offline. Put this site behind HTTPS to save them.
+            </HttpsNotice>
 
             {DOWNLOAD_GROUPS.map((group) => (
                 <div key={group} className="flex flex-col gap-3 border-t border-dashed border-gray-200 pt-4">

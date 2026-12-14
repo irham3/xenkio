@@ -38,13 +38,32 @@ export function groupWindows(segments: Segment[]): Window[] {
     return windows;
 }
 
+// The last chunk of a transcript can come without an end, so it is guessed from its length.
+const LETTERS_PER_SECOND = 15;
+const endOf = ({ start, end, text }: TimedText) => (end > start ? end : start + text.length / LETTERS_PER_SECOND);
+
+/**
+ * The sentences the model left out: it can stop partway through a window, and they have to be
+ * transcribed one by one.
+ */
+export function unheard({ start, segments }: Window, chunks: TimedText[]): Segment[] {
+    return segments.filter((segment) => {
+        const duration = segment.end - segment.start;
+        const heard = chunks.reduce((sum, chunk) => {
+            const from = Math.max(segment.start, start + chunk.start);
+            return sum + Math.max(0, Math.min(segment.end, start + endOf(chunk)) - from);
+        }, 0);
+        return heard < duration / 2 && duration - heard >= 2;
+    });
+}
+
 /** Gives each sentence of a window's transcript to the segment that was being spoken at that moment. */
 export function spreadText({ start, end, segments }: Window, chunks: TimedText[]): string[] {
     const texts = segments.map((): string[] => []);
     for (const chunk of chunks) {
         const sentences = chunk.text.match(/[^.!?]+[.!?]*(?=\s|$)|\S+/g) ?? [];
         const length = sentences.reduce((sum, sentence) => sum + sentence.length, 0);
-        const duration = Math.min(chunk.end, end - start) - chunk.start;
+        const duration = Math.min(endOf(chunk), end - start) - chunk.start;
         let read = 0;
         for (const sentence of sentences) {
             // The model times whole chunks only, so a sentence is placed by its share of the letters.

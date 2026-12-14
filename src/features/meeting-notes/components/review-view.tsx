@@ -230,7 +230,7 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
                             {notesModels && (
                                 <ModelPicker
                                     legend="Notes model"
-                                    hint="Written from your transcript. Check names, numbers and dates."
+                                    hint="Written from your transcript. It can get decisions and tasks wrong, so check them."
                                     name="review-notes"
                                     options={notesModels}
                                     value={settings.notes}

@@ -48,7 +48,7 @@ export function notesPrompt(source: string, language: NotesLanguage): string {
 Gunakan tepat empat judul ini, berurutan:
 ${headings}
 
-Di bawah ${summary} tulis dua atau tiga kalimat. Di bawah ${topics}, ${decisions}, dan ${tasks} tulis butir diawali "- ". Setiap tugas menyebut siapa mengerjakan apa dan kapan, bila disebut.
+Di bawah ${summary} tulis dua atau tiga kalimat. Di bawah ${topics}, ${decisions}, dan ${tasks} tulis butir diawali "- ". Keputusan dan tugas hanya yang benar-benar diucapkan di teks: jangan menambah jabatan, orang, atau tenggat. Setiap tugas menyebut siapa mengerjakan apa dan kapan, bila disebut. Bila tidak ada, tulis "- Tidak disebutkan".
 
 Teks:
 ${source}`;
@@ -58,7 +58,7 @@ ${source}`;
 Use exactly these four headings, in this order:
 ${headings}
 
-Under ${summary} write two or three sentences. Under ${topics}, ${decisions} and ${tasks} write bullets starting with "- ". Each task says who does what, and by when if it was said.
+Under ${summary} write two or three sentences. Under ${topics}, ${decisions} and ${tasks} write bullets starting with "- ". List only decisions and tasks that the text really states: add no roles, people or deadlines of your own. Each task says who does what, and by when if it was said. If there is none, write "- None mentioned".
 
 Text:
 ${source}`;
@@ -124,5 +124,13 @@ export function findSource(text: string, segments: Segment[]): Segment | null {
 
 /** A reply without the model's own reasoning, also while that reasoning is still being written. */
 export function visibleReply(text: string): string {
-    return text.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trimStart();
+    return (
+        text
+            .replace(/<think>[\s\S]*?(<\/think>|$)/g, '')
+            // Small models sometimes start a bullet twice.
+            .replace(/^(\s*)(?:- ){2,}/gm, '$1- ')
+            // and add "none" under a list that has items.
+            .replace(/^(- (?!Tidak disebutkan|None mentioned).*)\n- (?:Tidak disebutkan|None mentioned)\.?$/gm, '$1')
+            .trimStart()
+    );
 }

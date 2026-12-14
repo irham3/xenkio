@@ -25,7 +25,10 @@ interface TextSignatureProps {
 
 async function renderText(text: string, family: string, color: string) {
     const font = `${FONT_SIZE}px ${family}`;
-    await document.fonts.load(font, text);
+    // Load the signature face alone: next/font adds a local Arial fallback, and where Arial is missing
+    // (most Linux) loading the whole list rejects.
+    const [face] = family.split(',');
+    await document.fonts.load(`${FONT_SIZE}px ${face}`, text);
     const measure = createCanvas(1, 1).context;
     measure.font = font;
     // Generous margins for swashes that overhang the measured width; cropToInk removes the rest.

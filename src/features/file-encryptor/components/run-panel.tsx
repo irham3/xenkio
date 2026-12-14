@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { CheckCircle, DownloadSimple, LockSimple, LockSimpleOpen } from '@phosphor-icons/react/dist/ssr';
 import { OutputFiles } from '@/components/tools/output-files';
+import { FilePreview } from '@/components/tools/file-preview';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
@@ -102,10 +103,13 @@ export function RunPanel({ action, job, problem, onRun, onStartOver, onRetry }: 
 
             {blobs.length === 1 && (
                 <div className="space-y-2">
-                    <p className="break-all text-sm text-gray-700" aria-live="polite">
-                        {blobs[0].name}{' '}
-                        <span className="font-mono text-xs tabular-nums">{formatSize(blobs[0].blob.size)}</span>
-                    </p>
+                    <div className="flex items-center gap-3">
+                        <FilePreview file={blobs[0].blob} name={blobs[0].name} />
+                        <p className="min-w-0 break-all text-sm text-gray-700" aria-live="polite">
+                            {blobs[0].name}{' '}
+                            <span className="font-mono text-xs tabular-nums">{formatSize(blobs[0].blob.size)}</span>
+                        </p>
+                    </div>
                     <Button
                         type="button"
                         size="lg"

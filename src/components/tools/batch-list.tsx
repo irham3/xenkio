@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { FilePreview } from '@/components/tools/file-preview';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import type { BatchItem } from '@/hooks/use-batch';
@@ -58,6 +59,7 @@ export function BatchList<R>({
             <ul className="divide-y divide-gray-200 rounded-2xl border border-gray-300 bg-surface">
                 {items.map((item) => (
                     <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+                        <FilePreview file={item.file} name={item.file.name} />
                         <div className="min-w-0 flex-1 basis-48">
                             <p className="truncate text-sm font-medium text-ink" title={item.file.name}>
                                 {item.file.name}

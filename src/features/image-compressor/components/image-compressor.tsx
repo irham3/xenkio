@@ -5,7 +5,6 @@ import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useDropzone, type FileRejection } from 'react-dropzone';
 import imageCompression from 'browser-image-compression';
 import { motion, AnimatePresence } from 'motion/react';
-import Image from 'next/image';
 import {
     UploadSimple,
     X,
@@ -16,6 +15,7 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import JSZip from 'jszip';
 import { toast } from 'sonner';
+import { FilePreview } from '@/components/tools/file-preview';
 import { Button } from '@/components/ui/button';
 import { DriveLinkImport } from '@/components/shared';
 import { Label } from '@/components/ui/label';
@@ -333,16 +333,11 @@ export function ImageCompressor() {
                                         exit={{ opacity: 0, scale: 0.95 }}
                                         className="group relative panel p-4 flex flex-col sm:flex-row sm:flex-wrap items-center gap-4 overflow-hidden"
                                     >
-                                        {/* Preview */}
-                                        <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-gray-100 border border-gray-200 shrink-0">
-                                            <Image
-                                                src={img.originalPreview}
-                                                alt={`Preview of ${img.originalFile.name}`}
-                                                fill
-                                                className="object-cover"
-                                                unoptimized
-                                            />
-                                        </div>
+                                        <FilePreview
+                                            file={img.originalFile}
+                                            name={img.originalFile.name}
+                                            className="size-20 rounded-xl sm:size-24"
+                                        />
 
                                         {/* Info */}
                                         <div className="flex-1 min-w-0 space-y-1 text-center sm:text-left">

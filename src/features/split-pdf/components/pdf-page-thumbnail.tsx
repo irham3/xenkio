@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { FileText, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
+import { getPdfPage } from '@/lib/pdf-worker';
 import { cn } from '@/lib/utils';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 
@@ -83,7 +84,7 @@ function PdfCanvas({ pdfDocument, pageNumber, width }: PdfCanvasProps) {
         let renderTask: RenderTask | undefined;
 
         const render = async () => {
-            const page = await pdfDocument.getPage(pageNumber);
+            const page = await getPdfPage(pdfDocument, pageNumber);
             if (isCancelled) return;
             const base = page.getViewport({ scale: 1 });
             const viewport = page.getViewport({ scale: width / base.width });

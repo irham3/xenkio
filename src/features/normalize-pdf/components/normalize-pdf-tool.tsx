@@ -33,7 +33,7 @@ import {
 } from '../lib/normalize-utils';
 import { destroyPdfPreview, loadPdfPreview } from '../lib/pdf-preview';
 import type { NormalizeMode, NormalizeOptions, PageDimensions, PageOrientation, PdfFile } from '../types';
-import { getPdfjs } from '@/lib/pdf-worker';
+import { getPdfjs, getPdfPage } from '@/lib/pdf-worker';
 
 const SCALING_MODES: { id: NormalizeMode; label: string; hint: string }[] = [
     { id: 'fit', label: 'Fit', hint: 'Scales content to fit inside the page while keeping aspect ratio.' },
@@ -81,7 +81,7 @@ function PdfCanvas({ pdfDocument, arrayBuffer, pageNumber, scale }: PdfCanvasPro
                 }
 
                 if (isCancelled) return;
-                const page = await pdf.getPage(pageNumber);
+                const page = await getPdfPage(pdf, pageNumber);
                 const canvas = canvasRef.current;
                 if (!canvas || isCancelled) return;
                 const context = canvas.getContext('2d');

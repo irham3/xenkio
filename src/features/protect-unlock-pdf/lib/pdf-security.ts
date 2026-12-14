@@ -1,5 +1,5 @@
 import { EncryptedPDFError, PDFDocument, PDFHeader, PDFInvalidObject, PDFStream } from 'pdf-lib';
-import { getPdfjs } from '@/lib/pdf-worker';
+import { getPdfjs, getPdfPage } from '@/lib/pdf-worker';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { SecurityOptions } from '../types';
 import { installDecryptionFix } from './decryption-fix';
@@ -37,7 +37,7 @@ async function describeContent(doc: PDFDocumentProxy) {
     ];
     // One page at a time, released afterwards, so memory stays flat on long documents.
     for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber++) {
-        const page = await doc.getPage(pageNumber);
+        const page = await getPdfPage(doc, pageNumber);
         const { items } = await page.getTextContent();
         const { fnArray } = await page.getOperatorList();
         const annotations = await page.getAnnotations();

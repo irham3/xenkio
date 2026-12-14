@@ -37,7 +37,7 @@ export function PreviewDialog({ name, children }: { name: string; children: Reac
 }
 
 /** Gives a media element an object URL for as long as it is on screen. */
-function useBlobSrc(blob: Blob) {
+export function useBlobSrc(blob: Blob) {
     return useCallback(
         (node: HTMLVideoElement | HTMLImageElement | null) => {
             if (!node) return;

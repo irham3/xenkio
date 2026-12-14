@@ -6,7 +6,6 @@ import {
     Check,
     Copy,
     DownloadSimple,
-    FileText,
     CircleNotch,
     ChatCircle,
     PaperPlaneTilt,
@@ -18,6 +17,7 @@ import {
     Play,
 } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
+import { FilePreview } from '@/components/tools/file-preview';
 import { useP2PShare } from '../hooks/use-p2p-share';
 import { EmptyState } from '@/components/shared';
 import { downloadBlob, formatFileSize, MAX_TEXT_LENGTH } from '../lib/peer-utils';
@@ -66,16 +66,15 @@ function StatusBadge({ status }: { status: ConnectionStatus }) {
 }
 
 function ReceivedItemCard({ item, onCopy }: { item: ReceivedItem; onCopy: (text: string) => void }) {
-    const isText = item.kind === 'text';
     return (
         <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-xl border border-gray-100">
-            <div className="w-8 h-8 bg-surface border border-gray-200 rounded-lg flex items-center justify-center shrink-0">
-                {isText ? (
+            {item.kind === 'text' ? (
+                <div className="w-8 h-8 bg-surface border border-gray-200 rounded-lg flex items-center justify-center shrink-0">
                     <ChatCircle size={15} className="text-gray-500" weight="bold" />
-                ) : (
-                    <FileText size={15} className="text-gray-500" weight="bold" />
-                )}
-            </div>
+                </div>
+            ) : (
+                <FilePreview file={item.blob} name={item.name} />
+            )}
             <div className="flex-1 min-w-0">
                 {item.kind === 'text' ? (
                     <>

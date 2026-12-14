@@ -1,5 +1,5 @@
 import { PDFArray, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, PDFStream } from 'pdf-lib';
-import { getPdfjs } from '@/lib/pdf-worker';
+import { getPdfjs, getPdfPage } from '@/lib/pdf-worker';
 import { loadPdfDocument, pdfBlob } from '@/features/merge-pdf/lib/pdf-utils';
 import { readJpegOrientation } from '@/features/image-to-pdf/lib/jpeg-orientation';
 import { CompressionSettings } from '../types';
@@ -197,7 +197,7 @@ async function flattenPages(
         const output = await PDFDocument.create({ updateMetadata: false });
         for (let pageNumber = 1; pageNumber <= source.numPages; pageNumber++) {
             signal.throwIfAborted();
-            const page = await source.getPage(pageNumber);
+            const page = await getPdfPage(source, pageNumber);
             const size = page.getViewport({ scale: 1 });
             const scale = Math.min(renderScale, MAX_RENDER_SIDE / Math.max(size.width, size.height));
             const viewport = page.getViewport({ scale });

@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { Trash } from '@phosphor-icons/react/dist/ssr';
 import { FilePreview } from '@/components/tools/file-preview';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -59,21 +60,24 @@ export function BatchList<R>({
             </div>
             <ul className="divide-y divide-gray-200 rounded-2xl border border-gray-300 bg-surface">
                 {items.map((item) => (
-                    <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+                    <li
+                        key={item.id}
+                        className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:pr-16"
+                    >
                         <FilePreview file={item.file} name={item.file.name} />
-                        <div className="min-w-0 flex-1 basis-48">
+                        <div className="min-w-0 flex-1 basis-0 pr-11 sm:basis-48 sm:pr-0">
                             <p className="truncate text-sm font-medium text-ink" title={item.file.name}>
                                 {item.file.name}
                             </p>
                             <p className="text-xs text-gray-600">{sizeLabel(item.file.size)}</p>
                         </div>
-                        {/* A finished row's buttons must not squeeze its summary: on phones the summary takes a full line,
-                            and on wider screens a result with two buttons moves below the file name. */}
+                        {/* The result must not be squeezed: on phones it takes a full line, and on wider screens a finished
+                            result with two buttons moves below the file name. */}
                         <div
                             className={cn(
-                                'flex min-w-0 flex-1 basis-56 items-center gap-3',
+                                'flex min-w-0 flex-1 basis-56 items-center gap-3 max-sm:basis-full',
                                 item.status === 'done' &&
-                                    'max-sm:basis-full max-sm:flex-wrap max-sm:[&>:first-child]:basis-full sm:has-[>button~button]:order-last sm:has-[>button~button]:basis-full',
+                                    'max-sm:flex-wrap max-sm:[&>:first-child]:basis-full sm:has-[>button~button]:order-last sm:has-[>button~button]:basis-full',
                             )}
                         >
                             {item.status === 'idle' && <span className="text-xs text-gray-600">Ready</span>}
@@ -90,36 +94,36 @@ export function BatchList<R>({
                             {item.status === 'error' && <span className="text-xs text-red-700">{item.error}</span>}
                             {item.status === 'cancelled' && <span className="text-xs text-gray-600">Cancelled</span>}
                         </div>
-                        <div className="flex gap-2">
-                            {(item.status === 'queued' || item.status === 'processing') && (
-                                <Button
-                                    size="sm"
-                                    className="pointer-coarse:h-11"
-                                    variant="outline"
-                                    onClick={() => onCancel(item.id)}
-                                >
-                                    Cancel
-                                </Button>
-                            )}
-                            {(item.status === 'error' || item.status === 'cancelled') && (
-                                <Button
-                                    size="sm"
-                                    className="pointer-coarse:h-11"
-                                    variant="outline"
-                                    onClick={() => onRetry(item.id)}
-                                >
-                                    Try again
-                                </Button>
-                            )}
+                        {(item.status === 'queued' || item.status === 'processing') && (
                             <Button
                                 size="sm"
                                 className="pointer-coarse:h-11"
-                                variant="ghost"
-                                onClick={() => onRemove(item.id)}
+                                variant="outline"
+                                onClick={() => onCancel(item.id)}
                             >
-                                Remove
+                                Cancel
                             </Button>
-                        </div>
+                        )}
+                        {(item.status === 'error' || item.status === 'cancelled') && (
+                            <Button
+                                size="sm"
+                                className="pointer-coarse:h-11"
+                                variant="outline"
+                                onClick={() => onRetry(item.id)}
+                            >
+                                Try again
+                            </Button>
+                        )}
+                        <Button
+                            size="icon"
+                            variant="ghost"
+                            className="absolute right-2 top-2 text-gray-600"
+                            aria-label={`Remove ${item.file.name}`}
+                            title="Remove"
+                            onClick={() => onRemove(item.id)}
+                        >
+                            <Trash className="size-5" weight="bold" aria-hidden />
+                        </Button>
                     </li>
                 ))}
             </ul>

@@ -17,4 +17,12 @@ export async function goOffline(context, page) {
     });
     await context.setOffline(true);
     await page.reload();
+    // Text typed before React has taken over the controls never reaches its state.
+    await page.waitForFunction(() => {
+        const controls = [...document.querySelectorAll('main :is(button, input, textarea, select)')];
+        return (
+            controls.length > 0 &&
+            controls.every((control) => Object.keys(control).some((key) => key.startsWith('__reactProps')))
+        );
+    });
 }

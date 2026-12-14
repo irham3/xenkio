@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { COLORS } from '../constants';
+import { useTrackpadDrawing, type Point } from '../hooks/use-trackpad-drawing';
 import { cropToInk, type SignatureImage } from '../lib/signature-image';
 import { cn } from '@/lib/utils';
 import {
@@ -12,6 +13,7 @@ import {
     ArrowCounterClockwise,
     ArrowClockwise,
     Palette,
+    CursorClick,
 } from '@phosphor-icons/react/dist/ssr';
 
 const CANVAS_WIDTH = 800;
@@ -86,7 +88,7 @@ export function SignatureCanvas({
         };
     };
 
-    const drawSegment = (from: { x: number; y: number }, to: { x: number; y: number }) => {
+    const drawSegment = (from: Point, to: Point) => {
         const ctx = getContext();
         if (!ctx) return;
         ctx.lineCap = 'round';
@@ -101,8 +103,11 @@ export function SignatureCanvas({
         ctx.globalCompositeOperation = 'source-over';
     };
 
+    const trackpad = useTrackpadDrawing(canvasRef, drawSegment, () => saveState(step));
+
     const startDrawing = (e: React.PointerEvent<HTMLCanvasElement>) => {
-        if (e.button !== 0 || stroke.current) return;
+        // A locked pointer belongs to trackpad mode and cannot be captured.
+        if (e.button !== 0 || stroke.current || trackpad.pen) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         const point = getCoordinates(e);
         stroke.current = { pointerId: e.pointerId, ...point };
@@ -169,6 +174,7 @@ export function SignatureCanvas({
                     width={CANVAS_WIDTH}
                     height={CANVAS_HEIGHT}
                     aria-label="Signature drawing area. To sign with a keyboard, use the Type tab."
+                    tabIndex={-1}
                     className={cn(
                         'block w-full aspect-[2/1] relative z-10 touch-none',
                         drawMode === 'brush' ? 'cursor-crosshair' : 'cursor-cell',
@@ -177,8 +183,39 @@ export function SignatureCanvas({
                     onPointerMove={draw}
                     onPointerUp={stopDrawing}
                     onPointerCancel={stopDrawing}
+                    onMouseMove={trackpad.onMouseMove}
+                    onMouseDown={trackpad.onMouseDown}
+                    onKeyDown={trackpad.onKeyDown}
                 />
+
+                {trackpad.pen && (
+                    <span
+                        aria-hidden
+                        className={cn(
+                            'pointer-events-none absolute z-20 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink',
+                            trackpad.pen.down && 'bg-ink',
+                        )}
+                        style={{
+                            left: `${(trackpad.pen.x / CANVAS_WIDTH) * 100}%`,
+                            top: `${(trackpad.pen.y / CANVAS_HEIGHT) * 100}%`,
+                        }}
+                    />
+                )}
             </div>
+
+            {trackpad.supported && (
+                <div className="flex flex-col items-center gap-2">
+                    <Button type="button" variant="outline" onClick={trackpad.start} disabled={!!trackpad.pen}>
+                        <CursorClick className="w-4 h-4 mr-2" weight="bold" />
+                        Draw with trackpad
+                    </Button>
+                    <p role="status" className="text-center text-sm text-gray-700">
+                        {trackpad.pen
+                            ? `Pen ${trackpad.pen.down ? 'down' : 'up'}. Click to ${trackpad.pen.down ? 'lift' : 'draw'}, press Enter to finish.`
+                            : 'Draw without holding the button down.'}
+                    </p>
+                </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-center gap-2">
                 <Button

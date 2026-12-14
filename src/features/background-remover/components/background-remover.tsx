@@ -294,10 +294,10 @@ export function BackgroundRemover() {
                                         </div>
                                     </div>
                                     <Button
-                                        variant="ghost"
+                                        variant="remove"
                                         size="icon"
                                         aria-label={`Remove ${img.originalFile.name}`}
-                                        className="h-6 w-6 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-gray-500 hover:text-error-600"
+                                        className="h-6 w-6 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             removeImage(img.id);

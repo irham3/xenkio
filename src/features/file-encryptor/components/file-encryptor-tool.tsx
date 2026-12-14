@@ -255,7 +255,7 @@ export default function FileEncryptorTool() {
                                     </span>
                                     <Button
                                         type="button"
-                                        variant="ghost"
+                                        variant="remove"
                                         size="icon"
                                         disabled={running}
                                         aria-label={`Remove ${item.path}`}

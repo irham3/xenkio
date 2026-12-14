@@ -413,13 +413,12 @@ export function ImageCompressor() {
                                             )}
 
                                             <Button
-                                                variant="ghost"
+                                                variant="remove"
                                                 size="icon"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     removeImage(img.id);
                                                 }}
-                                                className="text-gray-500 hover:text-error-600 hover:bg-error-50"
                                                 aria-label={`Remove ${img.originalFile.name}`}
                                             >
                                                 <X className="w-4 h-4" weight="bold" />

@@ -127,12 +127,12 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                             />
                         </div>
                         <Button
-                            variant="ghost"
+                            variant="remove"
                             size="icon"
                             onClick={removeLogo}
                             aria-label="Remove logo"
                             title="Remove"
-                            className="ml-auto self-start text-error-600 hover:text-error-600 hover:bg-error-50"
+                            className="ml-auto self-start"
                         >
                             <Trash className="size-5" weight="bold" aria-hidden />
                         </Button>

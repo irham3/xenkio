@@ -50,7 +50,7 @@ export function ShotList({
                         </span>
                     </button>
                     <Button
-                        variant="ghost"
+                        variant="remove"
                         size="icon"
                         aria-label={`Remove ${item.name}`}
                         onClick={() => onRemove(item.id)}

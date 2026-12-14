@@ -114,12 +114,12 @@ export function SplitSettings({ pdf, onReset, onSplit, isProcessing, progress }:
                     <div className="flex items-center justify-between mb-2">
                         <Label className="text-xs font-semibold text-gray-600">Split mode</Label>
                         <Button
-                            variant="ghost"
+                            variant="remove"
                             size="icon"
                             onClick={onReset}
                             disabled={isProcessing}
                             aria-label="Remove PDF"
-                            className="size-11 text-gray-500 hover:text-error-600 hover:bg-error-50 cursor-pointer"
+                            className="size-11"
                             title="Remove PDF"
                         >
                             <Trash className="w-3.5 h-3.5" weight="bold" />

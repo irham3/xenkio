@@ -15,6 +15,8 @@ const buttonVariants = cva(
                 secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
                 ghost: 'hover:bg-accent hover:text-accent-foreground',
                 link: 'text-brand underline-offset-4 hover:underline',
+                // Deletes a file from the tool. An icon button, so it needs an aria-label.
+                remove: 'text-error-600 hover:bg-error-50',
             },
             size: {
                 default: 'h-11 px-5 py-2',

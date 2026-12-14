@@ -266,10 +266,10 @@ export default function ImageCropper() {
 
                     {imgSrc && (
                         <Button
-                            variant="ghost"
+                            variant="remove"
                             size="icon"
                             onClick={reset}
-                            className="ml-auto h-11 w-11 text-gray-600 hover:text-error-600 hover:bg-error-50 cursor-pointer"
+                            className="ml-auto"
                             title="Reset all"
                             aria-label="Remove image and reset"
                         >

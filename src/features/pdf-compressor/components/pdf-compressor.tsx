@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { UploadSimple, DownloadSimple, ArrowRight, ArrowCounterClockwise, Plus } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
@@ -49,6 +50,8 @@ export function PDFCompressor() {
     const custom = isCustom(settings);
     const profile = resolveProfile(settings);
     const hasTarget = settings.targetBytes !== null;
+    // The typed text, not a number made from targetBytes: that would erase "0" and "0." before "0.05" is finished.
+    const [targetText, setTargetText] = useState('');
     const changed = (Object.keys(DEFAULT_SETTINGS) as (keyof typeof DEFAULT_SETTINGS)[]).some(
         (key) => settings[key] !== DEFAULT_SETTINGS[key],
     );
@@ -275,10 +278,9 @@ export function PDFCompressor() {
                                             step="0.1"
                                             placeholder="Off"
                                             disabled={isProcessing}
-                                            value={
-                                                hasTarget ? Number((settings.targetBytes! / 1048576).toFixed(3)) : ''
-                                            }
+                                            value={targetText}
                                             onChange={(e) => {
+                                                setTargetText(e.target.value);
                                                 const mb = Number(e.target.value);
                                                 updateSettings({
                                                     targetBytes: mb > 0 ? Math.round(mb * 1048576) : null,
@@ -336,7 +338,10 @@ export function PDFCompressor() {
                                     variant="outline"
                                     className="w-full"
                                     disabled={isProcessing}
-                                    onClick={() => updateSettings(DEFAULT_SETTINGS)}
+                                    onClick={() => {
+                                        setTargetText('');
+                                        updateSettings(DEFAULT_SETTINGS);
+                                    }}
                                 >
                                     <ArrowCounterClockwise className="mr-2 size-4" weight="bold" />
                                     Reset to defaults

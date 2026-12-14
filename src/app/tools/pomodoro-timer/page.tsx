@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function PomodoroPage() {
     return (
-        <main>
+        <>
             <ToolJsonLd
                 slug="pomodoro-timer"
                 name="Pomodoro Timer"
@@ -44,6 +44,6 @@ export default function PomodoroPage() {
                     },
                 ]}
             />
-        </main>
+        </>
     );
 }

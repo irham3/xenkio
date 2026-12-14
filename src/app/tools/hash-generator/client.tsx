@@ -40,7 +40,7 @@ export default function HashGeneratorClient() {
             </div>
 
             {/* Content Area - Both components stay mounted to preserve state */}
-            <div className="relative">
+            <div className="relative overflow-x-clip">
                 <motion.div
                     animate={{
                         opacity: activeTab === 'generate' ? 1 : 0,

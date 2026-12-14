@@ -145,7 +145,7 @@ export function ColorPaletteGeneratorTool() {
     return (
         <div className="flex flex-col lg:flex-row gap-6 w-full max-w-7xl mx-auto items-stretch lg:h-175">
             {/* Main Editor Area */}
-            <main className="flex-1 flex flex-col gap-4 min-w-0 h-full">
+            <div className="flex-1 flex flex-col gap-4 min-w-0 h-full">
                 {/* Header Controls */}
                 <div className="panel p-3 md:p-4 flex flex-col md:flex-row items-center gap-5 justify-between">
                     <div className="flex flex-wrap items-center gap-4 w-full md:w-auto">
@@ -278,7 +278,7 @@ export function ColorPaletteGeneratorTool() {
                         Edit a HEX code or lock a color to keep it
                     </div>
                 </div>
-            </main>
+            </div>
 
             {/* Sidebar - Library & Seed (Right Side) */}
             <aside className="panel w-full lg:w-80 shrink-0 flex flex-col overflow-hidden h-full">

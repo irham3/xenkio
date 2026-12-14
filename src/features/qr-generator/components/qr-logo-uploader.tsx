@@ -2,7 +2,7 @@
 
 import { QRConfig } from '../types';
 import { Label } from '@/components/ui/label';
-import { UploadSimple, X } from '@phosphor-icons/react/dist/ssr';
+import { UploadSimple, Trash } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -128,12 +128,13 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
                         </div>
                         <Button
                             variant="ghost"
-                            size="sm"
+                            size="icon"
                             onClick={removeLogo}
-                            className="ml-auto h-11 text-error-600 hover:text-error-600 hover:bg-error-50"
+                            aria-label="Remove logo"
+                            title="Remove"
+                            className="ml-auto self-start text-error-600 hover:text-error-600 hover:bg-error-50"
                         >
-                            <X className="w-3 h-3 mr-1" weight="bold" />
-                            Remove
+                            <Trash className="size-5" weight="bold" aria-hidden />
                         </Button>
                     </div>
 

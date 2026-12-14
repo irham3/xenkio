@@ -70,27 +70,39 @@ if (typeof URL.canParse === 'undefined') {
 
 // 5. Array.prototype.toSorted (Chrome 110+) - Just in case
 if (!Array.prototype.toSorted) {
-    Array.prototype.toSorted = function (compareFn) {
-        return [...this].sort(compareFn);
-    };
+    Object.defineProperty(Array.prototype, 'toSorted', {
+        configurable: true,
+        writable: true,
+        value: function <T>(this: T[], compareFn?: (a: T, b: T) => number) {
+            return [...this].sort(compareFn);
+        },
+    });
 }
 
 // 6. Array.prototype.toReversed (Chrome 110+) - Just in case
 if (!Array.prototype.toReversed) {
-    Array.prototype.toReversed = function () {
-        return [...this].reverse();
-    };
+    Object.defineProperty(Array.prototype, 'toReversed', {
+        configurable: true,
+        writable: true,
+        value: function <T>(this: T[]) {
+            return [...this].reverse();
+        },
+    });
 }
 
 // 7. Array.prototype.with (Chrome 110+) - Just in case
 if (!Array.prototype.with) {
-    Array.prototype.with = function (index, value) {
-        if (index < 0) index += this.length;
-        if (index < 0 || index >= this.length) throw new RangeError('Invalid index');
-        const result = [...this];
-        result[index] = value;
-        return result;
-    };
+    Object.defineProperty(Array.prototype, 'with', {
+        configurable: true,
+        writable: true,
+        value: function <T>(this: T[], index: number, value: T) {
+            if (index < 0) index += this.length;
+            if (index < 0 || index >= this.length) throw new RangeError('Invalid index');
+            const result = [...this];
+            result[index] = value;
+            return result;
+        },
+    });
 }
 
 // Add other polyfills here if needed

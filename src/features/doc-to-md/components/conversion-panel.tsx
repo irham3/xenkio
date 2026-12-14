@@ -306,9 +306,9 @@ export function ConversionPanel({
                             </div>
                             <div className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
                                 <Button
-                                    variant="ghost"
+                                    variant="remove"
                                     size="icon"
-                                    className="size-9 text-gray-500 hover:text-error-600 hover:bg-error-50"
+                                    className="size-9"
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         handleRemoveFile(f.id);
@@ -333,10 +333,10 @@ export function ConversionPanel({
 
                                 <div className="flex items-center gap-2 shrink-0">
                                     <Button
-                                        variant="ghost"
+                                        variant="remove"
                                         size="icon"
                                         onClick={() => handleRemoveFile(activeFile.id)}
-                                        className="size-11 text-gray-500 hover:text-error-600 hover:bg-error-50"
+                                        className="size-11"
                                         title="Remove file"
                                         aria-label="Remove file"
                                     >

@@ -104,11 +104,11 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
                             </span>
                         </Button>
                         <Button
-                            variant="ghost"
+                            variant="remove"
                             size="icon"
                             onClick={onReset}
                             aria-label="Close archive"
-                            className="shrink-0 text-gray-600 hover:bg-error-50 hover:text-error-600"
+                            className="shrink-0"
                         >
                             <Trash className="w-4 h-4" weight="bold" />
                         </Button>

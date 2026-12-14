@@ -59,7 +59,7 @@ function SinglePdfDropzone({ label, accentClass, pdfInfo, onFileSelect, onClear,
                         onClick={onClear}
                         disabled={disabled}
                         aria-label={`Remove ${pdfInfo.name}`}
-                        className="absolute top-1 right-1 flex size-11 items-center justify-center rounded-full text-gray-600 hover:text-error-600 hover:bg-error-50 transition-colors"
+                        className="absolute top-1 right-1 flex size-11 items-center justify-center rounded-full text-error-600 hover:bg-error-50 transition-colors"
                     >
                         <X className="w-3.5 h-3.5" weight="bold" />
                     </button>

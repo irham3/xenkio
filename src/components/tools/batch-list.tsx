@@ -116,8 +116,8 @@ export function BatchList<R>({
                         )}
                         <Button
                             size="icon"
-                            variant="ghost"
-                            className="absolute right-2 top-2 text-gray-600"
+                            variant="remove"
+                            className="absolute right-2 top-2"
                             aria-label={`Remove ${item.file.name}`}
                             title="Remove"
                             onClick={() => onRemove(item.id)}

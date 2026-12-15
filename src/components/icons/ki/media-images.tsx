@@ -99,6 +99,13 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M33 5A25 25 0 0 1 33 43" w={3.4} o={0.32} />
         </>
     ),
+    'add-subtitles-to-video': (k) => (
+        <>
+            <Box x={5} y={8} w={38} h={30} rx={4} o={0.42} />
+            <Line d="M11 28H25M29 28H37" w={3.4} c={k} />
+            <Line d="M11 33H19M23 33H37" w={3.4} />
+        </>
+    ),
     'extract-audio': () => (
         <>
             <Box x={5} y={6} w={28} h={21} rx={4} o={0.42} />

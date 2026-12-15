@@ -1,11 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { assertDownloaded } from '@/lib/downloads';
+import { assertDownloaded, downloads } from '@/lib/downloads';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { whenCachingReady } from '@/lib/service-worker';
 import { encodeMozjpegPixels } from '@/features/image-compressor/lib/mozjpeg';
-import { MODEL_SIZE, STRIP_PIXELS } from '../constants';
+import { ERASE_MODELS, MODEL_SIZE, STRIP_PIXELS } from '../constants';
 import type { EraseModelId, OutputFormat, Stroke, WorkerRequest, WorkerResponse } from '../types';
 import { isSelected, modelInput, rasterize } from '../lib/draw';
 import {
@@ -41,6 +41,18 @@ const EXTENSIONS: Record<OutputFormat, string> = { 'image/png': 'png', 'image/we
 
 const TOO_LARGE =
     'This picture is too large for the memory this browser gives a page. Try a computer, or a smaller copy.';
+
+/** The model could not run. What to try instead depends on which other model is on this device. */
+class RunFailure extends Error {}
+
+async function advice(model: EraseModelId) {
+    const other: EraseModelId = model === 'best' ? 'quick' : 'best';
+    if (await downloads.isDownloaded(`erase-${other}`))
+        return `Try the ${ERASE_MODELS[other].label} model, or close other tabs.`;
+    return model === 'best'
+        ? 'Download the Quick model, which is smaller, or close other tabs.'
+        : 'Close other tabs and try again.';
+}
 
 const isMemoryError = (problem: unknown) =>
     problem instanceof RangeError || (problem instanceof Error && /memory|allocat/i.test(problem.message));
@@ -174,7 +186,7 @@ export function useObjectEraser() {
             worker.onerror = () =>
                 settle(() => {
                     stopWorker();
-                    reject(new Error('The eraser stopped. Try the Quick model, or close other tabs.'));
+                    reject(new RunFailure('The eraser stopped.'));
                 });
             worker.onmessage = ({ data }: MessageEvent<WorkerResponse>) => {
                 if (data.id !== request.id) return;
@@ -183,7 +195,14 @@ export function useObjectEraser() {
                 } else if (data.type === 'working') {
                     setActivity((a) => a && { ...a, download: undefined, working: true });
                 } else if (data.type === 'done') settle(() => resolve(data.pixels));
-                else settle(() => reject(new Error(data.message)));
+                else
+                    settle(() =>
+                        reject(
+                            data.message.startsWith('Could not load')
+                                ? new Error(data.message)
+                                : new RunFailure(data.message),
+                        ),
+                    );
             };
             worker.postMessage(request, transfer);
         });
@@ -244,11 +263,13 @@ export function useObjectEraser() {
             applyPatches(image, patches, 'before');
             if (!controller.signal.aborted) {
                 setError(
-                    isMemoryError(problem)
+                    isMemoryError(problem) && !(problem instanceof RunFailure)
                         ? TOO_LARGE
-                        : problem instanceof Error
-                          ? problem.message
-                          : 'Erasing failed. Try again.',
+                        : problem instanceof RunFailure
+                          ? `${problem.message} ${await advice(model)}`
+                          : problem instanceof Error
+                            ? problem.message
+                            : 'Erasing failed. Try again.',
                 );
             }
         } finally {

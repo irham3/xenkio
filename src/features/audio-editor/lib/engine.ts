@@ -39,7 +39,7 @@ const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
  * Runs `work` with the shared ffmpeg engine. Aborting the job ends the engine, because ffmpeg cannot be stopped
  * from outside; the next job starts a fresh one.
  */
-async function withEngine<T>(job: EngineJob, work: (ffmpeg: FFmpeg, stamp: number) => Promise<T>): Promise<T> {
+export async function withEngine<T>(job: EngineJob, work: (ffmpeg: FFmpeg, stamp: number) => Promise<T>): Promise<T> {
     const firstLoad = !isFFmpegLoaded();
     if (firstLoad) job.onEngineLoading?.(true);
     let ffmpeg: FFmpeg;
@@ -64,7 +64,7 @@ async function withEngine<T>(job: EngineJob, work: (ffmpeg: FFmpeg, stamp: numbe
 }
 
 /** Writes `pcm` as raw float samples for ffmpeg to read. */
-async function writeRaw(ffmpeg: FFmpeg, path: string, pcm: Pcm): Promise<string[]> {
+export async function writeRaw(ffmpeg: FFmpeg, path: string, pcm: Pcm): Promise<string[]> {
     await ffmpeg.writeFile(path, new Uint8Array(interleave(pcm).buffer));
     return rawInputArgs(path, pcm.sampleRate, pcm.channels.length);
 }

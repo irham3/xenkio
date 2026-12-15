@@ -10,6 +10,7 @@ import { DOWNLOADS } from '@/lib/downloads/catalog';
 import { formatDownloadSize } from '@/lib/downloads/format';
 import type { ItemState } from '@/lib/downloads/store';
 import { useDownloads } from '@/lib/downloads/use-downloads';
+import { setOfflineOptOut } from '@/lib/offline-mode';
 import { cn } from '@/lib/utils';
 
 function statusLine(state: ItemState): string {
@@ -87,7 +88,11 @@ function Row({ id, name, purpose, state }: RowProps) {
                                 type="button"
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => void downloads.remove(id)}
+                                onClick={() => {
+                                    // Removing the saved pages is a no to saving them again unasked.
+                                    if (id === 'app') setOfflineOptOut(true);
+                                    void downloads.remove(id);
+                                }}
                                 aria-label={`Remove: ${name}`}
                             >
                                 Remove
@@ -117,7 +122,10 @@ function Row({ id, name, purpose, state }: RowProps) {
                 name={name}
                 bytes={state?.size ?? 0}
                 confirmLabel={action}
-                onConfirm={() => void downloads.download(id)}
+                onConfirm={() => {
+                    if (id === 'app') setOfflineOptOut(false);
+                    void downloads.download(id);
+                }}
             />
         </li>
     );

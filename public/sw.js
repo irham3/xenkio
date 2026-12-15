@@ -15,6 +15,18 @@ const ENGINE_HOSTS = [
     'storage.googleapis.com',
 ];
 
+// How long a page may take before a saved copy is shown instead.
+const SLOW_NETWORK_MS = 4000;
+
+// Page data has a cache-busting query (_rsc) that differs from visit to visit; the file does not.
+async function savedCopy(request, url) {
+    const anyQuery = request.mode === 'navigate' || url.searchParams.has('_rsc');
+    return (
+        (await caches.match(request)) ??
+        (anyQuery ? await caches.match(request, { ignoreSearch: true }) : undefined)
+    );
+}
+
 const STATIC_DESTINATIONS = ['style', 'script', 'image', 'font', 'worker'];
 
 async function fetchAndStore(event, revalidate) {
@@ -177,14 +189,19 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Pages and data (Network First): fresh when online, the last visited copy when not.
+    // Pages and data (Network First): the newest version whenever the network answers. On a connection that
+    // is up but stalled, a saved copy is shown after a few seconds while the fresh one still downloads.
+    const network = fetchAndStore(event, true);
+    event.waitUntil(network.catch(() => null));
+    const stalled = new Promise((resolve) => {
+        setTimeout(async () => {
+            const saved = await savedCopy(event.request, url);
+            if (saved) resolve(saved);
+        }, SLOW_NETWORK_MS);
+    });
     event.respondWith(
-        fetchAndStore(event, true).catch(async () => {
-            // Page data has a cache-busting query (_rsc) that differs from visit to visit; the file does not.
-            const anyQuery = event.request.mode === 'navigate' || url.searchParams.has('_rsc');
-            const cached =
-                (await caches.match(event.request)) ??
-                (anyQuery ? await caches.match(event.request, { ignoreSearch: true }) : undefined);
+        Promise.race([network, stalled]).catch(async () => {
+            const cached = await savedCopy(event.request, url);
             if (cached) return cached;
             if (event.request.mode === 'navigate') {
                 // A page that was never saved: say so, rather than show the home page at the wrong address.

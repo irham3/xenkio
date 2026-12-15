@@ -7,11 +7,11 @@ import { Button } from '@/components/ui/button';
 import { downloads } from '@/lib/downloads';
 import { formatDownloadSize } from '@/lib/downloads/format';
 import { useDownloads } from '@/lib/downloads/use-downloads';
+import { connectionIsMetered, offlineOptedOut, setOfflineOptOut } from '@/lib/offline-mode';
 import { serviceWorkerEnabled } from '@/lib/service-worker';
 
 const APP_ID = 'app';
-const MODE_KEY = 'xenkio-offline-mode';
-const DISMISSED_KEY = 'xenkio-offline-prompt-dismissed';
+const START_DELAY_MS = 3000;
 
 function subscribeOnline(listener: () => void) {
     window.addEventListener('online', listener);
@@ -29,42 +29,27 @@ const useOnline = () =>
         () => true,
     );
 
-function read(key: string): boolean {
-    try {
-        return window.localStorage.getItem(key) === '1';
-    } catch {
-        return false;
-    }
-}
-
-function write(key: string, on: boolean) {
-    try {
-        if (on) window.localStorage.setItem(key, '1');
-        else window.localStorage.removeItem(key);
-    } catch {
-        // Storage is blocked: the choice lasts until the page is closed.
-    }
-}
-
 /**
- * Work-offline mode. Asks once to save every tool page in this browser; after that, when a newer
- * version of Xenkio is online, it fetches only the files that changed. Offline, it says so.
+ * Work-offline mode. On a connection that is not metered, every tool page is saved in the background a few
+ * seconds after the first visit, and later only the files a new version changed. On a metered connection it
+ * asks first. Turning it off (Not now, or removing the pages in My desk) keeps it off.
  */
 export function OfflineMode() {
     const online = useOnline();
     const { items } = useDownloads([APP_ID]);
     const app = items[APP_ID];
-    // Nothing renders before the download state is read, so reading storage here cannot mismatch the server.
-    const [enabled, setEnabled] = useState(() => typeof window !== 'undefined' && read(MODE_KEY));
-    const [dismissed, setDismissed] = useState(() => typeof window === 'undefined' || read(DISMISSED_KEY));
+    const [optedOut, setOptedOut] = useState(() => typeof window === 'undefined' || offlineOptedOut());
     const [asking, setAsking] = useState(false);
     const supported = typeof window !== 'undefined' && serviceWorkerEnabled();
+    const metered = typeof window !== 'undefined' && connectionIsMetered();
+    const missing = app?.status === 'missing';
+    const automatic = supported && online && missing && !optedOut && !metered;
 
-    // The person opted in earlier: a new version of the app brings new files, so fetch them while online.
     useEffect(() => {
-        if (!supported || !enabled || !online || app?.status !== 'missing') return;
-        void downloads.download(APP_ID);
-    }, [supported, enabled, online, app?.status]);
+        if (!automatic) return;
+        const timer = window.setTimeout(() => void downloads.download(APP_ID), START_DELAY_MS);
+        return () => window.clearTimeout(timer);
+    }, [automatic]);
 
     if (!online) {
         return (
@@ -80,16 +65,11 @@ export function OfflineMode() {
         );
     }
 
-    if (!supported || !app || dismissed || enabled || app.status === 'unavailable') return null;
+    if (!supported || !missing || optedOut || !metered) return null;
 
-    const enable = () => {
-        write(MODE_KEY, true);
-        setEnabled(true);
-        void downloads.download(APP_ID);
-    };
-    const dismiss = () => {
-        write(DISMISSED_KEY, true);
-        setDismissed(true);
+    const decline = () => {
+        setOfflineOptOut(true);
+        setOptedOut(true);
     };
 
     return (
@@ -104,14 +84,14 @@ export function OfflineMode() {
                     Work offline
                 </p>
                 <p className="text-sm text-gray-600">
-                    Save every tool in this browser and Xenkio opens with no internet. It only checks for updates when
-                    you are online.
+                    You are on a metered connection, so nothing was saved yet. Save every tool in this browser and
+                    Xenkio opens with no internet.
                 </p>
                 <div className="flex gap-2">
                     <Button type="button" size="sm" onClick={() => setAsking(true)}>
                         Save for offline
                     </Button>
-                    <Button type="button" size="sm" variant="ghost" onClick={dismiss}>
+                    <Button type="button" size="sm" variant="ghost" onClick={decline}>
                         Not now
                     </Button>
                 </div>
@@ -123,7 +103,7 @@ export function OfflineMode() {
                 bytes={app.size}
                 confirmLabel="Save"
                 description={`This saves every tool page, ${formatDownloadSize(app.size)} in total, in this browser. Later it only downloads what changed in a new version of Xenkio.`}
-                onConfirm={enable}
+                onConfirm={() => void downloads.download(APP_ID)}
             />
         </>
     );

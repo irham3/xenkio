@@ -1577,6 +1577,23 @@ export const TOOLS: ToolData[] = [
         isNew: true,
         categoryId: 'media-images',
     },
+    {
+        id: '203',
+        title: 'Music Remover',
+        description: 'Remove background music from audio and video files in your browser, keeping speech clear.',
+        keywords: [
+            'music remover',
+            'remove background music',
+            'vocal isolator',
+            'extract speech',
+            'hapus musik',
+            'hilangkan musik',
+        ],
+        href: '/tools/music-remover',
+        slug: 'music-remover',
+        isNew: true,
+        categoryId: 'media-images',
+    },
     // =====================================================
     // DEVELOPER TOOLS - P2P Local Data Transfer
     // =====================================================

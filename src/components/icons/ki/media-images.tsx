@@ -295,4 +295,12 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M40 40L28 29M27 37V28H36" w={3.8} />
         </>
     ),
+    'music-remover': () => (
+        <>
+            <Dot x={16} y={33} r={5.5} o={0.45} />
+            <Dot x={31} y={29} r={5.5} o={0.45} />
+            <Line d="M21.5 33V13L36.5 10V29" w={3.4} o={0.45} />
+            <Line d="M10 10L38 38" w={4} />
+        </>
+    ),
 };

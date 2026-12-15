@@ -1,6 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import { CheckCircle, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { ConfirmDownloadDialog } from '@/components/tools/confirm-download-dialog';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { downloads } from '@/lib/downloads';
@@ -30,6 +32,7 @@ interface RowProps {
 
 function Row({ id, name, purpose, state }: RowProps) {
     const percent = state?.size ? Math.min(99, Math.round((state.loaded / state.size) * 100)) : 0;
+    const [asking, setAsking] = useState(false);
     const action = state?.error ? 'Try again' : state?.outdated ? 'Update' : 'Download';
 
     return (
@@ -61,7 +64,7 @@ function Row({ id, name, purpose, state }: RowProps) {
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                onClick={() => void downloads.download(id)}
+                                onClick={() => setAsking(true)}
                                 aria-label={`${action}: ${name}`}
                             >
                                 <DownloadSimple className="mr-2 size-4" weight="bold" aria-hidden="true" />
@@ -108,6 +111,14 @@ function Row({ id, name, purpose, state }: RowProps) {
                     {state.error}
                 </p>
             )}
+            <ConfirmDownloadDialog
+                open={asking}
+                onOpenChange={setAsking}
+                name={name}
+                bytes={state?.size ?? 0}
+                confirmLabel={action}
+                onConfirm={() => void downloads.download(id)}
+            />
         </li>
     );
 }

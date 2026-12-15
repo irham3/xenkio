@@ -187,8 +187,9 @@ self.addEventListener('fetch', (event) => {
                 (anyQuery ? await caches.match(event.request, { ignoreSearch: true }) : undefined);
             if (cached) return cached;
             if (event.request.mode === 'navigate') {
-                const home = await caches.match('/'); // Fallback to home/offline
-                if (home) return home;
+                // A page that was never saved: say so, rather than show the home page at the wrong address.
+                const offline = await caches.match('/offline.html');
+                if (offline) return offline;
             }
             return Response.error();
         })

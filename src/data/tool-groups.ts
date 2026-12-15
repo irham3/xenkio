@@ -54,6 +54,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'video-telemetry-map',
                 'audio-editor',
                 'reverb-echo',
+                'add-subtitles-to-video',
                 'extract-audio',
                 'screen-recorder',
                 'sound-recorder',

@@ -47,10 +47,15 @@ writeFileSync('out/offline-engines.json', JSON.stringify({ rnnoise: rnnoise.map(
 const unused = (file) => /[\\/]ort-wasm[^\\/]*\.wasm$/.test(file);
 const separate = new Set([...rnnoise, ...staticFiles.filter(unused)].map(url));
 
-// pdf.js asks for a standard font only when a PDF needs it, so they are saved with the app.
-const assets = [...staticFiles, ...walk('out/vendor/pdfjs'), 'out/gif.worker.js', ...artwork].filter(
-    (file) => !separate.has(url(file)),
-);
+// pdf.js asks for a standard font only when a PDF needs it, and the caption font is fetched only when captions
+// are burned into a video, so both are saved with the app.
+const assets = [
+    ...staticFiles,
+    ...walk('out/vendor/pdfjs'),
+    ...walk('out/fonts'),
+    'out/gif.worker.js',
+    ...artwork,
+].filter((file) => !separate.has(url(file)));
 const pageFile = (page) => join('out', page === '/' ? 'index.html' : `${page}.html`);
 writeFileSync(
     'out/offline-manifest.json',

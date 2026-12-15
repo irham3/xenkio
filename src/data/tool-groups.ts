@@ -53,6 +53,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'video-to-gif',
                 'video-telemetry-map',
                 'audio-editor',
+                'reverb-echo',
                 'extract-audio',
                 'screen-recorder',
                 'sound-recorder',

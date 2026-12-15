@@ -1,8 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { MissingDownloadError } from '@/lib/downloads';
 import { decodeFile } from '../lib/decode';
 import { reduceNoise } from '../lib/denoise';
-import { changeSpeed, encodeAudio, normalizeLoudness, type EngineJob } from '../lib/engine';
+import { changeSpeed, encodeAudio, normalizeLoudness } from '../lib/engine';
 import type { LoudnessTarget } from '../lib/ffmpeg-args';
 import { exportName, formatInfo, type ExportFormat } from '../lib/formats';
 import {
@@ -32,6 +31,9 @@ import {
 import { timeAfterCut, timeAfterTrim, type Region } from '../lib/region';
 import { encodeWav } from '../lib/wav';
 import { analyse } from './use-analysis';
+import { useEngineJob, type BusyState } from './use-engine-job';
+
+export type { BusyState };
 
 /** Memory kept for undo steps; the oldest go first once it is full. */
 const HISTORY_BUDGET = 800 * 1024 * 1024;
@@ -41,29 +43,10 @@ export interface SourceFile {
     size: number;
 }
 
-export interface BusyState {
-    /** What the work is for, so its progress shows next to the control that started it. */
-    task: 'open' | 'edit' | 'export';
-    label: string;
-    /** 0..1, or null while the length of the work is unknown. */
-    progress: number | null;
-    /** True while the audio engine is starting for the first time. */
-    engineLoading: boolean;
-}
-
 export interface ExportResult {
     blob: Blob;
     name: string;
 }
-
-const isAbort = (err: unknown) => err instanceof DOMException && err.name === 'AbortError';
-const messageOf = (err: unknown) => {
-    // The browser's own wording ("Array buffer allocation failed") does not say what to do.
-    if (err instanceof RangeError && /alloc|memory/i.test(err.message)) {
-        return 'The browser ran out of memory. Close other tabs, or work on a shorter part of this sound.';
-    }
-    return err instanceof Error && err.message ? err.message : 'Something went wrong. Try again or reload the page.';
-};
 
 /** State and actions of the audio editor: the decoded audio with undo history, selection, playhead and slow jobs. */
 export function useAudioEditor() {
@@ -71,48 +54,15 @@ export function useAudioEditor() {
     const [history, setHistory] = useState<History<Pcm> | null>(null);
     const [selection, setSelection] = useState<Region | null>(null);
     const [playhead, setPlayhead] = useState(0);
-    const [busy, setBusy] = useState<BusyState | null>(null);
-    const [error, setError] = useState<string | null>(null);
-    /** The last job needed the audio engine, which is not downloaded. */
-    const [needsEngine, setNeedsEngine] = useState(false);
+    const { busy, error, setError, needsEngine, run, cancel } = useEngineJob();
     const [exported, setExported] = useState<Pcm | null>(null);
     const [openedDuration, setOpenedDuration] = useState(0);
     const [openedLoudness, setOpenedLoudness] = useState<number | null>(null);
     /** Bumped on open and close, so a late measurement of an old file is dropped. */
     const openingRef = useRef(0);
-    const abortRef = useRef<AbortController | null>(null);
 
     const pcm = history ? currentState(history) : null;
     const duration = pcm ? durationOf(pcm) : 0;
-
-    /** Runs slow work with progress and Cancel. Returns null when it was cancelled or failed. */
-    const run = useCallback(
-        async <T>(task: BusyState['task'], label: string, work: (job: EngineJob) => Promise<T>): Promise<T | null> => {
-            const controller = new AbortController();
-            abortRef.current = controller;
-            setError(null);
-            setNeedsEngine(false);
-            setBusy({ task, label, progress: null, engineLoading: false });
-            const job: EngineJob = {
-                signal: controller.signal,
-                onProgress: (progress) => setBusy((prev) => prev && { ...prev, progress }),
-                onEngineLoading: (engineLoading) => setBusy((prev) => prev && { ...prev, engineLoading }),
-            };
-            try {
-                return await work(job);
-            } catch (err) {
-                if (err instanceof MissingDownloadError) setNeedsEngine(true);
-                if (!controller.signal.aborted && !isAbort(err)) setError(messageOf(err));
-                return null;
-            } finally {
-                if (abortRef.current === controller) abortRef.current = null;
-                setBusy(null);
-            }
-        },
-        [],
-    );
-
-    const cancel = useCallback(() => abortRef.current?.abort(), []);
 
     /**
      * Makes `next` the current audio. The playhead, and the selection when `keepSelection` is set, move with
@@ -179,7 +129,7 @@ export function useAudioEditor() {
         setError(null);
         setExported(null);
         setOpenedDuration(0);
-    }, [cancel]);
+    }, [cancel, setError]);
 
     const edits = useMemo(() => {
         /** An edit that keeps the length: playhead and selection stay. */

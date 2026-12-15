@@ -22,6 +22,8 @@ Execute in the order below unless dependencies say otherwise. Each executor: rea
 | 014  | Standalone Image to Text (OCR) tool | P2 | M | — (measure first) | DONE (#284; accuracy on real photos unmeasured) |
 | 015  | Own link shortener on Cloudflare Pages with edit and delete | P2 | L | — (needs KV and Turnstile from the operator) | DONE (#298; real-token create not checked, needs a human click on Turnstile) |
 | 016  | Tool pages follow the landing page design language | P1 | L | 011 | TODO |
+| 017  | Navigation: Tools folder, one search, My desk | P1 | L | — | IN PROGRESS |
+| 018  | Tool ideas backlog (on-device AI, WASM engines, improvements) | P2 | — | split into own plans | TODO |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale)
 

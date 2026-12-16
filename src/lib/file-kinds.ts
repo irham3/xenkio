@@ -68,6 +68,7 @@ const EXTENSIONS: Record<string, FileKind> = {
     webp: 'image',
     gif: 'image',
     avif: 'image',
+    jxl: 'image',
     bmp: 'image',
     heic: 'image',
     mp4: 'video',

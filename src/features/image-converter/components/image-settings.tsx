@@ -1,3 +1,4 @@
+import { DownloadRows } from '@/components/tools/download-rows';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -18,6 +19,8 @@ const FORMAT_OPTIONS: { value: ImageFormat; label: string }[] = [
     { value: 'jpeg', label: 'JPG / JPEG' },
     { value: 'png', label: 'PNG' },
     { value: 'webp', label: 'WebP' },
+    { value: 'avif', label: 'AVIF' },
+    { value: 'jxl', label: 'JPEG XL' },
     { value: 'bmp', label: 'BMP' },
     { value: 'ico', label: 'ICO' },
     { value: 'svg', label: 'SVG (vector trace)' },
@@ -65,6 +68,8 @@ export function ImageSettings({
 
             {(options.targetFormat === 'jpeg' ||
                 options.targetFormat === 'webp' ||
+                options.targetFormat === 'avif' ||
+                options.targetFormat === 'jxl' ||
                 options.targetFormat === 'gif' ||
                 options.targetFormat === 'svg') && (
                 <div className="space-y-4 pt-2">
@@ -90,6 +95,16 @@ export function ImageSettings({
 
             {(options.targetFormat === 'jpeg' || options.targetFormat === 'bmp' || options.targetFormat === 'gif') && (
                 <p className="text-xs text-gray-600">Transparent areas are filled with white</p>
+            )}
+            {(options.targetFormat === 'avif' || options.targetFormat === 'jxl') && (
+                <>
+                    <DownloadRows ids={[options.targetFormat]} compact />
+                    <p className="text-xs text-gray-600">
+                        {options.targetFormat === 'avif'
+                            ? 'Large photos can take a while to encode'
+                            : 'Not every browser or app can open JPEG XL yet'}
+                    </p>
+                </>
             )}
             {options.targetFormat === 'ico' && (
                 <p className="text-xs text-gray-600">Images larger than 256px are scaled down to fit</p>

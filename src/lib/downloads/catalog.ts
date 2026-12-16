@@ -381,6 +381,36 @@ export const DOWNLOADS: DownloadItem[] = [
                 ['codec/enc/mozjpeg_enc.wasm', 251_524],
             ]),
     },
+    {
+        id: 'avif',
+        name: 'AVIF codec (libavif)',
+        purpose: 'Writes AVIF files, and opens them where your browser cannot',
+        group: 'Pictures',
+        files: () =>
+            vendor('avif', [
+                ['worker.js', 1_682],
+                ['meta.js', 410],
+                ['avif_enc.js', 39_621],
+                ['avif_enc.wasm', 3_485_872],
+                ['avif_dec.js', 35_029],
+                ['avif_dec.wasm', 1_170_930],
+            ]),
+    },
+    {
+        id: 'jxl',
+        name: 'JPEG XL codec (libjxl)',
+        purpose: 'Writes JPEG XL files, and opens them where your browser cannot',
+        group: 'Pictures',
+        files: () =>
+            vendor('jxl', [
+                ['worker.js', 1_682],
+                ['meta.js', 332],
+                ['jxl_enc.js', 47_073],
+                ['jxl_enc.wasm', 1_363_824],
+                ['jxl_dec.js', 36_091],
+                ['jxl_dec.wasm', 849_240],
+            ]),
+    },
     ...OCR_LANGUAGES.map(ocr),
     {
         id: 'ffmpeg',

@@ -13,15 +13,30 @@ import { ImageSettings } from '@/features/image-converter/components/image-setti
 import { OutputFiles } from '@/components/tools/output-files';
 import type { BatchEntry } from '@/lib/batch-download';
 import { useLeaveGuard } from '@/lib/leave-guard';
+import { DownloadRows } from '@/components/tools/download-rows';
+import { assertDownloaded, downloads, MissingDownloadError } from '@/lib/downloads';
+import { codecFormat, decodeToPng, encodeWithCodec } from '@/features/image-converter/utils/wasm-codec';
 
 const MAX_CANVAS_PIXELS = 100_000_000;
 const MAX_CANVAS_SIDE = 16384;
+
+const canDecode = (file: File) =>
+    createImageBitmap(file).then(
+        (bitmap) => {
+            bitmap.close();
+            return true;
+        },
+        () => false,
+    );
 
 export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat?: ImageFormat }) {
     const [images, setImages] = useState<ImageFile[]>([]);
     const [isProcessing, setIsProcessing] = useState(false);
     const [outputs, setOutputs] = useState<BatchEntry[]>([]);
     useLeaveGuard(isProcessing);
+    // Files that need a codec wait here and open by themselves once it is saved
+    const [unopened, setUnopened] = useState<File[]>([]);
+    const unopenedRef = useRef<File[]>([]);
     const [options, setOptions] = useState<ConversionOptions>({
         targetFormat: initialFormat,
         quality: 0.9,
@@ -50,11 +65,16 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
         const lowerName = file.name.toLowerCase();
         const isHeic = file.type === 'image/heic' || file.type === 'image/heif' || /\.(heic|heif)$/.test(lowerName);
         const isTiff = file.type === 'image/tiff' || /\.tiff?$/.test(lowerName);
+        // AVIF and JPEG XL go to our codec only when the browser cannot open them itself
+        const codec = codecFormat(file.name);
+        const needsCodec = codec !== null && !(await canDecode(file));
         // HEIC and TIFF cannot be decoded by most browsers; decode them to a lossless preview first
-        if (isHeic || isTiff) {
+        if (isHeic || isTiff || needsCodec) {
             try {
                 let finalBlob: Blob;
-                if (isHeic) {
+                if (needsCodec) {
+                    finalBlob = await decodeToPng(codec, file);
+                } else if (isHeic) {
                     const heic2any = (await import('heic2any')).default;
                     const convertedBlob = await heic2any({ blob: file, toType: 'image/png' });
                     // If it returns an array (multiple images), take the first one
@@ -86,6 +106,7 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
                     img.src = url;
                 });
             } catch (err) {
+                if (err instanceof MissingDownloadError) throw err;
                 console.error('Image decoding failed', err);
                 throw new Error(`Failed to process ${file.name}: ${err instanceof Error ? err.message : String(err)}`);
             }
@@ -121,15 +142,25 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
     const onDrop = useCallback(async (acceptedFiles: File[], rejectedFiles: FileRejection[]) => {
         const validImages: ImageFile[] = [];
         const failedFiles: string[] = rejectedFiles.map((r) => r.file.name);
+        const waiting: File[] = [];
 
         for (const file of acceptedFiles) {
             try {
                 const imageInfo = await loadImageInfo(file);
                 validImages.push(imageInfo);
             } catch (err) {
+                if (err instanceof MissingDownloadError) {
+                    waiting.push(file);
+                    continue;
+                }
                 console.warn(`Failed to load image: ${file.name}`, err);
                 failedFiles.push(file.name);
             }
+        }
+
+        if (waiting.length > 0) {
+            unopenedRef.current = [...unopenedRef.current, ...waiting];
+            setUnopened(unopenedRef.current);
         }
 
         if (failedFiles.length > 0) {
@@ -140,6 +171,20 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
             setImages((prev) => [...prev, ...validImages]);
         }
     }, []);
+
+    useEffect(
+        () =>
+            downloads.subscribe(() => {
+                const { items } = downloads.getSnapshot();
+                const isReady = (file: File) => items[codecFormat(file.name) ?? '']?.status === 'saved';
+                const ready = unopenedRef.current.filter(isReady);
+                if (ready.length === 0) return;
+                unopenedRef.current = unopenedRef.current.filter((file) => !isReady(file));
+                setUnopened(unopenedRef.current);
+                void onDrop(ready, []);
+            }),
+        [onDrop],
+    );
 
     const {
         getRootProps,
@@ -161,6 +206,7 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
                 '.tiff',
                 '.tif',
                 '.avif',
+                '.jxl',
                 '.heic',
                 '.heif',
             ],
@@ -187,6 +233,8 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
         });
         setImages([]);
         setOutputs([]);
+        unopenedRef.current = [];
+        setUnopened([]);
         setOptions({
             targetFormat: initialFormat,
             quality: 0.9,
@@ -254,6 +302,9 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
                 return { blob: await encode('image/png', 'PNG'), extension: 'png' };
             case 'webp':
                 return { blob: await encode('image/webp', 'WebP'), extension: 'webp' };
+            case 'avif':
+            case 'jxl':
+                return { blob: await encodeWithCodec(targetFormat, pixels(), quality), extension: targetFormat };
             case 'bmp':
                 return { blob: await convertToBmp(pixels()), extension: 'bmp' };
             case 'ico':
@@ -299,6 +350,9 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
         setIsProcessing(true);
 
         try {
+            const { targetFormat } = options;
+            if (targetFormat === 'avif' || targetFormat === 'jxl') await assertDownloaded(targetFormat);
+
             if (images.length === 1) {
                 const { blob, extension } = await convertImage(images[0]);
                 const url = URL.createObjectURL(blob);
@@ -338,7 +392,7 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
         } catch (err) {
             console.error('Conversion failed:', err);
             toast.error(
-                err instanceof Error && err.message.includes('not supported')
+                err instanceof MissingDownloadError || (err instanceof Error && err.message.includes('not supported'))
                     ? err.message
                     : 'Failed to convert images. Please check if all files are valid.',
             );
@@ -347,15 +401,29 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
         }
     };
 
+    const codecIds = [...new Set(unopened.flatMap((file) => codecFormat(file.name) ?? []))];
+    const codecNotice = unopened.length > 0 && (
+        <div className="panel space-y-2 p-4">
+            <p className="text-sm text-gray-600">
+                Your browser cannot open {unopened.map((file) => file.name).join(', ')} by itself. Download the codec
+                and it opens here.
+            </p>
+            <DownloadRows ids={codecIds} />
+        </div>
+    );
+
     if (images.length === 0) {
         return (
-            <ImageUploader
-                isDragActive={isDragActive}
-                getRootProps={getRootProps}
-                getInputProps={getInputProps}
-                description="JPG, PNG, WebP, GIF, BMP, ICO, SVG, HEIC, AVIF or TIFF"
-                onDriveFile={(file) => void onDrop([file], [])}
-            />
+            <div className="space-y-4">
+                {codecNotice}
+                <ImageUploader
+                    isDragActive={isDragActive}
+                    getRootProps={getRootProps}
+                    getInputProps={getInputProps}
+                    description="JPG, PNG, WebP, GIF, BMP, ICO, SVG, HEIC, AVIF, JPEG XL or TIFF"
+                    onDriveFile={(file) => void onDrop([file], [])}
+                />
+            </div>
         );
     }
 
@@ -381,6 +449,8 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
                         </Button>
                     </div>
                 </div>
+
+                {codecNotice}
 
                 <OutputFiles files={outputs} zipName="converted_images.zip" onClose={() => setOutputs([])} />
 

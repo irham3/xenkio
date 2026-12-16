@@ -7,7 +7,7 @@ import { FormatLinks } from '@/features/image-converter/components/format-links'
 export const metadata: Metadata = {
     title: 'Image Converter',
     description:
-        'Free online image converter. Convert images between JPG, PNG, WebP, and BMP formats. Batch processing and client-side privacy.',
+        'Free online image converter for JPG, PNG, WebP, AVIF, JPEG XL and more. Convert in batches in your browser, with no upload.',
 };
 
 export default function ImageConverterPage() {
@@ -17,7 +17,7 @@ export default function ImageConverterPage() {
             name="Image Converter"
             category="UtilitiesApplication"
             features={[
-                'Convert JPG/PNG/WebP/BMP/ICO',
+                'Convert JPG/PNG/WebP/AVIF/JPEG XL/BMP/ICO',
                 'Batch processing',
                 'Custom quality settings',
                 'Secure client-side conversion',
@@ -26,8 +26,12 @@ export default function ImageConverterPage() {
         >
             <ToolGuide
                 title="Which formats does the Image Converter support?"
-                summary="Image Converter reads JPG, PNG, WebP, GIF, BMP, ICO, SVG, TIFF, AVIF and HEIC images and writes JPG, PNG, WebP, BMP, ICO, SVG, GIF or TIFF in your browser."
+                summary="Image Converter reads JPG, PNG, WebP, GIF, BMP, ICO, SVG, TIFF, AVIF, JPEG XL and HEIC images and writes JPG, PNG, WebP, AVIF, JPEG XL, BMP, ICO, SVG, GIF or TIFF in your browser."
                 questions={[
+                    {
+                        question: 'Why do AVIF and JPEG XL ask for a download?',
+                        answer: 'Their encoders are not part of the browser, so this page downloads them once when you pick the format (about 4.7 MB for AVIF, 2.3 MB for JPEG XL). Opening an AVIF or JPEG XL file needs them only if your browser cannot read it.',
+                    },
                     {
                         question: 'What happens to transparency and animation?',
                         answer: 'JPG, BMP and GIF fill transparency with white. ICO fits within 256 by 256 pixels. Animations become one still frame; HEIC and TIFF use the first image or page.',

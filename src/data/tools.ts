@@ -736,6 +736,15 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
         isNew: true,
     },
+    {
+        title: 'Math OCR',
+        description: 'Turn a picture of a formula into LaTeX',
+        keywords: ['image to latex', 'equation to latex', 'formula ocr', 'rumus ke latex'],
+        href: '/tools/math-ocr',
+        slug: 'math-ocr',
+        categoryId: 'media-images',
+        isNew: true,
+    },
     // =====================================================
     // SECURITY & PRIVACY TOOLS
     // =====================================================

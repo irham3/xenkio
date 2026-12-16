@@ -32,6 +32,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [Gemma 3 1B (Google), ONNX](https://ai.google.dev/gemma/terms): Gemma Terms of Use [Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy)
 - [Gemini Nano, Chrome built-in AI (Google)](https://policies.google.com/terms/generative-ai/use-policy): Generative AI Prohibited Uses Policy. Not shipped by Xenkio. Chrome downloads and runs it, where the browser has it.
 - [wespeaker-voxceleb-resnet34-LM (WeSpeaker project)](https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM): CC-BY-4.0. Modified: converted to ONNX. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- [Pix2Text MFR and MFR 1.5 (breezedeus)](https://huggingface.co/breezedeus/pix2text-mfr): MIT
 - [BiRefNet lite (Zheng Peng and others), ONNX](https://huggingface.co/ZhengPeng7/BiRefNet_lite): MIT
 - [Real-ESRGAN (Xintao Wang and others)](https://github.com/xinntao/Real-ESRGAN): BSD-3-Clause. Modified: converted to 16-bit ONNX.
 - [RealPLKSR (dslisleedh/PLKSR, darktable ONNX export)](https://github.com/dslisleedh/PLKSR): MIT. Modified: converted to 16-bit ONNX.
@@ -195,6 +196,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [kokoro-js](https://www.npmjs.com/package/kokoro-js): Apache-2.0
 - [leaflet](https://www.npmjs.com/package/leaflet): BSD-2-Clause
 - [lenis](https://www.npmjs.com/package/lenis): MIT
+- [katex](https://www.npmjs.com/package/katex): MIT
 - [marked](https://www.npmjs.com/package/marked): MIT
 - [mediabunny](https://www.npmjs.com/package/mediabunny): MPL-2.0
 - [motion](https://www.npmjs.com/package/motion): MIT

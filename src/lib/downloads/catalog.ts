@@ -528,6 +528,19 @@ export const DOWNLOADS: DownloadItem[] = [
             ]),
     },
     {
+        id: 'sqlite',
+        name: 'SQLite engine (sql.js)',
+        purpose: 'Opens SQLite databases',
+        group: 'Documents and data',
+        files: () =>
+            vendor('sqlite', [
+                ['worker.js', 687],
+                ['sqlite-core.js', 2_388],
+                ['sql-wasm.js', 46_535],
+                ['sql-wasm.wasm', 658_410],
+            ]),
+    },
+    {
         id: 'python-pdf',
         name: 'PDF to Word engine',
         purpose: 'Rebuilds a PDF as an editable document',

@@ -37,6 +37,12 @@ export const developerGlyphs: Record<string, Glyph> = {
             <Line d="M14 22.500H43M14 29.500H43M14 36H43M24 22.500V43M33.500 22.500V43" w={2} c={k} />
         </>
     ),
+    'sqlite-viewer': (k) => (
+        <>
+            <Shape d="M9 11C9 4 39 4 39 11V37C39 44 9 44 9 37Z" />
+            <Line d="M9 12C9 19 39 19 39 12M9 24.500C9 31.500 39 31.500 39 24.500" c={k} w={2.6} />
+        </>
+    ),
     'html-formatter': () => (
         <>
             <Line d="M15 14L6 24L15 34M33 14L42 24L33 34" w={4} />
@@ -146,6 +152,12 @@ export const developerGlyphs: Record<string, Glyph> = {
         <>
             <Shape d="M10 12C10 4 38 4 38 12V36C38 44 10 44 10 36Z" />
             <Line d="M10.500 14C13 20 35 20 37.500 14M10.500 25C13 31 35 31 37.500 25" w={2.6} c={k} />
+        </>
+    ),
+    'xml-formatter': (k) => (
+        <>
+            <Line d="M15 14L5 24L15 34M33 14L43 24L33 34" w={3.6} />
+            <Line d="M27.500 11L20.500 37" w={3.2} c={k} />
         </>
     ),
     'yaml-validator': (k) => (

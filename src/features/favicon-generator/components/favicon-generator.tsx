@@ -19,7 +19,7 @@ import {
     AppleLogo,
 } from '@phosphor-icons/react/dist/ssr';
 import { DriveLinkImport } from '@/components/shared';
-import { useDropzone, type FileRejection } from 'react-dropzone';
+import { useDropzone, type FileRejection } from '@/lib/file-drop';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';

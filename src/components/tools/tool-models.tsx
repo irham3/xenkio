@@ -1,0 +1,71 @@
+'use client';
+
+import { CaretDown, CheckCircle, Cube } from '@phosphor-icons/react/dist/ssr';
+import { DownloadRowList } from '@/components/tools/download-rows';
+import { MODELS_PANEL_ID, useModelsPanel } from '@/components/tools/models-context';
+import { formatDownloadSize } from '@/lib/downloads/format';
+import { useDownloads } from '@/lib/downloads/use-downloads';
+import { cn } from '@/lib/utils';
+
+/** The one place a tool's models and engines are saved or removed, at the top of the page. */
+export function ToolModels() {
+    const panel = useModelsPanel();
+    const ids = panel?.ids ?? [];
+    const { items } = useDownloads(ids);
+    if (!panel || ids.length === 0) return null;
+
+    const states = ids.map((id) => items[id]);
+    const saved = states.filter((state) => state?.status === 'saved').length;
+    const waiting = states.filter((state) => state?.status === 'missing' || state?.status === 'downloading');
+    const needed = waiting.reduce((total, state) => total + (state?.size ?? 0), 0);
+    const open = panel.choice ?? waiting.length > 0;
+    const ready = waiting.length === 0 && saved > 0;
+
+    return (
+        <div className="mx-auto w-full max-w-[74rem] px-4 pt-4 sm:px-8 print:hidden">
+            <section id={MODELS_PANEL_ID} aria-label="Models and engines" className="panel scroll-mt-24">
+                <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={`${MODELS_PANEL_ID}-body`}
+                    onClick={() => panel.setChoice(!open)}
+                    className="flex min-h-14 w-full items-center gap-3 px-4 text-left sm:px-5"
+                >
+                    <Cube className="size-5 shrink-0 text-gray-600" weight="bold" aria-hidden="true" />
+                    <span className="min-w-0 flex-1">
+                        <span className="block font-medium text-ink">Models and engines</span>
+                        <span className="flex items-center gap-1.5 text-sm text-gray-600">
+                            {ready && (
+                                <CheckCircle
+                                    className="size-4 shrink-0 text-primary-600"
+                                    weight="fill"
+                                    aria-hidden="true"
+                                />
+                            )}
+                            {ready
+                                ? 'Saved in this browser, works offline'
+                                : `${formatDownloadSize(needed)} to download once, then it works offline`}
+                        </span>
+                    </span>
+                    <CaretDown
+                        className={cn('size-4 shrink-0 transition-transform', open && 'rotate-180')}
+                        weight="bold"
+                        aria-hidden="true"
+                    />
+                </button>
+                {open && (
+                    <div
+                        id={`${MODELS_PANEL_ID}-body`}
+                        className="flex flex-col gap-3 border-t border-dashed border-gray-200 px-4 py-4 sm:px-5"
+                    >
+                        <p className="text-sm text-gray-600">
+                            Downloads come from the internet once and stay in this browser. Your files are processed on
+                            this device and never uploaded.
+                        </p>
+                        <DownloadRowList ids={ids} />
+                    </div>
+                )}
+            </section>
+        </div>
+    );
+}

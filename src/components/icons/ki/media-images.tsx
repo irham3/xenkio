@@ -91,6 +91,21 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M22 15V33M28 19V29" w={3.4} c={k} />
         </>
     ),
+    'reverb-echo': (k) => (
+        <>
+            <Dot x={11} y={24} r={5} c={k} />
+            <Line d="M19 16A11 11 0 0 1 19 32" w={3.4} />
+            <Line d="M26 10A18 18 0 0 1 26 38" w={3.4} o={0.6} />
+            <Line d="M33 5A25 25 0 0 1 33 43" w={3.4} o={0.32} />
+        </>
+    ),
+    'add-subtitles-to-video': (k) => (
+        <>
+            <Box x={5} y={8} w={38} h={30} rx={4} o={0.42} />
+            <Line d="M11 28H25M29 28H37" w={3.4} c={k} />
+            <Line d="M11 33H19M23 33H37" w={3.4} />
+        </>
+    ),
     'extract-audio': () => (
         <>
             <Box x={5} y={6} w={28} h={21} rx={4} o={0.42} />

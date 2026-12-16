@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { toast } from 'sonner';
 import 'react-image-crop/dist/ReactCrop.css';
 import { DriveLinkImport } from '@/components/shared';

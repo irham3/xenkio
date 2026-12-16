@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 
+/* Caption font for the subtitle tool's preview; the same file is drawn into videos by libass */
+@font-face {
+    font-family: 'Xenkio Captions';
+    src: url('/fonts/captions/captions.ttf') format('truetype');
+    font-display: swap;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {

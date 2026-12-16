@@ -2,7 +2,7 @@
 
 import { DriveLinkImport } from '@/components/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { UploadSimple, Copy, Check, ShieldCheck, ShieldWarning, ArrowCounterClockwise } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';

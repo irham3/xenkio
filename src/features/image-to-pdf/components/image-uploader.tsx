@@ -4,7 +4,7 @@ import { Plus, Image as ImageIcon } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { DriveLinkImport } from '@/components/shared';
 import { cn } from '@/lib/utils';
-import { DropzoneRootProps, DropzoneInputProps } from 'react-dropzone';
+import { DropzoneRootProps, DropzoneInputProps } from '@/lib/file-drop';
 
 interface ImageUploaderProps {
     isDragActive: boolean;

@@ -1,5 +1,5 @@
 import React from 'react';
-import type { DropzoneInputProps, DropzoneRootProps } from 'react-dropzone';
+import type { DropzoneInputProps, DropzoneRootProps } from '@/lib/file-drop';
 import { Button } from '@/components/ui/button';
 import { Plus, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { DriveLinkImport } from '@/components/shared';

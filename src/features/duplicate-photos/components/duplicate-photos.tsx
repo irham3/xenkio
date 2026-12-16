@@ -1,0 +1,334 @@
+'use client';
+
+import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { DownloadSimple, FolderOpen, Trash } from '@phosphor-icons/react/dist/ssr';
+import { downloadAll, save } from '@/lib/batch-download';
+import { useDropzone } from '@/lib/file-drop';
+import { cn } from '@/lib/utils';
+import { groupPhotos, toCsv, type Photo } from '../lib/group';
+import { deleteFiles, isPhoto, picker, readFolder, scan, type Entry } from '../lib/scan';
+import { Thumb } from './thumb';
+
+const PAGE = 50;
+/** A ZIP is built in memory. */
+const MAX_ZIP_BYTES = 1024 * 1024 * 1024;
+
+const size = (bytes: number) =>
+    bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(0)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+const count = (n: number, noun: string) => `${n.toLocaleString('en-US')} ${noun}${n === 1 ? '' : 's'}`;
+// The browser's support never changes; the server renders without it
+const never = () => () => {};
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+interface Library {
+    entries: Entry[];
+    photos: Photo[];
+    failed: string[];
+    root?: FileSystemDirectoryHandle;
+    seconds: number;
+}
+
+export function DuplicatePhotos() {
+    const [library, setLibrary] = useState<Library | null>(null);
+    const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+    const [threshold, setThreshold] = useState(82);
+    const [overrides, setOverrides] = useState<Record<number, 'keep' | 'remove'>>({});
+    const [shown, setShown] = useState(PAGE);
+    const [confirming, setConfirming] = useState(false);
+    const [notice, setNotice] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const cancel = useRef<() => void>(() => {});
+    const canOpenFolder = useSyncExternalStore(
+        never,
+        () => Boolean(picker()),
+        () => false,
+    );
+
+    useEffect(() => () => cancel.current(), []);
+
+    const level = useDeferredValue(threshold);
+    const groups = useMemo(() => (library ? groupPhotos(library.photos, level) : []), [library, level]);
+    // Unless marked otherwise, the first of a group stays and its copies go
+    const removed = useMemo(
+        () =>
+            new Set(
+                groups.flatMap((group) =>
+                    group.filter((p, i) => (overrides[p.id] ?? (i ? 'remove' : 'keep')) === 'remove').map((p) => p.id),
+                ),
+            ),
+        [groups, overrides],
+    );
+    const removedBytes = library?.photos.reduce((sum, p) => sum + (removed.has(p.id) ? p.bytes : 0), 0) ?? 0;
+    const keepers = library?.photos.filter((p) => !removed.has(p.id)) ?? [];
+    const keeperBytes = keepers.reduce((sum, p) => sum + p.bytes, 0);
+
+    const start = async (entries: Entry[], root?: FileSystemDirectoryHandle) => {
+        cancel.current();
+        setLibrary(null);
+        setOverrides({});
+        setShown(PAGE);
+        setConfirming(false);
+        setNotice(null);
+        setError(null);
+        if (!entries.length) {
+            setError('No JPG, PNG, WebP, GIF, BMP or AVIF photos were found there.');
+            return;
+        }
+        const began = performance.now();
+        setProgress({ done: 0, total: entries.length });
+        const job = scan(entries, (done) => setProgress({ done, total: entries.length }));
+        cancel.current = () => {
+            job.cancel();
+            setProgress(null);
+        };
+        try {
+            const found = await job.result;
+            setLibrary({ entries, root, seconds: (performance.now() - began) / 1000, ...found });
+        } catch (failure) {
+            setError(message(failure));
+        }
+        setProgress(null);
+    };
+
+    const chooseFolder = async () => {
+        const open = picker();
+        if (!open) return;
+        try {
+            const root = await open({ mode: 'read' });
+            await start(await readFolder(root), root);
+        } catch (failure) {
+            if (!(failure instanceof DOMException && failure.name === 'AbortError')) setError(message(failure));
+        }
+    };
+
+    const fromFiles = (files: File[]) =>
+        void start(
+            files
+                .filter((file) => isPhoto(file.name))
+                .map((file) => ({
+                    file,
+                    path: (file as File & { path?: string }).path?.replace(/^\.?\//, '') ?? file.name,
+                })),
+        );
+
+    const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop: fromFiles });
+
+    const exportList = () => {
+        if (!library) return;
+        save(new Blob([toCsv(library.photos, groups, removed)], { type: 'text/csv' }), 'duplicate-photos.csv');
+    };
+
+    const exportKeepers = async () => {
+        if (!library) return;
+        setError(null);
+        try {
+            await downloadAll(
+                keepers.map((p) => ({ name: p.name, blob: library.entries[p.id].file })),
+                'kept-photos.zip',
+            );
+        } catch (failure) {
+            setError(`The ZIP could not be made: ${message(failure)}`);
+        }
+    };
+
+    const remove = async () => {
+        if (!library?.root) return;
+        setConfirming(false);
+        setError(null);
+        try {
+            const gone = new Set(await deleteFiles(library.root, library.entries, [...removed]));
+            setNotice(
+                `Deleted ${count(gone.size, 'file')}.` +
+                    (gone.size < removed.size ? ` ${removed.size - gone.size} changed or could not be deleted.` : ''),
+            );
+            setLibrary({ ...library, photos: library.photos.filter((p) => !gone.has(p.id)) });
+        } catch (failure) {
+            setError(message(failure));
+        }
+    };
+
+    return (
+        <div className="w-full space-y-5">
+            <div
+                {...getRootProps()}
+                className={cn(
+                    'dropzone cursor-pointer p-8 text-center',
+                    isDragActive && 'border-primary bg-primary-50',
+                )}
+            >
+                <input {...getInputProps()} id="photo-files" aria-label="Choose photos" />
+                <p className="text-base font-semibold text-gray-700">Drop a folder or photos, or click to choose</p>
+                <p className="text-sm text-gray-600">JPG, PNG, WebP, GIF, BMP and AVIF. Nothing is uploaded.</p>
+                {canOpenFolder && (
+                    <button
+                        type="button"
+                        className="btn-secondary mt-3 text-sm"
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            void chooseFolder();
+                        }}
+                    >
+                        <FolderOpen className="size-4" weight="bold" aria-hidden="true" />
+                        Open a folder
+                    </button>
+                )}
+            </div>
+
+            {progress && (
+                <div className="panel space-y-2 p-4">
+                    <p role="status" className="text-sm text-ink">
+                        Reading {progress.done.toLocaleString('en-US')} of {count(progress.total, 'photo')}
+                    </p>
+                    <progress className="w-full" value={progress.done} max={progress.total} />
+                    <button type="button" className="btn-secondary text-sm" onClick={() => cancel.current()}>
+                        Cancel
+                    </button>
+                </div>
+            )}
+            {error && (
+                <p role="alert" className="panel p-4 text-sm font-medium text-error-600">
+                    {error}
+                </p>
+            )}
+            {notice && (
+                <p role="status" className="panel p-4 text-sm text-ink">
+                    {notice}
+                </p>
+            )}
+
+            {library && (
+                <>
+                    <div className="panel space-y-4 p-5">
+                        <p className="text-sm text-ink">
+                            {count(library.photos.length, 'photo')} read in {library.seconds.toFixed(1)} s ·{' '}
+                            <strong>{count(groups.length, 'group')}</strong> of look-alikes · {removed.size} marked to
+                            remove ({size(removedBytes)})
+                            {library.failed.length > 0 && ` · ${count(library.failed.length, 'file')} unreadable`}
+                        </p>
+                        <label className="block max-w-md space-y-1 text-sm font-semibold text-ink">
+                            <span className="flex justify-between">
+                                How alike
+                                <span className="font-normal text-gray-600">{threshold}%</span>
+                            </span>
+                            <input
+                                type="range"
+                                className="w-full"
+                                min={70}
+                                max={100}
+                                value={threshold}
+                                onChange={(event) => {
+                                    setThreshold(Number(event.target.value));
+                                    setConfirming(false);
+                                }}
+                            />
+                        </label>
+                        <div className="flex flex-wrap gap-3">
+                            <button type="button" className="btn-secondary text-sm" onClick={exportList}>
+                                <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
+                                Export list (CSV)
+                            </button>
+                            <button
+                                type="button"
+                                className="btn-secondary text-sm"
+                                disabled={keeperBytes > MAX_ZIP_BYTES}
+                                onClick={() => void exportKeepers()}
+                            >
+                                <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
+                                ZIP of kept photos ({size(keeperBytes)})
+                            </button>
+                            {library.root && removed.size > 0 && !confirming && (
+                                <button
+                                    type="button"
+                                    className="btn-secondary text-sm"
+                                    onClick={() => setConfirming(true)}
+                                >
+                                    <Trash className="size-4" weight="bold" aria-hidden="true" />
+                                    Delete marked files…
+                                </button>
+                            )}
+                        </div>
+                        {confirming && (
+                            <div
+                                role="alertdialog"
+                                aria-label="Confirm deletion"
+                                className="border-error-600 rounded-lg border p-4"
+                            >
+                                <p className="text-sm text-ink">
+                                    Delete {count(removed.size, 'file')} ({size(removedBytes)}) from “
+                                    {library.root?.name}”? They do not go to the trash and cannot be brought back.
+                                </p>
+                                <div className="mt-3 flex gap-3">
+                                    <button type="button" className="btn-primary text-sm" onClick={() => void remove()}>
+                                        Delete for good
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn-secondary text-sm"
+                                        onClick={() => setConfirming(false)}
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                        {!library.root && (
+                            <p className="text-xs text-gray-600">
+                                Files are not touched. {canOpenFolder && 'To delete from disk, use “Open a folder”.'}
+                            </p>
+                        )}
+                    </div>
+
+                    {groups.slice(0, shown).map((group, g) => (
+                        <section key={group[0].id} className="panel p-4" aria-label={`Group ${g + 1}`}>
+                            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                                {group.map((p) => {
+                                    const goes = removed.has(p.id);
+                                    return (
+                                        <li key={p.id} className="space-y-1.5">
+                                            <div
+                                                className={cn(
+                                                    'aspect-square overflow-hidden rounded-lg border-2',
+                                                    goes ? 'border-error-600 opacity-60' : 'border-primary',
+                                                )}
+                                            >
+                                                <Thumb file={library.entries[p.id].file} alt={p.path} />
+                                            </div>
+                                            <p className="truncate text-xs text-ink" title={p.path}>
+                                                {p.name}
+                                            </p>
+                                            <p className="text-xs text-gray-600">
+                                                {p.width} × {p.height} · {size(p.bytes)}
+                                            </p>
+                                            <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={!goes}
+                                                    onChange={(event) => {
+                                                        setConfirming(false);
+                                                        setOverrides({
+                                                            ...overrides,
+                                                            [p.id]: event.target.checked ? 'keep' : 'remove',
+                                                        });
+                                                    }}
+                                                />
+                                                Keep
+                                            </label>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </section>
+                    ))}
+                    {groups.length > shown && (
+                        <button type="button" className="btn-secondary w-full" onClick={() => setShown(shown + PAGE)}>
+                            Show more groups ({groups.length - shown} left)
+                        </button>
+                    )}
+                    {groups.length === 0 && (
+                        <p className="panel p-4 text-sm text-gray-600">No look-alikes at this level.</p>
+                    )}
+                </>
+            )}
+        </div>
+    );
+}

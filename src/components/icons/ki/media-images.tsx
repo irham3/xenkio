@@ -164,6 +164,13 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Dot x={20} y={19} r={3.5} c={k} />
         </>
     ),
+    'duplicate-photo-finder': (k) => (
+        <>
+            <Box x={6} y={6} w={26} h={26} rx={4} o={0.45} />
+            <Box x={16} y={16} w={26} h={26} rx={4} />
+            <Line d="M23 29L28 34L36 24" w={3.6} c={k} />
+        </>
+    ),
     'favicon-generator': (k) => (
         <>
             <Box x={5} y={9} w={25} h={25} rx={7} />

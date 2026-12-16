@@ -705,6 +705,15 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
+        id: '216',
+        title: 'Duplicate Photo Finder',
+        description: 'Find repeated and look-alike photos in a folder',
+        href: '/tools/duplicate-photo-finder',
+        slug: 'duplicate-photo-finder',
+        isNew: true,
+        categoryId: 'media-images',
+    },
+    {
         id: '135',
         title: 'EXIF Viewer',
         description: 'Read camera, date, GPS and other data stored in photos',

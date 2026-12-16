@@ -4,9 +4,14 @@ import type { Grid } from './tables';
 // Only plain numbers: "1.234" and "1,234" mean different things in different places, and a leading zero is an ID.
 const PLAIN_NUMBER = /^-?(0|[1-9]\d{0,14})(\.\d+)?$/;
 // A spreadsheet would run these as formulas when it opens a CSV.
-const FORMULA_START = /^[=@\t\r]|^[+-](?!\d)/;
+const FORMULA_START = /^[=+\-@\t\r]/;
+// Figures such as "-12", "+1,250.50" or "-3%" are safe; anything else after a sign could be a formula.
+const SIGNED_FIGURE = /^[+-]\d+([.,]\d+)*%?$/;
 
 export const toCell = (text: string): string | number => (PLAIN_NUMBER.test(text) ? Number(text) : text);
+
+export const toCsvText = (text: string): string =>
+    FORMULA_START.test(text) && !SIGNED_FIGURE.test(text) ? `'${text}` : text;
 
 /** A CSV keeps the text as printed; a workbook gets real numbers that still show their decimals. */
 async function sheetOf(grid: Grid, csv: boolean): Promise<WorkSheet> {
@@ -14,7 +19,7 @@ async function sheetOf(grid: Grid, csv: boolean): Promise<WorkSheet> {
     const sheet = utils.aoa_to_sheet(
         grid.rows.map((row) =>
             row.map((text) => {
-                if (csv) return FORMULA_START.test(text) ? `'${text}` : text;
+                if (csv) return toCsvText(text);
                 return toCell(text);
             }),
         ),

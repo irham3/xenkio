@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toCell } from './export';
+import { toCell, toCsvText } from './export';
 import { findTables, toGrid, type PageText, type TextItem } from './tables';
 
 const at = (text: string, x: number, y: number): TextItem => ({ text, x, y, width: text.length * 5, height: 10 });
@@ -57,5 +57,12 @@ describe('PDF tables', () => {
 
     it('only turns unambiguous text into numbers', () => {
         expect([toCell('12.50'), toCell('007'), toCell('1,234')]).toEqual([12.5, '007', '1,234']);
+    });
+
+    it('stops text from running as a formula in a CSV', () => {
+        const formulas = ['=1+1', '-2+cmd', '+SUM(A1)', '@x'];
+
+        expect(formulas.map(toCsvText)).toEqual(formulas.map((text) => `'${text}`));
+        expect(['-12', '+1,250.50', '-3%'].map(toCsvText)).toEqual(['-12', '+1,250.50', '-3%']);
     });
 });

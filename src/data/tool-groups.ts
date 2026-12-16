@@ -29,6 +29,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'pdf-to-excel',
                 'word-to-pdf',
                 'doc-to-md',
+                'cv-builder',
             ],
         },
         {

@@ -113,6 +113,8 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [@dnd-kit/sortable](https://www.npmjs.com/package/@dnd-kit/sortable): MIT
 - [@dnd-kit/utilities](https://www.npmjs.com/package/@dnd-kit/utilities): MIT
 - [@duckdb/duckdb-wasm](https://www.npmjs.com/package/@duckdb/duckdb-wasm): MIT
+- [@expo-google-fonts/gabarito](https://www.npmjs.com/package/@expo-google-fonts/gabarito): MIT and OFL-1.1
+- [@expo-google-fonts/source-serif-4](https://www.npmjs.com/package/@expo-google-fonts/source-serif-4): MIT and OFL-1.1
 - [@ffmpeg/ffmpeg](https://www.npmjs.com/package/@ffmpeg/ffmpeg): MIT
 - [@ffmpeg/util](https://www.npmjs.com/package/@ffmpeg/util): MIT
 - [@gsap/react](https://gsap.com/standard-license): GSAP Standard "No Charge" License
@@ -211,6 +213,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 ## Fonts
 
 - [Gabarito](https://xenkio.com/fonts/captions/OFL.txt): OFL-1.1
+- [Source Serif 4 (Adobe)](https://xenkio.com/vendor/cv-fonts/LICENSE-source-serif-4.txt): OFL-1.1
 - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono): OFL-1.1
 - [Font Pairing and Sign PDF typefaces, from Google Fonts](https://fonts.google.com): OFL-1.1 or Apache-2.0
 - [Liberation and Foxit fonts (used by PDF.js)](https://github.com/mozilla/pdf.js/tree/master/external): OFL-1.1 and BSD-3-Clause

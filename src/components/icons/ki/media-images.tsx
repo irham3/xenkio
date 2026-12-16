@@ -164,6 +164,14 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Dot x={20} y={19} r={3.5} c={k} />
         </>
     ),
+    'depth-map': (k) => (
+        <>
+            <Box x={6} y={6} w={36} h={36} rx={5} o={0.45} />
+            <Box x={12} y={14} w={24} h={24} rx={4} o={0.7} />
+            <Box x={17} y={22} w={14} h={14} rx={3} />
+            <Line d="M20 29H28" w={2.6} c={k} />
+        </>
+    ),
     'duplicate-photo-finder': (k) => (
         <>
             <Box x={6} y={6} w={26} h={26} rx={4} o={0.45} />

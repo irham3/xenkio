@@ -88,6 +88,11 @@ const MODELS: Credit[] = [
     },
     { name: 'YuNet (Shiqi Yu, OpenCV Zoo)', licence: 'MIT', url: hf('opencv/face_detection_yunet') },
     {
+        name: 'Depth Anything V2 Small, ONNX',
+        licence: 'Apache-2.0',
+        url: hf('onnx-community/depth-anything-v2-small'),
+    },
+    {
         name: 'Kokoro-82M (hexgrad), ONNX',
         licence: 'Apache-2.0',
         url: hf('onnx-community/Kokoro-82M-v1.0-ONNX'),

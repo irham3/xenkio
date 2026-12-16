@@ -53,6 +53,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'face-anonymizer',
                 'exif-viewer',
                 'duplicate-photo-finder',
+                'depth-map',
                 'photo-renamer',
                 'image-to-text',
                 'favicon-generator',

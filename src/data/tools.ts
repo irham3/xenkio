@@ -1627,6 +1627,15 @@ export const TOOLS: ToolData[] = [
         isNew: true,
         categoryId: 'media-images',
     },
+    {
+        title: 'Stem Splitter',
+        description: 'Split a song into vocals, drums, bass and more, or remove the vocals',
+        keywords: ['vocal remover', 'stem splitter', 'karaoke', 'acapella', 'instrumental'],
+        href: '/tools/stem-splitter',
+        slug: 'stem-splitter',
+        isNew: true,
+        categoryId: 'media-images',
+    },
     // =====================================================
     // DEVELOPER TOOLS - P2P Local Data Transfer
     // =====================================================

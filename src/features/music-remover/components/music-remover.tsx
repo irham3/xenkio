@@ -12,6 +12,7 @@ import {
     UploadSimple,
     X,
 } from '@phosphor-icons/react/dist/ssr';
+import Link from 'next/link';
 import { useCallback } from 'react';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
@@ -209,6 +210,13 @@ export function MusicRemover() {
                     </div>
                 )}
             </div>
+
+            <p className="text-center text-sm text-gray-600">
+                Need vocals, drums and bass as separate files?{' '}
+                <Link href="/tools/stem-splitter" className="font-semibold text-brand underline">
+                    Split the song into stems
+                </Link>
+            </p>
 
             {/* Settings Panel */}
             <div className="panel space-y-5 p-5 sm:p-6">

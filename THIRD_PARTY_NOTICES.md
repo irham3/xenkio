@@ -47,6 +47,8 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [Mistral Nemo tokenizer (Mistral AI)](https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407): Apache-2.0
 - [GTCRN (Xiaobin Rong)](https://github.com/Xiaobin-Rong/gtcrn): MIT
 - [Open-Unmix UMX-HQ vocals (Inria, ONNX export by MixDirective)](https://zenodo.org/records/3370489): MIT
+- [Open-Unmix UMX-HQ drums, bass and other (Inria, ONNX exports by MixDirective)](https://zenodo.org/records/3370489): MIT
+- [HTDemucs (Meta AI, ONNX conversion by smank)](https://huggingface.co/smank/htdemucs-onnx): MIT
 - [Mel-Band RoFormer Duality student (musetric, distilled from Aname-Tommy)](https://huggingface.co/musetric/mel-band-roformer-duality-student-onnx): Apache-2.0
 - [MediaPipe Handpose (Google)](https://www.kaggle.com/models/mediapipe/handpose-3d): Apache-2.0
 - [Tesseract language data](https://github.com/tesseract-ocr/tessdata_best): Apache-2.0

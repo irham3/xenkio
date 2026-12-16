@@ -101,3 +101,12 @@ export function mixChannels(
         return mixed;
     });
 }
+
+/** Adds stems back together, for example everything but the voice. */
+export function sumChannels(stems: Float32Array[][]): Float32Array[] {
+    return stems[0].map((_, c) => {
+        const sum = new Float32Array(stems[0][c].length);
+        for (const stem of stems) for (let i = 0; i < sum.length; i++) sum[i] += stem[c][i];
+        return sum;
+    });
+}

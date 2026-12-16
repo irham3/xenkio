@@ -1,5 +1,8 @@
 export type MusicRemoverModelId = 'gtcrn' | 'umx' | 'roformer';
 
+/** The four-stem models. */
+export type StemModelId = 'stems-umx' | 'stems-htdemucs';
+
 export type BackendMode = 'webgpu' | 'wasm';
 
 export type ExportFormat = 'wav' | 'mp4';
@@ -9,7 +12,7 @@ export type QueueStatus = 'idle' | 'processing' | 'done' | 'error';
 export type AbMode = 'clean' | 'orig';
 
 export interface ModelSpec {
-    id: MusicRemoverModelId;
+    id: MusicRemoverModelId | StemModelId;
     label: string;
     description: string;
     sampleRate: 16000 | 44100;
@@ -54,7 +57,7 @@ export interface QueueItem {
 
 export interface WorkerProcessRequest {
     type: 'PROCESS';
-    modelKey: MusicRemoverModelId;
+    modelKey: MusicRemoverModelId | StemModelId;
     backendMode: BackendMode;
     channels: Float32Array[];
 }

@@ -129,6 +129,16 @@ const MODELS: Credit[] = [
         url: 'https://zenodo.org/records/3370489',
     },
     {
+        name: 'Open-Unmix UMX-HQ drums, bass and other (Inria, ONNX exports by MixDirective)',
+        licence: 'MIT',
+        url: 'https://zenodo.org/records/3370489',
+    },
+    {
+        name: 'HTDemucs (Meta AI, ONNX conversion by smank)',
+        licence: 'MIT',
+        url: hf('smank/htdemucs-onnx'),
+    },
+    {
         name: 'Mel-Band RoFormer Duality student (musetric, distilled from Aname-Tommy)',
         licence: 'Apache-2.0',
         url: hf('musetric/mel-band-roformer-duality-student-onnx'),

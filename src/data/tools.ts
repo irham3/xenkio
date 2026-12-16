@@ -146,7 +146,7 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '210',
+        id: '211',
         title: 'Searchable PDF',
         description: 'Add an OCR text layer to scanned PDFs',
         keywords: ['ocr pdf', 'make pdf searchable', 'scan to text pdf'],

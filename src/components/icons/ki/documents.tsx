@@ -1,4 +1,4 @@
-import { Box, Cross, Dot, Hills, Line, Shape, Sheet, type Glyph } from './primitives';
+import { Box, Cross, Dot, Hills, Line, Ring, Shape, Sheet, type Glyph } from './primitives';
 
 export const documentGlyphs: Record<string, Glyph> = {
     'merge-pdf': (k) => (

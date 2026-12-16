@@ -28,7 +28,8 @@ const pages = (count: number) => `${count} ${count === 1 ? 'page' : 'pages'}`;
 
 function summary({ read, skipped, empty }: SearchableResult): string {
     const parts = [read > 0 ? `Added searchable text to ${pages(read)}.` : 'No text was added.'];
-    if (skipped > 0) parts.push(`${pages(skipped)} already had text and were left as they are.`);
+    if (skipped > 0)
+        parts.push(`Left as ${skipped === 1 ? 'it is' : 'they are'}: ${pages(skipped)} with text already.`);
     if (empty > 0) parts.push(`No text was found on ${pages(empty)}.`);
     return parts.join(' ');
 }
@@ -174,7 +175,7 @@ export function SearchablePdf() {
                                 )
                             }
                         >
-                            <DownloadSimple className="size-4" weight="bold" />
+                            <DownloadSimple className="mr-2 size-4" weight="bold" />
                             Download PDF
                         </Button>
                     )}

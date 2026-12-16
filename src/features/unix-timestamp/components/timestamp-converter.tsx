@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useCallback } from 'react';
+import { useFlash } from '@/hooks/use-flash';
 import { useTimestampConverter } from '../hooks/use-timestamp-converter';
 import { listTimeZones } from '../constants';
 import { parseDateString, parseTimestamp, toDateTimeLocal } from '../lib/timestamp-utils';
@@ -16,7 +17,7 @@ export function TimestampConverter() {
         useTimestampConverter();
 
     const [activeTab, setActiveTab] = useState<TabMode>('timestamp-to-date');
-    const [copiedField, setCopiedField] = useState<string | null>(null);
+    const [copiedField, flashCopied] = useFlash<string>();
 
     // Date to timestamp state
     const [dateInput, setDateInput] = useState('');
@@ -44,15 +45,17 @@ export function TimestampConverter() {
         }
     }, [dateInput]);
 
-    const handleCopy = useCallback(async (text: string, field: string) => {
-        try {
-            await navigator.clipboard.writeText(text);
-            setCopiedField(field);
-            setTimeout(() => setCopiedField(null), 2000);
-        } catch {
-            toast.error('Failed to copy');
-        }
-    }, []);
+    const handleCopy = useCallback(
+        async (text: string, field: string) => {
+            try {
+                await navigator.clipboard.writeText(text);
+                flashCopied(field);
+            } catch {
+                toast.error('Failed to copy');
+            }
+        },
+        [flashCopied],
+    );
 
     const handleSetNowDate = useCallback(() => {
         setDateInput(toDateTimeLocal(new Date()));

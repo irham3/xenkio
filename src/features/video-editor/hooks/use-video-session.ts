@@ -34,11 +34,12 @@ export function useVideoSession(history: ReturnType<typeof useHistory<Edit>>) {
         abortRef.current?.abort();
         setOpening(true);
         setOpenError(null);
-        setThumbnails([]);
         try {
             const probed = await probe(next);
             // A later pick wins over one that is still being read
             if (request !== openCount.current) return;
+            // Only now: a file that fails to open leaves the old video and its filmstrip
+            setThumbnails([]);
             setFile(next);
             setInfo(probed);
             setSrc((old) => {

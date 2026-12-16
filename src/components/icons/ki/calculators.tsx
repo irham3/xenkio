@@ -22,6 +22,12 @@ export const calculatorGlyphs: Record<string, Glyph> = {
             <Dot x={30} y={29} r={3.2} c={k} />
         </>
     ),
+    'roman-numeral-converter': (k) => (
+        <>
+            <Shape d="M7 8H41V40H7Z" />
+            <Line d="M14 16L19.500 32L25 16M31 16V32M37 16V32" c={k} w={3.6} />
+        </>
+    ),
     'percentage-calculator': () => (
         <>
             <Ring x={14} y={14} r={6} w={4.4} />

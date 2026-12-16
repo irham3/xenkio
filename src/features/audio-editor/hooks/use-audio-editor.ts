@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import type { PresetId } from '@/features/reverb-echo/lib/settings';
 import { decodeFile } from '../lib/decode';
 import { reduceNoise } from '../lib/denoise';
 import { changeSpeed, encodeAudio, normalizeLoudness } from '../lib/engine';
@@ -28,7 +29,9 @@ import {
     type Pcm,
     type SilenceOptions,
 } from '../lib/pcm';
+import { makePodcast, PODCAST_LUFS } from '../lib/podcast';
 import { timeAfterCut, timeAfterTrim, type Region } from '../lib/region';
+import { addReverb } from '../lib/reverb';
 import { encodeWav } from '../lib/wav';
 import { analyse } from './use-analysis';
 import { useEngineJob, type BusyState } from './use-engine-job';
@@ -167,6 +170,18 @@ export function useAudioEditor() {
             denoise: async () => {
                 if (!pcm) return;
                 const next = await run('edit', 'Reducing noise', (job) => reduceNoise(pcm, selection, job));
+                if (next) commit(next, null, true);
+            },
+            podcast: async () => {
+                if (!pcm) return;
+                const next = await run('edit', `Making it podcast-ready (${PODCAST_LUFS} LUFS)`, (job) =>
+                    makePodcast(pcm, job),
+                );
+                if (next) commit(next, null, true);
+            },
+            reverb: async (preset: PresetId) => {
+                if (!pcm) return;
+                const next = await run('edit', 'Adding reverb', (job) => addReverb(pcm, preset, job.signal));
                 if (next) commit(next, null, true);
             },
             normalize: async (target: LoudnessTarget) => {

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isPublicAddress } from './_lib/public-host';
+import { rateLimitClient } from './_lib/rate-limit';
 import { followRedirects } from './_lib/redirects';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -28,6 +29,12 @@ describe('status check', () => {
         for (const address of [...blocked, '::1', 'fe80::1', 'fd00::1', '::ffff:127.0.0.1', '64:ff9b::7f00:1']) {
             expect(isPublicAddress(address), address).toBe(false);
         }
+    });
+
+    it('counts an IPv6 subscriber by its /64', () => {
+        expect(rateLimitClient('2001:db8:1:2::1')).toBe(rateLimitClient('2001:db8:1:2:ffff:ffff:ffff:ffff'));
+        expect(rateLimitClient('2001:db8::1')).toBe('2001:db8:0:0::/64');
+        expect(rateLimitClient('203.0.113.9')).toBe('203.0.113.9');
     });
 
     it('reports every hop of a chain', async () => {

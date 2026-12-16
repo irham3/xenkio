@@ -5,10 +5,22 @@ export const CREATES_PER_WINDOW = 20;
 
 type CounterStore = Pick<KVNamespaceLike, 'get' | 'put'>;
 
+/** One IPv6 subscriber holds a whole /64 and can rotate inside it, so the /64 is what gets counted. */
+export function rateLimitClient(ip: string): string {
+    if (!ip.includes(':')) return ip;
+    const [head = '', tail] = new URL(`http://[${ip}]`).hostname.slice(1, -1).split('::');
+    const groups = head ? head.split(':') : [];
+    if (tail !== undefined) {
+        const rest = tail ? tail.split(':') : [];
+        groups.push(...Array<string>(8 - groups.length - rest.length).fill('0'), ...rest);
+    }
+    return `${groups.slice(0, 4).join(':')}::/64`;
+}
+
 /** Counts one use for this address in the current hour; false once the hour's limit is used up. */
 export async function takeSlot(store: CounterStore, scope: string, ip: string, limit: number): Promise<boolean> {
     const bucket = Math.floor(Date.now() / (WINDOW_SECONDS * 1000));
-    const key = `${scope}:${ip}:${bucket}`;
+    const key = `${scope}:${rateLimitClient(ip)}:${bucket}`;
     const used = Number((await store.get(key)) ?? '0');
     if (used >= limit) return false;
     await store.put(key, String(used + 1), { expirationTtl: WINDOW_SECONDS });

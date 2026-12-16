@@ -26,6 +26,7 @@ Execute in the order below unless dependencies say otherwise. Each executor: rea
 | 018  | Tool ideas backlog (on-device AI, WASM engines, improvements) | P2 | — | split into own plans | TODO |
 | 019  | Merge tools that do the same job | P2 | S | — | DONE (#471) |
 | 020  | CSV editor: TSV, JSON Lines and Excel | P2 | S | — | DONE (#469) |
+| 021  | Natural voices for text to speech | P2 | M | — | DONE (#463) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale)
 

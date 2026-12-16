@@ -5,7 +5,7 @@ import { ToolPage } from '@/components/tools/tool-page';
 export const metadata: Metadata = {
     title: 'HTTP Status Code Checker',
     description:
-        'Check a public URL’s HTTP status, redirect chain and headers through a third-party checker, or directly from your browser for CORS-enabled sites.',
+        'Check a public URL’s HTTP status, redirect chain and headers with Xenkio’s own checker, or directly from your browser for CORS-enabled sites.',
     keywords: [
         'http status code checker',
         'check url status',
@@ -30,7 +30,7 @@ export default function HttpStatusCheckerPage() {
                 'Check HTTP status codes of public URLs',
                 'View response Content-Type',
                 'Measure response time',
-                'Show redirect chains through a third-party checker',
+                'Follow redirect chains hop by hop, with status and timing',
                 'Supports HTTP and HTTPS',
             ]}
             tool={<HttpStatusCheckerTool />}
@@ -60,8 +60,8 @@ export default function HttpStatusCheckerPage() {
                         <div className="space-y-3">
                             <h2 className="text-xl font-semibold text-ink">Why results can differ</h2>
                             <p>
-                                The public checker requests the site from third-party servers, so the response can
-                                differ from what your browser receives.
+                                The Xenkio checker requests the site from a Cloudflare server without your cookies, so
+                                the response can differ from what your browser receives.
                             </p>
                         </div>
                     </div>

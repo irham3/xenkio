@@ -1,7 +1,7 @@
 export type CheckState = 'idle' | 'loading' | 'success' | 'error';
 
-/** 'public' sends the URL to a third-party checker; 'browser' only contacts the target. */
-export type CheckMethod = 'public' | 'browser';
+/** 'server' sends the URL to Xenkio's own function; 'browser' only contacts the target. */
+export type CheckMethod = 'server' | 'browser';
 
 export interface HttpHeader {
     name: string;
@@ -12,7 +12,6 @@ export interface RedirectHop {
     from: string;
     to: string | null;
     statusCode: number | null;
-    type: string;
     duration: number | null;
 }
 

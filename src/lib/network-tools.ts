@@ -18,6 +18,7 @@ export function usesNetwork(slug: string): boolean {
 const READOUT_NOTES: Record<string, string> = {
     'video-telemetry-map': 'Your video stays on this device · map tiles come from OpenStreetMap or Esri',
     'text-to-speech': 'Uses your browser’s voices · some voices may be online',
+    'http-status-checker': 'Your URL goes to Xenkio’s own server, which requests it for you',
     'link-shortener': 'Stores your URL on Xenkio’s server so the link can redirect',
 };
 

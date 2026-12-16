@@ -30,14 +30,14 @@ export default function CsvEditorPage() {
             name="CSV Editor and SQL Data Studio"
             category="DeveloperApplication"
             features={[
-                'Opens CSV, TSV, Excel (XLSX), JSON, NDJSON and Parquet files of hundreds of MB',
+                'Opens CSV, TSV, Excel (XLSX), JSON, JSON Lines and Parquet files of hundreds of MB, every Excel sheet as a table',
                 'Detects the delimiter, header row and column types',
                 'Column profile with empty cells, distinct values, range, top values and a histogram',
                 'Grid that only draws visible rows, with sort, filters, search and cell editing',
                 'Trim, remove duplicates, fill empty cells, split, merge, find and replace, change type',
                 'SQL across several files, with joins, examples from your columns and saved query history',
                 'Bar, line, scatter and pie charts',
-                'Export to CSV, TSV, Excel, JSON, NDJSON, Parquet, SQL INSERT and Markdown',
+                'Export to CSV, TSV, Excel, JSON, JSON Lines, Parquet, SQL INSERT and Markdown',
                 'Undo and redo',
                 'Runs on your device with DuckDB; nothing is uploaded',
             ]}

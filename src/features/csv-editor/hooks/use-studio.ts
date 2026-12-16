@@ -20,6 +20,8 @@ import {
 } from '../lib/sql-text';
 import {
     DEFAULT_READ,
+    readOptionsFor,
+    sheetNames,
     describeCsv,
     formatOf,
     listTables,
@@ -232,14 +234,12 @@ export function useStudio() {
                 setNotice({
                     tone: 'error',
                     text: `${rejected.map((file) => file.name).join(', ')} is not a data file this tool reads.`,
-                    hint: 'Use CSV, TSV, TXT, JSON, NDJSON, Parquet or XLSX. For an older .xls file, save it as .xlsx first.',
+                    hint: 'Use CSV, TSV, TXT, JSON, JSON Lines, Parquet or XLSX. For an older .xls file, save it as .xlsx first.',
                 });
             }
             let last: string | undefined;
             for (const file of accepted) {
                 await work(`Loading ${file.name}`, async (engine) => {
-                    const taken = (await listTables(engine)).map((table) => table.name);
-                    const name = tableNameFor(file.name, [...taken, RESULT_TABLE]);
                     const path = `input/${Date.now()}/${file.name}`;
                     await engine.registerFile(path, file);
                     const format = formatOf(file.name) ?? 'csv';
@@ -248,17 +248,30 @@ export function useStudio() {
                         fileName: file.name,
                         size: file.size,
                         format,
-                        read: DEFAULT_READ,
+                        read: readOptionsFor(file.name),
                     };
-                    try {
-                        const note = await importSource(engine, source, name);
-                        if (note) setNotice({ tone: 'info', text: note });
-                        last = name;
-                    } catch (error) {
-                        setNotice(explain(error, file.name));
-                        // The engine may still hold a file it failed to read; that must not hide the reason.
-                        await engine.dropFile(path).catch(() => undefined);
+                    // One table per worksheet. A workbook that cannot be listed is left to DuckDB to explain.
+                    const sheets = format === 'xlsx' ? await sheetNames(file).catch(() => []) : [];
+                    const several = sheets.length > 1;
+                    const failed: Notice[] = [];
+                    let loaded = 0;
+                    for (const sheet of several ? sheets : [undefined]) {
+                        const taken = (await listTables(engine)).map((table) => table.name);
+                        const stem = file.name.replace(/\.[^.]*$/, '');
+                        const label = sheet === undefined ? file.name : `${stem} ${sheet}.xlsx`;
+                        const name = tableNameFor(label, [...taken, RESULT_TABLE]);
+                        try {
+                            const note = await importSource(engine, { ...source, sheet }, name);
+                            if (note) setNotice({ tone: 'info', text: note });
+                            last = name;
+                            loaded++;
+                        } catch (error) {
+                            failed.push(explain(error, sheet === undefined ? file.name : `${file.name} (${sheet})`));
+                        }
                     }
+                    if (failed.length > 0) setNotice(failed[0]);
+                    // The engine may still hold a file it failed to read; that must not hide the reason.
+                    if (loaded === 0) await engine.dropFile(path).catch(() => undefined);
                 });
             }
             if (last) await work('Reading tables', (engine) => refresh(engine, last));
@@ -308,7 +321,9 @@ export function useStudio() {
                 await historyRef.current?.forget(table);
                 await engine.run(`DROP TABLE IF EXISTS ${ident(table)}`);
                 const source = sources[table];
-                if (source) await engine.dropFile(source.path);
+                // Worksheets of one workbook share its file.
+                const shared = Object.entries(sources).some(([n, s]) => n !== table && s.path === source?.path);
+                if (source && !shared) await engine.dropFile(source.path);
                 setSources((current) => Object.fromEntries(Object.entries(current).filter(([name]) => name !== table)));
                 setUnsaved((names) => names.filter((name) => name !== table));
                 await refresh(engine);

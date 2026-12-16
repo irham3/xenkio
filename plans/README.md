@@ -29,6 +29,7 @@ Execute in the order below unless dependencies say otherwise. Each executor: rea
 | 021  | Natural voices for text to speech | P2 | M | — | DONE (#463) |
 | 022  | Word to PDF keeps layout and selectable text | P2 | S | — | DONE (#464) |
 | 023  | Face Anonymizer for video | P2 | M | — | DONE (#467) |
+| 024  | Rename photos by EXIF date | P2 | S | — | DONE (#462) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale)
 

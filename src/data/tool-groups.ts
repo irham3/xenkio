@@ -39,6 +39,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'instagram-carousel',
                 'face-anonymizer',
                 'exif-viewer',
+                'photo-renamer',
                 'image-to-text',
                 'favicon-generator',
                 'image-to-svg',

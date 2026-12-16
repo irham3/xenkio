@@ -150,6 +150,8 @@ const ENGINES: Credit[] = [
     { name: 'sql.js (SQLite built to WebAssembly)', licence: 'MIT', url: '/vendor/sqlite/LICENSE-sqljs.txt' },
     { name: 'SQLite (inside sql.js)', licence: 'Public domain', url: 'https://sqlite.org/copyright.html' },
     { name: 'VTracer', licence: 'MIT', url: '/vendor/vtracer/LICENSE-vtracer.txt' },
+    { name: 'HarfBuzz', licence: 'MIT', url: '/vendor/font/LICENSE-harfbuzzjs.txt' },
+    { name: 'WOFF2 (with Brotli)', licence: 'MIT', url: '/vendor/font/LICENSE-woff2.txt' },
     { name: 'DuckDB', licence: 'MIT', url: '/vendor/duckdb/LICENSE-duckdb.txt' },
     {
         name: 'Apache Arrow (inside DuckDB-Wasm)',
@@ -298,7 +300,9 @@ const LIBRARIES: Credit[] = [
     npm('sonner', 'MIT'),
     npm('sql-formatter', 'MIT'),
     npm('@visioncortex/vtracer', 'MIT OR Apache-2.0'),
+    npm('harfbuzzjs', 'MIT'),
     npm('sql.js', 'MIT'),
+    npm('wawoff2', 'MIT'),
     npm('svgo', 'MIT'),
     npm('tailwind-merge', 'MIT'),
     npm('tesseract.js', 'Apache-2.0'),

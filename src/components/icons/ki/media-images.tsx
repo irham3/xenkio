@@ -259,6 +259,13 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M10 22C10 41 38 41 38 22M24 37V41M17 42H31" w={3.4} o={0.55} />
         </>
     ),
+    'photo-renamer': () => (
+        <>
+            <Box x={8} y={5} w={32} h={20} rx={4} o={0.42} />
+            <Hills x={12} y={11} w={20} h={11} o={0.6} />
+            <Line d="M10 36H38M10 30V42" w={3.6} />
+        </>
+    ),
     'exif-viewer': () => (
         <>
             <Box x={8} y={5} w={32} h={20} rx={4} o={0.42} />

@@ -85,6 +85,13 @@ for (const name of ['vtracer_wasm.js', 'vtracer_wasm_bg.wasm']) {
 }
 copyFileSync('scripts/vendor/vtracer-worker.js', `${vtracerTarget}/worker.js`);
 
+const fontTarget = `${stage}/font`;
+mkdirSync(fontTarget, { recursive: true });
+copyFileSync('node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm', `${fontTarget}/harfbuzz-subset.wasm`);
+copyFileSync('node_modules/wawoff2/build/compress_binding.js', `${fontTarget}/woff2.js`);
+copyFileSync('scripts/vendor/font-worker.js', `${fontTarget}/worker.js`);
+copyFileSync('src/features/font-subsetter/worker/font-core.js', `${fontTarget}/font-core.js`);
+
 cpSync('node_modules/pdfjs-dist/standard_fonts', `${stage}/pdfjs/standard_fonts`, { recursive: true });
 
 const mupdfTarget = `${stage}/mupdf`;
@@ -188,6 +195,11 @@ const LICENCES = {
     gifski: [['node_modules/gifski-wasm/LICENSE', 'LICENSE-gifski.txt']],
     sqlite: [['node_modules/sql.js/LICENSE', 'LICENSE-sqljs.txt']],
     vtracer: [['scripts/vendor/LICENSE-vtracer.txt', 'LICENSE-vtracer.txt']],
+
+    font: [
+        ['node_modules/harfbuzzjs/LICENSE', 'LICENSE-harfbuzzjs.txt'],
+        ['node_modules/wawoff2/LICENSE', 'LICENSE-woff2.txt'],
+    ],
     mupdf: [['node_modules/mupdf/LICENSE', 'LICENSE-mupdf.txt']],
     tesseract: [
         ['node_modules/tesseract.js/LICENSE.md', 'LICENSE-tesseract.js.txt'],

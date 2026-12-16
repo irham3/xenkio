@@ -28,7 +28,7 @@ export default function WordToPdfPage() {
         >
             <ToolGuide
                 title="How does Word to PDF conversion work here?"
-                summary="Word to PDF turns a .docx file into a PDF in your browser without uploading it. Convert to PDF makes image pages; Print or save as PDF keeps selectable text."
+                summary="Word to PDF turns a .docx file into a PDF in your browser without uploading it. Convert to PDF keeps the page layout, repeats headers and footers and leaves the text selectable."
                 questions={[
                     {
                         question: 'Will the PDF look exactly like Word?',

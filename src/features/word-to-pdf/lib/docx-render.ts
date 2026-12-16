@@ -1,6 +1,5 @@
-import { findPageBreaks, type Box } from './paginate';
+import { markPageFields } from './page-fields';
 
-const PT_PER_PX = 0.75;
 const A4_RATIO = 297 / 210;
 
 /**
@@ -10,11 +9,7 @@ const A4_RATIO = 297 / 210;
  */
 const FRAME_HTML = `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data: blob:; style-src 'unsafe-inline'"></head><body style="margin:0;background:#fff"></body></html>`;
 
-const LAYOUT_CSS = `.docx-wrapper{background:#fff!important;padding:0!important}.docx-wrapper>section.docx{box-shadow:none!important;margin:0!important}`;
-
-// html2canvas measures text baselines with a probe image in the app's own document, where
-// Tailwind's `img { display: block }` pushes all text down. Restore the probe while capturing.
-const PROBE_CSS = 'img[src^="data:image/gif;base64,R0lGODlhAQAB"]{display:inline!important}';
+const LAYOUT_CSS = `.docx-wrapper{background:#fff!important;padding:0!important}.docx-wrapper>section.docx{box-shadow:none!important;margin:0!important}:where(section.docx td){padding:0 5.4pt}`;
 
 export interface RenderedDocx {
     frame: HTMLIFrameElement;
@@ -66,9 +61,20 @@ function addStyle(doc: Document, css: string): HTMLStyleElement {
     return style;
 }
 
+/** Swaps the saved page numbers in headers and footers for stand-ins the PDF writer fills in per page. */
+async function markPageNumbers(buffer: ArrayBuffer): Promise<ArrayBuffer> {
+    const { default: JSZip } = await import('jszip');
+    const zip = await JSZip.loadAsync(buffer);
+    for (const part of zip.file(/^word\/(header|footer)\d*\.xml$/)) {
+        zip.file(part.name, markPageFields(await part.async('string')));
+    }
+    return zip.generateAsync({ type: 'arraybuffer' });
+}
+
 /** Renders a .docx into a detached frame. The caller must remove the frame. */
-export async function renderDocx(file: File): Promise<RenderedDocx> {
-    const buffer = await readDocx(file);
+export async function renderDocx(file: File, { pageMarks = false } = {}): Promise<RenderedDocx> {
+    let buffer = await readDocx(file);
+    if (pageMarks) buffer = await markPageNumbers(buffer);
     const { renderAsync } = await import('docx-preview');
     const frame = await createFrame();
 
@@ -98,7 +104,7 @@ export async function renderDocx(file: File): Promise<RenderedDocx> {
     }
 }
 
-function pageMetrics(section: HTMLElement) {
+export function pageMetrics(section: HTMLElement) {
     const view = section.ownerDocument.defaultView ?? window;
     const style = view.getComputedStyle(section);
     const width = section.offsetWidth;
@@ -108,76 +114,6 @@ function pageMetrics(section: HTMLElement) {
         paddingTop: parseFloat(style.paddingTop) || 0,
         paddingBottom: parseFloat(style.paddingBottom) || 0,
     };
-}
-
-/** Line boxes and images, relative to the top of the section. */
-function unbreakableBoxes(section: HTMLElement): Box[] {
-    const doc = section.ownerDocument;
-    const origin = section.getBoundingClientRect().top;
-    const rects: DOMRect[] = Array.from(section.querySelectorAll('img, svg'), (el) => el.getBoundingClientRect());
-    const walker = doc.createTreeWalker(section, NodeFilter.SHOW_TEXT);
-    const range = doc.createRange();
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        range.selectNodeContents(node);
-        rects.push(...Array.from(range.getClientRects()));
-    }
-    return rects.map((rect) => ({ top: rect.top - origin, bottom: rect.bottom - origin }));
-}
-
-/** Rasterises each rendered section into PDF pages of the document's own size. */
-export async function sectionsToPdf(
-    sections: HTMLElement[],
-    signal: AbortSignal,
-    onProgress: (fraction: number) => void,
-): Promise<Blob> {
-    const [{ jsPDF }, { default: html2canvas }] = await Promise.all([import('jspdf'), import('html2canvas')]);
-    let pdf: InstanceType<typeof jsPDF> | null = null;
-    const probeStyle = addStyle(document, PROBE_CSS);
-
-    try {
-        for (const [index, section] of sections.entries()) {
-            const { width, pageHeight, paddingTop, paddingBottom } = pageMetrics(section);
-            const height = section.offsetHeight;
-            // docx-preview only splits at explicit breaks, so a section can span many pages.
-            const breaks = findPageBreaks(
-                height - paddingBottom,
-                pageHeight - paddingBottom,
-                pageHeight - paddingTop - paddingBottom,
-                unbreakableBoxes(section),
-            );
-            const starts = [0, ...breaks];
-
-            for (const [slice, start] of starts.entries()) {
-                signal.throwIfAborted();
-                const sliceHeight = (starts[slice + 1] ?? height) - start;
-                const canvas = await html2canvas(section, {
-                    scale: 2,
-                    y: start,
-                    height: sliceHeight,
-                    backgroundColor: '#ffffff',
-                    logging: false,
-                });
-                const format = [width * PT_PER_PX, pageHeight * PT_PER_PX];
-                const orientation = width > pageHeight ? 'landscape' : 'portrait';
-                if (pdf) {
-                    pdf.addPage(format, orientation);
-                } else {
-                    pdf = new jsPDF({ unit: 'pt', format, orientation });
-                }
-                // Continuation pages get the section's top margin back.
-                const offsetTop = slice === 0 ? 0 : paddingTop;
-                pdf.addImage(canvas, 'JPEG', 0, offsetTop * PT_PER_PX, width * PT_PER_PX, sliceHeight * PT_PER_PX);
-                canvas.width = 0;
-                canvas.height = 0;
-                onProgress((index + (slice + 1) / starts.length) / sections.length);
-            }
-        }
-    } finally {
-        probeStyle.remove();
-    }
-
-    if (!pdf) throw new Error('No printable content was found in this document.');
-    return pdf.output('blob');
 }
 
 /** Opens the print dialog, where "Save as PDF" keeps the text selectable. */

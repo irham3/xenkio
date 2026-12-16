@@ -11,6 +11,7 @@ import { BatchList } from '@/components/tools/batch-list';
 import { GifCompare, PreviewDialog } from '@/components/tools/media-preview';
 import { downloadAll } from '@/lib/batch-download';
 import { useLeaveGuard } from '@/lib/leave-guard';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { useFFmpegEngine } from '@/features/video-compressor/hooks/use-ffmpeg-engine';
 import { GifPreview } from './gif-preview';
@@ -41,6 +42,19 @@ const PRESETS: Preset[] = [
     { label: 'High', description: '20 fps · 640px', fps: 20, width: 640 },
     { label: 'Ultra', description: '24 fps · 800px', fps: 24, width: 800 },
 ];
+
+const ENCODERS: { value: GifSettings['encoder']; label: string; description: string }[] = [
+    { value: 'fast', label: 'Fast', description: 'One palette of 256 colours' },
+    { value: 'quality', label: 'Best colours', description: 'gifski. Slower, more colours' },
+];
+
+const choice = (active: boolean) =>
+    cn(
+        'p-2.5 rounded-xl text-left transition-colors border',
+        active ? 'bg-primary-50 border-primary ring-1 ring-primary' : 'bg-surface border-gray-300 hover:bg-washi-deep',
+    );
+
+const choiceTitle = (active: boolean) => cn('text-sm font-semibold', active ? 'text-primary-700' : 'text-gray-700');
 
 /** What a finished file shows: its size and the way to get it. */
 function DoneSummary({ result, file }: { result: GifResult; file: File }) {
@@ -73,6 +87,9 @@ export function VideoToGif() {
     const { items, add, start, reset, remove, retry, cancelOne, cancelAll, clear, isBusy, idleCount, done } =
         useVideoToGif(settings);
     useLeaveGuard(isBusy, cancelAll);
+    const quality = settings.encoder === 'quality';
+    const gifskiSaved = useDownloaded('gifski');
+    const ready = loaded && (!quality || gifskiSaved);
 
     const onDrop = useCallback((files: File[]) => add(files), [add]);
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -104,7 +121,7 @@ export function VideoToGif() {
     return (
         <div className="w-full space-y-5">
             <div className="panel p-4 sm:p-5">
-                <DownloadRows ids={['ffmpeg']} />
+                <DownloadRows ids={quality ? ['ffmpeg', 'gifski'] : ['ffmpeg']} />
                 {ffmpegError && (
                     <p role="alert" className="mt-3 flex items-center gap-2 text-sm text-error-600">
                         <WarningCircle className="size-4 shrink-0" weight="bold" aria-hidden="true" />
@@ -152,7 +169,7 @@ export function VideoToGif() {
                             </button>
                         ) : (
                             idleCount > 0 && (
-                                <button type="button" onClick={start} disabled={!loaded} className="btn-primary w-full">
+                                <button type="button" onClick={start} disabled={!ready} className="btn-primary w-full">
                                     <ImageIcon weight="bold" className="w-4 h-4" aria-hidden="true" />
                                     {idleCount === 1 ? 'Convert 1 video to GIF' : `Convert ${idleCount} videos to GIF`}
                                 </button>
@@ -188,9 +205,29 @@ export function VideoToGif() {
 
                         <fieldset disabled={isBusy} className="p-4 space-y-5 disabled:opacity-60">
                             <legend className="sr-only">Settings</legend>
-                            {/* Quality Presets */}
                             <div className="space-y-2">
-                                <span className="text-xs font-medium text-gray-600">Quality</span>
+                                <span className="text-xs font-medium text-gray-600">Encoder</span>
+                                <div className="grid grid-cols-2 gap-2">
+                                    {ENCODERS.map((encoder) => (
+                                        <button
+                                            key={encoder.value}
+                                            type="button"
+                                            aria-pressed={settings.encoder === encoder.value}
+                                            onClick={() => change((prev) => ({ ...prev, encoder: encoder.value }))}
+                                            className={choice(settings.encoder === encoder.value)}
+                                        >
+                                            <p className={choiceTitle(settings.encoder === encoder.value)}>
+                                                {encoder.label}
+                                            </p>
+                                            <p className="text-xs text-gray-600">{encoder.description}</p>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Size presets */}
+                            <div className="space-y-2">
+                                <span className="text-xs font-medium text-gray-600">Size and smoothness</span>
                                 <div className="grid grid-cols-2 gap-2">
                                     {PRESETS.map((preset, i) => (
                                         <button
@@ -198,21 +235,9 @@ export function VideoToGif() {
                                             type="button"
                                             aria-pressed={activePreset === i}
                                             onClick={() => applyPreset(i)}
-                                            className={cn(
-                                                'p-2.5 rounded-xl text-left transition-colors border',
-                                                activePreset === i
-                                                    ? 'bg-primary-50 border-primary ring-1 ring-primary'
-                                                    : 'bg-surface border-gray-300 hover:bg-washi-deep',
-                                            )}
+                                            className={choice(activePreset === i)}
                                         >
-                                            <p
-                                                className={cn(
-                                                    'text-sm font-semibold',
-                                                    activePreset === i ? 'text-primary-700' : 'text-gray-700',
-                                                )}
-                                            >
-                                                {preset.label}
-                                            </p>
+                                            <p className={choiceTitle(activePreset === i)}>{preset.label}</p>
                                             <p className="text-xs text-gray-600">{preset.description}</p>
                                         </button>
                                     ))}

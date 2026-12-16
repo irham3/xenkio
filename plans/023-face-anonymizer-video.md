@@ -1,4 +1,4 @@
-# 022: Face Anonymizer for video
+# 023: Face Anonymizer for video
 
 Issue #467. Status: DONE.
 

@@ -79,7 +79,7 @@ export function WordProcess({
                             {isPreparingPrint ? 'Preparing...' : 'Print or save as PDF'}
                         </Button>
                         <p className="text-xs text-gray-600">
-                            Convert makes page images; for selectable text, print and choose &quot;Save as PDF&quot;
+                            Convert keeps the layout with selectable text. Printing to PDF gives sharper text
                         </p>
                     </div>
                 )}

@@ -35,6 +35,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [MozJPEG](https://xenkio.com/vendor/mozjpeg/LICENSE-mozjpeg.txt): IJG, BSD-3-Clause and Zlib
 - [libavif](https://xenkio.com/vendor/avif/LICENSE-libavif.txt): BSD-2-Clause
 - [libaom](https://xenkio.com/vendor/avif/LICENSE-libaom.txt): BSD-2-Clause and AOM Patent License 1.0 [Patent licence](https://xenkio.com/vendor/avif/PATENTS-libaom.txt)
+- [gifski (ImageOptim), built to WebAssembly by gifski-wasm](https://xenkio.com/vendor/gifski/LICENSE-gifski.txt): AGPL-3.0-or-later. Source: github.com/ImageOptim/gifski and github.com/jamsinclair/gifski-wasm.
 - [libjxl](https://xenkio.com/vendor/jxl/LICENSE-libjxl.txt): BSD-3-Clause
 - [Highway (inside libjxl)](https://xenkio.com/vendor/jxl/LICENSE-highway.txt): Apache-2.0 or BSD-3-Clause
 - [Brotli (inside libjxl)](https://xenkio.com/vendor/jxl/LICENSE-brotli.txt): MIT
@@ -145,6 +146,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [jsbarcode](https://www.npmjs.com/package/jsbarcode): MIT
 - [jspdf](https://www.npmjs.com/package/jspdf): MIT
 - [jsqr](https://www.npmjs.com/package/jsqr): Apache-2.0
+- [gifski-wasm](https://www.npmjs.com/package/gifski-wasm): AGPL-3.0-or-later
 - [jszip](https://www.npmjs.com/package/jszip): MIT or GPL-3.0-or-later
 - [kokoro-js](https://www.npmjs.com/package/kokoro-js): Apache-2.0
 - [leaflet](https://www.npmjs.com/package/leaflet): BSD-2-Clause

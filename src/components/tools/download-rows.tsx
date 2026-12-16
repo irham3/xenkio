@@ -35,6 +35,7 @@ interface RowProps {
 function Row({ id, name, purpose, state }: RowProps) {
     const percent = state?.size ? Math.min(99, Math.round((state.loaded / state.size) * 100)) : 0;
     const [asking, setAsking] = useState(false);
+    const panel = useModelsPanel();
     const action = state?.error ? 'Try again' : state?.outdated ? 'Update' : 'Download';
 
     return (
@@ -125,6 +126,9 @@ function Row({ id, name, purpose, state }: RowProps) {
                 confirmLabel={action}
                 onConfirm={() => {
                     if (id === 'app') setOfflineOptOut(false);
+                    // The panel closes by itself once nothing is missing; a download the person started
+                    // keeps it open, so they see it finish instead of the panel snapping shut.
+                    panel?.setChoice(true);
                     void downloads.download(id);
                 }}
             />

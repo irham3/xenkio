@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { useDropzone, type Accept } from 'react-dropzone';
+import { useDropzone, type Accept } from '@/lib/file-drop';
 import { motion } from 'motion/react';
 import { ArrowCounterClockwise, DownloadSimple, Plus, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';

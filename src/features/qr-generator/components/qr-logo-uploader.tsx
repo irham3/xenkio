@@ -51,7 +51,12 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
         }
     };
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => void loadLogo(e.target.files?.[0]);
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        // Cleared so picking the same image again, after a failed read, still fires a change.
+        e.target.value = '';
+        void loadLogo(file);
+    };
 
     const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
@@ -61,9 +66,6 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
 
     const removeLogo = () => {
         onChange({ imageSettings: undefined });
-        if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-        }
     };
 
     const updateImageSettings = (updates: Partial<NonNullable<QRConfig['imageSettings']>>) => {

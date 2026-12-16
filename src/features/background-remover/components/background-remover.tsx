@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { useDropzone, type FileRejection } from 'react-dropzone';
+import { useDropzone, type FileRejection } from '@/lib/file-drop';
 import { toast } from 'sonner';
 import { DriveLinkImport } from '@/components/shared';
 import { AnimatePresence, motion } from 'motion/react';

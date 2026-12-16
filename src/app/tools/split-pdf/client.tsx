@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { toast } from 'sonner';
 import { DriveLinkImport } from '@/components/shared';
 import { PdfUploader } from '@/features/split-pdf/components/pdf-uploader';

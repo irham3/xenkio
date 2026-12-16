@@ -2,7 +2,7 @@
 
 import { FileArchive } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { toast } from 'sonner';
 
 interface ZipUploaderProps {

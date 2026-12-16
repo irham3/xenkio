@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { toast } from 'sonner';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { Image as ImageIcon } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { imageFileToSignature, type SignatureImage } from '../lib/signature-image';

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { toast } from 'sonner';
 import type { Annotation, AnnotationTool, Point, TextAnnotation } from '../types';
 import type { TextInputState } from '../components/text-input-overlay';

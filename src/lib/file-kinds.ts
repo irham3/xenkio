@@ -13,6 +13,7 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
         'pdf-compressor',
         'sign-pdf',
         'pdf-to-word',
+        'pdf-to-excel',
         'pdf-to-image',
         'protect-unlock-pdf',
         'redact-pdf',

@@ -38,6 +38,12 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Line d="M14 31C19 22 24 19 22 25S19 35 26 29S30 27 30 31S35 31 39 25" w={3.2} />
         </>
     ),
+    'pdf-to-excel': (k) => (
+        <>
+            <Sheet x={8} y={6} w={32} h={36} o={0.35} />
+            <Line d="M14 19H34M14 27H34M14 35H34M23 19V35" w={3} c={k} />
+        </>
+    ),
     'pdf-to-word': (k) => (
         <>
             <Sheet x={8} y={9} w={19} h={25} o={0.4} />

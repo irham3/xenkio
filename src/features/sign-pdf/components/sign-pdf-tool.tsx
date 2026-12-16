@@ -18,7 +18,7 @@ import {
     Gear,
     Palette,
 } from '@phosphor-icons/react/dist/ssr';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { cn } from '@/lib/utils';
 import { DriveLinkImport } from '@/components/shared';
 import { SIGN_MODES, type SignMode } from '../types';

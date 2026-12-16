@@ -2,7 +2,7 @@
 
 import { useCallback, useState, type PointerEvent } from 'react';
 import { toast } from 'sonner';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import {
     UploadSimple,
     DownloadSimple,

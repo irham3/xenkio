@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { useDropzone, type FileRejection } from 'react-dropzone';
+import { useDropzone, type FileRejection } from '@/lib/file-drop';
 import { Plus, Trash } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';

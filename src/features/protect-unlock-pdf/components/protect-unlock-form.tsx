@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { DriveLinkImport } from '@/components/shared';
 import { motion, AnimatePresence } from 'motion/react';
 import {

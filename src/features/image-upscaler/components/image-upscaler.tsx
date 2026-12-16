@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useId, useState } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowCounterClockwise, DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';

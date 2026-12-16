@@ -2,7 +2,7 @@
 import { CloudArrowUp } from '@phosphor-icons/react/dist/ssr';
 
 import { useState, useCallback, useSyncExternalStore } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { DocumentUploader } from '@/features/doc-to-md/components/document-uploader';
 import { ConversionPanel } from '@/features/doc-to-md/components/conversion-panel';
 import { ConverterChoice } from '@/features/doc-to-md/components/converter-choice';

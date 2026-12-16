@@ -136,6 +136,9 @@ export function SvgOptimizer() {
                                 id="svg-input"
                                 value={svg}
                                 onChange={(e) => updateSvg(e.target.value)}
+                                onDragOver={(e) => {
+                                    if (e.dataTransfer.types.includes('Files')) e.preventDefault();
+                                }}
                                 onDrop={(e) => {
                                     const file = e.dataTransfer.files[0];
                                     if (!file) return;

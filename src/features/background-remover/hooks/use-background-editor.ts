@@ -273,6 +273,8 @@ export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options)
 
     const handleBgUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
+        // Cleared so picking the same image again still fires a change.
+        e.target.value = '';
         if (file) {
             if (uploadedBgUrlRef.current) URL.revokeObjectURL(uploadedBgUrlRef.current);
             const url = URL.createObjectURL(file);

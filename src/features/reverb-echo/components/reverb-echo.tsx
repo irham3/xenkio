@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { ArrowCounterClockwise, UploadSimple, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { DriveLinkImport } from '@/components/shared';
 import { DownloadRows } from '@/components/tools/download-rows';

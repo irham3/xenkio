@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import ReactCrop, { centerCrop, makeAspectCrop, convertToPixelCrop, Crop, PixelCrop } from 'react-image-crop';
-import { useDropzone, type FileRejection } from 'react-dropzone';
+import { useDropzone, type FileRejection } from '@/lib/file-drop';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';

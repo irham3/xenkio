@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useId, useState } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';

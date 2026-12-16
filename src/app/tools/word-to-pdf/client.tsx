@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { toast } from 'sonner';
 import { DriveLinkImport } from '@/components/shared';
 import { WordUploader } from '@/features/word-to-pdf/components/word-uploader';

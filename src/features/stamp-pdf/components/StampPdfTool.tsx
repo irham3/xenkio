@@ -8,7 +8,7 @@ import { StampPicker } from './stamp-picker';
 import { StampAppearance, StampContentEditor } from './stamp-content-editor';
 import { PdfViewer } from './pdf-viewer';
 import { Button } from '@/components/ui/button';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { cn } from '@/lib/utils';
 import { DriveLinkImport } from '@/components/shared';
 import {

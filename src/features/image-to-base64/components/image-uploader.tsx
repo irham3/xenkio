@@ -4,7 +4,7 @@ import { FileImage, Plus } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { DriveLinkImport } from '@/components/shared';
 import { cn } from '@/lib/utils';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { toast } from 'sonner';
 import { SUPPORTED_IMAGE_TYPES } from '../constants';
 

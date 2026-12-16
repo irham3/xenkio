@@ -2,7 +2,7 @@
 
 import { StepHeading } from '@/components/tools/step-heading';
 import { useCallback, useState } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone } from '@/lib/file-drop';
 import { UploadSimple, DownloadSimple, Image as ImageIcon, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { DriveLinkImport } from '@/components/shared';
 import { cn } from '@/lib/utils';

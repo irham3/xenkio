@@ -36,6 +36,7 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
         'video-to-gif',
         'extract-audio',
         'reverb-echo',
+        'add-subtitles-to-video',
         'speech-to-text',
         'video-telemetry-map',
     ],

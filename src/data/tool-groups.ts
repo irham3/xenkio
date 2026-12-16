@@ -55,6 +55,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'audio-editor',
                 'reverb-echo',
                 'music-remover',
+                'add-subtitles-to-video',
                 'extract-audio',
                 'screen-recorder',
                 'sound-recorder',

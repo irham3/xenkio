@@ -3,7 +3,7 @@
 import { DriveLinkImport } from '@/components/shared';
 import { useCallback } from 'react';
 import { useSteganography } from '../hooks/use-steganography';
-import { useDropzone, type FileRejection } from 'react-dropzone';
+import { useDropzone, type FileRejection } from '@/lib/file-drop';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';

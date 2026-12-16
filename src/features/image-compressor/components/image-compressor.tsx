@@ -2,7 +2,7 @@
 
 import { StepHeading } from '@/components/tools/step-heading';
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import { useDropzone, type FileRejection } from 'react-dropzone';
+import { useDropzone, type FileRejection } from '@/lib/file-drop';
 import imageCompression from 'browser-image-compression';
 import { motion, AnimatePresence } from 'motion/react';
 import {

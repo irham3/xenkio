@@ -9,6 +9,8 @@ import { FullscreenSurface } from '@/components/tools/fullscreen-surface';
 import { HttpsNotice } from '@/components/tools/https-notice';
 import { FavoriteButton } from '@/components/tools/favorite-button';
 import { LocalReadout } from '@/components/tools/local-readout';
+import { ModelsProvider } from '@/components/tools/models-context';
+import { ToolModels } from '@/components/tools/tool-models';
 import { getCategoryById } from '@/data/categories';
 import { relatedTools, TOOLS } from '@/data/tools';
 import { useSavedTools } from '@/hooks/use-saved-tools';
@@ -50,7 +52,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
     };
 
     return (
-        <>
+        <ModelsProvider>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
             <header className="tool-header relative -mt-24 bg-linear-to-b from-sky-paper-top to-sky-paper-bottom pb-14 pt-28 print:hidden">
                 <div className="mx-auto flex max-w-[74rem] flex-col gap-5 px-4 sm:px-8">
@@ -111,6 +113,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
                     <HttpsNotice>This page is on plain HTTP. {HTTPS_NOTES[toolSlug(tool)]}</HttpsNotice>
                 </div>
             )}
+            <ToolModels />
             <FullscreenSurface className="tool-body">{children}</FullscreenSurface>
             <nav
                 aria-labelledby="related-tools"
@@ -135,6 +138,6 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
                     </ul>
                 </ScrollReveal>
             </nav>
-        </>
+        </ModelsProvider>
     );
 }

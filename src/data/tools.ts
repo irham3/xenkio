@@ -977,6 +977,17 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
 
+    {
+        id: '207',
+        title: 'Token Counter',
+        description: 'Count LLM tokens in your text and see where each one starts',
+        keywords: ['llm token counter', 'tiktoken', 'gpt tokens', 'hitung token'],
+        href: '/tools/token-counter',
+        slug: 'token-counter',
+        isNew: true,
+        categoryId: 'developer-tools',
+    },
+
     // =====================================================
     // DESIGN & COLOR TOOLS
     // =====================================================

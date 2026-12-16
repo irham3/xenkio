@@ -160,6 +160,14 @@ export const developerGlyphs: Record<string, Glyph> = {
             <Line d="M27.500 11L20.500 37" w={3.2} c={k} />
         </>
     ),
+    'token-counter': (k) => (
+        <>
+            <Box x={6} y={17} w={11} h={14} rx={3} />
+            <Box x={19} y={17} w={16} h={14} rx={3} o={0.5} />
+            <Box x={37} y={17} w={5} h={14} rx={2} />
+            <Line d="M8 38H40" w={3} c={k} />
+        </>
+    ),
     'yaml-validator': (k) => (
         <>
             <Line d="M8 9H22M16 18H34M16 27H22M8 36H15" w={3.6} o={0.5} />

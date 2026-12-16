@@ -59,3 +59,9 @@ export interface ExportResult {
 }
 
 export const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4] as const;
+
+export type ExportState =
+    | { status: 'idle' }
+    | { status: 'running'; progress: number }
+    | { status: 'done'; result: ExportResult; url: string }
+    | { status: 'error'; message: string; needsEngine: boolean };

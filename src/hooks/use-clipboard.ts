@@ -1,10 +1,11 @@
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
+import { useFlash } from './use-flash';
 
 /**
  * Hook for copying text to clipboard with feedback
  */
 export function useClipboard(timeout = 2000) {
-    const [isCopied, setIsCopied] = useState(false);
+    const [copied, flashCopied, clearCopied] = useFlash<true>(timeout);
 
     const copy = useCallback(
         async (text: string) => {
@@ -15,25 +16,16 @@ export function useClipboard(timeout = 2000) {
 
             try {
                 await navigator.clipboard.writeText(text);
-                setIsCopied(true);
-
-                setTimeout(() => {
-                    setIsCopied(false);
-                }, timeout);
-
+                flashCopied(true);
                 return true;
             } catch (error) {
                 console.error('Failed to copy to clipboard:', error);
-                setIsCopied(false);
+                clearCopied();
                 return false;
             }
         },
-        [timeout],
+        [flashCopied, clearCopied],
     );
 
-    const reset = useCallback(() => {
-        setIsCopied(false);
-    }, []);
-
-    return { isCopied, copy, reset };
+    return { isCopied: copied ?? false, copy, reset: clearCopied };
 }

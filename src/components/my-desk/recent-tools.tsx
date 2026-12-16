@@ -36,7 +36,7 @@ export function RecentTools() {
             {recent.length > 0 ? (
                 <ul className="grid gap-x-6 sm:grid-cols-2">
                     {toolsBySlug(recent).map((tool) => (
-                        <li key={tool.id} className="border-b border-dashed border-gray-200">
+                        <li key={tool.slug} className="border-b border-dashed border-gray-200">
                             <Link
                                 href={tool.href}
                                 className="flex min-h-14 items-center gap-3 font-medium text-ink underline-offset-4 hover:underline"

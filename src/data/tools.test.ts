@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { TOOLS, getTool, relatedTools } from './tools';
 
 describe('tool registry', () => {
-    it('has unique ids and slugs', () => {
-        expect(new Set(TOOLS.map((t) => t.id)).size).toBe(TOOLS.length);
+    // The slug is the only identifier: two branches cannot both take "the next number".
+    it('has unique slugs that match their routes', () => {
+        for (const tool of TOOLS) expect(tool.href).toBe(`/tools/${tool.slug}`);
         expect(new Set(TOOLS.map((t) => t.slug)).size).toBe(TOOLS.length);
     });
 
@@ -16,7 +17,7 @@ describe('tool registry', () => {
     });
 
     it('links every tool with a category neighbour from some related list', () => {
-        const linked = new Set(TOOLS.flatMap((tool) => relatedTools(tool, 8).map((entry) => entry.id)));
+        const linked = new Set(TOOLS.flatMap((tool) => relatedTools(tool, 8).map((entry) => entry.slug)));
         const alone = TOOLS.filter((tool) => relatedTools(tool, 8).length === 0);
         expect(linked.size).toBe(TOOLS.length - alone.length);
     });

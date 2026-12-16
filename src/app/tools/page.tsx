@@ -39,7 +39,7 @@ export default function ToolsPage() {
                         </h2>
                         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                             {TOOLS.filter((tool) => tool.categoryId === category.id).map((tool) => (
-                                <li key={tool.id} data-reveal="">
+                                <li key={tool.slug} data-reveal="">
                                     <Link
                                         href={tool.href}
                                         className="flex h-full items-center gap-4 note-card flex h-full items-center gap-4 rounded-[0.375rem_1.25rem_1.25rem_1.25rem] border border-gray-200 bg-surface p-4"

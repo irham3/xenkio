@@ -8,11 +8,21 @@ export function fileLabel(index: number): string {
     return String.fromCharCode(65 + (index % 26)) + (round > 0 ? String(round + 1) : '');
 }
 
+type UnlabelledFile = Omit<OrganizeFile, 'label'>;
+
+/**
+ * Labels new files to follow the ones already in the list. Done as they are added, not as they are
+ * read, so that two batches loading at once cannot take the same letters.
+ */
+export function labelFiles(listed: number, files: UnlabelledFile[]): OrganizeFile[] {
+    return files.map((file, index) => ({ ...file, label: fileLabel(listed + index) }));
+}
+
 /**
  * Reads a PDF the same way Merge and Split PDF do (encrypted files are refused with the
  * shared message), records each page's visible size, and opens a pdf.js copy for drawing.
  */
-export async function openPdf(file: File, label: string): Promise<OrganizeFile> {
+export async function openPdf(file: File): Promise<UnlabelledFile> {
     const document = await loadPdfDocument(await file.arrayBuffer(), { updateMetadata: false });
     const pageSizes = document.getPages().map((page) => {
         const box = page.getCropBox();
@@ -33,5 +43,5 @@ export async function openPdf(file: File, label: string): Promise<OrganizeFile> 
         await loadingTask.destroy();
     }
 
-    return { id: crypto.randomUUID(), name: file.name, file, label, size: file.size, pageSizes, preview };
+    return { id: crypto.randomUUID(), name: file.name, file, size: file.size, pageSizes, preview };
 }

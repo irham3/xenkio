@@ -22,11 +22,13 @@
 /vendor/*
   Cross-Origin-Embedder-Policy: require-corp
 
+# usb=(self) is for the ADB and Fastboot page. It covers every page because moving between pages does not
+# load a new document, and the browser still asks which device to share.
 /*
   X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: accelerometer=(), camera=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(self), payment=(), usb=()
+  Permissions-Policy: accelerometer=(), camera=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(self), payment=(), usb=(self)
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
 
 # No Cache-Control on pages: Cloudflare Pages merges every matching rule, so a value here would be

@@ -228,6 +228,11 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [wawoff2](https://www.npmjs.com/package/wawoff2): MIT
 - [svgo](https://www.npmjs.com/package/svgo): MIT
 - [tailwind-merge](https://www.npmjs.com/package/tailwind-merge): MIT
+- [@yume-chan/adb](https://www.npmjs.com/package/@yume-chan/adb): MIT
+- [@yume-chan/adb-credential-web](https://www.npmjs.com/package/@yume-chan/adb-credential-web): MIT
+- [@yume-chan/adb-daemon-webusb](https://www.npmjs.com/package/@yume-chan/adb-daemon-webusb): MIT
+- [@yume-chan/stream-extra](https://www.npmjs.com/package/@yume-chan/stream-extra): MIT
+- [android-fastboot](https://www.npmjs.com/package/android-fastboot): MIT
 - [tesseract.js](https://www.npmjs.com/package/tesseract.js): Apache-2.0
 - [utif](https://www.npmjs.com/package/utif): MIT
 - [uuid](https://www.npmjs.com/package/uuid): MIT

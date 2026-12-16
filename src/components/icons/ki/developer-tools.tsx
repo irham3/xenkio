@@ -43,6 +43,13 @@ export const developerGlyphs: Record<string, Glyph> = {
             <Line d="M14 22.500H43M14 29.500H43M14 36H43M24 22.500V43M33.500 22.500V43" w={2} c={k} />
         </>
     ),
+    'adb-fastboot': (k) => (
+        <>
+            <Box x={13} y={4} w={22} h={32} rx={5} o={0.45} />
+            <Line d="M24 34V44M18 44H30" w={4} />
+            <Line d="M27 10L20 21H28L21 31" w={3.4} c={k} />
+        </>
+    ),
     'sqlite-viewer': (k) => (
         <>
             <Shape d="M9 11C9 4 39 4 39 11V37C39 44 9 44 9 37Z" />

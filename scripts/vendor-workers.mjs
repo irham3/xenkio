@@ -91,6 +91,13 @@ copyFileSync('node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm', `${fontTarget}
 copyFileSync('node_modules/wawoff2/build/compress_binding.js', `${fontTarget}/woff2.js`);
 copyFileSync('scripts/vendor/font-worker.js', `${fontTarget}/worker.js`);
 copyFileSync('src/features/font-subsetter/worker/font-core.js', `${fontTarget}/font-core.js`);
+const archiveTarget = `${stage}/libarchive`;
+mkdirSync(archiveTarget, { recursive: true });
+copyFileSync('node_modules/archive-wasm/src/wasm/libarchive.mjs', `${archiveTarget}/libarchive.js`);
+copyFileSync('node_modules/archive-wasm/src/wasm/libarchive.wasm', `${archiveTarget}/libarchive.wasm`);
+copyFileSync('node_modules/jszip/dist/jszip.min.js', `${archiveTarget}/jszip.min.js`);
+copyFileSync('scripts/vendor/archive-worker.js', `${archiveTarget}/worker.js`);
+copyFileSync('src/features/archive-extractor/worker/archive-core.js', `${archiveTarget}/archive-core.js`);
 
 cpSync('node_modules/pdfjs-dist/standard_fonts', `${stage}/pdfjs/standard_fonts`, { recursive: true });
 

@@ -58,6 +58,15 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
+        id: '212',
+        title: 'Document Scanner',
+        description: 'Turn photos of pages into a flat PDF',
+        href: '/tools/document-scanner',
+        slug: 'document-scanner',
+        isNew: true,
+        categoryId: 'documents',
+    },
+    {
         id: '5',
         title: 'Image to PDF',
         description: 'Convert images (JPG, PNG, WebP) to PDF documents.',

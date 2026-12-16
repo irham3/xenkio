@@ -51,6 +51,12 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Line d="M20 18L18 32M29 18L27 32M16.5 22H31M15.5 28H30" w={2.6} c={k} />
         </>
     ),
+    'document-scanner': (k) => (
+        <>
+            <Sheet x={13} y={11} w={22} h={27} />
+            <Line d="M5 14V5H14M34 5H43V14M43 34V43H34M14 43H5V34" w={3} c={k} />
+        </>
+    ),
     'image-to-pdf': (k) => (
         <>
             <Box x={6} y={8} w={24} h={21} rx={4} o={0.45} />

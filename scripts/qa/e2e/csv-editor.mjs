@@ -27,6 +27,9 @@ export default async ({ page, origin, check }) => {
         return (await readFile(await download.path(), 'utf8')).trim();
     };
     const open = async (name, content) => {
+        // A download or export is on screen before its leave guard is down. Navigating in that gap raises
+        // "leave this page?", which Playwright dismisses, and the navigation aborts.
+        await page.waitForFunction(() => !history.state?.xkLeaveGuard);
         await page.goto(url);
         const file = { name, mimeType: 'application/octet-stream', buffer: Buffer.from(content) };
         await page.locator('input[type=file]').first().setInputFiles(file);

@@ -42,6 +42,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'photo-renamer',
                 'image-to-text',
                 'favicon-generator',
+                'image-to-svg',
                 'image-to-base64',
             ],
         },

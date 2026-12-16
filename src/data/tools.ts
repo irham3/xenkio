@@ -947,6 +947,16 @@ export const TOOLS: ToolData[] = [
         isNew: true,
         categoryId: 'developer-tools',
     },
+    {
+        id: '208',
+        title: 'XML Formatter',
+        description: 'Format, minify and validate XML, with the line of the first error',
+        keywords: ['xml validator', 'xml beautifier', 'xml minifier', 'rapikan xml'],
+        href: '/tools/xml-formatter',
+        slug: 'xml-formatter',
+        isNew: true,
+        categoryId: 'developer-tools',
+    },
 
     // =====================================================
     // DESIGN & COLOR TOOLS

@@ -154,6 +154,12 @@ export const developerGlyphs: Record<string, Glyph> = {
             <Line d="M10.500 14C13 20 35 20 37.500 14M10.500 25C13 31 35 31 37.500 25" w={2.6} c={k} />
         </>
     ),
+    'xml-formatter': (k) => (
+        <>
+            <Line d="M15 14L5 24L15 34M33 14L43 24L33 34" w={3.6} />
+            <Line d="M27.500 11L20.500 37" w={3.2} c={k} />
+        </>
+    ),
     'yaml-validator': (k) => (
         <>
             <Line d="M8 9H22M16 18H34M16 27H22M8 36H15" w={3.6} o={0.5} />

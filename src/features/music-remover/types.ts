@@ -15,11 +15,10 @@ export interface ModelSpec {
     sampleRate: 16000 | 44100;
     channels: 1 | 2;
     compensate: number;
-    sizeLabel: string;
-    approxBytes: number;
-    localPath?: string;
-    url?: string;
-    cacheKey?: string;
+    /** Where the weights come from, pinned to one revision so the file cannot change under the tool. */
+    url: string;
+    /** Size of the weights file, in bytes. */
+    bytes: number;
 }
 
 export interface TrimRange {
@@ -59,7 +58,6 @@ export interface WorkerProcessRequest {
     modelKey: MusicRemoverModelId;
     backendMode: BackendMode;
     channels: Float32Array[];
-    origin: string;
 }
 
 export interface WorkerCancelRequest {

@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import * as ort from 'onnxruntime-web';
-import { ENGINE_CACHE_NAME, MODEL_SPECS } from '../constants';
+import { MODEL_SPECS } from '../constants';
 import type { BackendMode, MusicRemoverModelId, WorkerRequest, WorkerResponse } from '../types';
 import {
     bitRev512,
@@ -28,71 +28,13 @@ const post = (message: WorkerResponse, transfer?: Transferable[]) => {
     else self.postMessage(message);
 };
 
-async function fetchModelBytes(modelKey: MusicRemoverModelId, origin: string): Promise<Uint8Array> {
+/** The model's weights. The download catalogue saved them, so the service worker serves them from the browser. */
+async function fetchModelBytes(modelKey: MusicRemoverModelId): Promise<Uint8Array> {
     const spec = MODEL_SPECS[modelKey];
-    if (spec.localPath) {
-        const url = new URL(spec.localPath, origin).href;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`Failed to load local model (${res.status}).`);
-        return new Uint8Array(await res.arrayBuffer());
-    }
-
-    const cacheKey = spec.cacheKey ?? spec.url!;
-    const cache = await caches.open(ENGINE_CACHE_NAME);
-    const cached = await cache.match(cacheKey);
-    if (cached) {
-        post({ type: 'STATUS', text: 'Loading model from browser cache...' });
-        return new Uint8Array(await cached.arrayBuffer());
-    }
-
-    const fetchUrl = spec.url!;
-    post({ type: 'STATUS', text: `Downloading ${spec.label} (${spec.sizeLabel}, one-time)... 0%` });
-    const resp = await fetch(fetchUrl);
-    if (!resp.ok || !resp.body) {
-        throw new Error(`Failed to download model (${resp.status}).`);
-    }
-
-    const total = Number(resp.headers.get('content-length')) || spec.approxBytes;
-    const reader = resp.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let received = 0;
-    let lastPct = -1;
-
-    while (true) {
-        if (cancelRequested) throw new Error('Cancelled by user.');
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        received += value.length;
-        const pct = Math.min(99, Math.round((received / total) * 100));
-        if (pct !== lastPct) {
-            lastPct = pct;
-            post({
-                type: 'STATUS',
-                text: `Downloading model (${spec.sizeLabel}, cached in browser)... ${pct}%`,
-            });
-        }
-    }
-
-    const buf = new Uint8Array(received);
-    let offset = 0;
-    for (const chunk of chunks) {
-        buf.set(chunk, offset);
-        offset += chunk.length;
-    }
-
-    try {
-        await cache.put(
-            cacheKey,
-            new Response(buf.buffer, {
-                headers: { 'Content-Type': 'application/octet-stream' },
-            }),
-        );
-    } catch {
-        // Ignore cache quota failures in private browsing.
-    }
-
-    return buf;
+    post({ type: 'STATUS', text: `Loading ${spec.label}...` });
+    const response = await fetch(spec.url);
+    if (!response.ok) throw new Error(`Could not load the model (${response.status}).`);
+    return new Uint8Array(await response.arrayBuffer());
 }
 
 function disposeTensor(t: ort.Tensor | undefined): void {
@@ -105,19 +47,15 @@ function disposeTensor(t: ort.Tensor | undefined): void {
     }
 }
 
-async function getSession(
-    modelKey: MusicRemoverModelId,
-    backendMode: BackendMode,
-    origin: string,
-): Promise<CachedSession> {
+async function getSession(modelKey: MusicRemoverModelId, backendMode: BackendMode): Promise<CachedSession> {
     const cacheId = `${modelKey}:${backendMode}`;
     if (sessions[cacheId]) return sessions[cacheId];
 
-    const version = ort.env.versions.web ?? '1.22.0-dev.20250409-89f8206ba4';
-    ort.env.wasm.wasmPaths = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${version}/dist/`;
+    // The same runtime files the other model tools use; the service worker keeps them for offline use.
+    ort.env.wasm.wasmPaths = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ort.env.versions.web}/dist/`;
     ort.env.wasm.numThreads = 1;
 
-    const bytes = await fetchModelBytes(modelKey, origin);
+    const bytes = await fetchModelBytes(modelKey);
     const providers: ('webgpu' | 'wasm')[] = backendMode === 'webgpu' ? ['webgpu', 'wasm'] : ['wasm'];
 
     for (const ep of providers) {
@@ -139,9 +77,8 @@ async function getSession(
 async function runGtcrnOffline(
     mono16k: Float32Array,
     backendMode: BackendMode,
-    origin: string,
 ): Promise<{ channels: Float32Array[]; sampleRate: number; provider: string }> {
-    const { sess, provider } = await getSession('gtcrn', backendMode, origin);
+    const { sess, provider } = await getSession('gtcrn', backendMode);
     const totalLen = mono16k.length;
     const hop = 256;
 
@@ -296,9 +233,8 @@ async function runMdxOffline(
     right: Float32Array,
     modelKey: MusicRemoverModelId,
     backendMode: BackendMode,
-    origin: string,
 ): Promise<{ channels: Float32Array[]; sampleRate: number; provider: string }> {
-    const { sess, provider } = await getSession(modelKey, backendMode, origin);
+    const { sess, provider } = await getSession(modelKey, backendMode);
     const compensate = MODEL_SPECS[modelKey].compensate;
     const totalLen = left.length;
 
@@ -442,11 +378,11 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     if (msg.type === 'PROCESS') {
         cancelRequested = false;
         try {
-            const { modelKey, backendMode, channels, origin } = msg;
+            const { modelKey, backendMode, channels } = msg;
             const res =
                 modelKey === 'gtcrn'
-                    ? await runGtcrnOffline(channels[0], backendMode, origin)
-                    : await runMdxOffline(channels[0], channels[1] ?? channels[0], modelKey, backendMode, origin);
+                    ? await runGtcrnOffline(channels[0], backendMode)
+                    : await runMdxOffline(channels[0], channels[1] ?? channels[0], modelKey, backendMode);
 
             const transfers = res.channels.map((ch) => ch.buffer);
             post(

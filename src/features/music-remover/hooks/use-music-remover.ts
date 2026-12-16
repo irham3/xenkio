@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { downloads } from '@/lib/downloads';
-import { whenCachingReady } from '@/lib/service-worker';
-import { ENGINE_CACHE_NAME, MODEL_SPECS } from '../constants';
+import { assertDownloaded } from '@/lib/downloads';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
+import { MODEL_SPECS, musicDownloadId } from '../constants';
 import {
     decodeAudioViaWebAudio,
     extractAudioViaFFmpeg,
@@ -59,7 +59,7 @@ export function useMusicRemover() {
     const [activeIndex, setActiveIndex] = useState(-1);
     const [modelId, setModelId] = useState<MusicRemoverModelId>('kimvocal_fp16');
     const [backend, setBackend] = useState<BackendMode>('wasm');
-    const [cachedModels, setCachedModels] = useState<Record<string, boolean>>({});
+    const modelReady = useDownloaded(musicDownloadId(modelId));
 
     const [trimStart, setTrimStart] = useState('');
     const [trimEnd, setTrimEnd] = useState('');
@@ -82,41 +82,6 @@ export function useMusicRemover() {
     const timerRef = useRef<number | null>(null);
 
     const activeItem = activeIndex >= 0 ? (queue[activeIndex] ?? null) : null;
-
-    const readCachedModels = useCallback(async (): Promise<Record<string, boolean>> => {
-        const entries: Record<string, boolean> = { gtcrn: true };
-        if (typeof caches === 'undefined') return entries;
-        try {
-            const cache = await caches.open(ENGINE_CACHE_NAME);
-            for (const spec of Object.values(MODEL_SPECS)) {
-                if (!spec.localPath) {
-                    const key = spec.cacheKey ?? spec.url;
-                    if (key) {
-                        const hit = await cache.match(key);
-                        entries[spec.id] = Boolean(hit);
-                    }
-                }
-            }
-        } catch {
-            // Ignore cache inspection errors.
-        }
-        return entries;
-    }, []);
-
-    const refreshCachedModels = useCallback(async () => {
-        const entries = await readCachedModels();
-        setCachedModels(entries);
-    }, [readCachedModels]);
-
-    useEffect(() => {
-        let active = true;
-        void readCachedModels().then((entries) => {
-            if (active) setCachedModels(entries);
-        });
-        return () => {
-            active = false;
-        };
-    }, [readCachedModels]);
 
     useEffect(() => {
         return () => {
@@ -271,7 +236,6 @@ export function useMusicRemover() {
                     modelKey: selectedModel,
                     backendMode: selectedBackend,
                     channels,
-                    origin: window.location.origin,
                 };
                 worker.postMessage(req);
             });
@@ -301,12 +265,9 @@ export function useMusicRemover() {
                 );
             };
 
-            await whenCachingReady();
-
-            if (isVid && !(await downloads.isDownloaded('ffmpeg'))) {
-                updateItemProgress(3, 'Downloading FFmpeg video engine (one-time)...');
-                await downloads.download('ffmpeg');
-            }
+            // Nothing is fetched that was not downloaded on purpose first
+            await assertDownloaded(musicDownloadId(modelId));
+            if (isVid) await assertDownloaded('ffmpeg');
 
             updateItemProgress(5, isVid ? 'Extracting audio from video...' : 'Decoding audio...');
 
@@ -315,10 +276,7 @@ export function useMusicRemover() {
                 try {
                     decoded = await decodeAudioViaWebAudio(item.file, spec.sampleRate, spec.channels, trim);
                 } catch {
-                    if (!(await downloads.isDownloaded('ffmpeg'))) {
-                        updateItemProgress(4, 'Downloading FFmpeg audio decoder (one-time)...');
-                        await downloads.download('ffmpeg');
-                    }
+                    await assertDownloaded('ffmpeg');
                     decoded = await extractAudioViaFFmpeg(item.file, spec.sampleRate, spec.channels, trim);
                 }
             } else {
@@ -353,8 +311,6 @@ export function useMusicRemover() {
                 cleanVideoBlob = await remuxVideoWithAudio(item.file, separated.channels, separated.sampleRate, trim);
             }
 
-            void refreshCachedModels();
-
             return {
                 file: item.file,
                 isVideo: isVid,
@@ -371,7 +327,7 @@ export function useMusicRemover() {
                 cleanVideoBlob,
             };
         },
-        [backend, modelId, refreshCachedModels, runWorkerJob],
+        [backend, modelId, runWorkerJob],
     );
 
     const startProcessing = useCallback(
@@ -506,7 +462,7 @@ export function useMusicRemover() {
         setModelId,
         backend,
         setBackend,
-        cachedModels,
+        modelReady,
         trimStart,
         setTrimStart,
         trimEnd,

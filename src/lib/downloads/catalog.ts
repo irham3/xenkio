@@ -11,6 +11,8 @@ import type { UpscaleModelId } from '@/features/image-upscaler/types';
 import { ERASE_MODELS } from '@/features/object-eraser/constants';
 import type { EraseModelId } from '@/features/object-eraser/types';
 import { MEETING_REPOS } from '@/features/meeting-notes/lib/models';
+import { MODEL_LIST as MUSIC_MODELS, musicDownloadId } from '@/features/music-remover/constants';
+import type { ModelSpec as MusicModel } from '@/features/music-remover/types';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr-languages';
 import { WHISPER_MODELS, type WhisperModelId } from '@/features/speech-to-text/constants';
 import { enginePath } from '@/lib/engine-path';
@@ -133,6 +135,14 @@ const erase = (modelId: EraseModelId): DownloadItem => {
         files: () => [{ url: model.url, bytes: model.bytes }, ...ORT_RUNTIME],
     };
 };
+
+const musicRemover = (model: MusicModel): DownloadItem => ({
+    id: musicDownloadId(model.id),
+    name: `${model.label} music removal model`,
+    purpose: model.description,
+    group: 'Video and audio',
+    files: () => [{ url: model.url, bytes: model.bytes }, ...ORT_RUNTIME],
+});
 
 const WHISPER_TEXT: Record<WhisperModelId, [string, number][]> = {
     fast: [
@@ -397,6 +407,7 @@ export const DOWNLOADS: DownloadItem[] = [
     },
     whisper('fast', 'Fast speech model', 'Whisper base: recordings to text'),
     whisper('accurate', 'Accurate speech model', 'Whisper small: better with Indonesian and noisy audio'),
+    ...MUSIC_MODELS.map(musicRemover),
     ...MEETING_DOWNLOADS,
     {
         id: 'hand',

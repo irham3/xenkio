@@ -13,12 +13,13 @@ import {
     X,
 } from '@phosphor-icons/react/dist/ssr';
 import { useCallback } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useDropzone } from '@/lib/file-drop';
 import { cn } from '@/lib/utils';
-import { ACCEPTED_MEDIA_TYPES, MODEL_LIST, MODEL_SPECS } from '../constants';
+import { ACCEPTED_MEDIA_TYPES, MODEL_LIST, MODEL_SPECS, musicDownloadId } from '../constants';
 import { useMusicRemover } from '../hooks/use-music-remover';
 import { isVideoFile } from '../lib/media';
 import { formatMediaDuration } from '../lib/trim';
@@ -35,7 +36,7 @@ export function MusicRemover() {
         setModelId,
         backend,
         setBackend,
-        cachedModels,
+        modelReady,
         trimStart,
         setTrimStart,
         trimEnd,
@@ -225,7 +226,6 @@ export function MusicRemover() {
                                 {MODEL_LIST.map((spec) => (
                                     <SelectItem key={spec.id} value={spec.id}>
                                         {spec.label}
-                                        {cachedModels[spec.id] ? ' · Cached' : ''}
                                     </SelectItem>
                                 ))}
                             </SelectContent>
@@ -248,11 +248,14 @@ export function MusicRemover() {
                                 <SelectItem value="webgpu">WebGPU (GPU · Faster if supported)</SelectItem>
                             </SelectContent>
                         </Select>
-                        <p className="text-xs text-gray-500">
-                            Models download once and stay cached in your browser for offline reuse.
-                        </p>
                     </div>
                 </div>
+
+                <DownloadRows
+                    ids={[...MODEL_LIST.map((spec) => musicDownloadId(spec.id)), 'ffmpeg']}
+                    compact
+                    className="border-t border-dashed border-gray-200 pt-4"
+                />
 
                 {/* Trim Controls */}
                 {activeItem && (
@@ -336,7 +339,7 @@ export function MusicRemover() {
                     <Button
                         type="button"
                         size="lg"
-                        disabled={queue.length === 0 || isProcessing || !trimValidation.valid}
+                        disabled={queue.length === 0 || isProcessing || !trimValidation.valid || !modelReady}
                         onClick={() => void startProcessing(false)}
                     >
                         <Sparkle className="mr-2 size-4" weight="bold" />
@@ -351,7 +354,7 @@ export function MusicRemover() {
                         type="button"
                         variant="outline"
                         size="lg"
-                        disabled={queue.length === 0 || isProcessing}
+                        disabled={queue.length === 0 || isProcessing || !modelReady}
                         onClick={() => void startProcessing(true)}
                     >
                         <Play className="mr-2 size-4" weight="bold" />
@@ -371,6 +374,9 @@ export function MusicRemover() {
                         </Button>
                     )}
                 </div>
+                {!modelReady && (
+                    <p className="text-sm text-gray-600">Download the {selectedModel.label} model above first.</p>
+                )}
 
                 {/* Progress Bar */}
                 {(isProcessing || statusText || errorText) && (

@@ -528,6 +528,18 @@ export const DOWNLOADS: DownloadItem[] = [
             ]),
     },
     {
+        id: 'vtracer',
+        name: 'Tracing engine (VTracer)',
+        purpose: 'Turns pictures into SVG',
+        group: 'Pictures',
+        files: () =>
+            vendor('vtracer', [
+                ['worker.js', 810],
+                ['vtracer_wasm.js', 15_147],
+                ['vtracer_wasm_bg.wasm', 704_882],
+            ]),
+    },
+    {
         id: 'font',
         name: 'Font engine (HarfBuzz, WOFF2)',
         purpose: 'Subsets and converts fonts',

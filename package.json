@@ -61,6 +61,7 @@
     "@tensorflow/tfjs-backend-webgl": "^4.22.0",
     "@tensorflow/tfjs-converter": "^4.22.0",
     "@tensorflow/tfjs-core": "^4.22.0",
+    "@visioncortex/vtracer": "^1.0.0",
     "age-encryption": "0.3.1",
     "browser-image-compression": "^2.0.2",
     "class-variance-authority": "^0.7.1",

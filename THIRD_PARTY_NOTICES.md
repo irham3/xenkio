@@ -42,6 +42,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [skcms (inside libjxl)](https://xenkio.com/vendor/jxl/LICENSE-skcms.txt): BSD-3-Clause
 - [sql.js (SQLite built to WebAssembly)](https://xenkio.com/vendor/sqlite/LICENSE-sqljs.txt): MIT
 - [SQLite (inside sql.js)](https://sqlite.org/copyright.html): Public domain
+- [VTracer](https://xenkio.com/vendor/vtracer/LICENSE-vtracer.txt): MIT
 - [HarfBuzz](https://xenkio.com/vendor/font/LICENSE-harfbuzzjs.txt): MIT
 - [WOFF2 (with Brotli)](https://xenkio.com/vendor/font/LICENSE-woff2.txt): MIT
 - [DuckDB](https://xenkio.com/vendor/duckdb/LICENSE-duckdb.txt): MIT
@@ -178,6 +179,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [recharts](https://www.npmjs.com/package/recharts): MIT
 - [sonner](https://www.npmjs.com/package/sonner): MIT
 - [sql-formatter](https://www.npmjs.com/package/sql-formatter): MIT
+- [@visioncortex/vtracer](https://www.npmjs.com/package/@visioncortex/vtracer): MIT OR Apache-2.0
 - [harfbuzzjs](https://www.npmjs.com/package/harfbuzzjs): MIT
 - [sql.js](https://www.npmjs.com/package/sql.js): MIT
 - [wawoff2](https://www.npmjs.com/package/wawoff2): MIT

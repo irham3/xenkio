@@ -78,6 +78,13 @@ for (const name of ['sql-wasm.js', 'sql-wasm.wasm']) {
 copyFileSync('scripts/vendor/sqlite-worker.js', `${sqliteTarget}/worker.js`);
 copyFileSync('src/features/sqlite-viewer/worker/sqlite-core.js', `${sqliteTarget}/sqlite-core.js`);
 
+const vtracerTarget = `${stage}/vtracer`;
+mkdirSync(vtracerTarget, { recursive: true });
+for (const name of ['vtracer_wasm.js', 'vtracer_wasm_bg.wasm']) {
+    copyFileSync(`node_modules/@visioncortex/vtracer/pkg/${name}`, `${vtracerTarget}/${name}`);
+}
+copyFileSync('scripts/vendor/vtracer-worker.js', `${vtracerTarget}/worker.js`);
+
 const fontTarget = `${stage}/font`;
 mkdirSync(fontTarget, { recursive: true });
 copyFileSync('node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm', `${fontTarget}/harfbuzz-subset.wasm`);
@@ -187,6 +194,8 @@ const LICENCES = {
     ],
     gifski: [['node_modules/gifski-wasm/LICENSE', 'LICENSE-gifski.txt']],
     sqlite: [['node_modules/sql.js/LICENSE', 'LICENSE-sqljs.txt']],
+    vtracer: [['scripts/vendor/LICENSE-vtracer.txt', 'LICENSE-vtracer.txt']],
+
     font: [
         ['node_modules/harfbuzzjs/LICENSE', 'LICENSE-harfbuzzjs.txt'],
         ['node_modules/wawoff2/LICENSE', 'LICENSE-woff2.txt'],

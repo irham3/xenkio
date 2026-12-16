@@ -33,16 +33,26 @@ export function loadFaceDetector() {
     return sessionPromise;
 }
 
-export async function detectFaces(image: HTMLImageElement): Promise<RawFace[]> {
-    const { session, Tensor: OrtTensor } = await loadFaceDetector();
+let scanner: CanvasRenderingContext2D | null = null;
+
+function createScanner(): CanvasRenderingContext2D {
     const canvas = document.createElement('canvas');
     canvas.width = YUNET_INPUT_SIZE;
     canvas.height = YUNET_INPUT_SIZE;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) throw new Error('Could not create canvas context');
+    return ctx;
+}
 
-    const width = image.naturalWidth;
-    const height = image.naturalHeight;
+export async function detectFaces(
+    image: CanvasImageSource,
+    width: number,
+    height: number,
+    scoreThreshold = SCORE_THRESHOLD,
+): Promise<RawFace[]> {
+    const { session, Tensor: OrtTensor } = await loadFaceDetector();
+    const ctx = (scanner ??= createScanner());
+
     const found: Box[] = [];
 
     for (const tile of planTiles(width, height)) {
@@ -57,7 +67,7 @@ export async function detectFaces(image: HTMLImageElement): Promise<RawFace[]> {
         const input = new OrtTensor('float32', rgbaToYunetTensor(pixels), [1, 3, YUNET_INPUT_SIZE, YUNET_INPUT_SIZE]);
         const outputs = await session.run({ [session.inputNames[0]]: input });
 
-        for (const box of decodeYunet(outputs, SCORE_THRESHOLD)) {
+        for (const box of decodeYunet(outputs, scoreThreshold)) {
             found.push({
                 x: box.x / scale + tile.x,
                 y: box.y / scale + tile.y,

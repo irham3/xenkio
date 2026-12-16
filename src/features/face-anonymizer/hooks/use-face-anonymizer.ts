@@ -52,7 +52,7 @@ export function useFaceAnonymizer() {
         try {
             await loadFaceDetector();
             setStatus((s) => ({ ...s, isModelLoading: false, modelReady: true }));
-            const rawFaces = await detectFaces(imgEl);
+            const rawFaces = await detectFaces(imgEl, imgEl.naturalWidth, imgEl.naturalHeight);
             // A newer image replaced this one while detection was running.
             if (imageElRef.current !== imgEl) return;
 
@@ -118,7 +118,9 @@ export function useFaceAnonymizer() {
                 height: f.bottomRight[1] - f.topLeft[1],
             }));
 
-        applyAnonymization(ctx, imgEl, activeFaces, mode, intensity, imageDimensions.width, imageDimensions.height);
+        const size = { width: imgEl.naturalWidth, height: imgEl.naturalHeight };
+        const { width, height } = imageDimensions;
+        applyAnonymization(ctx, imgEl, size, activeFaces, mode, intensity, width, height);
     }, [faces, mode, applyTo, intensity, imageDimensions]);
 
     const handleImageUpload = useCallback(async (file: File) => {

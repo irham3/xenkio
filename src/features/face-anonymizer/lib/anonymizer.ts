@@ -11,11 +11,12 @@ export interface FaceRegion {
 /**
  * Apply anonymization to the given face regions on the provided canvas context.
  * The image is drawn at (0,0) with the given dimensions, and each face region
- * is anonymized using either blur or pixelate in natural-image coordinates.
+ * (in source pixels) is anonymized using either blur or pixelate.
  */
 export function applyAnonymization(
     ctx: CanvasRenderingContext2D,
-    image: HTMLImageElement,
+    image: CanvasImageSource,
+    source: { width: number; height: number },
     faces: FaceRegion[],
     mode: AnonymizationMode,
     intensity: number,
@@ -28,16 +29,16 @@ export function applyAnonymization(
 
     if (faces.length === 0) return;
 
-    const scaleX = canvasWidth / image.naturalWidth;
-    const scaleY = canvasHeight / image.naturalHeight;
+    const scaleX = canvasWidth / source.width;
+    const scaleY = canvasHeight / source.height;
 
     const regions = faces
         .map((face) => {
-            // Source region in natural image pixels
+            // Region in source pixels
             const sx = Math.max(0, face.x);
             const sy = Math.max(0, face.y);
-            const sw = Math.min(face.width, image.naturalWidth - sx);
-            const sh = Math.min(face.height, image.naturalHeight - sy);
+            const sw = Math.min(face.width, source.width - sx);
+            const sh = Math.min(face.height, source.height - sy);
 
             if (sw <= 0 || sh <= 0) return null;
 
@@ -90,7 +91,8 @@ export async function renderToBlob(
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Could not get canvas context');
 
-    applyAnonymization(ctx, image, faces, mode, intensity, image.naturalWidth, image.naturalHeight);
+    const size = { width: image.naturalWidth, height: image.naturalHeight };
+    applyAnonymization(ctx, image, size, faces, mode, intensity, size.width, size.height);
 
     return new Promise<Blob>((resolve, reject) => {
         canvas.toBlob((blob) => {

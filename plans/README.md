@@ -28,6 +28,7 @@ Execute in the order below unless dependencies say otherwise. Each executor: rea
 | 020  | CSV editor: TSV, JSON Lines and Excel | P2 | S | — | DONE (#469) |
 | 021  | Natural voices for text to speech | P2 | M | — | DONE (#463) |
 | 022  | Word to PDF keeps layout and selectable text | P2 | S | — | DONE (#464) |
+| 023  | Face Anonymizer for video | P2 | M | — | DONE (#467) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale)
 

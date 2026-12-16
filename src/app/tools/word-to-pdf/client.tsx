@@ -110,12 +110,13 @@ export function WordToPdfClient() {
                     <h2 className="text-xl font-semibold tracking-tight text-ink">Two kinds of PDF</h2>
                     <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
                         <li>
-                            <strong className="font-semibold text-ink">Convert to PDF</strong> downloads page images, so
-                            text cannot be selected or searched.
+                            <strong className="font-semibold text-ink">Convert to PDF</strong> downloads each page as a
+                            picture with selectable, searchable text. Latin, Greek and Cyrillic text can be selected;
+                            other scripts show but cannot.
                         </li>
                         <li>
                             <strong className="font-semibold text-ink">Print or save as PDF</strong> opens the print
-                            dialog, where saving as PDF keeps text selectable.
+                            dialog, where saving as PDF gives sharper text. Headers and footers may not repeat there.
                         </li>
                     </ul>
                 </div>

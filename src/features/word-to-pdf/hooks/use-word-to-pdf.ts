@@ -2,7 +2,8 @@
 
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { WordFile, ConversionStatus } from '../types';
-import { renderDocx, sectionsToPdf, printSections } from '../lib/docx-render';
+import { renderDocx, printSections } from '../lib/docx-render';
+import { sectionsToPdf } from '../lib/pdf';
 import { useLeaveGuard } from '@/lib/leave-guard';
 
 export function useWordToPdf() {
@@ -50,7 +51,7 @@ export function useWordToPdf() {
             setPdfBlob(null);
 
             try {
-                const rendered = await renderDocx(wordFile.file);
+                const rendered = await renderDocx(wordFile.file, { pageMarks: true });
                 try {
                     signal.throwIfAborted();
                     setProgress(30);

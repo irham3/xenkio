@@ -14,10 +14,11 @@ import {
     type History,
 } from '@/features/edit-pdf/lib/history';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
+import { canvasMeasure, readPageLines } from '../lib/page-lines';
 import { createOcrWorker } from '@/features/pdf-to-word/utils/ocr';
-import { apply, boundsOf, coverage, viewSize, viewTransform, type Rect } from '../lib/geometry';
+import { coverage, viewSize, type Rect } from '../lib/geometry';
 import { matchPreset, matchTerm, type PresetId, type TextMatch } from '../lib/patterns';
-import { buildLines, linesFromWords, locate, wordsUnder, type Measure, type TextLine } from '../lib/text-index';
+import { linesFromWords, locate, wordsUnder, type Measure, type TextLine } from '../lib/text-index';
 import { lacksText, readWords } from '../lib/ocr';
 import { loadEngine, redactInWorker } from '../lib/engine';
 import { verifyOutput } from '../lib/verify';
@@ -39,15 +40,6 @@ function describeLoadError(error: unknown) {
 }
 
 /** Character widths from the browser's fonts, closer than equal widths for proportional text. */
-function canvasMeasure(): Measure {
-    const context = document.createElement('canvas').getContext('2d');
-    if (!context) return (text) => text.length;
-    return (text, family = 'sans-serif') => {
-        context.font = `100px ${family}`;
-        return context.measureText(text).width;
-    };
-}
-
 export interface SearchQuery {
     terms: string[];
     presets: PresetId[];
@@ -159,22 +151,8 @@ export function useRedactPdf() {
         async (index: number): Promise<TextLine[]> => {
             const cached = linesCache.current.get(index);
             if (cached || !doc) return cached ?? [];
-            const page = await doc.pdf.getPage(index + 1);
-            const content = await page.getTextContent();
-            const items = content.items.flatMap((item) =>
-                'str' in item ? [{ ...item, fontFamily: content.styles[item.fontName]?.fontFamily }] : [],
-            );
             measureRef.current ??= canvasMeasure();
-            const transform = viewTransform(page.view, page.rotate);
-            const lines = buildLines(items, transform, measureRef.current);
-            // Comments and form fields are burned into the page on export, so their text is searchable too.
-            for (const note of await page.getAnnotations()) {
-                const text = String(note.contentsObj?.str || note.fieldValue || '').trim();
-                if (!text || !['FreeText', 'Widget'].includes(note.subtype)) continue;
-                const [x0, y0, x1, y1] = note.rect;
-                const rect = boundsOf([apply(transform, x0, y0), apply(transform, x1, y1)]);
-                lines.push({ text, rects: Array.from(text, () => rect) });
-            }
+            const lines = await readPageLines(await doc.pdf.getPage(index + 1), measureRef.current);
             linesCache.current.set(index, lines);
             return lines;
         },

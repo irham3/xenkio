@@ -6,6 +6,8 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 
 ## Models
 
+- [bert-base-NER (dslim), ONNX](https://huggingface.co/Xenova/bert-base-NER): MIT
+- [distilbert-NER (dslim), ONNX](https://huggingface.co/onnx-community/distilbert-NER-ONNX): Apache-2.0
 - [Whisper base and small (OpenAI), ONNX](https://huggingface.co/openai/whisper-base): Apache-2.0
 - [Whisper large v3 turbo (OpenAI), ONNX](https://huggingface.co/openai/whisper-large-v3-turbo): MIT
 - [Qwen3 0.6B and 4B (Alibaba Qwen team), ONNX](https://huggingface.co/Qwen/Qwen3-0.6B): Apache-2.0
@@ -18,6 +20,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [LaMa (OpenCV ONNX export)](https://huggingface.co/opencv/inpainting_lama): Apache-2.0
 - [MI-GAN (Picsart AI Research)](https://github.com/Picsart-AI-Research/MI-GAN): MIT. Modified: converted to 16-bit ONNX.
 - [YuNet (Shiqi Yu, OpenCV Zoo)](https://huggingface.co/opencv/face_detection_yunet): MIT
+- [Depth Anything V2 Small, ONNX](https://huggingface.co/onnx-community/depth-anything-v2-small): Apache-2.0
 - [Kokoro-82M (hexgrad), ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX): Apache-2.0. Its training audio includes the SIWIS French Speech Synthesis Database ([CC BY 4.0](https://datashare.ed.ac.uk/handle/10283/2353)) and tnc from Koniwa ([CC BY 3.0](https://github.com/koniwa/koniwa)).
 - [o200k_base and cl100k_base encodings (OpenAI tiktoken)](https://github.com/openai/tiktoken): MIT
 - [DeepSeek R1 tokenizer](https://huggingface.co/deepseek-ai/DeepSeek-R1): MIT

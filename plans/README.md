@@ -34,7 +34,9 @@ Execute in the order below unless dependencies say otherwise. Each executor: rea
 | 026  | LLM token counter | P2 | S | — | DONE (#445) |
 | 025  | Open any archive | P2 | M | — | DONE (#457) |
 | 028  | PDF tables to Excel | P2 | M | — | DONE (#456) |
-| 029  | Python runner and notebook viewer | P2 | M | — | DONE (#452) |
+| 027  | Jump cut | P2 | M | — | DONE (#450) |
+| 029  | PII scrubber | P2 | L | — | DONE (#444) |
+| 030  | Python runner and notebook viewer | P2 | M | — | DONE (#452) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale)
 

@@ -3,6 +3,8 @@
  * My desk and the engine loaders read. Sizes are the bytes each file takes in the browser cache.
  * Versions in the addresses are checked against package.json by catalog.test.ts.
  */
+import { DEPTH_MODELS, DEPTH_REPO, DEPTH_REVISION, type DepthModelId } from '@/features/depth-photo/lib/models';
+import { NAME_MODELS, type NameModel } from '@/features/pii-scrubber/models';
 import { BG_MODELS } from '@/features/background-remover/constants';
 import type { BgModelId } from '@/features/background-remover/types';
 import { YUNET_URL } from '@/features/face-anonymizer/lib/model';
@@ -127,6 +129,28 @@ const background = (modelId: BgModelId, name: string, purpose: string): Download
     files: () => backgroundFiles(modelId),
 });
 
+const depth = (id: DepthModelId): DownloadItem => {
+    const model = DEPTH_MODELS[id];
+    return {
+        id: model.downloadId,
+        name: `Depth model (${model.label.toLowerCase()})`,
+        purpose: 'Makes depth maps and 3D photos',
+        group: 'Pictures',
+        unavailable:
+            model.device === 'webgpu'
+                ? (device) => (device.f16 ? null : 'Needs a browser with WebGPU (16-bit)')
+                : undefined,
+        files: () => [
+            ...huggingFace(DEPTH_REPO, DEPTH_REVISION, [
+                ['config.json', 38],
+                ['preprocessor_config.json', 461],
+                [model.file, model.bytes],
+            ]),
+            ...TRANSFORMERS_RUNTIME,
+        ],
+    };
+};
+
 const upscale = (modelId: UpscaleModelId): DownloadItem => {
     const model = UPSCALE_MODELS[modelId];
     return {
@@ -233,6 +257,29 @@ const kokoro = (size: KokoroSize): DownloadItem => {
             ]),
     };
 };
+
+const nameModel = (model: NameModel, files: [string, number][]): DownloadItem => ({
+    id: model.downloadId,
+    name: model.label,
+    purpose: 'Finds person names for the PII scrubber',
+    group: 'Documents and data',
+    files: () => [...huggingFace(model.repo, model.revision, files), ...TRANSFORMERS_RUNTIME],
+});
+
+const NAME_DOWNLOADS: DownloadItem[] = [
+    nameModel(NAME_MODELS[0], [
+        ['config.json', 965],
+        ['tokenizer.json', 669_021],
+        ['tokenizer_config.json', 1_335],
+        ['onnx/model_quantized.onnx', 65_772_734],
+    ]),
+    nameModel(NAME_MODELS[1], [
+        ['config.json', 999],
+        ['tokenizer.json', 668_923],
+        ['tokenizer_config.json', 385],
+        ['onnx/model_quantized.onnx', 108_952_255],
+    ]),
+];
 
 const MEETING_DOWNLOADS: DownloadItem[] = [
     {
@@ -387,6 +434,8 @@ async function noiseFiles(): Promise<DownloadFile[]> {
 }
 
 export const DOWNLOADS: DownloadItem[] = [
+    depth('compact'),
+    depth('gpu'),
     background('standard', 'Standard cutout model', 'Removes the background of most photos'),
     background('detailed', 'High detail cutout model', 'Finer hair and edges'),
     upscale('photo'),
@@ -487,6 +536,7 @@ export const DOWNLOADS: DownloadItem[] = [
     ...MUSIC_MODELS.map(musicRemover),
     kokoro('small'),
     kokoro('full'),
+    ...NAME_DOWNLOADS,
     ...MEETING_DOWNLOADS,
     ...TOKENIZERS.flatMap((tokenizer): DownloadItem[] =>
         tokenizer.kind === 'hub'

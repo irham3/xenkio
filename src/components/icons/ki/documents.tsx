@@ -119,6 +119,13 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Box x={26} y={28} w={8} h={6} rx={1} c={k} />
         </>
     ),
+    'pii-scrubber': (k) => (
+        <>
+            <Sheet x={8} y={6} w={32} h={36} o={0.35} />
+            <Line d="M14 15H34M14 33H26" w={2.4} o={0.4} c={k} />
+            <Box x={14} y={21} w={20} h={6} rx={1} c={k} />
+        </>
+    ),
     'word-to-pdf': (k) => (
         <>
             <Sheet x={13} y={5} w={22} h={17} o={0.45} />

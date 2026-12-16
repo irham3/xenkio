@@ -33,7 +33,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
         },
         {
             label: 'Protect and review',
-            slugs: ['protect-unlock-pdf', 'redact-pdf', 'pdf-compressor', 'compare-pdf', 'pdf-reader'],
+            slugs: ['protect-unlock-pdf', 'redact-pdf', 'pii-scrubber', 'pdf-compressor', 'compare-pdf', 'pdf-reader'],
         },
     ],
     'media-images': [
@@ -53,6 +53,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'face-anonymizer',
                 'exif-viewer',
                 'duplicate-photo-finder',
+                'depth-map',
                 'photo-renamer',
                 'image-to-text',
                 'favicon-generator',
@@ -72,6 +73,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'reverb-echo',
                 'music-remover',
                 'add-subtitles-to-video',
+                'jump-cut',
                 'extract-audio',
                 'screen-recorder',
                 'sound-recorder',

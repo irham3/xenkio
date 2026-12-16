@@ -99,6 +99,13 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M33 5A25 25 0 0 1 33 43" w={3.4} o={0.32} />
         </>
     ),
+    'jump-cut': (k) => (
+        <>
+            <Box x={5} y={13} w={15} h={22} rx={4} />
+            <Box x={28} y={13} w={15} h={22} rx={4} />
+            <Line d="M24 8V40" w={3} c={k} />
+        </>
+    ),
     'add-subtitles-to-video': (k) => (
         <>
             <Box x={5} y={8} w={38} h={30} rx={4} o={0.42} />
@@ -162,6 +169,14 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Box x={3} y={33} w={10} h={10} rx={2} />
             <Box x={35} y={5} w={10} h={10} rx={2} />
             <Dot x={20} y={19} r={3.5} c={k} />
+        </>
+    ),
+    'depth-map': (k) => (
+        <>
+            <Box x={6} y={6} w={36} h={36} rx={5} o={0.45} />
+            <Box x={12} y={14} w={24} h={24} rx={4} o={0.7} />
+            <Box x={17} y={22} w={14} h={14} rx={3} />
+            <Line d="M20 29H28" w={2.6} c={k} />
         </>
     ),
     'duplicate-photo-finder': (k) => (

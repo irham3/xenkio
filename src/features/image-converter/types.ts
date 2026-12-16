@@ -1,5 +1,5 @@
-/** Formats the converter can write. HEIC and AVIF are read only. */
-export type ImageFormat = 'png' | 'jpeg' | 'webp' | 'bmp' | 'ico' | 'svg' | 'gif' | 'tiff';
+/** Formats the converter can write. HEIC is read only. */
+export type ImageFormat = 'png' | 'jpeg' | 'webp' | 'avif' | 'jxl' | 'bmp' | 'ico' | 'svg' | 'gif' | 'tiff';
 
 export interface ImageFile {
     id: string;

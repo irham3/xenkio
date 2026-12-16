@@ -1,5 +1,5 @@
 // Copies workers and WebAssembly engines from node_modules into public/vendor: Tesseract (OCR), FFmpeg,
-// MozJPEG, pdf.js fonts and DuckDB. Workers started from a CDN go through a blob, which the service worker cannot
+// MozJPEG, AVIF, JPEG XL, pdf.js fonts and DuckDB. Workers started from a CDN go through a blob, which the service worker cannot
 // cache, so serving them from this site is what lets these tools work offline.
 // Each engine lands in public/vendor/<engine>/<hash of its contents>/, so a changed engine gets a new address
 // and a saved copy of the old one is never used by new code (see src/lib/engine-path.ts).
@@ -48,6 +48,20 @@ for (const name of ['encode.js', 'meta.js', 'utils.js', 'codec/enc/mozjpeg_enc.j
     copyFileSync(`${mozjpegSource}/${name}`, `${mozjpegTarget}/${name}`);
 }
 copyFileSync('scripts/vendor/mozjpeg-worker.js', `${mozjpegTarget}/worker.js`);
+
+for (const format of ['avif', 'jxl']) {
+    const folder = `${stage}/${format}`;
+    const source = `node_modules/@jsquash/${format}`;
+    mkdirSync(folder, { recursive: true });
+    for (const name of [`enc/${format}_enc`, `dec/${format}_dec`]) {
+        for (const extension of ['js', 'wasm']) {
+            const file = `${name}.${extension}`;
+            copyFileSync(`${source}/codec/${file}`, `${folder}/${file.slice(4)}`);
+        }
+    }
+    copyFileSync(`${source}/meta.js`, `${folder}/meta.js`);
+    copyFileSync('scripts/vendor/codec-worker.js', `${folder}/worker.js`);
+}
 
 cpSync('node_modules/pdfjs-dist/standard_fonts', `${stage}/pdfjs/standard_fonts`, { recursive: true });
 

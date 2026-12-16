@@ -426,7 +426,7 @@ export const TOOLS: ToolData[] = [
     {
         id: '11',
         title: 'Image Converter',
-        description: 'Convert JPG, PNG, WebP, AVIF, GIF, TIFF, HEIC, SVG and more',
+        description: 'Convert JPG, PNG, WebP, AVIF, JPEG XL, GIF, TIFF, HEIC and more',
         keywords: [
             'jpg to png',
             'png to jpg',
@@ -435,6 +435,9 @@ export const TOOLS: ToolData[] = [
             'convert image',
             'ubah format gambar',
             'avif',
+            'jxl',
+            'jpeg xl',
+            'jpg to avif',
             'image format',
         ],
         href: '/tools/image-converter',

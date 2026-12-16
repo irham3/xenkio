@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ScrollReveal } from '@/components/motion/scroll-reveal';
 import { XenkioLogo } from '@/components/ui/xenkio-logo';
 import { CATEGORIES } from '@/data/categories';
+import { TRADEMARK_NOTE } from '@/data/credits';
 import { REPO_URL, SPONSOR_URL } from '@/data/site';
 import { FeedbackDialog } from '@/features/feedback/components/feedback-dialog';
 import { toolsBySlug } from '@/lib/tool-slug';
@@ -32,6 +33,7 @@ export function Footer() {
                 { label: 'All tools', href: '/tools' },
                 { label: 'How it works', href: '/how-it-works' },
                 { label: 'Your data', href: '/local-data' },
+                { label: 'Credits and licences', href: '/credits' },
                 { label: 'Self-host it', href: `${REPO_URL}#self-host-it` },
                 { label: 'Support Xenkio', href: SPONSOR_URL },
             ],
@@ -99,6 +101,7 @@ export function Footer() {
                         </nav>
                     ))}
                 </div>
+                <p className="text-sm">{TRADEMARK_NOTE}</p>
                 <p className="flex items-center gap-2.5 text-sm">
                     <XenkioLogo className="size-5 text-primary-300" />© {new Date().getFullYear()} Xenkio. Open source
                     under AGPL-3.0

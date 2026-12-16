@@ -1,5 +1,5 @@
 // Post-processing for OpenCV YuNet (face_detection_yunet_2023mar.onnx), ported from
-// OpenCV's FaceDetectorYN. Pure functions so they run in a browser or in Node.
+// OpenCV's FaceDetectorYN (Apache-2.0, Copyright OpenCV authors); modified. Pure functions so they run in a browser or in Node.
 
 export const YUNET_INPUT_SIZE = 640;
 const STRIDES = [8, 16, 32] as const;

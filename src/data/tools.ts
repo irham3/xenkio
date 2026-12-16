@@ -219,6 +219,15 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
+        title: 'Office to PDF',
+        description: 'Word, Excel and PowerPoint to PDF with their layout',
+        keywords: ['excel to pdf', 'powerpoint to pdf', 'xlsx ke pdf', 'pptx ke pdf'],
+        href: '/tools/office-to-pdf',
+        slug: 'office-to-pdf',
+        isNew: true,
+        categoryId: 'documents',
+    },
+    {
         title: 'Compare PDF',
         description: 'Compare two PDFs with an overlay and pixel-level differences',
         keywords: ['diff pdf', 'bandingkan pdf'],

@@ -112,6 +112,26 @@ copyFileSync('node_modules/jszip/dist/jszip.min.js', `${archiveTarget}/jszip.min
 copyFileSync('scripts/vendor/archive-worker.js', `${archiveTarget}/worker.js`);
 copyFileSync('src/features/archive-extractor/worker/archive-core.js', `${archiveTarget}/archive-core.js`);
 
+// LibreOffice for Office to PDF: only the scripts. The engine itself is loaded from jsDelivr (see engine.ts).
+const officeTarget = `${stage}/libreoffice`;
+mkdirSync(officeTarget, { recursive: true });
+for (const name of ['browser.worker.global.js', 'soffice.js', 'soffice.worker.js']) {
+    copyFileSync(`node_modules/@bentopdf/libreoffice-wasm/assets/${name}`, `${officeTarget}/${name}`);
+}
+const officeVersion = JSON.parse(readFileSync('node_modules/@bentopdf/libreoffice-wasm/package.json', 'utf8')).version;
+// engine.ts pins the version it fetches and what the two large files must hash to.
+const officeEngine = readFileSync('src/features/office-to-pdf/lib/engine.ts', 'utf8');
+const officePins = [`libreoffice-wasm@${officeVersion}/`].concat(
+    ['soffice.wasm.gz', 'soffice.data.gz'].map((name) =>
+        createHash('sha256')
+            .update(readFileSync(`node_modules/@bentopdf/libreoffice-wasm/assets/${name}`))
+            .digest('hex'),
+    ),
+);
+if (!officePins.every((pin) => officeEngine.includes(pin))) {
+    throw new Error(`Update ENGINE_BASE and ENGINE_HASHES in office-to-pdf/lib/engine.ts for ${officeVersion}.`);
+}
+
 cpSync('node_modules/pdfjs-dist/standard_fonts', `${stage}/pdfjs/standard_fonts`, { recursive: true });
 
 const mupdfTarget = `${stage}/mupdf`;

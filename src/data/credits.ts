@@ -53,6 +53,17 @@ const MODELS: Credit[] = [
         url: model.source,
     })),
     ...EMBEDDERS.map((model) => ({ name: model.name, licence: 'Apache-2.0', url: model.source })),
+    {
+        name: 'LibreOffice (The Document Foundation), WebAssembly build',
+        licence: 'MPL-2.0',
+        url: 'https://git.libreoffice.org/core',
+        also: { label: 'Build scripts', url: 'https://github.com/matbeedotcom/libreoffice-document-converter' },
+    },
+    {
+        name: '@bentopdf/libreoffice-wasm',
+        licence: 'MPL-2.0',
+        url: 'https://www.npmjs.com/package/@bentopdf/libreoffice-wasm',
+    },
     { name: 'Whisper base and small (OpenAI), ONNX', licence: 'Apache-2.0', url: hf('openai/whisper-base') },
     { name: 'Whisper large v3 turbo (OpenAI), ONNX', licence: 'MIT', url: hf('openai/whisper-large-v3-turbo') },
     { name: 'Qwen3 0.6B and 4B (Alibaba Qwen team), ONNX', licence: 'Apache-2.0', url: hf('Qwen/Qwen3-0.6B') },

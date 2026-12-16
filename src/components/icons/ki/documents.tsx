@@ -58,6 +58,13 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Line d="M27 14H33M27 19H33M15 27H33M15 32H33M15 37H26" w={2.4} o={0.4} c={k} />
         </>
     ),
+    translator: (k) => (
+        <>
+            <Sheet x={6} y={8} w={22} h={28} o={0.35} />
+            <Sheet x={20} y={14} w={22} h={28} />
+            <Line d="M25 23H37M25 29H37M25 35H32" w={2.4} c={k} />
+        </>
+    ),
     'doc-to-md': (k) => (
         <>
             <Sheet x={12} y={8} w={25} h={32} />

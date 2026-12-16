@@ -8,6 +8,24 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 
 - [bert-base-NER (dslim), ONNX](https://huggingface.co/Xenova/bert-base-NER): MIT
 - [distilbert-NER (dslim), ONNX](https://huggingface.co/onnx-community/distilbert-NER-ONNX): Apache-2.0
+- [Opus-MT Indonesian to English, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-id-en): Apache-2.0
+- [Opus-MT English to Indonesian, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-en-id): Apache-2.0
+- [Opus-MT Spanish to English, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-es-en): Apache-2.0
+- [Opus-MT English to Spanish, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-en-es): Apache-2.0
+- [Opus-MT French to English, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-fr-en): Apache-2.0
+- [Opus-MT English to French, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-en-fr): Apache-2.0
+- [Opus-MT German to English, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-de-en): Apache-2.0
+- [Opus-MT English to German, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-en-de): CC-BY-4.0
+- [Opus-MT Chinese to English, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-zh-en): CC-BY-4.0
+- [Opus-MT English to Chinese, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-en-zh): Apache-2.0
+- [Opus-MT Arabic to English, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-ar-en): Apache-2.0
+- [Opus-MT English to Arabic, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-en-ar): Apache-2.0
+- [Opus-MT Russian to English, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-ru-en): CC-BY-4.0
+- [Opus-MT English to Russian, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-en-ru): Apache-2.0
+- [Opus-MT Dutch to English, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-nl-en): Apache-2.0
+- [Opus-MT English to Dutch, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-en-nl): Apache-2.0
+- [Opus-MT Japanese to English, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-ja-en): Apache-2.0
+- [M2M100, any of these languages to any other, ONNX (Meta AI)](https://huggingface.co/facebook/m2m100_418M): MIT
 - [Whisper base and small (OpenAI), ONNX](https://huggingface.co/openai/whisper-base): Apache-2.0
 - [Whisper large v3 turbo (OpenAI), ONNX](https://huggingface.co/openai/whisper-large-v3-turbo): MIT
 - [Qwen3 0.6B and 4B (Alibaba Qwen team), ONNX](https://huggingface.co/Qwen/Qwen3-0.6B): Apache-2.0

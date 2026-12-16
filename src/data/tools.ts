@@ -151,6 +151,15 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
+        title: 'Offline Translator',
+        description: 'Translate text, subtitles and Word files on your own device',
+        keywords: ['translate srt', 'translate document', 'penerjemah', 'terjemahkan subtitle'],
+        href: '/tools/translator',
+        slug: 'translator',
+        isNew: true,
+        categoryId: 'documents',
+    },
+    {
         title: 'PDF Tables to Excel',
         description: 'Take the tables out of a PDF and save them as Excel or CSV',
         keywords: ['pdf to excel', 'pdf to csv', 'pdf ke excel'],

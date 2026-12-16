@@ -96,6 +96,11 @@ export function VideoEditor() {
             ) : (
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
                     <div className="min-w-0 space-y-6">
+                        {openError && (
+                            <p role="alert" className="panel p-4 text-sm font-medium text-red-700">
+                                {openError}
+                            </p>
+                        )}
                         <VideoSection
                             info={info}
                             src={src}

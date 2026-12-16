@@ -33,7 +33,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
         },
         {
             label: 'Protect and review',
-            slugs: ['protect-unlock-pdf', 'redact-pdf', 'pdf-compressor', 'compare-pdf', 'pdf-reader'],
+            slugs: ['protect-unlock-pdf', 'redact-pdf', 'pii-scrubber', 'pdf-compressor', 'compare-pdf', 'pdf-reader'],
         },
     ],
     'media-images': [

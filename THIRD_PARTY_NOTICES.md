@@ -6,6 +6,8 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 
 ## Models
 
+- [bert-base-NER (dslim), ONNX](https://huggingface.co/Xenova/bert-base-NER): MIT
+- [distilbert-NER (dslim), ONNX](https://huggingface.co/onnx-community/distilbert-NER-ONNX): Apache-2.0
 - [Whisper base and small (OpenAI), ONNX](https://huggingface.co/openai/whisper-base): Apache-2.0
 - [Whisper large v3 turbo (OpenAI), ONNX](https://huggingface.co/openai/whisper-large-v3-turbo): MIT
 - [Qwen3 0.6B and 4B (Alibaba Qwen team), ONNX](https://huggingface.co/Qwen/Qwen3-0.6B): Apache-2.0

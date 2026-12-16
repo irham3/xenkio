@@ -1206,6 +1206,15 @@ export const TOOLS: ToolData[] = [
         categoryId: 'calculators',
     },
     {
+        id: '205',
+        title: 'Roman Numeral Converter',
+        description: 'Numbers to Roman numerals and back',
+        href: '/tools/roman-numeral-converter',
+        slug: 'roman-numeral-converter',
+        isNew: true,
+        categoryId: 'calculators',
+    },
+    {
         id: '151',
         title: 'Aspect Ratio Calculator',
         description: 'Simplify ratios and resize images, videos, and layouts while preserving proportions.',

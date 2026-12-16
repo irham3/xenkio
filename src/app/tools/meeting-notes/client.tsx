@@ -16,7 +16,7 @@ const noSubscription = () => () => {};
 
 export default function MeetingNotesClient() {
     const meeting = useMeeting();
-    const { settings, update, models } = useMeetingSettings();
+    const { settings, update, models, builtin } = useMeetingSettings();
     const callSupported = useSyncExternalStore(noSubscription, canCaptureCall, () => false);
 
     const pick = (id: string): ModelOption | null =>
@@ -54,6 +54,7 @@ export default function MeetingNotesClient() {
                     notes={models?.notes ?? null}
                     callSupported={callSupported}
                     missingIds={recordIds.filter(isMissing)}
+                    builtin={builtin}
                     notesDownloadId={notesModel && isMissing(notesModel.downloadId) ? notesModel.downloadId : undefined}
                     canRecord={saved('record')}
                     canOpen={saved('file')}
@@ -89,6 +90,7 @@ export default function MeetingNotesClient() {
                     settings={settings}
                     onChange={update}
                     notesModels={models?.notes ?? null}
+                    builtin={builtin}
                     speechModels={models?.speech ?? null}
                     onNew={startOver}
                 />

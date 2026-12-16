@@ -9,8 +9,10 @@ import { GEMMA_LINKS } from '@/data/credits';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { LanguageSelector } from '@/features/speech-to-text/components/language-selector';
+import type { BuiltinAI } from '../hooks/use-builtin-ai';
 import type { MeetingSettings } from '../hooks/use-meeting-settings';
-import type { ModelOption } from '../lib/models';
+import { otherNoteWriters, type ModelOption } from '../lib/models';
+import { BuiltinPanel } from './builtin-panel';
 import { FileUpload } from './file-upload';
 import { ModelPicker } from './model-picker';
 import { OllamaPanel } from './ollama-panel';
@@ -21,6 +23,7 @@ interface SetupViewProps {
     speech: ModelOption[] | null;
     notes: ModelOption[] | null;
     callSupported: boolean;
+    builtin: BuiltinAI;
     /** Models that recording or opening a file needs, while any of them is not saved. */
     missingIds: string[];
     notesDownloadId?: string;
@@ -64,6 +67,7 @@ export function SetupView(props: SetupViewProps) {
         speech,
         notes,
         callSupported,
+        builtin,
         missingIds,
         notesDownloadId,
         canRecord,
@@ -158,7 +162,7 @@ export function SetupView(props: SetupViewProps) {
                                 options={speech}
                                 value={settings.live}
                                 onChange={(live) => onChange({ live })}
-                                extra={{ value: 'none', label: 'Off, transcribe afterwards' }}
+                                extras={[{ value: 'none', label: 'Off, transcribe afterwards' }]}
                             />
                             <ModelPicker
                                 legend="Final transcript"
@@ -167,7 +171,7 @@ export function SetupView(props: SetupViewProps) {
                                 options={speech}
                                 value={settings.final}
                                 onChange={(final) => onChange({ final })}
-                                extra={{ value: 'none', label: 'Keep the live text' }}
+                                extras={[{ value: 'none', label: 'Keep the live text' }]}
                             />
                             <div className="space-y-2">
                                 <ModelPicker
@@ -177,7 +181,7 @@ export function SetupView(props: SetupViewProps) {
                                     options={notes}
                                     value={settings.notes}
                                     onChange={(value) => onChange({ notes: value })}
-                                    extra={{ value: 'ollama', label: 'Ollama on this computer' }}
+                                    extras={otherNoteWriters(builtin.availability)}
                                 />
                                 {settings.notes === 'gemma3-1b' && (
                                     <p className="text-xs text-gray-600">
@@ -192,6 +196,7 @@ export function SetupView(props: SetupViewProps) {
                                         .
                                     </p>
                                 )}
+                                {settings.notes === 'builtin' && <BuiltinPanel builtin={builtin} />}
                                 {notesDownloadId && <DownloadRows ids={[notesDownloadId]} compact />}
                                 {settings.notes === 'ollama' && (
                                     <OllamaPanel

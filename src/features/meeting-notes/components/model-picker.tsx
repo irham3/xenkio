@@ -11,12 +11,12 @@ interface ModelPickerProps {
     options: ModelOption[];
     value: string;
     onChange: (id: string) => void;
-    /** One more choice that is not a downloaded model, such as "off". */
-    extra?: { value: string; label: string };
+    /** Choices that are not downloaded models, such as "off". */
+    extras?: { value: string; label: string; detail?: string }[];
     disabled?: boolean;
 }
 
-export function ModelPicker({ legend, hint, name, options, value, onChange, extra, disabled }: ModelPickerProps) {
+export function ModelPicker({ legend, hint, name, options, value, onChange, extras, disabled }: ModelPickerProps) {
     const { items } = useDownloads(options.map((option) => option.downloadId));
     const size = (option: ModelOption) => {
         const bytes = items[option.downloadId]?.size;
@@ -53,8 +53,8 @@ export function ModelPicker({ legend, hint, name, options, value, onChange, extr
                     </span>
                 </label>
             ))}
-            {extra && (
-                <label className={row}>
+            {extras?.map((extra) => (
+                <label key={extra.value} className={row}>
                     <input
                         type="radio"
                         name={name}
@@ -62,9 +62,12 @@ export function ModelPicker({ legend, hint, name, options, value, onChange, extr
                         checked={value === extra.value}
                         onChange={() => onChange(extra.value)}
                     />
-                    <span className="font-medium text-ink">{extra.label}</span>
+                    <span>
+                        <span className="block font-medium text-ink">{extra.label}</span>
+                        {extra.detail && <span className="block text-gray-600">{extra.detail}</span>}
+                    </span>
                 </label>
-            )}
+            ))}
         </fieldset>
     );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { DEFAULT_LANGUAGE } from '@/features/speech-to-text/constants';
 import { detectDevice } from '@/lib/downloads/device';
+import { useBuiltinAI } from './use-builtin-ai';
 import { speechModels, summaryModels, type GpuSupport } from '../lib/models';
 
 export const SETTINGS_KEY = 'xenkio-meeting-settings';
@@ -56,7 +57,8 @@ export function parseSettings(raw: string, gpu: GpuSupport | null): MeetingSetti
     // The smaller speech models are much weaker in Indonesian, so start with the best one that runs.
     if (!saved.final && gpu?.webgpu && settings.language.startsWith('id')) settings.final = 'large-v3-turbo';
     // A model that is no longer offered falls back to the default.
-    if (!['qwen3-0.6b', 'gemma3-1b', 'qwen3-4b', 'ollama'].includes(settings.notes)) settings.notes = DEFAULTS.notes;
+    if (!['qwen3-0.6b', 'gemma3-1b', 'qwen3-4b', 'ollama', 'builtin'].includes(settings.notes))
+        settings.notes = DEFAULTS.notes;
     return settings;
 }
 
@@ -64,7 +66,13 @@ export function parseSettings(raw: string, gpu: GpuSupport | null): MeetingSetti
 export function useMeetingSettings() {
     const raw = useSyncExternalStore(subscribe, read, () => '{}');
     const [gpu, setGpu] = useState<GpuSupport | null>(null);
-    const settings = useMemo(() => parseSettings(raw, gpu), [raw, gpu]);
+    const chosen = useMemo(() => parseSettings(raw, gpu), [raw, gpu]);
+    const builtin = useBuiltinAI(chosen.language.split('-')[0]);
+    // A saved choice of built-in AI stays saved, but is not used where the browser cannot offer it.
+    const settings =
+        chosen.notes === 'builtin' && builtin.availability === 'unavailable'
+            ? { ...chosen, notes: DEFAULTS.notes }
+            : chosen;
 
     useEffect(() => {
         let current = true;
@@ -84,5 +92,5 @@ export function useMeetingSettings() {
         listeners.forEach((listener) => listener());
     };
 
-    return { settings, update, gpu, models };
+    return { settings, update, gpu, models, builtin };
 }

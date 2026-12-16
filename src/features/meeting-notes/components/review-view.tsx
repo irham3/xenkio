@@ -12,28 +12,37 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useDownloads } from '@/lib/downloads/use-downloads';
 import { toSrt, toVtt } from '@/features/speech-to-text/lib/subtitles';
 import { SUPPORTED_LANGUAGES } from '@/features/speech-to-text/constants';
-import type { Meeting } from '../hooks/use-meeting';
+import type { NotesWriter, Meeting } from '../hooks/use-meeting';
+import type { BuiltinAI } from '../hooks/use-builtin-ai';
 import type { MeetingSettings } from '../hooks/use-meeting-settings';
 import { download, transcriptText } from '../lib/export';
-import { requiredModels, type ModelOption } from '../lib/models';
+import { otherNoteWriters, requiredModels, type ModelOption } from '../lib/models';
 import { findSource, parseOutline } from '../lib/notes';
 import { MindMap } from './mind-map';
 import { ModelPicker } from './model-picker';
+import { BuiltinPanel } from './builtin-panel';
 import { OllamaPanel } from './ollama-panel';
 import { TranscriptView } from './transcript-view';
-
-const OLLAMA_CHOICE = 'Ollama on this computer';
 
 interface ReviewViewProps {
     meeting: Meeting;
     settings: MeetingSettings;
     onChange: (changes: Partial<MeetingSettings>) => void;
     notesModels: ModelOption[] | null;
+    builtin: BuiltinAI;
     speechModels: ModelOption[] | null;
     onNew: () => void;
 }
 
-export function ReviewView({ meeting, settings, onChange, notesModels, speechModels, onNew }: ReviewViewProps) {
+export function ReviewView({
+    meeting,
+    settings,
+    onChange,
+    notesModels,
+    builtin,
+    speechModels,
+    onNew,
+}: ReviewViewProps) {
     const { segments, names, notes, writing, task, audioUrl } = meeting;
     const [tab, setTab] = useState('transcript');
     const [activeId, setActiveId] = useState<number | null>(null);
@@ -41,13 +50,19 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
     const tree = useMemo(() => parseOutline(notes, 'Meeting'), [notes]);
     const model = notesModels?.find((option) => option.id === settings.notes);
     const ollama = settings.notes === 'ollama';
-    const writer = ollama
+    const chrome = settings.notes === 'builtin';
+    const code = settings.language.split('-')[0];
+    const writer: NotesWriter | null = ollama
         ? settings.ollamaModel
             ? { ollama: settings.ollamaModel }
             : null
-        : model?.supported
-          ? { model }
-          : null;
+        : chrome
+          ? builtin.availability === 'available'
+              ? { builtin: code }
+              : null
+          : model?.supported
+            ? { model }
+            : null;
     const [again, setAgain] = useState('');
     const hasText = segments.some((segment) => segment.text.trim());
     const next = speechModels?.find((option) => option.id === again);
@@ -64,24 +79,24 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
             meeting.retranscribe(next);
         }
     };
-    const writerReady = writer !== null && ('ollama' in writer || saved(writer.model.downloadId));
+    const writerReady = writer !== null && (!('model' in writer) || saved(writer.model.downloadId));
     const blocked = !hasText
         ? 'There is no transcript to write notes from.'
         : writerReady
           ? ''
           : ollama
             ? 'Connect to Ollama and choose a model first.'
-            : 'Download the model above first.';
+            : chrome
+              ? 'Chrome’s model is not ready yet.'
+              : 'Download the model above first.';
     const strongest = speechModels?.filter((option) => option.supported).at(-1);
     const write = () => {
         if (!writer || (notes && !window.confirm('Replace the current notes?'))) return;
         void meeting.writeNotes(writer, language);
     };
     const language = {
-        code: settings.language.split('-')[0],
-        name:
-            new Intl.DisplayNames('en', { type: 'language' }).of(settings.language.split('-')[0]) ??
-            SUPPORTED_LANGUAGES[0].name,
+        code,
+        name: new Intl.DisplayNames('en', { type: 'language' }).of(code) ?? SUPPORTED_LANGUAGES[0].name,
     };
 
     const play = (start: number) => {
@@ -236,12 +251,13 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
                                     value={settings.notes}
                                     onChange={(value) => onChange({ notes: value })}
                                     disabled={writing}
-                                    extra={{ value: 'ollama', label: OLLAMA_CHOICE }}
+                                    extras={otherNoteWriters(builtin.availability)}
                                 />
                             )}
                             {!ollama && model?.supported && missing(model.downloadId) && (
                                 <DownloadRows ids={[model.downloadId]} compact />
                             )}
+                            {chrome && <BuiltinPanel builtin={builtin} disabled={writing} />}
                             {ollama && (
                                 <OllamaPanel
                                     model={settings.ollamaModel}
@@ -266,7 +282,7 @@ export function ReviewView({ meeting, settings, onChange, notesModels, speechMod
                                     {task.percent !== null && `: ${task.percent}%`}
                                 </p>
                             )}
-                            {!ollama && !model?.supported && (
+                            {!ollama && !chrome && !model?.supported && (
                                 <p className="text-sm text-gray-600">
                                     This model cannot run on this device. Choose another, use Ollama, or type your own
                                     notes.

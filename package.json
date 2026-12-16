@@ -112,6 +112,7 @@
     "recharts": "^3.11.1",
     "sonner": "^2.0.8",
     "sql-formatter": "^15.10.0",
+    "sql.js": "^1.14.2",
     "svgo": "^4.1.0",
     "tailwind-merge": "^3.7.1",
     "tesseract.js": "^7.0.0",

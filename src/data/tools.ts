@@ -806,6 +806,15 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
+        id: '207',
+        title: 'SQLite Viewer',
+        description: 'Open .db files, run SQL and export CSV',
+        href: '/tools/sqlite-viewer',
+        slug: 'sqlite-viewer',
+        isNew: true,
+        categoryId: 'developer-tools',
+    },
+    {
         id: '28',
         title: 'HTML Formatter',
         description: 'Format and beautify HTML code with proper indentation.',

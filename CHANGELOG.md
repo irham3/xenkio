@@ -2,6 +2,27 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.4.0](https://github.com/irham3/xenkio/compare/v1.3.0...v1.4.0) (2026-12-16)
+
+
+### Features
+
+* **add-subtitles-to-video:** caption a video on the device ([#477](https://github.com/irham3/xenkio/issues/477)) ([d9ed7a2](https://github.com/irham3/xenkio/commit/d9ed7a2249de366ccd567c5b40a27ad97d378552))
+* **music-remover:** add a Music Remover tool for audio and video ([#474](https://github.com/irham3/xenkio/issues/474)) ([8f6d17a](https://github.com/irham3/xenkio/commit/8f6d17a58fe9a12f5be3a5e8cd345c24d6120e0f))
+* **offline:** work offline mode and confirm before model downloads ([#476](https://github.com/irham3/xenkio/issues/476)) ([77bf0d1](https://github.com/irham3/xenkio/commit/77bf0d1fb00aa20050530e641a0159d478059832))
+* **reverb-echo:** add a Reverb & Echo tool for audio and video ([#437](https://github.com/irham3/xenkio/issues/437)) ([3930c8a](https://github.com/irham3/xenkio/commit/3930c8a1bcb4a09c485e17034c75591a8f34b3d7))
+* **tools:** remove a file with a delete icon in the row's corner ([#433](https://github.com/irham3/xenkio/issues/433)) ([b504e14](https://github.com/irham3/xenkio/commit/b504e14875dd0de6ba360db01e1c4357083bca00))
+
+
+### Bug Fixes
+
+* **denoise:** keep held notes the speech denoiser silences ([#481](https://github.com/irham3/xenkio/issues/481)) ([8b9c555](https://github.com/irham3/xenkio/commit/8b9c555f2d6a9d8074a53bddc06ea01b5ec4e585))
+* **pdf-compressor:** keep the zeros typed into the target size ([#431](https://github.com/irham3/xenkio/issues/431)) ([1d714d4](https://github.com/irham3/xenkio/commit/1d714d4558ccb5d2c5fce962be603b8421ab4888))
+* restore the video size estimate and make eraser advice match downloaded models ([#439](https://github.com/irham3/xenkio/issues/439)) ([b5cb55b](https://github.com/irham3/xenkio/commit/b5cb55b72ffdc38fc6c1ba13f5fff792d1018377))
+* **tools:** keep finished-file results readable at every width ([#428](https://github.com/irham3/xenkio/issues/428)) ([9cf0691](https://github.com/irham3/xenkio/commit/9cf0691f05f8c08f6840e9f562fb7b79c0a56f74))
+* **tools:** show file delete icons in the danger red ([#435](https://github.com/irham3/xenkio/issues/435)) ([6b81beb](https://github.com/irham3/xenkio/commit/6b81beb763b6fe36b5844365c67e8353c979627b))
+* **upload:** read dropped files without losing them ([#479](https://github.com/irham3/xenkio/issues/479)) ([9020f53](https://github.com/irham3/xenkio/commit/9020f539d00fee0d042f5f4bf71d5c2191a9ab2c))
+
 ## [1.3.0](https://github.com/irham3/xenkio/compare/v1.2.1...v1.3.0) (2026-12-14)
 
 

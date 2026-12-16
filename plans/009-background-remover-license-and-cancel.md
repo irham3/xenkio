@@ -126,3 +126,5 @@ Run `npm run format:check && npm test && npm run build && npm run qa:offline`.
 ## Decision
 
 2026-12-05, operator: **A + C**. Keep RMBG-1.4 as the Standard model and show a visible credit and license note on the tool page (A). In parallel the operator may ask BRIA for a commercial license (C); the model stays meanwhile. Facts read from the model page that day: license `bria-rmbg-1.4`, "Creative Commons license for non-commercial use", commercial use "subject to a commercial agreement with BRIA". BiRefNet_lite is MIT, but its ONNX repo notes that the DIS5K training data restricts commercial use. Not legal advice; revisit if the site earns revenue.
+
+2026-12-16 (#484): replaced. A public site cannot ship a non-commercial model, so RMBG-1.4 is removed. Standard is now ormbg (Apache-2.0); High detail stays BiRefNet lite (MIT). BiRefNet lite cannot be the default because it needs 16-bit WebGPU.

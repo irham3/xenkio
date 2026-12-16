@@ -1,15 +1,16 @@
 import type { BgModelId } from './types';
 
-// RMBG-1.4: best size/quality trade-off for general photos (44 MB int8 on CPU, 88 MB fp16 on GPU).
-// Its weights are licensed by BRIA for non-commercial use.
+// Every model here must be permissively licensed (MIT, Apache-2.0 or BSD).
+// ormbg (Apache-2.0): 44 MB int8, CPU only, because ONNX Runtime WebGPU cannot run its MaxPool layers.
+// Trained mostly on people.
 // BiRefNet-lite (MIT): finer hair and edge detail, 123 MB fp16, WebGPU only. The onnx-community
 // export fails on ONNX Runtime WebGPU, so this uses a graph rewritten for WebGPU (same weights),
 // pinned to a commit because it is a small community repo.
 export const BG_MODELS: Record<BgModelId, { repo: string; revision: string; label: string; requiresWebGpu: boolean }> =
     {
         standard: {
-            repo: 'briaai/RMBG-1.4',
-            revision: 'da1d078376e6691105a5530a374a010627fc60b5',
+            repo: 'onnx-community/ormbg-ONNX',
+            revision: '034e2d884afbab897e10e78fc5bb566b29533fd6',
             label: 'Standard',
             requiresWebGpu: false,
         },

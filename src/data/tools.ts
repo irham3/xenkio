@@ -155,7 +155,7 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '215',
+        id: '218',
         title: 'Searchable PDF',
         description: 'Add an OCR text layer to scanned PDFs',
         keywords: ['ocr pdf', 'make pdf searchable', 'scan to text pdf'],
@@ -163,6 +163,16 @@ export const TOOLS: ToolData[] = [
         slug: 'searchable-pdf',
         categoryId: 'documents',
         isNew: true,
+    },
+    {
+        id: '217',
+        title: 'PDF Tables to Excel',
+        description: 'Take the tables out of a PDF and save them as Excel or CSV',
+        keywords: ['pdf to excel', 'pdf to csv', 'pdf ke excel'],
+        href: '/tools/pdf-to-excel',
+        slug: 'pdf-to-excel',
+        isNew: true,
+        categoryId: 'documents',
     },
     {
         id: '169',

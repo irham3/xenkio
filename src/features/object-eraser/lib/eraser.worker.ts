@@ -164,8 +164,8 @@ self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
             message: message.startsWith('Could not load')
                 ? message
                 : memory
-                  ? 'The browser ran out of memory. Try the Quick model, or close other tabs and try again.'
-                  : 'Erasing failed in this browser. Try the other model.',
+                  ? 'The browser ran out of memory.'
+                  : 'Erasing failed in this browser.',
         });
     });
 };

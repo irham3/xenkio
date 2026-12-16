@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useId, useMemo, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import { DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
@@ -14,10 +14,12 @@ import { useLeaveGuard } from '@/lib/leave-guard';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useVideoCompressor } from '../hooks/use-video-compressor';
+import { useSourceInfo } from '../hooks/use-source-info';
 import { useWakeLock } from '../hooks/use-wake-lock';
 import { CompressionSettings, CompressionResult } from '../types';
 import { DEFAULT_SETTINGS, DISK_RESULT_BYTES, RESOLUTION_OPTIONS, SIZE_PRESETS } from '../constants';
 import { mayNeedDisk } from '../lib/compress';
+import { planOutput } from '../lib/plan';
 import { driveStub, isDriveStub } from '../lib/inputs';
 import { canSaveToDisk } from '../lib/save-picker';
 import { StepHeading } from '@/components/tools/step-heading';
@@ -122,6 +124,17 @@ export function VideoCompressor() {
         applyTarget(String(Math.max(1, Math.round((smallest * settings.ratio) / MB))));
     };
 
+    const files = useMemo(() => items.map((item) => item.file), [items]);
+    const infos = useSourceInfo(files);
+    const plans = files.flatMap((file) => {
+        const info = infos.get(file);
+        return info ? [{ info, plan: planOutput(info, settings) }] : [];
+    });
+    const expectedBytes = plans.reduce((sum, { plan }) => sum + plan.bytes, 0);
+    const originalBytes = plans.reduce((sum, { info }) => sum + info.size, 0);
+    const expectedPct = originalBytes > 0 ? Math.round((1 - expectedBytes / originalBytes) * 100) : 0;
+    const only = plans.length === 1 && files.length === 1 ? plans[0].plan : null;
+
     const sizes = items.map((item) => item.file.size);
     const largeResults = mayNeedDisk(sizes, settings);
     const canStart = sizeMode === 'preset' || !!settings.targetBytes;
@@ -185,6 +198,38 @@ export function VideoCompressor() {
                                 </Button>
                             )
                         )}
+                        <div
+                            className="rounded-xl border border-primary-100 bg-primary-50 px-5 py-3"
+                            aria-live="polite"
+                        >
+                            {plans.length === 0 ? (
+                                <p className="text-sm text-primary-700">Reading video…</p>
+                            ) : (
+                                <>
+                                    <p className="text-sm font-medium text-primary-700">
+                                        ~{formatSize(expectedBytes)}
+                                        {files.length > 1 ? ' in total' : ''} ·{' '}
+                                        {expectedPct > 0 ? `${expectedPct}% smaller` : 'not smaller'}
+                                        {only ? ` · ${only.width}×${only.height}` : ''}
+                                    </p>
+                                    {plans.length < files.length && (
+                                        <p className="text-xs text-primary-700">
+                                            {files.length - plans.length} more being read
+                                        </p>
+                                    )}
+                                    {plans.some(({ plan }) => plan.clamped) && (
+                                        <p className="text-xs text-primary-700">
+                                            Some goals are smaller than this tool can make, so those use its smallest.
+                                        </p>
+                                    )}
+                                    {plans.some(({ plan }) => plan.quality === 'low') && (
+                                        <p className="text-xs text-primary-700">
+                                            Very small for the resolution. Expect blocky video.
+                                        </p>
+                                    )}
+                                </>
+                            )}
+                        </div>
                         <p className="text-xs text-gray-600">
                             Videos are compressed one after another. Keep this tab open and the screen on, or it may
                             pause.

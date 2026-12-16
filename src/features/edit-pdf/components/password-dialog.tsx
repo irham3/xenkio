@@ -36,7 +36,7 @@ export function PasswordDialog({ password, onChange }: PasswordDialogProps) {
                 <DialogHeader>
                     <DialogTitle>Password for the saved file</DialogTitle>
                     <DialogDescription>
-                        The file will ask for this password to open. Nothing is sent anywhere.
+                        The file will ask for this password to open. The password is not sent anywhere.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-3 text-sm text-gray-700">

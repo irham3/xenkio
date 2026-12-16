@@ -5,7 +5,7 @@ import { ToolPage } from '@/components/tools/tool-page';
 export const metadata: Metadata = {
     title: 'Sound Recorder | Free Online, No Upload Required',
     description:
-        'Record audio from your microphone directly in your browser. Pause, resume, and download as WebM or MP4. No installation, no upload, 100% private.',
+        'Record audio from your microphone directly in your browser. Pause, resume, and download as WebM or MP4. No installation, no upload, and the recording stays on your device.',
     keywords: [
         'sound recorder',
         'voice recorder online',

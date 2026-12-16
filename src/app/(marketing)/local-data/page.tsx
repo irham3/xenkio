@@ -19,8 +19,9 @@ export default function LocalDataPage() {
                         Your data on this device
                     </h1>
                     <p className="text-lg leading-relaxed text-gray-600">
-                        Xenkio has no accounts and no server-side storage. Drafts, histories and settings live in this
-                        browser only. Here you can see them, move them to another browser as a file, or delete them.
+                        Xenkio has no accounts. Drafts, histories and settings live in this browser. Xenkio stores only
+                        what you send it on purpose, such as a link you shorten or feedback you submit. Here you can see
+                        what this browser keeps, move it to another browser as a file, or delete it.
                     </p>
                 </div>
                 <LocalDataManager />

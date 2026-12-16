@@ -132,8 +132,8 @@ export function DriveLinkImport({ maxBytes, onFile, onRemote, disabled = false }
             )}
             <p id={`${inputId}-note`} className="text-xs text-gray-600">
                 {onRemote
-                    ? 'Xenkio reads the file from Google in parts, straight into your browser. Nothing is uploaded.'
-                    : 'The file is downloaded straight into your browser and processed here. Nothing is uploaded.'}
+                    ? 'Xenkio reads the file from Google in parts, straight into your browser. Google receives the file ID and your IP address; nothing from your device is uploaded.'
+                    : 'The file is downloaded straight into your browser and processed here. Google receives the file ID and your IP address; nothing from your device is uploaded.'}
             </p>
         </form>
     );

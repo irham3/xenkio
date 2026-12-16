@@ -10,7 +10,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { formatDownloadSize } from '@/lib/downloads/format';
+import { DOWNLOAD_SOURCES_NOTE, formatDownloadSize } from '@/lib/downloads/format';
 
 interface ConfirmDownloadDialogProps {
     open: boolean;
@@ -43,9 +43,7 @@ export function ConfirmDownloadDialog({
                             `This is a one-time download of ${formatDownloadSize(bytes)}. It is saved in this browser, so next time it opens with no connection.`}
                     </DialogDescription>
                 </DialogHeader>
-                <p className="text-sm text-gray-600">
-                    Only the download uses the internet. Your files are processed on this device and are never uploaded.
-                </p>
+                <p className="text-sm text-gray-600">{DOWNLOAD_SOURCES_NOTE}</p>
                 <DialogFooter className="gap-2 sm:gap-0">
                     <DialogClose asChild>
                         <Button type="button" variant="outline">

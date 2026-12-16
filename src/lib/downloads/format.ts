@@ -5,3 +5,7 @@ export function formatDownloadSize(bytes: number): string {
     if (megabytes >= 1000) return `${(megabytes / 1000).toFixed(1)} GB`;
     return `${megabytes < 10 ? megabytes.toFixed(1) : Math.round(megabytes)} MB`;
 }
+
+/** Where on-demand downloads come from, shown wherever one is offered. */
+export const DOWNLOAD_SOURCES_NOTE =
+    'Downloads come from this site or a public host (Hugging Face, jsDelivr, unpkg, PyPI, GitHub or TensorFlow Hub), which sees your IP address. Your files are processed on this device and are not uploaded.';

@@ -5,7 +5,7 @@ import { ToolPage } from '@/components/tools/tool-page';
 export const metadata: Metadata = {
     title: 'Free QR Code Reader Online',
     description:
-        'Instantly scan and decode QR codes from your camera or uploaded images. Secure, fast, and works in your browser without any data leaving your device.',
+        'Instantly scan and decode QR codes from your camera or uploaded images. It works in your browser, so your images and camera picture stay on your device.',
     keywords: [
         'qr code reader',
         'scan qr code online',

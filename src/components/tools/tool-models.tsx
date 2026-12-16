@@ -3,7 +3,7 @@
 import { CaretDown, CheckCircle, Cube } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRowList } from '@/components/tools/download-rows';
 import { MODELS_PANEL_ID, useModelsPanel } from '@/components/tools/models-context';
-import { formatDownloadSize } from '@/lib/downloads/format';
+import { DOWNLOAD_SOURCES_NOTE, formatDownloadSize } from '@/lib/downloads/format';
 import { useDownloads } from '@/lib/downloads/use-downloads';
 import { cn } from '@/lib/utils';
 
@@ -58,10 +58,7 @@ export function ToolModels() {
                         id={`${MODELS_PANEL_ID}-body`}
                         className="flex flex-col gap-3 border-t border-dashed border-gray-200 px-4 py-4 sm:px-5"
                     >
-                        <p className="text-sm text-gray-600">
-                            Downloads come from the internet once and stay in this browser. Your files are processed on
-                            this device and never uploaded.
-                        </p>
+                        <p className="text-sm text-gray-600">{DOWNLOAD_SOURCES_NOTE}</p>
                         <DownloadRowList ids={ids} />
                     </div>
                 )}

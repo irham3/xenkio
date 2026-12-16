@@ -6,6 +6,9 @@ const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com';
 // Off without a key and in `next dev`, so local work never pollutes the data.
 const enabled = Boolean(KEY) && process.env.NODE_ENV === 'production';
 
+/** The browser's opt-out signal. Do Not Track is left to PostHog's `respect_dnt`. */
+const optedOut = () => 'globalPrivacyControl' in navigator && navigator.globalPrivacyControl === true;
+
 let client: Promise<PostHog> | undefined;
 
 /** Share links such as the running-text tool carry user text in the query or hash, so only the path may leave. */
@@ -23,20 +26,21 @@ function stripUrls(props?: Properties): Properties | undefined {
     return props && Object.fromEntries(Object.entries(props).map(([key, value]) => [key, stripUrl(value)]));
 }
 
-const stripQueryAndHash: BeforeSendFn = (event) => ({
-    ...event,
-    properties: stripUrls(event.properties) ?? {},
-    $set: stripUrls(event.$set),
-    $set_once: stripUrls(event.$set_once),
-});
+/** A tab title can hold what the visitor typed, such as a timer label, so it is dropped. */
+export const sanitizeEvent: BeforeSendFn = (event) => {
+    if (!event) return event;
+    const properties = stripUrls(event.properties) ?? {};
+    delete properties.title;
+    return { ...event, properties, $set: stripUrls(event.$set), $set_once: stripUrls(event.$set_once) };
+};
 
 /** Loads PostHog on first use, so visitors without analytics never download it. */
 function load(): Promise<PostHog> | undefined {
-    if (!enabled || !KEY) return undefined;
+    if (!enabled || !KEY || optedOut()) return undefined;
     client ??= import('posthog-js').then(({ default: posthog }) => {
         posthog.init(KEY, {
             api_host: HOST,
-            before_send: stripQueryAndHash,
+            before_send: sanitizeEvent,
             // Memory only: no cookie, no localStorage, so no consent banner is needed.
             persistence: 'memory',
             person_profiles: 'identified_only',
@@ -46,6 +50,10 @@ function load(): Promise<PostHog> | undefined {
             capture_pageleave: true,
             // Page content can hold user input and file names, so nothing is scraped from it.
             autocapture: false,
+            // Error messages and click targets can quote file names.
+            capture_exceptions: false,
+            capture_dead_clicks: false,
+            capture_heatmaps: false,
             disable_session_recording: true,
             disable_surveys: true,
             advanced_disable_flags: true,

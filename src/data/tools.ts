@@ -255,6 +255,15 @@ export const TOOLS: ToolData[] = [
         featured: true,
         categoryId: 'documents',
     },
+    {
+        title: 'CV Builder',
+        description: 'Fill in a form and download your CV as a PDF with selectable text',
+        keywords: ['resume builder', 'cv maker', 'curriculum vitae', 'buat cv'],
+        href: '/tools/cv-builder',
+        slug: 'cv-builder',
+        isNew: true,
+        categoryId: 'documents',
+    },
 
     {
         title: 'Normalize PDF Size',

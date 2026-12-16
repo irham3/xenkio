@@ -51,6 +51,13 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Line d="M24 23H35M29.5 23V34" c={k} />
         </>
     ),
+    'cv-builder': (k) => (
+        <>
+            <Sheet x={10} y={6} w={28} h={36} />
+            <Box x={15} y={12} w={8} h={8} rx={4} c={k} />
+            <Line d="M27 14H33M27 19H33M15 27H33M15 32H33M15 37H26" w={2.4} o={0.4} c={k} />
+        </>
+    ),
     'doc-to-md': (k) => (
         <>
             <Sheet x={12} y={8} w={25} h={32} />

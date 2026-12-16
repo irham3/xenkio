@@ -85,6 +85,19 @@ for (const name of ['vtracer_wasm.js', 'vtracer_wasm_bg.wasm']) {
 }
 copyFileSync('scripts/vendor/vtracer-worker.js', `${vtracerTarget}/worker.js`);
 
+const cvFontTarget = `${stage}/cv-fonts`;
+mkdirSync(cvFontTarget, { recursive: true });
+for (const [family, file] of [
+    ['gabarito', 'Gabarito'],
+    ['source-serif-4', 'SourceSerif4'],
+]) {
+    for (const weight of ['400Regular', '700Bold']) {
+        const name = `${file}_${weight}.ttf`;
+        copyFileSync(`node_modules/@expo-google-fonts/${family}/${weight}/${name}`, `${cvFontTarget}/${name}`);
+    }
+    copyFileSync(`node_modules/@expo-google-fonts/${family}/LICENSE_FONT`, `${cvFontTarget}/LICENSE-${family}.txt`);
+}
+
 const fontTarget = `${stage}/font`;
 mkdirSync(fontTarget, { recursive: true });
 copyFileSync('node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm', `${fontTarget}/harfbuzz-subset.wasm`);

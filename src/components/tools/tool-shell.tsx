@@ -79,7 +79,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
                             data-vt-header=""
                             className="shrink-0 drop-shadow-lg"
                             style={{ viewTransitionName: 'tool-icon' }}
-                            key={tool.id}
+                            key={tool.slug}
                         >
                             <ToolIcon slug={toolSlug(tool)} categoryId={tool.categoryId} size={64} />
                         </span>
@@ -125,7 +125,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
                 <ScrollReveal>
                     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         {related.map((entry) => (
-                            <li key={entry.id} data-reveal="">
+                            <li key={entry.slug} data-reveal="">
                                 <Link
                                     href={entry.href}
                                     className="flex min-h-16 items-center gap-3 rounded-2xl border border-gray-200 bg-surface px-3.5 text-[0.9375rem] font-medium text-ink transition-shadow hover:shadow-lift"

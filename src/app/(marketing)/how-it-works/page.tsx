@@ -94,7 +94,7 @@ export default function HowItWorksPage() {
                         </p>
                         <ul className="grid gap-2 sm:grid-cols-2">
                             {networkTools.map((tool) => (
-                                <li key={tool.id}>
+                                <li key={tool.slug}>
                                     <Link href={tool.href} className="text-primary-700 hover:text-primary-800">
                                         {tool.title}
                                     </Link>

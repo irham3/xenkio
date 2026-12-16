@@ -18,7 +18,7 @@ const STARTERS: { label: string; kinds: FileKind[] }[] = [
     { label: 'A video or audio', kinds: ['video', 'audio'] },
     { label: 'Text or data', kinds: ['data', 'text'] },
 ];
-const POPULAR_IDS = ['1', '8', '16', '19', '36'];
+const POPULAR_SLUGS = ['merge-pdf', 'image-compressor', 'qr-code-generator', 'password-generator', 'color-picker'];
 const CORNERS = [
     '-top-1.5 -left-1.5 [clip-path:polygon(0_0,100%_0,0_100%)]',
     '-top-1.5 -right-1.5 [clip-path:polygon(0_0,100%_0,100%_100%)]',
@@ -86,7 +86,7 @@ export function SearchModal({ onClose }: { onClose: () => void }) {
             ? { label: null, tools: starterTools }
             : recentTools.length > 0
               ? { label: 'Recent', tools: recentTools }
-              : { label: 'Popular tools', tools: TOOLS.filter((tool) => POPULAR_IDS.includes(tool.id)) };
+              : { label: 'Popular tools', tools: TOOLS.filter((tool) => POPULAR_SLUGS.includes(tool.slug)) };
 
     function rows(tools: ToolData[]) {
         return (
@@ -95,7 +95,7 @@ export function SearchModal({ onClose }: { onClose: () => void }) {
                     const slug = toolSlug(tool);
                     const saved = favorites.includes(slug);
                     return (
-                        <li key={tool.id} className="flex items-center gap-2">
+                        <li key={tool.slug} className="flex items-center gap-2">
                             <Link
                                 href={tool.href}
                                 onClick={close}

@@ -88,7 +88,7 @@ export function MostUsed() {
                     <AnimatePresence mode="popLayout">
                         {shown.map((tool, index) => (
                             <motion.li
-                                key={tool.id}
+                                key={tool.slug}
                                 layout
                                 initial={{ opacity: 0, y: 40, rotate: index % 2 ? 3 : -3 }}
                                 whileInView={{ opacity: 1, y: 0, rotate: 0 }}

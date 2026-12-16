@@ -31,17 +31,17 @@ See [Run it locally](README.md#run-it-locally).
 
 1. Put the logic in `src/features/<tool-name>/` (components, hooks, lib).
 2. Add the route in `src/app/tools/<tool-name>/` with its page metadata. The shared tool shell already renders the title, description and breadcrumb.
-3. Register it in [`src/data/tools.ts`](src/data/tools.ts).
+3. Register it in [`src/data/tools.ts`](src/data/tools.ts). The `slug` is its identifier; there is no number to assign.
 
 ## Releases
 
 Versions follow [Semantic Versioning](https://semver.org/) and are tagged `vX.Y.Z`:
 
-| Commit | Next version |
-|---|---|
-| `fix:` | patch |
-| `feat:` | minor |
-| `!` or a `BREAKING CHANGE:` footer, such as removing a tool or changing its URL without a redirect | major |
+| Commit                                                                                             | Next version |
+| -------------------------------------------------------------------------------------------------- | ------------ |
+| `fix:`                                                                                             | patch        |
+| `feat:`                                                                                            | minor        |
+| `!` or a `BREAKING CHANGE:` footer, such as removing a tool or changing its URL without a redirect | major        |
 
 Other types, such as `docs:` or `chore:`, do not cause a release on their own.
 

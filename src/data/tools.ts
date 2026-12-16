@@ -1,5 +1,4 @@
 export interface ToolData {
-    id: string;
     title: string;
     description: string;
     /** Task words, file formats and Indonesian terms people search by; only used by search. */
@@ -19,7 +18,6 @@ export const TOOLS: ToolData[] = [
     // PDF & DOCUMENT TOOLS (Tier 1 - Highest Traffic)
     // =====================================================
     {
-        id: '1',
         title: 'Merge PDF',
         description: 'Combine PDF files into one and drag to set the order',
         keywords: ['gabung pdf', 'combine pdf', 'join pdf', 'satukan pdf'],
@@ -29,7 +27,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
-        id: '2',
         title: 'Split PDF',
         description: 'Split PDF documents into separate files by page range.',
         keywords: ['pisah pdf', 'potong pdf', 'extract pages', 'pecah pdf'],
@@ -38,7 +35,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
-        id: '166',
         title: 'Organize PDF',
         description: 'Reorder, rotate, delete, duplicate and extract PDF pages, even across several files',
         keywords: [
@@ -58,7 +54,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '212',
         title: 'Document Scanner',
         description: 'Turn photos of pages into a flat PDF',
         href: '/tools/document-scanner',
@@ -67,7 +62,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
-        id: '5',
         title: 'Image to PDF',
         description: 'Convert images (JPG, PNG, WebP) to PDF documents.',
         keywords: ['jpg to pdf', 'png to pdf', 'gambar ke pdf', 'photo to pdf'],
@@ -76,7 +70,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
-        id: '6',
         title: 'PDF Compressor',
         description: 'Reduce PDF file size while maintaining quality.',
         keywords: ['compress pdf', 'kompres pdf', 'reduce pdf size', 'perkecil pdf', 'shrink pdf'],
@@ -86,7 +79,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
-        id: '58',
         title: 'Protect/Unlock PDF',
         description: 'Encrypt PDF with password or remove password security permissions.',
         keywords: ['password pdf', 'encrypt pdf', 'decrypt pdf', 'kunci pdf', 'buka kunci pdf'],
@@ -96,7 +88,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '59',
         title: 'PDF to Image',
         description: 'Convert PDF pages to high-quality JPG or PNG images.',
         keywords: ['pdf to jpg', 'pdf to png', 'pdf ke gambar', 'pdf to picture'],
@@ -106,7 +97,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '62',
         title: 'Invoice Generator',
         description: 'Add items, taxes and discounts, then download a PDF invoice',
         href: '/tools/invoice-generator',
@@ -115,7 +105,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
-        id: '164',
         title: 'Edit PDF',
         description:
             'Edit text already in a PDF, scans too with OCR. Fill forms, redact, sign, draw, and reorder pages.',
@@ -135,7 +124,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '67',
         title: 'Sign PDF',
         description: 'Draw, type or upload a signature and place it on your PDF in the browser.',
         keywords: ['sign', 'signature', 'tanda tangan', 'esign', 'sign document'],
@@ -145,7 +133,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '102',
         title: 'Crop PDF',
         description: 'Hide margins or headers by cropping the visible page area of a PDF',
         keywords: ['trim margins', 'potong halaman pdf'],
@@ -155,7 +142,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '215',
         title: 'Searchable PDF',
         description: 'Add an OCR text layer to scanned PDFs',
         keywords: ['ocr pdf', 'make pdf searchable', 'scan to text pdf'],
@@ -165,7 +151,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '169',
         title: 'Redact PDF',
         description: 'Remove names, numbers and other private text from a PDF so it cannot be copied back out',
         keywords: [
@@ -182,7 +167,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '3',
         title: 'PDF to Word',
         description: 'Convert PDF to editable Word, keeping text styles and tables',
         keywords: ['ocr', 'pdf to docx', 'ubah pdf ke word', 'convert pdf to word', 'pdf ke word'],
@@ -191,7 +175,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
-        id: '4',
         title: 'Word to PDF',
         description: 'Convert DOCX documents to PDF, or print them to PDF with selectable text.',
         keywords: ['docx to pdf', 'word ke pdf', 'ubah word ke pdf'],
@@ -200,7 +183,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
-        id: '139',
         title: 'Compare PDF',
         description: 'Compare two PDFs with an overlay and pixel-level differences',
         keywords: ['diff pdf', 'bandingkan pdf'],
@@ -210,7 +192,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
-        id: '138',
         title: 'Stamp PDF',
         description: 'Add approval, date, checklist or note stamps to a PDF',
         keywords: ['stamp', 'cap', 'approved stamp', 'paraf'],
@@ -220,7 +201,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
-        id: '167',
         title: 'Add Page Numbers to PDF',
         description: 'Page numbers, headers, footers and Bates numbers on a PDF',
         keywords: ['page numbers', 'nomor halaman', 'header footer', 'bates numbering', 'add date to pdf'],
@@ -230,7 +210,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
-        id: '168',
         title: 'Watermark PDF',
         description: 'Add a text or image watermark to every page of a PDF',
         keywords: ['watermark', 'tanda air', 'confidential', 'draft', 'logo on pdf'],
@@ -240,7 +219,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
-        id: '140',
         title: 'PDF Reader (AI Gestures)',
         description: 'Read PDFs and turn pages with hand gestures',
         href: '/tools/pdf-reader',
@@ -250,7 +228,6 @@ export const TOOLS: ToolData[] = [
     },
 
     {
-        id: '103',
         title: 'Document to Markdown',
         description: 'Convert PDF, Word, Excel and other files to Markdown',
         keywords: ['pdf to markdown', 'docx to markdown', 'word to markdown', 'convert document'],
@@ -262,7 +239,6 @@ export const TOOLS: ToolData[] = [
     },
 
     {
-        id: '163',
         title: 'Normalize PDF Size',
         description:
             'Standardize all PDF pages to a uniform size (e.g., A4). Perfect for scanned documents with uneven page dimensions.',
@@ -273,7 +249,6 @@ export const TOOLS: ToolData[] = [
     },
 
     {
-        id: '7',
         title: 'ZIP Extractor',
         description: 'Open a ZIP and download single files or all of them',
         keywords: ['unzip', 'extract zip', 'buka zip'],
@@ -283,7 +258,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
-        id: '215',
         title: 'Archive Extractor',
         description: 'Open RAR, 7z, TAR and ZIP files and take out one file or all of them',
         keywords: ['unrar', 'open rar file', 'extract 7z', 'tar.gz', 'buka rar'],
@@ -297,7 +271,6 @@ export const TOOLS: ToolData[] = [
     // IMAGE TOOLS (Tier 1 - High Traffic)
     // =====================================================
     {
-        id: '63',
         title: 'Remove Background',
         description: 'Cut out the subject of a photo on your device, then edit or replace the background.',
         keywords: [
@@ -316,7 +289,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
-        id: '176',
         title: 'File Encryptor',
         description: 'Encrypt and decrypt files in the open age format, with a passphrase or public keys',
         keywords: [
@@ -335,7 +307,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'security-privacy',
     },
     {
-        id: '174',
         title: 'AI Image Upscaler',
         description: 'Enlarge photos and drawings 2× or 4× with an AI model on your device',
         keywords: [
@@ -354,7 +325,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
-        id: '175',
         title: 'Screenshot Beautifier',
         description: 'Frame screenshots on a background and hide emails and keys before you share',
         keywords: [
@@ -377,7 +347,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
-        id: '177',
         title: 'AI Object Eraser',
         description: 'Paint over a person, object or blemish and have it filled in, on your device',
         keywords: [
@@ -396,7 +365,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
-        id: '8',
         title: 'Image Compressor',
         description: 'Shrink JPG, PNG and WebP files in batches',
         keywords: [
@@ -413,7 +381,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
-        id: '172',
         title: 'Video Editor',
         description: 'Trim losslessly, crop, rotate, change speed and mute a video',
         keywords: [
@@ -433,7 +400,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
-        id: '100',
         title: 'Video Compressor',
         description: 'Re-encode video to H.264 at your resolution and quality',
         keywords: ['kompres video', 'compress video', 'reduce video size', 'perkecil video'],
@@ -443,7 +409,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
-        id: '162',
         title: 'Video Downloader',
         description: 'Build the yt-dlp command to save YouTube, Instagram and TikTok videos',
         keywords: ['download video'],
@@ -453,7 +418,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
-        id: '11',
         title: 'Image Converter',
         description: 'Convert JPG, PNG, WebP, AVIF, JPEG XL, GIF, TIFF, HEIC and more',
         keywords: [
@@ -474,7 +438,6 @@ export const TOOLS: ToolData[] = [
         slug: 'image-converter',
     },
     {
-        id: '210',
         title: 'Image to SVG',
         description: 'Trace PNG and JPG pictures into vector files',
         href: '/tools/image-to-svg',
@@ -483,7 +446,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
-        id: '12',
         title: 'Favicon Generator',
         description: 'Make favicon.ico, PNG icons, a manifest and HTML tags from one logo',
         href: '/tools/favicon-generator',
@@ -491,7 +453,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
-        id: '13',
         title: 'Image to Base64',
         description: 'Turn an image into a Base64 data URI, plus ready-made HTML and CSS snippets.',
         keywords: ['image base64', 'gambar ke base64'],
@@ -507,7 +468,6 @@ export const TOOLS: ToolData[] = [
     //     categoryId: 'media-images',
     // },
     {
-        id: '15',
         title: 'Collage Maker',
         description: 'Split images into 2–20 seamless 1080 px slides',
         href: '/tools/instagram-carousel',
@@ -520,7 +480,6 @@ export const TOOLS: ToolData[] = [
     // QR CODE & BARCODE
     // =====================================================
     {
-        id: '16',
         title: 'QR Code Generator',
         description: 'QR codes with logo, colours and frames, as PNG or SVG',
         keywords: ['qr', 'buat qr'],
@@ -531,7 +490,6 @@ export const TOOLS: ToolData[] = [
     },
 
     {
-        id: '18',
         title: 'Barcode Generator',
         description: 'EAN, UPC, Code 128 and other barcodes with check digits',
         href: '/tools/barcode-generator',
@@ -542,7 +500,6 @@ export const TOOLS: ToolData[] = [
     // IMAGE TOOLS - Tambahan
     // =====================================================
     {
-        id: '66',
         title: 'Image Crop & Rotate',
         description: 'Crop with aspect presets, rotate and straighten, and export at the original resolution.',
         keywords: ['crop image', 'potong gambar', 'rotate image', 'putar gambar'],
@@ -552,7 +509,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '72',
         title: 'Video to GIF Converter',
         description: 'Trim a clip and turn it into an optimised looping GIF in the browser.',
         keywords: ['gif maker', 'video ke gif', 'mp4 to gif'],
@@ -562,7 +518,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '200',
         title: 'Video Telemetry Map',
         description: 'Play drone or action camera video beside its GPS route, altitude and speed',
         keywords: ['dji srt viewer', 'gopro gps map', 'gpx video sync', 'drone flight map'],
@@ -572,7 +527,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '170',
         title: 'Audio Editor',
         description: 'Trim, join, reduce noise and set loudness, then save as MP3, WAV, M4A, Ogg or FLAC',
         keywords: [
@@ -591,7 +545,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '202',
         title: 'Reverb & Echo',
         description: 'Add a grand reverb or echo to a voice, song or video, adjust it while it plays, then save',
         keywords: [
@@ -612,7 +565,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '203',
         title: 'Add Subtitles to Video',
         description: 'Transcribe a video into captions on your device, edit them, and burn them in or save SRT',
         keywords: [
@@ -631,7 +583,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '171',
         title: 'Extract Audio from Video',
         description: 'Take the sound out of a video and save it as MP3, M4A, WAV, Ogg or FLAC',
         keywords: ['video to mp3', 'mp4 to mp3', 'convert video to audio', 'ambil audio dari video', 'video ke mp3'],
@@ -641,7 +592,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '17',
         title: 'QR Code Reader',
         description: 'Scan QR codes from the camera, an uploaded image or the clipboard.',
         keywords: ['scan qr', 'baca qr'],
@@ -650,7 +600,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
-        id: '9',
         title: 'Image Resizer',
         description: 'Resize by pixels with aspect lock and optional crop, exported in the source format.',
         keywords: [
@@ -666,7 +615,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
-        id: '127',
         title: 'Screen Recorder',
         description: 'Record a screen, window or tab with audio',
         keywords: ['rekam layar', 'record screen'],
@@ -676,7 +624,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '141',
         title: 'Running Text / Marquee Display',
         description: 'Show scrolling text full screen with custom colors, blink and flash effects.',
         href: '/tools/running-text',
@@ -685,7 +632,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
-        id: '136',
         title: 'Sound Recorder',
         description: 'Record from your microphone and download WebM or M4A',
         keywords: ['rekam suara', 'voice recorder', 'record audio'],
@@ -695,7 +641,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '209',
         title: 'Photo Renamer',
         description: 'Batch rename photos by the date they were taken',
         keywords: ['rename photos by date', 'exif rename'],
@@ -705,7 +650,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '216',
         title: 'Duplicate Photo Finder',
         description: 'Find repeated and look-alike photos in a folder',
         href: '/tools/duplicate-photo-finder',
@@ -714,7 +658,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
-        id: '135',
         title: 'EXIF Viewer',
         description: 'Read camera, date, GPS and other data stored in photos',
         keywords: ['photo metadata', 'exif data'],
@@ -724,7 +667,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '165',
         title: 'Image to Text',
         description: 'Read the text in a photo, screenshot or scan and copy it',
         keywords: ['ocr', 'extract text from image', 'screenshot to text', 'scan to text'],
@@ -737,7 +679,6 @@ export const TOOLS: ToolData[] = [
     // SECURITY & PRIVACY TOOLS
     // =====================================================
     {
-        id: '161',
         title: 'Metadata Editor',
         description: 'Edit or remove metadata in PDF, Office and JPEG files',
         keywords: ['remove exif', 'edit metadata', 'hapus metadata'],
@@ -747,7 +688,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '19',
         title: 'Password Generator',
         description: 'Generate secure passwords with custom complexity rules.',
         href: '/tools/password-generator',
@@ -756,7 +696,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'security-privacy',
     },
     {
-        id: '20',
         title: 'Hash Generator',
         description: 'Generate MD5, SHA-256, bcrypt, and other hash values from text.',
         href: '/tools/hash-generator',
@@ -764,7 +703,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'security-privacy',
     },
     {
-        id: '21',
         title: 'UUID Generator',
         description: 'Generate unique UUIDs/GUIDs in v1 through v7 formats.',
         href: '/tools/uuid-generator',
@@ -773,7 +711,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'security-privacy',
     },
     {
-        id: '22',
         title: 'Base64 Encoder',
         description: 'Encode and decode Base64 strings and files.',
         href: '/tools/base64-encoder',
@@ -782,7 +719,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'security-privacy',
     },
     {
-        id: '157',
         title: 'Binary Converter',
         description: 'Convert text to binary code and decode binary strings back to text.',
         href: '/tools/binary-converter',
@@ -791,7 +727,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'security-privacy',
     },
     {
-        id: '24',
         title: 'JWT Debugger',
         description: 'Decode, verify and generate JSON Web Tokens',
         href: '/tools/jwt-debugger',
@@ -800,7 +735,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '25',
         title: '2FA TOTP Authenticator',
         description: 'Generate 2FA codes from a secret key or QR code',
         href: '/tools/totp-authenticator',
@@ -809,7 +743,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'security-privacy',
     },
     {
-        id: '130',
         title: 'Checksum Checker',
         description: 'Check files against MD5, SHA-1, SHA-256, SHA-512 or CRC32',
         href: '/tools/checksum-checker',
@@ -822,7 +755,6 @@ export const TOOLS: ToolData[] = [
     // DEVELOPER TOOLS
     // =====================================================
     {
-        id: '26',
         title: 'JSON Formatter',
         description: 'Format, validate, and beautify JSON data with syntax highlighting.',
         href: '/tools/json-formatter',
@@ -831,7 +763,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '27',
         title: 'JSON to CSV',
         description: 'Convert JSON data to CSV format for spreadsheets.',
         keywords: ['json ke csv', 'convert json'],
@@ -841,7 +772,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '173',
         title: 'CSV Editor and SQL Studio',
         description: 'Open big CSV, Excel, JSON and Parquet files, clean them, query with SQL, export',
         keywords: [
@@ -863,7 +793,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '207',
         title: 'SQLite Viewer',
         description: 'Open .db files, run SQL and export CSV',
         href: '/tools/sqlite-viewer',
@@ -872,7 +801,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '28',
         title: 'HTML Formatter',
         description: 'Format and beautify HTML code with proper indentation.',
         href: '/tools/html-formatter',
@@ -880,7 +808,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '57',
         title: 'Countdown Timer',
         description: 'Count down a set duration or to a date and time, with an alarm and fullscreen view.',
         href: '/tools/timer',
@@ -889,7 +816,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '147',
         title: 'Data Checker',
         description: 'Mark CSV or Excel records valid or invalid, then export',
         href: '/tools/data-checker',
@@ -898,7 +824,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '148',
         title: 'Data Verifier',
         description: 'Find mismatched and missing records between two data sheets',
         href: '/tools/data-verifier',
@@ -907,7 +832,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '61',
         title: 'Pomodoro Timer',
         description: 'Alternate focus sessions and short or long breaks with adjustable lengths and alerts.',
         href: '/tools/pomodoro-timer',
@@ -917,7 +841,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '33',
         title: 'Markdown Editor',
         description: 'Edit and preview Markdown with live rendering.',
         href: '/tools/markdown-editor',
@@ -926,7 +849,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '29',
         title: 'CSS Minifier',
         description: 'Minify CSS code to reduce file size.',
         href: '/tools/css-minifier',
@@ -935,7 +857,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '30',
         title: 'JavaScript Minifier',
         description: 'Minify JavaScript code to reduce file size.',
         href: '/tools/js-minifier',
@@ -944,7 +865,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '131',
         title: 'SVG Optimizer',
         description: 'Shrink SVG files by removing metadata and redundant data',
         href: '/tools/svg-optimizer',
@@ -953,7 +873,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '31',
         title: 'Regex Tester',
         description: 'Test and debug regular expressions with live matching.',
         href: '/tools/regex-tester',
@@ -961,7 +880,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '32',
         title: 'Unix Timestamp',
         description: 'Convert between Unix timestamps and human-readable dates.',
         href: '/tools/unix-timestamp',
@@ -970,7 +888,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '34',
         title: 'Diff Checker',
         description: 'Compare two texts or code snippets and highlight differences.',
         href: '/tools/diff-checker',
@@ -978,7 +895,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '35',
         title: 'HTML Entity Encoder',
         description: 'Encode and decode HTML entities.',
         href: '/tools/html-entity-encoder',
@@ -987,7 +903,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '108',
         title: 'SQL Formatter',
         description: 'Format and beautify SQL queries with support for multiple dialects.',
         href: '/tools/sql-formatter',
@@ -996,7 +911,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '134',
         title: 'YAML Validator',
         description: 'Validate and format YAML, or convert to and from JSON',
         href: '/tools/yaml-validator',
@@ -1005,7 +919,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '208',
         title: 'XML Formatter',
         description: 'Format, minify and validate XML, with the line of the first error',
         keywords: ['xml validator', 'xml beautifier', 'xml minifier', 'rapikan xml'],
@@ -1016,7 +929,6 @@ export const TOOLS: ToolData[] = [
     },
 
     {
-        id: '214',
         title: 'Token Counter',
         description: 'Count LLM tokens in your text and see where each one starts',
         keywords: ['llm token counter', 'tiktoken', 'gpt tokens', 'hitung token'],
@@ -1030,7 +942,6 @@ export const TOOLS: ToolData[] = [
     // DESIGN & COLOR TOOLS
     // =====================================================
     {
-        id: '36',
         title: 'Color Picker',
         description: 'Pick colours and convert HEX, RGB, HSL, HSV, CMYK and OKLCH',
         href: '/tools/color-picker',
@@ -1038,7 +949,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'design-tools',
     },
     {
-        id: '37',
         title: 'Color Palette Generator',
         description: 'Generate harmonious color palettes for your designs.',
         href: '/tools/color-palette',
@@ -1047,7 +957,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'design-tools',
     },
     {
-        id: '38',
         title: 'Gradient Generator',
         description: 'Create CSS gradients with draggable color stops and copy the code.',
         href: '/tools/gradient-generator',
@@ -1056,7 +965,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'design-tools',
     },
     {
-        id: '145',
         title: 'Keyframe Animation Generator',
         description: 'Create CSS keyframe animations visually with live preview and instant code export.',
         href: '/tools/keyframe-animation-generator',
@@ -1065,7 +973,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'design-tools',
     },
     {
-        id: '146',
         title: 'Glassmorphism Generator',
         description: 'Create glassmorphism effects with live preview and CSS code export.',
         href: '/tools/glassmorphism-generator',
@@ -1074,7 +981,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'design-tools',
     },
     {
-        id: '39',
         title: 'Contrast Checker',
         description: 'Check color contrast ratio for accessibility (WCAG).',
         href: '/tools/contrast-checker',
@@ -1087,7 +993,6 @@ export const TOOLS: ToolData[] = [
     // TEXT & WRITING TOOLS
     // =====================================================
     {
-        id: '60',
         title: 'Speech to Text',
         description: 'Transcribe audio or video to TXT or SRT on your device',
         keywords: [
@@ -1106,7 +1011,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'text-utilities',
     },
     {
-        id: '201',
         title: 'Meeting Notes',
         description:
             'Record a meeting or open an audio or video file to get a transcript, speakers, notes and a mind map on your device',
@@ -1127,7 +1031,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'text-utilities',
     },
     {
-        id: '137',
         title: 'Teleprompter',
         description: 'Scroll a script at a steady speed or read it section by section, with mirror mode.',
         href: '/tools/teleprompter',
@@ -1136,7 +1039,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'text-utilities',
     },
     {
-        id: '40',
         title: 'Lorem Ipsum Generator',
         description: 'Generate placeholder text in various formats and lengths.',
         href: '/tools/lorem-ipsum',
@@ -1144,7 +1046,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'text-utilities',
     },
     {
-        id: '41',
         title: 'Word Counter',
         description: 'Count words, characters, sentences, and paragraphs.',
         keywords: ['hitung kata', 'character count'],
@@ -1154,7 +1055,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'text-utilities',
     },
     {
-        id: '42',
         title: 'Case Converter',
         description: 'Convert text between uppercase, lowercase, title case, and more.',
         keywords: ['uppercase', 'lowercase', 'huruf besar', 'huruf kecil'],
@@ -1164,7 +1064,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'text-utilities',
     },
     {
-        id: '142',
         title: 'Text Replace',
         description: 'Find and replace text, with regex support',
         href: '/tools/text-replace',
@@ -1173,7 +1072,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'text-utilities',
     },
     {
-        id: '154',
         title: 'Text Affixer',
         description: 'Add prefixes and suffixes to each line or an entire text block.',
         href: '/tools/text-affixer',
@@ -1182,7 +1080,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'text-utilities',
     },
     {
-        id: '152',
         title: 'ASCII Table Generator',
         description: 'Turn CSV, TSV or other delimited text into ASCII, Unicode box or Markdown tables.',
         href: '/tools/ascii-table-generator',
@@ -1191,7 +1088,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'text-utilities',
     },
     {
-        id: '143',
         title: 'Morse Code Encoder & Decoder',
         description: 'Convert text to Morse code and back',
         href: '/tools/morse-code',
@@ -1201,7 +1097,6 @@ export const TOOLS: ToolData[] = [
     },
     // Text GitMerge removed - redundant with Diff Checker
     {
-        id: '43',
         title: 'Text Cleaner',
         description: 'Remove extra spaces, duplicate lines, and clean up messy text.',
         href: '/tools/text-cleaner',
@@ -1209,7 +1104,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'text-utilities',
     },
     {
-        id: '44',
         title: 'Slug Generator',
         description: 'Generate URL-friendly slugs from text.',
         href: '/tools/slug-generator',
@@ -1217,7 +1111,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'text-utilities',
     },
     {
-        id: '45',
         title: 'Text to Speech',
         description:
             "Read text aloud with your browser's voices, or with natural English voices that run on your device.",
@@ -1231,7 +1124,6 @@ export const TOOLS: ToolData[] = [
     // WEB & SEO TOOLS
     // =====================================================
     {
-        id: '47',
         title: 'Meta Tag Generator',
         description: 'Generate SEO, Open Graph and X card meta tags with search and social previews.',
         href: '/tools/meta-tag-generator',
@@ -1239,7 +1131,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'web-seo',
     },
     {
-        id: '48',
         title: 'Sitemap Generator',
         description: 'Generate XML sitemaps for search engines.',
         href: '/tools/sitemap-generator',
@@ -1247,7 +1138,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'web-seo',
     },
     {
-        id: '49',
         title: 'Robots.txt Generator',
         description: 'Create robots.txt files for search engine crawlers.',
         href: '/tools/robots-txt-generator',
@@ -1259,7 +1149,6 @@ export const TOOLS: ToolData[] = [
     // DATA & CALCULATION TOOLS
     // =====================================================
     {
-        id: '70',
         title: 'Scientific Calculator',
         description: 'Trigonometry, logarithms, exponents, memory and history',
         href: '/tools/scientific-calculator',
@@ -1267,7 +1156,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'calculators',
     },
     {
-        id: '52',
         title: 'Unit Converter',
         description: 'Convert length, weight, temperature, volume, data and other units.',
         keywords: ['konversi satuan', 'convert units'],
@@ -1276,7 +1164,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'calculators',
     },
     {
-        id: '206',
         title: 'Loan Calculator',
         description: 'Monthly payment and amortization table',
         href: '/tools/loan-calculator',
@@ -1285,7 +1172,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'calculators',
     },
     {
-        id: '53',
         title: 'Discount Calculator',
         description: 'Final price after discounts and tax',
         href: '/tools/discount-calculator',
@@ -1293,7 +1179,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'calculators',
     },
     {
-        id: '153',
         title: 'Percentage Calculator',
         description: 'Percentages, totals and percent change',
         href: '/tools/percentage-calculator',
@@ -1302,7 +1187,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'calculators',
     },
     {
-        id: '205',
         title: 'Roman Numeral Converter',
         description: 'Numbers to Roman numerals and back',
         href: '/tools/roman-numeral-converter',
@@ -1311,7 +1195,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'calculators',
     },
     {
-        id: '151',
         title: 'Aspect Ratio Calculator',
         description: 'Simplify ratios and resize images, videos, and layouts while preserving proportions.',
         href: '/tools/aspect-ratio-calculator',
@@ -1320,7 +1203,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'calculators',
     },
     {
-        id: '54',
         title: 'Age Calculator',
         description: 'Exact age on any date and days until your next birthday',
         href: '/tools/age-calculator',
@@ -1329,7 +1211,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'calculators',
     },
     {
-        id: '93',
         title: 'Date Calculator',
         description: 'Count days between dates, or add and subtract time',
         href: '/tools/date-calculator',
@@ -1338,7 +1219,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'calculators',
     },
     {
-        id: '160',
         title: 'Time Calculator',
         description: 'Time differences, plus adding and subtracting durations',
         href: '/tools/time-calculator',
@@ -1347,7 +1227,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'calculators',
     },
     {
-        id: '149',
         title: 'Event Timekeeper',
         description: 'Event countdown with focus mode and CSV or Excel import',
         href: '/tools/event-timekeeper',
@@ -1356,7 +1235,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'calculators',
     },
     {
-        id: '144',
         title: 'Matrix Calculator',
         description: 'Matrix arithmetic, inverse, row reduction and rank',
         href: '/tools/matrix-calculator',
@@ -1365,7 +1243,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'calculators',
     },
     {
-        id: '55',
         title: 'BMI Calculator',
         description: 'Calculate adult Body Mass Index and weight category in metric or imperial units.',
         href: '/tools/bmi-calculator',
@@ -1373,7 +1250,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'calculators',
     },
     {
-        id: '101',
         title: 'Split Bill Calculator',
         description: 'Split a bill by item with tax, service and discounts',
         href: '/tools/split-bill',
@@ -1386,7 +1262,6 @@ export const TOOLS: ToolData[] = [
     // SECURITY & PRIVACY - Tambahan
     // =====================================================
     {
-        id: '68',
         title: 'Password Strength Checker',
         description: 'Analyze password security and get improvement suggestions.',
         href: '/tools/password-strength',
@@ -1397,7 +1272,6 @@ export const TOOLS: ToolData[] = [
     },
     // Random String merged into Password Generator (similar intent)
     {
-        id: '97',
         title: 'Text Encryptor',
         description: 'Encrypt and decrypt text with AES-256-GCM or OpenPGP, right in your browser.',
         href: '/tools/text-encryptor',
@@ -1405,7 +1279,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'security-privacy',
     },
     {
-        id: '71',
         title: 'HMAC Generator',
         description: 'Generate HMAC signatures for API authentication and data verification.',
         href: '/tools/hmac-generator',
@@ -1415,7 +1288,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'security-privacy',
     },
     {
-        id: '46',
         title: 'Image Steganography',
         description: 'Hide a text message (any language) inside a PNG and reveal it again.',
         href: '/tools/image-steganography',
@@ -1428,7 +1300,6 @@ export const TOOLS: ToolData[] = [
     // NETWORK & UTILITY (High Traffic)
     // =====================================================
     {
-        id: '94',
         title: 'My IP Address',
         description: 'Look up your public IP address, location and provider through third-party services.',
         href: '/tools/my-ip-address',
@@ -1436,7 +1307,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'web-seo',
     },
     {
-        id: '95',
         title: 'Internet Speed Test',
         description: "Test download, upload, ping and jitter against Cloudflare's speed servers.",
         href: '/tools/speed-test',
@@ -1444,7 +1314,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'web-seo',
     },
     {
-        id: '96',
         title: 'WiFi QR Code Generator',
         description: 'Make a QR code that joins a WiFi network when scanned.',
         href: '/tools/wifi-qr-code',
@@ -1460,7 +1329,6 @@ export const TOOLS: ToolData[] = [
     // DESIGN TOOLS - Tambahan
     // =====================================================
     {
-        id: '73',
         title: 'Box Shadow Generator',
         description: 'Create CSS box shadows with visual editor and copy code.',
         href: '/tools/box-shadow',
@@ -1469,7 +1337,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'design-tools',
     },
     {
-        id: '74',
         title: 'Border Radius Generator',
         description: 'Generate CSS border radius, including elliptical corners, with live preview.',
         href: '/tools/border-radius',
@@ -1478,7 +1345,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'design-tools',
     },
     {
-        id: '75',
         title: 'CSS Triangle Generator',
         description: 'Create CSS triangles and arrows without images.',
         href: '/tools/css-triangle',
@@ -1487,7 +1353,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'design-tools',
     },
     {
-        id: '211',
         title: 'Font Subsetter',
         description: 'Shrink fonts and convert them to WOFF2',
         href: '/tools/font-subsetter',
@@ -1496,7 +1361,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'design-tools',
     },
     {
-        id: '76',
         title: 'Font Pairing Tool',
         description: 'Preview Google Font pairings and export the CSS.',
         href: '/tools/font-pairing',
@@ -1505,7 +1369,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'design-tools',
     },
     {
-        id: '77',
         title: 'Color Blindness Simulator',
         description: 'Test your designs for different types of color blindness.',
         href: '/tools/color-blindness',
@@ -1514,7 +1377,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'design-tools',
     },
     {
-        id: '78',
         title: 'CSS Flexbox Generator',
         description: 'Visual flexbox layout generator with code export.',
         href: '/tools/flexbox-generator',
@@ -1522,7 +1384,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'design-tools',
     },
     {
-        id: '150',
         title: 'Screen Ruler',
         description: 'Measure screenshots and screen captures with rulers and boxes',
         href: '/tools/screen-ruler',
@@ -1535,7 +1396,6 @@ export const TOOLS: ToolData[] = [
     // TEXT UTILITIES - Tambahan
     // =====================================================
     {
-        id: '79',
         title: 'Text Reverser',
         description: 'Reverse characters, words or lines',
         href: '/tools/text-reverser',
@@ -1548,7 +1408,6 @@ export const TOOLS: ToolData[] = [
     // WEB & SEO - Tambahan
     // =====================================================
     {
-        id: '110',
         title: 'URL Encoder / Decoder',
         description: 'Encode or decode URLs. Convert special characters to safer URL formats.',
         href: '/tools/url-encoder',
@@ -1557,7 +1416,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '82',
         title: 'Schema Markup Generator',
         description: 'Create JSON-LD structured data for search engines.',
         href: '/tools/schema-generator',
@@ -1565,7 +1423,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'web-seo',
     },
     {
-        id: '84',
         title: 'UTM Builder',
         description: 'Create UTM tracking parameters for campaign URLs.',
         href: '/tools/utm-builder',
@@ -1573,7 +1430,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'web-seo',
     },
     {
-        id: '85',
         title: 'Link Shortener',
         description: 'Shorten links on Xenkio with an optional custom alias, then edit or delete them later.',
         href: '/tools/link-shortener',
@@ -1581,7 +1437,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'web-seo',
     },
     {
-        id: '86',
         title: 'HTTP Status Code Checker',
         description: 'Check a URL’s status code, redirects and headers',
         href: '/tools/http-status-checker',
@@ -1589,7 +1444,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'web-seo',
     },
     {
-        id: '87',
         title: 'DNS Lookup',
         description: 'Look up DNS records over Cloudflare DNS over HTTPS',
         href: '/tools/dns-lookup',
@@ -1597,7 +1451,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'web-seo',
     },
     {
-        id: '159',
         title: 'IPv4 Subnet Calculator',
         description: 'Subnet masks, CIDR ranges and usable IPv4 hosts',
         href: '/tools/ipv4-subnet-calculator',
@@ -1606,7 +1459,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'web-seo',
     },
     {
-        id: '126',
         title: 'User Agent Checker',
         description: 'Read browser, OS, device and engine from a user agent',
         href: '/tools/user-agent-checker',
@@ -1623,7 +1475,6 @@ export const TOOLS: ToolData[] = [
     // DEVELOPER TOOLS - Time Complexity Calculator
     // =====================================================
     {
-        id: '128',
         title: 'Tree Visualizer',
         description: 'Build binary trees and step through traversals',
         href: '/tools/tree-visualizer',
@@ -1636,7 +1487,6 @@ export const TOOLS: ToolData[] = [
     // DEVELOPER TOOLS - Time Complexity Calculator
     // =====================================================
     {
-        id: '121',
         title: 'Time Complexity Calculator',
         description: 'Estimate Big O time and space from your code',
         href: '/tools/time-complexity-calculator',
@@ -1649,7 +1499,6 @@ export const TOOLS: ToolData[] = [
     // DEVELOPER TOOLS - Crontab Generator
     // =====================================================
     {
-        id: '112',
         title: 'Crontab Generator',
         description: 'Build cron expressions visually or parse existing ones into human-readable schedules.',
         href: '/tools/crontab-generator',
@@ -1658,7 +1507,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '113',
         title: 'Instant Visualizer',
         description: 'Paste or upload CSV or Excel data and get charts and summary figures.',
         href: '/tools/instant-visualizer',
@@ -1672,7 +1520,6 @@ export const TOOLS: ToolData[] = [
     // MEDIA & IMAGES - Face Anonymizer
     // =====================================================
     {
-        id: '124',
         title: 'Face Anonymizer',
         description: 'Find faces and blur or pixelate them',
         keywords: ['blur face', 'blur wajah', 'sensor wajah', 'hide faces'],
@@ -1684,7 +1531,6 @@ export const TOOLS: ToolData[] = [
     // DEVELOPER TOOLS - HTML Viewer
     // =====================================================
     {
-        id: '117',
         title: 'HTML Viewer',
         description: 'Preview HTML, CSS and JavaScript as you type',
         href: '/tools/html-viewer',
@@ -1696,7 +1542,6 @@ export const TOOLS: ToolData[] = [
     // MEDIA & IMAGES - Image Annotator
     // =====================================================
     {
-        id: '125',
         title: 'Image Annotator',
         description: 'Draw arrows, shapes and text, and pixelate sensitive areas on a screenshot or photo.',
         keywords: ['annotate image', 'mark up image', 'tambah teks gambar'],
@@ -1706,7 +1551,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
-        id: '204',
         title: 'Music Remover',
         description: 'Remove background music from audio and video files in your browser, keeping speech clear.',
         keywords: [
@@ -1726,7 +1570,6 @@ export const TOOLS: ToolData[] = [
     // DEVELOPER TOOLS - P2P Local Data Transfer
     // =====================================================
     {
-        id: '120',
         title: 'P2P Local Data Transfer',
         description: 'Send text and files browser to browser over WebRTC',
         href: '/tools/p2p-share',
@@ -1738,7 +1581,6 @@ export const TOOLS: ToolData[] = [
     // CALCULATORS - Hypothesis Test
     // =====================================================
     {
-        id: '122',
         title: 'Statistical Hypothesis Test',
         description: 't-test, z-test, chi-square, ANOVA and correlation',
         href: '/tools/hypothesis-test',
@@ -1750,7 +1592,6 @@ export const TOOLS: ToolData[] = [
     // DEVELOPER TOOLS - Chmod Calculator
     // =====================================================
     {
-        id: '129',
         title: 'Chmod Calculator',
         description: 'Convert Unix permissions between octal and symbolic',
         href: '/tools/chmod-calculator',
@@ -1759,7 +1600,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '133',
         title: 'UUID Collision Calculator',
         description: 'Collision odds for UUID, ULID and NanoID',
         href: '/tools/uuid-collision-calculator',
@@ -1771,7 +1611,6 @@ export const TOOLS: ToolData[] = [
     // TEXT UTILITIES - Unicode Analyzer
     // =====================================================
     {
-        id: '132',
         title: 'Unicode Analyzer',
         description: 'Code points, UTF-8 bytes and invisible characters',
         href: '/tools/unicode-analyzer',
@@ -1780,7 +1619,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'text-utilities',
     },
     {
-        id: '155',
         title: 'Linebreak Swap',
         description: 'Split text into lines or join lines into one',
         href: '/tools/linebreak-swap',
@@ -1789,7 +1627,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'text-utilities',
     },
     {
-        id: '156',
         title: 'Text Sorter & Duplicate Remover',
         description: 'Sort lines or remove duplicate lines while keeping their order',
         keywords: [
@@ -1805,7 +1642,6 @@ export const TOOLS: ToolData[] = [
         categoryId: 'text-utilities',
     },
     {
-        id: '158',
         title: 'Line Numberer',
         description: 'Add or remove line numbers',
         href: '/tools/line-numberer',

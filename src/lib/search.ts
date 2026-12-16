@@ -37,10 +37,10 @@ export function searchTools(query: string, limit = 6): ToolData[] {
     for (const part of parts) {
         for (const { item, score = 1 } of fuse.search(part)) {
             if (part.length <= SHORT_WORD && !hasWord(item, part)) continue;
-            const entry = found.get(item.id) ?? { tool: item, words: 0, score: 0 };
+            const entry = found.get(item.slug) ?? { tool: item, words: 0, score: 0 };
             entry.words += part.includes(' ') ? 2 : 1;
             entry.score += score;
-            found.set(item.id, entry);
+            found.set(item.slug, entry);
         }
     }
     // Typing a tool's name must put that tool first, filler words included ("word to pdf").

@@ -111,7 +111,7 @@ function Folder({ activeCategory }: { activeCategory: string | undefined }) {
                         )}
                         <ul className="min-h-0 overflow-y-auto overscroll-contain px-2 [scrollbar-width:thin]">
                             {column.tools.map((tool) => (
-                                <li key={tool.id} data-row>
+                                <li key={tool.slug} data-row>
                                     <Link
                                         href={tool.href}
                                         className="flex min-h-10 items-center gap-3 rounded-lg px-2 py-1 text-[0.9375rem] font-medium text-ink hover:bg-washi-deep"

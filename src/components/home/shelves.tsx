@@ -37,7 +37,7 @@ export function Shelves() {
                                 <h3 className="text-xl font-semibold text-ink">{category.name}</h3>
                                 <ul className="mt-3 flex-1">
                                     {tools.slice(0, 5).map((tool) => (
-                                        <li key={tool.id} className="border-b border-dashed border-gray-200">
+                                        <li key={tool.slug} className="border-b border-dashed border-gray-200">
                                             <Link
                                                 href={tool.href}
                                                 className="flex min-h-14 items-center gap-3 font-medium text-ink transition-colors hover:text-primary-700"

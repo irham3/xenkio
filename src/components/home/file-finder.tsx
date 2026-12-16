@@ -92,7 +92,7 @@ export function FileFinder() {
                                 </p>
                                 <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                                     {tools.map((tool) => (
-                                        <li key={tool.id}>
+                                        <li key={tool.slug}>
                                             <Link
                                                 href={tool.href}
                                                 onClick={(event) => {

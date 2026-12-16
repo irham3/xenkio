@@ -19,3 +19,11 @@ describe('music remover dsp', () => {
         }
     });
 });
+
+it('cross-fades any number of output channels back to the input', async () => {
+    const input = Float32Array.from({ length: 100 }, (_, i) => i / 100);
+    const out = await separateInChunks([input, input], 40, async ([left, right]) => [left, right, left, right], 30);
+
+    expect(out).toHaveLength(4);
+    out.forEach((channel) => channel.forEach((value, i) => expect(value).toBeCloseTo(input[i], 5)));
+});

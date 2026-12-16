@@ -16,7 +16,7 @@ import { ERASE_MODELS } from '@/features/object-eraser/constants';
 import type { EraseModelId } from '@/features/object-eraser/types';
 import { MEETING_REPOS } from '@/features/meeting-notes/lib/models';
 import { KOKORO_MODELS, KOKORO_REPO, KOKORO_VOICES, type KokoroSize } from '@/features/text-to-speech/kokoro';
-import { MODEL_LIST as MUSIC_MODELS, musicDownloadId } from '@/features/music-remover/constants';
+import { MODEL_LIST as MUSIC_MODELS, musicDownloadId, STEM_MODEL_LIST } from '@/features/music-remover/constants';
 import type { ModelSpec as MusicModel } from '@/features/music-remover/types';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr-languages';
 import { WHISPER_MODELS, type WhisperModelId } from '@/features/speech-to-text/constants';
@@ -197,9 +197,9 @@ const erase = (modelId: EraseModelId): DownloadItem => {
     };
 };
 
-const musicRemover = (model: MusicModel): DownloadItem => ({
+const musicRemover = (model: MusicModel, task = 'music removal'): DownloadItem => ({
     id: musicDownloadId(model.id),
-    name: `${model.label} music removal model`,
+    name: `${model.label} ${task} model`,
     purpose: model.description,
     group: 'Video and audio',
     unavailable: model.requiresWebGpu
@@ -559,7 +559,8 @@ export const DOWNLOADS: DownloadItem[] = [
     },
     whisper('fast', 'Fast speech model', 'Whisper base: recordings to text'),
     whisper('accurate', 'Accurate speech model', 'Whisper small: better with Indonesian and noisy audio'),
-    ...MUSIC_MODELS.map(musicRemover),
+    ...MUSIC_MODELS.map((model) => musicRemover(model)),
+    ...STEM_MODEL_LIST.map((model) => musicRemover(model, 'stem splitting')),
     kokoro('small'),
     kokoro('full'),
     ...NAME_DOWNLOADS,

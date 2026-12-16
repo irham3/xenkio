@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { assertDownloaded } from '@/lib/downloads';
+import { detectDevice } from '@/lib/downloads/device';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { MODEL_SPECS, musicDownloadId } from '../constants';
 import {
@@ -57,7 +58,10 @@ function triggerDownload(blob: Blob, filename: string): void {
 export function useMusicRemover() {
     const [queue, setQueue] = useState<QueueItem[]>([]);
     const [activeIndex, setActiveIndex] = useState(-1);
-    const [modelId, setModelId] = useState<MusicRemoverModelId>('kimvocal_fp16');
+    const [pickedModel, setModelId] = useState<MusicRemoverModelId | null>(null);
+    const [hasWebGpu, setHasWebGpu] = useState(false);
+    // The best model where the GPU can run it, the light one everywhere else.
+    const modelId = pickedModel ?? (hasWebGpu ? 'roformer' : 'umx');
     const [backend, setBackend] = useState<BackendMode>('wasm');
     const modelReady = useDownloaded(musicDownloadId(modelId));
 
@@ -82,6 +86,10 @@ export function useMusicRemover() {
     const timerRef = useRef<number | null>(null);
 
     const activeItem = activeIndex >= 0 ? (queue[activeIndex] ?? null) : null;
+
+    useEffect(() => {
+        void detectDevice().then((device) => setHasWebGpu(device.f16));
+    }, []);
 
     useEffect(() => {
         return () => {
@@ -460,6 +468,7 @@ export function useMusicRemover() {
         activeResult,
         modelId,
         setModelId,
+        hasWebGpu,
         backend,
         setBackend,
         modelReady,

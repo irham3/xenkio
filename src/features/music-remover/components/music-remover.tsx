@@ -34,6 +34,7 @@ export function MusicRemover() {
         activeResult,
         modelId,
         setModelId,
+        hasWebGpu,
         backend,
         setBackend,
         modelReady,
@@ -224,7 +225,11 @@ export function MusicRemover() {
                             </SelectTrigger>
                             <SelectContent>
                                 {MODEL_LIST.map((spec) => (
-                                    <SelectItem key={spec.id} value={spec.id}>
+                                    <SelectItem
+                                        key={spec.id}
+                                        value={spec.id}
+                                        disabled={spec.requiresWebGpu && !hasWebGpu}
+                                    >
                                         {spec.label}
                                     </SelectItem>
                                 ))}
@@ -236,9 +241,9 @@ export function MusicRemover() {
                     <div className="space-y-1.5">
                         <Label htmlFor="music-remover-backend">Compute Backend</Label>
                         <Select
-                            value={backend}
+                            value={selectedModel.requiresWebGpu ? 'webgpu' : backend}
                             onValueChange={(value) => setBackend(value as BackendMode)}
-                            disabled={isProcessing}
+                            disabled={isProcessing || selectedModel.requiresWebGpu}
                         >
                             <SelectTrigger id="music-remover-backend">
                                 <SelectValue />

@@ -66,6 +66,8 @@ export interface DownloadItem {
 export const FFMPEG_CORE_VERSION = '0.12.9';
 export const ORT_VERSION = '1.22.0-dev.20250409-89f8206ba4';
 export const TRANSFORMERS_VERSION = '3.8.1';
+/** The music remover's own, newer runtime. */
+export const MUSIC_ORT_VERSION = '1.31.1';
 
 /** The Chinese, Japanese and Hindi data need Tesseract's full core. */
 export const NEEDS_FULL_CORE = /\b(chi_sim|jpn|hin)\b/;
@@ -78,6 +80,14 @@ const runtimeFiles = (base: string): DownloadFile[] => [
 ];
 const ORT_RUNTIME = runtimeFiles(`${JSDELIVR}/onnxruntime-web@${ORT_VERSION}/dist/`);
 const TRANSFORMERS_RUNTIME = runtimeFiles(`${JSDELIVR}/@huggingface/transformers@${TRANSFORMERS_VERSION}/dist/`);
+
+const MUSIC_RUNTIME: DownloadFile[] = [
+    { url: `${JSDELIVR}/onnxruntime-web@${MUSIC_ORT_VERSION}/dist/ort-wasm-simd-threaded.asyncify.mjs`, bytes: 53_457 },
+    {
+        url: `${JSDELIVR}/onnxruntime-web@${MUSIC_ORT_VERSION}/dist/ort-wasm-simd-threaded.asyncify.wasm`,
+        bytes: 28_747_738,
+    },
+];
 
 const vendor = (folder: string, files: [string, number][]): DownloadFile[] =>
     files.map(([file, bytes]) => ({ url: enginePath(`/vendor/${folder}/${file}`), bytes }));
@@ -141,7 +151,10 @@ const musicRemover = (model: MusicModel): DownloadItem => ({
     name: `${model.label} music removal model`,
     purpose: model.description,
     group: 'Video and audio',
-    files: () => [{ url: model.url, bytes: model.bytes }, ...ORT_RUNTIME],
+    unavailable: model.requiresWebGpu
+        ? (device) => (device.f16 ? null : 'Needs a browser with WebGPU (16-bit)')
+        : undefined,
+    files: () => [...model.files, ...MUSIC_RUNTIME],
 });
 
 const WHISPER_TEXT: Record<WhisperModelId, [string, number][]> = {

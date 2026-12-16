@@ -1,138 +1,173 @@
-// 512-point Radix-2 FFT and 7680-point Mixed-Radix FFT (15 x 512) for GTCRN & MDX-Net.
+// STFT and chunking shared by the separation models. All FFT sizes here are powers of two.
 
-export const N_FFT_512 = 512;
-export const bitRev512 = new Uint16Array(N_FFT_512);
-const cos512 = new Float32Array(N_FFT_512 / 2);
-const sin512 = new Float32Array(N_FFT_512 / 2);
+const twiddles = new Map<number, { cos: Float32Array; sin: Float32Array }>();
 
-{
-    const bits = 9;
-    for (let i = 0; i < N_FFT_512; i++) {
-        let rev = 0;
-        for (let j = 0; j < bits; j++) {
-            if ((i >> j) & 1) rev |= 1 << (bits - 1 - j);
+function twiddle(n: number) {
+    let table = twiddles.get(n);
+    if (!table) {
+        table = { cos: new Float32Array(n / 2), sin: new Float32Array(n / 2) };
+        for (let i = 0; i < n / 2; i++) {
+            const angle = (-2 * Math.PI * i) / n;
+            table.cos[i] = Math.cos(angle);
+            table.sin[i] = Math.sin(angle);
         }
-        bitRev512[i] = rev;
+        twiddles.set(n, table);
     }
-    for (let i = 0; i < N_FFT_512 / 2; i++) {
-        const a = (-2.0 * Math.PI * i) / N_FFT_512;
-        cos512[i] = Math.cos(a);
-        sin512[i] = Math.sin(a);
-    }
+    return table;
 }
 
-export function fft512InPlace(re: Float32Array, im: Float32Array, inverse: boolean): void {
-    for (let size = 2; size <= N_FFT_512; size <<= 1) {
+/** In-place radix-2 FFT. The inverse is scaled by 1/n. */
+export function fft(re: Float32Array, im: Float32Array, inverse: boolean): void {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) {
+        let bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) {
+            const swapRe = re[i];
+            re[i] = re[j];
+            re[j] = swapRe;
+            const swapIm = im[i];
+            im[i] = im[j];
+            im[j] = swapIm;
+        }
+    }
+
+    const { cos, sin } = twiddle(n);
+    for (let size = 2; size <= n; size <<= 1) {
         const half = size >> 1;
-        const step = N_FFT_512 / size;
-        for (let i = 0; i < N_FFT_512; i += size) {
+        const step = n / size;
+        for (let i = 0; i < n; i += size) {
             for (let j = 0; j < half; j++) {
-                const k = j * step;
-                const c = cos512[k];
-                const s = inverse ? -sin512[k] : sin512[k];
-                const idx1 = i + j;
-                const idx2 = idx1 + half;
-                const tRe = re[idx2] * c - im[idx2] * s;
-                const tIm = re[idx2] * s + im[idx2] * c;
-                re[idx2] = re[idx1] - tRe;
-                im[idx2] = im[idx1] - tIm;
-                re[idx1] += tRe;
-                im[idx1] += tIm;
+                const c = cos[j * step];
+                const s = inverse ? -sin[j * step] : sin[j * step];
+                const a = i + j;
+                const b = a + half;
+                const tRe = re[b] * c - im[b] * s;
+                const tIm = re[b] * s + im[b] * c;
+                re[b] = re[a] - tRe;
+                im[b] = im[a] - tIm;
+                re[a] += tRe;
+                im[a] += tIm;
             }
         }
     }
+
     if (inverse) {
-        const inv = 1.0 / N_FFT_512;
-        for (let i = 0; i < N_FFT_512; i++) {
-            re[i] *= inv;
-            im[i] *= inv;
+        for (let i = 0; i < n; i++) {
+            re[i] /= n;
+            im[i] /= n;
         }
     }
 }
 
-export const MDX_N_FFT = 7680;
-const MDX_R = 15;
-const MDX_M = 512;
-export const MDX_HOP = 1024;
-export const MDX_DIM_F = 3072;
-export const MDX_DIM_T = 256;
-export const MDX_CHUNK_SAMPLES = (MDX_DIM_T - 1) * MDX_HOP; // 261120 (~5.92s at 44.1kHz)
-export const MDX_PAD_LEN = MDX_N_FFT / 2; // 3840
+const hann = (n: number) => Float32Array.from({ length: n }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n));
 
-const tw7680Re = new Float32Array(MDX_R * MDX_M);
-const tw7680Im = new Float32Array(MDX_R * MDX_M);
-const w15Re = new Float32Array(MDX_R * MDX_R);
-const w15Im = new Float32Array(MDX_R * MDX_R);
-
-{
-    for (let n1 = 0; n1 < MDX_R; n1++) {
-        for (let k2 = 0; k2 < MDX_M; k2++) {
-            const a = (-2.0 * Math.PI * n1 * k2) / MDX_N_FFT;
-            tw7680Re[n1 * MDX_M + k2] = Math.cos(a);
-            tw7680Im[n1 * MDX_M + k2] = Math.sin(a);
-        }
-    }
-    for (let k1 = 0; k1 < MDX_R; k1++) {
-        for (let n1 = 0; n1 < MDX_R; n1++) {
-            const a = (-2.0 * Math.PI * k1 * n1) / MDX_R;
-            w15Re[k1 * MDX_R + n1] = Math.cos(a);
-            w15Im[k1 * MDX_R + n1] = Math.sin(a);
-        }
-    }
+/** Complex bins of one signal, stored as `frame * bins + bin`. */
+export interface Spectrogram {
+    bins: number;
+    frames: number;
+    re: Float32Array;
+    im: Float32Array;
 }
 
-const mdxSubRe = new Float32Array(MDX_R * MDX_M);
-const mdxSubIm = new Float32Array(MDX_R * MDX_M);
-const mdxTmpRe = new Float32Array(MDX_M);
-const mdxTmpIm = new Float32Array(MDX_M);
+/** Centred STFT with a periodic Hann window and reflected edges, as PyTorch does it. */
+export function stft(signal: Float32Array, nFft: number, hop: number): Spectrogram {
+    const n = signal.length;
+    const pad = nFft / 2;
+    const bins = pad + 1;
+    const frames = 1 + Math.floor(n / hop);
+    const window = hann(nFft);
+    const re = new Float32Array(frames * bins);
+    const im = new Float32Array(frames * bins);
+    const frameRe = new Float32Array(nFft);
+    const frameIm = new Float32Array(nFft);
+    const period = 2 * n - 2;
 
-export function fft7680(
-    inRe: Float32Array,
-    inIm: Float32Array | null,
-    outRe: Float32Array,
-    outIm: Float32Array | null,
-    inverse: boolean,
-): void {
-    const sgn = inverse ? -1.0 : 1.0;
-
-    for (let n1 = 0; n1 < MDX_R; n1++) {
-        for (let n2 = 0; n2 < MDX_M; n2++) {
-            const r = bitRev512[n2];
-            const srcIdx = n1 + MDX_R * r;
-            mdxTmpRe[n2] = inRe[srcIdx];
-            mdxTmpIm[n2] = inIm ? inIm[srcIdx] : 0;
+    for (let f = 0; f < frames; f++) {
+        for (let i = 0; i < nFft; i++) {
+            const wrapped = (((f * hop + i - pad) % period) + period) % period;
+            frameRe[i] = signal[wrapped < n ? wrapped : period - wrapped] * window[i];
         }
-        fft512InPlace(mdxTmpRe, mdxTmpIm, inverse);
+        frameIm.fill(0);
+        fft(frameRe, frameIm, false);
+        re.set(frameRe.subarray(0, bins), f * bins);
+        im.set(frameIm.subarray(0, bins), f * bins);
+    }
 
-        const rowOff = n1 * MDX_M;
-        for (let k2 = 0; k2 < MDX_M; k2++) {
-            const twR = tw7680Re[rowOff + k2];
-            const twI = sgn * tw7680Im[rowOff + k2];
-            const rVal = mdxTmpRe[k2];
-            const iVal = mdxTmpIm[k2];
-            mdxSubRe[rowOff + k2] = rVal * twR - iVal * twI;
-            mdxSubIm[rowOff + k2] = rVal * twI + iVal * twR;
+    return { bins, frames, re, im };
+}
+
+export function istft({ bins, frames, re, im }: Spectrogram, nFft: number, hop: number, length: number): Float32Array {
+    const pad = nFft / 2;
+    const window = hann(nFft);
+    const out = new Float32Array(nFft + hop * (frames - 1));
+    const weight = new Float32Array(out.length);
+    const frameRe = new Float32Array(nFft);
+    const frameIm = new Float32Array(nFft);
+
+    for (let f = 0; f < frames; f++) {
+        for (let k = 0; k < bins; k++) {
+            frameRe[k] = re[f * bins + k];
+            frameIm[k] = im[f * bins + k];
+        }
+        for (let k = 1; k < pad; k++) {
+            frameRe[nFft - k] = frameRe[k];
+            frameIm[nFft - k] = -frameIm[k];
+        }
+        fft(frameRe, frameIm, true);
+        for (let i = 0; i < nFft; i++) {
+            out[f * hop + i] += frameRe[i] * window[i];
+            weight[f * hop + i] += window[i] * window[i];
         }
     }
 
-    const scale = inverse ? 1.0 / MDX_R : 1.0;
-    for (let k1 = 0; k1 < MDX_R; k1++) {
-        const wOff = k1 * MDX_R;
-        for (let k2 = 0; k2 < MDX_M; k2++) {
-            let sumRe = 0;
-            let sumIm = 0;
-            for (let n1 = 0; n1 < MDX_R; n1++) {
-                const subIdx = n1 * MDX_M + k2;
-                const wR = w15Re[wOff + n1];
-                const wI = sgn * w15Im[wOff + n1];
-                const xR = mdxSubRe[subIdx];
-                const xI = mdxSubIm[subIdx];
-                sumRe += xR * wR - xI * wI;
-                sumIm += xR * wI + xI * wR;
-            }
-            const outIdx = k1 * MDX_M + k2;
-            outRe[outIdx] = sumRe * scale;
-            if (outIm) outIm[outIdx] = sumIm * scale;
+    const signal = new Float32Array(length);
+    for (let i = 0; i < length && i + pad < out.length; i++) {
+        signal[i] = weight[i + pad] > 1e-8 ? out[i + pad] / weight[i + pad] : 0;
+    }
+    return signal;
+}
+
+/**
+ * Runs a fixed-length model over a whole stereo track: chunks overlap by half, the last one ends
+ * at the end of the track, and a Hamming cross-fade hides the seams.
+ */
+export async function separateInChunks(
+    channels: [Float32Array, Float32Array],
+    chunkLength: number,
+    run: (chunk: [Float32Array, Float32Array], index: number, count: number) => Promise<Float32Array[]>,
+): Promise<[Float32Array, Float32Array]> {
+    const total = channels[0].length;
+    const step = Math.floor(chunkLength / 2);
+    const last = Math.max(0, total - chunkLength);
+    const starts: number[] = [];
+    for (let start = 0; start < last; start += step) starts.push(start);
+    starts.push(last);
+
+    const out: [Float32Array, Float32Array] = [new Float32Array(total), new Float32Array(total)];
+    const weights = new Float32Array(total);
+    const fade = Float32Array.from(
+        { length: chunkLength },
+        (_, i) => 0.54 - 0.46 * Math.cos((2 * Math.PI * i) / (chunkLength - 1)),
+    );
+
+    for (const [index, start] of starts.entries()) {
+        const length = Math.min(chunkLength, total - start);
+        const chunk: [Float32Array, Float32Array] = [new Float32Array(chunkLength), new Float32Array(chunkLength)];
+        chunk[0].set(channels[0].subarray(start, start + length));
+        chunk[1].set(channels[1].subarray(start, start + length));
+
+        const separated = await run(chunk, index, starts.length);
+        for (let i = 0; i < length; i++) {
+            out[0][start + i] += separated[0][i] * fade[i];
+            out[1][start + i] += separated[1][i] * fade[i];
+            weights[start + i] += fade[i];
         }
     }
+
+    for (const channel of out) {
+        for (let i = 0; i < total; i++) channel[i] /= weights[i];
+    }
+    return out;
 }

@@ -45,6 +45,9 @@ const nextConfig = (phase: string): NextConfig => {
                 // Its separate source files import each other in a circle, which Turbopack runs twice
                 // ("Mediabunny was loaded twice"). The prebuilt module is one file.
                 mediabunny: './node_modules/mediabunny/dist/bundles/mediabunny.mjs',
+                // The default build of this runtime copies its 29 MB WebAssembly file into the site,
+                // over Cloudflare Pages' 25 MiB limit. This one only loads it from jsDelivr.
+                'onnxruntime-web-next/webgpu': './node_modules/onnxruntime-web-next/dist/ort.webgpu.min.mjs',
             },
         },
 

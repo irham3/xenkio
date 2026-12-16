@@ -1,4 +1,4 @@
-export type MusicRemoverModelId = 'gtcrn' | 'kimvocal_fp16' | 'kimvocal' | 'vocft';
+export type MusicRemoverModelId = 'gtcrn' | 'umx' | 'roformer';
 
 export type BackendMode = 'webgpu' | 'wasm';
 
@@ -14,11 +14,10 @@ export interface ModelSpec {
     description: string;
     sampleRate: 16000 | 44100;
     channels: 1 | 2;
-    compensate: number;
-    /** Where the weights come from, pinned to one revision so the file cannot change under the tool. */
-    url: string;
-    /** Size of the weights file, in bytes. */
-    bytes: number;
+    /** The model runs on the GPU only, and needs 16-bit shaders. */
+    requiresWebGpu?: boolean;
+    /** The weights, then any external data the graph points to. */
+    files: { url: string; bytes: number }[];
 }
 
 export interface TrimRange {

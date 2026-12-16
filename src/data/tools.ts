@@ -693,6 +693,14 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
+        title: 'Click to Cut',
+        description: 'Cut out an object by clicking it',
+        href: '/tools/click-to-cut',
+        slug: 'click-to-cut',
+        isNew: true,
+        categoryId: 'media-images',
+    },
+    {
         title: 'EXIF Viewer',
         description: 'Read camera, date, GPS and other data stored in photos',
         keywords: ['photo metadata', 'exif data'],

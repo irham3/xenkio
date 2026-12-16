@@ -171,6 +171,13 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Dot x={20} y={19} r={3.5} c={k} />
         </>
     ),
+    'click-to-cut': (k) => (
+        <>
+            <Box x={6} y={6} w={28} h={28} rx={6} o={0.45} />
+            <Box x={12} y={12} w={16} h={16} rx={8} />
+            <Line d="M27 27L41 33L34 35L32 42Z" w={3} c={k} />
+        </>
+    ),
     'depth-map': (k) => (
         <>
             <Box x={6} y={6} w={36} h={36} rx={5} o={0.45} />

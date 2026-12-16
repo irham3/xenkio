@@ -88,6 +88,12 @@ const MODELS: Credit[] = [
     },
     { name: 'YuNet (Shiqi Yu, OpenCV Zoo)', licence: 'MIT', url: hf('opencv/face_detection_yunet') },
     {
+        name: 'SlimSAM-77 and Segment Anything ViT-B (Meta AI), ONNX',
+        licence: 'Apache-2.0',
+        url: hf('Xenova/slimsam-77-uniform'),
+        also: { label: 'SAM ViT-B', url: hf('Xenova/sam-vit-base') },
+    },
+    {
         name: 'Depth Anything V2 Small, ONNX',
         licence: 'Apache-2.0',
         url: hf('onnx-community/depth-anything-v2-small'),

@@ -17,7 +17,10 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
             ],
         },
         { label: 'Edit and sign', slugs: ['edit-pdf', 'sign-pdf', 'stamp-pdf', 'watermark-pdf', 'invoice-generator'] },
-        { label: 'Convert', slugs: ['image-to-pdf', 'pdf-to-image', 'pdf-to-word', 'word-to-pdf', 'doc-to-md'] },
+        {
+            label: 'Convert',
+            slugs: ['image-to-pdf', 'pdf-to-image', 'pdf-to-word', 'searchable-pdf', 'word-to-pdf', 'doc-to-md'],
+        },
         {
             label: 'Protect and review',
             slugs: ['protect-unlock-pdf', 'redact-pdf', 'pdf-compressor', 'compare-pdf', 'pdf-reader'],

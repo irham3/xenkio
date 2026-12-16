@@ -146,6 +146,16 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
+        id: '210',
+        title: 'Searchable PDF',
+        description: 'Add an OCR text layer to scanned PDFs',
+        keywords: ['ocr pdf', 'make pdf searchable', 'scan to text pdf'],
+        href: '/tools/searchable-pdf',
+        slug: 'searchable-pdf',
+        categoryId: 'documents',
+        isNew: true,
+    },
+    {
         id: '169',
         title: 'Redact PDF',
         description: 'Remove names, numbers and other private text from a PDF so it cannot be copied back out',

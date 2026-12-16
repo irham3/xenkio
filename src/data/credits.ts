@@ -1,0 +1,311 @@
+/**
+ * Everything Xenkio ships or downloads that someone else made. /credits and THIRD_PARTY_NOTICES.md show this
+ * list; credits.test.ts keeps both complete. Licences were read on each source's own page or package.
+ */
+export interface Credit {
+    name: string;
+    licence: string;
+    url: string;
+    note?: string;
+    /** A second document the licence asks us to point to. */
+    also?: { label: string; url: string };
+}
+
+export interface CreditGroup {
+    title: string;
+    entries: Credit[];
+}
+
+const hf = (repo: string) => `https://huggingface.co/${repo}`;
+const gh = (repo: string) => `https://github.com/${repo}`;
+const npm = (name: string, licence: string): Credit => ({
+    name,
+    licence,
+    url: `https://www.npmjs.com/package/${name}`,
+});
+const python = (name: string, licence: string): Credit => ({
+    name,
+    licence,
+    url: `https://pypi.org/project/${name}/`,
+});
+
+const GEMMA_TERMS = 'https://ai.google.dev/gemma/terms';
+export const GEMMA_LINKS = {
+    terms: GEMMA_TERMS,
+    prohibitedUse: 'https://ai.google.dev/gemma/prohibited_use_policy',
+};
+
+const MODELS: Credit[] = [
+    { name: 'Whisper base and small (OpenAI), ONNX', licence: 'Apache-2.0', url: hf('openai/whisper-base') },
+    { name: 'Whisper large v3 turbo (OpenAI), ONNX', licence: 'MIT', url: hf('openai/whisper-large-v3-turbo') },
+    { name: 'Qwen3 0.6B and 4B (Alibaba Qwen team), ONNX', licence: 'Apache-2.0', url: hf('Qwen/Qwen3-0.6B') },
+    {
+        name: 'Gemma 3 1B (Google), ONNX',
+        licence: 'Gemma Terms of Use',
+        url: GEMMA_TERMS,
+        also: { label: 'Prohibited Use Policy', url: GEMMA_LINKS.prohibitedUse },
+    },
+    {
+        name: 'wespeaker-voxceleb-resnet34-LM (WeSpeaker project)',
+        licence: 'CC-BY-4.0',
+        url: hf('Wespeaker/wespeaker-voxceleb-resnet34-LM'),
+        note: 'Modified: converted to ONNX.',
+        also: { label: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
+    },
+    { name: 'BiRefNet lite (Zheng Peng and others), ONNX', licence: 'MIT', url: hf('ZhengPeng7/BiRefNet_lite') },
+    {
+        name: 'Real-ESRGAN (Xintao Wang and others)',
+        licence: 'BSD-3-Clause',
+        url: gh('xinntao/Real-ESRGAN'),
+        note: 'Modified: converted to 16-bit ONNX.',
+    },
+    {
+        name: 'RealPLKSR (dslisleedh/PLKSR, darktable ONNX export)',
+        licence: 'MIT',
+        url: gh('dslisleedh/PLKSR'),
+        note: 'Modified: converted to 16-bit ONNX.',
+    },
+    { name: 'LaMa (OpenCV ONNX export)', licence: 'Apache-2.0', url: hf('opencv/inpainting_lama') },
+    {
+        name: 'MI-GAN (Picsart AI Research)',
+        licence: 'MIT',
+        url: gh('Picsart-AI-Research/MI-GAN'),
+        note: 'Modified: converted to 16-bit ONNX.',
+    },
+    { name: 'YuNet (Shiqi Yu, OpenCV Zoo)', licence: 'MIT', url: hf('opencv/face_detection_yunet') },
+    { name: 'GTCRN (Xiaobin Rong)', licence: 'MIT', url: gh('Xiaobin-Rong/gtcrn') },
+    {
+        name: 'Kim Vocal 2 and UVR-MDX-NET Voc_FT (Ultimate Vocal Remover project)',
+        licence: 'No separate model licence; UVR asks for credit',
+        url: gh('Anjok07/ultimatevocalremovergui'),
+        note: 'The UVR code is MIT. The 16-bit copy of Kim Vocal 2 comes from atiohaidar/music_remover.',
+    },
+    {
+        name: 'MediaPipe Handpose (Google)',
+        licence: 'Apache-2.0',
+        url: 'https://www.kaggle.com/models/mediapipe/handpose-3d',
+    },
+    {
+        name: 'Tesseract language data',
+        licence: 'Apache-2.0',
+        url: gh('tesseract-ocr/tessdata_best'),
+    },
+];
+
+const ENGINES: Credit[] = [
+    {
+        name: 'MuPDF (Artifex)',
+        licence: 'AGPL-3.0-or-later',
+        url: '/vendor/mupdf/LICENSE-mupdf.txt',
+    },
+    {
+        name: 'FFmpeg core (@ffmpeg/core 0.12.9, with x264, x265 and other libraries)',
+        licence: 'GPL-2.0-or-later',
+        url: '/vendor/ffmpeg/LICENSE-ffmpeg-core-GPL-2.0.txt',
+        note: 'Source: https://github.com/ffmpegwasm/ffmpeg.wasm',
+    },
+    { name: 'ffmpeg.wasm wrapper', licence: 'MIT', url: '/vendor/ffmpeg/LICENSE-ffmpeg.wasm.txt' },
+    {
+        name: 'Tesseract and tesseract.js',
+        licence: 'Apache-2.0',
+        url: '/vendor/tesseract/LICENSE-tesseract-core.txt',
+    },
+    { name: 'Leptonica (inside Tesseract)', licence: 'BSD-2-Clause', url: '/vendor/tesseract/LICENSE-leptonica.txt' },
+    { name: 'MozJPEG', licence: 'IJG, BSD-3-Clause and Zlib', url: '/vendor/mozjpeg/LICENSE-mozjpeg.txt' },
+    { name: 'libavif', licence: 'BSD-2-Clause', url: '/vendor/avif/LICENSE-libavif.txt' },
+    {
+        name: 'libaom',
+        licence: 'BSD-2-Clause and AOM Patent License 1.0',
+        url: '/vendor/avif/LICENSE-libaom.txt',
+        also: { label: 'Patent licence', url: '/vendor/avif/PATENTS-libaom.txt' },
+    },
+    { name: 'libjxl', licence: 'BSD-3-Clause', url: '/vendor/jxl/LICENSE-libjxl.txt' },
+    { name: 'Highway (inside libjxl)', licence: 'Apache-2.0 or BSD-3-Clause', url: '/vendor/jxl/LICENSE-highway.txt' },
+    { name: 'Brotli (inside libjxl)', licence: 'MIT', url: '/vendor/jxl/LICENSE-brotli.txt' },
+    { name: 'skcms (inside libjxl)', licence: 'BSD-3-Clause', url: '/vendor/jxl/LICENSE-skcms.txt' },
+    { name: 'DuckDB', licence: 'MIT', url: '/vendor/duckdb/LICENSE-duckdb.txt' },
+    {
+        name: 'Apache Arrow (inside DuckDB-Wasm)',
+        licence: 'Apache-2.0',
+        url: '/vendor/duckdb/NOTICE-apache-arrow.txt',
+    },
+    { name: 'ONNX Runtime Web', licence: 'MIT', url: gh('microsoft/onnxruntime') },
+    { name: 'RNNoise (Xiph.Org)', licence: 'BSD-3-Clause', url: gh('xiph/rnnoise') },
+    { name: 'PDF.js', licence: 'Apache-2.0', url: '/vendor/pdfjs/LICENSE-pdfjs.txt' },
+    { name: 'gif.js worker', licence: 'MIT', url: gh('jnordberg/gif.js') },
+    { name: 'Pyodide', licence: 'MPL-2.0', url: gh('pyodide/pyodide') },
+    { name: 'CPython (inside Pyodide)', licence: 'PSF-2.0', url: 'https://docs.python.org/3/license.html' },
+    {
+        name: 'OpenSSL 1.1.1 (inside Pyodide)',
+        licence: 'OpenSSL and SSLeay licences',
+        url: 'https://openssl-library.org/source/license/',
+    },
+    python('micropip', 'MPL-2.0'),
+    python('packaging', 'Apache-2.0 or BSD-2-Clause'),
+    python('typing_extensions', 'PSF-2.0'),
+    python('pdfminer.six', 'MIT'),
+    python('pdfplumber', 'MIT'),
+    python('pypdf', 'BSD-3-Clause'),
+    python('python-docx', 'MIT'),
+    python('python-pptx', 'MIT'),
+    python('openpyxl', 'MIT'),
+    python('et_xmlfile', 'MIT'),
+    python('XlsxWriter', 'BSD-2-Clause'),
+    python('xlrd', 'BSD'),
+    python('striprtf', 'BSD-3-Clause'),
+    python('markitdown', 'MIT'),
+    python('markdownify', 'MIT'),
+    python('mammoth', 'BSD-2-Clause'),
+    python('cobble', 'BSD'),
+    python('magika', 'Apache-2.0'),
+    python('defusedxml', 'PSF'),
+    python('charset-normalizer', 'MIT'),
+    python('cryptography', 'Apache-2.0 or BSD-3-Clause'),
+    python('cffi', 'MIT-0'),
+    python('pycparser', 'BSD-3-Clause'),
+    python('pillow', 'MIT-CMU'),
+    python('lxml', 'BSD-3-Clause'),
+    python('beautifulsoup4', 'MIT'),
+    python('soupsieve', 'MIT'),
+    python('numpy', 'BSD-3-Clause and others'),
+    python('pandas', 'BSD-3-Clause'),
+    python('python-dateutil', 'BSD-3-Clause or Apache-2.0'),
+    python('pytz', 'MIT'),
+    python('requests', 'Apache-2.0'),
+    python('urllib3', 'MIT'),
+    python('idna', 'BSD-3-Clause'),
+    python('certifi', 'MPL-2.0'),
+    python('click', 'BSD-3-Clause'),
+    python('six', 'MIT'),
+];
+
+const LIBRARIES: Credit[] = [
+    npm('@dnd-kit/core', 'MIT'),
+    npm('@dnd-kit/sortable', 'MIT'),
+    npm('@dnd-kit/utilities', 'MIT'),
+    npm('@duckdb/duckdb-wasm', 'MIT'),
+    npm('@ffmpeg/ffmpeg', 'MIT'),
+    npm('@ffmpeg/util', 'MIT'),
+    { name: '@gsap/react', licence: 'GSAP Standard "No Charge" License', url: 'https://gsap.com/standard-license' },
+    npm('@huggingface/transformers', 'Apache-2.0'),
+    npm('@jsquash/avif', 'Apache-2.0'),
+    npm('@jsquash/jpeg', 'Apache-2.0'),
+    npm('@jsquash/jxl', 'Apache-2.0'),
+    npm('@mediapipe/hands', 'Apache-2.0'),
+    npm('@noble/ciphers', 'MIT'),
+    npm('@noble/hashes', 'MIT'),
+    npm('@pdf-lib/fontkit', 'MIT'),
+    npm('@phosphor-icons/react', 'MIT'),
+    npm('@radix-ui/react-checkbox', 'MIT'),
+    npm('@radix-ui/react-dialog', 'MIT'),
+    npm('@radix-ui/react-hover-card', 'MIT'),
+    npm('@radix-ui/react-label', 'MIT'),
+    npm('@radix-ui/react-select', 'MIT'),
+    npm('@radix-ui/react-slider', 'MIT'),
+    npm('@radix-ui/react-slot', 'MIT'),
+    npm('@radix-ui/react-switch', 'MIT'),
+    npm('@radix-ui/react-tabs', 'MIT'),
+    npm('@radix-ui/react-tooltip', 'MIT'),
+    npm('@shiguredo/rnnoise-wasm', 'Apache-2.0'),
+    npm('@tensorflow-models/hand-pose-detection', 'Apache-2.0'),
+    npm('@tensorflow/tfjs', 'Apache-2.0'),
+    npm('@tensorflow/tfjs-backend-webgl', 'Apache-2.0'),
+    npm('@tensorflow/tfjs-converter', 'Apache-2.0'),
+    npm('@tensorflow/tfjs-core', 'Apache-2.0'),
+    npm('age-encryption', 'BSD-3-Clause'),
+    npm('browser-image-compression', 'MIT'),
+    npm('class-variance-authority', 'Apache-2.0'),
+    npm('client-zip', 'MIT'),
+    npm('clsx', 'MIT'),
+    npm('crypto-js', 'MIT'),
+    npm('date-fns', 'MIT'),
+    npm('diff', 'BSD-3-Clause'),
+    npm('docx-preview', 'Apache-2.0'),
+    npm('exifr', 'MIT'),
+    npm('file-saver', 'MIT'),
+    npm('file-selector', 'MIT'),
+    npm('fuse.js', 'Apache-2.0'),
+    npm('gif.js', 'MIT'),
+    { name: 'gsap', licence: 'GSAP Standard "No Charge" License', url: 'https://gsap.com/standard-license' },
+    npm('hash-wasm', 'MIT'),
+    npm('heic2any', 'MIT'),
+    npm('html2canvas', 'MIT'),
+    npm('imagetracerjs', 'Unlicense'),
+    npm('jose', 'MIT'),
+    npm('js-yaml', 'MIT'),
+    npm('jsbarcode', 'MIT'),
+    npm('jspdf', 'MIT'),
+    npm('jsqr', 'Apache-2.0'),
+    npm('jszip', 'MIT or GPL-3.0-or-later'),
+    npm('leaflet', 'BSD-2-Clause'),
+    npm('lenis', 'MIT'),
+    npm('marked', 'MIT'),
+    npm('mediabunny', 'MPL-2.0'),
+    npm('motion', 'MIT'),
+    npm('mp4box', 'BSD-3-Clause'),
+    npm('mupdf', 'AGPL-3.0-or-later'),
+    npm('next', 'MIT'),
+    npm('onnxruntime-common', 'MIT'),
+    npm('onnxruntime-web', 'MIT'),
+    npm('openpgp', 'LGPL-3.0-or-later'),
+    npm('pdf-lib', 'MIT'),
+    npm('pdfjs-dist', 'Apache-2.0'),
+    npm('peerjs', 'MIT'),
+    npm('posthog-js', 'Apache-2.0 and MIT'),
+    npm('qrcode.react', 'ISC'),
+    npm('react', 'MIT'),
+    npm('react-dom', 'MIT'),
+    npm('react-dropzone', 'MIT'),
+    npm('react-image-crop', 'ISC'),
+    npm('recharts', 'MIT'),
+    npm('sonner', 'MIT'),
+    npm('sql-formatter', 'MIT'),
+    npm('svgo', 'MIT'),
+    npm('tailwind-merge', 'MIT'),
+    npm('tesseract.js', 'Apache-2.0'),
+    npm('utif', 'MIT'),
+    npm('uuid', 'MIT'),
+    npm('wasm-feature-detect', 'Apache-2.0'),
+    npm('xlsx', 'Apache-2.0'),
+    npm('zod', 'MIT'),
+];
+
+const FONTS: Credit[] = [
+    { name: 'Gabarito', licence: 'OFL-1.1', url: '/fonts/captions/OFL.txt' },
+    { name: 'JetBrains Mono', licence: 'OFL-1.1', url: gh('JetBrains/JetBrainsMono') },
+    {
+        name: 'Font Pairing and Sign PDF typefaces, from Google Fonts',
+        licence: 'OFL-1.1 or Apache-2.0',
+        url: 'https://fonts.google.com',
+    },
+    {
+        name: 'Liberation and Foxit fonts (used by PDF.js)',
+        licence: 'OFL-1.1 and BSD-3-Clause',
+        url: gh('mozilla/pdf.js/tree/master/external'),
+    },
+];
+
+const CODE: Credit[] = [
+    {
+        name: 'YuNet post-processing, ported from OpenCV FaceDetectorYN',
+        licence: 'Apache-2.0',
+        url: gh('opencv/opencv'),
+        note: 'Modified: rewritten in TypeScript. Copyright OpenCV authors.',
+    },
+    {
+        name: 'Video Telemetry Map by Tio Haidar',
+        licence: 'Used with permission',
+        url: gh('atiohaidar/video-telemetry-map'),
+    },
+];
+
+export const CREDIT_GROUPS: CreditGroup[] = [
+    { title: 'Models', entries: MODELS },
+    { title: 'Engines', entries: ENGINES },
+    { title: 'Libraries', entries: LIBRARIES },
+    { title: 'Fonts', entries: FONTS },
+    { title: 'Ported code', entries: CODE },
+];
+
+export const ARTWORK_NOTE = 'The artwork in public/art and og-image.jpg is original work made for Xenkio.';
+export const TRADEMARK_NOTE = 'Xenkio is not affiliated with the brands named in tool titles.';

@@ -154,3 +154,26 @@ for (const engine of readdirSync(stage)) {
     mkdirSync(`public/vendor/${engine}`, { recursive: true });
     renameSync(`${stage}/${engine}`, `public/vendor/${engine}/${folderHash(`${stage}/${engine}`)}`);
 }
+
+// Each engine's licence text, beside its hash folder so the address stays the same and the hash does not change.
+const LICENCES = {
+    avif: [['node_modules/@jsquash/avif/LICENSE', 'LICENSE-jsquash.txt']],
+    jxl: [['node_modules/@jsquash/jxl/LICENSE', 'LICENSE-jsquash.txt']],
+    mozjpeg: [
+        ['node_modules/@jsquash/jpeg/LICENSE', 'LICENSE-jsquash.txt'],
+        ['node_modules/@jsquash/jpeg/codec/LICENSE.codec.md', 'LICENSE-mozjpeg.txt'],
+    ],
+    mupdf: [['node_modules/mupdf/LICENSE', 'LICENSE-mupdf.txt']],
+    tesseract: [
+        ['node_modules/tesseract.js/LICENSE.md', 'LICENSE-tesseract.js.txt'],
+        ['node_modules/tesseract.js-core/LICENSE', 'LICENSE-tesseract-core.txt'],
+    ],
+    duckdb: [['node_modules/apache-arrow/NOTICE.txt', 'NOTICE-apache-arrow.txt']],
+    pdfjs: [['node_modules/pdfjs-dist/LICENSE', 'LICENSE-pdfjs.txt']],
+    ffmpeg: [],
+};
+for (const [engine, files] of Object.entries(LICENCES)) {
+    for (const [from, name] of files) copyFileSync(from, `public/vendor/${engine}/${name}`);
+    const committed = `scripts/vendor/licenses/${engine}`;
+    if (existsSync(committed)) cpSync(committed, `public/vendor/${engine}`, { recursive: true });
+}

@@ -5,6 +5,7 @@ import { Microphone } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
+import { GEMMA_LINKS } from '@/data/credits';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { LanguageSelector } from '@/features/speech-to-text/components/language-selector';
@@ -178,6 +179,19 @@ export function SetupView(props: SetupViewProps) {
                                     onChange={(value) => onChange({ notes: value })}
                                     extra={{ value: 'ollama', label: 'Ollama on this computer' }}
                                 />
+                                {settings.notes === 'gemma3-1b' && (
+                                    <p className="text-xs text-gray-600">
+                                        Gemma is provided under the{' '}
+                                        <a className="underline" href={GEMMA_LINKS.terms}>
+                                            Gemma Terms of Use
+                                        </a>{' '}
+                                        and its{' '}
+                                        <a className="underline" href={GEMMA_LINKS.prohibitedUse}>
+                                            Prohibited Use Policy
+                                        </a>
+                                        .
+                                    </p>
+                                )}
                                 {notesDownloadId && <DownloadRows ids={[notesDownloadId]} compact />}
                                 {settings.notes === 'ollama' && (
                                     <OllamaPanel

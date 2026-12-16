@@ -198,6 +198,8 @@ Bug reports, tool ideas and pull requests are welcome. Issues labelled [good fir
 
 [GNU Affero General Public License v3.0](LICENSE). If you run a modified version as a network service, you must offer its users your source code.
 
+Models, engines, libraries and fonts made by others keep their own licences: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 Third-party libraries and models keep their own licenses. Note that [GSAP](https://gsap.com/standard-license) is distributed under its own terms, not an open source license. The Xenkio name and logo are not covered by the code license; use your own branding for a fork.
 
 If Xenkio saved you a trip to an upload site, a star helps other people find it.

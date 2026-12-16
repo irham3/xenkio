@@ -8,7 +8,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 function engineVersions(): Record<string, string> {
     const versions: Record<string, string> = {};
     for (const folder of existsSync('public/vendor') ? readdirSync('public/vendor') : []) {
-        versions[`/vendor/${folder}`] = readdirSync(`public/vendor/${folder}`)[0];
+        // The only directory in there is the hash; licence texts sit beside it.
+        const entries = readdirSync(`public/vendor/${folder}`, { withFileTypes: true });
+        versions[`/vendor/${folder}`] = entries.find((entry) => entry.isDirectory())?.name ?? '';
     }
     for (const folder of readdirSync('public/scripts')) {
         for (const file of readdirSync(`public/scripts/${folder}`)) {

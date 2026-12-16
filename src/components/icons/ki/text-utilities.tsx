@@ -114,15 +114,6 @@ export const textGlyphs: Record<string, Glyph> = {
             <Line d="M24 6V10M24 17V21M24 28V32M24 39V43" w={2.2} />
         </>
     ),
-    'duplicate-remover': (k) => (
-        <>
-            <Box x={6} y={7} w={36} h={9} rx={3} />
-            <Box x={6} y={20} w={26} h={9} rx={3} o={0.3} />
-            <Box x={6} y={33} w={23} h={9} rx={3} />
-            <Dot x={36} y={28} r={8} />
-            <Line d="M32 28H40" c={k} />
-        </>
-    ),
     'unicode-analyzer': () => (
         <>
             <Box x={5} y={5} w={38} h={38} rx={7} o={0.28} />

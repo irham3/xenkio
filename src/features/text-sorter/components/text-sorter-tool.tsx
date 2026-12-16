@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback, useSyncExternalStore } from 'react';
 import {
     Copy,
     Check,
@@ -13,6 +13,7 @@ import {
     Hash,
     TextAa,
     ListNumbers,
+    List,
 } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -28,6 +29,12 @@ interface ModeOption {
 }
 
 const MODES: ModeOption[] = [
+    {
+        id: 'original',
+        label: 'Keep order',
+        description: 'Do not sort; the first occurrence of each entry keeps its place',
+        icon: <List className="w-4 h-4" weight="bold" />,
+    },
     {
         id: 'alpha-asc',
         label: 'A → Z',
@@ -90,15 +97,27 @@ const MODES: ModeOption[] = [
     },
 ];
 
+const noSubscribe = () => () => {};
+
+/** `?dedupe` is where the old Duplicate Line Remover URL redirects to. */
 export function TextSorterTool() {
+    const dedupe = useSyncExternalStore(
+        noSubscribe,
+        () => new URLSearchParams(window.location.search).has('dedupe'),
+        () => false,
+    );
+    return <TextSorter key={String(dedupe)} dedupe={dedupe} />;
+}
+
+function TextSorter({ dedupe }: { dedupe: boolean }) {
     const [input, setInput] = useState('');
     const [output, setOutput] = useState('');
-    const [mode, setMode] = useState<SortMode>('alpha-asc');
+    const [mode, setMode] = useState<SortMode>(dedupe ? 'original' : 'alpha-asc');
     const [delimiter, setDelimiter] = useState<Delimiter>('line');
-    const [caseSensitive, setCaseSensitive] = useState(false);
-    const [removeDuplicates, setRemoveDuplicates] = useState(false);
+    const [caseSensitive, setCaseSensitive] = useState(dedupe);
+    const [removeDuplicates, setRemoveDuplicates] = useState(dedupe);
     const [trimItems, setTrimItems] = useState(true);
-    const [removeEmpty, setRemoveEmpty] = useState(true);
+    const [removeEmpty, setRemoveEmpty] = useState(!dedupe);
     const [copied, setCopied] = useState(false);
 
     const activeDelim = useMemo(() => DELIMITERS.find((d) => d.id === delimiter) ?? DELIMITERS[0], [delimiter]);
@@ -117,7 +136,10 @@ export function TextSorterTool() {
             removeEmpty,
         });
         setOutput(result.output);
-        toast.success(`Sorted ${result.count} ${result.count === 1 ? 'item' : 'items'}`);
+        const removed = removeDuplicates
+            ? `, ${result.duplicates} ${result.duplicates === 1 ? 'duplicate' : 'duplicates'} removed`
+            : '';
+        toast.success(`${result.count} ${result.count === 1 ? 'item' : 'items'}${removed}`);
     }, [input, mode, delimiter, caseSensitive, removeDuplicates, trimItems, removeEmpty]);
 
     const handleCopy = useCallback(async () => {
@@ -148,7 +170,7 @@ export function TextSorterTool() {
             <div className="panel overflow-hidden">
                 {/* Mode Selector */}
                 <div className="border-b border-gray-200 p-4 sm:p-5">
-                    <Label className="text-sm font-semibold text-ink mb-3 block">Sort mode</Label>
+                    <Label className="text-sm font-semibold text-ink mb-3 block">Order</Label>
                     <div className="flex flex-wrap gap-2">
                         {MODES.map((m) => (
                             <button
@@ -268,7 +290,7 @@ export function TextSorterTool() {
                                 className="btn-primary mt-3 w-full text-sm"
                             >
                                 <SortAscending className="w-4 h-4" weight="bold" />
-                                Sort
+                                {mode === 'original' ? 'Apply' : 'Sort'}
                             </button>
                         </div>
                     </div>
@@ -293,10 +315,10 @@ export function TextSorterTool() {
                                 </Button>
                             </div>
                             <textarea
-                                aria-label="Sorted output"
+                                aria-label="Output"
                                 value={output}
                                 readOnly
-                                placeholder="Sorted text will appear here..."
+                                placeholder="The result will appear here..."
                                 className="field h-64 resize-y text-sm leading-relaxed lg:h-72 font-mono bg-washi"
                             />
                         </div>

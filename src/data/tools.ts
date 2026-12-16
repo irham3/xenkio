@@ -1429,6 +1429,15 @@ export const TOOLS: ToolData[] = [
         categoryId: 'design-tools',
     },
     {
+        id: '209',
+        title: 'Font Subsetter',
+        description: 'Shrink fonts and convert them to WOFF2',
+        href: '/tools/font-subsetter',
+        slug: 'font-subsetter',
+        isNew: true,
+        categoryId: 'design-tools',
+    },
+    {
         id: '76',
         title: 'Font Pairing Tool',
         description: 'Preview Google Font pairings and export the CSS.',

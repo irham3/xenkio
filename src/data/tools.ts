@@ -160,6 +160,15 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
+        title: 'Chat with PDF',
+        description: 'Ask a PDF questions and get answers with page numbers',
+        keywords: ['ask pdf', 'pdf questions', 'tanya pdf'],
+        href: '/tools/chat-with-pdf',
+        slug: 'chat-with-pdf',
+        isNew: true,
+        categoryId: 'documents',
+    },
+    {
         title: 'PDF Tables to Excel',
         description: 'Take the tables out of a PDF and save them as Excel or CSV',
         keywords: ['pdf to excel', 'pdf to csv', 'pdf ke excel'],

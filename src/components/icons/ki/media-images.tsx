@@ -304,6 +304,12 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M18 32H39M18 40H31" w={3.6} />
         </>
     ),
+    'math-ocr': () => (
+        <>
+            <Line d="M33 12H15L27 24L15 36H33" w={4.2} />
+            <Dot x={36} y={24} r={3.4} o={0.55} />
+        </>
+    ),
     'image-to-text': (k) => (
         <>
             <Box x={6} y={9} w={22} h={22} rx={4} o={0.42} />

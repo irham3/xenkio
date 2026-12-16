@@ -32,6 +32,13 @@ import {
     PDF_TO_WORD_PACKAGES,
     RUNNER_FILES,
 } from './python';
+import {
+    MATH_MODEL_IDS,
+    MATH_MODELS,
+    mathDownloadId,
+    mathModelUrls,
+    type MathModelId,
+} from '@/features/math-ocr/lib/models';
 
 export interface DownloadFile {
     url: string;
@@ -120,6 +127,23 @@ function backgroundFiles(modelId: BgModelId): DownloadFile[] {
     };
     return [...huggingFace(repo, revision, files[modelId]), ...TRANSFORMERS_RUNTIME];
 }
+
+const mathModel = (id: MathModelId): DownloadItem => ({
+    id: mathDownloadId(id),
+    name: MATH_MODELS[id].label,
+    purpose: 'Reads a printed formula as LaTeX',
+    group: 'Text reading',
+    files: () => {
+        const urls = mathModelUrls(id);
+        const { encoder, decoder, tokenizer } = MATH_MODELS[id].files;
+        return [
+            { url: urls.encoder, bytes: encoder },
+            { url: urls.decoder, bytes: decoder },
+            { url: urls.tokenizer, bytes: tokenizer },
+            ...ORT_RUNTIME,
+        ];
+    },
+});
 
 const background = (modelId: BgModelId, name: string, purpose: string): DownloadItem => ({
     id: `bg-${modelId}`,
@@ -687,6 +711,7 @@ export const DOWNLOADS: DownloadItem[] = [
                 ['jszip.min.js', 97_781],
             ]),
     },
+    ...MATH_MODEL_IDS.map(mathModel),
     {
         id: 'python-runner',
         name: 'Python',

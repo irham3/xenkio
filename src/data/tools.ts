@@ -151,6 +151,15 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
+        title: 'PDF Tables to Excel',
+        description: 'Take the tables out of a PDF and save them as Excel or CSV',
+        keywords: ['pdf to excel', 'pdf to csv', 'pdf ke excel'],
+        href: '/tools/pdf-to-excel',
+        slug: 'pdf-to-excel',
+        isNew: true,
+        categoryId: 'documents',
+    },
+    {
         title: 'Redact PDF',
         description: 'Remove names, numbers and other private text from a PDF so it cannot be copied back out',
         keywords: [

@@ -282,6 +282,16 @@ export const TOOLS: ToolData[] = [
         isNew: true,
         categoryId: 'documents',
     },
+    {
+        id: '215',
+        title: 'Archive Extractor',
+        description: 'Open RAR, 7z, TAR and ZIP files and take out one file or all of them',
+        keywords: ['unrar', 'open rar file', 'extract 7z', 'tar.gz', 'buka rar'],
+        href: '/tools/archive-extractor',
+        slug: 'archive-extractor',
+        isNew: true,
+        categoryId: 'documents',
+    },
 
     // =====================================================
     // IMAGE TOOLS (Tier 1 - High Traffic)

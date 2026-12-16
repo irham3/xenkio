@@ -32,6 +32,7 @@ Execute in the order below unless dependencies say otherwise. Each executor: rea
 | 024  | Rename photos by EXIF date | P2 | S | — | DONE (#462) |
 | 025  | Searchable PDF with an OCR text layer | P2 | S | — | DONE (#455) |
 | 026  | LLM token counter | P2 | S | — | DONE (#445) |
+| 025  | Open any archive | P2 | M | — | DONE (#457) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale)
 

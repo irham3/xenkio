@@ -49,6 +49,13 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [VTracer](https://xenkio.com/vendor/vtracer/LICENSE-vtracer.txt): MIT
 - [HarfBuzz](https://xenkio.com/vendor/font/LICENSE-harfbuzzjs.txt): MIT
 - [WOFF2 (with Brotli)](https://xenkio.com/vendor/font/LICENSE-woff2.txt): MIT
+- [archive-wasm (libarchive built to WebAssembly)](https://github.com/spacedriveapp/archive-wasm): GPL-3.0-or-later
+- [libarchive (inside archive-wasm)](https://github.com/libarchive/libarchive/blob/v3.7.7/COPYING): BSD-2-Clause
+- [Mbed TLS (inside archive-wasm)](https://github.com/Mbed-TLS/mbedtls/blob/v3.6.2/LICENSE): Apache-2.0 or GPL-2.0-or-later
+- [LZO (inside archive-wasm)](https://www.oberhumer.com/opensource/lzo/): GPL-2.0-or-later
+- [LZ4 library (inside archive-wasm)](https://github.com/lz4/lz4/blob/v1.10.0/lib/LICENSE): BSD-2-Clause
+- [Zstandard (inside archive-wasm)](https://github.com/facebook/zstd/blob/v1.5.7/LICENSE): BSD-3-Clause
+- [liblzma, zlib and bzip2 (inside archive-wasm)](https://github.com/tukaani-project/xz/blob/v5.6.4/COPYING): 0BSD, Zlib and bzip2 licence
 - [DuckDB](https://xenkio.com/vendor/duckdb/LICENSE-duckdb.txt): MIT
 - [Apache Arrow (inside DuckDB-Wasm)](https://xenkio.com/vendor/duckdb/NOTICE-apache-arrow.txt): Apache-2.0
 - [ONNX Runtime Web](https://github.com/microsoft/onnxruntime): MIT
@@ -132,6 +139,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [@tensorflow/tfjs-converter](https://www.npmjs.com/package/@tensorflow/tfjs-converter): Apache-2.0
 - [@tensorflow/tfjs-core](https://www.npmjs.com/package/@tensorflow/tfjs-core): Apache-2.0
 - [age-encryption](https://www.npmjs.com/package/age-encryption): BSD-3-Clause
+- [archive-wasm](https://www.npmjs.com/package/archive-wasm): GPL-3.0-or-later
 - [browser-image-compression](https://www.npmjs.com/package/browser-image-compression): MIT
 - [class-variance-authority](https://www.npmjs.com/package/class-variance-authority): Apache-2.0
 - [client-zip](https://www.npmjs.com/package/client-zip): MIT

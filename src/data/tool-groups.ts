@@ -14,6 +14,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'pdf-page-numbers',
                 'normalize-pdf',
                 'zip-extractor',
+                'archive-extractor',
             ],
         },
         { label: 'Edit and sign', slugs: ['edit-pdf', 'sign-pdf', 'stamp-pdf', 'watermark-pdf', 'invoice-generator'] },

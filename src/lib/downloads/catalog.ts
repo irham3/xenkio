@@ -580,6 +580,20 @@ export const DOWNLOADS: DownloadItem[] = [
             ]),
     },
     {
+        id: 'libarchive',
+        name: 'Archive reader (libarchive)',
+        purpose: 'Opens RAR, 7z, TAR and ZIP archives',
+        group: 'Documents and data',
+        files: () =>
+            vendor('libarchive', [
+                ['worker.js', 1_669],
+                ['archive-core.js', 5_663],
+                ['libarchive.js', 78_778],
+                ['libarchive.wasm', 561_557],
+                ['jszip.min.js', 97_781],
+            ]),
+    },
+    {
         id: 'python-pdf',
         name: 'PDF to Word engine',
         purpose: 'Rebuilds a PDF as an editable document',

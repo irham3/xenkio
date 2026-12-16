@@ -183,6 +183,13 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Box x={22} y={31} w={4} h={6} rx={2} c={k} />
         </>
     ),
+    'archive-extractor': (k) => (
+        <>
+            <Box x={7} y={20} w={34} h={22} rx={5} o={0.38} />
+            <Box x={5} y={12} w={38} h={9} rx={3} />
+            <Line d="M24 27V37M19 32.500L24 37.500L29 32.500" w={3.6} c={k} />
+        </>
+    ),
     'normalize-pdf': (k) => (
         <>
             <Sheet x={6} y={17} w={16} h={21} o={0.35} />

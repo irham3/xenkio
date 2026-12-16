@@ -43,7 +43,7 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
     audio: ['audio-editor', 'reverb-echo', 'speech-to-text'],
     document: ['doc-to-md', 'word-to-pdf'],
     data: ['csv-editor', 'json-formatter', 'json-to-csv', 'data-checker'],
-    archive: ['zip-extractor', 'file-encryptor'],
+    archive: ['zip-extractor', 'archive-extractor', 'file-encryptor'],
     text: ['markdown-editor', 'word-counter', 'text-cleaner', 'html-formatter', 'svg-optimizer'],
     encrypted: ['file-encryptor'],
 };

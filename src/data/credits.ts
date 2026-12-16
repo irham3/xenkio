@@ -164,6 +164,41 @@ const ENGINES: Credit[] = [
     { name: 'VTracer', licence: 'MIT', url: '/vendor/vtracer/LICENSE-vtracer.txt' },
     { name: 'HarfBuzz', licence: 'MIT', url: '/vendor/font/LICENSE-harfbuzzjs.txt' },
     { name: 'WOFF2 (with Brotli)', licence: 'MIT', url: '/vendor/font/LICENSE-woff2.txt' },
+    {
+        name: 'archive-wasm (libarchive built to WebAssembly)',
+        licence: 'GPL-3.0-or-later',
+        url: 'https://github.com/spacedriveapp/archive-wasm',
+    },
+    {
+        name: 'libarchive (inside archive-wasm)',
+        licence: 'BSD-2-Clause',
+        url: 'https://github.com/libarchive/libarchive/blob/v3.7.7/COPYING',
+    },
+    {
+        name: 'Mbed TLS (inside archive-wasm)',
+        licence: 'Apache-2.0 or GPL-2.0-or-later',
+        url: 'https://github.com/Mbed-TLS/mbedtls/blob/v3.6.2/LICENSE',
+    },
+    {
+        name: 'LZO (inside archive-wasm)',
+        licence: 'GPL-2.0-or-later',
+        url: 'https://www.oberhumer.com/opensource/lzo/',
+    },
+    {
+        name: 'LZ4 library (inside archive-wasm)',
+        licence: 'BSD-2-Clause',
+        url: 'https://github.com/lz4/lz4/blob/v1.10.0/lib/LICENSE',
+    },
+    {
+        name: 'Zstandard (inside archive-wasm)',
+        licence: 'BSD-3-Clause',
+        url: 'https://github.com/facebook/zstd/blob/v1.5.7/LICENSE',
+    },
+    {
+        name: 'liblzma, zlib and bzip2 (inside archive-wasm)',
+        licence: '0BSD, Zlib and bzip2 licence',
+        url: 'https://github.com/tukaani-project/xz/blob/v5.6.4/COPYING',
+    },
     { name: 'DuckDB', licence: 'MIT', url: '/vendor/duckdb/LICENSE-duckdb.txt' },
     {
         name: 'Apache Arrow (inside DuckDB-Wasm)',
@@ -260,6 +295,7 @@ const LIBRARIES: Credit[] = [
     npm('@tensorflow/tfjs-converter', 'Apache-2.0'),
     npm('@tensorflow/tfjs-core', 'Apache-2.0'),
     npm('age-encryption', 'BSD-3-Clause'),
+    npm('archive-wasm', 'GPL-3.0-or-later'),
     npm('browser-image-compression', 'MIT'),
     npm('class-variance-authority', 'Apache-2.0'),
     npm('client-zip', 'MIT'),

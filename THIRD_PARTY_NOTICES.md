@@ -18,6 +18,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [LaMa (OpenCV ONNX export)](https://huggingface.co/opencv/inpainting_lama): Apache-2.0
 - [MI-GAN (Picsart AI Research)](https://github.com/Picsart-AI-Research/MI-GAN): MIT. Modified: converted to 16-bit ONNX.
 - [YuNet (Shiqi Yu, OpenCV Zoo)](https://huggingface.co/opencv/face_detection_yunet): MIT
+- [Kokoro-82M (hexgrad), ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX): Apache-2.0. Its training audio includes the SIWIS French Speech Synthesis Database ([CC BY 4.0](https://datashare.ed.ac.uk/handle/10283/2353)) and tnc from Koniwa ([CC BY 3.0](https://github.com/koniwa/koniwa)).
 - [GTCRN (Xiaobin Rong)](https://github.com/Xiaobin-Rong/gtcrn): MIT
 - [Open-Unmix UMX-HQ vocals (Inria, ONNX export by MixDirective)](https://zenodo.org/records/3370489): MIT
 - [Mel-Band RoFormer Duality student (musetric, distilled from Aname-Tommy)](https://huggingface.co/musetric/mel-band-roformer-duality-student-onnx): Apache-2.0
@@ -41,6 +42,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [DuckDB](https://xenkio.com/vendor/duckdb/LICENSE-duckdb.txt): MIT
 - [Apache Arrow (inside DuckDB-Wasm)](https://xenkio.com/vendor/duckdb/NOTICE-apache-arrow.txt): Apache-2.0
 - [ONNX Runtime Web](https://github.com/microsoft/onnxruntime): MIT
+- [eSpeak NG (inside phonemizer)](https://github.com/espeak-ng/espeak-ng): GPL-3.0-or-later. Turns text into sounds for Kokoro. Build source: https://github.com/xenova/phonemizer.js
 - [RNNoise (Xiph.Org)](https://github.com/xiph/rnnoise): BSD-3-Clause
 - [PDF.js](https://xenkio.com/vendor/pdfjs/LICENSE-pdfjs.txt): Apache-2.0
 - [gif.js worker](https://github.com/jnordberg/gif.js): MIT
@@ -144,6 +146,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [jspdf](https://www.npmjs.com/package/jspdf): MIT
 - [jsqr](https://www.npmjs.com/package/jsqr): Apache-2.0
 - [jszip](https://www.npmjs.com/package/jszip): MIT or GPL-3.0-or-later
+- [kokoro-js](https://www.npmjs.com/package/kokoro-js): Apache-2.0
 - [leaflet](https://www.npmjs.com/package/leaflet): BSD-2-Clause
 - [lenis](https://www.npmjs.com/package/lenis): MIT
 - [marked](https://www.npmjs.com/package/marked): MIT
@@ -156,6 +159,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [onnxruntime-web](https://www.npmjs.com/package/onnxruntime-web): MIT
 - [onnxruntime-web-next](https://www.npmjs.com/package/onnxruntime-web/v/1.31.1): MIT
 - [openpgp](https://www.npmjs.com/package/openpgp): LGPL-3.0-or-later
+- [phonemizer](https://www.npmjs.com/package/phonemizer): Apache-2.0 (contains eSpeak NG, GPL-3.0-or-later)
 - [pdf-lib](https://www.npmjs.com/package/pdf-lib): MIT
 - [pdfjs-dist](https://www.npmjs.com/package/pdfjs-dist): Apache-2.0
 - [peerjs](https://www.npmjs.com/package/peerjs): MIT

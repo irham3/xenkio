@@ -7,7 +7,10 @@ interface SpeechControlsProps {
     isSpeaking: boolean;
     isPaused: boolean;
     isSupported: boolean;
-    hasText: boolean;
+    /** False while the chosen engine cannot play yet. */
+    canPlay: boolean;
+    /** Shown while audio is being made and nothing plays yet. */
+    isPreparing?: boolean;
     onPlay: () => void;
     onPause: () => void;
     onResume: () => void;
@@ -18,7 +21,8 @@ export function SpeechControls({
     isSpeaking,
     isPaused,
     isSupported,
-    hasText,
+    canPlay,
+    isPreparing,
     onPlay,
     onPause,
     onResume,
@@ -46,7 +50,7 @@ export function SpeechControls({
                         onPlay();
                     }
                 }}
-                disabled={!hasText && !isSpeaking}
+                disabled={!canPlay && !isSpeaking}
                 className="w-full gap-2 font-semibold sm:w-auto"
             >
                 {isSpeaking && !isPaused ? (
@@ -76,7 +80,13 @@ export function SpeechControls({
 
             <div className="min-w-0 text-center sm:ml-auto sm:text-right">
                 <p role="status" className="font-semibold text-ink">
-                    {isSpeaking && !isPaused ? 'Speaking...' : isPaused ? 'Paused' : 'Ready to speak'}
+                    {isPreparing
+                        ? 'Preparing the voice...'
+                        : isPaused
+                          ? 'Paused'
+                          : isSpeaking
+                            ? 'Speaking...'
+                            : 'Ready to speak'}
                 </p>
             </div>
         </div>

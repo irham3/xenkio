@@ -11,6 +11,7 @@ import type { UpscaleModelId } from '@/features/image-upscaler/types';
 import { ERASE_MODELS } from '@/features/object-eraser/constants';
 import type { EraseModelId } from '@/features/object-eraser/types';
 import { MEETING_REPOS } from '@/features/meeting-notes/lib/models';
+import { KOKORO_MODELS, KOKORO_REPO, KOKORO_VOICES, type KokoroSize } from '@/features/text-to-speech/kokoro';
 import { MODEL_LIST as MUSIC_MODELS, musicDownloadId } from '@/features/music-remover/constants';
 import type { ModelSpec as MusicModel } from '@/features/music-remover/types';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr-languages';
@@ -211,6 +212,25 @@ const modelFiles = (repo: string, files: [string, number][]): DownloadFile[] => 
 ];
 
 const needsWebGpu = (device: Device) => (device.gpu ? null : 'Needs a browser with WebGPU');
+
+const kokoro = (size: KokoroSize): DownloadItem => {
+    const { downloadId, name, device, file, bytes } = KOKORO_MODELS[size];
+    return {
+        id: downloadId,
+        name,
+        purpose: 'Reads English text aloud with six natural voices',
+        group: 'Video and audio',
+        unavailable: device === 'webgpu' ? needsWebGpu : undefined,
+        files: () =>
+            modelFiles(KOKORO_REPO, [
+                ['config.json', 44],
+                ['tokenizer.json', 3_497],
+                ['tokenizer_config.json', 113],
+                [file, bytes],
+                ...Object.keys(KOKORO_VOICES).map((voice): [string, number] => [`voices/${voice}.bin`, 522_240]),
+            ]),
+    };
+};
 
 const MEETING_DOWNLOADS: DownloadItem[] = [
     {
@@ -451,6 +471,8 @@ export const DOWNLOADS: DownloadItem[] = [
     whisper('fast', 'Fast speech model', 'Whisper base: recordings to text'),
     whisper('accurate', 'Accurate speech model', 'Whisper small: better with Indonesian and noisy audio'),
     ...MUSIC_MODELS.map(musicRemover),
+    kokoro('small'),
+    kokoro('full'),
     ...MEETING_DOWNLOADS,
     {
         id: 'hand',

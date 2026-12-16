@@ -61,7 +61,11 @@ async function read({ model, pixels }: ReadRequest): Promise<string> {
 
     const ids = [MATH_MODELS[model].startToken as number];
     while (ids.length < MAX_TOKENS) {
-        const input = new Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]);
+        const input = new Tensor(
+            'int64',
+            BigInt64Array.from(ids, (id) => BigInt(id)),
+            [1, ids.length],
+        );
         const { logits } = await decoder.run({ input_ids: input, encoder_hidden_states: hidden });
         const scores = logits.data as Float32Array;
         const size = logits.dims[2];

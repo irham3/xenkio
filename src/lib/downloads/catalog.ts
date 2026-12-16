@@ -3,6 +3,7 @@
  * My desk and the engine loaders read. Sizes are the bytes each file takes in the browser cache.
  * Versions in the addresses are checked against package.json by catalog.test.ts.
  */
+import { EMBEDDERS } from '@/features/chat-pdf/models';
 import { DEPTH_MODELS, DEPTH_REPO, DEPTH_REVISION, type DepthModelId } from '@/features/depth-photo/lib/models';
 import { TRANSLATION_MODELS } from '@/features/translator/models';
 import { NAME_MODELS, type NameModel } from '@/features/pii-scrubber/models';
@@ -29,6 +30,7 @@ import {
     MARKITDOWN_PACKAGES,
     PDF_SCRIPTS,
     PDF_TO_WORD_PACKAGES,
+    RUNNER_FILES,
 } from './python';
 import {
     MATH_MODEL_IDS,
@@ -595,6 +597,13 @@ export const DOWNLOADS: DownloadItem[] = [
         group: 'Documents and data',
         files: () => [...huggingFace(model.repo, model.revision, model.files), ...TRANSFORMERS_RUNTIME],
     })),
+    ...EMBEDDERS.map((model): DownloadItem => ({
+        id: model.downloadId,
+        name: `PDF search, ${model.label}`,
+        purpose: 'Finds the passages that answer a question',
+        group: 'Documents and data',
+        files: () => [...huggingFace(model.repo, model.revision, model.files), ...TRANSFORMERS_RUNTIME],
+    })),
     ...MEETING_DOWNLOADS,
     ...TOKENIZERS.flatMap((tokenizer): DownloadItem[] =>
         tokenizer.kind === 'hub'
@@ -701,6 +710,14 @@ export const DOWNLOADS: DownloadItem[] = [
                 ['libarchive.wasm', 561_557],
                 ['jszip.min.js', 97_781],
             ]),
+    },
+    ...MATH_MODEL_IDS.map(mathModel),
+    {
+        id: 'python-runner',
+        name: 'Python',
+        purpose: 'Runs Python code and notebook cells',
+        group: 'Documents and data',
+        files: () => [...RUNNER_FILES, { url: enginePath('/scripts/python-runner/worker.js'), bytes: 5_264 }],
     },
     {
         id: 'python-pdf',

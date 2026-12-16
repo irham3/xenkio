@@ -880,6 +880,15 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
+        title: 'ADB and Fastboot',
+        description: 'Manage an Android device over USB, and flash your own images',
+        keywords: ['adb', 'fastboot', 'webusb', 'flash', 'install apk'],
+        href: '/tools/adb-fastboot',
+        slug: 'adb-fastboot',
+        isNew: true,
+        categoryId: 'developer-tools',
+    },
+    {
         title: 'HTML Formatter',
         description: 'Format and beautify HTML code with proper indentation.',
         href: '/tools/html-formatter',

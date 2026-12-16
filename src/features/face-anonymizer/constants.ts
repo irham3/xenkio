@@ -11,6 +11,15 @@ export const FACE_PADDING_RATIO = 0.15;
 export const MAX_DISPLAY_WIDTH = 900;
 export const MAX_DISPLAY_HEIGHT = 600;
 
+export const MAX_PADDING_PERCENT = 60;
+
+export const SUPPORTED_VIDEO_TYPES = {
+    'video/mp4': ['.mp4', '.m4v'],
+    'video/quicktime': ['.mov'],
+    'video/webm': ['.webm'],
+    'video/x-matroska': ['.mkv'],
+};
+
 export const SUPPORTED_IMAGE_TYPES = {
     'image/jpeg': ['.jpg', '.jpeg'],
     'image/png': ['.png'],

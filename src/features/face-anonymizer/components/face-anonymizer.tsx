@@ -15,11 +15,12 @@ import {
 import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
 import { DriveLinkImport } from '@/components/shared';
-import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 import { useFaceAnonymizer } from '../hooks/use-face-anonymizer';
-import { SUPPORTED_IMAGE_TYPES, MIN_INTENSITY, MAX_BLUR_INTENSITY, MAX_PIXELATE_INTENSITY } from '../constants';
-import type { AnonymizationMode, ApplyMode } from '../types';
+import { SUPPORTED_IMAGE_TYPES, SUPPORTED_VIDEO_TYPES } from '../constants';
+import { EffectControls } from './effect-controls';
+import { VideoAnonymizer } from './video-anonymizer';
+import type { ApplyMode } from '../types';
 
 export function FaceAnonymizer() {
     const {
@@ -45,16 +46,24 @@ export function FaceAnonymizer() {
         reset,
     } = useFaceAnonymizer();
 
-    const onDrop = useCallback(
-        (acceptedFiles: File[]) => {
-            if (acceptedFiles[0]) handleImageUpload(acceptedFiles[0]);
+    const [video, setVideo] = useState<File | null>(null);
+    const open = useCallback(
+        (file: File) => {
+            if (file.type.startsWith('video/') || /\.(mp4|m4v|mov|webm|mkv)$/i.test(file.name)) setVideo(file);
+            else handleImageUpload(file);
         },
         [handleImageUpload],
+    );
+    const onDrop = useCallback(
+        (acceptedFiles: File[]) => {
+            if (acceptedFiles[0]) open(acceptedFiles[0]);
+        },
+        [open],
     );
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
-        accept: SUPPORTED_IMAGE_TYPES,
+        accept: { ...SUPPORTED_IMAGE_TYPES, ...SUPPORTED_VIDEO_TYPES },
         multiple: false,
         onDropRejected: (rejections) => {
             toast.error(rejections[0]?.errors[0]?.message ?? 'This file is not supported');
@@ -99,9 +108,9 @@ export function FaceAnonymizer() {
         if (w >= minSide && h >= minSide) addManualFace(x, y, w, h);
     };
 
-    const maxIntensity = mode === 'blur' ? MAX_BLUR_INTENSITY : MAX_PIXELATE_INTENSITY;
-
     // ── Upload zone ──────────────────────────────────────────────────────────
+    if (video) return <VideoAnonymizer file={video} onReset={() => setVideo(null)} />;
+
     if (!imageUrl) {
         return (
             <div className="w-full max-w-3xl mx-auto space-y-6">
@@ -124,17 +133,17 @@ export function FaceAnonymizer() {
                         <UserFocus className="h-8 w-8 text-brand" weight="bold" />
                         <div className="space-y-2">
                             <p className="text-xl font-semibold text-ink">
-                                {isDragActive ? 'Drop your image here' : 'Select an image'}
+                                {isDragActive ? 'Drop your file here' : 'Select a photo or video'}
                             </p>
-                            <p className="text-sm text-gray-600">JPG, PNG or WebP</p>
+                            <p className="text-sm text-gray-600">JPG, PNG, WebP, MP4, MOV or WebM</p>
                         </div>
                         <Button size="lg" className="cursor-pointer" type="button">
                             <UploadSimple className="w-4 h-4 mr-2" weight="bold" />
-                            Choose image
+                            Choose file
                         </Button>
                     </div>
                 </div>
-                <DriveLinkImport onFile={handleImageUpload} />
+                <DriveLinkImport onFile={open} />
                 <div className="panel p-4">
                     <DownloadRows ids={['face']} />
                     {!modelSaved && (
@@ -305,41 +314,12 @@ export function FaceAnonymizer() {
                 <div className="lg:col-span-4 space-y-4">
                     {/* Effect */}
                     <div className="panel p-4 space-y-3">
-                        <p className="text-sm font-semibold text-ink">Effect</p>
-                        <div className="grid grid-cols-2 gap-2">
-                            {(['blur', 'pixelate'] as AnonymizationMode[]).map((m) => (
-                                <button
-                                    key={m}
-                                    onClick={() => handleModeChange(m)}
-                                    className={cn(
-                                        'min-h-11 rounded-full px-4 text-sm font-medium transition-colors',
-                                        mode === m
-                                            ? 'bg-solid text-white'
-                                            : 'bg-washi-deep text-ink hover:bg-primary-100',
-                                    )}
-                                >
-                                    {m === 'blur' ? 'Blur' : 'Pixelate'}
-                                </button>
-                            ))}
-                        </div>
-
-                        <div className="space-y-2 pt-1">
-                            <div className="flex items-center justify-between">
-                                <p className="text-sm font-medium text-gray-600">Intensity</p>
-                                <span className="text-sm font-semibold text-ink">{intensity}</span>
-                            </div>
-                            <Slider
-                                min={MIN_INTENSITY}
-                                max={maxIntensity}
-                                step={1}
-                                value={[intensity]}
-                                onValueChange={([val]) => setIntensity(val)}
-                            />
-                            <div className="flex justify-between text-xs text-gray-600">
-                                <span>Subtle</span>
-                                <span>Strong</span>
-                            </div>
-                        </div>
+                        <EffectControls
+                            mode={mode}
+                            intensity={intensity}
+                            onModeChange={handleModeChange}
+                            onIntensityChange={setIntensity}
+                        />
                     </div>
 
                     {/* Apply to */}

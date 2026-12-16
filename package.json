@@ -75,6 +75,7 @@
     "file-selector": "^5.0.3",
     "fuse.js": "^7.5.0",
     "gif.js": "^0.2.0",
+    "gifski-wasm": "^2.2.0",
     "gsap": "^3.15.1",
     "hash-wasm": "^4.13.0",
     "heic2any": "^0.0.4",

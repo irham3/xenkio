@@ -63,6 +63,13 @@ for (const format of ['avif', 'jxl']) {
     copyFileSync('scripts/vendor/codec-worker.js', `${folder}/worker.js`);
 }
 
+const gifskiTarget = `${stage}/gifski`;
+mkdirSync(gifskiTarget, { recursive: true });
+for (const name of ['gifski_wasm.js', 'gifski_wasm_bg.wasm']) {
+    copyFileSync(`node_modules/gifski-wasm/pkg/${name}`, `${gifskiTarget}/${name}`);
+}
+copyFileSync('scripts/vendor/gifski-worker.js', `${gifskiTarget}/worker.js`);
+
 cpSync('node_modules/pdfjs-dist/standard_fonts', `${stage}/pdfjs/standard_fonts`, { recursive: true });
 
 const mupdfTarget = `${stage}/mupdf`;
@@ -163,6 +170,7 @@ const LICENCES = {
         ['node_modules/@jsquash/jpeg/LICENSE', 'LICENSE-jsquash.txt'],
         ['node_modules/@jsquash/jpeg/codec/LICENSE.codec.md', 'LICENSE-mozjpeg.txt'],
     ],
+    gifski: [['node_modules/gifski-wasm/LICENSE', 'LICENSE-gifski.txt']],
     mupdf: [['node_modules/mupdf/LICENSE', 'LICENSE-mupdf.txt']],
     tesseract: [
         ['node_modules/tesseract.js/LICENSE.md', 'LICENSE-tesseract.js.txt'],

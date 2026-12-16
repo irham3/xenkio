@@ -85,22 +85,22 @@ const vendor = (folder: string, files: [string, number][]): DownloadFile[] =>
 const huggingFace = (repo: string, revision: string, files: [string, number][]): DownloadFile[] =>
     files.map(([file, bytes]) => ({ url: `https://huggingface.co/${repo}/resolve/${revision}/${file}`, bytes }));
 
-// Background removal. The worker takes 16-bit weights on a GPU that has them and 8-bit weights otherwise.
-function backgroundFiles(modelId: BgModelId, device: Device): DownloadFile[] {
+// Background removal. The worker runs 16-bit weights on the GPU and 8-bit weights on the CPU.
+function backgroundFiles(modelId: BgModelId): DownloadFile[] {
     const { repo, revision } = BG_MODELS[modelId];
-    const sizes = {
-        standard: { config: 548, preprocessor: 345, fp16: 88_217_533, quantized: 44_403_226 },
-        detailed: { config: 82, preprocessor: 350, fp16: 123_210_389, quantized: 0 },
-    }[modelId];
-    const fp16 = device.f16 || modelId === 'detailed';
-    return [
-        ...huggingFace(repo, revision, [
-            ['config.json', sizes.config],
-            ['preprocessor_config.json', sizes.preprocessor],
-            fp16 ? ['onnx/model_fp16.onnx', sizes.fp16] : ['onnx/model_quantized.onnx', sizes.quantized],
-        ]),
-        ...TRANSFORMERS_RUNTIME,
-    ];
+    const files: Record<BgModelId, [string, number][]> = {
+        standard: [
+            ['config.json', 27],
+            ['preprocessor_config.json', 283],
+            ['onnx/model_quantized.onnx', 44_315_205],
+        ],
+        detailed: [
+            ['config.json', 82],
+            ['preprocessor_config.json', 350],
+            ['onnx/model_fp16.onnx', 123_210_389],
+        ],
+    };
+    return [...huggingFace(repo, revision, files[modelId]), ...TRANSFORMERS_RUNTIME];
 }
 
 const background = (modelId: BgModelId, name: string, purpose: string): DownloadItem => ({
@@ -111,7 +111,7 @@ const background = (modelId: BgModelId, name: string, purpose: string): Download
     unavailable: BG_MODELS[modelId].requiresWebGpu
         ? (device) => (device.f16 ? null : 'Needs a browser with WebGPU (16-bit)')
         : undefined,
-    files: (device) => backgroundFiles(modelId, device),
+    files: () => backgroundFiles(modelId),
 });
 
 const upscale = (modelId: UpscaleModelId): DownloadItem => {

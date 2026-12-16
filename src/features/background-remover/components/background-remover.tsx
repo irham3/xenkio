@@ -173,9 +173,6 @@ export function BackgroundRemover() {
                             <p className="text-xs text-gray-500">
                                 Photos over 4096 px on the long side are processed at reduced size.
                             </p>
-                            <p className="text-xs text-gray-500">
-                                Standard model: BRIA RMBG-1.4, released for non-commercial use (license bria-rmbg-1.4).
-                            </p>
                         </div>
                         <Button size="lg" className="mt-4 pointer-events-none">
                             <Plus weight="bold" className="w-4 h-4 mr-2" />

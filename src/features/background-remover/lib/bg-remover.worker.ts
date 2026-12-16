@@ -37,8 +37,9 @@ async function createRemover(modelId: BgModelId): Promise<Remover> {
     if (env.backends.onnx) env.backends.onnx.logLevel = 'error';
 
     const model = BG_MODELS[modelId];
-    const gpu = await supportsWebGpuF16();
-    if (model.requiresWebGpu && !gpu) {
+    // Only the models that need a GPU are run on it.
+    const gpu = model.requiresWebGpu;
+    if (gpu && !(await supportsWebGpuF16())) {
         throw new Error('This model needs a browser with WebGPU (16-bit) support.');
     }
 

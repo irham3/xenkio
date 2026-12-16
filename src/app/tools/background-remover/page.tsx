@@ -35,11 +35,11 @@ export default function BackgroundRemoverPage() {
                     },
                     {
                         question: 'How do Standard and High detail differ?',
-                        answer: 'Standard (RMBG-1.4) is the smaller download and works without a graphics processor. High detail (BiRefNet lite) handles hair and edges better but needs 16-bit WebGPU. The Download button shows the size for your device.',
+                        answer: 'Standard (ormbg) is the smaller download and works without a graphics processor. It is strongest on people; thin parts of objects can be missed. High detail (BiRefNet lite) handles hair, edges and fine shapes better but needs 16-bit WebGPU. The Download button shows the size for your device.',
                     },
                     {
-                        question: 'Which model is used, and under what license?',
-                        answer: 'Standard uses BRIA RMBG-1.4 (license bria-rmbg-1.4), which BRIA releases for non-commercial use; commercial use needs an agreement with BRIA. High detail uses BiRefNet lite (MIT).',
+                        question: 'Which models are used, and under what licenses?',
+                        answer: 'Standard uses ormbg by schirrmacher (Apache-2.0). High detail uses BiRefNet lite by ZhengPeng7 (MIT).',
                     },
                 ]}
             />

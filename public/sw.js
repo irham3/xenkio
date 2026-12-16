@@ -134,6 +134,13 @@ self.addEventListener('activate', (event) => {
             );
         })
     );
+    // Weights of a removed model (non-commercial licence) that earlier visits saved.
+    event.waitUntil(
+        caches.open(ENGINE_CACHE).then(async (cache) => {
+            const stale = (await cache.keys()).filter((request) => request.url.includes('/briaai/RMBG-1.4/'));
+            await Promise.all(stale.map((request) => cache.delete(request)));
+        })
+    );
     self.clients.claim();
 });
 

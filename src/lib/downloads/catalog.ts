@@ -3,6 +3,7 @@
  * My desk and the engine loaders read. Sizes are the bytes each file takes in the browser cache.
  * Versions in the addresses are checked against package.json by catalog.test.ts.
  */
+import { EMBEDDERS } from '@/features/chat-pdf/models';
 import { DEPTH_MODELS, DEPTH_REPO, DEPTH_REVISION, type DepthModelId } from '@/features/depth-photo/lib/models';
 import { TRANSLATION_MODELS } from '@/features/translator/models';
 import { NAME_MODELS, type NameModel } from '@/features/pii-scrubber/models';
@@ -567,6 +568,10 @@ export const DOWNLOADS: DownloadItem[] = [
         id: model.downloadId,
         name: model.label,
         purpose: 'Translates on your device',
+    ...EMBEDDERS.map((model): DownloadItem => ({
+        id: model.downloadId,
+        name: `PDF search, ${model.label}`,
+        purpose: 'Finds the passages that answer a question',
         group: 'Documents and data',
         files: () => [...huggingFace(model.repo, model.revision, model.files), ...TRANSFORMERS_RUNTIME],
     })),

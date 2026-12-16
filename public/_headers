@@ -14,6 +14,11 @@
   Cross-Origin-Embedder-Policy: credentialless
   Cross-Origin-Opener-Policy: same-origin
 
+# LibreOffice needs shared memory.
+/tools/office-to-pdf*
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Opener-Policy: same-origin
+
 /vendor/*
   Cross-Origin-Embedder-Policy: require-corp
 

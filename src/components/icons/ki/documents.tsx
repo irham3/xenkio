@@ -73,6 +73,14 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Line d="M28 38V43L33 38" w={2.4} c={k} />
         </>
     ),
+    'office-to-pdf': (k) => (
+        <>
+            <Sheet x={6} y={8} w={20} h={26} o={0.35} />
+            <Sheet x={12} y={12} w={20} h={26} />
+            <Box x={24} y={24} w={20} h={16} rx={4} c={k} />
+            <Line d="M29 32H38M35 29L38 32L35 35" w={2.4} />
+        </>
+    ),
     'doc-to-md': (k) => (
         <>
             <Sheet x={12} y={8} w={25} h={32} />

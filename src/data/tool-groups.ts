@@ -29,6 +29,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'chat-with-pdf',
                 'pdf-to-excel',
                 'word-to-pdf',
+                'office-to-pdf',
                 'doc-to-md',
                 'cv-builder',
                 'translator',

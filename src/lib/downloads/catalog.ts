@@ -3,6 +3,7 @@
  * My desk and the engine loaders read. Sizes are the bytes each file takes in the browser cache.
  * Versions in the addresses are checked against package.json by catalog.test.ts.
  */
+import { DOWNLOAD_ID, ENGINE_BASE } from '@/features/office-to-pdf/lib/engine';
 import { EMBEDDERS } from '@/features/chat-pdf/models';
 import { DEPTH_MODELS, DEPTH_REPO, DEPTH_REVISION, type DepthModelId } from '@/features/depth-photo/lib/models';
 import { TRANSLATION_MODELS } from '@/features/translator/models';
@@ -619,6 +620,21 @@ export const DOWNLOADS: DownloadItem[] = [
                 ['mupdf-wasm.js', 28_861],
                 ['mupdf-wasm.wasm', 10_416_688],
             ]),
+    },
+    {
+        id: DOWNLOAD_ID,
+        name: 'LibreOffice',
+        purpose: 'Converts Office files to PDF with their layout',
+        group: 'Documents and data',
+        files: () => [
+            { url: `${ENGINE_BASE}/soffice.wasm.gz`, bytes: 48_763_638 },
+            { url: `${ENGINE_BASE}/soffice.data.gz`, bytes: 28_604_373 },
+            ...vendor('libreoffice', [
+                ['browser.worker.global.js', 109_156],
+                ['soffice.js', 444_077],
+                ['soffice.worker.js', 3_221],
+            ]),
+        ],
     },
     {
         id: 'duckdb',

@@ -25,6 +25,7 @@ Execute in the order below unless dependencies say otherwise. Each executor: rea
 | 017  | Navigation: Tools folder, one search, My desk | P1 | L | — | IN PROGRESS |
 | 018  | Tool ideas backlog (on-device AI, WASM engines, improvements) | P2 | — | split into own plans | TODO |
 | 019  | Merge tools that do the same job | P2 | S | — | DONE (#471) |
+| 020  | CSV editor: TSV, JSON Lines and Excel | P2 | S | — | DONE (#469) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale)
 

@@ -23,7 +23,7 @@ export const EXPORT_FORMATS: { value: ExportFormat; label: string; extension: st
     },
     { value: 'tsv', label: 'TSV', extension: 'tsv', mime: 'text/tab-separated-values' },
     { value: 'json', label: 'JSON', extension: 'json', mime: 'application/json' },
-    { value: 'ndjson', label: 'NDJSON', extension: 'ndjson', mime: 'application/x-ndjson' },
+    { value: 'ndjson', label: 'JSON Lines', extension: 'jsonl', mime: 'application/x-ndjson' },
     { value: 'parquet', label: 'Parquet', extension: 'parquet', mime: 'application/vnd.apache.parquet' },
     { value: 'sql', label: 'SQL INSERT', extension: 'sql', mime: 'application/sql' },
     { value: 'markdown', label: 'Markdown table', extension: 'md', mime: 'text/markdown' },

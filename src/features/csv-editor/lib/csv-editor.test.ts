@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { detectDelimiter } from './delimiter';
 import { inferType } from './infer-type';
+import { readOptionsFor } from './studio';
 import { describeSqlError, filterCondition, splitStatements, tableNameFor } from './sql-text';
 import { createTableStatement, csvRow, insertStatement, markdownRow, sqlLiteral, type CsvOptions } from './writers';
 
@@ -16,7 +17,18 @@ describe('detectDelimiter', () => {
     });
 });
 
+describe('readOptionsFor', () => {
+    it('splits TSV files on tabs and leaves other files to detection', () => {
+        expect(readOptionsFor('a.TSV').delimiter).toBe('\t');
+        expect(readOptionsFor('a.csv').delimiter).toBe('');
+    });
+});
+
 describe('csvRow', () => {
+    it('quotes a tab inside a TSV field', () => {
+        expect(csvRow(['a\tb', 'c,d'], { ...csv, delimiter: '\t' })).toBe('"a\tb"\tc,d\n');
+    });
+
     it('quotes only fields that need it and doubles quotes', () => {
         expect(csvRow(['plain', 'a,b', 'say "hi"', 'line\nbreak', '', null], csv)).toBe(
             'plain,"a,b","say ""hi""","line\nbreak",,\n',

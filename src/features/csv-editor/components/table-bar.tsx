@@ -108,7 +108,9 @@ export function TableBar({
                             {source && (
                                 <>
                                     {' · from '}
-                                    {source.fileName} (<span className="font-mono">{megabytes(source.size)}</span>)
+                                    {source.fileName}
+                                    {source.sheet !== undefined && `, sheet ${source.sheet}`} (
+                                    <span className="font-mono">{megabytes(source.size)}</span>)
                                     {source.detected && `, ${source.detected}`}
                                 </>
                             )}

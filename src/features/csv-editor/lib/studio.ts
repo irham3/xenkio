@@ -28,6 +28,8 @@ export interface SourceFile {
     size: number;
     format: SourceFormat;
     read: ReadOptions;
+    /** Worksheet of an XLSX file; the first when absent. */
+    sheet?: string;
     /** What DuckDB detected, shown next to the table. */
     detected?: string;
 }
@@ -43,11 +45,27 @@ export function formatOf(fileName: string): SourceFormat | null {
     return null;
 }
 
+/** A .tsv file is split on tabs even when its values hold more commas than it has columns. */
+export function readOptionsFor(fileName: string): ReadOptions {
+    return /\.(tsv|tab)$/i.test(fileName) ? { ...DEFAULT_READ, delimiter: '\t' } : DEFAULT_READ;
+}
+
+/** Worksheet names of an XLSX file, in workbook order. */
+export async function sheetNames(file: Blob): Promise<string[]> {
+    const { read } = await import('xlsx');
+    return read(await file.arrayBuffer(), { bookSheets: true }).SheetNames;
+}
+
 function readerSql(source: SourceFile, extra: string[] = []): string {
     const path = str(source.path);
     if (source.format === 'parquet') return `read_parquet(${path})`;
     if (source.format === 'json') return `read_json_auto(${path})`;
-    if (source.format === 'xlsx') return `read_xlsx(${path}, all_varchar = false)`;
+    if (source.format === 'xlsx') {
+        // The first row is the header, and an empty row does not end the sheet.
+        const options = ['header = true', 'stop_at_empty = false', ...extra];
+        if (source.sheet !== undefined) options.push(`sheet = ${str(source.sheet)}`);
+        return `read_xlsx(${path}, ${options.join(', ')})`;
+    }
     const options = [`encoding = ${str(source.read.encoding)}`];
     if (source.read.delimiter) options.push(`delim = ${str(source.read.delimiter)}`);
     if (source.read.header !== 'auto') options.push(`header = ${source.read.header === 'yes'}`);
@@ -89,6 +107,12 @@ export async function loadTable(engine: Engine, source: SourceFile, name: string
         if (source.format === 'csv') await keepLongNumbers(engine, source, name, []);
         return null;
     } catch (error) {
+        // Column types come from the first rows; a later row of another type is only readable as text.
+        if (source.format === 'xlsx') {
+            const text = readerSql(source, ['all_varchar = true']);
+            await engine.run(`CREATE OR REPLACE TABLE ${ident(name)} AS SELECT * FROM ${text}`);
+            return null;
+        }
         if (source.format !== 'csv' || !(error instanceof Error) || !/CSV|sniff|column/i.test(error.message))
             throw error;
         await engine.run(`CREATE OR REPLACE TABLE ${ident(name)} AS SELECT * FROM ${readerSql(source, LENIENT)}`);

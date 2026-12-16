@@ -19,6 +19,10 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [MI-GAN (Picsart AI Research)](https://github.com/Picsart-AI-Research/MI-GAN): MIT. Modified: converted to 16-bit ONNX.
 - [YuNet (Shiqi Yu, OpenCV Zoo)](https://huggingface.co/opencv/face_detection_yunet): MIT
 - [Kokoro-82M (hexgrad), ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX): Apache-2.0. Its training audio includes the SIWIS French Speech Synthesis Database ([CC BY 4.0](https://datashare.ed.ac.uk/handle/10283/2353)) and tnc from Koniwa ([CC BY 3.0](https://github.com/koniwa/koniwa)).
+- [o200k_base and cl100k_base encodings (OpenAI tiktoken)](https://github.com/openai/tiktoken): MIT
+- [DeepSeek R1 tokenizer](https://huggingface.co/deepseek-ai/DeepSeek-R1): MIT
+- [Phi-4 tokenizer (Microsoft)](https://huggingface.co/microsoft/phi-4): MIT
+- [Mistral Nemo tokenizer (Mistral AI)](https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407): Apache-2.0
 - [GTCRN (Xiaobin Rong)](https://github.com/Xiaobin-Rong/gtcrn): MIT
 - [Open-Unmix UMX-HQ vocals (Inria, ONNX export by MixDirective)](https://zenodo.org/records/3370489): MIT
 - [Mel-Band RoFormer Duality student (musetric, distilled from Aname-Tommy)](https://huggingface.co/musetric/mel-band-roformer-duality-student-onnx): Apache-2.0
@@ -149,6 +153,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [jose](https://www.npmjs.com/package/jose): MIT
 - [js-yaml](https://www.npmjs.com/package/js-yaml): MIT
 - [jsbarcode](https://www.npmjs.com/package/jsbarcode): MIT
+- [js-tiktoken](https://www.npmjs.com/package/js-tiktoken): MIT
 - [jspdf](https://www.npmjs.com/package/jspdf): MIT
 - [jsqr](https://www.npmjs.com/package/jsqr): Apache-2.0
 - [gifski-wasm](https://www.npmjs.com/package/gifski-wasm): AGPL-3.0-or-later

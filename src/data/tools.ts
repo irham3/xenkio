@@ -58,6 +58,15 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
+        id: '212',
+        title: 'Document Scanner',
+        description: 'Turn photos of pages into a flat PDF',
+        href: '/tools/document-scanner',
+        slug: 'document-scanner',
+        isNew: true,
+        categoryId: 'documents',
+    },
+    {
         id: '5',
         title: 'Image to PDF',
         description: 'Convert images (JPG, PNG, WebP) to PDF documents.',
@@ -146,7 +155,7 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '212',
+        id: '215',
         title: 'Searchable PDF',
         description: 'Add an OCR text layer to scanned PDFs',
         keywords: ['ocr pdf', 'make pdf searchable', 'scan to text pdf'],
@@ -983,6 +992,17 @@ export const TOOLS: ToolData[] = [
         keywords: ['xml validator', 'xml beautifier', 'xml minifier', 'rapikan xml'],
         href: '/tools/xml-formatter',
         slug: 'xml-formatter',
+        isNew: true,
+        categoryId: 'developer-tools',
+    },
+
+    {
+        id: '214',
+        title: 'Token Counter',
+        description: 'Count LLM tokens in your text and see where each one starts',
+        keywords: ['llm token counter', 'tiktoken', 'gpt tokens', 'hitung token'],
+        href: '/tools/token-counter',
+        slug: 'token-counter',
         isNew: true,
         categoryId: 'developer-tools',
     },

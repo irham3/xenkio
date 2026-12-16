@@ -88,6 +88,12 @@ const MODELS: Credit[] = [
     },
     { name: 'YuNet (Shiqi Yu, OpenCV Zoo)', licence: 'MIT', url: hf('opencv/face_detection_yunet') },
     {
+        name: 'SlimSAM-77 and Segment Anything ViT-B (Meta AI), ONNX',
+        licence: 'Apache-2.0',
+        url: hf('Xenova/slimsam-77-uniform'),
+        also: { label: 'SAM ViT-B', url: hf('Xenova/sam-vit-base') },
+    },
+    {
         name: 'Depth Anything V2 Small, ONNX',
         licence: 'Apache-2.0',
         url: hf('onnx-community/depth-anything-v2-small'),
@@ -277,6 +283,8 @@ const LIBRARIES: Credit[] = [
     npm('@dnd-kit/sortable', 'MIT'),
     npm('@dnd-kit/utilities', 'MIT'),
     npm('@duckdb/duckdb-wasm', 'MIT'),
+    npm('@expo-google-fonts/gabarito', 'MIT and OFL-1.1'),
+    npm('@expo-google-fonts/source-serif-4', 'MIT and OFL-1.1'),
     npm('@ffmpeg/ffmpeg', 'MIT'),
     npm('@ffmpeg/util', 'MIT'),
     { name: '@gsap/react', licence: 'GSAP Standard "No Charge" License', url: 'https://gsap.com/standard-license' },
@@ -375,6 +383,11 @@ const LIBRARIES: Credit[] = [
 
 const FONTS: Credit[] = [
     { name: 'Gabarito', licence: 'OFL-1.1', url: '/fonts/captions/OFL.txt' },
+    {
+        name: 'Source Serif 4 (Adobe)',
+        licence: 'OFL-1.1',
+        url: '/vendor/cv-fonts/LICENSE-source-serif-4.txt',
+    },
     { name: 'JetBrains Mono', licence: 'OFL-1.1', url: gh('JetBrains/JetBrainsMono') },
     {
         name: 'Font Pairing and Sign PDF typefaces, from Google Fonts',

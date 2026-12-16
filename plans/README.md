@@ -36,7 +36,8 @@ Execute in the order below unless dependencies say otherwise. Each executor: rea
 | 028  | PDF tables to Excel | P2 | M | — | DONE (#456) |
 | 027  | Jump cut | P2 | M | — | DONE (#450) |
 | 029  | PII scrubber | P2 | L | — | DONE (#444) |
-| 030  | Python runner and notebook viewer | P2 | M | — | DONE (#452) |
+| 030  | CV and résumé builder | P2 | M | — | DONE (#454) |
+| 031  | Python runner and notebook viewer | P2 | M | — | DONE (#452) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale)
 

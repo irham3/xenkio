@@ -20,6 +20,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [LaMa (OpenCV ONNX export)](https://huggingface.co/opencv/inpainting_lama): Apache-2.0
 - [MI-GAN (Picsart AI Research)](https://github.com/Picsart-AI-Research/MI-GAN): MIT. Modified: converted to 16-bit ONNX.
 - [YuNet (Shiqi Yu, OpenCV Zoo)](https://huggingface.co/opencv/face_detection_yunet): MIT
+- [SlimSAM-77 and Segment Anything ViT-B (Meta AI), ONNX](https://huggingface.co/Xenova/slimsam-77-uniform): Apache-2.0 ([SAM ViT-B](https://huggingface.co/Xenova/sam-vit-base))
 - [Depth Anything V2 Small, ONNX](https://huggingface.co/onnx-community/depth-anything-v2-small): Apache-2.0
 - [Kokoro-82M (hexgrad), ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX): Apache-2.0. Its training audio includes the SIWIS French Speech Synthesis Database ([CC BY 4.0](https://datashare.ed.ac.uk/handle/10283/2353)) and tnc from Koniwa ([CC BY 3.0](https://github.com/koniwa/koniwa)).
 - [o200k_base and cl100k_base encodings (OpenAI tiktoken)](https://github.com/openai/tiktoken): MIT
@@ -113,6 +114,8 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [@dnd-kit/sortable](https://www.npmjs.com/package/@dnd-kit/sortable): MIT
 - [@dnd-kit/utilities](https://www.npmjs.com/package/@dnd-kit/utilities): MIT
 - [@duckdb/duckdb-wasm](https://www.npmjs.com/package/@duckdb/duckdb-wasm): MIT
+- [@expo-google-fonts/gabarito](https://www.npmjs.com/package/@expo-google-fonts/gabarito): MIT and OFL-1.1
+- [@expo-google-fonts/source-serif-4](https://www.npmjs.com/package/@expo-google-fonts/source-serif-4): MIT and OFL-1.1
 - [@ffmpeg/ffmpeg](https://www.npmjs.com/package/@ffmpeg/ffmpeg): MIT
 - [@ffmpeg/util](https://www.npmjs.com/package/@ffmpeg/util): MIT
 - [@gsap/react](https://gsap.com/standard-license): GSAP Standard "No Charge" License
@@ -211,6 +214,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 ## Fonts
 
 - [Gabarito](https://xenkio.com/fonts/captions/OFL.txt): OFL-1.1
+- [Source Serif 4 (Adobe)](https://xenkio.com/vendor/cv-fonts/LICENSE-source-serif-4.txt): OFL-1.1
 - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono): OFL-1.1
 - [Font Pairing and Sign PDF typefaces, from Google Fonts](https://fonts.google.com): OFL-1.1 or Apache-2.0
 - [Liberation and Foxit fonts (used by PDF.js)](https://github.com/mozilla/pdf.js/tree/master/external): OFL-1.1 and BSD-3-Clause

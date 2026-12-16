@@ -33,6 +33,8 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@duckdb/duckdb-wasm": "1.32.0",
+    "@expo-google-fonts/gabarito": "^0.4.2",
+    "@expo-google-fonts/source-serif-4": "^0.4.2",
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
     "@gsap/react": "^2.1.2",

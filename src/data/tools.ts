@@ -255,6 +255,15 @@ export const TOOLS: ToolData[] = [
         featured: true,
         categoryId: 'documents',
     },
+    {
+        title: 'CV Builder',
+        description: 'Fill in a form and download your CV as a PDF with selectable text',
+        keywords: ['resume builder', 'cv maker', 'curriculum vitae', 'buat cv'],
+        href: '/tools/cv-builder',
+        slug: 'cv-builder',
+        isNew: true,
+        categoryId: 'documents',
+    },
 
     {
         title: 'Normalize PDF Size',
@@ -689,6 +698,14 @@ export const TOOLS: ToolData[] = [
         description: 'Make a depth map and a moving 3D photo',
         href: '/tools/depth-map',
         slug: 'depth-map',
+        isNew: true,
+        categoryId: 'media-images',
+    },
+    {
+        title: 'Click to Cut',
+        description: 'Cut out an object by clicking it',
+        href: '/tools/click-to-cut',
+        slug: 'click-to-cut',
         isNew: true,
         categoryId: 'media-images',
     },

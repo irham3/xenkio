@@ -4,7 +4,7 @@ import { describeLoadError, downloadBlob, pdfBlob } from '@/features/merge-pdf/l
 import type { BoardPage, Rotation } from '../lib/board';
 import { isBlank } from '../lib/blank';
 import { buildPdf } from '../lib/export';
-import { fileLabel, openPdf } from '../lib/open';
+import { labelFiles, openPdf } from '../lib/open';
 import { pagesWord } from '../lib/pages-word';
 import { detectUpright } from '../lib/render';
 import { OrganizeFile } from '../types';
@@ -94,10 +94,10 @@ export function useOrganizeSession() {
             setError(null);
             setPendingLoads((count) => count + 1);
 
-            const opened: OrganizeFile[] = [];
+            const read: Awaited<ReturnType<typeof openPdf>>[] = [];
             for (const file of accepted) {
                 try {
-                    opened.push(await openPdf(file, fileLabel(filesRef.current.length + opened.length)));
+                    read.push(await openPdf(file));
                 } catch (cause) {
                     failures.push(`${file.name} (${describeLoadError(cause)})`);
                 }
@@ -106,12 +106,13 @@ export function useOrganizeSession() {
 
             setPendingLoads((count) => count - 1);
             if (version !== listVersion.current) {
-                opened.forEach((file) => void file.preview?.loadingTask.destroy());
+                read.forEach((file) => void file.preview?.loadingTask.destroy());
                 return;
             }
             if (failures.length > 0) setError(`Could not open: ${failures.join(', ')}`);
-            if (opened.length === 0) return;
+            if (read.length === 0) return;
 
+            const opened = labelFiles(filesRef.current.length, read);
             filesRef.current = [...filesRef.current, ...opened];
             setFiles(filesRef.current);
             setOutputName((name) => name || `${opened[0].name.replace(/\.pdf$/i, '')}-organized`);

@@ -34,6 +34,7 @@ Execute in the order below unless dependencies say otherwise. Each executor: rea
 | 026  | LLM token counter | P2 | S | — | DONE (#445) |
 | 025  | Open any archive | P2 | M | — | DONE (#457) |
 | 028  | PDF tables to Excel | P2 | M | — | DONE (#456) |
+| 029  | PII scrubber | P2 | L | — | DONE (#444) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale)
 

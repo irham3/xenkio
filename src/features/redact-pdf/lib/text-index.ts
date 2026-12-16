@@ -5,6 +5,8 @@ import type { TextMatch } from './patterns';
 export interface TextLine {
     text: string;
     rects: Rect[];
+    /** What a match on each character hides, where that is more than the character itself. */
+    cover?: Rect[];
 }
 
 /** The parts of a pdf.js text item that matter here. */
@@ -101,21 +103,26 @@ export interface OcrWord {
     rect: Rect;
 }
 
-/** Lines of OCR words, so the same search runs over scanned pages. Characters share their word's box evenly. */
+/**
+ * Lines of OCR words, so the same search runs over scanned pages. Characters share their word's box
+ * evenly, which is only a guess at where each one is, so a match hides every word it touches whole.
+ */
 export function linesFromWords(lines: OcrWord[][]): TextLine[] {
     return lines
         .map((words) => {
-            const line: TextLine = { text: '', rects: [] };
+            const line: Required<TextLine> = { text: '', rects: [], cover: [] };
             for (const { text, rect } of words) {
                 if (!text) continue;
                 if (line.text) {
                     line.text += ' ';
                     line.rects.push({ ...rect, width: 0 });
+                    line.cover.push({ ...rect, width: 0 });
                 }
                 const step = rect.width / text.length;
                 for (let i = 0; i < text.length; i++) {
                     line.text += text[i];
                     line.rects.push({ x: rect.x + i * step, y: rect.y, width: step, height: rect.height });
+                    line.cover.push(rect);
                 }
             }
             return line;
@@ -140,8 +147,12 @@ export function locate(line: TextLine, matches: TextMatch[]): Located[] {
         while (start < end && /\s/.test(line.text[start])) start++;
         while (end > start && /\s/.test(line.text[end - 1])) end--;
         if (start === end) continue;
-        let rect = line.rects[start];
-        for (let i = start + 1; i < end; i++) rect = union(rect, line.rects[i]);
+        const boxes = line.cover ?? line.rects;
+        let rect = boxes[start];
+        for (let i = start + 1; i < end; i++) {
+            // The space between OCR words has no width and starts at the next word, so it adds nothing.
+            if (boxes[i].width > 0) rect = union(rect, boxes[i]);
+        }
         found.push({
             text: line.text.slice(start, end),
             rect: { x: rect.x - PAD, y: rect.y - PAD, width: rect.width + 2 * PAD, height: rect.height + 2 * PAD },

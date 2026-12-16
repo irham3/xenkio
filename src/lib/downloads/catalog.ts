@@ -3,6 +3,7 @@
  * My desk and the engine loaders read. Sizes are the bytes each file takes in the browser cache.
  * Versions in the addresses are checked against package.json by catalog.test.ts.
  */
+import { NAME_MODELS, type NameModel } from '@/features/pii-scrubber/models';
 import { BG_MODELS } from '@/features/background-remover/constants';
 import type { BgModelId } from '@/features/background-remover/types';
 import { YUNET_URL } from '@/features/face-anonymizer/lib/model';
@@ -232,6 +233,29 @@ const kokoro = (size: KokoroSize): DownloadItem => {
             ]),
     };
 };
+
+const nameModel = (model: NameModel, files: [string, number][]): DownloadItem => ({
+    id: model.downloadId,
+    name: model.label,
+    purpose: 'Finds person names for the PII scrubber',
+    group: 'Documents and data',
+    files: () => [...huggingFace(model.repo, model.revision, files), ...TRANSFORMERS_RUNTIME],
+});
+
+const NAME_DOWNLOADS: DownloadItem[] = [
+    nameModel(NAME_MODELS[0], [
+        ['config.json', 965],
+        ['tokenizer.json', 669_021],
+        ['tokenizer_config.json', 1_335],
+        ['onnx/model_quantized.onnx', 65_772_734],
+    ]),
+    nameModel(NAME_MODELS[1], [
+        ['config.json', 999],
+        ['tokenizer.json', 668_923],
+        ['tokenizer_config.json', 385],
+        ['onnx/model_quantized.onnx', 108_952_255],
+    ]),
+];
 
 const MEETING_DOWNLOADS: DownloadItem[] = [
     {
@@ -486,6 +510,7 @@ export const DOWNLOADS: DownloadItem[] = [
     ...MUSIC_MODELS.map(musicRemover),
     kokoro('small'),
     kokoro('full'),
+    ...NAME_DOWNLOADS,
     ...MEETING_DOWNLOADS,
     ...TOKENIZERS.flatMap((tokenizer): DownloadItem[] =>
         tokenizer.kind === 'hub'

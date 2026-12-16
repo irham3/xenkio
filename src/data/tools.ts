@@ -176,6 +176,15 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
+        title: 'PII Scrubber',
+        description: 'Find personal data in a PDF, picture or text and black it out',
+        keywords: ['pii', 'anonymize', 'redact personal data', 'sensor data pribadi'],
+        href: '/tools/pii-scrubber',
+        slug: 'pii-scrubber',
+        isNew: true,
+        categoryId: 'documents',
+    },
+    {
         title: 'PDF to Word',
         description: 'Convert PDF to editable Word, keeping text styles and tables',
         keywords: ['ocr', 'pdf to docx', 'ubah pdf ke word', 'convert pdf to word', 'pdf ke word'],

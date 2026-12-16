@@ -16,7 +16,7 @@ identical picture.
 | Model            | Download | Same on paper, typeset | Same on paper, photos | Per formula |
 | ---------------- | -------- | ---------------------- | --------------------- | ----------- |
 | Pix2Text MFR     | 139 MB   | 10 / 10                | 2 / 2                 | 2.4 s       |
-| Pix2Text MFR 1.5 | 139 MB   | 7 / 10                 | 1 / 2                 | 2.6 s       |
+| Pix2Text MFR 1.5 | 141 MB   | 7 / 10                 | 1 / 2                 | 2.6 s       |
 
 Sizes include the 22 MB runtime the tools share. TexTeller3 (Apache-2.0, 317 MB in 8 bits) garbled most
 answers when run this way and is not offered; the cause was not established.

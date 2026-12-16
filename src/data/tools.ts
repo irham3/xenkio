@@ -657,6 +657,16 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
+        id: '209',
+        title: 'Photo Renamer',
+        description: 'Batch rename photos by the date they were taken',
+        keywords: ['rename photos by date', 'exif rename'],
+        href: '/tools/photo-renamer',
+        slug: 'photo-renamer',
+        categoryId: 'media-images',
+        isNew: true,
+    },
+    {
         id: '135',
         title: 'EXIF Viewer',
         description: 'Read camera, date, GPS and other data stored in photos',

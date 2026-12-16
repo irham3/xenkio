@@ -78,12 +78,15 @@ function copySafe(source: Node, target: Node, doc: Document): void {
 }
 
 /**
- * Renders document-derived Markdown to HTML, rebuilding it from an allowlist so
- * that markup hidden in a converted file cannot run scripts or load anything.
+ * Rebuilds HTML that came out of a file from an allowlist, so that markup hidden in it cannot run scripts
+ * or load anything.
  */
-export function markdownToSafeHtml(markdown: string): string {
-    const parsed = new DOMParser().parseFromString(marked.parse(markdown, { async: false, gfm: true }), 'text/html');
+export function sanitizeHtml(html: string): string {
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
     const clean = document.implementation.createHTMLDocument('');
     copySafe(parsed.body, clean.body, clean);
     return clean.body.innerHTML;
 }
+
+export const markdownToSafeHtml = (markdown: string): string =>
+    sanitizeHtml(marked.parse(markdown, { async: false, gfm: true }));

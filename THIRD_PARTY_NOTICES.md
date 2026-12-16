@@ -91,7 +91,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [gif.js worker](https://github.com/jnordberg/gif.js): MIT
 - [Pyodide](https://github.com/pyodide/pyodide): MPL-2.0
 - [CPython (inside Pyodide)](https://docs.python.org/3/license.html): PSF-2.0
-- [OpenSSL 1.1.1 (inside Pyodide)](https://openssl-library.org/source/license/): OpenSSL and SSLeay licences
+- [OpenSSL 1.1.1 (inside Pyodide)](https://openssl-library.org/source/license/): OpenSSL and SSLeay licences. The document engines load it from jsDelivr. The Python Runner does not preload `ssl` or `openssl`: if a notebook imports them, Pyodide fetches them from its CDN, and this project does not ship them
 - [micropip](https://pypi.org/project/micropip/): MPL-2.0
 - [packaging](https://pypi.org/project/packaging/): Apache-2.0 or BSD-2-Clause
 - [typing_extensions](https://pypi.org/project/typing_extensions/): PSF-2.0

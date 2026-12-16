@@ -9,6 +9,12 @@ export const developerGlyphs: Record<string, Glyph> = {
             <Box x={21} y={28} w={6} h={4} rx={2} o={0.4} />
         </>
     ),
+    'python-runner': () => (
+        <>
+            <Line d="M13 14L23 24L13 34" w={4.2} />
+            <Line d="M27 35H39" w={4.2} o={0.55} />
+        </>
+    ),
     'regex-tester': () => (
         <>
             <Dot x={13} y={35} r={4.5} o={0.55} />

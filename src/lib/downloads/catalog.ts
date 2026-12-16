@@ -30,6 +30,7 @@ import {
     MARKITDOWN_PACKAGES,
     PDF_SCRIPTS,
     PDF_TO_WORD_PACKAGES,
+    RUNNER_FILES,
 } from './python';
 
 export interface DownloadFile {
@@ -685,6 +686,13 @@ export const DOWNLOADS: DownloadItem[] = [
                 ['libarchive.wasm', 561_557],
                 ['jszip.min.js', 97_781],
             ]),
+    },
+    {
+        id: 'python-runner',
+        name: 'Python',
+        purpose: 'Runs Python code and notebook cells',
+        group: 'Documents and data',
+        files: () => [...RUNNER_FILES, { url: enginePath('/scripts/python-runner/worker.js'), bytes: 5_264 }],
     },
     {
         id: 'python-pdf',

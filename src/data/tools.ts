@@ -943,6 +943,15 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
+        title: 'Python Runner',
+        description: 'Run Python and open Jupyter notebooks',
+        keywords: ['ipynb viewer', 'jupyter', 'run python online', 'jalankan python'],
+        href: '/tools/python-runner',
+        slug: 'python-runner',
+        isNew: true,
+        categoryId: 'developer-tools',
+    },
+    {
         title: 'Regex Tester',
         description: 'Test and debug regular expressions with live matching.',
         href: '/tools/regex-tester',

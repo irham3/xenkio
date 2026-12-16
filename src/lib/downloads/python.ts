@@ -10,6 +10,7 @@ export interface PinnedFile {
 }
 
 export const PYODIDE_VERSION = 'v0.25.0';
+export const PYODIDE_INTEGRITY = 'sha384-b4IZetZNE8bVncsQqlcH4ZZFC58BslGU2LVj47xUtIMOw72axMESbPe8spBylXnd';
 export const PYODIDE_BASE = `https://cdn.jsdelivr.net/pyodide/${PYODIDE_VERSION}/full/`;
 
 const pyodideFile = (name: string, bytes: number): PinnedFile => ({ url: PYODIDE_BASE + name, bytes });
@@ -155,6 +156,9 @@ export const MARKITDOWN_PACKAGES: PackageSet = {
         ),
     ],
 };
+
+/** The interpreter and standard library, for running the user's own code. Libraries load when it imports them. */
+export const RUNNER_FILES: PinnedFile[] = RUNTIME.filter((file) => !/micropip|packaging/.test(file.url));
 
 /** Everything one engine downloads: the Python runtime, its packages and this site's own scripts. */
 export const engineFiles = (sets: PackageSet[], scripts: PinnedFile[]): PinnedFile[] => [

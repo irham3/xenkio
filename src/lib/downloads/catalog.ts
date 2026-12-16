@@ -4,6 +4,7 @@
  * Versions in the addresses are checked against package.json by catalog.test.ts.
  */
 import { DEPTH_MODELS, DEPTH_REPO, DEPTH_REVISION, type DepthModelId } from '@/features/depth-photo/lib/models';
+import { TRANSLATION_MODELS } from '@/features/translator/models';
 import { NAME_MODELS, type NameModel } from '@/features/pii-scrubber/models';
 import { CUT_MODELS, type CutModelId } from '@/features/click-to-cut/lib/models';
 import { BG_MODELS } from '@/features/background-remover/constants';
@@ -562,6 +563,13 @@ export const DOWNLOADS: DownloadItem[] = [
     kokoro('small'),
     kokoro('full'),
     ...NAME_DOWNLOADS,
+    ...TRANSLATION_MODELS.map((model): DownloadItem => ({
+        id: model.downloadId,
+        name: model.label,
+        purpose: 'Translates on your device',
+        group: 'Documents and data',
+        files: () => [...huggingFace(model.repo, model.revision, model.files), ...TRANSFORMERS_RUNTIME],
+    })),
     ...MEETING_DOWNLOADS,
     ...TOKENIZERS.flatMap((tokenizer): DownloadItem[] =>
         tokenizer.kind === 'hub'

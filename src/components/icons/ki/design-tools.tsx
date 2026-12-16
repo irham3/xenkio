@@ -82,6 +82,12 @@ export const designGlyphs: Record<string, Glyph> = {
             <Shape d="M10 28H38L24 44Z" />
         </>
     ),
+    'font-subsetter': (k) => (
+        <>
+            <Shape d="M6 6H42V42H6Z" />
+            <Line d="M15 33L22.500 14H25.500L33 33M19 26H29" c={k} w={3.2} />
+        </>
+    ),
     'font-pairing': () => (
         <>
             <Line d="M8 31L17 8H19L28 31M12.500 23H23.500" w={3.6} />

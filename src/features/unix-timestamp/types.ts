@@ -24,3 +24,12 @@ export interface ConversionResult {
     isValid: boolean;
     error?: string;
 }
+
+export type TabMode = 'timestamp-to-date' | 'date-to-timestamp';
+
+export interface DateConversionResult {
+    timestamp: number;
+    timestampMs: number;
+    isValid: boolean;
+    error?: string;
+}

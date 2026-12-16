@@ -939,7 +939,7 @@ export const TOOLS: ToolData[] = [
         categoryId: 'developer-tools',
     },
     {
-        id: '206',
+        id: '208',
         title: 'XML Formatter',
         description: 'Format, minify and validate XML, with the line of the first error',
         keywords: ['xml validator', 'xml beautifier', 'xml minifier', 'rapikan xml'],

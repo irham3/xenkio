@@ -20,7 +20,7 @@ import { DocFileState, EngineStatus } from '../types';
 import { toast } from 'sonner';
 import { MarkdownPreview } from '@/features/markdown-editor/components/markdown-preview';
 import { markdownFileNames } from '../lib/formats';
-import { markdownToSafeHtml } from '../lib/safe-html';
+import { markdownToSafeHtml } from '@/lib/safe-html';
 import JSZip from 'jszip';
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/shared';

@@ -87,6 +87,18 @@ const MODELS: Credit[] = [
         url: hf('onnx-community/Kokoro-82M-v1.0-ONNX'),
         note: 'Its training audio includes the SIWIS French Speech Synthesis Database (CC BY 4.0, https://datashare.ed.ac.uk/handle/10283/2353) and tnc from Koniwa (CC BY 3.0, https://github.com/koniwa/koniwa).',
     },
+    {
+        name: 'o200k_base and cl100k_base encodings (OpenAI tiktoken)',
+        licence: 'MIT',
+        url: gh('openai/tiktoken'),
+    },
+    { name: 'DeepSeek R1 tokenizer', licence: 'MIT', url: hf('deepseek-ai/DeepSeek-R1') },
+    { name: 'Phi-4 tokenizer (Microsoft)', licence: 'MIT', url: hf('microsoft/phi-4') },
+    {
+        name: 'Mistral Nemo tokenizer (Mistral AI)',
+        licence: 'Apache-2.0',
+        url: hf('mistralai/Mistral-Nemo-Instruct-2407'),
+    },
     { name: 'GTCRN (Xiaobin Rong)', licence: 'MIT', url: gh('Xiaobin-Rong/gtcrn') },
     {
         name: 'Open-Unmix UMX-HQ vocals (Inria, ONNX export by MixDirective)',
@@ -269,6 +281,7 @@ const LIBRARIES: Credit[] = [
     npm('jose', 'MIT'),
     npm('js-yaml', 'MIT'),
     npm('jsbarcode', 'MIT'),
+    npm('js-tiktoken', 'MIT'),
     npm('jspdf', 'MIT'),
     npm('jsqr', 'Apache-2.0'),
     npm('gifski-wasm', 'AGPL-3.0-or-later'),

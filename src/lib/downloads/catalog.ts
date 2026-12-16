@@ -16,6 +16,7 @@ import { MODEL_LIST as MUSIC_MODELS, musicDownloadId } from '@/features/music-re
 import type { ModelSpec as MusicModel } from '@/features/music-remover/types';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr-languages';
 import { WHISPER_MODELS, type WhisperModelId } from '@/features/speech-to-text/constants';
+import { TOKENIZERS, tokenizerDownloadId } from '@/features/token-counter/tokenizers';
 import { enginePath } from '@/lib/engine-path';
 import {
     DOCUMENT_PACKAGES,
@@ -486,6 +487,19 @@ export const DOWNLOADS: DownloadItem[] = [
     kokoro('small'),
     kokoro('full'),
     ...MEETING_DOWNLOADS,
+    ...TOKENIZERS.flatMap((tokenizer): DownloadItem[] =>
+        tokenizer.kind === 'hub'
+            ? [
+                  {
+                      id: tokenizerDownloadId(tokenizer.id),
+                      name: `${tokenizer.name} tokenizer`,
+                      purpose: 'Counts tokens in text',
+                      group: 'Documents and data',
+                      files: () => huggingFace(tokenizer.repo, tokenizer.revision, tokenizer.files),
+                  },
+              ]
+            : [],
+    ),
     {
         id: 'hand',
         name: 'Hand tracking model',

@@ -70,6 +70,14 @@ for (const name of ['gifski_wasm.js', 'gifski_wasm_bg.wasm']) {
 }
 copyFileSync('scripts/vendor/gifski-worker.js', `${gifskiTarget}/worker.js`);
 
+const sqliteTarget = `${stage}/sqlite`;
+mkdirSync(sqliteTarget, { recursive: true });
+for (const name of ['sql-wasm.js', 'sql-wasm.wasm']) {
+    copyFileSync(`node_modules/sql.js/dist/${name}`, `${sqliteTarget}/${name}`);
+}
+copyFileSync('scripts/vendor/sqlite-worker.js', `${sqliteTarget}/worker.js`);
+copyFileSync('src/features/sqlite-viewer/worker/sqlite-core.js', `${sqliteTarget}/sqlite-core.js`);
+
 cpSync('node_modules/pdfjs-dist/standard_fonts', `${stage}/pdfjs/standard_fonts`, { recursive: true });
 
 const mupdfTarget = `${stage}/mupdf`;
@@ -171,6 +179,7 @@ const LICENCES = {
         ['node_modules/@jsquash/jpeg/codec/LICENSE.codec.md', 'LICENSE-mozjpeg.txt'],
     ],
     gifski: [['node_modules/gifski-wasm/LICENSE', 'LICENSE-gifski.txt']],
+    sqlite: [['node_modules/sql.js/LICENSE', 'LICENSE-sqljs.txt']],
     mupdf: [['node_modules/mupdf/LICENSE', 'LICENSE-mupdf.txt']],
     tesseract: [
         ['node_modules/tesseract.js/LICENSE.md', 'LICENSE-tesseract.js.txt'],

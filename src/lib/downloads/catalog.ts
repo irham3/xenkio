@@ -528,6 +528,19 @@ export const DOWNLOADS: DownloadItem[] = [
             ]),
     },
     {
+        id: 'font',
+        name: 'Font engine (HarfBuzz, WOFF2)',
+        purpose: 'Subsets and converts fonts',
+        group: 'Documents and data',
+        files: () =>
+            vendor('font', [
+                ['worker.js', 1_169],
+                ['font-core.js', 2_243],
+                ['harfbuzz-subset.wasm', 683_531],
+                ['woff2.js', 948_640],
+            ]),
+    },
+    {
         id: 'sqlite',
         name: 'SQLite engine (sql.js)',
         purpose: 'Opens SQLite databases',

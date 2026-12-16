@@ -695,7 +695,7 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '215',
+        id: '216',
         title: 'Duplicate Photo Finder',
         description: 'Find repeated and look-alike photos in a folder',
         href: '/tools/duplicate-photo-finder',

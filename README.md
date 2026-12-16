@@ -38,7 +38,7 @@ You have a contract to sign, a bank statement to black out, or a clip that is to
 
 ## Why Xenkio
 
-- **Private by construction.** There is no application server to send your documents to. Open the network tab and check.
+- **Private by construction.** No server of ours receives your files. Open the network tab and check.
 - **No meter.** No daily task count, no file-count cap, no watermark added to your results, no paid tier. The practical ceiling is your device's memory.
 - **Real work, beyond format converters.** Edit the text already inside a PDF, redact so the words are really gone, trim video without re-encoding, remove noise from audio.
 - **AI that runs locally.** Background removal, image upscaling, speech to text and face blurring download their model once, then run on your machine.
@@ -103,7 +103,7 @@ Most tools make no request with your input. The exceptions are listed here so yo
 | Font pairing | Google Fonts |
 | Background remover sample backdrops | Unsplash |
 
-**Talk to your own computer.** Meeting notes can send the transcript to [Ollama](https://ollama.com) on the same machine (127.0.0.1), only if you choose it as the notes model. Nothing leaves the device.
+**Talk to your own computer.** Meeting notes can send the transcript to [Ollama](https://ollama.com) on the same machine (127.0.0.1), only if you choose it as the notes model. The transcript does not leave the device.
 
 **Fetch a file you point to.** Upload tools with a "paste a public Google Drive link" field read that file from Google's Drive API straight into your browser. Only the file ID and a public, referrer-restricted API key go to Google. Nothing from your device is uploaded. The field only appears when the site is built with `NEXT_PUBLIC_GOOGLE_DRIVE_API_KEY`.
 
@@ -121,7 +121,7 @@ Most tools make no request with your input. The exceptions are listed here so yo
 | Speech to text (browser engine) | Some browsers send microphone audio to their vendor's recognition service |
 | Feedback form | Your email and message, to a Google Apps Script endpoint |
 
-The hosted site may also load Cloudflare Web Analytics and PostHog. PostHog runs cookieless (no cookie, no local storage), honors Do Not Track, records no sessions, and receives only page views, the tool slug when a tool is used, and searches that found no tool. File contents and tool input are never sent. It is off unless `NEXT_PUBLIC_POSTHOG_KEY` is set at build time.
+The hosted site may also load Cloudflare Web Analytics and PostHog. PostHog runs cookieless (no cookie, no local storage), honors Do Not Track and Global Privacy Control, records no sessions, and receives only page views, the tool slug when a tool is used, and searches that found no tool. File contents and tool input are never sent. It is off unless `NEXT_PUBLIC_POSTHOG_KEY` is set at build time.
 
 ## Run it locally
 

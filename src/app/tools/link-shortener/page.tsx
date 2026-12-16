@@ -29,7 +29,7 @@ export default function LinkShortenerPage() {
                 'Optional custom alias support',
                 'Short links hosted by Xenkio at xenkio.com/s/',
                 'Edit the destination or delete a link with your edit key',
-                'Your links and edit keys stored only in your browser',
+                'Your list of links and their edit keys kept in your browser',
                 'One-click copy for shortened links',
             ]}
             tool={<LinkShortenerTool />}

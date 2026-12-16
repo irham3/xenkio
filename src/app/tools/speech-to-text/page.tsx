@@ -31,7 +31,7 @@ export default function SpeechToTextPage() {
                 questions={[
                     {
                         question: 'Is my audio uploaded?',
-                        answer: 'No. You download a speech model with a button: Fast is the default and smaller, Accurate is larger and catches more words. The tool then transcribes in your browser and works offline. Nothing is sent anywhere.',
+                        answer: 'No. You download a speech model with a button: Fast is the default and smaller, Accurate is larger and catches more words. The tool then transcribes in your browser and works offline. Your recording and transcript are not sent anywhere. The model download comes from Hugging Face and jsDelivr, which see your IP address.',
                     },
                     {
                         question: 'How do I get subtitles?',

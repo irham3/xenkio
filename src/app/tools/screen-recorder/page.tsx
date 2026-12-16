@@ -5,7 +5,7 @@ import { ToolPage } from '@/components/tools/tool-page';
 export const metadata: Metadata = {
     title: 'Screen Recorder | Free Online, No Upload Required',
     description:
-        'Record your screen, window, or browser tab directly in your browser. Include microphone and system audio. No installation, no upload, 100% private.',
+        'Record your screen, window, or browser tab directly in your browser. Include microphone and system audio. No installation, no upload, and the recording stays on your device.',
     keywords: [
         'screen recorder',
         'screen recorder online',

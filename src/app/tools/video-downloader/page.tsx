@@ -34,7 +34,7 @@ export default function VideoDownloaderPage() {
                 questions={[
                     {
                         question: 'Why does it give me a command instead of a file?',
-                        answer: 'These sites do not let a web page fetch their videos, and Xenkio has no server. A program on your own computer can, so the tool writes the command for it.',
+                        answer: 'These sites do not let a web page fetch their videos, and Xenkio runs no server that would do it for you. A program on your own computer can, so the tool writes the command for it.',
                     },
                     {
                         question: 'What do I need to install?',

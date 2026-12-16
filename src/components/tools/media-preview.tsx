@@ -28,7 +28,7 @@ export function PreviewDialog({ name, children }: { name: string; children: Reac
             >
                 <DialogHeader>
                     <DialogTitle className="truncate pr-8">{name}</DialogTitle>
-                    <DialogDescription>Before and after. Nothing leaves your device.</DialogDescription>
+                    <DialogDescription>Before and after. Your file stays on your device.</DialogDescription>
                 </DialogHeader>
                 {children}
             </DialogContent>

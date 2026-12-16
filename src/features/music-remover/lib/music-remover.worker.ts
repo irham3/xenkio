@@ -1,19 +1,9 @@
 /// <reference lib="webworker" />
-import * as ort from 'onnxruntime-web';
+// A newer runtime than the other tools use: the RoFormer graph does not load on theirs.
+import * as ort from 'onnxruntime-web-next/webgpu';
 import { MODEL_SPECS } from '../constants';
 import type { BackendMode, MusicRemoverModelId, WorkerRequest, WorkerResponse } from '../types';
-import {
-    bitRev512,
-    fft512InPlace,
-    fft7680,
-    MDX_CHUNK_SAMPLES,
-    MDX_DIM_F,
-    MDX_DIM_T,
-    MDX_HOP,
-    MDX_N_FFT,
-    MDX_PAD_LEN,
-    N_FFT_512,
-} from './dsp';
+import { fft, istft, separateInChunks, stft } from './dsp';
 
 interface CachedSession {
     sess: ort.InferenceSession;
@@ -28,11 +18,9 @@ const post = (message: WorkerResponse, transfer?: Transferable[]) => {
     else self.postMessage(message);
 };
 
-/** The model's weights. The download catalogue saved them, so the service worker serves them from the browser. */
-async function fetchModelBytes(modelKey: MusicRemoverModelId): Promise<Uint8Array> {
-    const spec = MODEL_SPECS[modelKey];
-    post({ type: 'STATUS', text: `Loading ${spec.label}...` });
-    const response = await fetch(spec.url);
+/** A model file. The download catalogue saved it, so the service worker serves it from the browser. */
+async function fetchFile(url: string): Promise<Uint8Array> {
+    const response = await fetch(url);
     if (!response.ok) throw new Error(`Could not load the model (${response.status}).`);
     return new Uint8Array(await response.arrayBuffer());
 }
@@ -51,27 +39,34 @@ async function getSession(modelKey: MusicRemoverModelId, backendMode: BackendMod
     const cacheId = `${modelKey}:${backendMode}`;
     if (sessions[cacheId]) return sessions[cacheId];
 
-    // The same runtime files the other model tools use; the service worker keeps them for offline use.
+    // The runtime the download catalogue saved; the service worker keeps it for offline use.
     ort.env.wasm.wasmPaths = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ort.env.versions.web}/dist/`;
     ort.env.wasm.numThreads = 1;
 
-    const bytes = await fetchModelBytes(modelKey);
-    const providers: ('webgpu' | 'wasm')[] = backendMode === 'webgpu' ? ['webgpu', 'wasm'] : ['wasm'];
+    const spec = MODEL_SPECS[modelKey];
+    post({ type: 'STATUS', text: `Loading ${spec.label}...` });
+    const [model, ...external] = await Promise.all(spec.files.map((file) => fetchFile(file.url)));
+    const externalData = external.map((data, i) => ({ path: spec.files[i + 1].url.split('/').pop() as string, data }));
 
+    const providers: ('webgpu' | 'wasm')[] = spec.requiresWebGpu
+        ? ['webgpu']
+        : backendMode === 'webgpu'
+          ? ['webgpu', 'wasm']
+          : ['wasm'];
+
+    let failure = '';
     for (const ep of providers) {
         try {
             post({ type: 'STATUS', text: `Initializing runtime (${ep.toUpperCase()})...` });
-            const sess = await ort.InferenceSession.create(bytes, {
-                executionProviders: [ep],
-            });
+            const sess = await ort.InferenceSession.create(model, { executionProviders: [ep], externalData });
             sessions[cacheId] = { sess, provider: ep };
             return sessions[cacheId];
-        } catch {
-            // Try next execution provider.
+        } catch (err) {
+            failure = err instanceof Error ? err.message : String(err);
         }
     }
 
-    throw new Error(`Failed to initialize ONNX Runtime for ${modelKey}.`);
+    throw new Error(`Failed to initialize ONNX Runtime for ${spec.label}: ${failure}`);
 }
 
 async function runGtcrnOffline(
@@ -81,21 +76,22 @@ async function runGtcrnOffline(
     const { sess, provider } = await getSession('gtcrn', backendMode);
     const totalLen = mono16k.length;
     const hop = 256;
+    const nFft = 512;
 
-    const sqrtHann = new Float32Array(N_FFT_512);
-    for (let i = 0; i < N_FFT_512; i++) {
-        sqrtHann[i] = Math.sqrt(0.5 * (1.0 - Math.cos((2.0 * Math.PI * i) / N_FFT_512)));
+    const sqrtHann = new Float32Array(nFft);
+    for (let i = 0; i < nFft; i++) {
+        sqrtHann[i] = Math.sqrt(0.5 * (1.0 - Math.cos((2.0 * Math.PI * i) / nFft)));
     }
 
-    const paddedLen = totalLen + N_FFT_512;
+    const paddedLen = totalLen + nFft;
     const padded = new Float32Array(paddedLen);
     padded.set(mono16k, hop);
 
     const outBuf = new Float32Array(paddedLen);
-    const fftRe = new Float32Array(N_FFT_512);
-    const fftIm = new Float32Array(N_FFT_512);
-    const specRe = new Float32Array(N_FFT_512);
-    const specIm = new Float32Array(N_FFT_512);
+    const fftRe = new Float32Array(nFft);
+    const fftIm = new Float32Array(nFft);
+    const specRe = new Float32Array(nFft);
+    const specIm = new Float32Array(nFft);
 
     let convCache = new ort.Tensor('float32', new Float32Array(2 * 1 * 16 * 16 * 33), [2, 1, 16, 16, 33]);
     let traCache = new ort.Tensor('float32', new Float32Array(2 * 3 * 1 * 1 * 16), [2, 3, 1, 1, 16]);
@@ -108,13 +104,12 @@ async function runGtcrnOffline(
         if (cancelRequested) throw new Error('Cancelled by user.');
         const start = frameIdx * hop;
 
-        for (let i = 0; i < N_FFT_512; i++) {
-            const r = bitRev512[i];
-            const s = start + r < paddedLen ? padded[start + r] : 0;
-            fftRe[i] = s * sqrtHann[r];
+        for (let i = 0; i < nFft; i++) {
+            const s = start + i < paddedLen ? padded[start + i] : 0;
+            fftRe[i] = s * sqrtHann[i];
             fftIm[i] = 0;
         }
-        fft512InPlace(fftRe, fftIm, false);
+        fft(fftRe, fftIm, false);
 
         const mixData = new Float32Array(257 * 2);
         for (let k = 0; k < 257; k++) {
@@ -150,18 +145,15 @@ async function runGtcrnOffline(
         disposeTensor(prevInter);
         disposeTensor(res.enh);
 
-        for (let k = 1; k < N_FFT_512 / 2; k++) {
-            specRe[N_FFT_512 - k] = specRe[k];
-            specIm[N_FFT_512 - k] = -specIm[k];
+        for (let k = 1; k < nFft / 2; k++) {
+            specRe[nFft - k] = specRe[k];
+            specIm[nFft - k] = -specIm[k];
         }
-        for (let i = 0; i < N_FFT_512; i++) {
-            const r = bitRev512[i];
-            fftRe[i] = specRe[r];
-            fftIm[i] = specIm[r];
-        }
-        fft512InPlace(fftRe, fftIm, true);
+        fftRe.set(specRe);
+        fftIm.set(specIm);
+        fft(fftRe, fftIm, true);
 
-        for (let i = 0; i < N_FFT_512 && start + i < paddedLen; i++) {
+        for (let i = 0; i < nFft && start + i < paddedLen; i++) {
             outBuf[start + i] += fftRe[i] * sqrtHann[i];
         }
 
@@ -182,190 +174,119 @@ async function runGtcrnOffline(
     return { channels: [result], sampleRate: 16000, provider };
 }
 
-const mdxHann = new Float32Array(MDX_N_FFT);
-for (let i = 0; i < MDX_N_FFT; i++) {
-    mdxHann[i] = 0.5 * (1.0 - Math.cos((2.0 * Math.PI * i) / MDX_N_FFT));
-}
+// RoFormer: one fixed window of 1100 STFT frames, stereo bins interleaved, complex mask out.
+const ROFORMER_N_FFT = 2048;
+const ROFORMER_HOP = 441;
+const ROFORMER_FRAMES = 1100;
+const ROFORMER_CHUNK = ROFORMER_HOP * (ROFORMER_FRAMES - 1);
 
-function mdxBuildInputTensor(
-    chunkL: Float32Array,
-    chunkR: Float32Array,
-): { tensorData: Float32Array; planeSize: number } {
-    const paddedL = new Float32Array(MDX_CHUNK_SAMPLES + MDX_N_FFT);
-    const paddedR = new Float32Array(MDX_CHUNK_SAMPLES + MDX_N_FFT);
-    paddedL.set(chunkL, MDX_PAD_LEN);
-    paddedR.set(chunkR, MDX_PAD_LEN);
-
-    const winFrame = new Float32Array(MDX_N_FFT);
-    const outRe = new Float32Array(MDX_N_FFT);
-    const outIm = new Float32Array(MDX_N_FFT);
-
-    const planeSize = MDX_DIM_F * MDX_DIM_T;
-    const tensorData = new Float32Array(4 * planeSize);
-
-    for (let f = 0; f < MDX_DIM_T; f++) {
-        const start = f * MDX_HOP;
-        for (let i = 0; i < MDX_N_FFT; i++) winFrame[i] = paddedL[start + i] * mdxHann[i];
-        fft7680(winFrame, null, outRe, outIm, false);
-        for (let k = 0; k < MDX_DIM_F; k++) {
-            const idx = k * MDX_DIM_T + f;
-            tensorData[idx] = outRe[k];
-            tensorData[planeSize + idx] = outIm[k];
+async function runRoformerChunk(sess: ort.InferenceSession, chunk: Float32Array[]): Promise<Float32Array[]> {
+    const specs = chunk.map((channel) => stft(channel, ROFORMER_N_FFT, ROFORMER_HOP));
+    const { bins, frames } = specs[0];
+    const rows = bins * 2;
+    const input = new Float32Array(rows * frames * 2);
+    for (const [c, spec] of specs.entries()) {
+        for (let k = 0; k < bins; k++) {
+            for (let t = 0; t < frames; t++) {
+                const at = ((k * 2 + c) * frames + t) * 2;
+                input[at] = spec.re[t * bins + k];
+                input[at + 1] = spec.im[t * bins + k];
+            }
         }
     }
 
-    for (let f = 0; f < MDX_DIM_T; f++) {
-        const start = f * MDX_HOP;
-        for (let i = 0; i < MDX_N_FFT; i++) winFrame[i] = paddedR[start + i] * mdxHann[i];
-        fft7680(winFrame, null, outRe, outIm, false);
-        for (let k = 0; k < MDX_DIM_F; k++) {
-            const idx = k * MDX_DIM_T + f;
-            tensorData[2 * planeSize + idx] = outRe[k];
-            tensorData[3 * planeSize + idx] = outIm[k];
+    const tensor = new ort.Tensor('float32', input, [1, rows, frames, 2]);
+    const { masks } = await sess.run({ stft_repr: tensor });
+    const mask = masks.data as Float32Array;
+
+    const separated = specs.map((spec, c) => {
+        for (let k = 0; k < bins; k++) {
+            for (let t = 0; t < frames; t++) {
+                const at = ((k * 2 + c) * frames + t) * 2;
+                const i = t * bins + k;
+                const re = spec.re[i];
+                const im = spec.im[i];
+                // The DC bin carries no voice.
+                spec.re[i] = k === 0 ? 0 : re * mask[at] - im * mask[at + 1];
+                spec.im[i] = k === 0 ? 0 : re * mask[at + 1] + im * mask[at];
+            }
+        }
+        return istft(spec, ROFORMER_N_FFT, ROFORMER_HOP, ROFORMER_CHUNK);
+    });
+
+    disposeTensor(tensor);
+    disposeTensor(masks);
+    return separated;
+}
+
+// Open-Unmix: takes the mix magnitude and answers with the vocal magnitude.
+const UMX_N_FFT = 4096;
+const UMX_HOP = 1024;
+const UMX_CHUNK = UMX_HOP * 431;
+
+async function runUmxChunk(sess: ort.InferenceSession, chunk: Float32Array[]): Promise<Float32Array[]> {
+    const specs = chunk.map((channel) => stft(channel, UMX_N_FFT, UMX_HOP));
+    const { bins, frames } = specs[0];
+    const magnitude = new Float32Array(2 * bins * frames);
+    for (const [c, spec] of specs.entries()) {
+        for (let k = 0; k < bins; k++) {
+            for (let t = 0; t < frames; t++) {
+                const i = t * bins + k;
+                magnitude[(c * bins + k) * frames + t] = Math.hypot(spec.re[i], spec.im[i]);
+            }
         }
     }
 
-    return { tensorData, planeSize };
+    const tensor = new ort.Tensor('float32', magnitude, [1, 2, bins, frames]);
+    const results = await sess.run({ [sess.inputNames[0]]: tensor });
+    const output = results[sess.outputNames[0]];
+    const vocals = output.data as Float32Array;
+
+    const separated = specs.map((spec, c) => {
+        for (let k = 0; k < bins; k++) {
+            for (let t = 0; t < frames; t++) {
+                const at = (c * bins + k) * frames + t;
+                const gain = Math.min(1, Math.max(0, vocals[at] / Math.max(magnitude[at], 1e-8)));
+                spec.re[t * bins + k] *= gain;
+                spec.im[t * bins + k] *= gain;
+            }
+        }
+        return istft(spec, UMX_N_FFT, UMX_HOP, UMX_CHUNK);
+    });
+
+    disposeTensor(tensor);
+    disposeTensor(output);
+    return separated;
 }
 
-async function runMdxOffline(
+async function runStereoOffline(
     left: Float32Array,
     right: Float32Array,
-    modelKey: MusicRemoverModelId,
+    modelKey: 'umx' | 'roformer',
     backendMode: BackendMode,
 ): Promise<{ channels: Float32Array[]; sampleRate: number; provider: string }> {
     const { sess, provider } = await getSession(modelKey, backendMode);
-    const compensate = MODEL_SPECS[modelKey].compensate;
-    const totalLen = left.length;
+    const [chunkLength, runChunk] =
+        modelKey === 'roformer' ? [ROFORMER_CHUNK, runRoformerChunk] : [UMX_CHUNK, runUmxChunk];
 
-    const step = Math.floor(MDX_CHUNK_SAMPLES / 2);
-    const numChunks = Math.max(1, Math.ceil((totalLen - MDX_CHUNK_SAMPLES) / step) + 1);
+    const progress = (done: number, count: number) =>
+        post({
+            type: 'PROGRESS',
+            percent: Math.round((done / count) * 100),
+            stepDone: done,
+            stepTotal: count,
+            text: `Processing segment ${Math.min(done + 1, count)}/${count} (${provider.toUpperCase()})...`,
+        });
 
-    const outL = new Float32Array(totalLen);
-    const outR = new Float32Array(totalLen);
-    const weightSum = new Float32Array(totalLen);
-
-    const chunkWin = new Float32Array(MDX_CHUNK_SAMPLES);
-    for (let i = 0; i < MDX_CHUNK_SAMPLES; i++) {
-        const t = Math.sin((Math.PI * (i + 0.5)) / MDX_CHUNK_SAMPLES);
-        chunkWin[i] = t * t;
-    }
-
-    const specInRe = new Float32Array(MDX_N_FFT);
-    const specInIm = new Float32Array(MDX_N_FFT);
-    const timeRe = new Float32Array(MDX_N_FFT);
-    const olaL = new Float32Array(MDX_CHUNK_SAMPLES + MDX_N_FFT);
-    const olaR = new Float32Array(MDX_CHUNK_SAMPLES + MDX_N_FFT);
-    const winSum = new Float32Array(MDX_CHUNK_SAMPLES + MDX_N_FFT);
-
-    const inputName = sess.inputNames[0];
-    const outputName = sess.outputNames[0];
-
-    for (let c = 0; c < numChunks; c++) {
+    const channels = await separateInChunks([left, right], chunkLength, async (chunk, index, count) => {
         if (cancelRequested) throw new Error('Cancelled by user.');
-        const chunkStart = c * step;
-        const chunkL = new Float32Array(MDX_CHUNK_SAMPLES);
-        const chunkR = new Float32Array(MDX_CHUNK_SAMPLES);
-        const copyLen = Math.min(MDX_CHUNK_SAMPLES, Math.max(0, totalLen - chunkStart));
-        if (copyLen > 0) {
-            chunkL.set(left.subarray(chunkStart, chunkStart + copyLen));
-            chunkR.set(right.subarray(chunkStart, chunkStart + copyLen));
-        }
+        progress(index, count);
+        const separated = await runChunk(sess, chunk);
+        progress(index + 1, count);
+        return separated;
+    });
 
-        post({
-            type: 'PROGRESS',
-            percent: Math.round((c / numChunks) * 100),
-            stepDone: c,
-            stepTotal: numChunks,
-            text: `Processing segment ${c + 1}/${numChunks} (${provider.toUpperCase()})...`,
-        });
-
-        const { tensorData, planeSize } = mdxBuildInputTensor(chunkL, chunkR);
-        const inputTensor = new ort.Tensor('float32', tensorData, [1, 4, MDX_DIM_F, MDX_DIM_T]);
-        const results = await sess.run({ [inputName]: inputTensor });
-        const outTensor = results[outputName];
-        const outData = outTensor.data as Float32Array;
-
-        olaL.fill(0);
-        olaR.fill(0);
-        winSum.fill(0);
-
-        for (let f = 0; f < MDX_DIM_T; f++) {
-            const start = f * MDX_HOP;
-
-            specInRe.fill(0);
-            specInIm.fill(0);
-            for (let k = 0; k < MDX_DIM_F; k++) {
-                const idx = k * MDX_DIM_T + f;
-                const re = outData[idx];
-                const im = outData[planeSize + idx];
-                specInRe[k] = re;
-                specInIm[k] = im;
-                if (k > 0) {
-                    specInRe[MDX_N_FFT - k] = re;
-                    specInIm[MDX_N_FFT - k] = -im;
-                }
-            }
-            fft7680(specInRe, specInIm, timeRe, null, true);
-            for (let i = 0; i < MDX_N_FFT; i++) {
-                const w = mdxHann[i];
-                olaL[start + i] += timeRe[i] * w;
-                winSum[start + i] += w * w;
-            }
-
-            specInRe.fill(0);
-            specInIm.fill(0);
-            for (let k = 0; k < MDX_DIM_F; k++) {
-                const idx = k * MDX_DIM_T + f;
-                const re = outData[2 * planeSize + idx];
-                const im = outData[3 * planeSize + idx];
-                specInRe[k] = re;
-                specInIm[k] = im;
-                if (k > 0) {
-                    specInRe[MDX_N_FFT - k] = re;
-                    specInIm[MDX_N_FFT - k] = -im;
-                }
-            }
-            fft7680(specInRe, specInIm, timeRe, null, true);
-            for (let i = 0; i < MDX_N_FFT; i++) {
-                olaR[start + i] += timeRe[i] * mdxHann[i];
-            }
-        }
-
-        disposeTensor(inputTensor);
-        disposeTensor(outTensor);
-
-        for (let i = 0; i < copyLen; i++) {
-            const stftPos = MDX_PAD_LEN + i;
-            const denom = winSum[stftPos] > 1e-8 ? winSum[stftPos] : 1.0;
-            const vL = (olaL[stftPos] / denom) * compensate;
-            const vR = (olaR[stftPos] / denom) * compensate;
-
-            let w = chunkWin[i];
-            if (c === 0 && i < step) w = 1.0;
-            if (c === numChunks - 1 && i >= step) w = 1.0;
-
-            outL[chunkStart + i] += vL * w;
-            outR[chunkStart + i] += vR * w;
-            weightSum[chunkStart + i] += w;
-        }
-
-        post({
-            type: 'PROGRESS',
-            percent: Math.round(((c + 1) / numChunks) * 100),
-            stepDone: c + 1,
-            stepTotal: numChunks,
-            text: `Segment ${c + 1}/${numChunks} complete (${provider.toUpperCase()})`,
-        });
-    }
-
-    for (let i = 0; i < totalLen; i++) {
-        const w = weightSum[i] > 1e-6 ? weightSum[i] : 1.0;
-        outL[i] /= w;
-        outR[i] /= w;
-    }
-
-    return { channels: [outL, outR], sampleRate: 44100, provider };
+    return { channels, sampleRate: 44100, provider };
 }
 
 self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
@@ -382,7 +303,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
             const res =
                 modelKey === 'gtcrn'
                     ? await runGtcrnOffline(channels[0], backendMode)
-                    : await runMdxOffline(channels[0], channels[1] ?? channels[0], modelKey, backendMode);
+                    : await runStereoOffline(channels[0], channels[1] ?? channels[0], modelKey, backendMode);
 
             const transfers = res.channels.map((ch) => ch.buffer);
             post(

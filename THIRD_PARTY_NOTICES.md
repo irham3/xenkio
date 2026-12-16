@@ -19,7 +19,8 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [MI-GAN (Picsart AI Research)](https://github.com/Picsart-AI-Research/MI-GAN): MIT. Modified: converted to 16-bit ONNX.
 - [YuNet (Shiqi Yu, OpenCV Zoo)](https://huggingface.co/opencv/face_detection_yunet): MIT
 - [GTCRN (Xiaobin Rong)](https://github.com/Xiaobin-Rong/gtcrn): MIT
-- [Kim Vocal 2 and UVR-MDX-NET Voc_FT (Ultimate Vocal Remover project)](https://github.com/Anjok07/ultimatevocalremovergui): No separate model licence; UVR asks for credit. The UVR code is MIT. The 16-bit copy of Kim Vocal 2 comes from atiohaidar/music_remover.
+- [Open-Unmix UMX-HQ vocals (Inria, ONNX export by MixDirective)](https://zenodo.org/records/3370489): MIT
+- [Mel-Band RoFormer Duality student (musetric, distilled from Aname-Tommy)](https://huggingface.co/musetric/mel-band-roformer-duality-student-onnx): Apache-2.0
 - [MediaPipe Handpose (Google)](https://www.kaggle.com/models/mediapipe/handpose-3d): Apache-2.0
 - [Tesseract language data](https://github.com/tesseract-ocr/tessdata_best): Apache-2.0
 
@@ -153,6 +154,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [next](https://www.npmjs.com/package/next): MIT
 - [onnxruntime-common](https://www.npmjs.com/package/onnxruntime-common): MIT
 - [onnxruntime-web](https://www.npmjs.com/package/onnxruntime-web): MIT
+- [onnxruntime-web-next](https://www.npmjs.com/package/onnxruntime-web/v/1.31.1): MIT
 - [openpgp](https://www.npmjs.com/package/openpgp): LGPL-3.0-or-later
 - [pdf-lib](https://www.npmjs.com/package/pdf-lib): MIT
 - [pdfjs-dist](https://www.npmjs.com/package/pdfjs-dist): Apache-2.0

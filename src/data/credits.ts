@@ -83,10 +83,14 @@ const MODELS: Credit[] = [
     { name: 'YuNet (Shiqi Yu, OpenCV Zoo)', licence: 'MIT', url: hf('opencv/face_detection_yunet') },
     { name: 'GTCRN (Xiaobin Rong)', licence: 'MIT', url: gh('Xiaobin-Rong/gtcrn') },
     {
-        name: 'Kim Vocal 2 and UVR-MDX-NET Voc_FT (Ultimate Vocal Remover project)',
-        licence: 'No separate model licence; UVR asks for credit',
-        url: gh('Anjok07/ultimatevocalremovergui'),
-        note: 'The UVR code is MIT. The 16-bit copy of Kim Vocal 2 comes from atiohaidar/music_remover.',
+        name: 'Open-Unmix UMX-HQ vocals (Inria, ONNX export by MixDirective)',
+        licence: 'MIT',
+        url: 'https://zenodo.org/records/3370489',
+    },
+    {
+        name: 'Mel-Band RoFormer Duality student (musetric, distilled from Aname-Tommy)',
+        licence: 'Apache-2.0',
+        url: hf('musetric/mel-band-roformer-duality-student-onnx'),
     },
     {
         name: 'MediaPipe Handpose (Google)',
@@ -255,6 +259,7 @@ const LIBRARIES: Credit[] = [
     npm('next', 'MIT'),
     npm('onnxruntime-common', 'MIT'),
     npm('onnxruntime-web', 'MIT'),
+    { name: 'onnxruntime-web-next', licence: 'MIT', url: 'https://www.npmjs.com/package/onnxruntime-web/v/1.31.1' },
     npm('openpgp', 'LGPL-3.0-or-later'),
     npm('pdf-lib', 'MIT'),
     npm('pdfjs-dist', 'Apache-2.0'),

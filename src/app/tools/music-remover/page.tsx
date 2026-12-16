@@ -26,7 +26,7 @@ export default function MusicRemoverPage() {
             description={metadata.description ?? undefined}
             features={[
                 'Remove background music from audio and video files in your browser',
-                'Multiple AI models: GTCRN (0.5 MB built-in) and MDX-Net Kim Vocal 2 / Voc_FT',
+                'Three openly licensed models: GTCRN (0.5 MB built-in), Open-Unmix (36 MB) and Mel-Band RoFormer (219 MB, WebGPU)',
                 'Batch queue, custom trim range, and quick 15-second preview',
                 'Live A/B comparison player with adjustable removal strength (0-100%)',
                 'Export lossless WAV audio or remuxed MP4 video with no upload',
@@ -35,15 +35,15 @@ export default function MusicRemoverPage() {
         >
             <ToolGuide
                 title="How does the Music Remover work?"
-                summary="Music Remover runs ONNX speech-isolation models (GTCRN and MDX-Net) locally in a browser Web Worker. Your audio or video never leaves your device, and you can compare the cleaned speech against the original before downloading WAV or MP4."
+                summary="Music Remover runs ONNX speech-isolation models (GTCRN, Open-Unmix and Mel-Band RoFormer) locally in a browser Web Worker. Your audio or video never leaves your device, and you can compare the cleaned speech against the original before downloading WAV or MP4."
                 questions={[
                     {
                         question: 'Which model should I pick?',
-                        answer: 'Use GTCRN (0.5 MB) for instant speech cleanup on voice memos or podcasts. Pick Kim Vocal 2 FP16 (~32 MB) or Kim Vocal 2 / Voc_FT (~64 MB) for studio-grade separation on videos with heavy background music.',
+                        answer: 'Use GTCRN (0.5 MB) for instant speech cleanup on voice memos or podcasts. For videos with heavy background music, pick Mel-Band RoFormer (~219 MB), which gives the cleanest result and needs a browser with WebGPU. Open-Unmix (~36 MB) runs on any browser but lets more music through.',
                     },
                     {
                         question: 'Do the AI models download every time?',
-                        answer: 'No. GTCRN is built in locally, and MDX-Net models are downloaded once from HuggingFace/GitHub and cached in your browser storage for offline reuse.',
+                        answer: 'No. GTCRN is built in locally, and the other models are downloaded once from Hugging Face and cached in your browser storage for offline reuse.',
                     },
                     {
                         question: 'Can I keep a little bit of background music?',

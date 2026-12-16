@@ -1,6 +1,6 @@
 // onnxruntime-web ships its typings as an ambient file that its package.json "exports" does not
 // expose, so TypeScript cannot find them. This declares only the surface the app uses
-// (Face Anonymizer, Image Upscaler and Object Eraser).
+// (Face Anonymizer, Image Upscaler, Object Eraser and Music Remover).
 declare module 'onnxruntime-web' {
     export class Tensor {
         constructor(type: 'float32', data: Float32Array, dims: readonly number[]);
@@ -23,6 +23,8 @@ declare module 'onnxruntime-web' {
         graphOptimizationLevel?: 'disabled' | 'basic' | 'extended' | 'all';
         /** 0 verbose to 4 fatal. */
         logSeverityLevel?: 0 | 1 | 2 | 3 | 4;
+        /** Weights the graph keeps in separate files, matched by file name. */
+        externalData?: { path: string; data: Uint8Array }[];
     }
 
     export const InferenceSession: {
@@ -34,4 +36,9 @@ declare module 'onnxruntime-web' {
         logLevel?: 'verbose' | 'info' | 'warning' | 'error' | 'fatal';
         wasm: { wasmPaths?: string; numThreads?: number };
     };
+}
+
+// The Music Remover's newer runtime, installed under an alias. Same surface.
+declare module 'onnxruntime-web-next/webgpu' {
+    export { env, InferenceSession, Tensor } from 'onnxruntime-web';
 }

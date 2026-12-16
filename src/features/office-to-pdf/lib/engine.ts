@@ -7,16 +7,25 @@ const VENDOR = enginePath('/vendor/libreoffice');
 // The two large files are over this site's host limit, so they come from jsDelivr. The version is the
 // package's in package.json, which scripts/vendor-workers.mjs checks.
 export const ENGINE_BASE = 'https://cdn.jsdelivr.net/npm/@bentopdf/libreoffice-wasm@2.3.1/assets';
+// What those two files must be, taken from the installed package; checked before the engine runs them.
+export const ENGINE_HASHES = {
+    'soffice.wasm': '36a7d3171b99961c04eb804a5faa5be5079b670935df2b068a1746a7ddc449b8',
+    'soffice.data': '2bb76a56f6ebf5dfe214dfb4ceb7ec1370b9d0d5d7c4d66796cf66f762c098e0',
+};
 export const EXTENSIONS = ['docx', 'doc', 'odt', 'rtf', 'xlsx', 'xls', 'ods', 'pptx', 'ppt', 'odp'];
 
 export const extensionOf = (name: string) => name.split('.').pop()?.toLowerCase() ?? '';
 
 /** Fetches a gzipped engine file, from the saved copy once downloaded, and gives it an address as it was. */
-async function unpacked(file: string, type: string): Promise<string> {
+async function unpacked(file: keyof typeof ENGINE_HASHES, type: string): Promise<string> {
     const response = await fetch(`${ENGINE_BASE}/${file}.gz`);
-    if (!response.ok || !response.body) throw new Error('A file of the engine is missing. Download it again.');
-    const blob = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).blob();
-    return URL.createObjectURL(new Blob([blob], { type }));
+    if (!response.ok) throw new Error('A file of the engine is missing. Download it again.');
+    const packed = await response.arrayBuffer();
+    const digest = await crypto.subtle.digest('SHA-256', packed);
+    const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    if (hex !== ENGINE_HASHES[file]) throw new Error('A file of the engine is damaged. Remove it and download again.');
+    const unzipped = new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return URL.createObjectURL(new Blob([await new Response(unzipped).blob()], { type }));
 }
 
 interface Reply {

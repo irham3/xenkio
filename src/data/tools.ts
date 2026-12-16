@@ -676,6 +676,14 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
+        title: 'Depth Map and 3D Photo',
+        description: 'Make a depth map and a moving 3D photo',
+        href: '/tools/depth-map',
+        slug: 'depth-map',
+        isNew: true,
+        categoryId: 'media-images',
+    },
+    {
         title: 'EXIF Viewer',
         description: 'Read camera, date, GPS and other data stored in photos',
         keywords: ['photo metadata', 'exif data'],

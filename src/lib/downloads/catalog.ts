@@ -3,6 +3,7 @@
  * My desk and the engine loaders read. Sizes are the bytes each file takes in the browser cache.
  * Versions in the addresses are checked against package.json by catalog.test.ts.
  */
+import { DEPTH_MODELS, DEPTH_REPO, DEPTH_REVISION, type DepthModelId } from '@/features/depth-photo/lib/models';
 import { NAME_MODELS, type NameModel } from '@/features/pii-scrubber/models';
 import { BG_MODELS } from '@/features/background-remover/constants';
 import type { BgModelId } from '@/features/background-remover/types';
@@ -126,6 +127,28 @@ const background = (modelId: BgModelId, name: string, purpose: string): Download
         : undefined,
     files: () => backgroundFiles(modelId),
 });
+
+const depth = (id: DepthModelId): DownloadItem => {
+    const model = DEPTH_MODELS[id];
+    return {
+        id: model.downloadId,
+        name: `Depth model (${model.label.toLowerCase()})`,
+        purpose: 'Makes depth maps and 3D photos',
+        group: 'Pictures',
+        unavailable:
+            model.device === 'webgpu'
+                ? (device) => (device.f16 ? null : 'Needs a browser with WebGPU (16-bit)')
+                : undefined,
+        files: () => [
+            ...huggingFace(DEPTH_REPO, DEPTH_REVISION, [
+                ['config.json', 38],
+                ['preprocessor_config.json', 461],
+                [model.file, model.bytes],
+            ]),
+            ...TRANSFORMERS_RUNTIME,
+        ],
+    };
+};
 
 const upscale = (modelId: UpscaleModelId): DownloadItem => {
     const model = UPSCALE_MODELS[modelId];
@@ -410,6 +433,8 @@ async function noiseFiles(): Promise<DownloadFile[]> {
 }
 
 export const DOWNLOADS: DownloadItem[] = [
+    depth('compact'),
+    depth('gpu'),
     background('standard', 'Standard cutout model', 'Removes the background of most photos'),
     background('detailed', 'High detail cutout model', 'Finer hair and edges'),
     upscale('photo'),

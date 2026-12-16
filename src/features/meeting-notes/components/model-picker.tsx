@@ -8,7 +8,7 @@ interface ModelPickerProps {
     legend: string;
     hint: string;
     name: string;
-    options: ModelOption[];
+    options: Omit<ModelOption, 'spec'>[];
     value: string;
     onChange: (id: string) => void;
     /** Choices that are not downloaded models, such as "off". */
@@ -18,7 +18,7 @@ interface ModelPickerProps {
 
 export function ModelPicker({ legend, hint, name, options, value, onChange, extras, disabled }: ModelPickerProps) {
     const { items } = useDownloads(options.map((option) => option.downloadId));
-    const size = (option: ModelOption) => {
+    const size = (option: Omit<ModelOption, 'spec'>) => {
         const bytes = items[option.downloadId]?.size;
         return bytes ? formatDownloadSize(bytes) : '';
     };

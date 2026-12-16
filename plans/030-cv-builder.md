@@ -11,4 +11,11 @@
 
 ## Measured
 
-To be filled in.
+2026-12-17, Chrome on an Apple Silicon Mac, with the built-in sample CV. Each of the three layouts gave one A4
+page whose text pdf.js extracts, with Experience, Education and Skills in that order (7 of 7 checked phrases).
+JSON export and import, saving on the device and removing it again worked, and there was no sideways scroll at
+375 px.
+
+Libertinus Serif was tried and rejected: letters went missing when pdf-lib subset it. The fonts cover Latin;
+other characters are reported and left out. Not checked in a CV screening product, and not compared with a
+competitor's site.

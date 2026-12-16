@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { JsonLd } from '@/components/shared/json-ld';
 import { getTool } from '@/data/tools';
 
 export type ToolSchemaCategory =
@@ -34,9 +35,6 @@ export interface ToolPageProps extends ToolJsonLdProps {
 
 const DEFAULT_TOOL_CLASS = 'mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8';
 
-/** `<` is escaped so a value containing "</script>" cannot end the tag early. */
-const serialize = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
-
 /** SoftwareApplication structured data for a tool page. */
 export function ToolJsonLd({ slug, name, category, description, features }: ToolJsonLdProps) {
     const jsonLd = {
@@ -50,7 +48,7 @@ export function ToolJsonLd({ slug, name, category, description, features }: Tool
         featureList: features,
     };
 
-    return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialize(jsonLd) }} />;
+    return <JsonLd data={jsonLd} />;
 }
 
 /** Shared body of every `/tools/<slug>` page: JSON-LD, the tool, then the content below it. */

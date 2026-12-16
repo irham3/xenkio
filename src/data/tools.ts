@@ -146,7 +146,7 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
-        id: '211',
+        id: '212',
         title: 'Searchable PDF',
         description: 'Add an OCR text layer to scanned PDFs',
         keywords: ['ocr pdf', 'make pdf searchable', 'scan to text pdf'],
@@ -453,6 +453,15 @@ export const TOOLS: ToolData[] = [
         href: '/tools/image-converter',
         categoryId: 'media-images',
         slug: 'image-converter',
+    },
+    {
+        id: '210',
+        title: 'Image to SVG',
+        description: 'Trace PNG and JPG pictures into vector files',
+        href: '/tools/image-to-svg',
+        slug: 'image-to-svg',
+        isNew: true,
+        categoryId: 'media-images',
     },
     {
         id: '12',
@@ -1439,7 +1448,7 @@ export const TOOLS: ToolData[] = [
         categoryId: 'design-tools',
     },
     {
-        id: '210',
+        id: '211',
         title: 'Font Subsetter',
         description: 'Shrink fonts and convert them to WOFF2',
         href: '/tools/font-subsetter',

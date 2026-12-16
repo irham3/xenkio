@@ -86,6 +86,7 @@ const MODELS: Credit[] = [
         note: 'Modified: converted to ONNX.',
         also: { label: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
     },
+    { name: 'Pix2Text MFR and MFR 1.5 (breezedeus)', licence: 'MIT', url: hf('breezedeus/pix2text-mfr') },
     { name: 'BiRefNet lite (Zheng Peng and others), ONNX', licence: 'MIT', url: hf('ZhengPeng7/BiRefNet_lite') },
     {
         name: 'Real-ESRGAN (Xintao Wang and others)',
@@ -374,6 +375,7 @@ const LIBRARIES: Credit[] = [
     npm('kokoro-js', 'Apache-2.0'),
     npm('leaflet', 'BSD-2-Clause'),
     npm('lenis', 'MIT'),
+    npm('katex', 'MIT'),
     npm('marked', 'MIT'),
     npm('mediabunny', 'MPL-2.0'),
     npm('motion', 'MIT'),

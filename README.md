@@ -96,6 +96,7 @@ Most tools make no request with your input. The exceptions are listed here so yo
 | Video compressor, video to GIF, video editor, audio editor, extract audio | jsDelivr or unpkg (FFmpeg) |
 | AI image upscaler | jsDelivr (runtime; the models come from this site) |
 | Python Runner | jsDelivr (Pyodide, and the libraries your code imports); code you run can reach other sites |
+| Math OCR | Hugging Face (the model) and jsDelivr (the runtime) |
 | PDF to Word, Doc to Markdown | jsDelivr and PyPI (Pyodide and Python packages), plus OCR data for scanned PDFs |
 | Edit PDF (only when reading text in pictures) | OCR language data, as for scanned PDFs in PDF to Word |
 | Background remover, speech to text, meeting notes | Hugging Face (models) |

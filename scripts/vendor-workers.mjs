@@ -78,6 +78,13 @@ for (const name of ['sql-wasm.js', 'sql-wasm.wasm']) {
 copyFileSync('scripts/vendor/sqlite-worker.js', `${sqliteTarget}/worker.js`);
 copyFileSync('src/features/sqlite-viewer/worker/sqlite-core.js', `${sqliteTarget}/sqlite-core.js`);
 
+const vtracerTarget = `${stage}/vtracer`;
+mkdirSync(vtracerTarget, { recursive: true });
+for (const name of ['vtracer_wasm.js', 'vtracer_wasm_bg.wasm']) {
+    copyFileSync(`node_modules/@visioncortex/vtracer/pkg/${name}`, `${vtracerTarget}/${name}`);
+}
+copyFileSync('scripts/vendor/vtracer-worker.js', `${vtracerTarget}/worker.js`);
+
 cpSync('node_modules/pdfjs-dist/standard_fonts', `${stage}/pdfjs/standard_fonts`, { recursive: true });
 
 const mupdfTarget = `${stage}/mupdf`;
@@ -180,6 +187,7 @@ const LICENCES = {
     ],
     gifski: [['node_modules/gifski-wasm/LICENSE', 'LICENSE-gifski.txt']],
     sqlite: [['node_modules/sql.js/LICENSE', 'LICENSE-sqljs.txt']],
+    vtracer: [['scripts/vendor/LICENSE-vtracer.txt', 'LICENSE-vtracer.txt']],
     mupdf: [['node_modules/mupdf/LICENSE', 'LICENSE-mupdf.txt']],
     tesseract: [
         ['node_modules/tesseract.js/LICENSE.md', 'LICENSE-tesseract.js.txt'],

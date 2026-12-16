@@ -156,6 +156,14 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M24 33V42M18 37L24 43L30 37" w={3.4} c={k} />
         </>
     ),
+    'image-to-svg': (k) => (
+        <>
+            <Line d="M8 38C8 16 22 10 40 10" w={3.6} />
+            <Box x={3} y={33} w={10} h={10} rx={2} />
+            <Box x={35} y={5} w={10} h={10} rx={2} />
+            <Dot x={20} y={19} r={3.5} c={k} />
+        </>
+    ),
     'favicon-generator': (k) => (
         <>
             <Box x={5} y={9} w={25} h={25} rx={7} />

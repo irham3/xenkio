@@ -445,6 +445,15 @@ export const TOOLS: ToolData[] = [
         slug: 'image-converter',
     },
     {
+        id: '210',
+        title: 'Image to SVG',
+        description: 'Trace PNG and JPG pictures into vector files',
+        href: '/tools/image-to-svg',
+        slug: 'image-to-svg',
+        isNew: true,
+        categoryId: 'media-images',
+    },
+    {
         id: '12',
         title: 'Favicon Generator',
         description: 'Make favicon.ico, PNG icons, a manifest and HTML tags from one logo',

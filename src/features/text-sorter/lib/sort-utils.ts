@@ -1,4 +1,5 @@
 export type SortMode =
+    | 'original'
     | 'alpha-asc'
     | 'alpha-desc'
     | 'natural-asc'
@@ -93,6 +94,8 @@ function sortItems(items: string[], mode: SortMode, caseSensitive: boolean): str
     const natural = new Intl.Collator(undefined, { ...options, numeric: true });
 
     switch (mode) {
+        case 'original':
+            return items;
         case 'alpha-asc':
             return items.sort(alpha.compare);
         case 'alpha-desc':
@@ -116,9 +119,10 @@ function sortItems(items: string[], mode: SortMode, caseSensitive: boolean): str
     }
 }
 
-export function sortText(input: string, options: SortOptions): { output: string; count: number } {
+export function sortText(input: string, options: SortOptions): { output: string; count: number; duplicates: number } {
     let items = splitItems(input, options);
 
+    const total = items.length;
     if (options.removeDuplicates) {
         const seen = new Set<string>();
         items = items.filter((item) => {
@@ -130,11 +134,12 @@ export function sortText(input: string, options: SortOptions): { output: string;
         });
     }
 
+    const duplicates = total - items.length;
     const sorted = sortItems(items, options.mode, options.caseSensitive);
     const join = DELIMITERS.find((d) => d.id === options.delimiter)?.join ?? '\n';
     // Untrimmed items keep their own spacing, so add none.
     const separator = options.trimItems || options.delimiter === 'space' ? join : join.trim() || join;
     const trailingNewline = options.delimiter === 'line' && /[\r\n]$/.test(input) && sorted.length > 0 ? '\n' : '';
 
-    return { output: sorted.join(separator) + trailingNewline, count: sorted.length };
+    return { output: sorted.join(separator) + trailingNewline, count: sorted.length, duplicates };
 }

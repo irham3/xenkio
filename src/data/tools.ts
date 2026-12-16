@@ -1425,15 +1425,6 @@ export const TOOLS: ToolData[] = [
         isNew: true,
         categoryId: 'text-utilities',
     },
-    {
-        id: '80',
-        title: 'Duplicate Line Remover',
-        description: 'Remove duplicate lines from text while preserving order.',
-        href: '/tools/duplicate-remover',
-        slug: 'duplicate-remover',
-        isNew: true,
-        categoryId: 'text-utilities',
-    },
 
     // =====================================================
     // WEB & SEO - Tambahan
@@ -1681,8 +1672,15 @@ export const TOOLS: ToolData[] = [
     },
     {
         id: '156',
-        title: 'Text Sorter',
-        description: 'Sort and deduplicate lists in 10 modes',
+        title: 'Text Sorter & Duplicate Remover',
+        description: 'Sort lines or remove duplicate lines while keeping their order',
+        keywords: [
+            'duplicate line remover',
+            'remove duplicate lines',
+            'unique lines',
+            'urutkan teks',
+            'hapus baris duplikat',
+        ],
         href: '/tools/text-sorter',
         slug: 'text-sorter',
         isNew: true,

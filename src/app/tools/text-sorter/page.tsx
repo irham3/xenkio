@@ -3,9 +3,9 @@ import { TextSorterTool } from '@/features/text-sorter/components/text-sorter-to
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
-    title: 'Text Sorter: Sort Lines Online',
+    title: 'Sort Lines and Remove Duplicate Lines Online',
     description:
-        'Sort text or lists in 10 modes, including natural, numeric, length and shuffle. Remove duplicates, trim lines and set custom separators.',
+        'Sort lines A to Z, by number or length, or remove duplicate lines and keep the original order. Custom separators, runs in your browser.',
     keywords: [
         'text sorter',
         'sort lines',
@@ -17,6 +17,10 @@ export const metadata: Metadata = {
         'reverse list',
         'shuffle list',
         'remove duplicates',
+        'duplicate line remover',
+        'remove duplicate lines',
+        'unique lines',
+        'deduplicate text',
         'list sorter',
     ],
 };
@@ -25,9 +29,9 @@ export default function TextSorterPage() {
     return (
         <ToolPage
             slug="text-sorter"
-            name="Text Sorter"
+            name="Text Sorter & Duplicate Remover"
             category="UtilitiesApplication"
-            description="Sort any text or list with multiple modes including alphabetical, natural, numeric, by length, reverse, and shuffle."
+            description="Sort any text or list, or remove duplicate lines while keeping the original order."
             features={[
                 'Alphabetical A → Z and Z → A sorting',
                 'Natural order sorting (item2 before item10)',
@@ -35,7 +39,7 @@ export default function TextSorterPage() {
                 'Sort by line length',
                 'Reverse current order',
                 'Random shuffle (Fisher–Yates)',
-                'Remove duplicates',
+                'Remove duplicates, keeping the original order if you like',
                 'Trim and remove empty items',
                 'Custom separators: newline, comma, semicolon, space, tab, pipe',
             ]}
@@ -69,7 +73,8 @@ export default function TextSorterPage() {
                                 <li>Output uses the separator you picked.</li>
                                 <li>
                                     <strong className="font-semibold text-ink">Remove duplicates</strong> runs before
-                                    sorting and ignores letter case unless Case sensitive is on.
+                                    sorting and ignores letter case unless Case sensitive is on. With Keep order, the
+                                    first occurrence of each entry stays where it was.
                                 </li>
                                 <li>A single newline at the end of the input does not count as an extra entry.</li>
                             </ul>

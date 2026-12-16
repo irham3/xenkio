@@ -13,6 +13,9 @@ const sort = (input: string, overrides: Partial<SortOptions> = {}) =>
     }).output;
 
 describe('sortText', () => {
+    it('removes duplicates without reordering', () => {
+        expect(sort('b\na\nB\nb', { mode: 'original', removeDuplicates: true })).toBe('b\na');
+    });
     it('sorts lines and keeps the final newline', () => {
         expect(sort('b\r\na\n')).toBe('a\nb\n');
         expect(sort('b\n\na\n', { removeEmpty: false })).toBe('\na\nb\n');

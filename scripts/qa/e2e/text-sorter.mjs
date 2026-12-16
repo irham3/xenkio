@@ -1,14 +1,20 @@
-// Text Sorter offline: sorts lines, then 100k lines (1 MB) without freezing.
+// Text Sorter offline: dedupes in place (?dedupe), sorts lines, then 100k lines (1 MB) without freezing.
 import { goOffline } from '../offline-ready.mjs';
 
 export default async ({ page, context, origin, check }) => {
-    await page.goto(`${origin}/tools/text-sorter`);
+    await page.goto(`${origin}/tools/text-sorter?dedupe`);
     await goOffline(context, page);
 
     const input = page.getByLabel('Input text');
-    const output = page.getByLabel('Sorted output');
+    const output = page.getByLabel('Output', { exact: true });
     const sort = page.getByRole('button', { name: 'Sort', exact: true });
 
+    await input.fill('Apple\n apple \nApple\n\nbanana\nbanana\ncafé\ncafe\u0301');
+    await page.getByRole('button', { name: 'Apply' }).click();
+    const unique = (await output.inputValue()).split('\n').join('|');
+    check('duplicates removed', unique === 'Apple|apple||banana|café', unique);
+
+    await page.getByRole('button', { name: 'A → Z' }).click();
     await input.fill('banana\ncherry\napple');
     await sort.click();
     check(
@@ -25,7 +31,7 @@ export default async ({ page, context, origin, check }) => {
     const started = Date.now();
     await sort.click();
     await page.waitForFunction(
-        () => document.querySelector('textarea[aria-label="Sorted output"]')?.value.startsWith('line 0\n'),
+        () => document.querySelector('textarea[aria-label="Output"]')?.value.startsWith('line 0\n'),
         null,
         { timeout: 30_000 },
     );

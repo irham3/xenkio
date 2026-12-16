@@ -1189,6 +1189,15 @@ export const TOOLS: ToolData[] = [
         categoryId: 'calculators',
     },
     {
+        id: '206',
+        title: 'Loan Calculator',
+        description: 'Monthly payment and amortization table',
+        href: '/tools/loan-calculator',
+        slug: 'loan-calculator',
+        isNew: true,
+        categoryId: 'calculators',
+    },
+    {
         id: '53',
         title: 'Discount Calculator',
         description: 'Final price after discounts and tax',

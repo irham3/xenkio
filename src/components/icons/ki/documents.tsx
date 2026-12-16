@@ -1,4 +1,4 @@
-import { Box, Cross, Dot, Hills, Line, Shape, Sheet, type Glyph } from './primitives';
+import { Box, Cross, Dot, Hills, Line, Ring, Shape, Sheet, type Glyph } from './primitives';
 
 export const documentGlyphs: Record<string, Glyph> = {
     'merge-pdf': (k) => (
@@ -95,6 +95,14 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Box x={16} y={16} w={16} h={16} rx={1} />
             <Line d="M20 22H28M20 27H25" w={2.4} c={k} />
             <Line d="M11 18V11H18M30 11H37V18M37 30V37H30M18 37H11V30" w={3.2} />
+        </>
+    ),
+    'searchable-pdf': (k) => (
+        <>
+            <Sheet x={10} y={6} w={28} h={36} />
+            <Line d="M15 15H29M15 21H25" w={2.4} o={0.4} c={k} />
+            <Ring x={25} y={31} r={6} w={3.2} c={k} />
+            <Line d="M29.500 35.500L34 40" w={3.6} c={k} />
         </>
     ),
     'redact-pdf': (k) => (

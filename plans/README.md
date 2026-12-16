@@ -42,6 +42,7 @@ Execute in the order below unless dependencies say otherwise. Each executor: rea
 | 033  | Python runner and notebook viewer | P2 | M | — | DONE (#452) |
 | 034  | Math OCR, photo to LaTeX | P2 | M | — | DONE (#451) |
 | 035  | Office to PDF | P2 | M | — | DONE (#460) |
+| 036  | Photo Compositor: place a cut-out on another photo | P2 | M | — | DONE |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale)
 

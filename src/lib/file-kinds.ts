@@ -39,6 +39,7 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
         'extract-audio',
         'reverb-echo',
         'add-subtitles-to-video',
+        'jump-cut',
         'speech-to-text',
         'video-telemetry-map',
     ],

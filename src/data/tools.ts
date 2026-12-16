@@ -601,6 +601,15 @@ export const TOOLS: ToolData[] = [
         isNew: true,
     },
     {
+        title: 'Jump Cut',
+        description: 'Remove the silent parts from a video and save the shorter cut',
+        keywords: ['remove silence', 'cut pauses', 'potong jeda video'],
+        href: '/tools/jump-cut',
+        slug: 'jump-cut',
+        isNew: true,
+        categoryId: 'media-images',
+    },
+    {
         title: 'Extract Audio from Video',
         description: 'Take the sound out of a video and save it as MP3, M4A, WAV, Ogg or FLAC',
         keywords: ['video to mp3', 'mp4 to mp3', 'convert video to audio', 'ambil audio dari video', 'video ke mp3'],

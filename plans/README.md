@@ -37,6 +37,7 @@ Execute in the order below unless dependencies say otherwise. Each executor: rea
 | 027  | Jump cut | P2 | M | — | DONE (#450) |
 | 029  | PII scrubber | P2 | L | — | DONE (#444) |
 | 030  | CV and résumé builder | P2 | M | — | DONE (#454) |
+| 031  | Offline translator | P2 | M | — | DONE (#441) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale)
 

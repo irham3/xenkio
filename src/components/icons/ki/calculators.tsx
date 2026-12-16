@@ -14,6 +14,14 @@ export const calculatorGlyphs: Record<string, Glyph> = {
             <Line d="M40 33H10M17 26L9 33L17 40" w={4.4} o={0.5} />
         </>
     ),
+    'loan-calculator': (k) => (
+        <>
+            <Shape d="M24 7L43 21V41H5V21Z" />
+            <Line d="M18 34L30 22" c={k} />
+            <Dot x={18.5} y={23} r={3} c={k} />
+            <Dot x={29.5} y={33} r={3} c={k} />
+        </>
+    ),
     'discount-calculator': (k) => (
         <>
             <Shape d="M5 11H43V19A5 5 0 0 0 43 29V37H5V29A5 5 0 0 0 5 19Z" />

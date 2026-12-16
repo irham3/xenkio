@@ -1,9 +1,9 @@
 /// <reference lib="webworker" />
 // A newer runtime than the other tools use: the RoFormer graph does not load on theirs.
 import * as ort from 'onnxruntime-web-next/webgpu';
-import { MODEL_SPECS } from '../constants';
-import type { BackendMode, MusicRemoverModelId, WorkerRequest, WorkerResponse } from '../types';
-import { fft, istft, separateInChunks, stft } from './dsp';
+import { MODEL_SPECS, STEM_MODELS, STEMS } from '../constants';
+import type { BackendMode, ModelSpec, StemModelId, WorkerRequest, WorkerResponse } from '../types';
+import { fft, istft, separateInChunks, stft, type Spectrogram } from './dsp';
 
 interface CachedSession {
     sess: ort.InferenceSession;
@@ -35,18 +35,18 @@ function disposeTensor(t: ort.Tensor | undefined): void {
     }
 }
 
-async function getSession(modelKey: MusicRemoverModelId, backendMode: BackendMode): Promise<CachedSession> {
-    const cacheId = `${modelKey}:${backendMode}`;
+/** A session for the model, or for one of the networks of a model that has several. */
+async function getSession(spec: ModelSpec, backendMode: BackendMode, files = spec.files): Promise<CachedSession> {
+    const cacheId = `${files[0].url}:${backendMode}`;
     if (sessions[cacheId]) return sessions[cacheId];
 
     // The runtime the download catalogue saved; the service worker keeps it for offline use.
     ort.env.wasm.wasmPaths = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ort.env.versions.web}/dist/`;
     ort.env.wasm.numThreads = 1;
 
-    const spec = MODEL_SPECS[modelKey];
     post({ type: 'STATUS', text: `Loading ${spec.label}...` });
-    const [model, ...external] = await Promise.all(spec.files.map((file) => fetchFile(file.url)));
-    const externalData = external.map((data, i) => ({ path: spec.files[i + 1].url.split('/').pop() as string, data }));
+    const [model, ...external] = await Promise.all(files.map((file) => fetchFile(file.url)));
+    const externalData = external.map((data, i) => ({ path: files[i + 1].url.split('/').pop() as string, data }));
 
     const providers: ('webgpu' | 'wasm')[] = spec.requiresWebGpu
         ? ['webgpu']
@@ -73,7 +73,7 @@ async function runGtcrnOffline(
     mono16k: Float32Array,
     backendMode: BackendMode,
 ): Promise<{ channels: Float32Array[]; sampleRate: number; provider: string }> {
-    const { sess, provider } = await getSession('gtcrn', backendMode);
+    const { sess, provider } = await getSession(MODEL_SPECS.gtcrn, backendMode);
     const totalLen = mono16k.length;
     const hop = 256;
     const nFft = 512;
@@ -224,7 +224,8 @@ const UMX_N_FFT = 4096;
 const UMX_HOP = 1024;
 const UMX_CHUNK = UMX_HOP * 431;
 
-async function runUmxChunk(sess: ort.InferenceSession, chunk: Float32Array[]): Promise<Float32Array[]> {
+/** The chunk's spectrograms and their magnitudes, as Open-Unmix takes them. */
+function umxInput(chunk: Float32Array[]) {
     const specs = chunk.map((channel) => stft(channel, UMX_N_FFT, UMX_HOP));
     const { bins, frames } = specs[0];
     const magnitude = new Float32Array(2 * bins * frames);
@@ -236,38 +237,112 @@ async function runUmxChunk(sess: ort.InferenceSession, chunk: Float32Array[]): P
             }
         }
     }
-
     const tensor = new ort.Tensor('float32', magnitude, [1, 2, bins, frames]);
+    return { specs, magnitude, tensor };
+}
+
+/** The magnitude one Open-Unmix network estimates for its source. */
+async function umxEstimate(sess: ort.InferenceSession, tensor: ort.Tensor): Promise<Float32Array> {
     const results = await sess.run({ [sess.inputNames[0]]: tensor });
     const output = results[sess.outputNames[0]];
-    const vocals = output.data as Float32Array;
+    const estimate = (output.data as Float32Array).slice();
+    disposeTensor(output);
+    return estimate;
+}
 
-    const separated = specs.map((spec, c) => {
+/** The chunk with each time and frequency bin scaled by `gain(index into the magnitudes)`. */
+function masked(specs: Spectrogram[], gain: (at: number) => number): Float32Array[] {
+    return specs.map((spec, c) => {
+        const { bins, frames } = spec;
+        const re = new Float32Array(spec.re.length);
+        const im = new Float32Array(spec.im.length);
         for (let k = 0; k < bins; k++) {
             for (let t = 0; t < frames; t++) {
-                const at = (c * bins + k) * frames + t;
-                const gain = Math.min(1, Math.max(0, vocals[at] / Math.max(magnitude[at], 1e-8)));
-                spec.re[t * bins + k] *= gain;
-                spec.im[t * bins + k] *= gain;
+                const i = t * bins + k;
+                const scale = gain((c * bins + k) * frames + t);
+                re[i] = spec.re[i] * scale;
+                im[i] = spec.im[i] * scale;
             }
         }
-        return istft(spec, UMX_N_FFT, UMX_HOP, UMX_CHUNK);
+        return istft({ bins, frames, re, im }, UMX_N_FFT, UMX_HOP, UMX_CHUNK);
     });
+}
 
+async function runUmxChunk(sess: ort.InferenceSession, chunk: Float32Array[]): Promise<Float32Array[]> {
+    const { specs, magnitude, tensor } = umxInput(chunk);
+    const vocals = await umxEstimate(sess, tensor);
+    disposeTensor(tensor);
+    return masked(specs, (at) => Math.min(1, Math.max(0, vocals[at] / Math.max(magnitude[at], 1e-8))));
+}
+
+/** Four stems: each network's share of the energy the four estimate, so the stems add up to the mix. */
+async function runUmxStemsChunk(networks: ort.InferenceSession[], chunk: Float32Array[]): Promise<Float32Array[]> {
+    const { specs, tensor } = umxInput(chunk);
+    const estimates: Float32Array[] = [];
+    for (const network of networks) estimates.push(await umxEstimate(network, tensor));
+    disposeTensor(tensor);
+
+    const total = new Float32Array(estimates[0].length);
+    for (const estimate of estimates) {
+        for (let i = 0; i < total.length; i++) total[i] += estimate[i] * estimate[i];
+    }
+    return estimates.flatMap((estimate) =>
+        masked(specs, (at) => (estimate[at] * estimate[at]) / Math.max(total[at], 1e-10)),
+    );
+}
+
+// HTDemucs: 7.8 seconds of waveform in, four stereo stems out.
+const DEMUCS_CHUNK = 343_980;
+
+async function runDemucsChunk(sess: ort.InferenceSession, chunk: Float32Array[]): Promise<Float32Array[]> {
+    const input = new Float32Array(DEMUCS_CHUNK * 2);
+    input.set(chunk[0]);
+    input.set(chunk[1], DEMUCS_CHUNK);
+    const tensor = new ort.Tensor('float32', input, [1, 2, DEMUCS_CHUNK]);
+    const results = await sess.run({ [sess.inputNames[0]]: tensor });
+    const output = results[sess.outputNames[0]];
+    const data = output.data as Float32Array;
+    const separated = Array.from({ length: STEMS.length * 2 }, (_, c) =>
+        data.slice(c * DEMUCS_CHUNK, (c + 1) * DEMUCS_CHUNK),
+    );
     disposeTensor(tensor);
     disposeTensor(output);
     return separated;
 }
 
+/** What runs one chunk of the track, its length and how far apart the chunks start. */
+async function chunkRunner(modelKey: 'umx' | 'roformer' | StemModelId, backendMode: BackendMode) {
+    if (modelKey === 'stems-umx') {
+        const spec = STEM_MODELS[modelKey];
+        const networks: CachedSession[] = [];
+        for (const file of spec.files) networks.push(await getSession(spec, backendMode, [file]));
+        const sessionsOfStems = networks.map((network) => network.sess);
+        return {
+            provider: networks[0].provider,
+            length: UMX_CHUNK,
+            step: UMX_CHUNK / 2,
+            run: (chunk: Float32Array[]) => runUmxStemsChunk(sessionsOfStems, chunk),
+        };
+    }
+
+    const spec = modelKey === 'stems-htdemucs' ? STEM_MODELS[modelKey] : MODEL_SPECS[modelKey];
+    const { sess, provider } = await getSession(spec, backendMode);
+    const [runChunk, length, step] =
+        modelKey === 'stems-htdemucs'
+            ? [runDemucsChunk, DEMUCS_CHUNK, DEMUCS_CHUNK * 0.75]
+            : modelKey === 'roformer'
+              ? [runRoformerChunk, ROFORMER_CHUNK, Math.floor(ROFORMER_CHUNK / 2)]
+              : [runUmxChunk, UMX_CHUNK, UMX_CHUNK / 2];
+    return { provider, length, step, run: (chunk: Float32Array[]) => runChunk(sess, chunk) };
+}
+
 async function runStereoOffline(
     left: Float32Array,
     right: Float32Array,
-    modelKey: 'umx' | 'roformer',
+    modelKey: 'umx' | 'roformer' | StemModelId,
     backendMode: BackendMode,
 ): Promise<{ channels: Float32Array[]; sampleRate: number; provider: string }> {
-    const { sess, provider } = await getSession(modelKey, backendMode);
-    const [chunkLength, runChunk] =
-        modelKey === 'roformer' ? [ROFORMER_CHUNK, runRoformerChunk] : [UMX_CHUNK, runUmxChunk];
+    const { provider, length, step, run } = await chunkRunner(modelKey, backendMode);
 
     const progress = (done: number, count: number) =>
         post({
@@ -278,13 +353,18 @@ async function runStereoOffline(
             text: `Processing segment ${Math.min(done + 1, count)}/${count} (${provider.toUpperCase()})...`,
         });
 
-    const channels = await separateInChunks([left, right], chunkLength, async (chunk, index, count) => {
-        if (cancelRequested) throw new Error('Cancelled by user.');
-        progress(index, count);
-        const separated = await runChunk(sess, chunk);
-        progress(index + 1, count);
-        return separated;
-    });
+    const channels = await separateInChunks(
+        [left, right],
+        length,
+        async (chunk, index, count) => {
+            if (cancelRequested) throw new Error('Cancelled by user.');
+            progress(index, count);
+            const separated = await run(chunk);
+            progress(index + 1, count);
+            return separated;
+        },
+        step,
+    );
 
     return { channels, sampleRate: 44100, provider };
 }

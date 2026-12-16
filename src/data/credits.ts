@@ -1,8 +1,10 @@
-import { TRANSLATION_MODELS } from '@/features/translator/models';
 /**
  * Everything Xenkio ships or downloads that someone else made. /credits and THIRD_PARTY_NOTICES.md show this
  * list; credits.test.ts keeps both complete. Licences were read on each source's own page or package.
  */
+import { TRANSLATION_MODELS } from '@/features/translator/models';
+import { EMBEDDERS } from '@/features/chat-pdf/models';
+
 export interface Credit {
     name: string;
     licence: string;
@@ -50,6 +52,7 @@ const MODELS: Credit[] = [
         licence: model.licence,
         url: model.source,
     })),
+    ...EMBEDDERS.map((model) => ({ name: model.name, licence: 'Apache-2.0', url: model.source })),
     { name: 'Whisper base and small (OpenAI), ONNX', licence: 'Apache-2.0', url: hf('openai/whisper-base') },
     { name: 'Whisper large v3 turbo (OpenAI), ONNX', licence: 'MIT', url: hf('openai/whisper-large-v3-turbo') },
     { name: 'Qwen3 0.6B and 4B (Alibaba Qwen team), ONNX', licence: 'Apache-2.0', url: hf('Qwen/Qwen3-0.6B') },
@@ -127,6 +130,16 @@ const MODELS: Credit[] = [
         name: 'Open-Unmix UMX-HQ vocals (Inria, ONNX export by MixDirective)',
         licence: 'MIT',
         url: 'https://zenodo.org/records/3370489',
+    },
+    {
+        name: 'Open-Unmix UMX-HQ drums, bass and other (Inria, ONNX exports by MixDirective)',
+        licence: 'MIT',
+        url: 'https://zenodo.org/records/3370489',
+    },
+    {
+        name: 'HTDemucs (Meta AI, ONNX conversion by smank)',
+        licence: 'MIT',
+        url: hf('smank/htdemucs-onnx'),
     },
     {
         name: 'Mel-Band RoFormer Duality student (musetric, distilled from Aname-Tommy)',

@@ -65,6 +65,14 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Line d="M25 23H37M25 29H37M25 35H32" w={2.4} c={k} />
         </>
     ),
+    'chat-with-pdf': (k) => (
+        <>
+            <Sheet x={8} y={6} w={24} h={32} />
+            <Line d="M13 14H26M13 20H26M13 26H19" w={2.4} o={0.4} c={k} />
+            <Box x={22} y={24} w={20} h={14} rx={4} c={k} />
+            <Line d="M28 38V43L33 38" w={2.4} c={k} />
+        </>
+    ),
     'doc-to-md': (k) => (
         <>
             <Sheet x={12} y={8} w={25} h={32} />

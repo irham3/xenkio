@@ -26,6 +26,8 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [Opus-MT English to Dutch, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-en-nl): Apache-2.0
 - [Opus-MT Japanese to English, ONNX (Helsinki-NLP)](https://huggingface.co/Helsinki-NLP/opus-mt-ja-en): Apache-2.0
 - [M2M100, any of these languages to any other, ONNX (Meta AI)](https://huggingface.co/facebook/m2m100_418M): MIT
+- [all-MiniLM-L6-v2, ONNX (sentence-transformers)](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2): Apache-2.0
+- [paraphrase-multilingual-MiniLM-L12-v2, ONNX (sentence-transformers)](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2): Apache-2.0
 - [Whisper base and small (OpenAI), ONNX](https://huggingface.co/openai/whisper-base): Apache-2.0
 - [Whisper large v3 turbo (OpenAI), ONNX](https://huggingface.co/openai/whisper-large-v3-turbo): MIT
 - [Qwen3 0.6B and 4B (Alibaba Qwen team), ONNX](https://huggingface.co/Qwen/Qwen3-0.6B): Apache-2.0
@@ -47,6 +49,8 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [Mistral Nemo tokenizer (Mistral AI)](https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407): Apache-2.0
 - [GTCRN (Xiaobin Rong)](https://github.com/Xiaobin-Rong/gtcrn): MIT
 - [Open-Unmix UMX-HQ vocals (Inria, ONNX export by MixDirective)](https://zenodo.org/records/3370489): MIT
+- [Open-Unmix UMX-HQ drums, bass and other (Inria, ONNX exports by MixDirective)](https://zenodo.org/records/3370489): MIT
+- [HTDemucs (Meta AI, ONNX conversion by smank)](https://huggingface.co/smank/htdemucs-onnx): MIT
 - [Mel-Band RoFormer Duality student (musetric, distilled from Aname-Tommy)](https://huggingface.co/musetric/mel-band-roformer-duality-student-onnx): Apache-2.0
 - [MediaPipe Handpose (Google)](https://www.kaggle.com/models/mediapipe/handpose-3d): Apache-2.0
 - [Tesseract language data](https://github.com/tesseract-ocr/tessdata_best): Apache-2.0

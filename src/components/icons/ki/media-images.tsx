@@ -346,6 +346,14 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M40 40L28 29M27 37V28H36" w={3.8} />
         </>
     ),
+    'stem-splitter': (k) => (
+        <>
+            <Line d="M10 12H30" w={4} />
+            <Line d="M10 20H38" w={4} o={0.45} />
+            <Line d="M10 28H24" w={4} c={k} />
+            <Line d="M10 36H34" w={4} o={0.45} />
+        </>
+    ),
     'music-remover': () => (
         <>
             <Dot x={16} y={33} r={5.5} o={0.45} />

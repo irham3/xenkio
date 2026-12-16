@@ -38,7 +38,8 @@ Execute in the order below unless dependencies say otherwise. Each executor: rea
 | 029  | PII scrubber | P2 | L | — | DONE (#444) |
 | 030  | CV and résumé builder | P2 | M | — | DONE (#454) |
 | 031  | Offline translator | P2 | M | — | DONE (#441) |
-| 032  | Python runner and notebook viewer | P2 | M | — | DONE (#452) |
+| 032  | Chat with a PDF | P2 | M | — | DONE (#443) |
+| 033  | Python runner and notebook viewer | P2 | M | — | DONE (#452) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale)
 

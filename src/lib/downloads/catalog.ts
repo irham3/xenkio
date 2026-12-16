@@ -3,6 +3,7 @@
  * My desk and the engine loaders read. Sizes are the bytes each file takes in the browser cache.
  * Versions in the addresses are checked against package.json by catalog.test.ts.
  */
+import { EMBEDDERS } from '@/features/chat-pdf/models';
 import { DEPTH_MODELS, DEPTH_REPO, DEPTH_REVISION, type DepthModelId } from '@/features/depth-photo/lib/models';
 import { TRANSLATION_MODELS } from '@/features/translator/models';
 import { NAME_MODELS, type NameModel } from '@/features/pii-scrubber/models';
@@ -16,7 +17,7 @@ import { ERASE_MODELS } from '@/features/object-eraser/constants';
 import type { EraseModelId } from '@/features/object-eraser/types';
 import { MEETING_REPOS } from '@/features/meeting-notes/lib/models';
 import { KOKORO_MODELS, KOKORO_REPO, KOKORO_VOICES, type KokoroSize } from '@/features/text-to-speech/kokoro';
-import { MODEL_LIST as MUSIC_MODELS, musicDownloadId } from '@/features/music-remover/constants';
+import { MODEL_LIST as MUSIC_MODELS, musicDownloadId, STEM_MODEL_LIST } from '@/features/music-remover/constants';
 import type { ModelSpec as MusicModel } from '@/features/music-remover/types';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr-languages';
 import { WHISPER_MODELS, type WhisperModelId } from '@/features/speech-to-text/constants';
@@ -198,9 +199,9 @@ const erase = (modelId: EraseModelId): DownloadItem => {
     };
 };
 
-const musicRemover = (model: MusicModel): DownloadItem => ({
+const musicRemover = (model: MusicModel, task = 'music removal'): DownloadItem => ({
     id: musicDownloadId(model.id),
-    name: `${model.label} music removal model`,
+    name: `${model.label} ${task} model`,
     purpose: model.description,
     group: 'Video and audio',
     unavailable: model.requiresWebGpu
@@ -560,7 +561,8 @@ export const DOWNLOADS: DownloadItem[] = [
     },
     whisper('fast', 'Fast speech model', 'Whisper base: recordings to text'),
     whisper('accurate', 'Accurate speech model', 'Whisper small: better with Indonesian and noisy audio'),
-    ...MUSIC_MODELS.map(musicRemover),
+    ...MUSIC_MODELS.map((model) => musicRemover(model)),
+    ...STEM_MODEL_LIST.map((model) => musicRemover(model, 'stem splitting')),
     kokoro('small'),
     kokoro('full'),
     ...NAME_DOWNLOADS,
@@ -568,6 +570,13 @@ export const DOWNLOADS: DownloadItem[] = [
         id: model.downloadId,
         name: model.label,
         purpose: 'Translates on your device',
+        group: 'Documents and data',
+        files: () => [...huggingFace(model.repo, model.revision, model.files), ...TRANSFORMERS_RUNTIME],
+    })),
+    ...EMBEDDERS.map((model): DownloadItem => ({
+        id: model.downloadId,
+        name: `PDF search, ${model.label}`,
+        purpose: 'Finds the passages that answer a question',
         group: 'Documents and data',
         files: () => [...huggingFace(model.repo, model.revision, model.files), ...TRANSFORMERS_RUNTIME],
     })),

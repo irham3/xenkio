@@ -130,22 +130,23 @@ export function istft({ bins, frames, re, im }: Spectrogram, nFft: number, hop: 
 }
 
 /**
- * Runs a fixed-length model over a whole stereo track: chunks overlap by half, the last one ends
- * at the end of the track, and a Hamming cross-fade hides the seams.
+ * Runs a fixed-length model over a whole stereo track: chunks overlap (by half unless `step` says
+ * otherwise), the last one ends at the end of the track, and a Hamming cross-fade hides the seams.
+ * The model may answer with any number of channels, for example two per stem.
  */
 export async function separateInChunks(
     channels: [Float32Array, Float32Array],
     chunkLength: number,
     run: (chunk: [Float32Array, Float32Array], index: number, count: number) => Promise<Float32Array[]>,
-): Promise<[Float32Array, Float32Array]> {
+    step = Math.floor(chunkLength / 2),
+): Promise<Float32Array[]> {
     const total = channels[0].length;
-    const step = Math.floor(chunkLength / 2);
     const last = Math.max(0, total - chunkLength);
     const starts: number[] = [];
     for (let start = 0; start < last; start += step) starts.push(start);
     starts.push(last);
 
-    const out: [Float32Array, Float32Array] = [new Float32Array(total), new Float32Array(total)];
+    let out: Float32Array[] = [];
     const weights = new Float32Array(total);
     const fade = Float32Array.from(
         { length: chunkLength },
@@ -159,9 +160,9 @@ export async function separateInChunks(
         chunk[1].set(channels[1].subarray(start, start + length));
 
         const separated = await run(chunk, index, starts.length);
+        if (index === 0) out = separated.map(() => new Float32Array(total));
         for (let i = 0; i < length; i++) {
-            out[0][start + i] += separated[0][i] * fade[i];
-            out[1][start + i] += separated[1][i] * fade[i];
+            for (let c = 0; c < out.length; c++) out[c][start + i] += separated[c][i] * fade[i];
             weights[start + i] += fade[i];
         }
     }

@@ -5,6 +5,7 @@
  */
 import { DEPTH_MODELS, DEPTH_REPO, DEPTH_REVISION, type DepthModelId } from '@/features/depth-photo/lib/models';
 import { NAME_MODELS, type NameModel } from '@/features/pii-scrubber/models';
+import { CUT_MODELS, type CutModelId } from '@/features/click-to-cut/lib/models';
 import { BG_MODELS } from '@/features/background-remover/constants';
 import type { BgModelId } from '@/features/background-remover/types';
 import { YUNET_URL } from '@/features/face-anonymizer/lib/model';
@@ -147,6 +148,29 @@ const depth = (id: DepthModelId): DownloadItem => {
             ]),
             ...TRANSFORMERS_RUNTIME,
         ],
+    };
+};
+
+const segment = (id: CutModelId): DownloadItem => {
+    const model = CUT_MODELS[id];
+    return {
+        id: model.downloadId,
+        name: `${model.label} selection model`,
+        purpose: 'Cuts out the object you click',
+        group: 'Pictures',
+        files: (device) => {
+            const [encoder, decoder] = model.bytes[device.f16 ? 'fp16' : 'q8'];
+            const suffix = device.f16 ? '_fp16' : '_quantized';
+            return [
+                ...huggingFace(model.repo, model.revision, [
+                    ['config.json', model.configBytes],
+                    ['preprocessor_config.json', 466],
+                    [`onnx/vision_encoder${suffix}.onnx`, encoder],
+                    [`onnx/prompt_encoder_mask_decoder${suffix}.onnx`, decoder],
+                ]),
+                ...TRANSFORMERS_RUNTIME,
+            ];
+        },
     };
 };
 
@@ -433,6 +457,8 @@ async function noiseFiles(): Promise<DownloadFile[]> {
 }
 
 export const DOWNLOADS: DownloadItem[] = [
+    segment('light'),
+    segment('quality'),
     depth('compact'),
     depth('gpu'),
     background('standard', 'Standard cutout model', 'Removes the background of most photos'),

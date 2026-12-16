@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import Image from 'next/image';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useDropzone, type FileRejection } from '@/lib/file-drop';
@@ -181,6 +183,12 @@ export function BackgroundRemover() {
                     </div>
                 </div>
                 <DriveLinkImport onFile={(file) => onDrop([file])} />
+                <p className="text-center text-sm text-gray-600">
+                    Only want one object?{' '}
+                    <Link href="/tools/click-to-cut" className="font-semibold text-brand underline">
+                        Click to cut it out
+                    </Link>
+                </p>
             </div>
         );
     }

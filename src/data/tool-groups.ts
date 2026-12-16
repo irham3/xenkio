@@ -45,6 +45,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
             label: 'Photos',
             slugs: [
                 'background-remover',
+                'photo-compositor',
                 'click-to-cut',
                 'image-upscaler',
                 'object-eraser',

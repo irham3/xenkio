@@ -43,6 +43,16 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Box x={16} y={27.5} w={13} h={4.5} rx={1} c={k} />
         </>
     ),
+    'photo-compositor': () => (
+        <>
+            <Box x={6} y={8} w={36} h={32} rx={4} o={0.35} />
+            <Hills x={9} y={24} w={30} h={13} o={0.5} />
+            <Dot x={25} y={16} r={4.5} />
+            <Shape d="M18 38C18 28 21 23 25 23S32 28 32 38Z" />
+            <Box x={16} y={38} w={18} h={2} rx={1} o={0.45} />
+            <Line d="M37 31V36H32" w={2.4} o={0.8} />
+        </>
+    ),
     'object-eraser': () => (
         <>
             <Box x={6} y={8} w={36} h={32} rx={4} o={0.35} />

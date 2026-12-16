@@ -1,0 +1,428 @@
+'use client';
+
+import { useId, useMemo, useState, type ReactNode } from 'react';
+import { motion } from 'motion/react';
+import { toast } from 'sonner';
+import { CheckCircle, DownloadSimple, FlipHorizontal, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { useDropzone, type FileRejection } from '@/lib/file-drop';
+import { Choice } from '@/components/shared';
+import { DownloadRows } from '@/components/tools/download-rows';
+import { FilePreview } from '@/components/tools/file-preview';
+import { StepHeading } from '@/components/tools/step-heading';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { Slider } from '@/components/ui/slider';
+import { save } from '@/lib/batch-download';
+import { cn } from '@/lib/utils';
+import { BG_MODEL_IDS, BG_MODELS } from '@/features/background-remover/constants';
+import type { BgModelId } from '@/features/background-remover/types';
+import { DEFAULT_LOOK, FORMAT_OPTIONS, JPEG_QUALITY, SCALE_RANGE, type OutputFormat } from '../constants';
+import { useCutout } from '../hooks/use-cutout';
+import { defaultPlacement, drawComposite, outputScale, resize, type Look, type Placement } from '../lib/composite';
+import { buildLayers, prepare } from '../lib/layers';
+import { Stage } from './stage';
+
+interface Background {
+    file: File;
+    bitmap: ImageBitmap;
+}
+
+const ACCEPT = { 'image/*': ['.png', '.jpg', '.jpeg', '.webp', '.avif'] };
+const ENTER = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.24 } };
+
+const baseName = (file: File) => file.name.replace(/\.[^/.]+$/, '');
+const percent = (value: number) => `${Math.round(value * 100)}%`;
+
+function PhotoSlot({
+    label,
+    hint,
+    file,
+    onFile,
+    children,
+}: {
+    label: string;
+    hint: string;
+    file: File | null;
+    onFile: (file: File) => void;
+    children?: ReactNode;
+}) {
+    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+        accept: ACCEPT,
+        multiple: false,
+        onDrop: (files: File[]) => files[0] && onFile(files[0]),
+        onDropRejected: (rejections: FileRejection[]) =>
+            toast.error(`${rejections[0]?.file.name ?? 'That file'} is not a picture`, {
+                description: 'Use a PNG, JPEG, WebP or AVIF image.',
+            }),
+    });
+    return (
+        <div className="min-w-0 space-y-3">
+            <div
+                {...getRootProps({ 'aria-label': `Choose the ${label.toLowerCase()}` })}
+                className={cn(
+                    'dropzone flex min-h-28 cursor-pointer items-center gap-4 p-4 text-left',
+                    isDragActive && 'border-primary bg-primary-50',
+                )}
+            >
+                <input {...getInputProps()} />
+                {file ? (
+                    <FilePreview file={file} name={file.name} />
+                ) : (
+                    <UploadSimple className="size-7 shrink-0 text-brand" weight="bold" aria-hidden />
+                )}
+                <div className="min-w-0">
+                    <p className="text-base font-medium text-ink">{label}</p>
+                    <p className="truncate text-sm text-gray-600">
+                        {isDragActive ? 'Drop to use this picture' : file ? `${file.name} · choose another` : hint}
+                    </p>
+                </div>
+            </div>
+            {children}
+        </div>
+    );
+}
+
+function SettingSlider({
+    label,
+    value,
+    display,
+    min,
+    max,
+    step,
+    onChange,
+}: {
+    label: string;
+    value: number;
+    display: string;
+    min: number;
+    max: number;
+    step: number;
+    onChange: (value: number) => void;
+}) {
+    const id = useId();
+    return (
+        <div className="space-y-1">
+            <div className="flex items-baseline justify-between">
+                <span id={id} className="text-sm font-medium text-ink">
+                    {label}
+                </span>
+                <span className="font-mono text-xs text-gray-600 tabular-nums">{display}</span>
+            </div>
+            <Slider
+                aria-labelledby={id}
+                className="py-3"
+                min={min}
+                max={max}
+                step={step}
+                value={[value]}
+                onValueChange={([next]) => onChange(next)}
+            />
+        </div>
+    );
+}
+
+export function PhotoCompositor() {
+    const cut = useCutout();
+    const { image, cutout, modelStatus, modelSaved } = cut;
+    const [background, setBackground] = useState<Background | null>(null);
+    const [look, setLook] = useState<Look>(DEFAULT_LOOK);
+    const [format, setFormat] = useState<OutputFormat>('image/png');
+    const [saving, setSaving] = useState(false);
+    // A placement belongs to one subject and background pair; a new pair starts from the default.
+    const [moved, setMoved] = useState<{ cutout: ImageBitmap; background: ImageBitmap; placement: Placement } | null>(
+        null,
+    );
+
+    const chooseBackground = async (file: File) => {
+        try {
+            const bitmap = await createImageBitmap(file);
+            background?.bitmap.close();
+            setBackground({ file, bitmap });
+        } catch {
+            toast.error(`${file.name} could not be opened`, { description: 'Try saving it as JPEG or PNG first.' });
+        }
+    };
+
+    const prepared = useMemo(
+        () => (cutout && background ? prepare(cutout, background.bitmap) : null),
+        [cutout, background],
+    );
+    const layers = useMemo(
+        () =>
+            prepared && background
+                ? {
+                      background: background.bitmap,
+                      ...buildLayers(prepared, { match: look.match, feather: look.feather }),
+                  }
+                : null,
+        [prepared, background, look.match, look.feather],
+    );
+
+    const placement = useMemo(() => {
+        if (!cutout || !background) return null;
+        if (moved?.cutout === cutout && moved.background === background.bitmap) return moved.placement;
+        return defaultPlacement(cutout, background.bitmap);
+    }, [cutout, background, moved]);
+
+    const place = (next: Placement) => {
+        if (cutout && background) setMoved({ cutout, background: background.bitmap, placement: next });
+    };
+
+    const isDefault =
+        look.match === DEFAULT_LOOK.match &&
+        look.feather === DEFAULT_LOOK.feather &&
+        look.shadow === DEFAULT_LOOK.shadow &&
+        (!moved || moved.cutout !== cutout);
+
+    const resetAll = () => {
+        setLook(DEFAULT_LOOK);
+        setMoved(null);
+    };
+
+    const output = background ? outputScale(background.bitmap) : 1;
+    const outputSize = background
+        ? `${Math.round(background.bitmap.width * output)} × ${Math.round(background.bitmap.height * output)} px`
+        : '';
+
+    const download = async () => {
+        if (!layers || !placement || !image || !background) return;
+        setSaving(true);
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(background.bitmap.width * output);
+            canvas.height = Math.round(background.bitmap.height * output);
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('This browser cannot draw pictures.');
+            drawComposite(ctx, layers, placement, look, output);
+            const blob = await new Promise<Blob | null>((resolve) =>
+                canvas.toBlob(resolve, format, format === 'image/jpeg' ? JPEG_QUALITY : undefined),
+            );
+            if (!blob) throw new Error('The browser could not save a picture this large.');
+            save(blob, `${baseName(image.originalFile)}-composite.${format === 'image/png' ? 'png' : 'jpg'}`);
+        } catch (error) {
+            toast.error('Could not save the picture', {
+                description: error instanceof Error ? error.message : 'Try JPEG or a smaller background.',
+            });
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const subjectStatus = (() => {
+        if (!image) return null;
+        if (!modelSaved) return <p className="text-sm text-gray-600">Download a cutout model below to cut it out.</p>;
+        if (modelStatus.error || image.status === 'error') {
+            return (
+                <div className="flex flex-wrap items-center gap-3" role="alert">
+                    <p className="text-sm text-red-700">
+                        {image.error ?? modelStatus.error}. Try again, or pick the other model below.
+                    </p>
+                    <Button variant="outline" onClick={cut.retry}>
+                        Try again
+                    </Button>
+                </div>
+            );
+        }
+        if (image.status === 'cancelled') {
+            return (
+                <div className="flex flex-wrap items-center gap-3">
+                    <p className="text-sm text-gray-600">Cut-out cancelled</p>
+                    <Button variant="outline" onClick={cut.retry}>
+                        Try again
+                    </Button>
+                </div>
+            );
+        }
+        if (cutout) {
+            return (
+                <p className="flex items-center gap-2 text-sm text-ink">
+                    <CheckCircle weight="fill" className="size-4 text-green-700" aria-hidden />
+                    Subject cut out
+                </p>
+            );
+        }
+        const loading = modelStatus.isLoading && modelStatus.progress < 100;
+        return (
+            <div className="space-y-2" role="status" aria-live="polite">
+                <div className="flex items-center justify-between gap-4">
+                    <p className="text-sm text-ink">
+                        {loading ? (
+                            <>
+                                Loading the model{' '}
+                                <span className="font-mono text-xs text-gray-600">{modelStatus.progress}%</span>
+                            </>
+                        ) : (
+                            'Cutting out the subject'
+                        )}
+                    </p>
+                    <Button variant="outline" onClick={cut.cancel}>
+                        Cancel
+                    </Button>
+                </div>
+                <Progress value={loading ? modelStatus.progress : undefined} aria-label="Cut-out progress" />
+            </div>
+        );
+    })();
+
+    return (
+        <div className="w-full space-y-6">
+            <section className="panel space-y-5 p-4 sm:p-6" aria-labelledby="compositor-photos">
+                <StepHeading step={1}>
+                    <span id="compositor-photos">Two photos</span>
+                </StepHeading>
+                <div className="grid gap-4 md:grid-cols-2">
+                    <PhotoSlot
+                        label="Subject photo"
+                        hint="The person or object to cut out"
+                        file={image?.originalFile ?? null}
+                        onFile={cut.setSubject}
+                    >
+                        {subjectStatus}
+                    </PhotoSlot>
+                    <PhotoSlot
+                        label="Background photo"
+                        hint="The scene to place it in"
+                        file={background?.file ?? null}
+                        onFile={(file) => void chooseBackground(file)}
+                    />
+                </div>
+                <details className="border-t border-dashed border-gray-200 pt-2" open={!modelSaved}>
+                    <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink">
+                        Cutout model: {BG_MODELS[modelStatus.modelId].label}
+                    </summary>
+                    <fieldset
+                        className="grid gap-2 pt-2 disabled:opacity-60 sm:grid-cols-2"
+                        disabled={modelStatus.isLoading || image?.status === 'processing'}
+                    >
+                        <legend className="sr-only">Cutout model</legend>
+                        {BG_MODEL_IDS.map((id: BgModelId) => (
+                            <label
+                                key={id}
+                                className="block cursor-pointer rounded-lg border border-gray-200 p-3 transition-colors hover:border-primary-600/50 has-checked:border-primary has-checked:bg-primary-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
+                            >
+                                <input
+                                    type="radio"
+                                    name="cutout-model"
+                                    className="sr-only"
+                                    checked={modelStatus.modelId === id}
+                                    onChange={() => cut.selectModel(id)}
+                                />
+                                <span className="block text-sm font-medium text-ink">{BG_MODELS[id].label}</span>
+                                <span className="mt-0.5 block text-xs text-gray-600">
+                                    {BG_MODELS[id].requiresWebGpu ? 'Finer hair and edges' : 'Works on any device'}
+                                </span>
+                            </label>
+                        ))}
+                    </fieldset>
+                    <DownloadRows ids={[`bg-${modelStatus.modelId}`]} compact className="pt-4" />
+                </details>
+            </section>
+
+            {layers && placement && background && (
+                <motion.section {...ENTER} className="panel space-y-4 p-4 sm:p-6" aria-labelledby="compositor-place">
+                    <StepHeading step={2}>
+                        <span id="compositor-place">Place it</span>
+                    </StepHeading>
+                    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem]">
+                        <div className="sticky top-24 z-10 min-w-0 space-y-2 bg-surface pb-2 lg:static">
+                            {/* On a phone the preview stays in view while the settings below it scroll. */}
+                            <Stage layers={layers} placement={placement} look={look} onChange={place} />
+                            <p className="text-sm text-gray-600">
+                                Drag to move, drag the corner to resize. On the keyboard: arrow keys and + or −.
+                            </p>
+                        </div>
+                        <div className="space-y-2">
+                            <SettingSlider
+                                label="Size"
+                                value={placement.scale}
+                                display={percent(placement.scale)}
+                                min={SCALE_RANGE[0]}
+                                max={SCALE_RANGE[1]}
+                                step={0.01}
+                                onChange={(scale) => place(resize(placement, layers.subject, background.bitmap, scale))}
+                            />
+                            <SettingSlider
+                                label="Turn"
+                                value={placement.rotation}
+                                display={`${placement.rotation}°`}
+                                min={-180}
+                                max={180}
+                                step={1}
+                                onChange={(rotation) => place({ ...placement, rotation })}
+                            />
+                            <Button
+                                variant="outline"
+                                aria-pressed={placement.flip}
+                                onClick={() => place({ ...placement, flip: !placement.flip })}
+                            >
+                                <FlipHorizontal weight="bold" aria-hidden />
+                                Flip
+                            </Button>
+                            <div className="border-t border-dashed border-gray-200 pt-2">
+                                <SettingSlider
+                                    label="Match colours"
+                                    value={look.match}
+                                    display={percent(look.match)}
+                                    min={0}
+                                    max={1}
+                                    step={0.05}
+                                    onChange={(match) => setLook((prev) => ({ ...prev, match }))}
+                                />
+                                <SettingSlider
+                                    label="Soft edge"
+                                    value={look.feather}
+                                    display={percent(look.feather)}
+                                    min={0}
+                                    max={1}
+                                    step={0.05}
+                                    onChange={(feather) => setLook((prev) => ({ ...prev, feather }))}
+                                />
+                                <SettingSlider
+                                    label="Shadow"
+                                    value={look.shadow}
+                                    display={percent(look.shadow)}
+                                    min={0}
+                                    max={1}
+                                    step={0.05}
+                                    onChange={(shadow) => setLook((prev) => ({ ...prev, shadow }))}
+                                />
+                            </div>
+                            {!isDefault && (
+                                <Button variant="outline" onClick={resetAll}>
+                                    Reset to defaults
+                                </Button>
+                            )}
+                        </div>
+                    </div>
+                </motion.section>
+            )}
+
+            {layers && placement && background && (
+                <motion.section {...ENTER} className="panel space-y-5 p-4 sm:p-6" aria-labelledby="compositor-save">
+                    <StepHeading step={3}>
+                        <span id="compositor-save">Download</span>
+                    </StepHeading>
+                    <Choice
+                        legend="Format"
+                        name="composite-format"
+                        options={FORMAT_OPTIONS}
+                        value={format}
+                        onChange={setFormat}
+                    />
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <Button className="h-12 px-8" disabled={saving} onClick={() => void download()}>
+                            <DownloadSimple weight="bold" aria-hidden />
+                            {saving ? 'Saving' : 'Download'}
+                        </Button>
+                        <span className="font-mono text-xs text-gray-600">{outputSize}</span>
+                        {output < 1 && (
+                            <span className="text-sm text-gray-600">
+                                Scaled down to fit what a browser canvas can hold.
+                            </span>
+                        )}
+                    </div>
+                </motion.section>
+            )}
+        </div>
+    );
+}

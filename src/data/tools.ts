@@ -343,6 +343,25 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
+        title: 'Photo Compositor',
+        description: 'Cut out a person or object and place it on another photo, with matched colours and a shadow.',
+        keywords: [
+            'combine two photos',
+            'put person in another photo',
+            'add person to photo',
+            'cut and paste photo',
+            'photo montage',
+            'change photo background',
+            'gabung foto',
+            'tempel orang ke foto',
+            'ganti latar foto',
+        ],
+        href: '/tools/photo-compositor',
+        slug: 'photo-compositor',
+        isNew: true,
+        categoryId: 'media-images',
+    },
+    {
         title: 'File Encryptor',
         description: 'Encrypt and decrypt files in the open age format, with a passphrase or public keys',
         keywords: [

@@ -32,7 +32,7 @@ export default function VideoToGifPage() {
                 'Adjustable frame rate (5-30 fps)',
                 'Adjustable width (160-1280px)',
                 'Quality presets (Low, Medium, High, Ultra)',
-                'Two-pass palette generation for high quality',
+                'Fast encoder, or gifski for more colours per frame',
                 'No server upload | 100% client-side',
                 'Instant download, no watermarks',
             ]}
@@ -56,7 +56,14 @@ export default function VideoToGifPage() {
                         <div className="space-y-3">
                             <h2 className="text-xl font-semibold tracking-tight text-ink">Smaller GIFs</h2>
                             <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>GIFs use at most 256 colors, built here from a palette for your clip.</li>
+                                <li>
+                                    A GIF frame holds at most 256 colors. Fast builds one palette for the clip; Best
+                                    colours (gifski) makes a palette per frame and dithers, so gradients band less.
+                                </li>
+                                <li>
+                                    Best colours is slower, can give a larger file, and needs a short clip or a small
+                                    width.
+                                </li>
                                 <li>They are often larger than the source video.</li>
                                 <li>Shorten the clip or lower the width or frame rate to reduce file size.</li>
                             </ul>

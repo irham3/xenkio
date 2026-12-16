@@ -446,6 +446,18 @@ export const DOWNLOADS: DownloadItem[] = [
     },
     ...OCR_LANGUAGES.map(ocr),
     {
+        id: 'gifski',
+        name: 'Best colours GIF encoder (gifski)',
+        purpose: 'Makes GIFs with more colours per frame',
+        group: 'Video and audio',
+        files: () =>
+            vendor('gifski', [
+                ['worker.js', 639],
+                ['gifski_wasm.js', 5_887],
+                ['gifski_wasm_bg.wasm', 292_735],
+            ]),
+    },
+    {
         id: 'ffmpeg',
         name: 'Video engine (FFmpeg)',
         purpose: 'Converts, compresses and cuts video and audio',

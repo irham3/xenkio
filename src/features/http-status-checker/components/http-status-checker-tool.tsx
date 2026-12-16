@@ -62,10 +62,10 @@ const STATUS_CLASS_STYLES: Record<
 const QUICK_EXAMPLES = ['https://example.com', 'http://github.com', 'https://example.com/missing-page'];
 
 const METHODS: Record<CheckMethod, { label: string; disclosure: string }> = {
-    public: {
-        label: 'Public checker',
+    server: {
+        label: 'Xenkio checker',
         disclosure:
-            'The URL goes to redirectcheck.org (and api.hackertarget.com if it has no query string), which see your IP address. Do not enter private or tokenised links.',
+            'The URL goes to Xenkio’s own server function, not to a third-party checker. It requests the site for you and returns only statuses and headers. Cloudflare hosts it and sees your IP address, as for any page here. Do not enter private or tokenised links.',
     },
     browser: {
         label: 'Direct from browser',
@@ -80,7 +80,7 @@ function formatHeaders(headers: StatusCheckResult['headers']) {
 
 export function HttpStatusCheckerTool() {
     const { state, check, reset } = useHttpStatusChecker();
-    const [method, setMethod] = useState<CheckMethod>('public');
+    const [method, setMethod] = useState<CheckMethod>('server');
     const [inputValue, setInputValue] = useState('');
     const [copiedHeaders, setCopiedHeaders] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -178,7 +178,7 @@ export function HttpStatusCheckerTool() {
                     <fieldset className="space-y-2">
                         <legend className="text-sm font-semibold text-gray-700 mb-2">Check method</legend>
                         <div className="flex flex-wrap gap-2">
-                            {(['public', 'browser'] as const).map((option) => (
+                            {(['server', 'browser'] as const).map((option) => (
                                 <button
                                     key={option}
                                     type="button"
@@ -315,7 +315,7 @@ export function HttpStatusCheckerTool() {
                             <p className="text-xs text-gray-600">
                                 {result.checkedVia === 'browser'
                                     ? 'Measured in your browser'
-                                    : 'Measured by redirectcheck.org'}
+                                    : 'Total of each hop, measured by the Xenkio checker'}
                             </p>
                         </div>
 
@@ -344,7 +344,7 @@ export function HttpStatusCheckerTool() {
                                     <div key={`${redirect.from}-${index}`} className="p-5 space-y-2">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <span className="text-xs font-semibold px-2 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200">
-                                                {redirect.statusCode ?? '-'} {redirect.type}
+                                                {redirect.statusCode ?? '-'}
                                             </span>
                                             {redirect.duration !== null && (
                                                 <span className="text-xs text-gray-600 font-mono">

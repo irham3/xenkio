@@ -1,28 +1,20 @@
-import type { CheckMethod, HttpHeader, RedirectHop, StatusCheckResult } from '../types';
+import type { CheckMethod, StatusCheckResult } from '../types';
 
-const REDIRECT_CHECK_API = 'https://www.redirectcheck.org/api/check';
-const HEADER_CHECK_API = 'https://api.hackertarget.com/httpheaders/';
-const REQUEST_TIMEOUT_MS = 20_000;
+const CHECK_API = '/api/status-check';
+// Longer than the function's own 20 s budget, so its explanation arrives first.
+const REQUEST_TIMEOUT_MS = 25_000;
 
-interface HeaderBlock {
-    statusCode: number;
-    headers: HttpHeader[];
-}
-
-interface HeaderLookup {
-    block: HeaderBlock | null;
-    note: string | null;
+interface ChainHop {
+    url: string;
+    status: number;
+    location: string | null;
+    duration: number;
+    headers: [string, string][];
 }
 
 export interface CheckerReport {
-    finalUrl: string;
-    statusCode: number;
-    contentType: string | null;
-    server: string | null;
-    xRobotsTag: string | null;
-    redirects: RedirectHop[];
-    warnings: string[];
-    duration: number | null;
+    hops: ChainHop[];
+    error: string | null;
 }
 
 const HTTP_STATUS_TEXTS: Record<number, string> = {
@@ -127,79 +119,28 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null;
 }
 
-function optionalString(value: unknown): string | null {
-    return typeof value === 'string' && value ? value : null;
-}
-
-function optionalNumber(value: unknown): number | null {
-    return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.round(value)) : null;
-}
-
 function isStatusCode(value: unknown): value is number {
     return typeof value === 'number' && Number.isInteger(value) && value >= 100 && value <= 599;
 }
 
-function parseHop(value: unknown): RedirectHop[] {
-    if (!isRecord(value) || typeof value.from !== 'string') return [];
-    return [
-        {
-            from: value.from,
-            to: optionalString(value.to),
-            statusCode: isStatusCode(value.status_code) ? value.status_code : null,
-            type: optionalString(value.type) ?? 'http',
-            duration: optionalNumber(value.duration),
-        },
-    ];
+function isHop(value: unknown): value is ChainHop {
+    return (
+        isRecord(value) &&
+        typeof value.url === 'string' &&
+        isStatusCode(value.status) &&
+        (value.location === null || typeof value.location === 'string') &&
+        typeof value.duration === 'number' &&
+        Array.isArray(value.headers) &&
+        value.headers.every((pair) => Array.isArray(pair) && typeof pair[0] === 'string' && typeof pair[1] === 'string')
+    );
 }
 
-/** Validates a redirectcheck.org reply. Fetch failures arrive as HTTP 200 with `error: true`. */
+/** Validates the reply of the status check function. */
 export function parseCheckerResponse(data: unknown): CheckerReport {
-    const unexpected = 'redirectcheck.org returned an unexpected response.';
-    if (!isRecord(data)) throw new Error(unexpected);
-
-    if (data.error) {
-        const detail = optionalString(data.error_message) ?? optionalString(data.error_type);
-        throw new Error(`redirectcheck.org could not check this URL${detail ? `: ${detail}` : '.'}`);
+    if (!isRecord(data) || !Array.isArray(data.hops) || data.hops.length === 0 || !data.hops.every(isHop)) {
+        throw new Error('The checker returned an unexpected response.');
     }
-
-    const final = data.final_result;
-    if (!isRecord(final) || !isStatusCode(final.status_code)) throw new Error(unexpected);
-
-    const warnings: unknown[] = Array.isArray(data.warnings) ? data.warnings : [];
-
-    return {
-        finalUrl: optionalString(final.final_url) ?? '',
-        statusCode: final.status_code,
-        contentType: optionalString(final.content_type),
-        server: optionalString(final.server),
-        xRobotsTag: optionalString(final.x_robots_tag),
-        redirects: Array.isArray(data.redirects) ? data.redirects.flatMap(parseHop) : [],
-        warnings: warnings.filter((warning): warning is string => typeof warning === 'string'),
-        duration: optionalNumber(data.total_duration),
-    };
-}
-
-/** Parses the raw header text of hackertarget.com, one block per redirect hop. */
-export function parseHeaderBlocks(raw: string): HeaderBlock[] {
-    return raw
-        .replace(/\r\n/g, '\n')
-        .trim()
-        .split(/\n\s*\n(?=HTTP\/\d(?:\.\d)?\s+\d{3})/i)
-        .flatMap((block) => {
-            const [statusLine, ...headerLines] = block.trim().split('\n');
-            const match = /^HTTP\/\d(?:\.\d)?\s+(\d{3})/i.exec(statusLine);
-            if (!match) return [];
-
-            const headers = headerLines.flatMap((line) => {
-                const separator = line.indexOf(':');
-                if (separator <= 0) return [];
-                const name = line.slice(0, separator).trim();
-                const value = line.slice(separator + 1).trim();
-                return name && value ? [{ name, value }] : [];
-            });
-
-            return [{ statusCode: Number(match[1]), headers }];
-        });
+    return { hops: data.hops, error: typeof data.error === 'string' ? data.error : null };
 }
 
 function requestSignal(signal: AbortSignal): AbortSignal {
@@ -210,77 +151,35 @@ function isTimeout(error: unknown): boolean {
     return error instanceof DOMException && error.name === 'TimeoutError';
 }
 
-async function fetchFinalHeaders(target: URL, signal: AbortSignal): Promise<HeaderLookup> {
-    // Query strings can carry tokens, so they are not shared with a second service.
-    if (target.search) {
-        return { block: null, note: 'URLs with a query string are not sent to hackertarget.com.' };
-    }
-
-    const apiUrl = new URL(HEADER_CHECK_API);
-    apiUrl.searchParams.set('q', target.href);
-
-    try {
-        const response = await fetch(apiUrl, {
-            cache: 'no-store',
-            credentials: 'omit',
-            referrerPolicy: 'no-referrer',
-            signal: requestSignal(signal),
-        });
-        const block = response.ok ? parseHeaderBlocks(await response.text()).at(-1) : undefined;
-        if (block) return { block, note: null };
-    } catch {
-        // Reported through the note below; the status check itself still stands.
-    }
-    return {
-        block: null,
-        note: 'hackertarget.com did not return headers (it may be unreachable or over its free daily limit).',
-    };
-}
-
 async function fetchCheckerReport(target: URL, signal: AbortSignal): Promise<CheckerReport> {
     let response: Response;
     try {
-        response = await fetch(REDIRECT_CHECK_API, {
+        response = await fetch(CHECK_API, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url: target.href, method: 'GET', followMetaRefresh: true }),
+            body: JSON.stringify({ url: target.href }),
             cache: 'no-store',
             credentials: 'omit',
-            referrerPolicy: 'no-referrer',
             signal: requestSignal(signal),
         });
     } catch (error) {
-        if (isTimeout(error)) throw new Error('redirectcheck.org did not answer in time. Try again.');
-        throw new Error('Could not reach redirectcheck.org. Check your connection or content blocker.');
+        if (isTimeout(error)) throw new Error('The checker did not answer in time. Try again.');
+        throw new Error('Could not reach the Xenkio checker. Check your connection or content blocker.');
     }
-
-    if (response.status === 429) throw new Error('redirectcheck.org is rate limiting you. Wait a moment.');
-    if (!response.ok) throw new Error(`redirectcheck.org returned HTTP ${response.status}.`);
 
     const data: unknown = await response.json().catch(() => null);
-    return parseCheckerResponse(data);
+    if (response.ok) return parseCheckerResponse(data);
+    if (isRecord(data) && typeof data.error === 'string') throw new Error(data.error);
+    throw new Error(`The checker is not available on this deployment (HTTP ${response.status}).`);
 }
 
-async function checkWithPublicChecker(target: URL, signal: AbortSignal): Promise<StatusCheckResult> {
-    const [report, lookup] = await Promise.all([fetchCheckerReport(target, signal), fetchFinalHeaders(target, signal)]);
+async function checkWithServer(target: URL, signal: AbortSignal): Promise<StatusCheckResult> {
+    const { hops, error } = await fetchCheckerReport(target, signal);
+    const last = hops[hops.length - 1];
+    const headers = last.headers.map(([name, value]) => ({ name, value }));
 
-    const { block } = lookup;
-    const summary = [
-        { name: 'Content-Type', value: report.contentType },
-        { name: 'Server', value: report.server },
-        { name: 'X-Robots-Tag', value: report.xRobotsTag },
-    ].flatMap(({ name, value }) => (value ? [{ name, value }] : []));
-
-    let headerNote = `${lookup.note} Showing the few headers redirectcheck.org reported.`;
-    if (block) {
-        headerNote = 'Headers come from a separate request made by hackertarget.com.';
-        if (block.statusCode !== report.statusCode) {
-            headerNote += ` That request received status ${block.statusCode}, so these headers belong to a different response.`;
-        }
-    }
-
-    const warnings = [...report.warnings];
-    if (report.statusCode >= 520 && report.statusCode <= 530) {
+    const warnings = error ? [error] : [];
+    if (last.status >= 520 && last.status <= 530) {
         warnings.push(
             'Status 520 to 530 is generated by Cloudflare when it cannot connect to a site. The checker runs on Cloudflare, so the host may be unreachable or misspelled.',
         );
@@ -288,17 +187,20 @@ async function checkWithPublicChecker(target: URL, signal: AbortSignal): Promise
 
     return {
         url: target.href,
-        finalUrl: report.finalUrl || target.href,
-        statusCode: report.statusCode,
-        statusText: getStatusText(report.statusCode),
-        statusClass: getStatusClass(report.statusCode),
-        contentType: report.contentType,
-        responseTime: report.duration,
-        headers: block ? block.headers : summary,
-        redirects: report.redirects,
+        finalUrl: last.location ?? last.url,
+        statusCode: last.status,
+        statusText: getStatusText(last.status),
+        statusClass: getStatusClass(last.status),
+        contentType: headers.find((header) => header.name === 'content-type')?.value ?? null,
+        responseTime: hops.reduce((total, hop) => total + hop.duration, 0),
+        headers,
+        redirects: hops.flatMap((hop) =>
+            hop.location ? [{ from: hop.url, to: hop.location, statusCode: hop.status, duration: hop.duration }] : [],
+        ),
         warnings,
-        checkedVia: 'public',
-        headerNote,
+        checkedVia: 'server',
+        headerNote:
+            'Headers of the last response the Xenkio checker received. Redirects made by scripts or meta refresh are not followed.',
     };
 }
 
@@ -315,7 +217,7 @@ async function checkWithBrowser(target: URL, signal: AbortSignal): Promise<Statu
     } catch (error) {
         if (isTimeout(error)) throw new Error('The site did not answer in time.');
         throw new Error(
-            'Your browser gave this page no response. The site may not allow cross-origin reads (CORS), the URL may be plain http:// (blocked from a secure page), or the network, DNS, TLS or a content blocker failed. This does not mean the site is down. Try the public checker.',
+            'Your browser gave this page no response. The site may not allow cross-origin reads (CORS), the URL may be plain http:// (blocked from a secure page), or the network, DNS, TLS or a content blocker failed. This does not mean the site is down. Try the Xenkio checker.',
         );
     }
 
@@ -344,5 +246,5 @@ async function checkWithBrowser(target: URL, signal: AbortSignal): Promise<Statu
 }
 
 export function checkUrlStatus(target: URL, method: CheckMethod, signal: AbortSignal): Promise<StatusCheckResult> {
-    return method === 'browser' ? checkWithBrowser(target, signal) : checkWithPublicChecker(target, signal);
+    return method === 'browser' ? checkWithBrowser(target, signal) : checkWithServer(target, signal);
 }

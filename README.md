@@ -113,7 +113,7 @@ Most tools make no request with your input. The exceptions are listed here so yo
 |---|---|
 | Link shortener | The long URL and alias, to Xenkio's own server, which stores them so the link can redirect. The human check (Cloudflare Turnstile) also contacts Cloudflare |
 | DNS lookup | The domain and record type, to Cloudflare DNS |
-| HTTP status checker | The URL, to redirectcheck.org and api.hackertarget.com |
+| HTTP status checker | The URL, to Xenkio's own server function, which requests it and returns statuses and headers. No third-party checker |
 | My IP address | A request from your IP, to ipinfo.io or ipwho.is |
 | Speed test | Filler data, to speed.cloudflare.com |
 | Video telemetry map | The map area of your route (tile requests), to OpenStreetMap, Esri or OpenTopoMap. The video is not sent |

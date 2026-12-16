@@ -142,8 +142,15 @@ export function useP2PShare() {
     );
 
     const addItem = useCallback((item: ReceivedItem) => {
-        if (item.kind === 'file' && !item.savedToDisk) retainedRef.current += item.blob.size;
-        setReceivedItems((prev) => [item, ...prev].slice(0, MAX_ITEMS));
+        setReceivedItems((prev) => {
+            const next = [item, ...prev].slice(0, MAX_ITEMS);
+            // Count only what is still held in memory, so items pushed off the list stop counting.
+            retainedRef.current = next.reduce(
+                (total, entry) => total + (entry.kind === 'file' && !entry.savedToDisk ? entry.blob.size : 0),
+                0,
+            );
+            return next;
+        });
     }, []);
 
     const finishReceive = useCallback(

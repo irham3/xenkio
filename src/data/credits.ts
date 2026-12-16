@@ -1,9 +1,10 @@
-import { TRANSLATION_MODELS } from '@/features/translator/models';
-import { EMBEDDERS } from '@/features/chat-pdf/models';
 /**
  * Everything Xenkio ships or downloads that someone else made. /credits and THIRD_PARTY_NOTICES.md show this
  * list; credits.test.ts keeps both complete. Licences were read on each source's own page or package.
  */
+import { TRANSLATION_MODELS } from '@/features/translator/models';
+import { EMBEDDERS } from '@/features/chat-pdf/models';
+
 export interface Credit {
     name: string;
     licence: string;

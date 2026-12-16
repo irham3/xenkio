@@ -568,6 +568,9 @@ export const DOWNLOADS: DownloadItem[] = [
         id: model.downloadId,
         name: model.label,
         purpose: 'Translates on your device',
+        group: 'Documents and data',
+        files: () => [...huggingFace(model.repo, model.revision, model.files), ...TRANSFORMERS_RUNTIME],
+    })),
     ...EMBEDDERS.map((model): DownloadItem => ({
         id: model.downloadId,
         name: `PDF search, ${model.label}`,

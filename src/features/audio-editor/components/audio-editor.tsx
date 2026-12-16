@@ -515,6 +515,8 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
                                 onFadeOut={edits.fadeOut}
                                 onGain={edits.gain}
                                 onDenoise={() => void edits.denoise()}
+                                onPodcast={() => void edits.podcast()}
+                                onReverb={(preset) => void edits.reverb(preset)}
                                 onNormalize={(target) => void edits.normalize(target)}
                                 onSpeed={(rate) => void edits.speed(rate)}
                                 onRemoveSilence={edits.removeSilence}

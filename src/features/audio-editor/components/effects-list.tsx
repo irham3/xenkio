@@ -5,8 +5,10 @@ import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { Slider } from '@/components/ui/slider';
+import { PRESETS, type PresetId } from '@/features/reverb-echo/lib/settings';
 import { LOUDNESS_TARGETS, MAX_SPEED, MIN_SPEED, type LoudnessTarget } from '../lib/ffmpeg-args';
 import { DEFAULT_SILENCE, type SilenceOptions } from '../lib/pcm';
+import { PODCAST_LUFS } from '../lib/podcast';
 import { ChoiceCard } from './choice-card';
 
 interface EffectsListProps {
@@ -18,6 +20,8 @@ interface EffectsListProps {
     onGain: (db: number) => void;
     onNormalize: (target: LoudnessTarget) => void;
     onDenoise: () => void;
+    onPodcast: () => void;
+    onReverb: (preset: PresetId) => void;
     onSpeed: (rate: number) => void;
     onRemoveSilence: (options: SilenceOptions) => void;
     onMono: () => void;
@@ -95,6 +99,7 @@ export function EffectsList(props: EffectsListProps) {
     const [gain, setGain] = useState(3);
     const [target, setTarget] = useState<LoudnessTarget>(-16);
     const [speed, setSpeed] = useState(1.25);
+    const [space, setSpace] = useState<PresetId>('studio');
     const [silence, setSilence] = useState<SilenceOptions>(DEFAULT_SILENCE);
     const maxFade = Math.max(0.1, Math.min(10, Math.floor(props.duration * 10) / 10));
     const scope = props.hasSelection ? 'Applies to the selection' : 'Applies to the whole clip';
@@ -104,6 +109,13 @@ export function EffectsList(props: EffectsListProps) {
 
     return (
         <div>
+            <Row
+                title="Podcast preset"
+                hint={`Noise reduction, a gentle compressor and ${PODCAST_LUFS} LUFS in one step. For speech. Applies to the whole clip.`}
+                action={applyButton('podcast preset', props.onPodcast, !noise || !engine)}
+            >
+                <DownloadRows ids={['rnnoise', 'ffmpeg']} />
+            </Row>
             <Row
                 title="Reduce noise"
                 hint={`Takes hiss, hum and room noise out of speech (RNNoise). Not for music. ${scope}.`}
@@ -136,8 +148,29 @@ export function EffectsList(props: EffectsListProps) {
             </Row>
             <details>
                 <summary className="min-h-11 cursor-pointer content-center rounded-md text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    More effects: fades, volume, speed, silence, mono, reverse
+                    More effects: reverb, fades, volume, speed, silence, mono, reverse
                 </summary>
+                <Row
+                    title="Reverb and echo"
+                    hint="Puts the sound in a space. Adds its ring-out at the end. Applies to the whole clip"
+                    action={applyButton('reverb', () => props.onReverb(space))}
+                >
+                    <select
+                        aria-label="Space"
+                        value={space}
+                        onChange={(event) => {
+                            const preset = PRESETS.find((option) => option.id === event.target.value);
+                            if (preset) setSpace(preset.id);
+                        }}
+                        className="field"
+                    >
+                        {PRESETS.map((preset) => (
+                            <option key={preset.id} value={preset.id}>
+                                {preset.label}: {preset.hint.toLowerCase()}
+                            </option>
+                        ))}
+                    </select>
+                </Row>
                 <Row
                     title="Fade in"
                     hint="Rises from silence at the start"

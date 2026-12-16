@@ -5,7 +5,7 @@ import { AudioEditorClient } from './client';
 export const metadata: Metadata = {
     title: 'Audio Editor: Trim, Cut, Fade and Join Audio Online',
     description:
-        'Cut and trim MP3, WAV, M4A or FLAC, add fades, join files, reduce noise, change speed and set loudness. Runs in your browser; nothing is uploaded.',
+        'Cut and trim MP3, WAV, M4A or FLAC, add fades and reverb, join files, reduce noise and make podcast-ready audio. Runs in your browser; nothing is uploaded.',
     keywords: [
         'audio editor',
         'online audio editor',
@@ -32,6 +32,8 @@ export default function AudioEditorPage() {
                 'Zoomable waveform with drag selection and typed start and end times',
                 'Keep or cut the selection, fade in and out, change volume, reverse, make mono',
                 'Loudness normalisation to -14, -16 or -23 LUFS (EBU R128)',
+                'One-click podcast preset: noise reduction, gentle compression and -16 LUFS',
+                'Reverb and echo spaces, from a small room to a cave',
                 'Speed from 0.5x to 2x without changing pitch',
                 'Reduce hiss, hum and room noise in speech (RNNoise)',
                 'Shows loudness in LUFS before and after',

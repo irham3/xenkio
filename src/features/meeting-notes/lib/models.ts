@@ -1,4 +1,5 @@
 import { WHISPER_MODELS } from '@/features/speech-to-text/constants';
+import type { BuiltinAvailability } from './builtin-ai';
 
 export type ModelDtype = 'fp32' | 'q4' | 'q4f16' | 'q8' | Record<string, 'fp32' | 'q4' | 'q8'>;
 
@@ -130,4 +131,18 @@ export function requiredModels(
     const speech = source === 'record' ? [run.live, run.final] : [run.final ?? run.live];
     const needed = [...speech, run.separateSpeakers ? speakerModel() : null];
     return [...new Map(needed.flatMap((model) => (model ? [[model.downloadId, model]] : []))).values()];
+}
+
+/** The choices for notes that are not a model this site downloads. */
+export function otherNoteWriters(builtin: BuiltinAvailability | 'checking') {
+    const chrome = {
+        value: 'builtin',
+        label: 'Chrome built-in AI',
+        detail:
+            builtin === 'available'
+                ? 'Gemini Nano, already in this browser.'
+                : 'Gemini Nano. Chrome downloads it first.',
+    };
+    const offered = builtin !== 'unavailable' && builtin !== 'checking';
+    return [...(offered ? [chrome] : []), { value: 'ollama', label: 'Ollama on this computer' }];
 }

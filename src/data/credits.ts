@@ -35,6 +35,8 @@ export const GEMMA_LINKS = {
     prohibitedUse: 'https://ai.google.dev/gemma/prohibited_use_policy',
 };
 
+export const BUILTIN_AI_POLICY = 'https://policies.google.com/terms/generative-ai/use-policy';
+
 const MODELS: Credit[] = [
     { name: 'Whisper base and small (OpenAI), ONNX', licence: 'Apache-2.0', url: hf('openai/whisper-base') },
     { name: 'Whisper large v3 turbo (OpenAI), ONNX', licence: 'MIT', url: hf('openai/whisper-large-v3-turbo') },
@@ -44,6 +46,12 @@ const MODELS: Credit[] = [
         licence: 'Gemma Terms of Use',
         url: GEMMA_TERMS,
         also: { label: 'Prohibited Use Policy', url: GEMMA_LINKS.prohibitedUse },
+    },
+    {
+        name: 'Gemini Nano, Chrome built-in AI (Google)',
+        licence: 'Generative AI Prohibited Uses Policy',
+        url: BUILTIN_AI_POLICY,
+        note: 'Not shipped by Xenkio. Chrome downloads and runs it, where the browser has it.',
     },
     {
         name: 'wespeaker-voxceleb-resnet34-LM (WeSpeaker project)',

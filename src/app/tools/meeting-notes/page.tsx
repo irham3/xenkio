@@ -46,7 +46,7 @@ export default function MeetingNotesPage() {
                     },
                     {
                         question: 'Can I get better notes?',
-                        answer: 'On a computer with a recent GPU and a lot of memory, choose the Best notes model. You can also choose Ollama if you run it: the transcript only goes to Ollama on the same computer. Ollama has to allow this site first, and Safari blocks the connection.',
+                        answer: 'On a computer with a recent GPU and a lot of memory, choose the Best notes model. Where Chrome offers its built-in AI for the meeting language, you can pick that too; the notes are written on your device. You can also choose Ollama if you run it: the transcript only goes to Ollama on the same computer. Ollama has to allow this site first, and Safari blocks the connection.',
                     },
                     {
                         question: 'How accurate is it?',

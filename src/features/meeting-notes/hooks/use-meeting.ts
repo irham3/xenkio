@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { decodeFile, normalize, SAMPLE_RATE, Track, toWav } from '../lib/audio';
+import { createBuiltinWriter } from '../lib/builtin-ai';
 import { startCapture, type Capture, type Sources } from '../lib/capture';
 import { createEngine, type Engine } from '../lib/engine';
 import { speakerModel, type ModelOption } from '../lib/models';
@@ -39,8 +40,8 @@ const PARTIAL_EVERY_MS = 2500;
 /** On less audio than this the model makes words up. */
 const MIN_PARTIAL_SECONDS = 1.5;
 
-/** Where notes are written: a model in this browser, or one in Ollama. */
-export type NotesWriter = { model: ModelOption } | { ollama: string };
+/** Who writes the notes: a model this site downloaded, one in Ollama, or the browser's own for a language. */
+export type NotesWriter = { model: ModelOption } | { ollama: string } | { builtin: string };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -435,6 +436,8 @@ export function useMeeting() {
                 let llm: Pick<Engine, 'generate' | 'dispose'>;
                 if ('ollama' in writer) {
                     llm = createOllama(writer.ollama);
+                } else if ('builtin' in writer) {
+                    llm = await createBuiltinWriter(writer.builtin);
                 } else {
                     const loading = 'Loading the notes model';
                     setTask({ label: loading, percent: 0 });

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { builtinAvailability, createBuiltinWriter } from './builtin-ai';
 import { createResampler, normalize, SAMPLE_RATE } from './audio';
 import { parseOutline, visibleReply } from './notes';
 import { localModels, readReply } from './ollama';
@@ -143,5 +144,35 @@ describe('visibleReply', () => {
     it('hides reasoning, finished or not', () => {
         expect(visibleReply('<think>\nplan</think>\n\n## Topics')).toBe('## Topics');
         expect(visibleReply('<think>\nstill thinking')).toBe('');
+    });
+});
+
+describe('Chrome built-in AI', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it('is unavailable without the browser API', async () => {
+        expect(await builtinAvailability('en')).toBe('unavailable');
+    });
+
+    it('writes with a fresh copy of the session and returns the whole reply', async () => {
+        const destroy = vi.fn();
+        const reply = () =>
+            new ReadableStream<string>({
+                start(controller) {
+                    controller.enqueue('## Summary\n');
+                    controller.enqueue('Done.');
+                    controller.close();
+                },
+            });
+        const copy = { promptStreaming: reply, destroy };
+        vi.stubGlobal('LanguageModel', { create: async () => ({ clone: async () => copy, destroy }) });
+        const writer = await createBuiltinWriter('en');
+        const tokens: string[] = [];
+
+        expect(await writer.generate('prompt', 100, (text) => tokens.push(text))).toBe('## Summary\nDone.');
+        expect(tokens).toHaveLength(2);
+        expect(destroy).toHaveBeenCalledTimes(1);
     });
 });

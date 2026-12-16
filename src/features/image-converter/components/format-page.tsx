@@ -1,12 +1,10 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/shared/json-ld';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { ImageConverterClient } from '@/app/tools/image-converter/client';
 import { getFormatPage, type FormatPageData } from '../format-pages';
 import { FormatLinks } from './format-links';
-
-/** `<` is escaped so a value containing "</script>" cannot end the tag early. */
-const serialize = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
 
 export function formatPageMetadata(slug: string): Metadata {
     const { title, description } = getFormatPage(slug);
@@ -23,21 +21,8 @@ function FormatJsonLd({ page }: { page: FormatPageData }) {
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         description: page.description,
     };
-    const faq = {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: page.faqs.map(({ question, answer }) => ({
-            '@type': 'Question',
-            name: question,
-            acceptedAnswer: { '@type': 'Answer', text: answer },
-        })),
-    };
-    return (
-        <>
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialize(software) }} />
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialize(faq) }} />
-        </>
-    );
+    // The FAQPage data comes from ToolGuide below, which renders the same questions.
+    return <JsonLd data={software} />;
 }
 
 /** Entry page for one format pair: the Image Converter with its output preset, plus text about that pair. */

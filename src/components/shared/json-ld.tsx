@@ -1,0 +1,9 @@
+/** Structured data script. `<` is escaped so a value containing "</script>" cannot end the tag early. */
+export function JsonLd({ data }: { data: object }) {
+    return (
+        <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
+        />
+    );
+}

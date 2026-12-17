@@ -84,6 +84,14 @@ export function rgbaToYunetTensor(rgba: ArrayLike<number>): Float32Array {
     return tensor;
 }
 
+/** One YuNet run each, about 8 ms on a laptop processor plus drawing the tile. */
+const MAX_TILES = 64;
+
+/** Tiles along one side, stepping by three quarters of a tile. */
+function axisTiles(length: number, tileSize: number): number {
+    return length <= tileSize ? 1 : Math.ceil((length - tileSize) / (tileSize * 0.75)) + 1;
+}
+
 export interface Tile {
     x: number;
     y: number;
@@ -96,8 +104,13 @@ export interface Tile {
  */
 export function planTiles(width: number, height: number): Tile[] {
     const tiles: Tile[] = [{ x: 0, y: 0, size: Math.max(width, height) }];
-    const tileSize = YUNET_INPUT_SIZE * 1.5;
-    if (Math.max(width, height) <= tileSize * 1.25) return tiles;
+    if (Math.max(width, height) <= YUNET_INPUT_SIZE * 1.25) return tiles;
+
+    // Native-size tiles: shrinking a 1000 px group photo to 640 dropped a 28 px face to a 0.50 score, under the
+    // threshold, while at native size every face scored 0.85 or more. Huge pictures get larger tiles, so the scan
+    // stays at a few seconds.
+    let tileSize = YUNET_INPUT_SIZE;
+    while (axisTiles(width, tileSize) * axisTiles(height, tileSize) > MAX_TILES) tileSize *= 1.25;
 
     const step = tileSize * 0.75;
     for (let y = 0; y < height; y += step) {

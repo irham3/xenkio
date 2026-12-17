@@ -9,7 +9,7 @@ export const VOXCPM_REVISION = '4b9c4acdf2e6caa718be098c7e1080a25554e294';
 export const VOXCPM = {
     downloadId: 'tts-voxcpm2',
     name: 'VoxCPM2 voices',
-    detail: 'Speaks 30 languages, Indonesian among them. Needs WebGPU and about 3 GB of free memory, and takes a few minutes to load the first time. After that it makes speech about as fast as it plays, so there can be short pauses. Numbers and rare words are sometimes misread.',
+    detail: 'Speaks 30 languages, Indonesian among them. Needs WebGPU and about 3 GB of free memory, and takes several seconds to start after the download. It makes speech about as fast as it plays, so there can be short pauses. Numbers and rare words are sometimes misread.',
     /** The graphs of one speech, in the order they are loaded. */
     graphs: {
         textEmbed: ['onnx/text_embed_q4.onnx', 94_013_799],

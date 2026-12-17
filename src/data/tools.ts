@@ -1247,7 +1247,7 @@ export const TOOLS: ToolData[] = [
     {
         title: 'Text to Speech',
         description:
-            "Read text aloud with your browser's voices, or with natural English voices that run on your device.",
+            "Read text aloud with your browser's voices, natural English voices, or voices in 30 languages including Indonesian that run on your device.",
         href: '/tools/text-to-speech',
         slug: 'text-to-speech',
         categoryId: 'text-utilities',

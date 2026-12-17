@@ -50,7 +50,7 @@ export default function AudioEraserPage() {
                     },
                     {
                         question: 'Which model should I pick?',
-                        answer: 'Mel-Band RoFormer gives the cleanest split of voice and music, but needs a browser with WebGPU and a download of about 219 MB. Open-Unmix is about 36 MB, runs on any browser and lets more music into the voice. The two four-instrument choices, Open-Unmix and HTDemucs, also split the music into drums, bass and other instruments, so you can turn each one down separately. HTDemucs is the cleanest of them and is slow without a graphics card. The page shows the exact size of each model before you download it, and the models are saved for offline use.',
+                        answer: 'Mel-Band RoFormer gives the cleanest split of voice and music, but needs a browser with WebGPU and is the largest download of the two. Open-Unmix is much smaller, runs on any browser and lets more music into the voice. The two four-instrument choices, Open-Unmix and HTDemucs, also split the music into drums, bass and other instruments, so you can turn each one down separately. HTDemucs is the cleanest of them and is slow without a graphics card. The page shows the exact size of each download, including the runtime that runs the model, before you start it, and the models are saved for offline use.',
                     },
                     {
                         question: 'Why is some music still in the voice, or some voice missing?',

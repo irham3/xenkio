@@ -1744,6 +1744,24 @@ export const TOOLS: ToolData[] = [
         isNew: true,
         categoryId: 'media-images',
     },
+    {
+        title: 'AI Audio Eraser',
+        description: 'Split a video or song into voice, music and noise, then set the volume of each',
+        keywords: [
+            'audio eraser',
+            'remove background noise',
+            'remove music from video',
+            'separate voice and music',
+            'lower music volume',
+            'vocal isolator',
+            'hapus musik video',
+            'hilangkan noise suara',
+        ],
+        href: '/tools/audio-eraser',
+        slug: 'audio-eraser',
+        isNew: true,
+        categoryId: 'media-images',
+    },
     // =====================================================
     // DEVELOPER TOOLS - P2P Local Data Transfer
     // =====================================================

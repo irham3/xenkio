@@ -13,7 +13,7 @@ import { detectDevice } from '@/lib/downloads/device';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
 import { ACCEPTED_MEDIA_TYPES, musicDownloadId, STEM_MODEL_LIST, STEM_MODELS, STEMS } from '../constants';
-import { decodeAudioViaWebAudio, extractAudioViaFFmpeg, isVideoFile, probeMediaDuration } from '../lib/media';
+import { decodeMedia, isVideoFile, probeMediaDuration } from '../lib/media';
 import { formatMediaDuration } from '../lib/trim';
 import { encodeWav, sumChannels } from '../lib/wav';
 import type { BackendMode, StemModelId, WorkerRequest, WorkerResponse } from '../types';
@@ -47,18 +47,6 @@ function toTracks(channels: Float32Array[], sampleRate: number, baseName: string
         ),
         track('instrumental', 'Instrumental (no vocals)', sumChannels(stems.filter((_, i) => STEMS[i] !== 'vocals'))),
     ];
-}
-
-async function decode(file: File) {
-    if (!isVideoFile(file)) {
-        try {
-            return await decodeAudioViaWebAudio(file, 44100, 2, FULL_TRACK);
-        } catch {
-            // A format the browser cannot read goes to FFmpeg below
-        }
-    }
-    await assertDownloaded('ffmpeg');
-    return extractAudioViaFFmpeg(file, 44100, 2, FULL_TRACK);
 }
 
 export function StemSplitter() {
@@ -119,7 +107,7 @@ export function StemSplitter() {
         };
         try {
             await assertDownloaded(musicDownloadId(model));
-            const { channels } = await decode(file);
+            const { channels } = await decodeMedia(file, 44100, 2, FULL_TRACK);
             if (!channels[0]?.length) throw new Error('No audio was found in this file.');
             if (id !== job.current) return;
             const next = new Worker(new URL('../lib/music-remover.worker.ts', import.meta.url), { type: 'module' });

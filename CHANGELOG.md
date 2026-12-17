@@ -2,6 +2,64 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.5.0](https://github.com/irham3/xenkio/compare/v1.4.0...v1.5.0) (2026-12-16)
+
+
+### Features
+
+* **archive-extractor:** open RAR, 7z, TAR and ZIP archives ([#514](https://github.com/irham3/xenkio/issues/514)) ([8c397b1](https://github.com/irham3/xenkio/commit/8c397b161b05db93bed2e3ba645d4ec22d5092b3))
+* **audio-editor:** add a podcast preset and reverb effect ([#498](https://github.com/irham3/xenkio/issues/498)) ([66c3470](https://github.com/irham3/xenkio/commit/66c347091158661ffaf3877f38780a7f60a83fd0))
+* **chat-pdf:** ask a PDF questions and see the pages the answer came from ([#530](https://github.com/irham3/xenkio/issues/530)) ([f7b86e0](https://github.com/irham3/xenkio/commit/f7b86e0984cccd482372325f3467664efc145029))
+* **csv-editor:** open every Excel sheet and fix TSV and XLSX reading ([#497](https://github.com/irham3/xenkio/issues/497)) ([1625805](https://github.com/irham3/xenkio/commit/1625805f85215da40f4da37b724c7f7b1bba4ca5)), closes [#469](https://github.com/irham3/xenkio/issues/469)
+* **cv-builder:** make a CV and download it as a PDF ([#526](https://github.com/irham3/xenkio/issues/526)) ([f1506ea](https://github.com/irham3/xenkio/commit/f1506eaf5f14c67f178265b54d775261710c2fe2))
+* **face-anonymizer:** cover faces in videos ([#504](https://github.com/irham3/xenkio/issues/504)) ([35316c0](https://github.com/irham3/xenkio/commit/35316c0ad14d2b1804666692ca5926a0375c0130))
+* **image-converter:** write and open AVIF and JPEG XL ([#489](https://github.com/irham3/xenkio/issues/489)) ([e97cfc4](https://github.com/irham3/xenkio/commit/e97cfc4426cb3c03a17f7a0d7dc7e3e898189279))
+* **jump-cut:** remove silences from a video ([#518](https://github.com/irham3/xenkio/issues/518)) ([d858445](https://github.com/irham3/xenkio/commit/d85844524d2a0071763151e45db2756f52132d86))
+* **math-ocr:** read a picture of a formula as LaTeX ([#532](https://github.com/irham3/xenkio/issues/532)) ([9a16b65](https://github.com/irham3/xenkio/commit/9a16b656cd7ae3c7b96d47f57d94b29565f5b72f))
+* **meeting-notes:** write notes with Chrome's built-in AI where it exists ([#499](https://github.com/irham3/xenkio/issues/499)) ([4e98ff8](https://github.com/irham3/xenkio/commit/4e98ff839b1d7c22106ff12d634662d005f0e56a))
+* **office-to-pdf:** convert Word, Excel and PowerPoint files with LibreOffice in the browser ([#533](https://github.com/irham3/xenkio/issues/533)) ([69a234f](https://github.com/irham3/xenkio/commit/69a234f278dbe0c62991b7914a99c10606887a45))
+* **pdf-to-excel:** save the tables in a PDF as XLSX or CSV ([#521](https://github.com/irham3/xenkio/issues/521)) ([6c8e73d](https://github.com/irham3/xenkio/commit/6c8e73df7b3210d2a8468280a428114a9df01e48))
+* **photo-compositor:** place a cut-out on another photo ([#538](https://github.com/irham3/xenkio/issues/538)) ([f0babe4](https://github.com/irham3/xenkio/commit/f0babe43299dece1e1d64ed408d4094e0cc57131)), closes [#537](https://github.com/irham3/xenkio/issues/537)
+* **photo-renamer:** rename photos by the date they were taken ([#513](https://github.com/irham3/xenkio/issues/513)) ([8947900](https://github.com/irham3/xenkio/commit/8947900431e32316fd36a87aaadcee4ae8488fed))
+* **pii-scrubber:** black out personal data in text, PDFs and pictures ([#524](https://github.com/irham3/xenkio/issues/524)) ([88113ee](https://github.com/irham3/xenkio/commit/88113eee4e42b1cc13007b3d0bd7fdaa38be4f16))
+* **python-runner:** run Python and open Jupyter notebooks in the browser ([#525](https://github.com/irham3/xenkio/issues/525)) ([44a543e](https://github.com/irham3/xenkio/commit/44a543e1ad15f8adfad688bc0d421cdb02da841f))
+* **searchable-pdf:** add an OCR text layer to scanned PDFs ([#519](https://github.com/irham3/xenkio/issues/519)) ([c993167](https://github.com/irham3/xenkio/commit/c993167805e60ab6792c1f4274048ef72cd54b61))
+* **status-checker:** follow redirects with our own function ([#488](https://github.com/irham3/xenkio/issues/488)) ([8363a2d](https://github.com/irham3/xenkio/commit/8363a2deb716cdedcc55fc78100f3fd0517c2022))
+* **text-sorter:** merge Duplicate Line Remover into Text Sorter ([#487](https://github.com/irham3/xenkio/issues/487)) ([d553a39](https://github.com/irham3/xenkio/commit/d553a39ea631d5cf2c61f0bf2266244c3f0b8635)), closes [#471](https://github.com/irham3/xenkio/issues/471)
+* **text-to-speech:** add Kokoro natural voices that run on the device ([#501](https://github.com/irham3/xenkio/issues/501)) ([acd309f](https://github.com/irham3/xenkio/commit/acd309f71e1e40c9fb48b584e5a7c017374c9255))
+* **token-counter:** count LLM tokens with tokenizers that run locally ([#509](https://github.com/irham3/xenkio/issues/509)) ([24ae246](https://github.com/irham3/xenkio/commit/24ae246f225ad21180be31bad1985f5d6564ff96))
+* **tools:** add a depth map and 3D photo tool ([#523](https://github.com/irham3/xenkio/issues/523)) ([9ea1f48](https://github.com/irham3/xenkio/commit/9ea1f484ee150ceb6e60e57e12e86a7ec1912ce0))
+* **tools:** add a document scanner ([#517](https://github.com/irham3/xenkio/issues/517)) ([f60191a](https://github.com/irham3/xenkio/commit/f60191a71cfa52de98c032dd3b8256215b95e78e))
+* **tools:** add a duplicate photo finder ([#520](https://github.com/irham3/xenkio/issues/520)) ([1f9eb2f](https://github.com/irham3/xenkio/commit/1f9eb2f9c51df80d9c57ae98c2076543a9655f31))
+* **tools:** add a font subsetter and converter ([#512](https://github.com/irham3/xenkio/issues/512)) ([047fc0c](https://github.com/irham3/xenkio/commit/047fc0cab47a87274bd28dcfc2b7efdeb1da2d8b))
+* **tools:** add a loan and mortgage calculator ([#507](https://github.com/irham3/xenkio/issues/507)) ([a2f1450](https://github.com/irham3/xenkio/commit/a2f145041cdaacf6855b86e54005104bd5affeb3))
+* **tools:** add a Roman numeral converter ([#505](https://github.com/irham3/xenkio/issues/505)) ([6fdd684](https://github.com/irham3/xenkio/commit/6fdd684703800f20a5ad05fb94409a8ea22c1910))
+* **tools:** add a SQLite viewer ([#508](https://github.com/irham3/xenkio/issues/508)) ([09c15ad](https://github.com/irham3/xenkio/commit/09c15ade78fccab7e01045bfa158237b232e11e6))
+* **tools:** add a stem splitter and vocal remover ([#529](https://github.com/irham3/xenkio/issues/529)) ([95ce08e](https://github.com/irham3/xenkio/commit/95ce08e2e75f1997445d6a081dd97966fc8006e3))
+* **tools:** add ADB and Fastboot over WebUSB ([#531](https://github.com/irham3/xenkio/issues/531)) ([6f42217](https://github.com/irham3/xenkio/commit/6f422170b13db5fc6d8a40f0ce9e37e18348a9b9))
+* **tools:** add click-to-cut object selection ([#527](https://github.com/irham3/xenkio/issues/527)) ([54969c0](https://github.com/irham3/xenkio/commit/54969c0b6c20a4774e957b9586b8a4addc46bc4a))
+* **tools:** trace images to SVG ([#515](https://github.com/irham3/xenkio/issues/515)) ([f8af499](https://github.com/irham3/xenkio/commit/f8af499aaac21f55f16343fdd84f3a48915fffa7))
+* **translator:** translate text, subtitles and Word files on the device ([#528](https://github.com/irham3/xenkio/issues/528)) ([36ad4d9](https://github.com/irham3/xenkio/commit/36ad4d9cb6d2ba3e0704f0202462ebdb7da54526))
+* **video-to-gif:** add a best colours encoder using gifski ([#503](https://github.com/irham3/xenkio/issues/503)) ([60d6f8e](https://github.com/irham3/xenkio/commit/60d6f8e30ba752197c28734b304d6d12aed6a4d6))
+* **word-to-pdf:** keep headers and footers and make the PDF text selectable ([#502](https://github.com/irham3/xenkio/issues/502)) ([461c0d1](https://github.com/irham3/xenkio/commit/461c0d1ed0ca25ea148718d3e8a934b6391d0a94))
+* **xml-formatter:** add an XML formatter and validator ([#506](https://github.com/irham3/xenkio/issues/506)) ([61b2311](https://github.com/irham3/xenkio/commit/61b231119365dcca18b1057673fed675fda5bda2))
+
+
+### Bug Fixes
+
+* **background-remover:** replace the non-commercial RMBG-1.4 model ([#495](https://github.com/irham3/xenkio/issues/495)) ([1cc8cf4](https://github.com/irham3/xenkio/commit/1cc8cf40fdebc39f1d1a95354c204b314291b0ed)), closes [#484](https://github.com/irham3/xenkio/issues/484)
+* clear the useClipboard timer and show video open errors ([#516](https://github.com/irham3/xenkio/issues/516)) ([29531e1](https://github.com/irham3/xenkio/commit/29531e151e690f15a14b623653cb37f934130f93))
+* labels, filmstrip and Copied timers found during the [#203](https://github.com/irham3/xenkio/issues/203) refactor ([#511](https://github.com/irham3/xenkio/issues/511)) ([67c4f71](https://github.com/irham3/xenkio/commit/67c4f71fef5223c24fa06cbf3049adf803afd735))
+* **music-remover:** switch to openly licensed separation models ([#500](https://github.com/irham3/xenkio/issues/500)) ([0f93ec4](https://github.com/irham3/xenkio/commit/0f93ec4fa6a41aa6c042a7659f203d29c94f6848))
+* **privacy:** scope the privacy claims to what stays on the device ([#493](https://github.com/irham3/xenkio/issues/493)) ([ae36e6f](https://github.com/irham3/xenkio/commit/ae36e6f148cbab9cc0832601997d149be7762263))
+* **rate-limit:** count an IPv6 client by its /64 ([#492](https://github.com/irham3/xenkio/issues/492)) ([1df891a](https://github.com/irham3/xenkio/commit/1df891aaf52ccfebf6de9ec5243b22910dee5a0a))
+* **tools:** identify tools by slug and drop the numeric ids ([#522](https://github.com/irham3/xenkio/issues/522)) ([956230d](https://github.com/irham3/xenkio/commit/956230dd47913b1c9ef07459ed16ad2c386048e4))
+
+
+### Performance Improvements
+
+* **app:** lighter tool pages, tools filter and FAQ data (rewrite of [#224](https://github.com/irham3/xenkio/issues/224)) ([#536](https://github.com/irham3/xenkio/issues/536)) ([1ccf48d](https://github.com/irham3/xenkio/commit/1ccf48d043bbab925038cbd2878bd29fba17347a))
+
 ## [1.4.0](https://github.com/irham3/xenkio/compare/v1.3.0...v1.4.0) (2026-12-16)
 
 

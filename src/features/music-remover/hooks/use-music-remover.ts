@@ -14,6 +14,7 @@ import {
     remuxVideoWithAudio,
 } from '../lib/media';
 import { validateTrimRange } from '../lib/trim';
+import { createSeparationWorker, runWorkerJob, type SeparationOutput } from '../lib/worker-job';
 import { encodeWav, mixChannels } from '../lib/wav';
 import type {
     AbMode,
@@ -24,7 +25,6 @@ import type {
     SeparationResult,
     TrimRange,
     WorkerRequest,
-    WorkerResponse,
 } from '../types';
 
 function formatElapsed(ms: number): string {
@@ -209,44 +209,25 @@ export function useMusicRemover() {
         setErrorText(null);
     }, [isProcessing]);
 
-    const runWorkerJob = useCallback(
+    const runModel = useCallback(
         (
             channels: Float32Array[],
             selectedModel: MusicRemoverModelId,
             selectedBackend: BackendMode,
             onProgress: (pct: number, text: string) => void,
-        ): Promise<{ channels: Float32Array[]; sampleRate: number; provider: string }> => {
-            return new Promise((resolve, reject) => {
-                workerRef.current?.terminate();
-                const worker = new Worker(new URL('../lib/music-remover.worker.ts', import.meta.url), {
-                    type: 'module',
-                });
-                workerRef.current = worker;
-
-                worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
-                    const msg = event.data;
-                    if (msg.type === 'STATUS') {
-                        onProgress(15, msg.text);
-                    } else if (msg.type === 'PROGRESS') {
-                        const pct = Math.max(15, Math.min(95, Math.round(15 + msg.percent * 0.8)));
-                        onProgress(pct, msg.text);
-                    } else if (msg.type === 'DONE') {
-                        resolve({ channels: msg.channels, sampleRate: msg.sampleRate, provider: msg.provider });
-                    } else if (msg.type === 'ERROR') {
-                        reject(new Error(msg.error));
-                    }
-                };
-
-                worker.onerror = () => reject(new Error('Audio separation worker crashed.'));
-
-                const req: WorkerRequest = {
-                    type: 'PROCESS',
-                    modelKey: selectedModel,
-                    backendMode: selectedBackend,
-                    channels,
-                };
-                worker.postMessage(req);
-            });
+        ): Promise<SeparationOutput> => {
+            workerRef.current?.terminate();
+            const worker = createSeparationWorker();
+            workerRef.current = worker;
+            const request: WorkerRequest = {
+                type: 'PROCESS',
+                modelKey: selectedModel,
+                backendMode: selectedBackend,
+                channels,
+            };
+            return runWorkerJob(worker, request, (percent, text) =>
+                onProgress(percent === null ? 15 : Math.max(15, Math.min(95, Math.round(15 + percent * 0.8))), text),
+            );
         },
         [],
     );
@@ -299,7 +280,7 @@ export function useMusicRemover() {
             const durationSec = originalChannels[0].length / spec.sampleRate;
 
             updateItemProgress(15, 'Loading AI vocal isolation model...');
-            const separated = await runWorkerJob(originalChannels, modelId, backend, updateItemProgress);
+            const separated = await runModel(originalChannels, modelId, backend, updateItemProgress);
 
             if (cancelledRef.current) {
                 throw new Error('Cancelled by user.');
@@ -335,7 +316,7 @@ export function useMusicRemover() {
                 cleanVideoBlob,
             };
         },
-        [backend, modelId, runWorkerJob],
+        [backend, modelId, runModel],
     );
 
     const startProcessing = useCallback(

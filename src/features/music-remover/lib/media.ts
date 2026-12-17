@@ -1,3 +1,4 @@
+import { assertDownloaded } from '@/lib/downloads';
 import { getFFmpeg } from '@/features/video-compressor/lib/ffmpeg';
 import type { TrimRange } from '../types';
 import { encodeWav, parseWav } from './wav';
@@ -112,6 +113,27 @@ export async function extractAudioViaFFmpeg(
         await ffmpeg.deleteFile(inName).catch(() => undefined);
         await ffmpeg.deleteFile(outName).catch(() => undefined);
     }
+}
+
+/**
+ * The whole sound of a file at `sampleRate` and `channels`: the browser's own decoder first, then FFmpeg for
+ * videos and for formats the browser cannot read. FFmpeg must be downloaded for those.
+ */
+export async function decodeMedia(
+    file: File,
+    sampleRate: number,
+    channels: number,
+    trim: TrimRange | null,
+): Promise<{ channels: Float32Array[] }> {
+    if (!isVideoFile(file)) {
+        try {
+            return await decodeAudioViaWebAudio(file, sampleRate, channels, trim);
+        } catch {
+            // A format the browser cannot read goes to FFmpeg below
+        }
+    }
+    await assertDownloaded('ffmpeg');
+    return extractAudioViaFFmpeg(file, sampleRate, channels, trim);
 }
 
 /** Remuxes the original video stream with the cleaned speech audio track into an MP4 blob. */

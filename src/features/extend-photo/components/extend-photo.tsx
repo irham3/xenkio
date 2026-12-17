@@ -1,19 +1,18 @@
 'use client';
 
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowsOutSimple, DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { ArrowsOutSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { Choice, DriveLinkImport } from '@/components/shared';
 import { CHECKERBOARD, CompareView } from '@/components/tools/compare-view';
+import { ImageSave } from '@/components/tools/image-save';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
 import { useWindowDrop } from '@/hooks/use-window-drop';
-import { save } from '@/lib/batch-download';
-import type { OutputFormat } from '@/lib/canvas-image';
 import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { cn } from '@/lib/utils';
@@ -25,11 +24,6 @@ import { growsSideways, NO_SIDES, outputSize, sidesForRatio, stepsFor } from '..
 const MB = 1024 * 1024;
 const megabytes = (bytes: number) => `${Math.round(bytes / MB)} MB`;
 const isImage = (file: File) => file.type.startsWith('image/') || /\.(avif|bmp|gif|jpe?g|png|webp)$/i.test(file.name);
-const FORMAT_OPTIONS: [OutputFormat, string][] = [
-    ['image/png', 'PNG'],
-    ['image/jpeg', 'JPEG'],
-    ['image/webp', 'WebP'],
-];
 type Place = 'start' | 'center' | 'end';
 const ANCHORS: Record<Place, Anchor> = { start: 0, center: 0.5, end: 1 };
 const SIDE_LABELS: [keyof Sides, string][] = [
@@ -118,13 +112,9 @@ export function ExtendPhoto() {
     const tool = useExtendPhoto();
     const { source, activity, result, detail, unsaved } = tool;
     const busy = Boolean(activity);
-    const qualityId = useId();
     const [frame, setFrame] = useState<FrameId>('16:9');
     const [place, setPlace] = useState<Place>('center');
     const [custom, setCustom] = useState<Sides>({ left: 0.25, right: 0.25, top: 0, bottom: 0 });
-    const [format, setFormat] = useState<OutputFormat>('image/png');
-    const [quality, setQuality] = useState(0.9);
-    const [saving, setSaving] = useState(false);
 
     useLeaveGuard(busy, tool.cancel);
     useLeaveGuard(unsaved && !busy, undefined, {
@@ -170,19 +160,6 @@ export function ExtendPhoto() {
         multiple: false,
         accept: { 'image/*': [] },
     });
-
-    const download = async () => {
-        setSaving(true);
-        try {
-            const file = await tool.exportImage(format, quality);
-            save(file.blob, file.name);
-            tool.markSaved();
-        } catch (problem) {
-            toast.error(problem instanceof Error ? problem.message : 'The file could not be saved.');
-        } finally {
-            setSaving(false);
-        }
-    };
 
     const sideways = growsSideways(sides);
     const placeOptions: [Place, string][] = sideways
@@ -384,38 +361,7 @@ export function ExtendPhoto() {
                         The new area is made up by the model. Check faces, text and edges before you use it, and say the
                         picture was edited where that matters.
                     </p>
-                    <Choice
-                        legend="Format"
-                        name="extend-format"
-                        options={FORMAT_OPTIONS}
-                        value={format}
-                        onChange={setFormat}
-                    />
-                    {format === 'image/jpeg' && <DownloadRows ids={['mozjpeg']} compact />}
-                    {format !== 'image/png' && (
-                        <div className="space-y-2">
-                            <div className="flex items-baseline justify-between">
-                                <span id={qualityId} className="text-sm font-medium text-ink">
-                                    Quality
-                                </span>
-                                <span className="font-mono text-xs text-gray-600">{Math.round(quality * 100)}</span>
-                            </div>
-                            <Slider
-                                aria-labelledby={qualityId}
-                                className="py-3"
-                                min={0.4}
-                                max={1}
-                                step={0.05}
-                                value={[quality]}
-                                onValueChange={([value]) => setQuality(value)}
-                            />
-                        </div>
-                    )}
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Button className="h-12 px-8" disabled={busy || saving} onClick={() => void download()}>
-                            <DownloadSimple weight="bold" aria-hidden />
-                            {saving ? 'Saving' : 'Download'}
-                        </Button>
+                    <ImageSave name="extend" disabled={busy} exportImage={tool.exportImage} onSaved={tool.markSaved}>
                         <Button
                             variant="outline"
                             className="h-11"
@@ -430,7 +376,7 @@ export function ExtendPhoto() {
                         <span className="font-mono text-xs text-gray-600 tabular-nums">
                             {result.canvas.width} × {result.canvas.height} px
                         </span>
-                    </div>
+                    </ImageSave>
                 </section>
             )}
         </div>

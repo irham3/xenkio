@@ -1,5 +1,4 @@
 import { failureMessage, inpaint } from '@/features/object-eraser/lib/inpaint';
-import { EXTEND_MODEL } from '../constants';
 import type { WorkCanvas, WorkerRequest, WorkerResponse } from '../types';
 import { extend } from './plan';
 
@@ -19,12 +18,12 @@ function enlarge(pixels: Uint8ClampedArray<ArrayBuffer>, from: WorkCanvas, to: W
 }
 
 self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
-    const { id, fine, coarse } = data;
+    const { id, model, fine, coarse } = data;
     const events = {
         download: (loaded: number, total: number) => post({ type: 'download', id, loaded, total }),
         working: () => {},
     };
-    const fill = (image: Uint8ClampedArray, holes: Uint8Array) => inpaint(EXTEND_MODEL, image, holes, events);
+    const fill = (image: Uint8ClampedArray, holes: Uint8Array) => inpaint(model, image, holes, events);
     const run = async () => {
         const rough = new Uint8ClampedArray(coarse.pixels);
         await extend(rough, new Uint8Array(coarse.known), coarse.width, coarse.height, fill, (done) =>

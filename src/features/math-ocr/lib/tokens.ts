@@ -24,3 +24,22 @@ export function decodeTokens(vocabulary: Record<string, number>, ids: number[]):
     const spelled = ids.map((id) => words.get(id) ?? '').join('');
     return new TextDecoder().decode(Uint8Array.from(spelled, (character) => bytes.get(character) ?? 32)).trim();
 }
+
+const LOOP_REPEATS = 6;
+const LOOP_LONGEST = 40;
+
+/**
+ * When the end of the sequence is one block repeated many times, the model is stuck. Returns the length to
+ * keep (one copy of the block), or null when there is no loop.
+ */
+export function loopStart(ids: number[]): number | null {
+    for (let size = 1; size <= LOOP_LONGEST; size++) {
+        const span = size * LOOP_REPEATS;
+        if (ids.length < span) break;
+        const from = ids.length - span;
+        let repeats = true;
+        for (let i = from + size; i < ids.length && repeats; i++) repeats = ids[i] === ids[i - size];
+        if (repeats) return from + size;
+    }
+    return null;
+}

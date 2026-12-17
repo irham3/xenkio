@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { DownloadSimple, FileArrowUp } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { save } from '@/lib/batch-download';
+import { MissingDownloadError } from '@/lib/downloads';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { DOWNLOAD_ID, EXTENSIONS, extensionOf, startOffice, type Office } from '../lib/engine';
 
@@ -12,6 +14,9 @@ const RELOADED = 'office-isolated';
 export function OfficeToPdf() {
     const [status, setStatus] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
+    // The "not downloaded" message is out of date once the engine has been downloaded.
+    const [missing, setMissing] = useState(false);
+    const downloaded = useDownloaded(DOWNLOAD_ID);
     const [result, setResult] = useState<{ pdf: Blob; name: string } | null>(null);
     // Without it even after a reload, the browser cannot run the engine.
     const isolated = useSyncExternalStore(
@@ -42,6 +47,7 @@ export function OfficeToPdf() {
 
     const convert = async (file: File) => {
         setError(null);
+        setMissing(false);
         setResult(null);
         if (!EXTENSIONS.includes(extensionOf(file.name))) {
             setError(`Choose one of: ${EXTENSIONS.join(', ')}.`);
@@ -63,6 +69,7 @@ export function OfficeToPdf() {
             office.current?.dispose();
             office.current = null;
             setError(failure instanceof Error ? failure.message : String(failure));
+            setMissing(failure instanceof MissingDownloadError);
         }
         if (job.current === controller) setStatus(null);
     };
@@ -106,7 +113,7 @@ export function OfficeToPdf() {
                     {status}
                 </p>
             )}
-            {error && (
+            {error && !(missing && downloaded) && (
                 <p role="alert" className="text-sm text-error-600">
                     {error}
                 </p>

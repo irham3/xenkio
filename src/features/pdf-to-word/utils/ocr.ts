@@ -80,6 +80,8 @@ const NO_SUB_LANGUAGES = 'tessedit_load_sublangs \n';
 export async function createOcrWorker(
     languages: string,
     logger?: (message: { status: string; progress: number }) => void,
+    /** Where the language data comes from, for data that is not one of Tesseract's own languages. */
+    data?: { langPath: string; gzip: boolean },
 ): Promise<Worker> {
     await assertDownloaded(ocrDownloadId(languages));
     await whenCachingReady();
@@ -96,6 +98,7 @@ export async function createOcrWorker(
             legacyCore: fullCore,
             // The download manager keeps the language data; a second copy in IndexedDB would outlive Remove.
             cacheMethod: 'none',
+            ...data,
             // An explicit `logger: undefined` replaces Tesseract's no-op default, and every progress message then throws.
             ...(logger && { logger }),
         },

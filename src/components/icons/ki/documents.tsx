@@ -93,6 +93,15 @@ export const documentGlyphs: Record<string, Glyph> = {
             <Line d="M5 14V5H14M34 5H43V14M43 34V43H34M14 43H5V34" w={3} c={k} />
         </>
     ),
+    'id-document-reader': (k) => (
+        <>
+            <Box x={5} y={10} w={38} h={28} rx={4} o={0.45} />
+            <Dot x={15} y={19} r={4} />
+            <Line d="M9 31Q15 24 21 31" w={3} />
+            <Line d="M26 17H38M26 23H35" w={2.8} />
+            <Line d="M9 35H13M16 35H20M23 35H27M30 35H34M37 35H39" w={2.6} c={k} />
+        </>
+    ),
     'image-to-pdf': (k) => (
         <>
             <Box x={6} y={8} w={24} h={21} rx={4} o={0.45} />

@@ -62,6 +62,15 @@ export const TOOLS: ToolData[] = [
         categoryId: 'documents',
     },
     {
+        title: 'ID Document Reader',
+        description: 'Read passport data into fields you can copy or export',
+        keywords: ['passport mrz', 'mrz reader', 'baca paspor', 'scan paspor', 'ocr passport', 'kyc'],
+        href: '/tools/id-document-reader',
+        slug: 'id-document-reader',
+        isNew: true,
+        categoryId: 'documents',
+    },
+    {
         title: 'Image to PDF',
         description: 'Convert images (JPG, PNG, WebP) to PDF documents.',
         keywords: ['jpg to pdf', 'png to pdf', 'gambar ke pdf', 'photo to pdf'],

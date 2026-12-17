@@ -22,6 +22,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
             label: 'Convert',
             slugs: [
                 'document-scanner',
+                'id-document-reader',
                 'image-to-pdf',
                 'pdf-to-image',
                 'pdf-to-word',

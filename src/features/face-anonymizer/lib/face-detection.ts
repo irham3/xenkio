@@ -49,13 +49,14 @@ export async function detectFaces(
     width: number,
     height: number,
     scoreThreshold = SCORE_THRESHOLD,
+    maxTiles?: number,
 ): Promise<RawFace[]> {
     const { session, Tensor: OrtTensor } = await loadFaceDetector();
     const ctx = (scanner ??= createScanner());
 
     const found: Box[] = [];
 
-    for (const tile of planTiles(width, height)) {
+    for (const tile of planTiles(width, height, maxTiles)) {
         const scale = YUNET_INPUT_SIZE / tile.size;
         const sw = Math.min(tile.size, width - tile.x);
         const sh = Math.min(tile.size, height - tile.y);

@@ -22,6 +22,8 @@ import {
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/shared';
+import { CompareView } from '@/components/tools/compare-view';
+import { useImageSize } from '@/hooks';
 import { motion, AnimatePresence } from 'motion/react';
 
 type PreviewTab = 'code' | 'preview';
@@ -102,6 +104,8 @@ export function SvgOptimizer() {
     const originalPreviewUrl = useMemo(() => (svg ? toPreviewUrl(svg) : null), [svg]);
     const output = success?.output;
     const outputPreviewUrl = useMemo(() => (output ? toPreviewUrl(output) : null), [output]);
+    const originalSize = useImageSize(originalPreviewUrl);
+    const outputSize = useImageSize(outputPreviewUrl);
 
     return (
         <div className="w-full">
@@ -421,7 +425,24 @@ export function SvgOptimizer() {
                                             className="h-full"
                                         >
                                             <div className="w-full min-h-[280px] rounded-xl border border-gray-200 bg-surface overflow-hidden">
-                                                {success ? (
+                                                {success &&
+                                                originalPreviewUrl &&
+                                                outputPreviewUrl &&
+                                                originalSize &&
+                                                outputSize ? (
+                                                    <div className="p-3">
+                                                        <CompareView
+                                                            before={originalPreviewUrl}
+                                                            after={outputPreviewUrl}
+                                                            width={originalSize.width}
+                                                            height={originalSize.height}
+                                                            zoom="fit"
+                                                            beforeAlt="Original SVG preview"
+                                                            afterAlt="Optimized SVG preview"
+                                                            checkerboard
+                                                        />
+                                                    </div>
+                                                ) : success ? (
                                                     <div className="grid grid-cols-2 h-full divide-x divide-gray-100">
                                                         <div className="p-4 flex flex-col items-center gap-3">
                                                             <p className="text-xs font-semibold text-gray-500">

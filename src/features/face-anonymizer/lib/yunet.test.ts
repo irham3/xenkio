@@ -11,6 +11,17 @@ describe('face detection helpers', () => {
         expect(tiles.every((t) => t.x >= 0 && t.y >= 0)).toBe(true);
     });
 
+    it('scans a medium group photo at native size and caps a huge one', () => {
+        // A 822 × 1023 photo shrunk to 640 lost a small face; native-size tiles found it.
+        expect(
+            planTiles(822, 1023)
+                .slice(1)
+                .every((t) => t.size === YUNET_INPUT_SIZE),
+        ).toBe(true);
+        expect(planTiles(8000, 6000).length).toBeLessThanOrEqual(65);
+        expect(planTiles(3840, 2160, 16).length).toBeLessThanOrEqual(17);
+    });
+
     it('keeps the best of overlapping boxes only', () => {
         const kept = nms(
             [

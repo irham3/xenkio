@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { DriveLinkImport } from '@/components/shared';
+import { CompareView } from '@/components/tools/compare-view';
 import { simulatePixels, type ColorBlindnessType } from '../lib/simulate';
 
 interface SimulationType {
@@ -77,7 +78,7 @@ const ACCEPTED_FORMATS: Record<string, string[]> = {
 const MAX_PIXELS = 16_777_216;
 
 export function ColorBlindnessTool() {
-    const [image, setImage] = useState<{ fileName: string } | null>(null);
+    const [image, setImage] = useState<{ fileName: string; width: number; height: number } | null>(null);
     const [selectedType, setSelectedType] = useState<ColorBlindnessType>('deuteranopia');
 
     const sourceCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -97,7 +98,7 @@ export function ColorBlindnessTool() {
             if (!ctx) throw new Error('2D canvas unavailable');
             ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
             bitmap.close();
-            setImage({ fileName: file.name });
+            setImage({ fileName: file.name, width: canvas.width, height: canvas.height });
             if (scale < 1) {
                 toast.info(`Large image resized to ${canvas.width} x ${canvas.height}`);
             } else {
@@ -280,33 +281,23 @@ export function ColorBlindnessTool() {
             )}
 
             {/* Image Comparison (always mounted: the upload draws straight into it) */}
-            <div className={cn('grid md:grid-cols-2 gap-4', !image && 'hidden')}>
-                <div className="panel overflow-hidden">
-                    <div className="px-4 py-3 border-b border-gray-100">
-                        <h4 className="text-sm font-semibold text-ink">Original</h4>
-                    </div>
-                    <div className="p-3 flex items-center justify-center bg-gray-50 min-h-50">
-                        <canvas
-                            ref={sourceCanvasRef}
-                            role="img"
-                            aria-label="Original image"
-                            className="max-w-full max-h-125 rounded-lg object-contain"
-                        />
-                    </div>
+            <div className={cn('panel overflow-hidden', !image && 'hidden')}>
+                <div className="px-4 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="text-sm font-semibold text-ink">Original vs {currentSimulation?.label}</h4>
+                    <span className="text-xs text-gray-600">Drag the divider to compare</span>
                 </div>
-
-                <div className="panel overflow-hidden">
-                    <div className="px-4 py-3 border-b border-gray-100">
-                        <h4 className="text-sm font-semibold text-ink">Simulated: {currentSimulation?.label}</h4>
-                    </div>
-                    <div className="p-3 flex items-center justify-center bg-gray-50 min-h-50">
-                        <canvas
-                            ref={simulatedCanvasRef}
-                            role="img"
-                            aria-label={`${currentSimulation?.label} simulation`}
-                            className="max-w-full max-h-125 rounded-lg object-contain"
-                        />
-                    </div>
+                <div className="p-3 bg-gray-50">
+                    <CompareView
+                        before={<canvas ref={sourceCanvasRef} className="block size-full" />}
+                        after={<canvas ref={simulatedCanvasRef} className="block size-full" />}
+                        width={image?.width || 1}
+                        height={image?.height || 1}
+                        zoom="fit"
+                        beforeAlt="Original image"
+                        afterAlt={`${currentSimulation?.label} simulation`}
+                        beforeLabel="Original"
+                        afterLabel="Simulated"
+                    />
                 </div>
             </div>
         </div>

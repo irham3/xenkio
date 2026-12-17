@@ -24,6 +24,8 @@ const MAX_GAP_SECONDS = 0.6;
 const HOLD_SECONDS = 0.5;
 /** Lower than for photos: faces half out of frame score low, and nobody can draw the box by hand here. */
 const VIDEO_SCORE_THRESHOLD = 0.35;
+/** Every frame is scanned: 4K stays at the 16 tiles it used before, 1080p goes from 7 to 9 and 720p from 3 to 7. */
+const VIDEO_MAX_TILES = 16;
 
 export interface Cover {
     mode: AnonymizationMode;
@@ -78,7 +80,7 @@ function cover(target: CanvasRenderingContext2D, frame: HTMLCanvasElement, faces
 }
 
 async function facesIn(frame: HTMLCanvasElement): Promise<Region[]> {
-    const found = await detectFaces(frame, frame.width, frame.height, VIDEO_SCORE_THRESHOLD);
+    const found = await detectFaces(frame, frame.width, frame.height, VIDEO_SCORE_THRESHOLD, VIDEO_MAX_TILES);
     return found.map(({ topLeft, bottomRight }) => ({
         x: topLeft[0],
         y: topLeft[1],

@@ -22,7 +22,9 @@ describe('analytics replay and errors', () => {
                 $exception_list: [{ type: 'TypeError', value: 'cannot read secret.pdf' }],
             },
         });
-        expect(sent?.properties.$snapshot_data).toEqual([{ type: 4, data: { href: 'https://xenkio.com/tools/timer' } }]);
+        expect(sent?.properties.$snapshot_data).toEqual([
+            { type: 4, data: { href: 'https://xenkio.com/tools/timer' } },
+        ]);
         expect(sent?.properties.$exception_list).toEqual([{ type: 'TypeError', value: 'TypeError' }]);
     });
 });

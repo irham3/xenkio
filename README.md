@@ -55,14 +55,14 @@ You have a contract to sign, a bank statement to black out, or a clip that is to
 
 ## How it compares
 
-| | Xenkio | [iLovePDF](https://www.ilovepdf.com/pricing) free | [Smallpdf](https://smallpdf.com/blog/smallpdf-free-vs-pro-plan-comparison) free |
-|---|---|---|---|
-| Where your file is processed | On your device | On their servers | On their servers, [deleted after an hour for most tools](https://smallpdf.com/support) |
-| Free use | No daily limit | Limited tools and processing | Limited downloads |
-| Account or paid plan | None | Premium for full access | Pro for full access |
-| Also covers images, video, audio and code | Yes | Mainly documents | Mainly documents |
-| Works offline | Yes, after saving the tools | Not in the browser version | Not in the browser version |
-| Source code and self-hosting | Open, Docker image | Closed | Closed |
+|                                           | Xenkio                      | [iLovePDF](https://www.ilovepdf.com/pricing) free | [Smallpdf](https://smallpdf.com/blog/smallpdf-free-vs-pro-plan-comparison) free        |
+| ----------------------------------------- | --------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Where your file is processed              | On your device              | On their servers                                  | On their servers, [deleted after an hour for most tools](https://smallpdf.com/support) |
+| Free use                                  | No daily limit              | Limited tools and processing                      | Limited downloads                                                                      |
+| Account or paid plan                      | None                        | Premium for full access                           | Pro for full access                                                                    |
+| Also covers images, video, audio and code | Yes                         | Mainly documents                                  | Mainly documents                                                                       |
+| Works offline                             | Yes, after saving the tools | Not in the browser version                        | Not in the browser version                                                             |
+| Source code and self-hosting              | Open, Docker image          | Closed                                            | Closed                                                                                 |
 
 <sub>Competitor details are taken from their own pages as of December 2026 and can change.</sub>
 
@@ -72,16 +72,16 @@ You have a contract to sign, a bank statement to black out, or a clip that is to
 
 ## What you can do
 
-| Category | Examples |
-|---|---|
-| PDF and documents | Edit text, merge, split, organize pages, redact, sign, watermark, PDF to Word |
-| Media and images | Background remover, AI upscaler, compress, video editor, audio editor, screenshot framing |
-| Developer tools | JSON formatter, CSV editor with SQL, JWT debugger, regex tester |
-| Text utilities | Diff checker, case converter, Markdown editor, word counter |
-| Security and privacy | File encryption (age), password generator, hashes, TOTP |
-| Design tools | Palettes, gradients, contrast checker, flexbox generator |
-| Web and SEO | Meta tags, sitemap, schema markup, DNS lookup |
-| Calculators | Age, BMI, unit, subnet, scientific |
+| Category             | Examples                                                                                  |
+| -------------------- | ----------------------------------------------------------------------------------------- |
+| PDF and documents    | Edit text, merge, split, organize pages, redact, sign, watermark, PDF to Word             |
+| Media and images     | Background remover, AI upscaler, compress, video editor, audio editor, screenshot framing |
+| Developer tools      | JSON formatter, CSV editor with SQL, JWT debugger, regex tester                           |
+| Text utilities       | Diff checker, case converter, Markdown editor, word counter                               |
+| Security and privacy | File encryption (age), password generator, hashes, TOTP                                   |
+| Design tools         | Palettes, gradients, contrast checker, flexbox generator                                  |
+| Web and SEO          | Meta tags, sitemap, schema markup, DNS lookup                                             |
+| Calculators          | Age, BMI, unit, subnet, scientific                                                        |
 
 [Browse them all](https://xenkio.com/tools), or read the registry in [`src/data/tools.ts`](src/data/tools.ts).
 
@@ -91,19 +91,19 @@ Most tools make no request with your input. The exceptions are listed here so yo
 
 **Download code or models when you press Download.** Nothing of this kind is fetched on its own. Your files stay local, but the host sees your IP address.
 
-| Tool | Downloads from |
-|---|---|
-| Video compressor, video to GIF, video editor, audio editor, extract audio | jsDelivr or unpkg (FFmpeg) |
-| AI image upscaler | jsDelivr (runtime; the models come from this site) |
-| Python Runner | jsDelivr (Pyodide, and the libraries your code imports); code you run can reach other sites |
-| Math OCR | Hugging Face (the model) and jsDelivr (the runtime) |
-| PDF to Word, Doc to Markdown | jsDelivr and PyPI (Pyodide and Python packages), plus OCR data for scanned PDFs |
-| Edit PDF (only when reading text in pictures) | OCR language data, as for scanned PDFs in PDF to Word |
-| Background remover, speech to text, meeting notes | Hugging Face (models) |
-| Face anonymizer | Hugging Face and jsDelivr (model and runtime) |
-| PDF reader gesture control | TensorFlow Hub, served by Kaggle (hand-tracking model) |
-| Font pairing | Google Fonts |
-| Background remover sample backdrops | Unsplash |
+| Tool                                                                      | Downloads from                                                                              |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Video compressor, video to GIF, video editor, audio editor, extract audio | jsDelivr or unpkg (FFmpeg)                                                                  |
+| AI image upscaler                                                         | jsDelivr (runtime; the models come from this site)                                          |
+| Python Runner                                                             | jsDelivr (Pyodide, and the libraries your code imports); code you run can reach other sites |
+| Math OCR                                                                  | Hugging Face (the model) and jsDelivr (the runtime)                                         |
+| PDF to Word, Doc to Markdown                                              | jsDelivr and PyPI (Pyodide and Python packages), plus OCR data for scanned PDFs             |
+| Edit PDF (only when reading text in pictures)                             | OCR language data, as for scanned PDFs in PDF to Word                                       |
+| Background remover, speech to text, meeting notes                         | Hugging Face (models)                                                                       |
+| Face anonymizer                                                           | Hugging Face and jsDelivr (model and runtime)                                               |
+| PDF reader gesture control                                                | TensorFlow Hub, served by Kaggle (hand-tracking model)                                      |
+| Font pairing                                                              | Google Fonts                                                                                |
+| Background remover sample backdrops                                       | Unsplash                                                                                    |
 
 **Talk to your own computer.** Meeting notes can send the transcript to [Ollama](https://ollama.com) on the same machine (127.0.0.1), only if you choose it as the notes model. The transcript does not leave the device.
 
@@ -111,17 +111,17 @@ Most tools make no request with your input. The exceptions are listed here so yo
 
 **Send input to an outside service.** These cannot work locally.
 
-| Tool | What is sent, and where |
-|---|---|
-| Link shortener | The long URL and alias, to Xenkio's own server, which stores them so the link can redirect. The human check (Cloudflare Turnstile) also contacts Cloudflare |
-| DNS lookup | The domain and record type, to Cloudflare DNS |
-| HTTP status checker | The URL, to Xenkio's own server function, which requests it and returns statuses and headers. No third-party checker |
-| My IP address | A request from your IP, to ipinfo.io or ipwho.is |
-| Speed test | Filler data, to speed.cloudflare.com |
-| Video telemetry map | The map area of your route (tile requests), to OpenStreetMap, Esri or OpenTopoMap. The video is not sent |
-| P2P share | A connection handshake through a PeerJS server, then data goes between peers |
-| Speech to text (browser engine) | Some browsers send microphone audio to their vendor's recognition service |
-| Feedback form | Your email and message, to a Google Apps Script endpoint |
+| Tool                            | What is sent, and where                                                                                                                                     |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Link shortener                  | The long URL and alias, to Xenkio's own server, which stores them so the link can redirect. The human check (Cloudflare Turnstile) also contacts Cloudflare |
+| DNS lookup                      | The domain and record type, to Cloudflare DNS                                                                                                               |
+| HTTP status checker             | The URL, to Xenkio's own server function, which requests it and returns statuses and headers. No third-party checker                                        |
+| My IP address                   | A request from your IP, to ipinfo.io or ipwho.is                                                                                                            |
+| Speed test                      | Filler data, to speed.cloudflare.com                                                                                                                        |
+| Video telemetry map             | The map area of your route (tile requests), to OpenStreetMap, Esri or OpenTopoMap. The video is not sent                                                    |
+| P2P share                       | A connection handshake through a PeerJS server, then data goes between peers                                                                                |
+| Speech to text (browser engine) | Some browsers send microphone audio to their vendor's recognition service                                                                                   |
+| Feedback form                   | Your email and message, to a Google Apps Script endpoint                                                                                                    |
 
 The hosted site may also load Cloudflare Web Analytics and PostHog. PostHog runs cookieless (no cookie, no local storage) and honors Do Not Track and Global Privacy Control. It receives page views with the visitor's country, browser and device, the tool slug when a tool is used, the file type of a download, searches that found no tool, clicks (by element, without their text), web vitals and script errors. It also records session replays: input values and all text inside a tool are masked, and images, video, canvas and audio inside a tool are left out. File contents are never sent. It is off unless `NEXT_PUBLIC_POSTHOG_KEY` is set at build time.
 
@@ -138,12 +138,12 @@ npm run dev
 
 Open <http://localhost:3000>.
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Development server |
-| `npm run lint` | ESLint |
-| `npm run build` | Type check and static export to `out/` |
-| `npm start` | Serve `out/` locally (fetches the `serve` package through `npx`) |
+| Command         | What it does                                                     |
+| --------------- | ---------------------------------------------------------------- |
+| `npm run dev`   | Development server                                               |
+| `npm run lint`  | ESLint                                                           |
+| `npm run build` | Type check and static export to `out/`                           |
+| `npm start`     | Serve `out/` locally (fetches the `serve` package through `npx`) |
 
 ## Self-host it
 
@@ -157,11 +157,11 @@ Open <http://localhost:8080>. With Docker Compose:
 
 ```yaml
 services:
-  xenkio:
-    image: ghcr.io/irham3/xenkio:latest
-    ports:
-      - "8080:80"
-    restart: unless-stopped
+    xenkio:
+        image: ghcr.io/irham3/xenkio:latest
+        ports:
+            - '8080:80'
+        restart: unless-stopped
 ```
 
 To build the image yourself, run `docker build -t xenkio .`. The image serves the export with nginx and the same headers as xenkio.com ([`docker/nginx.conf`](docker/nginx.conf)). Put it behind HTTPS (a reverse proxy such as Caddy, nginx or Traefik with a certificate). Over plain HTTP on any host other than `localhost`, browsers turn off the camera, microphone, screen capture, notifications, JWT signature checks, key-pair encryption in the text encryptor, key pairs in the file encryptor, offline use and saving downloaded models. The other tools work.
@@ -208,4 +208,4 @@ If Xenkio saved you a trip to an upload site, a star helps other people find it.
 
 ## The name
 
-*Xen* comes from the Greek *xenos* (foreign, new) and *ki* from the Japanese 器 (vessel, tool).
+_Xen_ comes from the Greek _xenos_ (foreign, new) and _ki_ from the Japanese 器 (vessel, tool).

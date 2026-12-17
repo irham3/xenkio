@@ -123,7 +123,7 @@ Most tools make no request with your input. The exceptions are listed here so yo
 | Speech to text (browser engine) | Some browsers send microphone audio to their vendor's recognition service |
 | Feedback form | Your email and message, to a Google Apps Script endpoint |
 
-The hosted site may also load Cloudflare Web Analytics and PostHog. PostHog runs cookieless (no cookie, no local storage), honors Do Not Track and Global Privacy Control, records no sessions, and receives only page views, the tool slug when a tool is used, and searches that found no tool. File contents and tool input are never sent. It is off unless `NEXT_PUBLIC_POSTHOG_KEY` is set at build time.
+The hosted site may also load Cloudflare Web Analytics and PostHog. PostHog runs cookieless (no cookie, no local storage) and honors Do Not Track and Global Privacy Control. It receives page views with the visitor's country, browser and device, the tool slug when a tool is used, the file type of a download, searches that found no tool, clicks (by element, without their text), web vitals and script errors. It also records session replays: input values and all text inside a tool are masked, and images, video, canvas and audio inside a tool are left out. File contents are never sent. It is off unless `NEXT_PUBLIC_POSTHOG_KEY` is set at build time.
 
 ## Run it locally
 

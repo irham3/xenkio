@@ -2,6 +2,28 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.6.0](https://github.com/irham3/xenkio/compare/v1.5.0...v1.6.0) (2026-12-17)
+
+
+### Features
+
+* **analytics:** masked session replay, heatmaps and web vitals in PostHog ([#553](https://github.com/irham3/xenkio/issues/553)) ([927eec0](https://github.com/irham3/xenkio/commit/927eec03be9fabf86fd23a56d05cb5f068f61b79))
+* **downloads:** link each tool's models to My desk and show free space ([#555](https://github.com/irham3/xenkio/issues/555)) ([b0b66a8](https://github.com/irham3/xenkio/commit/b0b66a8e6d3001ba3deefe76a399766da83831a8))
+* **extend-photo:** extend a picture to a new frame on the device ([#558](https://github.com/irham3/xenkio/issues/558)) ([705e511](https://github.com/irham3/xenkio/commit/705e5111b63547389e48bf589c08bd062aa55464))
+* **id-document:** read passport MRZ into fields on the device ([#548](https://github.com/irham3/xenkio/issues/548)) ([d895718](https://github.com/irham3/xenkio/commit/d895718ac7d327b39abe040e181f174be7a65b20))
+* **image-tools:** one before/after slider, and fixes from testing the AI tools ([#550](https://github.com/irham3/xenkio/issues/550)) ([d3c6b07](https://github.com/irham3/xenkio/commit/d3c6b076271df3fc5a0e99bd476502107f6d1299))
+* **move-object:** move or copy an object within a photo on the device ([#564](https://github.com/irham3/xenkio/issues/564)) ([0a2d378](https://github.com/irham3/xenkio/commit/0a2d378d72e12fc09be196b20c4b56a2c4b67366))
+* **text-to-speech:** add VoxCPM2 as a third voice engine ([#556](https://github.com/irham3/xenkio/issues/556)) ([5e63d7c](https://github.com/irham3/xenkio/commit/5e63d7c3679ca7a6dd314b9cbc711284ba6ece45))
+
+
+### Bug Fixes
+
+* **analytics:** bundle the replay controller so recordings start ([#562](https://github.com/irham3/xenkio/issues/562)) ([da554a2](https://github.com/irham3/xenkio/commit/da554a2dd12aa32d39c3373613e93c8091ec2a69))
+* **cv-builder:** keep the PDF button off until the preview matches the form ([#543](https://github.com/irham3/xenkio/issues/543)) ([0290588](https://github.com/irham3/xenkio/commit/0290588c5e0c785d283355a97de8518060ac645f))
+* Math OCR repeat guard and stale Office to PDF error ([#546](https://github.com/irham3/xenkio/issues/546)) ([39a70cb](https://github.com/irham3/xenkio/commit/39a70cb1587587304517befd815798ab21708d6a))
+* **pdf-to-excel:** skip bullet and lettered lists when finding tables ([#540](https://github.com/irham3/xenkio/issues/540)) ([bbe50f2](https://github.com/irham3/xenkio/commit/bbe50f2a425ed6c14d681f4530aa5f38a81597ab))
+* **text-to-speech:** update the card text and VoxCPM2 start-up note ([#560](https://github.com/irham3/xenkio/issues/560)) ([2048650](https://github.com/irham3/xenkio/commit/2048650ff7d99cdf974383be0b2bbf419bdc3cd6))
+
 ## [1.5.0](https://github.com/irham3/xenkio/compare/v1.4.0...v1.5.0) (2026-12-16)
 
 

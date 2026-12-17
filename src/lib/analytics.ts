@@ -78,7 +78,7 @@ export const sanitizeEvent: BeforeSendFn = (event) => {
  */
 function loadExtensions(): Promise<unknown> {
     return Promise.all([
-        import('posthog-js/dist/recorder'),
+        import('posthog-js/dist/lazy-recorder'),
         import('posthog-js/dist/web-vitals'),
         import('posthog-js/dist/dead-clicks-autocapture'),
         import('posthog-js/dist/exception-autocapture'),

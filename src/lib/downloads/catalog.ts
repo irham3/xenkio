@@ -21,6 +21,8 @@ import { KOKORO_MODELS, KOKORO_REPO, KOKORO_VOICES, type KokoroSize } from '@/fe
 import { VOXCPM, VOXCPM_REPO, VOXCPM_REVISION } from '@/features/text-to-speech/voxcpm';
 import { MODEL_LIST as MUSIC_MODELS, musicDownloadId, STEM_MODEL_LIST } from '@/features/music-remover/constants';
 import type { ModelSpec as MusicModel } from '@/features/music-remover/types';
+import { MODELS as SLOW_MOTION_MODELS } from '@/features/slow-motion/constants';
+import type { ModelId as SlowMotionModelId } from '@/features/slow-motion/types';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr-languages';
 import { WHISPER_MODELS, type WhisperModelId } from '@/features/speech-to-text/constants';
 import { TOKENIZERS, tokenizerDownloadId } from '@/features/token-counter/tokenizers';
@@ -221,6 +223,17 @@ const erase = (modelId: EraseModelId): DownloadItem => {
         name: `${model.label} eraser model`,
         purpose: model.hint,
         group: 'Pictures',
+        files: () => [{ url: model.url, bytes: model.bytes }, ...ORT_RUNTIME],
+    };
+};
+
+const slowMotion = (modelId: SlowMotionModelId): DownloadItem => {
+    const model = SLOW_MOTION_MODELS[modelId];
+    return {
+        id: model.downloadId,
+        name: `${model.label} slow motion model`,
+        purpose: 'Draws the frames in between for slow motion and smoother video',
+        group: 'Video and audio',
         files: () => [{ url: model.url, bytes: model.bytes }, ...ORT_RUNTIME],
     };
 };
@@ -627,6 +640,8 @@ export const DOWNLOADS: DownloadItem[] = [
     },
     whisper('fast', 'Fast speech model', 'Whisper base: recordings to text'),
     whisper('accurate', 'Accurate speech model', 'Whisper small: better with Indonesian and noisy audio'),
+    slowMotion('fast'),
+    slowMotion('detailed'),
     ...MUSIC_MODELS.map((model) => musicRemover(model)),
     ...STEM_MODEL_LIST.map((model) => musicRemover(model, 'stem splitting')),
     kokoro('small'),

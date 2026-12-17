@@ -126,6 +126,12 @@ const MODELS: Credit[] = [
         note: 'Its training audio includes the SIWIS French Speech Synthesis Database (CC BY 4.0, https://datashare.ed.ac.uk/handle/10283/2353) and tnc from Koniwa (CC BY 3.0, https://github.com/koniwa/koniwa).',
     },
     {
+        name: 'VoxCPM2 (OpenBMB), ONNX WebGPU port (danyalmalik)',
+        licence: 'Apache-2.0',
+        url: hf('danyalmalik/VoxCPM2-ONNX-WebGPU'),
+        note: 'Modified: the port converts the weights to 4-bit and 8-bit ONNX, so its speech differs slightly from the original model, https://huggingface.co/openbmb/VoxCPM2. It must not be used to impersonate people, for fraud or for disinformation, and speech made with it should be labelled as AI-made.',
+    },
+    {
         name: 'o200k_base and cl100k_base encodings (OpenAI tiktoken)',
         licence: 'MIT',
         url: gh('openai/tiktoken'),

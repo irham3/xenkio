@@ -19,6 +19,7 @@ describe('face detection helpers', () => {
                 .every((t) => t.size === YUNET_INPUT_SIZE),
         ).toBe(true);
         expect(planTiles(8000, 6000).length).toBeLessThanOrEqual(65);
+        expect(planTiles(3840, 2160, 16).length).toBeLessThanOrEqual(17);
     });
 
     it('keeps the best of overlapping boxes only', () => {

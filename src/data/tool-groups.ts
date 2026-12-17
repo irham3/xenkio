@@ -83,6 +83,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'reverb-echo',
                 'music-remover',
                 'stem-splitter',
+                'audio-eraser',
                 'add-subtitles-to-video',
                 'jump-cut',
                 'extract-audio',

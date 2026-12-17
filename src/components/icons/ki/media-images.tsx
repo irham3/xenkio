@@ -385,6 +385,15 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M10 36H34" w={4} o={0.45} />
         </>
     ),
+    'audio-eraser': (k) => (
+        <>
+            <Line d="M10 19V29" w={4} o={0.45} />
+            <Line d="M19 11V37" w={4} c={k} />
+            <Line d="M28 16V32" w={4} o={0.45} />
+            <Line d="M37 21V27" w={4} o={0.45} />
+            <Line d="M7 41L41 7" w={3} />
+        </>
+    ),
     'music-remover': () => (
         <>
             <Dot x={16} y={33} r={5.5} o={0.45} />

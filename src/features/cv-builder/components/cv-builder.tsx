@@ -42,14 +42,24 @@ function stored(): Cv | null {
     }
 }
 
+interface Output {
+    rendered: Rendered;
+    cv: Cv;
+    layoutId: string;
+    paperId: string;
+}
+
 export function CvBuilder() {
     const [cv, setCv] = useState<Cv>(sampleCv);
     const [keep, setKeep] = useState(false);
     const [layoutId, setLayoutId] = useState(LAYOUTS[0].id);
     const [paperId, setPaperId] = useState<string>(PAPERS[0].id);
-    const [result, setResult] = useState<Rendered | null>(null);
+    const [output, setOutput] = useState<Output | null>(null);
     const [error, setError] = useState<string | null>(null);
     const input = useRef<HTMLInputElement>(null);
+    // The preview lags the form by a moment; saving it then would give the old text under the new name.
+    const current = output && output.cv === cv && output.layoutId === layoutId && output.paperId === paperId;
+    const result = output?.rendered ?? null;
 
     useEffect(() => {
         const saved = stored();
@@ -81,7 +91,7 @@ export function CvBuilder() {
             try {
                 const rendered = await renderCv(cv, layout, paper, await loadFonts(layout.family));
                 if (stale) return;
-                setResult(rendered);
+                setOutput({ rendered, cv, layoutId, paperId });
                 setError(null);
             } catch (failure) {
                 if (!stale) setError(failure instanceof Error ? failure.message : 'The PDF could not be made.');
@@ -154,7 +164,7 @@ export function CvBuilder() {
                     <div className="flex flex-wrap gap-3">
                         <button
                             type="button"
-                            disabled={!result}
+                            disabled={!current}
                             onClick={() =>
                                 result &&
                                 save(new Blob([result.bytes as BlobPart], { type: 'application/pdf' }), fileName('pdf'))

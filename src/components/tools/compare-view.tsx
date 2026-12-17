@@ -1,26 +1,82 @@
 'use client';
 
 import Image from 'next/image';
-import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import {
+    useCallback,
+    useLayoutEffect,
+    useRef,
+    useState,
+    type CSSProperties,
+    type KeyboardEvent,
+    type PointerEvent,
+    type ReactNode,
+} from 'react';
 import { ArrowsLeftRight } from '@phosphor-icons/react/dist/ssr';
+import { useImageSize } from '@/hooks';
 import { cn } from '@/lib/utils';
 
 interface CompareViewProps {
-    before: string;
-    after: string;
-    /** Output size in pixels; the original is stretched to it by the browser, as a plain resize would. */
-    width: number;
-    height: number;
+    /** An image URL, or a node that fills the frame (such as a canvas the caller draws into). */
+    before: string | ReactNode;
+    after: string | ReactNode;
+    /**
+     * Output size in pixels; the original is stretched to it by the browser, as a plain resize would.
+     * Leave both out to use the size of the `before` image URL.
+     */
+    width?: number;
+    height?: number;
     /** 'fit' shows the whole picture; 'actual' shows one output pixel per screen pixel, scrollable. */
     zoom: 'fit' | 'actual';
     beforeAlt: string;
     afterAlt: string;
+    beforeLabel?: string;
+    afterLabel?: string;
+    /** Tallest the frame grows to at 'fit', as a CSS length. */
+    maxHeight?: string;
+    /** Paint a transparency grid, so a cut-out after image does not show the before image through it. */
+    checkerboard?: boolean;
 }
+
+const CHECKERBOARD: CSSProperties = {
+    backgroundColor: 'var(--color-surface)',
+    backgroundImage:
+        'linear-gradient(45deg, var(--color-gray-200) 25%, transparent 25%), linear-gradient(-45deg, var(--color-gray-200) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--color-gray-200) 75%), linear-gradient(-45deg, transparent 75%, var(--color-gray-200) 75%)',
+    backgroundSize: '20px 20px',
+    backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0',
+};
 
 const STEP = 5;
 
 /** Before and after, split by a divider that follows the pointer and the arrow keys. */
-export function CompareView({ before, after, width, height, zoom, beforeAlt, afterAlt }: CompareViewProps) {
+function Layer({ src, alt, style }: { src: string | ReactNode; alt: string; style?: CSSProperties }) {
+    if (typeof src === 'string') {
+        return (
+            <Image src={src} alt={alt} fill unoptimized draggable={false} className="object-contain" style={style} />
+        );
+    }
+    return (
+        <div role="img" aria-label={alt} className="absolute inset-0" style={style}>
+            {src}
+        </div>
+    );
+}
+
+export function CompareView({
+    before,
+    after,
+    width,
+    height,
+    zoom,
+    beforeAlt,
+    afterAlt,
+    beforeLabel = 'Before',
+    afterLabel = 'After',
+    maxHeight = '70vh',
+    checkerboard = false,
+}: CompareViewProps) {
+    const given = width && height ? { width, height } : null;
+    const measured = useImageSize(!given && typeof before === 'string' ? before : null);
+    const size = given ?? measured;
     const [split, setSplit] = useState(50);
     const [scroll, setScroll] = useState({ left: 0, width: 0 });
     const frame = useRef<HTMLDivElement>(null);
@@ -86,23 +142,37 @@ export function CompareView({ before, after, width, height, zoom, beforeAlt, aft
 
     const pictures = (
         <>
-            <Image src={before} alt={beforeAlt} fill unoptimized draggable={false} />
-            <Image src={after} alt={afterAlt} fill unoptimized draggable={false} style={{ clipPath: afterClip }} />
+            <Layer src={before} alt={beforeAlt} />
+            <Layer
+                src={after}
+                alt={afterAlt}
+                style={checkerboard ? { ...CHECKERBOARD, clipPath: afterClip } : { clipPath: afterClip }}
+            />
         </>
     );
+
+    // Measuring the before image takes a frame; nothing to compare until then.
+    if (!size) return null;
 
     return (
         <div
             ref={frame}
             className={cn(
                 'relative mx-auto select-none overflow-hidden rounded-lg bg-washi-deep',
-                zoom === 'fit' && 'max-h-[70vh] max-w-full touch-pan-y',
+                zoom === 'fit' && 'max-w-full touch-pan-y',
                 zoom === 'actual' && 'h-[min(70vh,560px)] w-full',
             )}
             style={
                 zoom === 'fit'
-                    ? { aspectRatio: `${width} / ${height}`, width: `min(100%, calc(70vh * ${width / height}))` }
-                    : undefined
+                    ? {
+                          ...(checkerboard && CHECKERBOARD),
+                          aspectRatio: `${size.width} / ${size.height}`,
+                          maxHeight,
+                          width: `min(100%, calc(${maxHeight} * ${size.width / size.height}))`,
+                      }
+                    : checkerboard
+                      ? CHECKERBOARD
+                      : undefined
             }
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
@@ -113,25 +183,25 @@ export function CompareView({ before, after, width, height, zoom, beforeAlt, aft
                 pictures
             ) : (
                 <div ref={viewport} className="absolute inset-0 overflow-auto overscroll-contain">
-                    <div className="relative" style={{ width, height }}>
+                    <div className="relative" style={{ width: size.width, height: size.height }}>
                         {pictures}
                     </div>
                 </div>
             )}
             <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-surface/90 px-2.5 py-1 text-xs font-medium text-ink">
-                Before
+                {beforeLabel}
             </span>
             <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-surface/90 px-2.5 py-1 text-xs font-medium text-ink">
-                After
+                {afterLabel}
             </span>
             <div
                 role="slider"
                 tabIndex={0}
-                aria-label="Divider between before and after"
+                aria-label={`Divider between ${beforeLabel.toLowerCase()} and ${afterLabel.toLowerCase()}`}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(split)}
-                aria-valuetext={`${Math.round(split)}% before`}
+                aria-valuetext={`${Math.round(split)}% ${beforeLabel.toLowerCase()}`}
                 onKeyDown={onKeyDown}
                 className="group absolute inset-y-0 z-10 -ml-[22px] flex w-11 cursor-ew-resize touch-none justify-center focus-visible:outline-none"
                 style={{ left: `${split}%` }}

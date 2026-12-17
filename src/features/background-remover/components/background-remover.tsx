@@ -25,7 +25,7 @@ import { EmptyState } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { useBackgroundRemover } from '../hooks/use-background-remover';
 import { BG_MODELS, BG_MODEL_IDS } from '../constants';
-import { CompareSlider } from './compare-slider';
+import { CompareView } from '@/components/tools/compare-view';
 import { BackgroundEditor } from './background-editor';
 
 export function BackgroundRemover() {
@@ -370,10 +370,16 @@ export function BackgroundRemover() {
 
                                     {activeImage.status === 'done' && activeImage.resultUrl ? (
                                         <div className="relative w-full h-full z-10 flex items-center justify-center">
-                                            <CompareSlider
-                                                original={activeImage.originalUrl}
-                                                modified={activeImage.resultUrl}
-                                                className="max-h-full object-contain shadow-medium"
+                                            <CompareView
+                                                before={activeImage.originalUrl}
+                                                after={activeImage.resultUrl}
+                                                zoom="fit"
+                                                maxHeight="min(70vh, calc(100vh - 350px))"
+                                                checkerboard
+                                                beforeAlt={activeImage.originalFile.name}
+                                                afterAlt={`${activeImage.originalFile.name} with the background removed`}
+                                                beforeLabel="Original"
+                                                afterLabel="Removed"
                                             />
                                         </div>
                                     ) : (

@@ -22,7 +22,7 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { CompareSlider } from '@/features/background-remover/components/compare-slider';
+import { CompareView } from '@/components/tools/compare-view';
 import { encodeMozjpeg } from '../lib/mozjpeg';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { findQualityForTarget } from '../lib/target-size';
@@ -426,10 +426,16 @@ export function ImageCompressor() {
                                         </div>
 
                                         {comparingId === img.id && img.compressedPreview && (
-                                            <div className="relative order-last h-64 w-full overflow-hidden rounded-xl border border-gray-200 sm:basis-full">
-                                                <CompareSlider
-                                                    original={img.originalPreview}
-                                                    modified={img.compressedPreview}
+                                            <div className="order-last w-full sm:basis-full">
+                                                <CompareView
+                                                    before={img.originalPreview}
+                                                    after={img.compressedPreview}
+                                                    zoom="fit"
+                                                    maxHeight="20rem"
+                                                    beforeAlt={img.originalFile.name}
+                                                    afterAlt={`${img.originalFile.name}, compressed`}
+                                                    beforeLabel="Original"
+                                                    afterLabel="Compressed"
                                                 />
                                             </div>
                                         )}

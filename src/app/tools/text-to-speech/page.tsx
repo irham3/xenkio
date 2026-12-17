@@ -6,7 +6,7 @@ import { ToolJsonLd } from '@/components/tools/tool-page';
 export const metadata: Metadata = {
     title: 'Free Text to Speech Converter | Online TTS Tool',
     description:
-        "Read typed or pasted text aloud with your browser's voices, natural English voices, or VoxCPM2 voices in 30 languages including Indonesian. Both run on your device after one download.",
+        "Read typed or pasted text aloud with your browser's voices, natural English voices, or VoxCPM2 voices in 30 languages including Indonesian. The natural voices run on your device after one download.",
 };
 
 export default function TextToSpeechPage() {

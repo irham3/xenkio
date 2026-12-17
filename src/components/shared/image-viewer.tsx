@@ -32,7 +32,7 @@ export function ImageViewer({ src, alt, isOpen, onClose, onDownload, title }: Im
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     key="modal-overlay"
-                    className="fixed inset-0 z-9999 flex items-center justify-center p-4 theme-fixed bg-ink/80"
+                    className="ph-no-capture fixed inset-0 z-9999 flex items-center justify-center p-4 theme-fixed bg-ink/80"
                     onClick={onClose}
                 >
                     <motion.div

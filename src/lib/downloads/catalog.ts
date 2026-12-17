@@ -455,6 +455,26 @@ const ocr = ({ value, label }: { value: string; label: string }): DownloadItem =
     ],
 });
 
+/**
+ * OCR-B data trained for passport machine readable zones (github.com/Shreeshrii/tessdata_ocrb, Apache-2.0),
+ * pinned to one commit. Tesseract's own English data misreads the MRZ filler `<` as C, L or K.
+ */
+export const MRZ_LANGUAGE = 'ocrb_int';
+export const MRZ_LANG_PATH =
+    'https://cdn.jsdelivr.net/gh/Shreeshrii/tessdata_ocrb@9135a9e9db502db1b3e983da39bc21ba83bbab47';
+
+const mrzOcr: DownloadItem = {
+    id: `ocr-${MRZ_LANGUAGE}`,
+    name: 'Passport MRZ reading',
+    purpose: 'Reads the two code lines at the bottom of a passport',
+    group: 'Text reading',
+    files: (device) => [
+        { url: enginePath('/vendor/tesseract/worker.min.js'), bytes: 111_307 },
+        tesseractCore(device, false),
+        { url: `${MRZ_LANG_PATH}/${MRZ_LANGUAGE}.traineddata`, bytes: 1_453_578 },
+    ],
+};
+
 const ffmpegCore = (file: string, bytes: number): DownloadFile => ({
     url: `${JSDELIVR}/@ffmpeg/core@${FFMPEG_CORE_VERSION}/dist/esm/${file}`,
     mirror: `https://unpkg.com/@ffmpeg/core@${FFMPEG_CORE_VERSION}/dist/esm/${file}`,
@@ -549,6 +569,7 @@ export const DOWNLOADS: DownloadItem[] = [
             ]),
     },
     ...OCR_LANGUAGES.map(ocr),
+    mrzOcr,
     {
         id: 'gifski',
         name: 'Best colours GIF encoder (gifski)',

@@ -43,6 +43,7 @@ Execute in the order below unless dependencies say otherwise. Each executor: rea
 | 034  | Math OCR, photo to LaTeX | P2 | M | — | DONE (#451) |
 | 035  | Office to PDF | P2 | M | — | DONE (#460) |
 | 036  | Photo Compositor: place a cut-out on another photo | P2 | M | — | DONE |
+| 037  | ID Document Reader: passport MRZ, KTP, SIM into fields on the device | P2 | L | — (phase 0 measures OCR first) | IN PROGRESS (phase 1 passport built; KTP/SIM need photos) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale)
 

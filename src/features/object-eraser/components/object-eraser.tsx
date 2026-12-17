@@ -310,11 +310,20 @@ export function ObjectEraser() {
                                     <MagnifyingGlassPlus weight="bold" className="size-5" />
                                 </ToolButton>
                             </div>
+                            {/* Off while comparing, as the keys are: undoing the only erase would also take away the way back. */}
                             <div className="ml-auto flex gap-2">
-                                <ToolButton label="Undo" disabled={!eraser.canUndo || busy} onClick={eraser.undo}>
+                                <ToolButton
+                                    label="Undo"
+                                    disabled={!eraser.canUndo || busy || Boolean(compare)}
+                                    onClick={eraser.undo}
+                                >
                                     <ArrowUUpLeft weight="bold" className="size-5" />
                                 </ToolButton>
-                                <ToolButton label="Redo" disabled={!eraser.canRedo || busy} onClick={eraser.redo}>
+                                <ToolButton
+                                    label="Redo"
+                                    disabled={!eraser.canRedo || busy || Boolean(compare)}
+                                    onClick={eraser.redo}
+                                >
                                     <ArrowUUpRight weight="bold" className="size-5" />
                                 </ToolButton>
                             </div>

@@ -1,8 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { CaretDown, CheckCircle, Cube } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRowList } from '@/components/tools/download-rows';
-import { MODELS_PANEL_ID, useModelsPanel } from '@/components/tools/models-context';
+import { DOWNLOADS_SECTION_ID, MODELS_PANEL_ID, useModelsPanel } from '@/components/tools/models-context';
 import { DOWNLOAD_SOURCES_NOTE, formatDownloadSize } from '@/lib/downloads/format';
 import { useDownloads } from '@/lib/downloads/use-downloads';
 import { cn } from '@/lib/utils';
@@ -60,6 +61,12 @@ export function ToolModels() {
                     >
                         <p className="text-sm text-gray-600">{DOWNLOAD_SOURCES_NOTE}</p>
                         <DownloadRowList ids={ids} />
+                        <Link
+                            href={`/my-desk#${DOWNLOADS_SECTION_ID}`}
+                            className="self-start text-sm font-semibold text-brand underline underline-offset-4"
+                        >
+                            See and remove every download on My desk
+                        </Link>
                     </div>
                 )}
             </section>

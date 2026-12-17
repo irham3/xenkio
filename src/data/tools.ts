@@ -447,6 +447,24 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
+        title: 'AI Extend Photo',
+        description: 'Widen or heighten a photo to a new shape, with the new area drawn on your device',
+        keywords: [
+            'extend photo',
+            'expand image',
+            'outpainting',
+            'uncrop',
+            'generative fill background',
+            'change aspect ratio without cropping',
+            'perluas foto',
+            'perlebar background foto',
+        ],
+        href: '/tools/extend-photo',
+        slug: 'extend-photo',
+        isNew: true,
+        categoryId: 'media-images',
+    },
+    {
         title: 'Image Compressor',
         description: 'Shrink JPG, PNG and WebP files in batches',
         keywords: [

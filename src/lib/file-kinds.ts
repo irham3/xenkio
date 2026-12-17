@@ -27,6 +27,7 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
         'image-resizer',
         'background-remover',
         'object-eraser',
+        'extend-photo',
         'image-to-pdf',
         'image-to-text',
         'id-document-reader',

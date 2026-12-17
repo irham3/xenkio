@@ -465,6 +465,23 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
+        title: 'AI Move Object',
+        description: 'Click an object in a photo, drag it somewhere else, and fill the gap it leaves',
+        keywords: [
+            'move object in photo',
+            'reposition object',
+            'move person in photo',
+            'resize object in photo',
+            'duplicate object in photo',
+            'pindahkan objek foto',
+            'geser objek di foto',
+        ],
+        href: '/tools/move-object',
+        slug: 'move-object',
+        isNew: true,
+        categoryId: 'media-images',
+    },
+    {
         title: 'Image Compressor',
         description: 'Shrink JPG, PNG and WebP files in batches',
         keywords: [

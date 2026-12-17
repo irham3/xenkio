@@ -19,6 +19,11 @@
   Cross-Origin-Embedder-Policy: credentialless
   Cross-Origin-Opener-Policy: same-origin
 
+# Move Object uses Segment Anything and the same fill models.
+/tools/move-object*
+  Cross-Origin-Embedder-Policy: credentialless
+  Cross-Origin-Opener-Policy: same-origin
+
 # LibreOffice needs shared memory.
 /tools/office-to-pdf*
   Cross-Origin-Embedder-Policy: require-corp

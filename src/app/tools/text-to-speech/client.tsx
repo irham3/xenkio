@@ -4,6 +4,9 @@ import { useState } from 'react';
 import { useTextToSpeech } from '@/features/text-to-speech/hooks/use-text-to-speech';
 import { useKokoro } from '@/features/text-to-speech/hooks/use-kokoro';
 import { EngineSelector, type SpeechEngine } from '@/features/text-to-speech/components/engine-selector';
+import { VoxVoiceSelector } from '@/features/text-to-speech/components/vox-voice-selector';
+import { useVoxcpm } from '@/features/text-to-speech/hooks/use-voxcpm';
+import { VOXCPM, type VoxVoice } from '@/features/text-to-speech/voxcpm';
 import { KokoroVoiceSelector } from '@/features/text-to-speech/components/kokoro-voice-selector';
 import { KOKORO_MODELS, type KokoroVoice } from '@/features/text-to-speech/kokoro';
 import { DownloadRows } from '@/components/tools/download-rows';
@@ -21,6 +24,7 @@ export default function TextToSpeechClient() {
     const [text, setText] = useState('');
     const [engine, setEngine] = useState<SpeechEngine>('browser');
     const [kokoroVoice, setKokoroVoice] = useState<KokoroVoice>('af_heart');
+    const [voxVoice, setVoxVoice] = useState<VoxVoice>('woman');
     const [language, setLanguage] = useState(DEFAULT_LANGUAGE);
     const [selectedVoice, setSelectedVoice] = useState<SpeechSynthesisVoice | null>(null);
     const [rate, setRate] = useState(DEFAULT_RATE);
@@ -33,15 +37,19 @@ export default function TextToSpeechClient() {
         voice: selectedVoice,
     });
     const kokoro = useKokoro();
+    const vox = useVoxcpm();
     const natural = engine !== 'browser';
-    const downloadId = KOKORO_MODELS[natural ? engine : 'small'].downloadId;
-    const kokoroSaved = useDownloaded(downloadId);
+    const downloadId =
+        engine === 'voxcpm2' ? VOXCPM.downloadId : KOKORO_MODELS[engine === 'browser' ? 'small' : engine].downloadId;
+    const naturalSaved = useDownloaded(downloadId);
     const { voices } = browser;
-    const { isSpeaking, isPaused, error, pause, resume, stop } = natural ? kokoro : browser;
-    const canPlay = text.trim().length > 0 && (!natural || kokoroSaved);
+    const active = engine === 'voxcpm2' ? vox : natural ? kokoro : browser;
+    const { isSpeaking, isPaused, error, pause, resume, stop } = active;
+    const canPlay = text.trim().length > 0 && (!natural || naturalSaved);
 
     const play = () => {
-        if (engine !== 'browser') void kokoro.speak(text, engine, kokoroVoice, rate);
+        if (engine === 'voxcpm2') void vox.speak(text, voxVoice);
+        else if (engine !== 'browser') void kokoro.speak(text, engine, kokoroVoice, rate);
         else browser.speak(text);
     };
 
@@ -76,12 +84,17 @@ export default function TextToSpeechClient() {
                             isPaused={isPaused}
                             isSupported={natural || browser.isSupported}
                             canPlay={canPlay}
-                            isPreparing={natural && kokoro.isPreparing}
+                            isPreparing={natural && (engine === 'voxcpm2' ? vox.isPreparing : kokoro.isPreparing)}
                             onPlay={play}
                             onPause={pause}
                             onResume={resume}
                             onStop={stop}
                         />
+                        {engine === 'voxcpm2' && vox.note && (
+                            <p role="status" className="mt-3 text-sm text-gray-600">
+                                {vox.note}
+                            </p>
+                        )}
                     </div>
                 </div>
 
@@ -91,11 +104,19 @@ export default function TextToSpeechClient() {
                             <EngineSelector value={engine} onChange={handleEngineChange} disabled={isSpeaking} />
                             {natural ? (
                                 <>
-                                    <KokoroVoiceSelector
-                                        value={kokoroVoice}
-                                        onChange={setKokoroVoice}
-                                        disabled={isSpeaking}
-                                    />
+                                    {engine === 'voxcpm2' ? (
+                                        <VoxVoiceSelector
+                                            value={voxVoice}
+                                            onChange={setVoxVoice}
+                                            disabled={isSpeaking}
+                                        />
+                                    ) : (
+                                        <KokoroVoiceSelector
+                                            value={kokoroVoice}
+                                            onChange={setKokoroVoice}
+                                            disabled={isSpeaking}
+                                        />
+                                    )}
                                     <DownloadRows ids={[downloadId]} />
                                 </>
                             ) : (
@@ -117,13 +138,19 @@ export default function TextToSpeechClient() {
                         </div>
 
                         <div className="p-5">
-                            <SpeechSettings
-                                rate={rate}
-                                pitch={pitch}
-                                onRateChange={setRate}
-                                onPitchChange={natural ? undefined : setPitch}
-                                disabled={natural ? isSpeaking : isSpeaking && !isPaused}
-                            />
+                            {engine === 'voxcpm2' ? (
+                                <p className="text-sm text-gray-600">
+                                    This engine has no speed or pitch control. The speech is made at its own pace.
+                                </p>
+                            ) : (
+                                <SpeechSettings
+                                    rate={rate}
+                                    pitch={pitch}
+                                    onRateChange={setRate}
+                                    onPitchChange={natural ? undefined : setPitch}
+                                    disabled={natural ? isSpeaking : isSpeaking && !isPaused}
+                                />
+                            )}
                         </div>
                     </div>
                 </div>

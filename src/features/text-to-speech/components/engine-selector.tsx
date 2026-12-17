@@ -3,8 +3,9 @@
 import { formatDownloadSize } from '@/lib/downloads/format';
 import { useDownloads } from '@/lib/downloads/use-downloads';
 import { KOKORO_MODELS, type KokoroSize } from '../kokoro';
+import { VOXCPM } from '../voxcpm';
 
-export type SpeechEngine = 'browser' | KokoroSize;
+export type SpeechEngine = 'browser' | KokoroSize | 'voxcpm2';
 
 const SIZES = Object.keys(KOKORO_MODELS) as KokoroSize[];
 
@@ -15,7 +16,7 @@ interface EngineSelectorProps {
 }
 
 export function EngineSelector({ value, onChange, disabled }: EngineSelectorProps) {
-    const { items } = useDownloads(SIZES.map((size) => KOKORO_MODELS[size].downloadId));
+    const { items } = useDownloads([...SIZES.map((size) => KOKORO_MODELS[size].downloadId), VOXCPM.downloadId]);
     const engines: { id: SpeechEngine; label: string; detail: string; blocked?: boolean }[] = [
         {
             id: 'browser',
@@ -32,6 +33,14 @@ export function EngineSelector({ value, onChange, disabled }: EngineSelectorProp
                 blocked: Boolean(state?.note),
             };
         }),
+        {
+            id: 'voxcpm2' as const,
+            label: items[VOXCPM.downloadId]
+                ? `${VOXCPM.name} (${formatDownloadSize(items[VOXCPM.downloadId].size)})`
+                : VOXCPM.name,
+            detail: items[VOXCPM.downloadId]?.note ?? VOXCPM.detail,
+            blocked: Boolean(items[VOXCPM.downloadId]?.note),
+        },
     ];
 
     return (

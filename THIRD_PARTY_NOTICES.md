@@ -46,6 +46,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [SlimSAM-77 and Segment Anything ViT-B (Meta AI), ONNX](https://huggingface.co/Xenova/slimsam-77-uniform): Apache-2.0 ([SAM ViT-B](https://huggingface.co/Xenova/sam-vit-base))
 - [Depth Anything V2 Small, ONNX](https://huggingface.co/onnx-community/depth-anything-v2-small): Apache-2.0
 - [Kokoro-82M (hexgrad), ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX): Apache-2.0. Its training audio includes the SIWIS French Speech Synthesis Database ([CC BY 4.0](https://datashare.ed.ac.uk/handle/10283/2353)) and tnc from Koniwa ([CC BY 3.0](https://github.com/koniwa/koniwa)).
+- [VoxCPM2 (OpenBMB), ONNX WebGPU port (danyalmalik)](https://huggingface.co/danyalmalik/VoxCPM2-ONNX-WebGPU): Apache-2.0. Modified: the port converts the weights to 4-bit and 8-bit ONNX, so its speech differs slightly from the original model ([VoxCPM2](https://huggingface.co/openbmb/VoxCPM2)). Its authors forbid impersonation, fraud and disinformation, and ask that speech made with it be labelled as AI-made.
 - [o200k_base and cl100k_base encodings (OpenAI tiktoken)](https://github.com/openai/tiktoken): MIT
 - [DeepSeek R1 tokenizer](https://huggingface.co/deepseek-ai/DeepSeek-R1): MIT
 - [Phi-4 tokenizer (Microsoft)](https://huggingface.co/microsoft/phi-4): MIT

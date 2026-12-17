@@ -18,6 +18,7 @@ import { ERASE_MODELS } from '@/features/object-eraser/constants';
 import type { EraseModelId } from '@/features/object-eraser/types';
 import { MEETING_REPOS } from '@/features/meeting-notes/lib/models';
 import { KOKORO_MODELS, KOKORO_REPO, KOKORO_VOICES, type KokoroSize } from '@/features/text-to-speech/kokoro';
+import { VOXCPM, VOXCPM_REPO, VOXCPM_REVISION } from '@/features/text-to-speech/voxcpm';
 import { MODEL_LIST as MUSIC_MODELS, musicDownloadId, STEM_MODEL_LIST } from '@/features/music-remover/constants';
 import type { ModelSpec as MusicModel } from '@/features/music-remover/types';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr-languages';
@@ -309,6 +310,25 @@ const kokoro = (size: KokoroSize): DownloadItem => {
     };
 };
 
+const voxcpm = (): DownloadItem => ({
+    id: VOXCPM.downloadId,
+    name: VOXCPM.name,
+    purpose: 'Reads text aloud in 30 languages, Indonesian included',
+    group: 'Video and audio',
+    unavailable: needsWebGpu,
+    files: () => [
+        ...huggingFace(
+            VOXCPM_REPO,
+            VOXCPM_REVISION,
+            [...VOXCPM.textFiles, ...Object.values(VOXCPM.graphs)].map(([file, bytes]): [string, number] => [
+                file,
+                bytes,
+            ]),
+        ),
+        ...MUSIC_RUNTIME,
+    ],
+});
+
 const nameModel = (model: NameModel, files: [string, number][]): DownloadItem => ({
     id: model.downloadId,
     name: model.label,
@@ -590,6 +610,7 @@ export const DOWNLOADS: DownloadItem[] = [
     ...STEM_MODEL_LIST.map((model) => musicRemover(model, 'stem splitting')),
     kokoro('small'),
     kokoro('full'),
+    voxcpm(),
     ...NAME_DOWNLOADS,
     ...TRANSLATION_MODELS.map((model): DownloadItem => ({
         id: model.downloadId,

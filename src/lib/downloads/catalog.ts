@@ -14,6 +14,8 @@ import type { BgModelId } from '@/features/background-remover/types';
 import { YUNET_URL } from '@/features/face-anonymizer/lib/model';
 import { UPSCALE_MODELS } from '@/features/image-upscaler/constants';
 import type { UpscaleModelId } from '@/features/image-upscaler/types';
+import { FIX_ORDER, FIXES } from '@/features/photo-fix/constants';
+import type { FixId } from '@/features/photo-fix/types';
 import { ERASE_MODELS } from '@/features/object-eraser/constants';
 import type { EraseModelId } from '@/features/object-eraser/types';
 import { MEETING_REPOS } from '@/features/meeting-notes/lib/models';
@@ -235,6 +237,17 @@ const slowMotion = (modelId: SlowMotionModelId): DownloadItem => {
         purpose: 'Draws the frames in between for slow motion and smoother video',
         group: 'Video and audio',
         files: () => [{ url: model.url, bytes: model.bytes }, ...ORT_RUNTIME],
+    };
+};
+
+const photoFix = (fixId: FixId): DownloadItem => {
+    const fix = FIXES[fixId];
+    return {
+        id: fix.downloadId,
+        name: `${fix.label} photo fix model`,
+        purpose: fix.hint,
+        group: 'Pictures',
+        files: () => [{ url: fix.url, bytes: fix.bytes }, ...MUSIC_RUNTIME],
     };
 };
 
@@ -549,6 +562,7 @@ export const DOWNLOADS: DownloadItem[] = [
     upscale('faithful'),
     erase('best'),
     erase('quick'),
+    ...FIX_ORDER.map(photoFix),
     {
         id: 'face',
         name: 'Face finder',

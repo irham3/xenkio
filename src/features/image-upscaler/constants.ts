@@ -16,7 +16,8 @@ export interface UpscaleModel {
  * Measured on six test crops (photo, face, screenshot, illustration, low light, JPEG at quality 40), downscaled ×4 and
  * upscaled back; the PR that added this tool lists the table. Photo was the best perceptual score (LPIPS) per
  * megabyte and is the only one that cleans noise; Faithful had the best PSNR and SSIM on five of six; Anime kept
- * text and line art the crispest.
+ * line art the crispest. Rechecked 2026-12-17 on small UI text at ×2: Faithful kept every letter readable (SSIM 0.95
+ * against 0.87 for bicubic), while Photo and Anime drew crisp but misshapen letters.
  */
 export const UPSCALE_MODELS: Record<UpscaleModelId, UpscaleModel> = {
     photo: {
@@ -29,14 +30,14 @@ export const UPSCALE_MODELS: Record<UpscaleModelId, UpscaleModel> = {
     },
     anime: {
         label: 'Anime and line art',
-        hint: 'Clean, crisp edges for drawings, comics and screenshots',
+        hint: 'Clean, crisp edges for drawings and comics. Can misshape small text',
         // Real-ESRGAN x4plus anime 6B (BSD-3), converted by scripts/upscaler-models/export.py.
         url: '/models/upscaler/realesrgan-x4plus-anime-6b.fp16.onnx',
         bytes: 9_019_168,
     },
     faithful: {
         label: 'Faithful',
-        hint: 'Closest to the original, natural faces, no invented detail. Slower; best on clean photos',
+        hint: 'Closest to the original: natural faces, readable text, no invented detail. Slower; best on clean photos and screenshots',
         // RealPLKSR x4 (MIT, dslisleedh/PLKSR) from darktable's ONNX export, converted by scripts/upscaler-models/export.py. Fixed 256 × 256 input.
         url: '/models/upscaler/realplksr-x4.fp16.onnx',
         bytes: 14_980_195,

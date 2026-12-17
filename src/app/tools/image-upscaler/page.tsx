@@ -48,7 +48,7 @@ export default function ImageUpscalerPage() {
                 questions={[
                     {
                         question: 'Which model should I pick?',
-                        answer: 'Photo (Real-ESRGAN general) is quick and cleans noise and JPEG blocks; it is the default. Anime and line art (Real-ESRGAN anime 6B) keeps drawn edges and text crisp. Faithful (RealPLKSR) stays closest to the original and keeps faces natural, but it is slower and does not remove noise.',
+                        answer: 'Photo (Real-ESRGAN general) is quick and cleans noise and JPEG blocks; it is the default. Anime and line art (Real-ESRGAN anime 6B) keeps drawn edges crisp, but it can misshape small text. Faithful (RealPLKSR) stays closest to the original, keeps faces natural and small text readable, so use it for screenshots; it is slower and does not remove noise.',
                     },
                     {
                         question: 'Is it better than resizing in an image editor?',

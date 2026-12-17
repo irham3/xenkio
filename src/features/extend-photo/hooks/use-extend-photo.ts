@@ -6,7 +6,8 @@ import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { whenCachingReady } from '@/lib/service-worker';
 import { context2d, createCanvas, exportCanvas, isMemoryError, TOO_LARGE, type OutputFormat } from '@/lib/canvas-image';
 import { DETAILS, EXTEND_MODEL, MAX_OUTPUT_PIXELS } from '../constants';
-import type { Detail, Sides, WorkCanvas, WorkerRequest, WorkerResponse } from '../types';
+import type { Detail, Sides, WorkCanvas } from '../types';
+import { createFillClient } from '../lib/fill-client';
 import { guideScale, outputSize, stepsFor, stretchEdges, workScale } from '../lib/plan';
 
 export interface Source {
@@ -124,9 +125,8 @@ export function useExtendPhoto() {
     const [saved, setSaved] = useState(false);
     const [error, setError] = useState('');
     const modelReady = useDownloaded(`erase-${EXTEND_MODEL}`);
-    const workerRef = useRef<Worker | null>(null);
+    const [client] = useState(createFillClient);
     const abortRef = useRef<(() => void) | null>(null);
-    const nextId = useRef(0);
 
     const sourceUrl = source?.url;
     useEffect(
@@ -145,11 +145,7 @@ export function useExtendPhoto() {
         [result],
     );
 
-    const stopWorker = useCallback(() => {
-        workerRef.current?.terminate();
-        workerRef.current = null;
-    }, []);
-    useEffect(() => stopWorker, [stopWorker]);
+    useEffect(() => client.stop, [client]);
     const cancel = useCallback(() => abortRef.current?.(), []);
 
     const adopt = useCallback(async (canvas: HTMLCanvasElement, name: string) => {
@@ -183,37 +179,6 @@ export function useExtendPhoto() {
         if (result && source) void adopt(result.canvas, source.name);
     };
 
-    const run = (request: WorkerRequest, signal: AbortSignal, onProgress: (done: number) => void) =>
-        new Promise<ArrayBuffer>((resolve, reject) => {
-            const worker = (workerRef.current ??= new Worker(new URL('../lib/extend.worker.ts', import.meta.url), {
-                type: 'module',
-            }));
-            const abort = () => {
-                stopWorker();
-                reject(signal.reason);
-            };
-            signal.addEventListener('abort', abort, { once: true });
-            const settle = (finish: () => void) => {
-                signal.removeEventListener('abort', abort);
-                finish();
-            };
-            worker.onerror = () =>
-                settle(() => {
-                    stopWorker();
-                    reject(new Error('Extending stopped. Close other tabs and try again.'));
-                });
-            worker.onmessage = ({ data }: MessageEvent<WorkerResponse>) => {
-                if (data.id !== request.id) return;
-                if (data.type === 'download') {
-                    setActivity((a) => a && { ...a, download: { loaded: data.loaded, total: data.total } });
-                } else if (data.type === 'progress') onProgress(data.done);
-                else if (data.type === 'done') settle(() => resolve(data.pixels));
-                else settle(() => reject(new Error(data.message)));
-            };
-            const { fine, coarse } = request;
-            worker.postMessage(request, [fine.pixels, fine.known, coarse.pixels, coarse.known]);
-        });
-
     const extend = async (sides: Sides) => {
         if (!source || activity) return;
         const size = outputSize(source.width, source.height, sides);
@@ -236,11 +201,14 @@ export function useExtendPhoto() {
                 const scale = workScale(next.width, next.height, DETAILS[detail].longSide);
                 const fine = workCanvas(picture, step, scale);
                 const coarse = workCanvas(picture, step, guideScale(next.width, next.height));
-                const answer = await run(
-                    { type: 'extend', id: nextId.current++, fine: fine.work, coarse: coarse.work },
+                const answer = await client.run(
+                    { type: 'extend', model: EXTEND_MODEL, fine: fine.work, coarse: coarse.work },
                     controller.signal,
-                    (done) =>
-                        setActivity({ done: (index + done) / steps.length, step: index + 1, steps: steps.length }),
+                    {
+                        download: (loaded, total) => setActivity((a) => a && { ...a, download: { loaded, total } }),
+                        progress: (done) =>
+                            setActivity({ done: (index + done) / steps.length, step: index + 1, steps: steps.length }),
+                    },
                 );
                 const { width, height } = fine.work;
                 context2d(fine.canvas).putImageData(new ImageData(new Uint8ClampedArray(answer), width, height), 0, 0);

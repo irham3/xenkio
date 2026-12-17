@@ -1,3 +1,5 @@
+import type { EraseModelId } from '@/features/object-eraser/types';
+
 /** Pixels added on each side of the picture, at its full size. */
 export interface Sides {
     left: number;
@@ -25,6 +27,7 @@ export interface WorkCanvas {
 export type WorkerRequest = {
     type: 'extend';
     id: number;
+    model: EraseModelId;
     /** The canvas filled at the chosen detail. */
     fine: WorkCanvas;
     /** The same canvas small enough for one model square, filled first as a rough guide. */

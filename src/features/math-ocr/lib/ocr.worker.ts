@@ -1,6 +1,6 @@
 import type { InferenceSession } from 'onnxruntime-web';
 import { IMAGE_SIZE, MATH_MODELS, mathModelUrls, type MathModelId } from './models';
-import { decodeTokens } from './tokens';
+import { decodeTokens, loopStart } from './tokens';
 
 const END_TOKEN = 2;
 const MAX_TOKENS = 512;
@@ -75,6 +75,11 @@ async function read({ model, pixels }: ReadRequest): Promise<string> {
         if (best === END_TOKEN) break;
         ids.push(best);
         post({ tokens: ids.length - 1 });
+        const keep = loopStart(ids);
+        if (keep !== null) {
+            ids.length = keep;
+            break;
+        }
     }
     return decodeTokens(vocabulary, ids.slice(1));
 }

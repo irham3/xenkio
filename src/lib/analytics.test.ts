@@ -18,12 +18,16 @@ describe('analytics replay and errors', () => {
             uuid: '2',
             event: '$exception',
             properties: {
-                $snapshot_data: [{ type: 4, data: { href: 'https://xenkio.com/tools/timer?label=Sam' } }],
+                $snapshot_data: [
+                    { type: 4, data: { href: 'https://xenkio.com/tools/timer?label=Sam' } },
+                    { type: 5, data: { tag: '$pageview', payload: { href: 'https://xenkio.com/tools/timer#Sam' } } },
+                ],
                 $exception_list: [{ type: 'TypeError', value: 'cannot read secret.pdf' }],
             },
         });
         expect(sent?.properties.$snapshot_data).toEqual([
             { type: 4, data: { href: 'https://xenkio.com/tools/timer' } },
+            { type: 5, data: { tag: '$pageview', payload: { href: 'https://xenkio.com/tools/timer' } } },
         ]);
         expect(sent?.properties.$exception_list).toEqual([{ type: 'TypeError', value: 'TypeError' }]);
     });

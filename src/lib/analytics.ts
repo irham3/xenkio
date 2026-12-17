@@ -12,8 +12,9 @@ const optedOut = () => 'globalPrivacyControl' in navigator && navigator.globalPr
 /** Where text, previews and file names come from the visitor: the tool workspace and dialogs over it. */
 const PRIVATE_AREAS = ['.tool-body', '[role="dialog"]'];
 
-/** rrweb's meta event, which carries the page URL of a replay. */
+/** rrweb's meta and custom events, which carry the page URL of a replay. */
 const RRWEB_META = 4;
+const RRWEB_CUSTOM = 5;
 
 let client: Promise<PostHog> | undefined;
 
@@ -43,14 +44,15 @@ function stripUrls(props?: Properties): Properties | undefined {
     return props && (stripDeep(props) as Properties);
 }
 
-/** A replay is too large to walk, and only its meta events hold the page URL. */
+/** A replay is too large to walk, and only its meta and custom events hold page URLs. */
 function stripSnapshots(data: unknown): unknown {
     if (!Array.isArray(data)) return data;
-    return data.map((item) =>
-        isRecord(item) && item.type === RRWEB_META && isRecord(item.data)
-            ? { ...item, data: { ...item.data, href: stripUrl(item.data.href) } }
-            : item,
-    );
+    return data.map((item) => {
+        if (!isRecord(item) || !isRecord(item.data)) return item;
+        if (item.type === RRWEB_META) return { ...item, data: { ...item.data, href: stripUrl(item.data.href) } };
+        if (item.type === RRWEB_CUSTOM) return { ...item, data: stripDeep(item.data) };
+        return item;
+    });
 }
 
 /** Error messages can quote file names or typed text, so only the error type and stack are kept. */

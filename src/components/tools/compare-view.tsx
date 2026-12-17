@@ -37,7 +37,8 @@ interface CompareViewProps {
     checkerboard?: boolean;
 }
 
-const CHECKERBOARD: CSSProperties = {
+/** The pattern that marks transparent or empty pixels. */
+export const CHECKERBOARD: CSSProperties = {
     backgroundColor: 'var(--color-surface)',
     backgroundImage:
         'linear-gradient(45deg, var(--color-gray-200) 25%, transparent 25%), linear-gradient(-45deg, var(--color-gray-200) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--color-gray-200) 75%), linear-gradient(-45deg, transparent 75%, var(--color-gray-200) 75%)',

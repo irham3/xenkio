@@ -50,6 +50,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'click-to-cut',
                 'image-upscaler',
                 'object-eraser',
+                'extend-photo',
                 'image-compressor',
                 'image-converter',
                 'image-cropper',

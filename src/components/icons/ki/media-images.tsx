@@ -62,6 +62,13 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Shape d="M27 38L33 32L38 37L35 41H30Z" />
         </>
     ),
+    'extend-photo': () => (
+        <>
+            <Box x={6} y={6} w={36} h={36} rx={4} o={0.35} />
+            <Box x={14} y={14} w={20} h={20} rx={2} />
+            <Line d="M8 24H12M36 24H40M24 8V12M24 36V40" w={2.4} o={0.8} />
+        </>
+    ),
     'image-compressor': (k) => (
         <>
             <Box x={13} y={13} w={22} h={22} rx={4} />

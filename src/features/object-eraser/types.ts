@@ -1,5 +1,5 @@
 export type EraseModelId = 'best' | 'quick';
-export type OutputFormat = 'image/png' | 'image/webp' | 'image/jpeg';
+export type { OutputFormat } from '@/lib/canvas-image';
 
 export interface Point {
     x: number;

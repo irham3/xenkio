@@ -103,6 +103,15 @@ function blocks(lines: Line[]): Line[][] {
     return found;
 }
 
+/** A bullet, a dash, or a letter or number with a full stop or bracket: what starts a list item. */
+const LIST_MARKER = /^(?:[•●○◦▪■‣–—-]|\(?[a-z0-9]{1,2}[.)])$/i;
+
+/** A marker in the first column with text beside it is a list, however neatly the two line up. */
+function isList(lines: Line[]): boolean {
+    const rows = lines.filter((line) => line.items.length > 1);
+    return rows.length > 0 && rows.every((line) => LIST_MARKER.test(line.items[0].text));
+}
+
 /** The middles of the vertical gaps that nearly every line leaves open. */
 export function findSplits(lines: Line[]): number[] {
     const items = lines.flatMap((line) => line.items);
@@ -144,6 +153,7 @@ export function findTables(pages: PageText[]): Table[] {
     for (const page of pages) {
         const found = blocks(toLines(page.items));
         found.forEach((lines, index) => {
+            if (isList(lines)) return;
             const splits = findSplits(lines);
             if (splits.length === 0) return;
             if (index === 0 && open && columnsMatch(open.splits, splits)) {

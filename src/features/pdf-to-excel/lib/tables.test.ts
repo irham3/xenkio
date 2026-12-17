@@ -16,6 +16,20 @@ const page = (number: number, rows: string[][], extra: TextItem[] = []): PageTex
 });
 
 describe('PDF tables', () => {
+    it('does not offer a bullet or lettered list as a table', () => {
+        const bullets = [
+            ['●', 'The first recommendation is long enough to wrap'],
+            ['', 'onto a second line.'],
+            ['●', 'The second recommendation.'],
+        ];
+        const lettered = [
+            ['a.', 'First finding'],
+            ['b.', 'Second finding'],
+        ];
+
+        expect(findTables([page(1, bullets), page(2, lettered)])).toEqual([]);
+    });
+
     it('finds columns, keeps empty cells and leaves the title out', () => {
         const rows = [
             ['Item', 'Qty', 'Price'],

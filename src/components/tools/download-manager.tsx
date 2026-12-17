@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { DownloadSimple, Trash } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { HttpsNotice } from '@/components/tools/https-notice';
+import { DOWNLOADS_SECTION_ID } from '@/components/tools/models-context';
 import { Button } from '@/components/ui/button';
 import { downloads } from '@/lib/downloads';
 import { DOWNLOAD_GROUPS, DOWNLOADS } from '@/lib/downloads/catalog';
@@ -19,6 +20,7 @@ export function DownloadManager() {
     const { items, used } = useDownloads(ALL_IDS);
     const [running, setRunning] = useState(false);
     const [others, setOthers] = useState({ count: 0, bytes: 0 });
+    const [free, setFree] = useState<number | null>(null);
     const missing = ALL_IDS.filter((id) => items[id]?.status === 'missing');
     const saved = REMOVABLE_IDS.some((id) => items[id]?.removable);
 
@@ -27,6 +29,10 @@ export function DownloadManager() {
         void downloads.unlisted().then((files) => {
             if (!active) return;
             setOthers({ count: files.length, bytes: files.reduce((total, file) => total + file.bytes, 0) });
+        });
+        // The browser's own estimate; some browsers have none, and then nothing is shown.
+        void navigator.storage?.estimate?.().then(({ quota, usage }) => {
+            if (active && quota !== undefined) setFree(Math.max(0, quota - (usage ?? 0)));
         });
         return () => {
             active = false;
@@ -50,7 +56,11 @@ export function DownloadManager() {
     };
 
     return (
-        <section aria-labelledby="downloads-title" className="panel flex flex-col gap-6 p-5 sm:p-6">
+        <section
+            id={DOWNLOADS_SECTION_ID}
+            aria-labelledby="downloads-title"
+            className="panel flex scroll-mt-24 flex-col gap-6 p-5 sm:p-6"
+        >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="max-w-xl">
                     <h2 id="downloads-title" className="text-lg font-semibold text-ink">
@@ -63,6 +73,9 @@ export function DownloadManager() {
                     <p className="mt-2 text-sm font-medium text-ink" role="status">
                         {used + others.bytes === 0 ? 'Nothing' : formatDownloadSize(used + others.bytes)} saved in this
                         browser
+                        {free !== null && (
+                            <span className="font-normal text-gray-600">, about {formatDownloadSize(free)} free</span>
+                        )}
                     </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">

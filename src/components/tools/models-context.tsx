@@ -2,6 +2,9 @@
 
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useState } from 'react';
 
+/** The section of My desk that lists every download. */
+export const DOWNLOADS_SECTION_ID = 'downloads';
+
 export const MODELS_PANEL_ID = 'tool-models';
 
 interface ModelsContextValue {

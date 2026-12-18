@@ -139,6 +139,14 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M24 8V40" w={3} c={k} />
         </>
     ),
+    'auto-trim': (k) => (
+        <>
+            <Box x={4} y={13} w={10} h={22} rx={3} o={0.35} />
+            <Box x={19} y={13} w={10} h={22} rx={3} />
+            <Box x={34} y={13} w={10} h={22} rx={3} o={0.35} />
+            <Line d="M17 41H31" w={3} c={k} />
+        </>
+    ),
     'slow-motion': (k) => (
         <>
             <Box x={4} y={13} w={11} h={22} rx={3} />

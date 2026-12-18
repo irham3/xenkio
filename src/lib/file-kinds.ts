@@ -45,6 +45,7 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
         'reverb-echo',
         'add-subtitles-to-video',
         'jump-cut',
+        'auto-trim',
         'slow-motion',
         'speech-to-text',
         'video-telemetry-map',

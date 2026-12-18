@@ -10,14 +10,17 @@ describe('colour in Lab', () => {
         expect(Array.from(input, (v) => Math.round(v * 255))).toEqual([127, 127, 127]);
     });
 
-    it('puts a colour back onto the lightness of the original', () => {
-        // The Lab colour of pure red (D65) on a grey of the same lightness.
-        const ab = Float32Array.of(80.09, 67.2);
-        const out = addColour(pixel(127, 127, 127, 200), 1, 1, { ab, side: 1 }, 1);
-        expect(Math.abs(out[0] - 255)).toBeLessThanOrEqual(2);
-        expect(out[1]).toBeLessThanOrEqual(2);
-        expect(out[2]).toBeLessThanOrEqual(2);
+    it('puts a gentle colour back onto the lightness of the original', () => {
+        // Skin-like a and b on a light grey: kept, and transparency with it.
+        const out = addColour(pixel(200, 200, 200, 200), 1, 1, { ab: Float32Array.of(8, 12), side: 1 }, 1);
+        expect(out[0] - out[2]).toBeGreaterThan(10);
         expect(out[3]).toBe(200);
+    });
+
+    it('keeps a dark area close to grey however bold the guess', () => {
+        // The purple the model painted on a black headscarf.
+        const [r, g, b] = addColour(pixel(50, 50, 50), 1, 1, { ab: Float32Array.of(30, -31), side: 1 }, 1);
+        expect(Math.max(r, g, b) - Math.min(r, g, b)).toBeLessThanOrEqual(4);
     });
 
     it('leaves the grey picture at strength 0', () => {

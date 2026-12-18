@@ -23,7 +23,12 @@ export interface Result {
     model: ColorModelId;
     device: Device;
     seconds: number;
+    /** The colour strength this version was last mixed at. */
+    strength: number;
 }
+
+/** One version per model that has coloured the current picture. */
+export type Versions = Partial<Record<ColorModelId, Result>>;
 
 export interface Activity {
     download?: { loaded: number; total: number };
@@ -71,7 +76,9 @@ export function useColorizePhoto() {
     const [source, setSource] = useState<Source | null>(null);
     const [model, setModel] = useState<ColorModelId>('tiny');
     const [activity, setActivity] = useState<Activity | null>(null);
-    const [result, setResult] = useState<Result | null>(null);
+    const [versions, setVersions] = useState<Versions>({});
+    const [shown, setShown] = useState<ColorModelId | null>(null);
+    const result = shown ? (versions[shown] ?? null) : null;
     const [strength, setStrengthState] = useState(1);
     const [tinting, setTinting] = useState(false);
     const [saved, setSaved] = useState(false);
@@ -79,6 +86,7 @@ export function useColorizePhoto() {
     const workerRef = useRef<Worker | null>(null);
     const abortRef = useRef<(() => void) | null>(null);
     const nextId = useRef(0);
+    const pictureKey = useRef(0);
     const wantedStrength = useRef(1);
     const tintBusy = useRef(false);
 
@@ -92,13 +100,14 @@ export function useColorizePhoto() {
         },
         [sourceUrl],
     );
-    const resultUrl = result?.url;
-    useEffect(
-        () => () => {
-            if (resultUrl) URL.revokeObjectURL(resultUrl);
-        },
-        [resultUrl],
-    );
+    // Each version's picture URL is let go once it is replaced or the picture changes.
+    const versionUrls = useRef(new Set<string>());
+    useEffect(() => {
+        const now = new Set(Object.values(versions).map((version) => version.url));
+        for (const url of versionUrls.current) if (!now.has(url)) URL.revokeObjectURL(url);
+        versionUrls.current = now;
+    }, [versions]);
+    useEffect(() => () => versionUrls.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
     /** Requests waiting for the worker, by id. One message handler serves them all. */
     const pending = useRef(new Map<number, { resolve: (done: Done) => void; reject: (problem: Error) => void }>());
@@ -175,7 +184,9 @@ export function useColorizePhoto() {
                 const canvas = await openImage(file);
                 const url = await toUrl(canvas);
                 setSource({ name: file.name, file, width: canvas.width, height: canvas.height, url });
-                setResult(null);
+                pictureKey.current++;
+                setVersions({});
+                setShown(null);
                 setStrengthState(1);
                 wantedStrength.current = 1;
                 setSaved(false);
@@ -197,18 +208,26 @@ export function useColorizePhoto() {
             // A retry must not fetch a model that was removed or never downloaded.
             await assertDownloaded(COLOR_MODELS[model].downloadId);
             await whenCachingReady();
+            const target = wantedStrength.current;
             const done = await send(
-                { type: 'run', id: nextId.current++, image: source.file, model, strength },
+                {
+                    type: 'run',
+                    id: nextId.current++,
+                    image: source.file,
+                    picture: pictureKey.current,
+                    model,
+                    strength: target,
+                },
                 controller.signal,
             );
             const canvas = toCanvas(done);
-            setResult({
-                canvas,
-                url: await toUrl(canvas),
-                model,
-                device: done.device,
-                seconds: (performance.now() - started) / 1000,
-            });
+            const url = await toUrl(canvas);
+            const seconds = (performance.now() - started) / 1000;
+            setVersions((now) => ({
+                ...now,
+                [model]: { canvas, url, model, device: done.device, seconds, strength: target },
+            }));
+            setShown(model);
             setSaved(false);
         } catch (problem) {
             if (!controller.signal.aborted) setError(problemText(problem, 'Adding colour failed. Try again.'));
@@ -218,22 +237,23 @@ export function useColorizePhoto() {
         }
     };
 
-    /** A new strength mixes the colours already found again; the model does not run. */
-    const setStrength = async (value: number) => {
-        setStrengthState(value);
-        wantedStrength.current = value;
+    /** Mixes one version again at the wanted strength; the model does not run. */
+    const retint = async (version: ColorModelId) => {
         // Strengths chosen while one is being mixed collapse into the latest.
-        if (!result || tintBusy.current) return;
+        if (tintBusy.current) return;
         tintBusy.current = true;
         setTinting(true);
         try {
             for (;;) {
                 const target = wantedStrength.current;
-                const done = await send({ type: 'tint', id: nextId.current++, strength: target });
+                const done = await send({ type: 'tint', id: nextId.current++, model: version, strength: target });
                 if (wantedStrength.current !== target) continue;
                 const canvas = toCanvas(done);
                 const url = await toUrl(canvas);
-                setResult((now) => now && { ...now, canvas, url });
+                setVersions((now) => {
+                    const old = now[version];
+                    return old ? { ...now, [version]: { ...old, canvas, url, strength: target } } : now;
+                });
                 setSaved(false);
                 break;
             }
@@ -243,6 +263,21 @@ export function useColorizePhoto() {
             tintBusy.current = false;
             setTinting(false);
         }
+    };
+
+    const setStrength = async (value: number) => {
+        setStrengthState(value);
+        wantedStrength.current = value;
+        if (shown && versions[shown]) await retint(shown);
+    };
+
+    /** Shows another version, mixed at the current strength. */
+    const showVersion = async (version: ColorModelId) => {
+        const chosen = versions[version];
+        if (!chosen || tintBusy.current) return;
+        setShown(version);
+        setSaved(false);
+        if (chosen.strength !== wantedStrength.current) await retint(version);
     };
 
     const exportImage = (format: OutputFormat, quality: number) => {
@@ -260,6 +295,8 @@ export function useColorizePhoto() {
         cancel,
         colorize,
         result,
+        versions,
+        showVersion,
         strength,
         setStrength,
         tinting,

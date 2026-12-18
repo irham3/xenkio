@@ -4,7 +4,7 @@ import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 const DESCRIPTION =
-    'Fix closed eyes in a group photo: take open eyes, a smile or a whole face from another shot of the same people. Free, in your browser, no upload.';
+    'Fix closed eyes in a photo: take open eyes, a smile or a whole face from another shot, or open the eyes from the one photo. Free, in your browser, no upload.';
 
 export const metadata: Metadata = {
     title: 'Fix Closed Eyes in a Photo: Swap in Open Eyes From Another Shot',
@@ -31,6 +31,7 @@ export default function FixClosedEyesPage() {
             features={[
                 'Finds faces with closed eyes and suggests open eyes from another shot',
                 'Take the eyes, the mouth or the whole face',
+                'No other shot? Open the eyes from the one photo with LivePortrait',
                 'Faces are lined up on 478 points and matched to the light of the photo',
                 'Works on group photos, one face at a time',
                 'Full resolution, up to 40 megapixels. Save JPEG, PNG or WebP',
@@ -40,11 +41,11 @@ export default function FixClosedEyesPage() {
         >
             <ToolGuide
                 title="How does fixing closed eyes work?"
-                summary="Choose the photo you want to keep and add one or more other shots of the same people, such as a burst or a photo taken a second later. A MediaPipe face model finds 478 points on every face. Faces with closed eyes are marked, and the same person's open eyes from another shot are picked for you. The chosen part is lined up on the face points, its brightness is matched to the photo and it is blended in at a soft edge. The model downloads once, about 19 MB, and everything runs in your browser."
+                summary="Choose the photo you want to keep and add one or more other shots of the same people, such as a burst or a photo taken a second later. A MediaPipe face model finds 478 points on every face. Faces with closed eyes are marked, and the same person's open eyes from another shot are picked for you. The chosen part is lined up on the face points, its brightness is matched to the photo and it is blended in at a soft edge. With no other shot, LivePortrait opens the eyes from the photo alone: it reads the face, moves its eyelids and draws the open eyes, which are then blended in the same way. The face model downloads once, about 19 MB, and the eye-opening models about 310 MB. Everything runs in your browser."
                 questions={[
                     {
                         question: 'Can it open the eyes with only one photo?',
-                        answer: 'No. Open eyes are taken from another photo of the same person, because a closed eye has no iris in the picture to show. The other photo does not have to be from the same moment, but the closer the angle and light, the better the result.',
+                        answer: 'Yes. Without another shot, choose Open eyes under the photo. A closed eye has no iris in the picture, so the model draws one: the shape usually looks natural, but the eye colour is a guess. Check the result, and use another shot of the same person when you have one, because real eyes are always the better match.',
                     },
                     {
                         question: 'What if it picks the wrong person?',

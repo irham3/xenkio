@@ -135,6 +135,13 @@ const MODELS: Credit[] = [
         note: 'Modified: the published DDColor-T and DDColor-L weights exported to 16-bit ONNX for WebGPU, with normalisation kept at 32-bit. Trained on ImageNet.',
         also: { label: 'DDColor (ICCV 2023)', url: 'https://arxiv.org/abs/2212.11613' },
     },
+    {
+        name: 'LivePortrait (Kuaishou Visual Generation and Interaction Center), ONNX',
+        licence: 'MIT',
+        url: gh('KlingAIResearch/LivePortrait'),
+        note: 'Modified: the FasterLivePortrait ONNX exports by warmshao (MIT), with the warper\'s 5D GridSample rewritten as 4D for WebGPU and the warper and motion models stored as 16-bit. The InsightFace models LivePortrait uses are not included.',
+        also: { label: 'FasterLivePortrait ONNX', url: hf('warmshao/FasterLivePortrait') },
+    },
     { name: 'YuNet (Shiqi Yu, OpenCV Zoo)', licence: 'MIT', url: hf('opencv/face_detection_yunet') },
     {
         name: 'SlimSAM-77 and Segment Anything ViT-B (Meta AI), ONNX',

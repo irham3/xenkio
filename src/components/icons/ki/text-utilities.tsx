@@ -22,6 +22,13 @@ export const textGlyphs: Record<string, Glyph> = {
             <Line d="M27 32H36" c={k} w={3.4} />
         </>
     ),
+    'writing-assist': (k) => (
+        <>
+            <Line d="M8 12H30M8 20H24M8 28H16" w={3.4} o={0.55} />
+            <Line d="M20 40L22 33L37 18L42 23L27 38Z" w={3.4} />
+            <Line d="M33 22L38 27" c={k} w={3.4} />
+        </>
+    ),
     teleprompter: (k) => (
         <>
             <Line d="M17 7H36M17 14H40" w={3.4} o={0.35} />

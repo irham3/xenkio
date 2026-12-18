@@ -6,7 +6,7 @@ export type EngineRequest =
     | { type: 'load'; spec: ModelSpec }
     | { type: 'asr'; audio: Float32Array; language: string; timestamps?: boolean }
     | { type: 'embed'; audio: Float32Array }
-    | { type: 'generate'; prompt: string; maxTokens: number };
+    | { type: 'generate'; prompt: string; maxTokens: number; repetitionPenalty: number };
 
 export type EngineResponse =
     | { type: 'progress'; file: string; loaded: number; total: number }
@@ -89,7 +89,7 @@ async function load(spec: ModelSpec): Promise<Run> {
         const output = await generator([{ role: 'user', content }], {
             max_new_tokens: request.maxTokens,
             do_sample: false,
-            repetition_penalty: 1.15,
+            repetition_penalty: request.repetitionPenalty,
             streamer,
         });
         const first = Array.isArray(output[0]) ? output[0][0] : output[0];

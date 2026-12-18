@@ -467,8 +467,8 @@ const MEETING_DOWNLOADS: DownloadItem[] = [
     },
     {
         id: 'notes-qwen',
-        name: 'Light notes model',
-        purpose: 'Qwen3 0.6B: writes short meeting notes',
+        name: 'Light text model',
+        purpose: 'Qwen3 0.6B: short meeting notes and Writing Assist',
         group: 'Documents and data',
         unavailable: needsWebGpu,
         files: (device) =>
@@ -482,7 +482,7 @@ const MEETING_DOWNLOADS: DownloadItem[] = [
     },
     {
         id: 'notes-gemma',
-        name: 'Balanced notes model',
+        name: 'Balanced text model',
         purpose: 'Gemma 3 1B: meeting notes, better Indonesian',
         group: 'Documents and data',
         unavailable: needsWebGpu,
@@ -498,8 +498,8 @@ const MEETING_DOWNLOADS: DownloadItem[] = [
     },
     {
         id: 'notes-qwen-large',
-        name: 'Best notes model',
-        purpose: 'Qwen3 4B: the most reliable meeting notes, needs a recent GPU',
+        name: 'Best text model',
+        purpose: 'Qwen3 4B: the most reliable notes and rewrites, needs a recent GPU',
         group: 'Documents and data',
         unavailable: (device) => (device.gpu && device.f16 ? null : 'Needs a recent GPU with WebGPU'),
         files: () =>

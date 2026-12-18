@@ -9,10 +9,22 @@ export interface Engine {
     /** The same with the time of each phrase, for audio holding several sentences. */
     transcribeTimed(audio: Float32Array, language: string): Promise<TimedText[]>;
     embed(audio: Float32Array): Promise<Float32Array>;
-    generate(prompt: string, maxTokens: number, onToken: (text: string) => void): Promise<string>;
+    /**
+     * Writes a reply. `repetitionPenalty` above 1 keeps the model from repeating itself, which notes need; a
+     * rewrite has to reuse the words of its text and keeps it at 1.
+     */
+    generate(
+        prompt: string,
+        maxTokens: number,
+        onToken: (text: string) => void,
+        repetitionPenalty?: number,
+    ): Promise<string>;
     /** Stops the worker and frees its memory. A call still waiting is rejected. */
     dispose(): void;
 }
+
+/** Small models loop on the same line in long notes without it. */
+const NOTES_REPETITION_PENALTY = 1.15;
 
 function explain(message: string): string {
     // A bare number is how the runtime reports that it ran out of memory.
@@ -86,9 +98,9 @@ async function startEngine(spec: ModelSpec, onProgress?: (percent: number) => vo
         transcribeTimed: async (audio, language) =>
             (await call({ type: 'asr', audio, language, timestamps: true })).chunks ?? [],
         embed: async (audio) => (await call({ type: 'embed', audio })).vector ?? new Float32Array(0),
-        generate: async (prompt, maxTokens, listener) => {
+        generate: async (prompt, maxTokens, listener, repetitionPenalty = NOTES_REPETITION_PENALTY) => {
             onToken = listener;
-            return (await call({ type: 'generate', prompt, maxTokens })).text ?? '';
+            return (await call({ type: 'generate', prompt, maxTokens, repetitionPenalty })).text ?? '';
         },
         dispose: () => {
             disposed = true;

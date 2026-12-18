@@ -1360,6 +1360,27 @@ export const TOOLS: ToolData[] = [
         categoryId: 'text-utilities',
     },
     {
+        title: 'AI Interpreter',
+        description:
+            'Talk across two languages: speak, and the AI on your device writes it down, translates it and reads it aloud',
+        keywords: [
+            'interpreter',
+            'live translate',
+            'conversation translator',
+            'speech translation',
+            'voice translator',
+            'offline translator',
+            'penerjemah suara',
+            'juru bahasa',
+            'terjemahan percakapan',
+        ],
+        href: '/tools/interpreter',
+        slug: 'interpreter',
+        related: ['translator', 'speech-to-text', 'text-to-speech'],
+        isNew: true,
+        categoryId: 'text-utilities',
+    },
+    {
         title: 'AI Writing Assist',
         description:
             'Rewrite a message in a professional, casual or polite tone, fix spelling and grammar, or summarise it, with the AI on your device',

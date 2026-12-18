@@ -11,7 +11,9 @@ export type TranslateResponse = { done: number } | { translated: string[] } | { 
 
 type Translate = (text: string, options?: Record<string, unknown>) => Promise<{ translation_text: string }[]>;
 
-let loaded: { repo: string; translate: Promise<Translate> } | null = null;
+/** Models kept loaded, oldest first: a conversation goes back and forth between two directions. */
+const loaded = new Map<string, Promise<Translate>>();
+const KEEP = 2;
 
 async function load({ repo, revision }: TranslateRequest['model']): Promise<Translate> {
     const { env, pipeline } = await import('@huggingface/transformers');
@@ -26,8 +28,13 @@ self.onmessage = async ({ data }: MessageEvent<TranslateRequest>) => {
     const reply = (response: TranslateResponse) => self.postMessage(response);
     try {
         const { model, sentences } = data;
-        if (loaded?.repo !== model.repo) loaded = { repo: model.repo, translate: load(model) };
-        const translate = await loaded.translate;
+        let pending = loaded.get(model.repo);
+        if (!pending) {
+            pending = load(model);
+            loaded.set(model.repo, pending);
+            for (const repo of loaded.keys()) if (loaded.size > KEEP) loaded.delete(repo);
+        }
+        const translate = await pending;
         const options = model.multilingual ? { src_lang: data.from, tgt_lang: data.to } : {};
         const translated: string[] = [];
         // One at a time: the sentences differ in length, and each is a step to report and to stop at.
@@ -38,7 +45,7 @@ self.onmessage = async ({ data }: MessageEvent<TranslateRequest>) => {
         }
         reply({ translated });
     } catch (error) {
-        loaded = null;
+        loaded.delete(data.model.repo);
         reply({ error: error instanceof Error ? error.message : String(error) });
     }
 };

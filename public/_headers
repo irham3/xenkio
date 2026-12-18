@@ -34,6 +34,11 @@
   Cross-Origin-Embedder-Policy: credentialless
   Cross-Origin-Opener-Policy: same-origin
 
+# Photo Colorizer too, when WebGPU is missing.
+/tools/colorize-photo*
+  Cross-Origin-Embedder-Policy: credentialless
+  Cross-Origin-Opener-Policy: same-origin
+
 # LibreOffice needs shared memory.
 /tools/office-to-pdf*
   Cross-Origin-Embedder-Policy: require-corp

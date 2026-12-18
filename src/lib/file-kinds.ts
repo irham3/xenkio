@@ -31,6 +31,7 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
         'extend-photo',
         'move-object',
         'photo-fix',
+        'colorize-photo',
         'image-to-pdf',
         'image-to-text',
         'id-document-reader',

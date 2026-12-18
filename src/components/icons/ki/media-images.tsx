@@ -77,6 +77,16 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M18 26L28 21M28 21L24 20M28 21L26 25" w={2.4} />
         </>
     ),
+    'colorize-photo': (k) => (
+        <>
+            <Box x={6} y={6} w={30} h={28} rx={4} o={0.35} />
+            <Hills x={9} y={18} w={24} h={12} o={0.5} />
+            <Dot x={33} y={33} r={10} />
+            <Dot x={29} y={30} r={2.2} c={k} />
+            <Dot x={35} y={28.5} r={2.2} c={k} />
+            <Dot x={36.5} y={35} r={2.2} c={k} />
+        </>
+    ),
     'photo-fix': () => (
         <>
             <Box x={6} y={8} w={36} h={32} rx={4} o={0.35} />

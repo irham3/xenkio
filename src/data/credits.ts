@@ -121,6 +121,13 @@ const MODELS: Credit[] = [
         note: 'Modified: exported to ONNX by kurzemnieks (blur, width 64) and by litert-community and mlboydaisuke (noise, width 32, 16-bit), all MIT. Trained on the GOPRO_Large dataset (CC BY 4.0, Seungjun Nah and others) and the SIDD dataset (MIT, Abdelrahman Abdelhamed and others).',
         also: { label: 'GOPRO_Large dataset, CC BY 4.0', url: 'https://seungjunnah.github.io/Datasets/gopro.html' },
     },
+    {
+        name: 'DDColor (piddnad and others), ONNX',
+        licence: 'Apache-2.0',
+        url: gh('piddnad/DDColor'),
+        note: 'Modified: the published DDColor-T and DDColor-L weights exported to 16-bit ONNX for WebGPU, with normalisation kept at 32-bit. Trained on ImageNet.',
+        also: { label: 'DDColor (ICCV 2023)', url: 'https://arxiv.org/abs/2212.11613' },
+    },
     { name: 'YuNet (Shiqi Yu, OpenCV Zoo)', licence: 'MIT', url: hf('opencv/face_detection_yunet') },
     {
         name: 'SlimSAM-77 and Segment Anything ViT-B (Meta AI), ONNX',

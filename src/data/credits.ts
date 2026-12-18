@@ -139,7 +139,7 @@ const MODELS: Credit[] = [
         name: 'LivePortrait (Kuaishou Visual Generation and Interaction Center), ONNX',
         licence: 'MIT',
         url: gh('KlingAIResearch/LivePortrait'),
-        note: 'Modified: the FasterLivePortrait ONNX exports by warmshao (MIT), with the warper\'s 5D GridSample rewritten as 4D for WebGPU and the warper and motion models stored as 16-bit. The InsightFace models LivePortrait uses are not included.',
+        note: "Modified: the FasterLivePortrait ONNX exports by warmshao (MIT), with the warper's 5D GridSample rewritten as 4D for WebGPU and the warper and motion models stored as 16-bit. The InsightFace models LivePortrait uses are not included.",
         also: { label: 'FasterLivePortrait ONNX', url: hf('warmshao/FasterLivePortrait') },
     },
     { name: 'YuNet (Shiqi Yu, OpenCV Zoo)', licence: 'MIT', url: hf('opencv/face_detection_yunet') },

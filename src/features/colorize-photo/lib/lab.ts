@@ -1,0 +1,97 @@
+/**
+ * The model guesses colour only: it reads a grey picture and returns the a and b channels of CIE Lab (D65), the
+ * constants OpenCV uses, which the published weights were trained with. The brightness always comes from the
+ * full-size original, so the detail stays sharp however small the square the model saw.
+ */
+
+const XN = 0.950456;
+const ZN = 1.088754;
+const EPSILON = 0.008856;
+
+/** sRGB byte to linear light. */
+const LINEAR = Float32Array.from({ length: 256 }, (_, i) => {
+    const c = i / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+});
+
+/** Linear light (0 to 1, in steps of 1 / ENCODE_STEPS) to an sRGB byte. */
+const ENCODE_STEPS = 1 << 14;
+const ENCODE = Uint8ClampedArray.from({ length: ENCODE_STEPS + 1 }, (_, i) => {
+    const c = i / ENCODE_STEPS;
+    return Math.round((c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055) * 255);
+});
+
+const encode = (linear: number) => ENCODE[Math.round(Math.min(1, Math.max(0, linear)) * ENCODE_STEPS)];
+
+const forward = (t: number) => (t > EPSILON ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+const inverse = (t: number) => (t > 0.206893 ? t * t * t : (t - 16 / 116) / 7.787);
+
+/** Relative luminance of one RGBA pixel. */
+const luminance = (pixels: ArrayLike<number>, i: number) =>
+    0.212671 * LINEAR[pixels[i]] + 0.71516 * LINEAR[pixels[i + 1]] + 0.072169 * LINEAR[pixels[i + 2]];
+
+/**
+ * The model's input: the picture's Lab lightness with no colour, back in RGB (grey, 0 to 1), planar. `pixels` is
+ * RGBA already scaled to the model's square.
+ */
+export function greyInput(pixels: ArrayLike<number>): Float32Array<ArrayBuffer> {
+    const n = pixels.length / 4;
+    const input = new Float32Array(3 * n);
+    for (let p = 0; p < n; p++) {
+        const grey = encode(luminance(pixels, 4 * p)) / 255;
+        input[p] = input[n + p] = input[2 * n + p] = grey;
+    }
+    return input;
+}
+
+/** One of the model's planes at a point between its pixels. */
+function sample(plane: Float32Array, side: number, x: number, y: number) {
+    const x0 = Math.floor(x);
+    const y0 = Math.floor(y);
+    const x1 = Math.min(x0 + 1, side - 1);
+    const y1 = Math.min(y0 + 1, side - 1);
+    const fx = x - x0;
+    const fy = y - y0;
+    const top = plane[y0 * side + x0] * (1 - fx) + plane[y0 * side + x1] * fx;
+    const bottom = plane[y1 * side + x0] * (1 - fx) + plane[y1 * side + x1] * fx;
+    return top * (1 - fy) + bottom * fy;
+}
+
+export interface Colours {
+    /** Planar a then b, `side` × `side` each. */
+    ab: Float32Array;
+    side: number;
+}
+
+/**
+ * The original's lightness with the model's colours stretched over it. `strength` scales the colour: 0 gives the
+ * grey picture, 1 what the model chose. Transparency is kept.
+ */
+export function addColour(
+    pixels: Uint8ClampedArray,
+    width: number,
+    height: number,
+    { ab, side }: Colours,
+    strength: number,
+): Uint8ClampedArray<ArrayBuffer> {
+    const out = new Uint8ClampedArray(pixels.length);
+    const a = ab.subarray(0, side * side);
+    const b = ab.subarray(side * side);
+    const clamp = (v: number) => Math.min(side - 1, Math.max(0, v));
+    for (let y = 0; y < height; y++) {
+        const sy = clamp(((y + 0.5) * side) / height - 0.5);
+        for (let x = 0; x < width; x++) {
+            const sx = clamp(((x + 0.5) * side) / width - 0.5);
+            const i = 4 * (y * width + x);
+            const fy = forward(luminance(pixels, i));
+            const lx = XN * inverse(fy + (sample(a, side, sx, sy) * strength) / 500);
+            const ly = inverse(fy);
+            const lz = ZN * inverse(fy - (sample(b, side, sx, sy) * strength) / 200);
+            out[i] = encode(3.240479 * lx - 1.53715 * ly - 0.498535 * lz);
+            out[i + 1] = encode(-0.969256 * lx + 1.875991 * ly + 0.041556 * lz);
+            out[i + 2] = encode(0.055648 * lx - 0.204043 * ly + 1.057311 * lz);
+            out[i + 3] = pixels[i + 3];
+        }
+    }
+    return out;
+}

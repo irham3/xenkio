@@ -507,6 +507,26 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
+        title: 'AI Photo Colorizer',
+        description: 'Add colour to a black and white photo, with the AI running on your device',
+        keywords: [
+            'colorize photo',
+            'colorize black and white photo',
+            'colourise photo',
+            'add color to photo',
+            'old photo color',
+            'restore old photo',
+            'black and white to color',
+            'warnai foto hitam putih',
+            'mewarnai foto lama',
+        ],
+        href: '/tools/colorize-photo',
+        slug: 'colorize-photo',
+        related: ['photo-fix', 'image-upscaler'],
+        isNew: true,
+        categoryId: 'media-images',
+    },
+    {
         title: 'Image Compressor',
         description: 'Shrink JPG, PNG and WebP files in batches',
         keywords: [

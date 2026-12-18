@@ -486,7 +486,83 @@ export function membrane(step: Plane, fixed: Uint8Array, w: number, h: number): 
 /* ---------- The whole pass ---------- */
 
 /** Returns the blended subject layer (straight alpha), to be drawn over the scene. */
-export function blendSubject(input: BlendInput): Uint8ClampedArray<ArrayBuffer> {
+/** What the harmonization model returns for one square picture: see scripts/harmonize-models/export.py. */
+export interface Harmonized {
+    side: number;
+    /** 12 planes: a 3 x 3 colour matrix, row-major, then a 3-vector offset, on ImageNet-normalised RGB. */
+    params: Float32Array;
+    /** How much of the change to keep, per pixel. */
+    attention: Float32Array;
+}
+
+/** Runs the harmonization model on a square composite (3 normalised planes) and its mask. */
+export type Harmonizer = (image: Float32Array, mask: Float32Array, side: number) => Promise<Harmonized>;
+
+const IMAGENET_MEAN = [0.485, 0.456, 0.406];
+const IMAGENET_STD = [0.229, 0.224, 0.225];
+
+/** Shrinks a plane to a square of `side` (blurred first, so a large crop does not alias). */
+function toSquare(src: Plane, w: number, h: number, side: number): Plane {
+    const soft = gaussian(src, w, h, Math.max(w, h) / side / 2);
+    const out = new Float32Array(side * side);
+    for (let y = 0; y < side; y++)
+        for (let x = 0; x < side; x++)
+            out[y * side + x] = sampleBilinear(soft, w, h, ((x + 0.5) * w) / side - 0.5, ((y + 0.5) * h) / side - 0.5);
+    return out;
+}
+
+/**
+ * The model's colour change, read back at the crop's own size and applied to each subject pixel, as
+ * PCT-Net's full-resolution branch does: the colour matrix acts on the normalised pixel, the result is
+ * clamped, then mixed with the original by the attention map and by `strength`.
+ */
+export function applyHarmonized(
+    rgb: Plane[],
+    alpha: Plane,
+    w: number,
+    h: number,
+    { side, params, attention }: Harmonized,
+    strength: number,
+) {
+    const plane = (k: number) => params.subarray(k * side * side, (k + 1) * side * side);
+    const at = (src: Float32Array, x: number, y: number) =>
+        sampleBilinear(src, side, side, ((x + 0.5) * side) / w - 0.5, ((y + 0.5) * side) / h - 0.5);
+    const p = Array.from({ length: 12 }, (_, k) => plane(k));
+    const normalised = [0, 0, 0];
+    for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+            const i = y * w + x;
+            if (alpha[i] === 0) continue;
+            for (let c = 0; c < 3; c++) normalised[c] = (rgb[c][i] - IMAGENET_MEAN[c]) / IMAGENET_STD[c];
+            const keep = strength * clamp01(at(attention, x, y));
+            for (let row = 0; row < 3; row++) {
+                let v = at(p[9 + row], x, y);
+                for (let col = 0; col < 3; col++) v += at(p[row * 3 + col], x, y) * normalised[col];
+                rgb[row][i] += keep * (clamp01(v) - rgb[row][i]);
+            }
+        }
+}
+
+/** The composite and mask the harmonization model expects, at `side` pixels square. */
+function harmonizeInput(rgb: Plane[], alpha: Plane, background: Plane[], w: number, h: number, side: number) {
+    const image = new Float32Array(3 * side * side);
+    for (let c = 0; c < 3; c++) {
+        const mixed = rgb[c].map((v, i) => v * alpha[i] + background[c][i] * (1 - alpha[i]));
+        const square = toSquare(mixed, w, h, side);
+        for (let i = 0; i < square.length; i++)
+            image[c * side * side + i] = (square[i] - IMAGENET_MEAN[c]) / IMAGENET_STD[c];
+    }
+    return { image, mask: toSquare(alpha, w, h, side) };
+}
+
+/**
+ * Returns the blended subject layer (straight alpha), to be drawn over the scene. With a harmonizer the
+ * model sets the colours; without one, they are matched to the scene's statistics.
+ */
+export async function blendSubject(
+    input: BlendInput,
+    harmonizer?: { run: Harmonizer; side: number },
+): Promise<Uint8ClampedArray<ArrayBuffer>> {
     const { width: w, height: h, settings } = input;
     const n = w * h;
     const height = Math.max(8, input.subjectHeight);
@@ -502,7 +578,12 @@ export function blendSubject(input: BlendInput): Uint8ClampedArray<ArrayBuffer> 
     const ring = new Uint8Array(n);
     for (let i = 0; i < n; i++) ring[i] = !inside[i] && sa[i] < 0.02 && outsideDistance[i] <= RING * height ? 1 : 0;
 
-    matchToSurroundings(rgb, inside, ring, background, settings.match);
+    if (harmonizer && settings.match > 0) {
+        const { image, mask } = harmonizeInput(rgb, alpha, background, w, h, harmonizer.side);
+        applyHarmonized(rgb, alpha, w, h, await harmonizer.run(image, mask, harmonizer.side), settings.match);
+    } else {
+        matchToSurroundings(rgb, inside, ring, background, settings.match);
+    }
 
     // Focus and grain, measured on a window around the subject.
     if (settings.grain > 0) {

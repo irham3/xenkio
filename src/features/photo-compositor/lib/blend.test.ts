@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blendSubject, cleanEdgeColours, gaussian, membrane, noiseSigma } from './blend';
+import { applyHarmonized, blendSubject, cleanEdgeColours, gaussian, membrane, noiseSigma } from './blend';
 
 describe('cleanEdgeColours', () => {
     it('replaces the old background in half-transparent edge pixels with the solid colour', () => {
@@ -53,7 +53,7 @@ describe('membrane', () => {
 });
 
 describe('blendSubject', () => {
-    it('moves a bright subject toward a dark scene and leaves the area around it empty', () => {
+    it('moves a bright subject toward a dark scene and leaves the area around it empty', async () => {
         const w = 64,
             h = 64;
         const background = new Uint8ClampedArray(w * h * 4);
@@ -64,7 +64,7 @@ describe('blendSubject', () => {
             background.set([40 + (x % 3), 45, 60, 255], i * 4);
             if (x >= 24 && x < 40 && y >= 8 && y < 56) subject.set([230, 220 - (y % 5), 210, 255], i * 4);
         }
-        const out = blendSubject({
+        const out = await blendSubject({
             width: w,
             height: h,
             background,
@@ -77,5 +77,21 @@ describe('blendSubject', () => {
         expect(out[centre]).toBeLessThan(150);
         expect(out[centre + 3]).toBe(255);
         expect(out[3]).toBe(0);
+    });
+});
+
+describe('applyHarmonized', () => {
+    it('applies the colour matrix and offset to the normalised pixel, weighted by attention', () => {
+        const side = 2;
+        const params = new Float32Array(12 * side * side);
+        // Matrix zero, offset (0.2, 0.4, 0.6): every pixel becomes that colour.
+        params.fill(0.2, 9 * 4, 10 * 4);
+        params.fill(0.4, 10 * 4, 11 * 4);
+        params.fill(0.6, 11 * 4, 12 * 4);
+        const rgb = [Float32Array.of(1, 1), Float32Array.of(1, 1), Float32Array.of(1, 1)];
+        const alpha = Float32Array.of(1, 0);
+        applyHarmonized(rgb, alpha, 2, 1, { side, params, attention: new Float32Array(4).fill(0.5) }, 1);
+        expect([rgb[0][0], rgb[1][0], rgb[2][0]].map((v) => +v.toFixed(3))).toEqual([0.6, 0.7, 0.8]);
+        expect(rgb[0][1]).toBe(1);
     });
 });

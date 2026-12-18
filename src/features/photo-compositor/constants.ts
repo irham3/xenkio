@@ -22,3 +22,22 @@ export const FORMAT_OPTIONS: [OutputFormat, string][] = [
 ];
 
 export const JPEG_QUALITY = 0.92;
+
+/** PCT-Net (MPL-2.0, Rakuten), see scripts/harmonize-models/export.py. */
+export const HARMONIZE_MODEL = {
+    downloadId: 'harmonize-pctnet',
+    label: 'AI blend',
+    hint: 'PCT-Net. Learns how the scene is lit and recolours the subject to match',
+    url: '/models/photo-compositor/pctnet-cnn-256.onnx',
+    bytes: 8_769_872,
+} as const;
+
+/** The model sees the picture at this size and returns a colour change for each of its pixels. */
+export const HARMONIZE_SIDE = 256;
+
+export type ColourMode = 'ai' | 'quick';
+
+export const COLOUR_MODE_OPTIONS: [ColourMode, string][] = [
+    ['ai', 'AI (PCT-Net)'],
+    ['quick', 'Quick'],
+];

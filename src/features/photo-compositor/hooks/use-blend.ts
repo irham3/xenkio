@@ -11,14 +11,14 @@ interface Ready extends Patch {
     layers: BlendLayers;
 }
 
-const keyOf = (layers: BlendLayers, placement: Placement, look: Look) =>
-    JSON.stringify([placement, look, layers.subject.width, layers.subject.height]);
+const keyOf = (layers: BlendLayers, placement: Placement, look: Look, ai: boolean) =>
+    JSON.stringify([placement, look, ai, layers.subject.width, layers.subject.height]);
 
 /**
  * The full blend, run in a worker once the subject has been still for a moment. While it moves, or
  * until the blend is back, `patch` is null and the quick preview shows instead.
  */
-export function useBlend(layers: BlendLayers | null, placement: Placement | null, look: Look) {
+export function useBlend(layers: BlendLayers | null, placement: Placement | null, look: Look, ai: boolean) {
     const workerRef = useRef<Worker | null>(null);
     const pending = useRef(new Map<number, (response: BlendResponse) => void>());
     const nextId = useRef(0);
@@ -35,7 +35,7 @@ export function useBlend(layers: BlendLayers | null, placement: Placement | null
 
     /** Blends the subject at up to `maxPixels`; resolves to null when the subject is off the picture. */
     const run = useCallback(
-        (source: BlendLayers, at: Placement, settings: Look, maxPixels: number, maxScale: number) => {
+        (source: BlendLayers, at: Placement, settings: Look, useAi: boolean, maxPixels: number, maxScale: number) => {
             const crop = cropFor(source, source.cut, at, settings, maxPixels, maxScale);
             if (!crop) return Promise.resolve(null);
             const worker = (workerRef.current ??= createWorker(pending.current));
@@ -49,6 +49,7 @@ export function useBlend(layers: BlendLayers | null, placement: Placement | null
                 subjectHeight: crop.subjectHeight,
                 settings: { match: settings.match, edges: settings.edges, wrap: settings.wrap, grain: settings.grain },
                 seed: id,
+                ai: useAi,
             };
             return new Promise<Patch | null>((resolve, reject) => {
                 pending.current.set(id, (response) => {
@@ -67,14 +68,14 @@ export function useBlend(layers: BlendLayers | null, placement: Placement | null
         [],
     );
 
-    const key = layers && placement ? keyOf(layers, placement, look) : null;
+    const key = layers && placement ? keyOf(layers, placement, look, ai) : null;
 
     useEffect(() => {
         if (!layers || !placement || !key) return;
         let live = true;
         const timer = setTimeout(() => {
             setBlending(true);
-            run(layers, placement, look, PREVIEW_BLEND_PIXELS, 1)
+            run(layers, placement, look, ai, PREVIEW_BLEND_PIXELS, 1)
                 .then((patch) => {
                     if (!live) return;
                     setReady(patch ? { ...patch, key, layers } : null);
@@ -86,7 +87,7 @@ export function useBlend(layers: BlendLayers | null, placement: Placement | null
             live = false;
             clearTimeout(timer);
         };
-    }, [layers, placement, look, key, run]);
+    }, [layers, placement, look, ai, key, run]);
 
     const patch = ready && ready.key === key && ready.layers === layers ? ready : null;
     return { patch, blending: blending || (key !== null && !patch), run };

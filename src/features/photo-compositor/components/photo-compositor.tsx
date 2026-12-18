@@ -17,13 +17,17 @@ import { cn } from '@/lib/utils';
 import { BG_MODEL_IDS, BG_MODELS } from '@/features/background-remover/constants';
 import type { BgModelId } from '@/features/background-remover/types';
 import {
+    COLOUR_MODE_OPTIONS,
     DEFAULT_LOOK,
+    HARMONIZE_MODEL,
     FORMAT_OPTIONS,
     JPEG_QUALITY,
     SAVE_BLEND_PIXELS,
     SCALE_RANGE,
+    type ColourMode,
     type OutputFormat,
 } from '../constants';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useBlend } from '../hooks/use-blend';
 import { useCutout } from '../hooks/use-cutout';
 import { defaultPlacement, drawComposite, outputScale, resize, type Look, type Placement } from '../lib/composite';
@@ -135,6 +139,10 @@ export function PhotoCompositor() {
     const [background, setBackground] = useState<Background | null>(null);
     const [look, setLook] = useState<Look>(DEFAULT_LOOK);
     const [format, setFormat] = useState<OutputFormat>('image/png');
+    const [colourMode, setColourMode] = useState<ColourMode>('ai');
+    const aiSaved = useDownloaded(HARMONIZE_MODEL.downloadId);
+    // The AI colours only run once their model is saved; until then the quick match stands in.
+    const ai = colourMode === 'ai' && aiSaved;
     const [saving, setSaving] = useState(false);
     // A placement belongs to one subject and background pair; a new pair starts from the default.
     const [moved, setMoved] = useState<{ cutout: ImageBitmap; background: ImageBitmap; placement: Placement } | null>(
@@ -176,7 +184,7 @@ export function PhotoCompositor() {
         if (cutout && background) setMoved({ cutout, background: background.bitmap, placement: next });
     };
 
-    const { patch, blending, run } = useBlend(layers, placement, look);
+    const { patch, blending, run } = useBlend(layers, placement, look, ai);
 
     const isDefault =
         (Object.keys(DEFAULT_LOOK) as (keyof Look)[]).every((key) => look[key] === DEFAULT_LOOK[key]) &&
@@ -202,7 +210,7 @@ export function PhotoCompositor() {
             const ctx = canvas.getContext('2d');
             if (!ctx) throw new Error('This browser cannot draw pictures.');
             // The download gets its own blend at full size; the preview's is smaller.
-            const full = await run(layers, placement, look, SAVE_BLEND_PIXELS, output);
+            const full = await run(layers, placement, look, ai, SAVE_BLEND_PIXELS, output);
             drawComposite(ctx, layers, placement, look, output, full);
             const blob = await new Promise<Blob | null>((resolve) =>
                 canvas.toBlob(resolve, format, format === 'image/jpeg' ? JPEG_QUALITY : undefined),
@@ -371,6 +379,24 @@ export function PhotoCompositor() {
                                 <FlipHorizontal weight="bold" aria-hidden />
                                 Flip
                             </Button>
+                            <div className="space-y-2 border-t border-dashed border-gray-200 pt-3">
+                                <Choice
+                                    legend="Colour match"
+                                    name="colour-mode"
+                                    options={COLOUR_MODE_OPTIONS}
+                                    value={colourMode}
+                                    onChange={setColourMode}
+                                />
+                                {colourMode === 'ai' && !aiSaved && (
+                                    <>
+                                        <p className="text-sm text-gray-600">
+                                            Download the model to let it relight the colours. The quick match is used
+                                            until then.
+                                        </p>
+                                        <DownloadRows ids={[HARMONIZE_MODEL.downloadId]} compact />
+                                    </>
+                                )}
+                            </div>
                             <div className="border-t border-dashed border-gray-200 pt-2">
                                 <SettingSlider
                                     label="Match colours"

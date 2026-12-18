@@ -60,6 +60,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [Open-Unmix UMX-HQ drums, bass and other (Inria, ONNX exports by MixDirective)](https://zenodo.org/records/3370489): MIT
 - [HTDemucs (Meta AI, ONNX conversion by smank)](https://huggingface.co/smank/htdemucs-onnx): MIT
 - [Mel-Band RoFormer Duality student (musetric, distilled from Aname-Tommy)](https://huggingface.co/musetric/mel-band-roformer-duality-student-onnx): Apache-2.0
+- [MediaPipe Face Landmarker (Google)](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker): Apache-2.0
 - [MediaPipe Handpose (Google)](https://www.kaggle.com/models/mediapipe/handpose-3d): Apache-2.0
 - [Tesseract language data](https://github.com/tesseract-ocr/tessdata_best): Apache-2.0
 
@@ -154,6 +155,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [@jsquash/jpeg](https://www.npmjs.com/package/@jsquash/jpeg): Apache-2.0
 - [@jsquash/jxl](https://www.npmjs.com/package/@jsquash/jxl): Apache-2.0
 - [@mediapipe/hands](https://www.npmjs.com/package/@mediapipe/hands): Apache-2.0
+- [@mediapipe/tasks-vision](https://www.npmjs.com/package/@mediapipe/tasks-vision): Apache-2.0
 - [@noble/ciphers](https://www.npmjs.com/package/@noble/ciphers): MIT
 - [@noble/hashes](https://www.npmjs.com/package/@noble/hashes): MIT
 - [@pdf-lib/fontkit](https://www.npmjs.com/package/@pdf-lib/fontkit): MIT

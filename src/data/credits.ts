@@ -193,6 +193,11 @@ const MODELS: Credit[] = [
         url: hf('musetric/mel-band-roformer-duality-student-onnx'),
     },
     {
+        name: 'MediaPipe Face Landmarker (Google)',
+        licence: 'Apache-2.0',
+        url: 'https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker',
+    },
+    {
         name: 'MediaPipe Handpose (Google)',
         licence: 'Apache-2.0',
         url: 'https://www.kaggle.com/models/mediapipe/handpose-3d',
@@ -358,6 +363,7 @@ const LIBRARIES: Credit[] = [
     npm('@jsquash/jpeg', 'Apache-2.0'),
     npm('@jsquash/jxl', 'Apache-2.0'),
     npm('@mediapipe/hands', 'Apache-2.0'),
+    npm('@mediapipe/tasks-vision', 'Apache-2.0'),
     npm('@noble/ciphers', 'MIT'),
     npm('@noble/hashes', 'MIT'),
     npm('@pdf-lib/fontkit', 'MIT'),

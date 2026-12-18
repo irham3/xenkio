@@ -729,6 +729,24 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
+        title: 'Auto Trim',
+        description: 'Cut a long video down to its liveliest moments, on your device',
+        keywords: [
+            'auto trim video',
+            'video highlights',
+            'shorten video',
+            'cut video to 30 seconds',
+            'auto cut video',
+            'highlight reel',
+            'potong video otomatis',
+            'ringkas video',
+        ],
+        href: '/tools/auto-trim',
+        slug: 'auto-trim',
+        isNew: true,
+        categoryId: 'media-images',
+    },
+    {
         title: 'AI Slow Motion',
         description: 'Slow a clip down or smooth it to 60 fps, with the in-between frames drawn on your device',
         keywords: [

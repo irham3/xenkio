@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+    drawnSides,
     extend,
+    hasBackdrop,
     holesWithin,
     mirrored,
     nextWindow,
     reflect,
     sidesForRatio,
-    stepsFor,
     stretchEdges,
     workScale,
 } from './plan';
@@ -74,9 +75,14 @@ it('mirrors coordinates about the edges', () => {
     expect([reflect(-1, 5), reflect(5, 5), reflect(2, 5)]).toEqual([0, 4, 2]);
 });
 
-it('splits a large extension into steps that add up to it', () => {
-    const steps = stepsFor(1200, 800, { left: 0, right: 0, top: 1000, bottom: 1000 });
-    expect(steps.length).toBe(3);
-    expect(steps.reduce((sum, s) => sum + s.top + s.bottom, 0)).toBe(2000);
-    expect(stepsFor(1200, 800, { left: 100, right: 100, top: 0, bottom: 0 })).toHaveLength(1);
+it('draws a large extension only part of the way, keeping its shape', () => {
+    const sides = { left: 0, right: 0, top: 1000, bottom: 1000 };
+    const drawn = drawnSides(1200, 800, sides);
+    expect((800 + drawn.top + drawn.bottom) / 800).toBeLessThanOrEqual(1.6);
+    expect(drawn.top).toBeGreaterThan(200);
+    expect(drawn.top).toBe(drawn.bottom);
+    expect(hasBackdrop(sides, drawn)).toBe(true);
+    const small = { left: 100, right: 100, top: 0, bottom: 0 };
+    expect(drawnSides(1200, 800, small)).toEqual(small);
+    expect(hasBackdrop(small, small)).toBe(false);
 });

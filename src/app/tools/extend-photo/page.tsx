@@ -35,7 +35,7 @@ export default function ExtendPhotoPage() {
                 'MI-GAN model, a 14 MB download shared with the AI Object Eraser',
                 'Standard or Detailed working size: speed or a sharper new area',
                 'The original pixels stay as they are, with a soft seam into the new area',
-                'Large changes are drawn in steps, then compared before and after',
+                'Large changes get a soft background past the drawn area, then a before and after view',
                 'Save PNG, JPEG or WebP',
                 'Images never leave your device',
             ]}
@@ -43,15 +43,15 @@ export default function ExtendPhotoPage() {
         >
             <ToolGuide
                 title="How does AI Extend Photo work?"
-                summary="AI Extend Photo gives a picture more room on its sides, for example to turn a landscape photo into a 9:16 story or a portrait into a 16:9 banner, without cropping anything away. An inpainting model running in your browser draws the new area so that it continues the edges of the photo. It fills the frame one square at a time, each square half photo and half new, so every step has real picture to continue from. Nothing is uploaded."
+                summary="AI Extend Photo gives a picture more room on its sides, for example to turn a landscape photo into a 9:16 story or a portrait into a 16:9 banner, without cropping anything away. An inpainting model running in your browser draws the new area so that it continues the edges of the photo. It fills the frame one square at a time, each square half photo and half new, so every part has real picture to continue from. Nothing is uploaded."
                 questions={[
                     {
                         question: 'What does it do well, and what not?',
-                        answer: 'It is good at continuing backgrounds: sky, sea, grass, sand, walls, floors, foliage and plain studio backdrops. It cannot invent the rest of a person, a face, text or a complex object cut off at the edge; those come out smeared or repeated. Small extensions look best. A large one is drawn in steps, each adding at most about half again, and the far parts are invented rather than true to the scene.',
+                        answer: 'It is good at continuing backgrounds: sky, sea, grass, sand, walls, floors, foliage and plain studio backdrops. It cannot invent the rest of a person, a face, text or a complex object cut off at the edge; those come out smeared or repeated. Small extensions look best. For a large one, such as a landscape photo turned into a 9:16 story, the model draws new scenery until the picture is about half again as large, and the rest of the frame becomes a soft blurred background made from the photo. Scenery invented that far from the photo looks smeared, so it is not drawn.',
                     },
                     {
                         question: 'Which model does it use, and what is Detail?',
-                        answer: 'It uses MI-GAN, the Quick model of the AI Object Eraser, so one download serves both and then works offline. Standard draws the new area at about 1,000 pixels on the long side and takes seconds on a graphics card. Detailed works at about 2,000 pixels: the new area is sharper and takes about four times as long. Each step first sketches the whole new frame at a small size, so the far edges stay consistent, then draws the detail around that sketch. LaMa, the eraser’s Best model, was tested here and left out, because it paints grey or streaked bands where the new area reaches the edge of the frame.',
+                        answer: 'It uses MI-GAN, the Quick model of the AI Object Eraser, so one download serves both and then works offline. Standard draws the new area at about 1,000 pixels on the long side and takes seconds on a graphics card. Detailed works at about 2,000 pixels: the new area is sharper and takes about four times as long. It first sketches the whole new frame at a small size, so the far edges stay consistent, then draws the detail around that sketch. LaMa, the eraser’s Best model, was tested here and left out, because it paints grey or streaked bands where the new area reaches the edge of the frame.',
                     },
                     {
                         question: 'Why is the new area softer than my photo?',

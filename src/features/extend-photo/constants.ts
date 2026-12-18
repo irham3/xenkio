@@ -37,11 +37,12 @@ export const DETAILS: Record<Detail, { label: string; hint: string; longSide: nu
  * scored best on test photos: 256 left the guide unused and drifted, 64 smeared into streaks.
  */
 export const REACH = 128;
-/** Each step grows the area by at most this factor; MI-GAN smears when asked for much more at once. */
-export const MAX_STEP_GROWTH = 1.6;
+/**
+ * The model draws new area until the picture has grown by this factor. Further out MI-GAN invents smears and
+ * blotches, and drawing in several steps only builds on them, so the rest of the frame is a soft background.
+ */
+export const MAX_DRAWN_GROWTH = 1.6;
 /** Each side may grow by at most this share of the picture's own width or height. */
 export const MAX_SIDE_SHARE = 1;
-/** Past this much new area (as a share of the picture), results get soft and invented: the page says so. */
-export const LARGE_GROWTH = 1;
 /** The finished picture may hold at most this many pixels, so the browser does not run out of memory. */
 export const MAX_OUTPUT_PIXELS = 64_000_000;

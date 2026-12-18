@@ -22,6 +22,12 @@ describe('tool registry', () => {
         expect(linked.size).toBe(TOOLS.length - alone.length);
     });
 
+    it('lists companion tools first, once each', () => {
+        const slugs = relatedTools(getTool('auto-trim'), 8).map((entry) => entry.slug);
+        expect(slugs.slice(0, 3)).toEqual(['jump-cut', 'video-editor', 'slow-motion']);
+        expect(new Set(slugs).size).toBe(slugs.length);
+    });
+
     it('throws for an unknown slug', () => {
         expect(() => getTool('does-not-exist')).toThrow(/does-not-exist/);
     });

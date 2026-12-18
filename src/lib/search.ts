@@ -22,7 +22,11 @@ const SHORT_WORD = 2;
 const PREFIX_ONLY = 0.05;
 const MID_WORD_PENALTY = 0.1;
 
-const splitWords = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+const splitWords = (text: string) =>
+    text
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter(Boolean);
 
 const WORDS = new Map(
     TOOLS.map((tool) => [tool.slug, splitWords([tool.title, tool.description, ...(tool.keywords ?? [])].join(' '))]),

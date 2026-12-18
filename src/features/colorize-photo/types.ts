@@ -2,9 +2,10 @@ export type ColorModelId = 'tiny' | 'large';
 export type Device = 'webgpu' | 'wasm';
 
 export type WorkerRequest =
-    | { type: 'run'; id: number; image: Blob; model: ColorModelId; strength: number }
-    /** Mixes the last colours again at another strength, without running the model. */
-    | { type: 'tint'; id: number; strength: number }
+    /** `picture` changes when another picture is opened; runs of the same picture keep each model's colours. */
+    | { type: 'run'; id: number; image: Blob; picture: number; model: ColorModelId; strength: number }
+    /** Mixes one model's colours for the current picture again at another strength, without running it. */
+    | { type: 'tint'; id: number; model: ColorModelId; strength: number }
     | { type: 'cancel'; id: number };
 
 export type WorkerResponse =

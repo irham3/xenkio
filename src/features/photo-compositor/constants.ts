@@ -1,6 +1,6 @@
 import type { Look } from './lib/composite';
 
-export const DEFAULT_LOOK: Look = { match: 0.7, feather: 0.2, shadow: 0.5, edges: 0.5, wrap: 0.35, grain: 1 };
+export const DEFAULT_LOOK: Look = { match: 0.7, feather: 0.2, shadow: 0.5, edges: 0.4, wrap: 0.3, grain: 1 };
 
 /** Settings that change the blended subject itself, so a new blend is needed when they change. */
 export const BLEND_KEYS = ['match', 'feather', 'edges', 'wrap', 'grain'] as const;

@@ -3,7 +3,7 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
-import { CheckCircle, DownloadSimple, FlipHorizontal, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { Camera, CheckCircle, DownloadSimple, FlipHorizontal, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useDropzone, type FileRejection } from '@/lib/file-drop';
 import { Choice } from '@/components/shared';
 import { DownloadRows } from '@/components/tools/download-rows';
@@ -30,8 +30,17 @@ import {
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useBlend } from '../hooks/use-blend';
 import { useCutout } from '../hooks/use-cutout';
-import { defaultPlacement, drawComposite, outputScale, resize, type Look, type Placement } from '../lib/composite';
+import {
+    alignedPlacement,
+    defaultPlacement,
+    drawComposite,
+    outputScale,
+    resize,
+    type Look,
+    type Placement,
+} from '../lib/composite';
 import { buildLayers, prepare } from '../lib/layers';
+import { CameraCapture } from './camera-capture';
 import { Stage } from './stage';
 
 interface Background {
@@ -139,6 +148,9 @@ export function PhotoCompositor() {
     const [background, setBackground] = useState<Background | null>(null);
     const [look, setLook] = useState<Look>(DEFAULT_LOOK);
     const [format, setFormat] = useState<OutputFormat>('image/png');
+    const [camera, setCamera] = useState(false);
+    // The second camera photo shares the first one's frame, so its cut-out starts exactly in place.
+    const [aligned, setAligned] = useState<File | null>(null);
     const [colourMode, setColourMode] = useState<ColourMode>('ai');
     const aiSaved = useDownloaded(HARMONIZE_MODEL.downloadId);
     // The AI colours only run once their model is saved; until then the quick match stands in.
@@ -177,8 +189,9 @@ export function PhotoCompositor() {
     const placement = useMemo(() => {
         if (!cutout || !background) return null;
         if (moved?.cutout === cutout && moved.background === background.bitmap) return moved.placement;
+        if (aligned && image?.originalFile === aligned) return alignedPlacement(background.bitmap);
         return defaultPlacement(cutout, background.bitmap);
-    }, [cutout, background, moved]);
+    }, [cutout, background, moved, aligned, image]);
 
     const place = (next: Placement) => {
         if (cutout && background) setMoved({ cutout, background: background.bitmap, placement: next });
@@ -288,22 +301,44 @@ export function PhotoCompositor() {
                 <StepHeading step={1}>
                     <span id="compositor-photos">Two photos</span>
                 </StepHeading>
-                <div className="grid gap-4 md:grid-cols-2">
-                    <PhotoSlot
-                        label="Subject photo"
-                        hint="The person or object to cut out"
-                        file={image?.originalFile ?? null}
-                        onFile={cut.setSubject}
-                    >
-                        {subjectStatus}
-                    </PhotoSlot>
-                    <PhotoSlot
-                        label="Background photo"
-                        hint="The scene to place it in"
-                        file={background?.file ?? null}
-                        onFile={(file) => void chooseBackground(file)}
+                {camera ? (
+                    <CameraCapture
+                        onFirst={(file) => void chooseBackground(file)}
+                        onSecond={(file) => {
+                            setAligned(file);
+                            cut.setSubject(file);
+                        }}
+                        onClose={() => setCamera(false)}
                     />
-                </div>
+                ) : (
+                    <>
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <PhotoSlot
+                                label="Subject photo"
+                                hint="The person or object to cut out"
+                                file={image?.originalFile ?? null}
+                                onFile={cut.setSubject}
+                            >
+                                {subjectStatus}
+                            </PhotoSlot>
+                            <PhotoSlot
+                                label="Background photo"
+                                hint="The scene to place it in"
+                                file={background?.file ?? null}
+                                onFile={(file) => void chooseBackground(file)}
+                            />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                            <Button variant="outline" onClick={() => setCamera(true)}>
+                                <Camera weight="bold" aria-hidden />
+                                Take both with the camera
+                            </Button>
+                            <span className="text-sm text-gray-600">
+                                Photo the first person, then the second with the first as a see-through guide.
+                            </span>
+                        </div>
+                    </>
+                )}
                 <details className="border-t border-dashed border-gray-200 pt-2" open={!modelSaved}>
                     <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink">
                         Cutout model: {BG_MODELS[modelStatus.modelId].label}

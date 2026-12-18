@@ -37,10 +37,10 @@ const RING = 0.25;
 /** Lightness slopes beyond this make a flat scene crush the subject. */
 const SLOPE_RANGE: [number, number] = [0.6, 1.6];
 /** The edge correction fades over this share of the subject height. */
-const EDGE_REACH = 0.05;
+const EDGE_REACH = 0.02;
 const EDGE_CLAMP = 0.25;
 const MEMBRANE_SIDE = 160;
-const WRAP_RADIUS = 0.03;
+const WRAP_RADIUS = 0.012;
 const WRAP_MAX = 0.55;
 const MAX_FOCUS_SIGMA = 2.5;
 /** Focus is read from the ground this close above the feet (a share of the subject height): the same distance from the camera. */
@@ -409,6 +409,14 @@ function crop(src: Plane | Uint8Array, w: number, box: { x0: number; y0: number;
     return out;
 }
 
+/**
+ * Below this much detail the ground is plain (a wall, sky, smooth floor) and says nothing about focus.
+ * Noise alone of spread s gives a mean absolute Laplacian of about 3.6 s.
+ */
+export function textureFloor(noise: number) {
+    return Math.max(0.004, 1.5 * 3.6 * noise);
+}
+
 /** The blur that brings the subject's fine detail down to the scene's, or 0 when it is already softer. */
 export function focusSigma(subjectLuma: Plane, insideMask: Plane, w: number, h: number, target: number) {
     const solid = (i: number) => insideMask[i] > 0.5;
@@ -597,13 +605,13 @@ export async function blendSubject(
         const sceneDetail =
             detail(sceneLuma, box.w, box.h, (i) => groundBox[i] > 0) ??
             detail(sceneLuma, box.w, box.h, (i) => ringBox[i] > 0);
-        const sigma =
-            sceneDetail === null ? 0 : settings.grain * focusSigma(subjectLuma, solid, box.w, box.h, sceneDetail);
+        const sceneNoise = noiseSigma(sceneLuma, box.w, box.h, (i) => ringBox[i] > 0);
+        const textured = sceneDetail !== null && sceneDetail > textureFloor(sceneNoise ?? 0);
+        const sigma = textured ? settings.grain * focusSigma(subjectLuma, solid, box.w, box.h, sceneDetail) : 0;
         if (sigma >= 0.3) {
             for (let c = 0; c < 3; c++) rgb[c] = gaussian(rgb[c], w, h, sigma);
             alpha = gaussian(alpha, w, h, sigma);
         }
-        const sceneNoise = noiseSigma(sceneLuma, box.w, box.h, (i) => ringBox[i] > 0);
         const softened = sigma >= 0.3 ? gaussian(subjectLuma, box.w, box.h, sigma) : subjectLuma;
         const subjectNoise = noiseSigma(softened, box.w, box.h, (i) => solid[i] > 0);
         if (sceneNoise !== null && subjectNoise !== null) {

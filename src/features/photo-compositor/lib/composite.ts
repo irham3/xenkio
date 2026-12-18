@@ -293,3 +293,11 @@ export function defaultPlacement(subject: Size, background: Size): Placement {
         flip: false,
     };
 }
+
+/**
+ * For a subject taken with the camera guide: the second photo has the same frame as the first, so its
+ * cut-out (as large as the photo) covers the background exactly.
+ */
+export function alignedPlacement(background: Size): Placement {
+    return { x: background.width / 2, y: background.height / 2, scale: 1, rotation: 0, flip: false };
+}

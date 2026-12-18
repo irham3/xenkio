@@ -95,3 +95,31 @@ describe('applyHarmonized', () => {
         expect(rgb[0][1]).toBe(1);
     });
 });
+
+describe('blendSubject focus', () => {
+    it('keeps a sharp subject sharp on a plain, untextured scene', async () => {
+        const w = 64,
+            h = 64;
+        const background = new Uint8ClampedArray(w * h * 4);
+        const subject = new Uint8ClampedArray(w * h * 4);
+        for (let i = 0; i < w * h; i++) {
+            const x = i % w,
+                y = Math.floor(i / w);
+            background.set([120, 100, 80, 255], i * 4);
+            // A hard-striped subject: blurring it would pull the stripes toward grey.
+            if (x >= 20 && x < 44 && y >= 8 && y < 60)
+                subject.set(x % 2 ? [255, 255, 255, 255] : [0, 0, 0, 255], i * 4);
+        }
+        const out = await blendSubject({
+            width: w,
+            height: h,
+            background,
+            subject,
+            subjectHeight: 52,
+            settings: { match: 0, edges: 0, wrap: 0, grain: 1 },
+            seed: 1,
+        });
+        const at = (x: number) => out[(30 * w + x) * 4];
+        expect(Math.abs(at(31) - at(32))).toBeGreaterThan(200);
+    });
+});

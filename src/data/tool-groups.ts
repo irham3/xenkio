@@ -57,6 +57,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'image-converter',
                 'image-cropper',
                 'image-resizer',
+                'black-and-white',
                 'image-annotator',
                 'screenshot-beautifier',
                 'instagram-carousel',

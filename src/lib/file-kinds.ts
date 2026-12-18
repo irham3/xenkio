@@ -25,6 +25,7 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
         'image-compressor',
         'image-converter',
         'image-resizer',
+        'black-and-white',
         'background-remover',
         'object-eraser',
         'extend-photo',

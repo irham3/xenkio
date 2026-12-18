@@ -316,6 +316,14 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M27 21L36 12M28 11H37V20" w={3.4} />
         </>
     ),
+    'black-and-white': (k) => (
+        <>
+            <Box x={6} y={8} w={36} h={32} rx={4} o={0.35} />
+            <Shape d="M10 8H24V40H10C7.8 40 6 38.2 6 36V12C6 9.8 7.8 8 10 8Z" />
+            <Hills x={8} y={26} w={15} h={11} c={k} />
+            <Dot x={33} y={18} r={4} o={0.7} />
+        </>
+    ),
     'screen-recorder': (k) => (
         <>
             <Box x={6} y={8} w={36} h={26} rx={4} />

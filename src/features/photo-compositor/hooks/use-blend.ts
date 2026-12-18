@@ -47,7 +47,13 @@ export function useBlend(layers: BlendLayers | null, placement: Placement | null
                 background: crop.background.data,
                 subject: crop.subject.data,
                 subjectHeight: crop.subjectHeight,
-                settings: { match: settings.match, edges: settings.edges, wrap: settings.wrap, grain: settings.grain },
+                settings: {
+                    match: settings.match,
+                    edges: settings.edges,
+                    wrap: settings.wrap,
+                    grain: settings.grain,
+                    feather: settings.feather,
+                },
                 seed: id,
                 ai: useAi,
             };

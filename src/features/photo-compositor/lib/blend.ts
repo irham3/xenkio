@@ -1,3 +1,6 @@
+import { castOf, exposureOf } from './cast';
+import { MAX_FEATHER } from './feather';
+
 /**
  * Blends a placed cut-out into the photo around it, on raw pixels so it can run in a worker:
  * cleaner edge colours, colour matched to the nearby scene, matched focus and grain, a smooth
@@ -13,6 +16,8 @@ export interface BlendSettings {
     wrap: number;
     /** Match the scene's focus and grain. */
     grain: number;
+    /** Soften the outline, done last so the colour steps see the cut-out as it came. */
+    feather: number;
 }
 
 export interface BlendInput {
@@ -43,6 +48,14 @@ const MEMBRANE_SIDE = 160;
 const WRAP_RADIUS = 0.012;
 const WRAP_MAX = 0.55;
 const MAX_FOCUS_SIGMA = 2.5;
+/** Focus is compared on edges: the re-blur used to measure them, the weakest step that counts, and how many are needed. */
+const REBLUR = 1;
+const MIN_EDGE = 0.03;
+const MIN_EDGES = 16;
+/** Share of the edges, strongest first, that are measured. */
+const EDGE_SHARE = 0.1;
+/** A subject with no clear edges inside is taken as sharp. */
+const SHARP_SIGMA = 0.6;
 /** Focus is read from the ground this close above the feet (a share of the subject height): the same distance from the camera. */
 const GROUND_BAND = 0.15;
 const MAX_GRAIN = 0.08;
@@ -276,15 +289,16 @@ function tonesOf(lab: Float32Array[], pick: (i: number) => boolean, n: number): 
     };
 }
 
-/** Maps lightness through the subject's and scene's 5/50/95 % points, with bounded slopes. */
+/** Maps lightness with the scene's contrast (bounded slopes) and a bounded exposure change at the median. */
 function mapLightness(l: number, from: Tones, to: Tones) {
     const slope = (k: number) => {
         const span = from.l[k + 1] - from.l[k];
         const raw = span > 1e-3 ? (to.l[k + 1] - to.l[k]) / span : 1;
         return Math.min(SLOPE_RANGE[1], Math.max(SLOPE_RANGE[0], raw));
     };
-    if (l <= from.l[1]) return to.l[1] - (from.l[1] - l) * slope(0);
-    return to.l[1] + (l - from.l[1]) * slope(1);
+    const centre = from.l[1] + exposureOf(to.l[1] - from.l[1]);
+    if (l <= from.l[1]) return centre - (from.l[1] - l) * slope(0);
+    return centre + (l - from.l[1]) * slope(1);
 }
 
 function matchToSurroundings(
@@ -314,12 +328,15 @@ function matchToSurroundings(
     if (!from || !to) return;
     const out = [0, 0, 0];
     const span = Math.max(1, from.l[2] - from.l[0]);
+    // The light's tint in the shadows and in the highlights, bounded so the subject keeps its colours.
+    const shadowCast = castOf(to.shadow[0] - from.shadow[0], to.shadow[1] - from.shadow[1]);
+    const lightCast = castOf(to.light[0] - from.light[0], to.light[1] - from.light[1]);
     for (let i = 0; i < n; i++) {
         // Edge pixels outside the solid shape are changed too, so the fringe matches.
         toLab(rgb[0][i], rgb[1][i], rgb[2][i], lab);
         const t = clamp01((lab[0] - from.l[0]) / span);
-        const shiftA = (to.shadow[0] - from.shadow[0]) * (1 - t) + (to.light[0] - from.light[0]) * t;
-        const shiftB = (to.shadow[1] - from.shadow[1]) * (1 - t) + (to.light[1] - from.light[1]) * t;
+        const shiftA = shadowCast[0] * (1 - t) + lightCast[0] * t;
+        const shiftB = shadowCast[1] * (1 - t) + lightCast[1] * t;
         const l = lab[0] + strength * (mapLightness(lab[0], from, to) - lab[0]);
         fromLab(l, lab[1] + strength * shiftA, lab[2] + strength * shiftB, out);
         for (let c = 0; c < 3; c++) rgb[c][i] = out[c];
@@ -327,20 +344,6 @@ function matchToSurroundings(
 }
 
 /* ---------- 3. Focus and grain ---------- */
-
-/** Mean absolute Laplacian over the picked pixels: how much fine detail there is. */
-function detail(y: Plane, w: number, h: number, pick: (i: number) => boolean) {
-    let sum = 0,
-        count = 0;
-    for (let row = 1; row < h - 1; row++)
-        for (let x = 1; x < w - 1; x++) {
-            const i = row * w + x;
-            if (!pick(i)) continue;
-            sum += Math.abs(4 * y[i] - y[i - 1] - y[i + 1] - y[i - w] - y[i + w]);
-            count++;
-        }
-    return count > 64 ? sum / count : null;
-}
 
 /**
  * Noise level from the median response of a filter that ignores smooth shading (Immerkær's kernel).
@@ -410,27 +413,33 @@ function crop(src: Plane | Uint8Array, w: number, box: { x0: number; y0: number;
 }
 
 /**
- * Below this much detail the ground is plain (a wall, sky, smooth floor) and says nothing about focus.
- * Noise alone of spread s gives a mean absolute Laplacian of about 3.6 s.
+ * How blurred the picked area's sharpest edges are, as a Gaussian sigma in pixels, or null when it
+ * has no clear edges (a plain wall or sky says nothing about focus). Re-blurring an edge by a known
+ * amount lowers its gradient by a ratio that depends only on its own blur, not on how much detail
+ * or contrast the picture has, so a busy shirt and a smooth floor can be compared fairly.
  */
-export function textureFloor(noise: number) {
-    return Math.max(0.004, 1.5 * 3.6 * noise);
-}
-
-/** The blur that brings the subject's fine detail down to the scene's, or 0 when it is already softer. */
-export function focusSigma(subjectLuma: Plane, insideMask: Plane, w: number, h: number, target: number) {
-    const solid = (i: number) => insideMask[i] > 0.5;
-    const start = detail(subjectLuma, w, h, solid);
-    if (start === null || start <= target * 1.1) return 0;
-    let low = 0,
-        high = MAX_FOCUS_SIGMA;
-    for (let step = 0; step < 7; step++) {
-        const mid = (low + high) / 2;
-        const value = detail(gaussian(subjectLuma, w, h, mid), w, h, solid);
-        if (value !== null && value > target) low = mid;
-        else high = mid;
-    }
-    return (low + high) / 2;
+export function edgeBlur(y: Plane, w: number, h: number, pick: (i: number) => boolean): number | null {
+    const reblurred = gaussian(y, w, h, REBLUR);
+    const sharp: number[] = [];
+    const soft: number[] = [];
+    for (let row = 1; row < h - 1; row++)
+        for (let x = 1; x < w - 1; x++) {
+            const i = row * w + x;
+            if (!pick(i)) continue;
+            const g = Math.hypot(y[i + 1] - y[i - 1], y[i + w] - y[i - w]) / 2;
+            if (g < MIN_EDGE) continue;
+            sharp.push(g);
+            soft.push(Math.hypot(reblurred[i + 1] - reblurred[i - 1], reblurred[i + w] - reblurred[i - w]) / 2);
+        }
+    if (sharp.length < MIN_EDGES) return null;
+    const order = sharp.map((_, k) => k).sort((p, q) => sharp[q] - sharp[p]);
+    const take = Math.max(MIN_EDGES, Math.round(EDGE_SHARE * order.length));
+    const sigmas = order.slice(0, take).map((k) => {
+        const ratio = sharp[k] / Math.max(1e-6, soft[k]);
+        return ratio <= 1.0001 ? MAX_FOCUS_SIGMA * 2 : REBLUR / Math.sqrt(ratio * ratio - 1);
+    });
+    sigmas.sort((p, q) => p - q);
+    return sigmas[sigmas.length >> 1];
 }
 
 function mulberry32(seed: number) {
@@ -602,12 +611,16 @@ export async function blendSubject(
         const ringBox = crop(ring, w, box);
         // A blurred backdrop far behind the subject says nothing about how sharp the subject should be.
         const groundBox = crop(groundOf(ring, inside, w, h, GROUND_BAND * height), w, box);
-        const sceneDetail =
-            detail(sceneLuma, box.w, box.h, (i) => groundBox[i] > 0) ??
-            detail(sceneLuma, box.w, box.h, (i) => ringBox[i] > 0);
+        const sceneBlur =
+            edgeBlur(sceneLuma, box.w, box.h, (i) => groundBox[i] > 0) ??
+            edgeBlur(sceneLuma, box.w, box.h, (i) => ringBox[i] > 0);
+        const subjectBlur = edgeBlur(subjectLuma, box.w, box.h, (i) => solid[i] > 0) ?? SHARP_SIGMA;
         const sceneNoise = noiseSigma(sceneLuma, box.w, box.h, (i) => ringBox[i] > 0);
-        const textured = sceneDetail !== null && sceneDetail > textureFloor(sceneNoise ?? 0);
-        const sigma = textured ? settings.grain * focusSigma(subjectLuma, solid, box.w, box.h, sceneDetail) : 0;
+        // Only the blur the scene has beyond the subject's own is added; a plain scene adds none.
+        const sigma =
+            sceneBlur === null
+                ? 0
+                : settings.grain * Math.min(MAX_FOCUS_SIGMA, Math.sqrt(Math.max(0, sceneBlur ** 2 - subjectBlur ** 2)));
         if (sigma >= 0.3) {
             for (let c = 0; c < 3; c++) rgb[c] = gaussian(rgb[c], w, h, sigma);
             alpha = gaussian(alpha, w, h, sigma);
@@ -632,29 +645,33 @@ export async function blendSubject(
         }
     }
 
-    // Edge correction: the colour step across the edge, spread smoothly inward and faded with depth.
+    // Edge correction: the tint step across the edge, spread smoothly inward and faded with depth.
+    // Only the tint: a dark leg on light ground is real contrast, and matching its brightness to the
+    // ground would wash thin parts out until they look see-through.
     if (settings.edges > 0) {
         const fixed = new Uint8Array(n);
         for (let i = 0; i < n; i++) fixed[i] = inside[i] && insideDistance[i] <= 1.5 ? 1 : 0;
         const softScene = background.map((channel) => gaussian(channel, w, h, 2));
         const reach = EDGE_REACH * height;
-        for (let c = 0; c < 3; c++) {
-            // Subject colour near the edge, averaged over solid pixels only.
-            const solidWeight = Float32Array.from(inside);
-            const weighted = gaussian(
-                rgb[c].map((v, i) => v * inside[i]),
+        // Subject colour near the edge, averaged over solid pixels only.
+        const weights = gaussian(Float32Array.from(inside), w, h, 2);
+        const near = rgb.map((channel) =>
+            gaussian(
+                channel.map((v, i) => v * inside[i]),
                 w,
                 h,
                 2,
-            );
-            const weights = gaussian(solidWeight, w, h, 2);
-            const step = new Float32Array(n);
-            for (let i = 0; i < n; i++) {
-                if (!fixed[i]) continue;
-                const subjectColour = weighted[i] / Math.max(weights[i], 1e-4);
-                step[i] = Math.max(-EDGE_CLAMP, Math.min(EDGE_CLAMP, softScene[c][i] - subjectColour));
-            }
-            const field = membrane(step, fixed, w, h);
+            ),
+        );
+        const steps = [0, 1, 2].map(() => new Float32Array(n));
+        for (let i = 0; i < n; i++) {
+            if (!fixed[i]) continue;
+            const raw = [0, 1, 2].map((c) => softScene[c][i] - near[c][i] / Math.max(weights[i], 1e-4));
+            const shared = (raw[0] + raw[1] + raw[2]) / 3;
+            for (let c = 0; c < 3; c++) steps[c][i] = Math.max(-EDGE_CLAMP, Math.min(EDGE_CLAMP, raw[c] - shared));
+        }
+        for (let c = 0; c < 3; c++) {
+            const field = membrane(steps[c], fixed, w, h);
             for (let i = 0; i < n; i++) {
                 if (alpha[i] === 0) continue;
                 const fade = Math.exp(-insideDistance[i] / reach);
@@ -673,6 +690,12 @@ export async function blendSubject(
             const amount = settings.wrap * WRAP_MAX * clamp01(2 * (1 - spread[i]));
             for (let c = 0; c < 3; c++) rgb[c][i] += amount * (light[c][i] - rgb[c][i]);
         }
+    }
+
+    if (settings.feather > 0) {
+        // The shape times a blurred copy of itself: the edge fades inward and the outline stays put.
+        const soft = gaussian(alpha, w, h, settings.feather * MAX_FEATHER * height);
+        alpha = alpha.map((a, i) => a * soft[i]);
     }
 
     const out = new Uint8ClampedArray(n * 4);

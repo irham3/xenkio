@@ -152,7 +152,7 @@ export function CameraCapture({ onFirst, onSecond, onClose }: CameraCaptureProps
                 {error ?? instruction}
             </p>
             <div
-                className="relative mx-auto max-h-[70vh] overflow-hidden rounded-lg bg-black"
+                className="relative mx-auto max-h-[55svh] overflow-hidden rounded-lg bg-black"
                 style={size ? { aspectRatio: `${size.width} / ${size.height}` } : { aspectRatio: '16 / 9' }}
             >
                 <video ref={videoRef} playsInline muted className="absolute inset-0 size-full object-contain" />
@@ -164,29 +164,6 @@ export function CameraCapture({ onFirst, onSecond, onClose }: CameraCaptureProps
                     />
                 )}
             </div>
-            {first && (
-                <div className="space-y-1">
-                    <span id={guideLabel} className="text-sm font-medium text-ink">
-                        Guide
-                    </span>
-                    <Slider
-                        aria-labelledby={guideLabel}
-                        className="py-3"
-                        min={0.1}
-                        max={0.8}
-                        step={0.05}
-                        value={[strength]}
-                        onValueChange={([next]) => setStrength(next)}
-                    />
-                    {!person.cutout && (
-                        <p className="text-sm text-gray-600">
-                            {person.modelSaved
-                                ? 'Finding the first person’s outline…'
-                                : 'Download a cutout model below to see the first person’s outline.'}
-                        </p>
-                    )}
-                </div>
-            )}
             <div className="flex flex-wrap items-center gap-3">
                 {error ? (
                     <Button onClick={restart}>Try again</Button>
@@ -211,6 +188,29 @@ export function CameraCapture({ onFirst, onSecond, onClose }: CameraCaptureProps
                     Close camera
                 </Button>
             </div>
+            {first && (
+                <div className="space-y-1">
+                    <span id={guideLabel} className="text-sm font-medium text-ink">
+                        Guide
+                    </span>
+                    <Slider
+                        aria-labelledby={guideLabel}
+                        className="py-3"
+                        min={0.1}
+                        max={0.8}
+                        step={0.05}
+                        value={[strength]}
+                        onValueChange={([next]) => setStrength(next)}
+                    />
+                    {!person.cutout && (
+                        <p className="text-sm text-gray-600">
+                            {person.modelSaved
+                                ? 'Finding the first person’s outline…'
+                                : 'Download a cutout model below to see the first person’s outline.'}
+                        </p>
+                    )}
+                </div>
+            )}
         </div>
     );
 }

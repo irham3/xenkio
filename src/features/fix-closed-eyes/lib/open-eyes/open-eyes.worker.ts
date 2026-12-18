@@ -45,7 +45,9 @@ function session(model: OpenEyesModel, device: Device): Promise<ort.InferenceSes
         created = load(model).then((file) =>
             ort.InferenceSession.create(file, {
                 executionProviders: [where],
-                graphOptimizationLevel: 'all',
+                // On the processor, 'all' turns the 16-bit weights into 32-bit copies and adds blocked
+                // layouts: about 740 MB more at the peak, for a run only about 20% faster.
+                graphOptimizationLevel: where === 'wasm' ? 'extended' : 'all',
                 // Node placement notes are harmless but print as console errors.
                 logSeverityLevel: 3,
             }),
@@ -56,13 +58,15 @@ function session(model: OpenEyesModel, device: Device): Promise<ort.InferenceSes
     return created;
 }
 
-async function releaseDevice(device: Device) {
+async function releaseWhere(matches: (key: string) => boolean) {
     for (const [key, created] of [...sessions]) {
-        if (!key.endsWith(`:${device}`)) continue;
+        if (!matches(key)) continue;
         sessions.delete(key);
         await created.then((done) => done.release()).catch(() => undefined);
     }
 }
+
+const releaseDevice = (device: Device) => releaseWhere((key) => key.endsWith(`:${device}`));
 
 async function run1(model: OpenEyesModel, device: Device, feeds: Record<string, ort.Tensor>) {
     const created = await session(model, device);
@@ -102,6 +106,9 @@ async function readFace(request: WorkerRequest, device: Device): Promise<Source>
             kp: pose('kp'),
         }),
     };
+    // On the processor the face models' memory is handed to the warper, the largest model; they load
+    // again from the cache for the next face.
+    if (device === 'wasm') await releaseWhere((key) => key === 'appearance:wasm' || key === 'motion:wasm');
     return source;
 }
 

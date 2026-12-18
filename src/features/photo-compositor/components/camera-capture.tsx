@@ -4,11 +4,14 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowsClockwise, Camera, X } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { useCutout } from '../hooks/use-cutout';
 
 interface CameraCaptureProps {
-    /** The scene with the first person, used as the background. */
+    /** The scene with the first person, used as the background and cut out for the guide. */
     onFirst: (file: File) => void;
+    /** The first person cut out of the first photo, once it is ready. */
+    outline: ImageBitmap | null;
+    /** Whether a cutout model is saved, so the outline can be made. */
+    modelSaved: boolean;
     /** The second person, taken with the first photo as a guide; it lines up with the first photo's frame. */
     onSecond: (file: File) => void;
     onClose: () => void;
@@ -56,7 +59,7 @@ function drawGuide(canvas: HTMLCanvasElement, photo: ImageBitmap, person: ImageB
     ctx.globalAlpha = 1;
 }
 
-export function CameraCapture({ onFirst, onSecond, onClose }: CameraCaptureProps) {
+export function CameraCapture({ onFirst, outline, modelSaved, onSecond, onClose }: CameraCaptureProps) {
     const videoRef = useRef<HTMLVideoElement>(null);
     const guideRef = useRef<HTMLCanvasElement>(null);
     const guideLabel = useId();
@@ -67,8 +70,6 @@ export function CameraCapture({ onFirst, onSecond, onClose }: CameraCaptureProps
     const [first, setFirst] = useState<ImageBitmap | null>(null);
     const [strength, setStrength] = useState(DEFAULT_GUIDE);
     const [taking, setTaking] = useState(false);
-    // Its own cut-out of the first photo, only for the guide; the compositor cuts out the second.
-    const person = useCutout();
 
     useEffect(() => {
         const video = videoRef.current;
@@ -102,8 +103,8 @@ export function CameraCapture({ onFirst, onSecond, onClose }: CameraCaptureProps
         if (!canvas || !size || !first) return;
         canvas.width = size.width;
         canvas.height = size.height;
-        drawGuide(canvas, first, person.cutout, strength);
-    }, [size, first, person.cutout, strength]);
+        drawGuide(canvas, first, outline, strength);
+    }, [size, first, outline, strength]);
 
     const take = async () => {
         const video = videoRef.current;
@@ -126,7 +127,6 @@ export function CameraCapture({ onFirst, onSecond, onClose }: CameraCaptureProps
                 onClose();
             } else {
                 onFirst(file);
-                person.setSubject(file);
                 setFirst(await createImageBitmap(file));
             }
         } catch (reason) {
@@ -152,7 +152,7 @@ export function CameraCapture({ onFirst, onSecond, onClose }: CameraCaptureProps
                 {error ?? instruction}
             </p>
             <div
-                className="relative mx-auto max-h-[70vh] overflow-hidden rounded-lg bg-black"
+                className="relative mx-auto max-h-[55svh] overflow-hidden rounded-lg bg-black"
                 style={size ? { aspectRatio: `${size.width} / ${size.height}` } : { aspectRatio: '16 / 9' }}
             >
                 <video ref={videoRef} playsInline muted className="absolute inset-0 size-full object-contain" />
@@ -164,29 +164,6 @@ export function CameraCapture({ onFirst, onSecond, onClose }: CameraCaptureProps
                     />
                 )}
             </div>
-            {first && (
-                <div className="space-y-1">
-                    <span id={guideLabel} className="text-sm font-medium text-ink">
-                        Guide
-                    </span>
-                    <Slider
-                        aria-labelledby={guideLabel}
-                        className="py-3"
-                        min={0.1}
-                        max={0.8}
-                        step={0.05}
-                        value={[strength]}
-                        onValueChange={([next]) => setStrength(next)}
-                    />
-                    {!person.cutout && (
-                        <p className="text-sm text-gray-600">
-                            {person.modelSaved
-                                ? 'Finding the first person’s outline…'
-                                : 'Download a cutout model below to see the first person’s outline.'}
-                        </p>
-                    )}
-                </div>
-            )}
             <div className="flex flex-wrap items-center gap-3">
                 {error ? (
                     <Button onClick={restart}>Try again</Button>
@@ -211,6 +188,29 @@ export function CameraCapture({ onFirst, onSecond, onClose }: CameraCaptureProps
                     Close camera
                 </Button>
             </div>
+            {first && (
+                <div className="space-y-1">
+                    <span id={guideLabel} className="text-sm font-medium text-ink">
+                        Guide
+                    </span>
+                    <Slider
+                        aria-labelledby={guideLabel}
+                        className="py-3"
+                        min={0.1}
+                        max={0.8}
+                        step={0.05}
+                        value={[strength]}
+                        onValueChange={([next]) => setStrength(next)}
+                    />
+                    {!outline && (
+                        <p className="text-sm text-gray-600">
+                            {modelSaved
+                                ? 'Finding the first person’s outline…'
+                                : 'Download a cutout model below to see the first person’s outline.'}
+                        </p>
+                    )}
+                </div>
+            )}
         </div>
     );
 }

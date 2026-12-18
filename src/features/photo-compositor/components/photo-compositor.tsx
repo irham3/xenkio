@@ -103,6 +103,16 @@ function PhotoSlot({
     );
 }
 
+/** The one download a cut-out needs, shown where it is needed. */
+function ModelDownload({ id }: { id: BgModelId }) {
+    return (
+        <div className="space-y-2 rounded-lg border border-gray-200 p-3">
+            <p className="text-sm text-ink">To cut out the person, download the model once. It stays on this device.</p>
+            <DownloadRows ids={[`bg-${id}`]} compact />
+        </div>
+    );
+}
+
 function SettingSlider({
     label,
     value,
@@ -241,16 +251,22 @@ export function PhotoCompositor() {
 
     const subjectStatus = (() => {
         if (!image) return null;
-        if (!modelSaved) return <p className="text-sm text-gray-600">Download a cutout model below to cut it out.</p>;
+        if (!modelSaved) return <ModelDownload id={modelStatus.modelId} />;
         if (modelStatus.error || image.status === 'error') {
+            const detailed = modelStatus.modelId === 'detailed';
             return (
-                <div className="flex flex-wrap items-center gap-3" role="alert">
+                <div className="space-y-2" role="alert">
                     <p className="text-sm text-red-700">
-                        {image.error ?? modelStatus.error}. Try again, or pick the other model below.
+                        {detailed
+                            ? 'High detail could not run on this device. Standard works on phones and older computers.'
+                            : `${image.error ?? modelStatus.error}. Try again.`}
                     </p>
-                    <Button variant="outline" onClick={cut.retry}>
-                        Try again
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                        {detailed && <Button onClick={() => cut.selectModel('standard')}>Use Standard</Button>}
+                        <Button variant="outline" onClick={cut.retry}>
+                            Try again
+                        </Button>
+                    </div>
                 </div>
             );
         }
@@ -303,7 +319,13 @@ export function PhotoCompositor() {
                 </StepHeading>
                 {camera ? (
                     <CameraCapture
-                        onFirst={(file) => void chooseBackground(file)}
+                        onFirst={(file) => {
+                            // One cut-out serves both photos: the first person's outline, then the second person.
+                            void chooseBackground(file);
+                            cut.setSubject(file);
+                        }}
+                        outline={cutout}
+                        modelSaved={modelSaved}
                         onSecond={(file) => {
                             setAligned(file);
                             cut.setSubject(file);
@@ -312,36 +334,38 @@ export function PhotoCompositor() {
                     />
                 ) : (
                     <>
-                        <div className="grid gap-4 md:grid-cols-2">
+                        <div className="grid gap-3 md:grid-cols-2">
                             <PhotoSlot
-                                label="Subject photo"
-                                hint="The person or object to cut out"
+                                label="Person or object to add"
+                                hint="Cut out of its own photo"
                                 file={image?.originalFile ?? null}
                                 onFile={cut.setSubject}
                             >
                                 {subjectStatus}
                             </PhotoSlot>
                             <PhotoSlot
-                                label="Background photo"
-                                hint="The scene to place it in"
+                                label="Photo to add it to"
+                                hint="The scene it joins"
                                 file={background?.file ?? null}
                                 onFile={(file) => void chooseBackground(file)}
                             />
                         </div>
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                            <Button variant="outline" onClick={() => setCamera(true)}>
+                        <div className="space-y-1">
+                            <Button variant="outline" className="w-full sm:w-auto" onClick={() => setCamera(true)}>
                                 <Camera weight="bold" aria-hidden />
-                                Take both with the camera
+                                Or take both with the camera
                             </Button>
-                            <span className="text-sm text-gray-600">
-                                Photo the first person, then the second with the first as a see-through guide.
-                            </span>
+                            <p className="text-sm text-gray-600">
+                                Photo one person, then swap: the second is guided by the first one&rsquo;s outline.
+                            </p>
                         </div>
                     </>
                 )}
-                <details className="border-t border-dashed border-gray-200 pt-2" open={!modelSaved}>
-                    <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink">
-                        Cutout model: {BG_MODELS[modelStatus.modelId].label}
+                {camera && !modelSaved && <ModelDownload id={modelStatus.modelId} />}
+                <details className="border-t border-dashed border-gray-200 pt-2">
+                    <summary className="min-h-11 cursor-pointer content-center text-sm text-gray-600">
+                        Cut-out quality:{' '}
+                        <span className="font-medium text-ink">{BG_MODELS[modelStatus.modelId].label}</span>
                     </summary>
                     <fieldset
                         className="grid gap-2 pt-2 disabled:opacity-60 sm:grid-cols-2"
@@ -362,16 +386,17 @@ export function PhotoCompositor() {
                                 />
                                 <span className="block text-sm font-medium text-ink">{BG_MODELS[id].label}</span>
                                 <span className="mt-0.5 block text-xs text-gray-600">
-                                    {BG_MODELS[id].requiresWebGpu ? 'Finer hair and edges' : 'Works on any device'}
+                                    {BG_MODELS[id].requiresWebGpu
+                                        ? 'Finer hair and edges. Needs a strong computer'
+                                        : 'Works on any device, phones too'}
                                 </span>
                             </label>
                         ))}
                     </fieldset>
-                    <DownloadRows ids={[`bg-${modelStatus.modelId}`]} compact className="pt-4" />
                 </details>
             </section>
 
-            {layers && placement && background && (
+            {!camera && layers && placement && background && (
                 <motion.section {...ENTER} className="panel space-y-4 p-4 sm:p-6" aria-labelledby="compositor-place">
                     <StepHeading step={2}>
                         <span id="compositor-place">Place it</span>
@@ -381,7 +406,7 @@ export function PhotoCompositor() {
                             {/* On a phone the preview stays in view while the settings below it scroll. */}
                             <Stage layers={layers} placement={placement} look={look} patch={patch} onChange={place} />
                             <p className="text-sm text-gray-600">
-                                Drag to move, drag the corner to resize. On the keyboard: arrow keys and + or −.{' '}
+                                Drag to move, drag the corner to resize.{' '}
                                 <span role="status" aria-live="polite" className="text-ink">
                                     {blending ? 'Blending in…' : 'Blended'}
                                 </span>
@@ -397,15 +422,6 @@ export function PhotoCompositor() {
                                 step={0.01}
                                 onChange={(scale) => place(resize(placement, layers.subject, background.bitmap, scale))}
                             />
-                            <SettingSlider
-                                label="Turn"
-                                value={placement.rotation}
-                                display={`${placement.rotation}°`}
-                                min={-180}
-                                max={180}
-                                step={1}
-                                onChange={(rotation) => place({ ...placement, rotation })}
-                            />
                             <Button
                                 variant="outline"
                                 aria-pressed={placement.flip}
@@ -414,91 +430,107 @@ export function PhotoCompositor() {
                                 <FlipHorizontal weight="bold" aria-hidden />
                                 Flip
                             </Button>
-                            <div className="space-y-2 border-t border-dashed border-gray-200 pt-3">
-                                <Choice
-                                    legend="Colour match"
-                                    name="colour-mode"
-                                    options={COLOUR_MODE_OPTIONS}
-                                    value={colourMode}
-                                    onChange={setColourMode}
-                                />
-                                {colourMode === 'ai' && !aiSaved && (
-                                    <>
-                                        <p className="text-sm text-gray-600">
-                                            Download the model to let it relight the colours. The quick match is used
-                                            until then.
-                                        </p>
-                                        <DownloadRows ids={[HARMONIZE_MODEL.downloadId]} compact />
-                                    </>
-                                )}
-                            </div>
-                            <div className="border-t border-dashed border-gray-200 pt-2">
-                                <SettingSlider
-                                    label="Match colours"
-                                    value={look.match}
-                                    display={percent(look.match)}
-                                    min={0}
-                                    max={1}
-                                    step={0.05}
-                                    onChange={(match) => setLook((prev) => ({ ...prev, match }))}
-                                />
-                                <SettingSlider
-                                    label="Soft edge"
-                                    value={look.feather}
-                                    display={percent(look.feather)}
-                                    min={0}
-                                    max={1}
-                                    step={0.05}
-                                    onChange={(feather) => setLook((prev) => ({ ...prev, feather }))}
-                                />
-                                <SettingSlider
-                                    label="Blend edges"
-                                    value={look.edges}
-                                    display={percent(look.edges)}
-                                    min={0}
-                                    max={1}
-                                    step={0.05}
-                                    onChange={(edges) => setLook((prev) => ({ ...prev, edges }))}
-                                />
-                                <SettingSlider
-                                    label="Light wrap"
-                                    value={look.wrap}
-                                    display={percent(look.wrap)}
-                                    min={0}
-                                    max={1}
-                                    step={0.05}
-                                    onChange={(wrap) => setLook((prev) => ({ ...prev, wrap }))}
-                                />
-                                <SettingSlider
-                                    label="Match focus and grain"
-                                    value={look.grain}
-                                    display={percent(look.grain)}
-                                    min={0}
-                                    max={1}
-                                    step={0.05}
-                                    onChange={(grain) => setLook((prev) => ({ ...prev, grain }))}
-                                />
-                                <SettingSlider
-                                    label="Shadow"
-                                    value={look.shadow}
-                                    display={percent(look.shadow)}
-                                    min={0}
-                                    max={1}
-                                    step={0.05}
-                                    onChange={(shadow) => setLook((prev) => ({ ...prev, shadow }))}
-                                />
-                            </div>
-                            {!isDefault && (
-                                <Button variant="outline" onClick={resetAll}>
-                                    Reset to defaults
-                                </Button>
-                            )}
+                            <details className="border-t border-dashed border-gray-200 pt-2">
+                                <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink">
+                                    Fine-tune the look
+                                </summary>
+                                <div className="space-y-2 pt-2">
+                                    <SettingSlider
+                                        label="Turn"
+                                        value={placement.rotation}
+                                        display={`${placement.rotation}°`}
+                                        min={-180}
+                                        max={180}
+                                        step={1}
+                                        onChange={(rotation) => place({ ...placement, rotation })}
+                                    />
+                                    <div className="space-y-2 border-t border-dashed border-gray-200 pt-3">
+                                        <Choice
+                                            legend="Colour match"
+                                            name="colour-mode"
+                                            options={COLOUR_MODE_OPTIONS}
+                                            value={colourMode}
+                                            onChange={setColourMode}
+                                        />
+                                        {colourMode === 'ai' && !aiSaved && (
+                                            <>
+                                                <p className="text-sm text-gray-600">
+                                                    Download the model to let it relight the colours. The quick match is
+                                                    used until then.
+                                                </p>
+                                                <DownloadRows ids={[HARMONIZE_MODEL.downloadId]} compact />
+                                            </>
+                                        )}
+                                    </div>
+                                    <div className="border-t border-dashed border-gray-200 pt-2">
+                                        <SettingSlider
+                                            label="Match colours"
+                                            value={look.match}
+                                            display={percent(look.match)}
+                                            min={0}
+                                            max={1}
+                                            step={0.05}
+                                            onChange={(match) => setLook((prev) => ({ ...prev, match }))}
+                                        />
+                                        <SettingSlider
+                                            label="Soft edge"
+                                            value={look.feather}
+                                            display={percent(look.feather)}
+                                            min={0}
+                                            max={1}
+                                            step={0.05}
+                                            onChange={(feather) => setLook((prev) => ({ ...prev, feather }))}
+                                        />
+                                        <SettingSlider
+                                            label="Blend edges"
+                                            value={look.edges}
+                                            display={percent(look.edges)}
+                                            min={0}
+                                            max={1}
+                                            step={0.05}
+                                            onChange={(edges) => setLook((prev) => ({ ...prev, edges }))}
+                                        />
+                                        <SettingSlider
+                                            label="Light wrap"
+                                            value={look.wrap}
+                                            display={percent(look.wrap)}
+                                            min={0}
+                                            max={1}
+                                            step={0.05}
+                                            onChange={(wrap) => setLook((prev) => ({ ...prev, wrap }))}
+                                        />
+                                        <SettingSlider
+                                            label="Match focus and grain"
+                                            value={look.grain}
+                                            display={percent(look.grain)}
+                                            min={0}
+                                            max={1}
+                                            step={0.05}
+                                            onChange={(grain) => setLook((prev) => ({ ...prev, grain }))}
+                                        />
+                                        <SettingSlider
+                                            label="Shadow"
+                                            value={look.shadow}
+                                            display={percent(look.shadow)}
+                                            min={0}
+                                            max={1}
+                                            step={0.05}
+                                            onChange={(shadow) => setLook((prev) => ({ ...prev, shadow }))}
+                                        />
+                                    </div>
+                                    {!isDefault && (
+                                        <Button variant="outline" onClick={resetAll}>
+                                            Reset to defaults
+                                        </Button>
+                                    )}
+                                </div>
+                            </details>
                         </div>
                     </div>
                 </motion.section>
             )}
 
-            {layers && placement && background && (
+            {!camera && layers && placement && background && (
                 <motion.section {...ENTER} className="panel space-y-5 p-4 sm:p-6" aria-labelledby="compositor-save">
                     <StepHeading step={3}>
                         <span id="compositor-save">Download</span>

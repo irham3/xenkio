@@ -42,6 +42,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [RealPLKSR (dslisleedh/PLKSR, darktable ONNX export)](https://github.com/dslisleedh/PLKSR): MIT. Modified: converted to 16-bit ONNX.
 - [LaMa (OpenCV ONNX export)](https://huggingface.co/opencv/inpainting_lama): Apache-2.0
 - [MI-GAN (Picsart AI Research)](https://github.com/Picsart-AI-Research/MI-GAN): MIT. Modified: converted to 16-bit ONNX.
+- [RIFE 4.9 and 4.17 lite (hzwer, Practical-RIFE), ONNX](https://github.com/hzwer/Practical-RIFE): MIT. Modified: converted to ONNX. The files are the 4.9 export by edgetools and the 4.17 lite export by archgod94 ([RIFE, ECCV 2022](https://github.com/hzwer/ECCV2022-RIFE)).
 - [YuNet (Shiqi Yu, OpenCV Zoo)](https://huggingface.co/opencv/face_detection_yunet): MIT
 - [SlimSAM-77 and Segment Anything ViT-B (Meta AI), ONNX](https://huggingface.co/Xenova/slimsam-77-uniform): Apache-2.0 ([SAM ViT-B](https://huggingface.co/Xenova/sam-vit-base))
 - [Depth Anything V2 Small, ONNX](https://huggingface.co/onnx-community/depth-anything-v2-small): Apache-2.0

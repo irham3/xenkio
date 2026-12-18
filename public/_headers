@@ -24,6 +24,11 @@
   Cross-Origin-Embedder-Policy: credentialless
   Cross-Origin-Opener-Policy: same-origin
 
+# AI Slow Motion runs its model on the processor where WebGPU is missing, and several threads help there.
+/tools/slow-motion*
+  Cross-Origin-Embedder-Policy: credentialless
+  Cross-Origin-Opener-Policy: same-origin
+
 # LibreOffice needs shared memory.
 /tools/office-to-pdf*
   Cross-Origin-Embedder-Policy: require-corp

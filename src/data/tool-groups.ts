@@ -86,6 +86,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'audio-eraser',
                 'add-subtitles-to-video',
                 'jump-cut',
+                'slow-motion',
                 'extract-audio',
                 'screen-recorder',
                 'sound-recorder',

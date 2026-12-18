@@ -131,6 +131,14 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M24 8V40" w={3} c={k} />
         </>
     ),
+    'slow-motion': (k) => (
+        <>
+            <Box x={4} y={13} w={11} h={22} rx={3} />
+            <Box x={18.5} y={13} w={11} h={22} rx={3} o={0.35} />
+            <Box x={33} y={13} w={11} h={22} rx={3} />
+            <Line d="M12 41H36" w={3} c={k} />
+        </>
+    ),
     'add-subtitles-to-video': (k) => (
         <>
             <Box x={5} y={8} w={38} h={30} rx={4} o={0.42} />

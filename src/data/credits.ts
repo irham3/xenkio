@@ -107,6 +107,13 @@ const MODELS: Credit[] = [
         url: gh('Picsart-AI-Research/MI-GAN'),
         note: 'Modified: converted to 16-bit ONNX.',
     },
+    {
+        name: 'RIFE 4.9 and 4.17 lite (hzwer, Practical-RIFE), ONNX',
+        licence: 'MIT',
+        url: gh('hzwer/Practical-RIFE'),
+        note: 'Modified: converted to ONNX. The files are the 4.9 export by edgetools and the 4.17 lite export by archgod94.',
+        also: { label: 'RIFE (ECCV 2022)', url: gh('hzwer/ECCV2022-RIFE') },
+    },
     { name: 'YuNet (Shiqi Yu, OpenCV Zoo)', licence: 'MIT', url: hf('opencv/face_detection_yunet') },
     {
         name: 'SlimSAM-77 and Segment Anything ViT-B (Meta AI), ONNX',

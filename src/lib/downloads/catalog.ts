@@ -15,6 +15,8 @@ import { YUNET_URL } from '@/features/face-anonymizer/lib/model';
 import { UPSCALE_MODELS } from '@/features/image-upscaler/constants';
 import type { UpscaleModelId } from '@/features/image-upscaler/types';
 import { FIX_ORDER, FIXES } from '@/features/photo-fix/constants';
+import { COLOR_CHOICES, COLOR_MODELS } from '@/features/colorize-photo/constants';
+import type { ColorModelId } from '@/features/colorize-photo/types';
 import type { FixId } from '@/features/photo-fix/types';
 import { ERASE_MODELS } from '@/features/object-eraser/constants';
 import type { EraseModelId } from '@/features/object-eraser/types';
@@ -248,6 +250,17 @@ const photoFix = (fixId: FixId): DownloadItem => {
         purpose: fix.hint,
         group: 'Pictures',
         files: () => [{ url: fix.url, bytes: fix.bytes }, ...MUSIC_RUNTIME],
+    };
+};
+
+const colorize = (modelId: ColorModelId): DownloadItem => {
+    const model = COLOR_MODELS[modelId];
+    return {
+        id: model.downloadId,
+        name: `${model.label} colouring model`,
+        purpose: model.hint,
+        group: 'Pictures',
+        files: () => [{ url: model.url, bytes: model.bytes }, ...MUSIC_RUNTIME],
     };
 };
 
@@ -563,6 +576,7 @@ export const DOWNLOADS: DownloadItem[] = [
     erase('best'),
     erase('quick'),
     ...FIX_ORDER.map(photoFix),
+    ...COLOR_CHOICES.map(colorize),
     {
         id: 'face',
         name: 'Face finder',

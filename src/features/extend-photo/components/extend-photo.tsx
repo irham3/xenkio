@@ -16,8 +16,8 @@ import { useWindowDrop } from '@/hooks/use-window-drop';
 import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { cn } from '@/lib/utils';
-import { DETAILS, EXTEND_MODEL, FRAMES, MAX_SIDE_SHARE } from '../constants';
-import type { Anchor, Detail, FrameId, Sides } from '../types';
+import { DETAILS, DIFFUSION, EXTEND_MODELS, FRAMES, MAX_SIDE_SHARE } from '../constants';
+import type { Anchor, Detail, ExtendModel, FrameId, Sides } from '../types';
 import { useExtendPhoto, type Activity, type Source } from '../hooks/use-extend-photo';
 import { drawnSides, growsSideways, hasBackdrop, NO_SIDES, outputSize, sidesForRatio } from '../lib/plan';
 
@@ -138,7 +138,8 @@ export function ExtendPhoto() {
     const size = source ? outputSize(source.width, source.height, sides) : null;
     const growth = source && size ? (size.width * size.height) / (source.width * source.height) - 1 : 0;
     const nothingToDo = growth <= 0;
-    const backdrop = source ? hasBackdrop(sides, drawnSides(source.width, source.height, sides)) : false;
+    const backdrop =
+        tool.model === 'quick' && source ? hasBackdrop(sides, drawnSides(source.width, source.height, sides)) : false;
 
     const { load } = tool;
     const addFiles = useCallback(
@@ -293,28 +294,69 @@ export function ExtendPhoto() {
                     )}
 
                     <fieldset className="space-y-1.5" disabled={busy}>
-                        <legend className="text-sm font-medium text-ink">Detail</legend>
+                        <legend className="text-sm font-medium text-ink">Model</legend>
                         <div className="grid gap-2 sm:grid-cols-2">
-                            {(Object.keys(DETAILS) as Detail[]).map((id) => (
+                            {(Object.keys(EXTEND_MODELS) as ExtendModel[]).map((id) => (
                                 <label
                                     key={id}
                                     className="block cursor-pointer rounded-lg border border-gray-200 p-3 transition-colors hover:border-primary-600/50 has-checked:border-primary has-checked:bg-primary-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
                                 >
                                     <input
                                         type="radio"
-                                        name="extend-detail"
+                                        name="extend-model"
                                         className="sr-only"
-                                        checked={detail === id}
-                                        onChange={() => tool.setDetail(id)}
+                                        checked={tool.model === id}
+                                        onChange={() => tool.setModel(id)}
                                     />
-                                    <span className="block text-sm font-medium text-ink">{DETAILS[id].label}</span>
-                                    <span className="mt-0.5 block text-xs text-gray-600">{DETAILS[id].hint}</span>
+                                    <span className="block text-sm font-medium text-ink">
+                                        {EXTEND_MODELS[id].label}
+                                    </span>
+                                    <span className="mt-0.5 block text-xs text-gray-600">{EXTEND_MODELS[id].hint}</span>
                                 </label>
                             ))}
                         </div>
                     </fieldset>
+                    {tool.model === 'quick' ? (
+                        <fieldset className="space-y-1.5" disabled={busy}>
+                            <legend className="text-sm font-medium text-ink">Detail</legend>
+                            <div className="grid gap-2 sm:grid-cols-2">
+                                {(Object.keys(DETAILS) as Detail[]).map((id) => (
+                                    <label
+                                        key={id}
+                                        className="block cursor-pointer rounded-lg border border-gray-200 p-3 transition-colors hover:border-primary-600/50 has-checked:border-primary has-checked:bg-primary-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="extend-detail"
+                                            className="sr-only"
+                                            checked={detail === id}
+                                            onChange={() => tool.setDetail(id)}
+                                        />
+                                        <span className="block text-sm font-medium text-ink">{DETAILS[id].label}</span>
+                                        <span className="mt-0.5 block text-xs text-gray-600">{DETAILS[id].hint}</span>
+                                    </label>
+                                ))}
+                            </div>
+                        </fieldset>
+                    ) : (
+                        <p className="text-sm text-gray-600">
+                            Best needs WebGPU and a graphics card with about 3 GB free. It draws at about{' '}
+                            {DIFFUSION.longSide} pixels on the long side, so a large result is softer away from the
+                            picture. Each run draws a different version. The model comes under the{' '}
+                            <a
+                                className="font-medium text-primary-800 underline underline-offset-2"
+                                href={DIFFUSION.licenceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                CreativeML OpenRAIL-M licence
+                            </a>
+                            : do not use it to break the law, harm children, harass or defame people, or make misleading
+                            content meant to hurt someone.
+                        </p>
+                    )}
                     <DownloadRows
-                        ids={[`erase-${EXTEND_MODEL}`]}
+                        ids={[EXTEND_MODELS[tool.model].downloadId]}
                         compact
                         className="border-t border-dashed border-gray-200 pt-4"
                     />

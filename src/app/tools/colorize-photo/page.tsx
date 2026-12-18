@@ -58,7 +58,7 @@ export default function ColorizePhotoPage() {
                     },
                     {
                         question: 'What does the colour strength slider do?',
-                        answer: 'It scales the colour the model chose without running the model again. At 0% you get the grey picture back; below 100% the colours fade like an old print; above 100% they get bolder, up to 150%.',
+                        answer: 'It scales the colour without running the model again. At 0% you get the grey picture back; below 100% the colours fade like an old print; above 100% they get bolder, up to 150%. At 100% the colour is already toned down from what the model guessed, which is often too bold: dark areas such as black clothes and hair stay close to neutral instead of turning purple or blue.',
                     },
                     {
                         question: 'Can I use it on a colour photo?',

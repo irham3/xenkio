@@ -57,6 +57,23 @@ function sample(plane: Float32Array, side: number, x: number, y: number) {
     return top * (1 - fy) + bottom * fy;
 }
 
+/**
+ * DDColor paints about 1.7 times the colour real photos have, and paints dark areas as boldly as light ones, so black
+ * cloth comes out purple or blue. Its colour is scaled down, and the most colour allowed grows with lightness, to
+ * 35 from L 55 up; anything near the limit is eased into it rather than cut. Tuned on colour photos turned grey and
+ * coloured again: it halves the colour invented on grey areas and lowers the error against the original by a third.
+ */
+const SCALE = 0.6;
+const MOST_COLOUR = 35;
+const DARK = 15;
+const LIGHT = 55;
+function tame(lightness: number, a: number, b: number): number {
+    const t = Math.min(1, Math.max(0, (lightness - DARK) / (LIGHT - DARK)));
+    const limit = MOST_COLOUR * t * t * (3 - 2 * t);
+    const chroma = Math.hypot(a, b) * SCALE;
+    return limit > 0 && chroma > 0 ? (SCALE * limit * Math.tanh(chroma / limit)) / chroma : 0;
+}
+
 export interface Colours {
     /** Planar a then b, `side` × `side` each. */
     ab: Float32Array;
@@ -64,8 +81,8 @@ export interface Colours {
 }
 
 /**
- * The original's lightness with the model's colours stretched over it. `strength` scales the colour: 0 gives the
- * grey picture, 1 what the model chose. Transparency is kept.
+ * The original's lightness with the model's colours, tamed, stretched over it. `strength` scales the colour: 0 gives
+ * the grey picture, 1 the tamed colour. Transparency is kept.
  */
 export function addColour(
     pixels: Uint8ClampedArray,
@@ -84,9 +101,12 @@ export function addColour(
             const sx = clamp(((x + 0.5) * side) / width - 0.5);
             const i = 4 * (y * width + x);
             const fy = forward(luminance(pixels, i));
-            const lx = XN * inverse(fy + (sample(a, side, sx, sy) * strength) / 500);
+            const ca = sample(a, side, sx, sy);
+            const cb = sample(b, side, sx, sy);
+            const scale = strength * tame(116 * fy - 16, ca, cb);
+            const lx = XN * inverse(fy + (ca * scale) / 500);
             const ly = inverse(fy);
-            const lz = ZN * inverse(fy - (sample(b, side, sx, sy) * strength) / 200);
+            const lz = ZN * inverse(fy - (cb * scale) / 200);
             out[i] = encode(3.240479 * lx - 1.53715 * ly - 0.498535 * lz);
             out[i + 1] = encode(-0.969256 * lx + 1.875991 * ly + 0.041556 * lz);
             out[i + 2] = encode(0.055648 * lx - 0.204043 * ly + 1.057311 * lz);

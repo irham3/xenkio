@@ -62,21 +62,69 @@ function sample(plane: Float32Array, side: number, x: number, y: number) {
  * cloth comes out purple or blue. Its colour is scaled down, and the most colour allowed grows with lightness, to
  * 35 from L 55 up; anything near the limit is eased into it rather than cut. Tuned on colour photos turned grey and
  * coloured again: it halves the colour invented on grey areas and lowers the error against the original by a third.
+ * Faint colour then fades out, below about 12 where the picture has texture and below about 26 where it is plain:
+ * the models leave soft pink and blue patches on plain grey backdrops, and real colour is rarely that weak.
  */
 const SCALE = 0.6;
 const MOST_COLOUR = 35;
 const DARK = 15;
 const LIGHT = 55;
-function tame(lightness: number, a: number, b: number): number {
+function tame(lightness: number, a: number, b: number, faint: number): number {
     const t = Math.min(1, Math.max(0, (lightness - DARK) / (LIGHT - DARK)));
     const limit = MOST_COLOUR * t * t * (3 - 2 * t);
     const chroma = Math.hypot(a, b) * SCALE;
-    return limit > 0 && chroma > 0 ? (SCALE * limit * Math.tanh(chroma / limit)) / chroma : 0;
+    if (limit <= 0 || chroma <= 0) return 0;
+    const kept = limit * Math.tanh(chroma / limit);
+    return (SCALE * kept * kept * kept) / (chroma * (kept * kept + faint * faint));
+}
+
+const FAINT = 12;
+const FAINT_WHEN_PLAIN = 26;
+const PLAIN_RADIUS = 8;
+/** Below this spread of lightness (Lab L) around a point it counts as plain; above TEXTURED, as textured. */
+const PLAIN = 1;
+const TEXTURED = 4;
+
+/**
+ * How weak colour may be before it fades out, at each point of the model's square: higher where the lightness barely
+ * changes nearby. `pixels` is RGBA, `side` × `side`.
+ */
+export function faintLimits(pixels: ArrayLike<number>, side: number): Float32Array<ArrayBuffer> {
+    const row = side + 1;
+    const sums = new Float64Array(row * row);
+    const squares = new Float64Array(row * row);
+    for (let y = 0; y < side; y++) {
+        for (let x = 0; x < side; x++) {
+            const lightness = 116 * forward(luminance(pixels, 4 * (y * side + x))) - 16;
+            const at = (y + 1) * row + x + 1;
+            sums[at] = lightness + sums[at - 1] + sums[at - row] - sums[at - row - 1];
+            squares[at] = lightness * lightness + squares[at - 1] + squares[at - row] - squares[at - row - 1];
+        }
+    }
+    const limits = new Float32Array(side * side);
+    for (let y = 0; y < side; y++) {
+        const top = Math.max(0, y - PLAIN_RADIUS) * row;
+        const bottom = Math.min(side, y + PLAIN_RADIUS + 1) * row;
+        for (let x = 0; x < side; x++) {
+            const left = Math.max(0, x - PLAIN_RADIUS);
+            const right = Math.min(side, x + PLAIN_RADIUS + 1);
+            const area = ((bottom - top) / row) * (right - left);
+            const box = (table: Float64Array) =>
+                (table[bottom + right] - table[top + right] - table[bottom + left] + table[top + left]) / area;
+            const mean = box(sums);
+            const spread = Math.sqrt(Math.max(0, box(squares) - mean * mean));
+            const t = Math.min(1, Math.max(0, (spread - PLAIN) / (TEXTURED - PLAIN)));
+            limits[y * side + x] = FAINT + (FAINT_WHEN_PLAIN - FAINT) * (1 - t * t * (3 - 2 * t));
+        }
+    }
+    return limits;
 }
 
 export interface Colours {
     /** Planar a then b, `side` × `side` each. */
     ab: Float32Array;
+    /** From faintLimits, `side` × `side`. */
+    faint: Float32Array;
     side: number;
 }
 
@@ -88,7 +136,7 @@ export function addColour(
     pixels: Uint8ClampedArray,
     width: number,
     height: number,
-    { ab, side }: Colours,
+    { ab, faint, side }: Colours,
     strength: number,
 ): Uint8ClampedArray<ArrayBuffer> {
     const out = new Uint8ClampedArray(pixels.length);
@@ -103,7 +151,7 @@ export function addColour(
             const fy = forward(luminance(pixels, i));
             const ca = sample(a, side, sx, sy);
             const cb = sample(b, side, sx, sy);
-            const scale = strength * tame(116 * fy - 16, ca, cb);
+            const scale = strength * tame(116 * fy - 16, ca, cb, sample(faint, side, sx, sy));
             const lx = XN * inverse(fy + (ca * scale) / 500);
             const ly = inverse(fy);
             const lz = ZN * inverse(fy - (cb * scale) / 200);

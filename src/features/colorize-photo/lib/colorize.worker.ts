@@ -2,7 +2,7 @@
 import * as ort from 'onnxruntime-web-next/webgpu';
 import { COLOR_MODELS, MAX_PIXELS, MODEL_SIDE } from '../constants';
 import type { ColorModelId, Device, WorkerRequest, WorkerResponse } from '../types';
-import { addColour, greyInput, type Colours } from './lab';
+import { addColour, faintLimits, greyInput, type Colours } from './lab';
 
 // Minimal WebGPU surface; the project does not ship @webgpu/types.
 interface GpuNavigator {
@@ -142,7 +142,11 @@ async function guessOn(device: Device, picture: Picture, model: ColorModelId, id
     const created = await session(model, device, id);
     const input = new ort.Tensor('float32', greyInput(picture.small), [1, 3, MODEL_SIDE, MODEL_SIDE]);
     const output = await created.run({ [created.inputNames[0]]: input });
-    return { ab: output[created.outputNames[0]].data as Float32Array, side: MODEL_SIDE };
+    return {
+        ab: output[created.outputNames[0]].data as Float32Array,
+        faint: faintLimits(picture.small, MODEL_SIDE),
+        side: MODEL_SIDE,
+    };
 }
 
 const isStop = (error: unknown) => error instanceof Cancelled || error instanceof DownloadFailed;

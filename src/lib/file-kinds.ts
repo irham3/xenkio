@@ -51,6 +51,7 @@ export const KIND_TOOLS: Record<FileKind, string[]> = {
         'jump-cut',
         'auto-trim',
         'slow-motion',
+        'auto-frame',
         'speech-to-text',
         'video-telemetry-map',
     ],

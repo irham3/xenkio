@@ -51,7 +51,7 @@ export default function ColorizePhotoPage() {
                     },
                     {
                         question: 'Which model should I choose?',
-                        answer: 'Quick is DDColor-T, a 123 MB download that takes a fraction of a second on a recent graphics card. Natural and Artistic are both DDColor-L, 470 MB each and about twice as slow. Natural gives even, true-to-life colours. Artistic was trained on more images, many of them paintings and drawings, and is the least likely to tint a plain background. Each model guesses differently: run more than one on the same picture and pick the version you like. Every model is saved for offline use after one download.',
+                        answer: 'Quick is DDColor-T, a 123 MB download that takes a fraction of a second on a recent graphics card. Natural and Artistic are both DDColor-L, 470 MB each and about twice as slow. Natural gives even, true-to-life colours. Artistic was trained on more images, many of them paintings and drawings: it is the best pick for comics, book illustrations and skies, and the least likely to tint a plain background. Each model guesses differently: run more than one on the same picture and pick the version you like. Every model is saved for offline use after one download.',
                     },
                     {
                         question: 'Does it lose detail on a large scan?',

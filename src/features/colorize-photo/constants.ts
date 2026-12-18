@@ -1,3 +1,4 @@
+import type { Taming } from './lib/lab';
 import type { ColorModelId } from './types';
 
 export interface ColorModel {
@@ -8,6 +9,8 @@ export interface ColorModel {
     bytes: number;
     /** The id of the download that holds the model. */
     downloadId: string;
+    /** How much of its colour to keep, see Taming. */
+    taming: Taming;
 }
 
 // DDColor (piddnad/DDColor, Apache-2.0, code and weights), exported to ONNX by scripts/colorize-models/export.py from
@@ -24,6 +27,7 @@ export const COLOR_MODELS: Record<ColorModelId, ColorModel> = {
         url: `${FIRST}/ddcolor-tiny-512-mixed.onnx`,
         bytes: 122_952_682,
         downloadId: 'colorize-tiny',
+        taming: { scale: 0.6, most: 35, faint: 12 },
     },
     // DDColor-L as in the paper. The ModelScope DDColor-L was tried and left out: it painted pink and blue patches on
     // plain grey backgrounds.
@@ -33,14 +37,16 @@ export const COLOR_MODELS: Record<ColorModelId, ColorModel> = {
         url: `${SECOND}/ddcolor-paper-512-mixed.onnx`,
         bytes: 469_662_620,
         downloadId: 'colorize-paper',
+        taming: { scale: 0.9, most: 50, faint: 12 },
     },
     // DDColor-L trained on more data with many artistic images, and without the loss that pushes for colourfulness.
     artistic: {
         label: 'Artistic',
-        hint: 'Clean, calm colours that stay off plain backgrounds. Also suits drawings',
+        hint: 'Clean, lively colours that stay off plain backgrounds. Best for comics and drawings',
         url: `${SECOND}/ddcolor-artistic-512-mixed.onnx`,
         bytes: 469_647_497,
         downloadId: 'colorize-artistic',
+        taming: { scale: 1, most: 50, faint: 8 },
     },
 };
 

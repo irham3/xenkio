@@ -144,7 +144,8 @@ async function guessOn(device: Device, picture: Picture, model: ColorModelId, id
     const output = await created.run({ [created.inputNames[0]]: input });
     return {
         ab: output[created.outputNames[0]].data as Float32Array,
-        faint: faintLimits(picture.small, MODEL_SIDE),
+        faint: faintLimits(picture.small, MODEL_SIDE, COLOR_MODELS[model].taming.faint),
+        taming: COLOR_MODELS[model].taming,
         side: MODEL_SIDE,
     };
 }

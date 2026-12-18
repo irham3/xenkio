@@ -58,28 +58,30 @@ function sample(plane: Float32Array, side: number, x: number, y: number) {
 }
 
 /**
- * DDColor paints about 1.7 times the colour real photos have, and paints dark areas as boldly as light ones, so black
- * cloth comes out purple or blue. Its colour is scaled down, and the most colour allowed grows with lightness, to
- * 35 from L 55 up; anything near the limit is eased into it rather than cut. Tuned on colour photos turned grey and
- * coloured again: it halves the colour invented on grey areas and lowers the error against the original by a third.
- * Faint colour then fades out, below about 12 where the picture has texture and below about 26 where it is plain:
- * the models leave soft pink and blue patches on plain grey backdrops, and real colour is rarely that weak.
+ * How much of a model's colour to keep. Photo-trained DDColor paints more colour than photos have, and paints dark
+ * areas as boldly as light ones, so black cloth comes out purple or blue: its colour is scaled by `scale`, and the most
+ * allowed grows with lightness up to `most` from L 55; anything near the limit is eased into it rather than cut.
+ * Colour weaker than `faint` then fades out, and weaker than `faint` + 14 where the picture is plain: the models leave
+ * soft pink and blue patches on plain grey backdrops. Tuned per model on colour photos, comics, book illustrations
+ * and skies turned grey and coloured again.
  */
-const SCALE = 0.6;
-const MOST_COLOUR = 35;
+export interface Taming {
+    scale: number;
+    most: number;
+    faint: number;
+}
 const DARK = 15;
 const LIGHT = 55;
-function tame(lightness: number, a: number, b: number, faint: number): number {
+function tame(lightness: number, a: number, b: number, faint: number, { scale, most }: Taming): number {
     const t = Math.min(1, Math.max(0, (lightness - DARK) / (LIGHT - DARK)));
-    const limit = MOST_COLOUR * t * t * (3 - 2 * t);
-    const chroma = Math.hypot(a, b) * SCALE;
+    const limit = most * t * t * (3 - 2 * t);
+    const chroma = Math.hypot(a, b) * scale;
     if (limit <= 0 || chroma <= 0) return 0;
     const kept = limit * Math.tanh(chroma / limit);
-    return (SCALE * kept * kept * kept) / (chroma * (kept * kept + faint * faint));
+    return (scale * kept * kept * kept) / (chroma * (kept * kept + faint * faint));
 }
 
-const FAINT = 12;
-const FAINT_WHEN_PLAIN = 26;
+const MORE_WHEN_PLAIN = 14;
 const PLAIN_RADIUS = 8;
 /** Below this spread of lightness (Lab L) around a point it counts as plain; above TEXTURED, as textured. */
 const PLAIN = 1;
@@ -89,7 +91,7 @@ const TEXTURED = 4;
  * How weak colour may be before it fades out, at each point of the model's square: higher where the lightness barely
  * changes nearby. `pixels` is RGBA, `side` × `side`.
  */
-export function faintLimits(pixels: ArrayLike<number>, side: number): Float32Array<ArrayBuffer> {
+export function faintLimits(pixels: ArrayLike<number>, side: number, faint: number): Float32Array<ArrayBuffer> {
     const row = side + 1;
     const sums = new Float64Array(row * row);
     const squares = new Float64Array(row * row);
@@ -114,7 +116,7 @@ export function faintLimits(pixels: ArrayLike<number>, side: number): Float32Arr
             const mean = box(sums);
             const spread = Math.sqrt(Math.max(0, box(squares) - mean * mean));
             const t = Math.min(1, Math.max(0, (spread - PLAIN) / (TEXTURED - PLAIN)));
-            limits[y * side + x] = FAINT + (FAINT_WHEN_PLAIN - FAINT) * (1 - t * t * (3 - 2 * t));
+            limits[y * side + x] = faint + MORE_WHEN_PLAIN * (1 - t * t * (3 - 2 * t));
         }
     }
     return limits;
@@ -125,6 +127,7 @@ export interface Colours {
     ab: Float32Array;
     /** From faintLimits, `side` × `side`. */
     faint: Float32Array;
+    taming: Taming;
     side: number;
 }
 
@@ -136,7 +139,7 @@ export function addColour(
     pixels: Uint8ClampedArray,
     width: number,
     height: number,
-    { ab, faint, side }: Colours,
+    { ab, faint, taming, side }: Colours,
     strength: number,
 ): Uint8ClampedArray<ArrayBuffer> {
     const out = new Uint8ClampedArray(pixels.length);
@@ -151,7 +154,7 @@ export function addColour(
             const fy = forward(luminance(pixels, i));
             const ca = sample(a, side, sx, sy);
             const cb = sample(b, side, sx, sy);
-            const scale = strength * tame(116 * fy - 16, ca, cb, sample(faint, side, sx, sy));
+            const scale = strength * tame(116 * fy - 16, ca, cb, sample(faint, side, sx, sy), taming);
             const lx = XN * inverse(fy + (ca * scale) / 500);
             const ly = inverse(fy);
             const lz = ZN * inverse(fy - (cb * scale) / 200);

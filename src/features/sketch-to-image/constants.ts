@@ -18,6 +18,12 @@ export const SKETCH = {
     /** Long side of the canvas the model draws on. It was trained at 512; much larger repeats objects. */
     longSide: 512,
     steps: 30,
+    /**
+     * The detail pass: the picture redrawn at this long side, keeping this share of the noise schedule. At 768 a
+     * square's attention layers need a 340 MB buffer, past what graphics cards allow.
+     */
+    detailLongSide: 704,
+    detailStrength: 0.35,
     /** How strongly the description steers each step. */
     guidance: 7.5,
     licenceUrl: DIFFUSION.licenceUrl,

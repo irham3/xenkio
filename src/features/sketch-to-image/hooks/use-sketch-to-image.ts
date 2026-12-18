@@ -7,7 +7,7 @@ import { whenCachingReady } from '@/lib/service-worker';
 import { context2d, createCanvas, exportCanvas, isMemoryError, TOO_LARGE, type OutputFormat } from '@/lib/canvas-image';
 import { createWorkerClient } from '@/features/extend-photo/lib/fill-client';
 import { FOLLOWS, SKETCH_DOWNLOAD_ID, STYLES } from '../constants';
-import { emptyPaper, stylePrompt } from '../lib/img2img';
+import { detailFrame, emptyPaper, stylePrompt } from '../lib/img2img';
 import type { FollowId, SketchRequest, StyleId } from '../types';
 
 export interface Picture {
@@ -85,8 +85,9 @@ export function useSketchToImage() {
                 controller.signal,
                 { download: () => undefined, progress: setDone },
             );
-            const canvas = createCanvas(width, height);
-            context2d(canvas).putImageData(new ImageData(new Uint8ClampedArray(answer), width, height), 0, 0);
+            const size = detailFrame(width, height);
+            const canvas = createCanvas(size.width, size.height);
+            context2d(canvas).putImageData(new ImageData(new Uint8ClampedArray(answer), size.width, size.height), 0, 0);
             const picture = { canvas, url: await toUrl(canvas), sketchUrl: await toUrl(sketch) };
             setPictures((list) => {
                 list.slice(KEPT - 1).forEach(release);

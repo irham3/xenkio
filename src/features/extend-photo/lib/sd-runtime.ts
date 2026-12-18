@@ -45,7 +45,7 @@ export const floats = (tensor: Tensor) => {
 
 /** A worker error as the line the page shows. */
 export const workerMessage = (error: unknown, fallback: string, lighterOption: string) => {
-    const message = error instanceof Error ? error.message : fallback;
+    const message = error instanceof Error ? error.message : typeof error === 'string' ? error : fallback;
     return /memory|allocate|bad_alloc/i.test(message)
         ? `The graphics card ran out of memory. Close other tabs${lighterOption}.`
         : message;

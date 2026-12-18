@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { DownloadSimple, Plus, UploadSimple, X } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { Choice as ChoiceField, DriveLinkImport } from '@/components/shared';
@@ -18,6 +18,7 @@ import { drawPixels, fullPixels, isImage, openPhoto, scalePoints, type Photo } f
 import { useFaces } from '@/lib/face-landmarks/use-faces';
 import { cn } from '@/lib/utils';
 import { candidatesFor, suggestion, type Choice, type Shot } from '../lib/choices';
+import { hasLowMemory } from '../lib/open-eyes/memory';
 import { openEyes, type OpenedFace } from '../lib/open-eyes/open-eyes';
 import { OPEN_EYES_DOWNLOAD, OPENNESS_LABELS, type Openness } from '../lib/open-eyes/models';
 import { eyesClosed, PART_LABELS, swapPart, type Part } from '../lib/swap';
@@ -137,6 +138,9 @@ function variantNote({ closed, facingCamera }: { closed: boolean; facingCamera: 
     return 'Looking away';
 }
 
+// The device's memory does not change while the page is open.
+const neverChanges = () => () => undefined;
+
 export function FixClosedEyes() {
     const [main, setMain] = useState<Photo | null>(null);
     const [shots, setShots] = useState<Shot[]>([]);
@@ -153,6 +157,7 @@ export function FixClosedEyes() {
     const previewRef = useRef<HTMLCanvasElement>(null);
     const ready = useDownloaded(FACE_MESH_DOWNLOAD);
     const openReady = useDownloaded(OPEN_EYES_DOWNLOAD);
+    const lowMemory = useSyncExternalStore(neverChanges, hasLowMemory, () => false);
     const { search } = useFaces(main?.full ?? null);
     const faces = useMemo(() => (search.state === 'found' ? search.faces : []), [search]);
 
@@ -419,6 +424,13 @@ export function FixClosedEyes() {
                             )}
                             {openReady && closedCount > 0 && (
                                 <>
+                                    {lowMemory && (
+                                        <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                                            This device has 4 GB of memory or less. Opening the eyes needs about 1.2 GB,
+                                            so the browser may close the tab partway. If you have another shot of the
+                                            same person, add it above instead.
+                                        </p>
+                                    )}
                                     <ul className="flex flex-wrap gap-4" aria-label="Just this photo">
                                         {faces.map((face, faceIndex) => {
                                             if (!eyesClosed(face.points)) return null;

@@ -46,6 +46,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [RIFE 4.9 and 4.17 lite (hzwer, Practical-RIFE), ONNX](https://github.com/hzwer/Practical-RIFE): MIT. Modified: converted to ONNX. The files are the 4.9 export by edgetools and the 4.17 lite export by archgod94 ([RIFE, ECCV 2022](https://github.com/hzwer/ECCV2022-RIFE)).
 - [NAFNet for deblurring and denoising (megvii-research), ONNX](https://github.com/megvii-research/NAFNet): MIT. Modified: exported to ONNX by kurzemnieks (blur, width 64) and by litert-community and mlboydaisuke (noise, width 32, 16-bit), all MIT. Trained on the GOPRO_Large dataset ([CC BY 4.0](https://seungjunnah.github.io/Datasets/gopro.html), Seungjun Nah and others) and the SIDD dataset (MIT, Abdelrahman Abdelhamed and others).
 - [DDColor (piddnad and others), ONNX](https://github.com/piddnad/DDColor): Apache-2.0. Modified: the published DDColor-T, DDColor-L (paper) and DDColor-L (artistic) weights exported to 16-bit ONNX for WebGPU, with normalisation kept at 32-bit. Trained on ImageNet; the artistic weights also on private data with many artistic images. The licence text is in public/models/colorize-photo/LICENSE-DDColor.txt.
+- [LivePortrait (Kuaishou Visual Generation and Interaction Center), ONNX](https://github.com/KlingAIResearch/LivePortrait): MIT. Modified: the [FasterLivePortrait ONNX exports](https://huggingface.co/warmshao/FasterLivePortrait) by warmshao (MIT), with the warper's 5D GridSample rewritten as 4D for WebGPU and the warper and motion models stored as 16-bit, by scripts/open-eyes-models. The InsightFace models LivePortrait uses are not included. The licence text is in public/models/fix-closed-eyes/LICENSE-LivePortrait.txt.
 - [YuNet (Shiqi Yu, OpenCV Zoo)](https://huggingface.co/opencv/face_detection_yunet): MIT
 - [SlimSAM-77 and Segment Anything ViT-B (Meta AI), ONNX](https://huggingface.co/Xenova/slimsam-77-uniform): Apache-2.0 ([SAM ViT-B](https://huggingface.co/Xenova/sam-vit-base))
 - [Depth Anything V2 Small, ONNX](https://huggingface.co/onnx-community/depth-anything-v2-small): Apache-2.0
@@ -60,6 +61,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [Open-Unmix UMX-HQ drums, bass and other (Inria, ONNX exports by MixDirective)](https://zenodo.org/records/3370489): MIT
 - [HTDemucs (Meta AI, ONNX conversion by smank)](https://huggingface.co/smank/htdemucs-onnx): MIT
 - [Mel-Band RoFormer Duality student (musetric, distilled from Aname-Tommy)](https://huggingface.co/musetric/mel-band-roformer-duality-student-onnx): Apache-2.0
+- [MediaPipe Face Landmarker (Google)](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker): Apache-2.0
 - [MediaPipe Handpose (Google)](https://www.kaggle.com/models/mediapipe/handpose-3d): Apache-2.0
 - [Tesseract language data](https://github.com/tesseract-ocr/tessdata_best): Apache-2.0
 
@@ -154,6 +156,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [@jsquash/jpeg](https://www.npmjs.com/package/@jsquash/jpeg): Apache-2.0
 - [@jsquash/jxl](https://www.npmjs.com/package/@jsquash/jxl): Apache-2.0
 - [@mediapipe/hands](https://www.npmjs.com/package/@mediapipe/hands): Apache-2.0
+- [@mediapipe/tasks-vision](https://www.npmjs.com/package/@mediapipe/tasks-vision): Apache-2.0
 - [@noble/ciphers](https://www.npmjs.com/package/@noble/ciphers): MIT
 - [@noble/hashes](https://www.npmjs.com/package/@noble/hashes): MIT
 - [@pdf-lib/fontkit](https://www.npmjs.com/package/@pdf-lib/fontkit): MIT

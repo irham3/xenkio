@@ -334,6 +334,25 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Dot x={33} y={18} r={4} o={0.7} />
         </>
     ),
+    'face-expression': (k) => (
+        <>
+            <Dot x={24} y={24} r={18} o={0.3} />
+            <Dot x={17} y={20} r={2.6} c={k} />
+            <Dot x={31} y={20} r={2.6} c={k} />
+            <Line d="M15 28C19 34 29 34 33 28" w={3.4} />
+            <Line d="M13 13L20 11M35 13L28 11" w={2.6} o={0.7} />
+        </>
+    ),
+    'fix-closed-eyes': (k) => (
+        <>
+            <Box x={4} y={10} w={19} h={28} rx={4} o={0.3} />
+            <Box x={25} y={10} w={19} h={28} rx={4} />
+            <Line d="M9 22C11 24 15 24 17 22" w={2.6} />
+            <Ring x={34.5} y={21} r={4} w={2.4} c={k} />
+            <Dot x={34.5} y={21} r={1.6} c={k} />
+            <Line d="M10 31H17M30 31H39" w={2.6} o={0.6} />
+        </>
+    ),
     'screen-recorder': (k) => (
         <>
             <Box x={6} y={8} w={36} h={26} rx={4} />

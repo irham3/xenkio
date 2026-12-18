@@ -143,6 +143,13 @@ for (const name of ['worker.mjs', 'redact-core.mjs']) {
     copyFileSync(`src/features/redact-pdf/worker/${name}`, `${mupdfTarget}/${name}`);
 }
 
+// MediaPipe vision runtime for the face tools (face landmarks).
+const faceMeshTarget = `${stage}/mediapipe-vision`;
+mkdirSync(faceMeshTarget, { recursive: true });
+for (const name of ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']) {
+    copyFileSync(`node_modules/@mediapipe/tasks-vision/wasm/${name}`, `${faceMeshTarget}/${name}`);
+}
+
 // DuckDB-WASM for the CSV editor. The engine is 34 MB, over the 25 MiB file limit of Cloudflare Pages,
 // so it is stored gzipped (7.6 MB) and unpacked in the browser. Its parquet, json and excel extensions
 // are not in the npm package; they are fetched once from DuckDB's extension site, checked against the
@@ -241,6 +248,7 @@ const LICENCES = {
         ['node_modules/wawoff2/LICENSE', 'LICENSE-woff2.txt'],
     ],
     mupdf: [['node_modules/mupdf/LICENSE', 'LICENSE-mupdf.txt']],
+    'mediapipe-vision': [['node_modules/@mediapipe/tasks-vision/LICENSE', 'LICENSE-mediapipe.txt']],
     tesseract: [
         ['node_modules/tesseract.js/LICENSE.md', 'LICENSE-tesseract.js.txt'],
         ['node_modules/tesseract.js-core/LICENSE', 'LICENSE-tesseract-core.txt'],

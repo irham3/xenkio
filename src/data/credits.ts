@@ -135,6 +135,13 @@ const MODELS: Credit[] = [
         note: 'Modified: the published DDColor-T, DDColor-L (paper) and DDColor-L (artistic) weights exported to 16-bit ONNX for WebGPU, with normalisation kept at 32-bit. Trained on ImageNet; the artistic weights also on private data with many artistic images.',
         also: { label: 'DDColor (ICCV 2023)', url: 'https://arxiv.org/abs/2212.11613' },
     },
+    {
+        name: 'LivePortrait (Kuaishou Visual Generation and Interaction Center), ONNX',
+        licence: 'MIT',
+        url: gh('KlingAIResearch/LivePortrait'),
+        note: "Modified: the FasterLivePortrait ONNX exports by warmshao (MIT), with the warper's 5D GridSample rewritten as 4D for WebGPU and the warper and motion models stored as 16-bit. The InsightFace models LivePortrait uses are not included.",
+        also: { label: 'FasterLivePortrait ONNX', url: hf('warmshao/FasterLivePortrait') },
+    },
     { name: 'YuNet (Shiqi Yu, OpenCV Zoo)', licence: 'MIT', url: hf('opencv/face_detection_yunet') },
     {
         name: 'SlimSAM-77 and Segment Anything ViT-B (Meta AI), ONNX',
@@ -191,6 +198,11 @@ const MODELS: Credit[] = [
         name: 'Mel-Band RoFormer Duality student (musetric, distilled from Aname-Tommy)',
         licence: 'Apache-2.0',
         url: hf('musetric/mel-band-roformer-duality-student-onnx'),
+    },
+    {
+        name: 'MediaPipe Face Landmarker (Google)',
+        licence: 'Apache-2.0',
+        url: 'https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker',
     },
     {
         name: 'MediaPipe Handpose (Google)',
@@ -358,6 +370,7 @@ const LIBRARIES: Credit[] = [
     npm('@jsquash/jpeg', 'Apache-2.0'),
     npm('@jsquash/jxl', 'Apache-2.0'),
     npm('@mediapipe/hands', 'Apache-2.0'),
+    npm('@mediapipe/tasks-vision', 'Apache-2.0'),
     npm('@noble/ciphers', 'MIT'),
     npm('@noble/hashes', 'MIT'),
     npm('@pdf-lib/fontkit', 'MIT'),

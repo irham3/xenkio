@@ -13,6 +13,14 @@ import { BG_MODELS } from '@/features/background-remover/constants';
 import { HARMONIZE_MODEL } from '@/features/photo-compositor/constants';
 import type { BgModelId } from '@/features/background-remover/types';
 import { YUNET_URL } from '@/features/face-anonymizer/lib/model';
+import {
+    FACE_MESH_DOWNLOAD,
+    FACE_MESH_MODEL_BYTES,
+    FACE_MESH_MODEL_URL,
+    FACE_MESH_WASM_DIR,
+    FACE_MESH_WASM_FILES,
+} from '@/lib/face-landmarks/landmarker';
+import { OPEN_EYES_DOWNLOAD, OPEN_EYES_MODELS } from '@/features/fix-closed-eyes/lib/open-eyes/models';
 import { UPSCALE_MODELS } from '@/features/image-upscaler/constants';
 import type { UpscaleModelId } from '@/features/image-upscaler/types';
 import { FIX_ORDER, FIXES } from '@/features/photo-fix/constants';
@@ -609,6 +617,23 @@ export const DOWNLOADS: DownloadItem[] = [
         purpose: 'Finds the faces to blur',
         group: 'Pictures',
         files: () => [{ url: YUNET_URL, bytes: 232_589 }, ...ORT_RUNTIME],
+    },
+    {
+        id: FACE_MESH_DOWNLOAD,
+        name: 'Face points (MediaPipe)',
+        purpose: 'Finds the eyes, brows and lips of each face',
+        group: 'Pictures',
+        files: () => [
+            { url: FACE_MESH_MODEL_URL, bytes: FACE_MESH_MODEL_BYTES },
+            ...vendor(FACE_MESH_WASM_DIR.replace('/vendor/', ''), FACE_MESH_WASM_FILES),
+        ],
+    },
+    {
+        id: OPEN_EYES_DOWNLOAD,
+        name: 'Eye opening model (LivePortrait)',
+        purpose: 'Opens closed eyes from one photo, with no second shot',
+        group: 'Pictures',
+        files: () => [...Object.values(OPEN_EYES_MODELS), ...MUSIC_RUNTIME],
     },
     {
         id: 'mozjpeg',

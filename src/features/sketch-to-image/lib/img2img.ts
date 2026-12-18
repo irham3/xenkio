@@ -1,4 +1,5 @@
-import { ddimTimesteps } from '@/features/extend-photo/lib/diffusion';
+import { ddimTimesteps, diffusionFrame } from '@/features/extend-photo/lib/diffusion';
+import { SKETCH } from '../constants';
 
 /**
  * The training steps a drawing-to-picture run visits: the end of a `steps` run, as long as `strength` of it.
@@ -32,3 +33,6 @@ export function emptyPaper(pixels: Uint8ClampedArray) {
     }
     return { paper, lines: blank / paper.length > LINE_DRAWING };
 }
+
+/** The size the detail pass redraws a picture of `width` × `height` at; both sides a multiple of 64. */
+export const detailFrame = (width: number, height: number) => diffusionFrame(width, height, SKETCH.detailLongSide);

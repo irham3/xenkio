@@ -1,10 +1,11 @@
-import type { InferenceSession } from 'onnxruntime-web';
+import type { InferenceSession, Tensor } from 'onnxruntime-web';
 import type { WorkerResponse } from '@/features/extend-photo/types';
 import {
     alphasCumprod,
     ddimStep,
     gaussianNoise,
     LATENT_SCALE,
+    modelImage,
     modelPixels,
     VAE_SCALE,
 } from '@/features/extend-photo/lib/diffusion';
@@ -19,7 +20,7 @@ import {
 import { SKETCH } from '../constants';
 import type { SketchRequest } from '../types';
 import { CONTEXT_LENGTH, createClipTokenizer } from './clip-tokenizer';
-import { emptyPaper, img2imgTimesteps } from './img2img';
+import { detailFrame, emptyPaper, img2imgTimesteps } from './img2img';
 
 const post = (message: WorkerResponse, transfer: Transferable[] = []) => self.postMessage(message, { transfer });
 
@@ -122,38 +123,62 @@ function planes(pixels: Uint8ClampedArray, width: number, height: number, seed: 
     return { image, lines: neutral };
 }
 
-async function draw({ id, sketch, prompt, negative, strength, seed }: SketchRequest) {
-    const { width, height } = sketch;
-    const model = await loadModel();
+/** RGBA pixels resized on a canvas with smoothing, for the detail pass. */
+function resized(
+    pixels: Uint8ClampedArray<ArrayBuffer>,
+    width: number,
+    height: number,
+    to: { width: number; height: number },
+) {
+    const source = new OffscreenCanvas(width, height).getContext('2d');
+    const target = new OffscreenCanvas(to.width, to.height).getContext('2d', { willReadFrequently: true });
+    if (!source || !target) throw new Error('This browser cannot draw images in the background.');
+    source.putImageData(new ImageData(pixels, width, height), 0, 0);
+    target.imageSmoothingQuality = 'high';
+    target.drawImage(source.canvas, 0, 0, to.width, to.height);
+    return target.getImageData(0, 0, to.width, to.height).data;
+}
+
+interface Pass {
+    width: number;
+    height: number;
+    /** The picture to start from, as image planes. */
+    image: Float32Array;
+    timesteps: number[];
+    seed: number;
+}
+
+/**
+ * One run of the model at one size: the picture noised to the first step's level, then cleaned step by step,
+ * guided by the description. Calls `step` after every step.
+ */
+async function denoise(
+    model: Model,
+    states: Tensor,
+    { width, height, image, timesteps, seed }: Pass,
+    step: () => void,
+) {
     const { ort, unet, encoder, decoder } = model;
-    const encode = async (image: Float32Array) => {
-        const encoded = await encoder.run({ sample: new ort.Tensor('float32', image, [1, 3, height, width]) });
+    const encode = async (planes: Float32Array) => {
+        const encoded = await encoder.run({ sample: new ort.Tensor('float32', planes, [1, 3, height, width]) });
         return floats(encoded.latent_sample).map((value) => value * VAE_SCALE);
     };
-    const hidden = new Float32Array(2 * EMBEDDING);
-    hidden.set(await embed(model, prompt));
-    hidden.set(await embed(model, negative), EMBEDDING);
-    const { image, lines } = planes(new Uint8ClampedArray(sketch.pixels), width, height, seed);
-    const drawing = await encode(image);
+    const start = await encode(image);
     // The inpainting model also reads what it may keep; here nothing is kept, so it sees an empty grey picture.
     const empty = await encode(new Float32Array(3 * width * height));
-
     const w = width / LATENT_SCALE;
     const h = height / LATENT_SCALE;
     const cell = w * h;
     const alphas = alphasCumprod();
-    const timesteps = img2imgTimesteps(SKETCH.steps, lines ? strength - LINE_STRENGTH_DROP : strength);
-    // The drawing, noised to the first step's level: the model takes its shapes and colours as a start.
-    const start = alphas[timesteps[0]];
+    const first = alphas[timesteps[0]];
     const latent = gaussianNoise(4 * cell, seed).map(
-        (value, i) => Math.sqrt(start) * drawing[i] + Math.sqrt(1 - start) * value,
+        (value, i) => Math.sqrt(first) * start[i] + Math.sqrt(1 - first) * value,
     );
     const sample = new Float32Array(2 * 9 * cell);
     for (let b = 0; b < 2; b++) {
         sample.fill(1, b * 9 * cell + 4 * cell, b * 9 * cell + 5 * cell);
         sample.set(empty, b * 9 * cell + 5 * cell);
     }
-    const states = new ort.Tensor('float32', hidden, [2, CONTEXT_LENGTH, 768]);
     const noise = new Float32Array(4 * cell);
     for (const [index, t] of timesteps.entries()) {
         sample.set(latent, 0);
@@ -170,7 +195,7 @@ async function draw({ id, sketch, prompt, negative, strength, seed }: SketchRequ
         }
         const next = index + 1 < timesteps.length ? alphas[timesteps[index + 1]] : alphas[0];
         ddimStep(latent, noise, alphas[t], next);
-        post({ type: 'progress', id, done: (index + 1) / (timesteps.length + 1) });
+        step();
     }
     const decoded = await decoder.run({
         latent_sample: new ort.Tensor(
@@ -182,14 +207,57 @@ async function draw({ id, sketch, prompt, negative, strength, seed }: SketchRequ
     return modelPixels(floats(decoded.sample), width, height);
 }
 
+async function draw({ id, sketch, prompt, negative, strength, seed }: SketchRequest) {
+    const { width, height } = sketch;
+    const model = await loadModel();
+    const hidden = new Float32Array(2 * EMBEDDING);
+    hidden.set(await embed(model, prompt));
+    hidden.set(await embed(model, negative), EMBEDDING);
+    const states = new model.ort.Tensor('float32', hidden, [2, CONTEXT_LENGTH, 768]);
+
+    const { image, lines } = planes(new Uint8ClampedArray(sketch.pixels), width, height, seed);
+    const main = img2imgTimesteps(SKETCH.steps, lines ? strength - LINE_STRENGTH_DROP : strength);
+    const detail = img2imgTimesteps(SKETCH.steps, SKETCH.detailStrength);
+    const total = main.length + detail.length + 1;
+    let done = 0;
+    const step = () => post({ type: 'progress', id, done: ++done / total });
+
+    const picture = await denoise(model, states, { width, height, image, timesteps: main, seed }, step);
+    // At the working size an eye is a few cells of the model's latent and comes out vague or uneven. Redrawn
+    // lightly at a larger size, the layout stays and the small parts get the cells they need.
+    const large = detailFrame(width, height);
+    const enlarged = resized(picture, width, height, large);
+    try {
+        return await denoise(
+            model,
+            states,
+            {
+                ...large,
+                image: modelImage(
+                    enlarged,
+                    new Uint8Array(large.width * large.height).fill(1),
+                    large.width,
+                    large.height,
+                ),
+                timesteps: detail,
+                seed: seed + 1,
+            },
+            step,
+        );
+    } catch {
+        // Some graphics cards cannot hold the larger size; the first picture, enlarged, is still a result.
+        return enlarged;
+    }
+}
+
 self.onmessage = ({ data }: MessageEvent<SketchRequest>) => {
     draw(data)
         .then((pixels) => post({ type: 'done', id: data.id, pixels: pixels.buffer }, [pixels.buffer]))
-        .catch((error: unknown) =>
-            post({
+        .catch((error: unknown) => {
+            return post({
                 type: 'error',
                 id: data.id,
                 message: workerMessage(error, 'Drawing failed in this browser.', ', then try again'),
-            }),
-        );
+            });
+        });
 };

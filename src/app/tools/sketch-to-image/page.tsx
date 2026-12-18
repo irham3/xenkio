@@ -54,7 +54,7 @@ export default function SketchToImagePage() {
                     },
                     {
                         question: 'What does it need to run?',
-                        answer: 'A browser with WebGPU, such as a recent Chrome or Edge, and a graphics card with about 3 GB of memory free. The first time it downloads 2.2 GB, saved for offline use; 2 GB of that is the same model as the Best option of AI Extend Photo, so if you already have it only the 250 MB text encoder is added. A picture takes about half a minute on a laptop graphics card. Pictures come out at 512 pixels on the long side, or 576 for a landscape or portrait paper, the size the model was trained at; the Image Upscaler can enlarge them.',
+                        answer: 'A browser with WebGPU, such as a recent Chrome or Edge, and a graphics card with about 3 GB of memory free. The first time it downloads 2.2 GB, saved for offline use; 2 GB of that is the same model as the Best option of AI Extend Photo, so if you already have it only the 250 MB text encoder is added. A picture takes about a minute and a half on a laptop graphics card: the model draws it at 512 pixels, the size it was trained at, then redraws it lightly at 704 pixels so small parts such as eyes come out sharp and matching. Pictures come out at 704 pixels on the long side; the Image Upscaler can enlarge them.',
                     },
                     {
                         question: 'Can I use the pictures, and what are the rules?',

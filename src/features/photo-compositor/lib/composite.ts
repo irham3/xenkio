@@ -1,3 +1,5 @@
+import { castOf, exposureOf } from './cast';
+import type { Light } from './light';
 /** Where the subject sits on the background, in background pixels. */
 export interface Placement {
     /** Centre of the subject. */
@@ -10,11 +12,17 @@ export interface Placement {
     flip: boolean;
 }
 
-/** How the subject blends in, each from 0 to 1. */
+/** How the subject blends in, each from 0 to 1. The shadow settings are null to follow the scene's light. */
 export interface Look {
     match: number;
     feather: number;
-    shadow: number;
+    /** How dark the shadow is. */
+    shadow: number | null;
+    /** Degrees on the picture the cast shadow falls toward: 0 up, 90 right, 180 down. */
+    shadowAngle: number | null;
+    /** Cast shadow length as a share of the subject's height. */
+    shadowLength: number | null;
+    shadowSoftness: number | null;
     /** Melt the edge colours into the scene. */
     edges: number;
     /** Let the scene's light spill over the edge. */
@@ -101,21 +109,25 @@ export function labStats(rgba: Uint8ClampedArray, useAlpha: boolean): LabStats {
 }
 
 /**
- * Moves the subject's colours toward the background's (Reinhard transfer in Lab), blended by `strength`.
+ * Gives the subject the background's light (a bounded Reinhard transfer in Lab), blended by `strength`.
  * Alpha is kept as it is.
  */
 export function matchColours(rgba: Uint8ClampedArray, from: LabStats, to: LabStats, strength: number) {
     const out = new Uint8ClampedArray(rgba);
     if (strength <= 0) return out;
-    const ratio = from.std.map((s, c) =>
-        Math.min(RATIO_RANGE[1], Math.max(RATIO_RANGE[0], to.std[c] / Math.max(s, 1e-6))),
-    );
+    // Contrast follows the scene within bounds; colour spread only halfway, so the subject keeps its own colours.
+    const ratio = from.std.map((s, c) => {
+        const raw = Math.min(RATIO_RANGE[1], Math.max(RATIO_RANGE[0], to.std[c] / Math.max(s, 1e-6)));
+        return c === 0 ? raw : Math.sqrt(raw);
+    });
+    const [castA, castB] = castOf(to.mean[1] - from.mean[1], to.mean[2] - from.mean[2]);
+    const centre = [from.mean[0] + exposureOf(to.mean[0] - from.mean[0]), from.mean[1] + castA, from.mean[2] + castB];
     const lab = [0, 0, 0];
     for (let i = 0; i < rgba.length; i += 4) {
         if (rgba[i + 3] === 0) continue;
         rgbToLab(rgba[i], rgba[i + 1], rgba[i + 2], lab);
         for (let c = 0; c < 3; c++) {
-            const moved = (lab[c] - from.mean[c]) * ratio[c] + to.mean[c];
+            const moved = (lab[c] - from.mean[c]) * ratio[c] + centre[c];
             lab[c] += strength * (moved - lab[c]);
         }
         labToRgb(lab[0], lab[1], lab[2], out, i);
@@ -185,8 +197,18 @@ export interface Layers {
     /** The cut-out's shape filled with the scene's shadow colour. */
     silhouette: CanvasImageSource;
     feet: Feet;
-    /** Horizontal lean of the cast shadow, away from the brighter side of the scene. */
-    lean: number;
+    /** The scene's light, guessed from the background; the shadow follows it unless the look overrides it. */
+    light: Light;
+}
+
+/** The shadow the look asks for, with each unset part taken from the scene's light. */
+export function shadowOf(look: Look, light: Light) {
+    return {
+        strength: look.shadow ?? light.strength,
+        angle: look.shadowAngle ?? light.angle,
+        length: look.shadowLength ?? light.length,
+        softness: look.shadowSoftness ?? light.softness,
+    };
 }
 
 /** A blended subject drawn in place of the quick one, in background coordinates. */
@@ -200,8 +222,11 @@ export interface Patch {
 
 const CONTACT_OPACITY = 0.75;
 const CONTACT_HEIGHT = 0.022;
-const CAST_OPACITY = 0.4;
-const CAST_FLATTEN = 0.28;
+const CAST_OPACITY = 0.55;
+/** The ground recedes, so a shadow running away from or toward the camera looks this much shorter. */
+const GROUND_DEPTH = 0.5;
+/** A shadow running straight sideways still keeps a little depth, or it would collapse to a line. */
+const MIN_DEPTH = 0.06;
 
 /** Ground point under the middle of the feet, in background coordinates. */
 export function groundOf(placement: Placement, size: Size, feet: Feet): Point {
@@ -217,25 +242,31 @@ export function groundOf(placement: Placement, size: Size, feet: Feet): Point {
  * one where the feet touch the ground, and a soft one cast along the ground away from the light.
  */
 export function drawShadow(ctx: CanvasRenderingContext2D, layers: Layers, placement: Placement, look: Look) {
-    if (look.shadow <= 0) return;
-    const { subject, background, silhouette, feet, lean } = layers;
+    const { strength, angle, length, softness } = shadowOf(look, layers.light);
+    if (strength <= 0) return;
+    const { subject, background, silhouette, feet } = layers;
     const size = drawnSize(subject, background, placement.scale);
     const ground = groundOf(placement, size, feet);
     ctx.save();
     ctx.globalCompositeOperation = 'multiply';
 
     ctx.save();
-    ctx.globalAlpha = CAST_OPACITY * look.shadow;
-    ctx.filter = `blur(${Math.max(1, size.height * 0.012)}px)`;
+    // Soft light gives a fainter, blurrier cast shadow; the contact shadow stays.
+    ctx.globalAlpha = CAST_OPACITY * strength * (1 - 0.45 * softness);
+    ctx.filter = `blur(${Math.max(1, size.height * (0.004 + 0.025 * softness))}px)`;
     ctx.translate(ground.x, ground.y);
-    // Points above the feet (negative y) move sideways by `lean` and flatten onto the ground.
-    ctx.transform(1, 0, -lean, CAST_FLATTEN, 0, 0);
+    // A point at height h above the feet lands h × length along the shadow's direction on the ground.
+    const radians = (angle * Math.PI) / 180;
+    const across = Math.sin(radians);
+    const depth = Math.cos(radians) * length * GROUND_DEPTH;
+    const minDepth = MIN_DEPTH * length;
+    ctx.transform(1, 0, -across * length, Math.abs(depth) < minDepth ? Math.sign(depth || 1) * minDepth : depth, 0, 0);
     ctx.scale(placement.flip ? -1 : 1, 1);
     const middle = ((feet.left + feet.right) / 2) * size.width;
     ctx.drawImage(silhouette, -middle, -feet.bottom * size.height, size.width, size.height);
     ctx.restore();
 
-    ctx.globalAlpha = CONTACT_OPACITY * look.shadow;
+    ctx.globalAlpha = CONTACT_OPACITY * strength;
     ctx.filter = `blur(${Math.max(1, size.height * 0.006)}px)`;
     ctx.fillStyle = '#000';
     ctx.beginPath();
@@ -280,8 +311,9 @@ export function outputScale(background: Size) {
 }
 
 /** A first placement: standing on the lower part of the background, at most 80 % of its height. */
-export function defaultPlacement(subject: Size, background: Size): Placement {
-    const byHeight = 0.8;
+export function defaultPlacement(subject: Size, background: Size, share = 1): Placement {
+    // `share`: the subject's height in its own photo. It keeps about the size it had there.
+    const byHeight = 0.8 * Math.max(0.35, share);
     const byWidth = (0.9 * background.width * subject.height) / (subject.width * background.height);
     const scale = Math.min(byHeight, byWidth);
     const height = scale * background.height;
@@ -298,6 +330,16 @@ export function defaultPlacement(subject: Size, background: Size): Placement {
  * For a subject taken with the camera guide: the second photo has the same frame as the first, so its
  * cut-out (as large as the photo) covers the background exactly.
  */
-export function alignedPlacement(background: Size): Placement {
-    return { x: background.width / 2, y: background.height / 2, scale: 1, rotation: 0, flip: false };
+export function alignedPlacement(
+    background: Size,
+    frame: { x: number; y: number; width: number; height: number },
+): Placement {
+    // The subject's photo has the background's frame, so its trimmed part goes back where it was.
+    return {
+        x: (frame.x + frame.width / 2) * background.width,
+        y: (frame.y + frame.height / 2) * background.height,
+        scale: frame.height,
+        rotation: 0,
+        flip: false,
+    };
 }

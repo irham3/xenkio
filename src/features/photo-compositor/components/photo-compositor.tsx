@@ -3,7 +3,22 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
-import { Camera, CheckCircle, DownloadSimple, FlipHorizontal, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import {
+    ArrowDown,
+    ArrowDownLeft,
+    ArrowDownRight,
+    ArrowLeft,
+    ArrowRight,
+    ArrowUp,
+    ArrowUpLeft,
+    ArrowUpRight,
+    Camera,
+    CheckCircle,
+    DownloadSimple,
+    FlipHorizontal,
+    UploadSimple,
+} from '@phosphor-icons/react/dist/ssr';
+import type { Icon } from '@phosphor-icons/react';
 import { useDropzone, type FileRejection } from '@/lib/file-drop';
 import { Choice } from '@/components/shared';
 import { DownloadRows } from '@/components/tools/download-rows';
@@ -36,6 +51,7 @@ import {
     drawComposite,
     outputScale,
     resize,
+    shadowOf,
     type Look,
     type Placement,
 } from '../lib/composite';
@@ -53,6 +69,83 @@ const ENTER = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, tr
 
 const baseName = (file: File) => file.name.replace(/\.[^/.]+$/, '');
 const percent = (value: number) => `${Math.round(value * 100)}%`;
+/** Marks a value the scene's light chose, as opposed to one the person set. */
+const withAuto = (text: string, override: number | null) => (override === null ? `${text} · auto` : text);
+
+/** Where the cast shadow falls on the picture, one button per direction; the middle follows the light. */
+const DIRECTIONS: { angle: number; label: string; Icon: Icon }[] = [
+    { angle: 315, label: 'Up and left', Icon: ArrowUpLeft },
+    { angle: 0, label: 'Up, away from the camera', Icon: ArrowUp },
+    { angle: 45, label: 'Up and right', Icon: ArrowUpRight },
+    { angle: 270, label: 'Left', Icon: ArrowLeft },
+    { angle: 90, label: 'Right', Icon: ArrowRight },
+    { angle: 225, label: 'Down and left', Icon: ArrowDownLeft },
+    { angle: 180, label: 'Down, toward the camera', Icon: ArrowDown },
+    { angle: 135, label: 'Down and right', Icon: ArrowDownRight },
+];
+
+const nearest = (angle: number) =>
+    DIRECTIONS.reduce((best, next) => {
+        const gap = (a: number) => Math.min(Math.abs(a - angle), 360 - Math.abs(a - angle));
+        return gap(next.angle) < gap(best.angle) ? next : best;
+    }).angle;
+
+function ShadowDirection({
+    value,
+    auto,
+    onChange,
+}: {
+    value: number | null;
+    /** The direction the scene's light suggests. */
+    auto: number;
+    onChange: (angle: number | null) => void;
+}) {
+    const picked = value ?? nearest(auto);
+    const cell = (angle: number, label: string, Icon: Icon) => (
+        <Button
+            key={angle}
+            variant="outline"
+            size="icon"
+            aria-label={label}
+            aria-pressed={value === angle}
+            className={cn(
+                'size-11',
+                value === angle && 'border-primary bg-primary-50 text-primary',
+                value === null && picked === angle && 'border-dashed border-primary',
+            )}
+            onClick={() => onChange(angle)}
+        >
+            <Icon weight="bold" aria-hidden />
+        </Button>
+    );
+    return (
+        <fieldset className="space-y-2">
+            <legend className="text-sm font-medium text-ink">Shadow falls toward</legend>
+            <div className="flex items-center gap-4">
+                <div className="grid shrink-0 grid-cols-[repeat(3,2.75rem)] gap-1">
+                    {DIRECTIONS.slice(0, 4).map((d) => cell(d.angle, d.label, d.Icon))}
+                    <Button
+                        variant="outline"
+                        aria-pressed={value === null}
+                        className={cn(
+                            'size-11 px-0 text-xs',
+                            value === null && 'border-primary bg-primary-50 text-primary',
+                        )}
+                        onClick={() => onChange(null)}
+                    >
+                        Auto
+                    </Button>
+                    {DIRECTIONS.slice(4).map((d) => cell(d.angle, d.label, d.Icon))}
+                </div>
+                <p className="text-sm text-gray-600">
+                    {value === null
+                        ? 'Auto guesses from the photo’s light (dashed). Match the shadows already in the photo.'
+                        : 'Pick the way the other shadows in the photo fall.'}
+                </p>
+            </div>
+        </fieldset>
+    );
+}
 
 function PhotoSlot({
     label,
@@ -197,17 +290,18 @@ export function PhotoCompositor() {
     );
 
     const placement = useMemo(() => {
-        if (!cutout || !background) return null;
+        if (!cutout || !prepared || !background) return null;
         if (moved?.cutout === cutout && moved.background === background.bitmap) return moved.placement;
-        if (aligned && image?.originalFile === aligned) return alignedPlacement(background.bitmap);
-        return defaultPlacement(cutout, background.bitmap);
-    }, [cutout, background, moved, aligned, image]);
+        if (aligned && image?.originalFile === aligned) return alignedPlacement(background.bitmap, prepared.frame);
+        return defaultPlacement(prepared.base, background.bitmap, prepared.frame.height);
+    }, [cutout, prepared, background, moved, aligned, image]);
 
     const place = (next: Placement) => {
         if (cutout && background) setMoved({ cutout, background: background.bitmap, placement: next });
     };
 
     const { patch, blending, run } = useBlend(layers, placement, look, ai);
+    const shadow = layers ? shadowOf(look, layers.light) : null;
 
     const isDefault =
         (Object.keys(DEFAULT_LOOK) as (keyof Look)[]).every((key) => look[key] === DEFAULT_LOOK[key]) &&
@@ -430,6 +524,11 @@ export function PhotoCompositor() {
                                 <FlipHorizontal weight="bold" aria-hidden />
                                 Flip
                             </Button>
+                            <ShadowDirection
+                                value={look.shadowAngle}
+                                auto={layers.light.angle}
+                                onChange={(shadowAngle) => setLook((prev) => ({ ...prev, shadowAngle }))}
+                            />
                             <details className="border-t border-dashed border-gray-200 pt-2">
                                 <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink">
                                     Fine-tune the look
@@ -508,14 +607,36 @@ export function PhotoCompositor() {
                                             step={0.05}
                                             onChange={(grain) => setLook((prev) => ({ ...prev, grain }))}
                                         />
+                                    </div>
+                                    <div className="border-t border-dashed border-gray-200 pt-2">
                                         <SettingSlider
-                                            label="Shadow"
-                                            value={look.shadow}
-                                            display={percent(look.shadow)}
+                                            label="Shadow strength"
+                                            value={shadow?.strength ?? 0}
+                                            display={withAuto(percent(shadow?.strength ?? 0), look.shadow)}
                                             min={0}
                                             max={1}
                                             step={0.05}
-                                            onChange={(shadow) => setLook((prev) => ({ ...prev, shadow }))}
+                                            onChange={(value) => setLook((prev) => ({ ...prev, shadow: value }))}
+                                        />
+                                        <SettingSlider
+                                            label="Shadow length"
+                                            value={shadow?.length ?? 0}
+                                            display={withAuto(percent(shadow?.length ?? 0), look.shadowLength)}
+                                            min={0.1}
+                                            max={1.5}
+                                            step={0.05}
+                                            onChange={(value) => setLook((prev) => ({ ...prev, shadowLength: value }))}
+                                        />
+                                        <SettingSlider
+                                            label="Shadow softness"
+                                            value={shadow?.softness ?? 0}
+                                            display={withAuto(percent(shadow?.softness ?? 0), look.shadowSoftness)}
+                                            min={0}
+                                            max={1}
+                                            step={0.05}
+                                            onChange={(value) =>
+                                                setLook((prev) => ({ ...prev, shadowSoftness: value }))
+                                            }
                                         />
                                     </div>
                                     {!isDefault && (

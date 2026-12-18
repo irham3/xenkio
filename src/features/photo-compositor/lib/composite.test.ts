@@ -26,9 +26,14 @@ describe('matchColours', () => {
         expect(matchColours(subject, from, to, 0)).toEqual(subject);
     });
 
-    it('moves the lightness and colour toward the background at full strength', () => {
+    it('gives the subject part of the background light at full strength, not all its colours', () => {
         const matched = labStats(matchColours(subject, from, to, 1), true);
-        for (let c = 0; c < 3; c++) expect(Math.abs(matched.mean[c] - to.mean[c])).toBeLessThan(1);
+        for (let c = 0; c < 3; c++) {
+            const before = Math.abs(from.mean[c] - to.mean[c]);
+            const after = Math.abs(matched.mean[c] - to.mean[c]);
+            expect(after).toBeLessThan(before);
+            if (before > 4) expect(after).toBeGreaterThan(before * 0.3);
+        }
     });
 
     it('keeps alpha and skips fully transparent pixels', () => {

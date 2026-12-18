@@ -1,4 +1,4 @@
-import type { Detail, FrameId } from './types';
+import type { Detail, ExtendModel, FrameId } from './types';
 
 export const FRAMES: { id: FrameId; label: string; ratio?: number; hint: string }[] = [
     { id: '1:1', label: '1:1', ratio: 1, hint: 'Square post' },
@@ -14,10 +14,48 @@ export const FRAMES: { id: FrameId; label: string; ratio?: number; hint: string 
 ];
 
 /**
- * The model is MI-GAN (the object eraser's Quick model). LaMa, the eraser's Best model, was tried and left out:
- * on holes that reach the edge of the frame it paints grey bands, or streaks once the edge is mirrored.
+ * Quick is MI-GAN (the object eraser's Quick model). LaMa, the eraser's Best model, was tried and left out: on
+ * holes that reach the edge of the frame it paints grey bands, or streaks once the edge is mirrored.
  */
-export const EXTEND_MODEL = 'quick' as const;
+export const FILL_MODEL = 'quick' as const;
+
+export const EXTEND_MODELS: Record<ExtendModel, { label: string; hint: string; downloadId: string }> = {
+    quick: {
+        label: 'Quick',
+        hint: 'MI-GAN, 15 MB. Seconds per picture. Draws near the picture; a large change gets a soft background',
+        downloadId: `erase-${FILL_MODEL}`,
+    },
+    best: {
+        label: 'Best',
+        hint: 'Stable Diffusion Inpainting, 2 GB. About a minute on a graphics card. Draws new scenery to the edges',
+        downloadId: 'extend-best',
+    },
+};
+
+const SD_REPO = 'jdp8/sd-inpainting-onnx-notune-fp16';
+const SD_REVISION = 'fb156fe97f17162b18a8c763d3a7851d5b5c9998';
+const sdFile = (path: string, bytes: number) => ({
+    url: `https://huggingface.co/${SD_REPO}/resolve/${SD_REVISION}/${path}`,
+    bytes,
+});
+
+/**
+ * Stable Diffusion 1.5 Inpainting (CreativeML OpenRAIL-M), as a 16-bit ONNX export. The text encoder is left
+ * out: the prompt never changes, so its output is computed once and shipped as two small files.
+ */
+export const DIFFUSION = {
+    unet: sdFile('unet/model.onnx', 1_721_445_669),
+    encoder: sdFile('vae_encoder/model.onnx', 136_760_394),
+    decoder: sdFile('vae_decoder/model.onnx', 99_140_058),
+    prompt: { url: '/models/extend-photo/prompt-v1.f16', bytes: 118_272 },
+    negativePrompt: { url: '/models/extend-photo/negative-prompt-v1.f16', bytes: 118_272 },
+    /** Long side of the canvas the model draws on; the model was trained at 512 and holds together up to here. */
+    longSide: 768,
+    steps: 20,
+    /** How strongly the prompt steers each step; 5 kept the scene natural without washing it out. */
+    guidance: 5,
+    licenceUrl: 'https://huggingface.co/spaces/CompVis/stable-diffusion-license',
+};
 
 /** The long side of the canvas the model works on. Larger is sharper but slower: more squares to fill. */
 export const DETAILS: Record<Detail, { label: string; hint: string; longSide: number }> = {

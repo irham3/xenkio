@@ -17,6 +17,7 @@ import type { UpscaleModelId } from '@/features/image-upscaler/types';
 import { FIX_ORDER, FIXES } from '@/features/photo-fix/constants';
 import type { FixId } from '@/features/photo-fix/types';
 import { ERASE_MODELS } from '@/features/object-eraser/constants';
+import { DIFFUSION, EXTEND_MODELS } from '@/features/extend-photo/constants';
 import type { EraseModelId } from '@/features/object-eraser/types';
 import { MEETING_REPOS } from '@/features/meeting-notes/lib/models';
 import { KOKORO_MODELS, KOKORO_REPO, KOKORO_VOICES, type KokoroSize } from '@/features/text-to-speech/kokoro';
@@ -229,6 +230,24 @@ const erase = (modelId: EraseModelId): DownloadItem => {
     };
 };
 
+const needsWebGpu = (device: Device) => (device.gpu ? null : 'Needs a browser with WebGPU');
+
+const extendBest: DownloadItem = {
+    id: EXTEND_MODELS.best.downloadId,
+    name: 'Best extend photo model',
+    purpose: 'Stable Diffusion Inpainting: draws new scenery around a photo',
+    group: 'Pictures',
+    unavailable: needsWebGpu,
+    files: () => [
+        DIFFUSION.unet,
+        DIFFUSION.encoder,
+        DIFFUSION.decoder,
+        DIFFUSION.prompt,
+        DIFFUSION.negativePrompt,
+        ...ORT_RUNTIME,
+    ],
+};
+
 const slowMotion = (modelId: SlowMotionModelId): DownloadItem => {
     const model = SLOW_MOTION_MODELS[modelId];
     return {
@@ -314,8 +333,6 @@ const modelFiles = (repo: string, files: [string, number][]): DownloadFile[] => 
     ...huggingFace(repo, 'main', files),
     ...TRANSFORMERS_RUNTIME,
 ];
-
-const needsWebGpu = (device: Device) => (device.gpu ? null : 'Needs a browser with WebGPU');
 
 const kokoro = (size: KokoroSize): DownloadItem => {
     const { downloadId, name, device, file, bytes } = KOKORO_MODELS[size];
@@ -562,6 +579,7 @@ export const DOWNLOADS: DownloadItem[] = [
     upscale('faithful'),
     erase('best'),
     erase('quick'),
+    extendBest,
     ...FIX_ORDER.map(photoFix),
     {
         id: 'face',

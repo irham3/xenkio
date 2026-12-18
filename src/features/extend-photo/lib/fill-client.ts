@@ -1,4 +1,4 @@
-import type { WorkerRequest, WorkerResponse } from '../types';
+import type { DiffusionRequest, WorkerRequest, WorkerResponse } from '../types';
 
 export interface FillEvents {
     download: (loaded: number, total: number) => void;
@@ -6,10 +6,13 @@ export interface FillEvents {
 }
 
 /**
- * Owns the fill worker on the page side: Extend Photo and Move Object both send it a canvas to fill and
- * wait for the pixels back. The worker keeps its model loaded between runs; `stop` ends it.
+ * Owns one model worker on the page side: the caller sends it a canvas and waits for the pixels back. The worker
+ * keeps its model loaded between runs; `stop` ends it.
  */
-export function createFillClient() {
+function createWorkerClient<Request extends { id: number }>(
+    start: () => Worker,
+    transfer: (request: Omit<Request, 'id'>) => Transferable[],
+) {
     let worker: Worker | null = null;
     let nextId = 0;
 
@@ -18,10 +21,10 @@ export function createFillClient() {
         worker = null;
     };
 
-    const run = (request: Omit<WorkerRequest, 'id'>, signal: AbortSignal, events: FillEvents) =>
+    const run = (request: Omit<Request, 'id'>, signal: AbortSignal, events: FillEvents) =>
         new Promise<ArrayBuffer>((resolve, reject) => {
             const id = nextId++;
-            const active = (worker ??= new Worker(new URL('./extend.worker.ts', import.meta.url), { type: 'module' }));
+            const active = (worker ??= start());
             const abort = () => {
                 stop();
                 reject(signal.reason);
@@ -43,9 +46,22 @@ export function createFillClient() {
                 else if (data.type === 'done') settle(() => resolve(data.pixels));
                 else settle(() => reject(new Error(data.message)));
             };
-            const { fine, coarse } = request;
-            active.postMessage({ ...request, id }, [fine.pixels, fine.known, coarse.pixels, coarse.known]);
+            active.postMessage({ ...request, id }, transfer(request));
         });
 
     return { run, stop };
 }
+
+/** The MI-GAN fill worker that Extend Photo's Quick model and Move Object share. */
+export const createFillClient = () =>
+    createWorkerClient<WorkerRequest>(
+        () => new Worker(new URL('./extend.worker.ts', import.meta.url), { type: 'module' }),
+        ({ fine, coarse }) => [fine.pixels, fine.known, coarse.pixels, coarse.known],
+    );
+
+/** The Stable Diffusion worker behind Extend Photo's Best model. */
+export const createDiffusionClient = () =>
+    createWorkerClient<DiffusionRequest>(
+        () => new Worker(new URL('./diffusion.worker.ts', import.meta.url), { type: 'module' }),
+        ({ frame }) => [frame.pixels, frame.known],
+    );

@@ -102,6 +102,13 @@ const MODELS: Credit[] = [
     },
     { name: 'LaMa (OpenCV ONNX export)', licence: 'Apache-2.0', url: hf('opencv/inpainting_lama') },
     {
+        name: 'Stable Diffusion Inpainting (Runway and Stability AI), ONNX',
+        licence: 'CreativeML OpenRAIL-M',
+        url: hf('stable-diffusion-v1-5/stable-diffusion-inpainting'),
+        note: 'Modified: the 16-bit ONNX export by jdp8. Its prompt is encoded once ahead of time with the model’s CLIP ViT-L/14 text encoder (OpenAI, MIT). The licence forbids unlawful, harmful, harassing, defamatory and deceptive uses; its full list of restrictions applies to everyone who uses the model.',
+        also: { label: 'Licence text', url: 'https://huggingface.co/spaces/CompVis/stable-diffusion-license' },
+    },
+    {
         name: 'MI-GAN (Picsart AI Research)',
         licence: 'MIT',
         url: gh('Picsart-AI-Research/MI-GAN'),

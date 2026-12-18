@@ -1,4 +1,4 @@
-export type ColorModelId = 'tiny' | 'large';
+export type ColorModelId = 'tiny' | 'paper' | 'artistic';
 export type Device = 'webgpu' | 'wasm';
 
 export type WorkerRequest =

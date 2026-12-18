@@ -31,7 +31,8 @@ export default function ColorizePhotoPage() {
             description={DESCRIPTION}
             features={[
                 'Adds natural colour to black and white and sepia photos',
-                'Two DDColor models: Quick (123 MB) and Rich (470 MB), each saved for offline use',
+                'Three DDColor models: Quick (123 MB), Natural and Artistic (470 MB each), each saved for offline use',
+                'Run more than one model and pick the version you like best',
                 'Full resolution: the colour is guessed on a small copy, and every bit of detail comes from your original',
                 'Colour strength slider, from faded print to bold',
                 'Runs on the graphics card with WebGPU, or on the processor where it is missing',
@@ -50,7 +51,7 @@ export default function ColorizePhotoPage() {
                     },
                     {
                         question: 'Which model should I choose?',
-                        answer: 'Quick is DDColor-T, a 123 MB download that takes a fraction of a second on a recent graphics card. Its colours are gentle and natural. Rich is DDColor-L, 470 MB and about twice as slow, with more varied and vivid colours, which suits busy street scenes and portraits. Try Quick first; both are saved for offline use after one download.',
+                        answer: 'Quick is DDColor-T, a 123 MB download that takes a fraction of a second on a recent graphics card. Natural and Artistic are both DDColor-L, 470 MB each and about twice as slow. Natural gives even, true-to-life colours. Artistic was trained on more images, many of them paintings and drawings, and is the least likely to tint a plain background. Each model guesses differently: run more than one on the same picture and pick the version you like. Every model is saved for offline use after one download.',
                     },
                     {
                         question: 'Does it lose detail on a large scan?',

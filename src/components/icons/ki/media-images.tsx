@@ -69,6 +69,14 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M8 24H12M36 24H40M24 8V12M24 36V40" w={2.4} o={0.8} />
         </>
     ),
+    'sketch-to-image': () => (
+        <>
+            <Box x={6} y={8} w={36} h={32} rx={4} o={0.35} />
+            <Hills x={9} y={22} w={22} h={15} o={0.55} />
+            <Line d="M27 37L40 14" w={2.6} />
+            <Shape d="M38 12L42 14L41 18L38 16Z" />
+        </>
+    ),
     'move-object': () => (
         <>
             <Box x={6} y={8} w={36} h={32} rx={4} o={0.35} />

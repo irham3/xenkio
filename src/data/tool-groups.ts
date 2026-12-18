@@ -52,6 +52,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'object-eraser',
                 'extend-photo',
                 'move-object',
+                'sketch-to-image',
                 'photo-fix',
                 'colorize-photo',
                 'image-compressor',

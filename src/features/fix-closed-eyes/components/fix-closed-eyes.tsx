@@ -426,7 +426,7 @@ export function FixClosedEyes() {
                                 <>
                                     {lowMemory && (
                                         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                                            This device has 4 GB of memory or less. Opening the eyes needs about 1.2 GB,
+                                            This device has 4 GB of memory or less. Opening the eyes needs about 800 MB,
                                             so the browser may close the tab partway. If you have another shot of the
                                             same person, add it above instead.
                                         </p>

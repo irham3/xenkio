@@ -4,7 +4,7 @@ import { ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 const DESCRIPTION =
-    'Cut a long video down to its liveliest moments. Pick a length such as 15, 30 or 60 seconds and save one short MP4 made of the parts with the most motion and sound. No upload, no model to download.';
+    'Pick 15, 30 or 60 seconds and get one short MP4 made of the parts of your video with the most motion and sound. Runs on your device, no upload.';
 
 export const metadata: Metadata = {
     title: 'Auto Trim: Cut a Long Video Down to Its Liveliest Moments',

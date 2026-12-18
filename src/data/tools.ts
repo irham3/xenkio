@@ -11,6 +11,8 @@ export interface ToolData {
     categoryId: string;
     /** Route folder under `src/app/tools`; `href` must be `/tools/<slug>`. */
     slug: string;
+    /** Companion tools listed first under related tools, ahead of the category neighbours. */
+    related?: string[];
 }
 
 export const TOOLS: ToolData[] = [
@@ -461,6 +463,7 @@ export const TOOLS: ToolData[] = [
         ],
         href: '/tools/extend-photo',
         slug: 'extend-photo',
+        related: ['object-eraser', 'move-object', 'image-resizer'],
         isNew: true,
         categoryId: 'media-images',
     },
@@ -478,6 +481,7 @@ export const TOOLS: ToolData[] = [
         ],
         href: '/tools/move-object',
         slug: 'move-object',
+        related: ['object-eraser', 'click-to-cut', 'extend-photo'],
         isNew: true,
         categoryId: 'media-images',
     },
@@ -498,6 +502,7 @@ export const TOOLS: ToolData[] = [
         ],
         href: '/tools/photo-fix',
         slug: 'photo-fix',
+        related: ['image-upscaler', 'object-eraser'],
         isNew: true,
         categoryId: 'media-images',
     },
@@ -743,6 +748,7 @@ export const TOOLS: ToolData[] = [
         ],
         href: '/tools/auto-trim',
         slug: 'auto-trim',
+        related: ['jump-cut', 'video-editor', 'slow-motion'],
         isNew: true,
         categoryId: 'media-images',
     },
@@ -763,6 +769,7 @@ export const TOOLS: ToolData[] = [
         ],
         href: '/tools/slow-motion',
         slug: 'slow-motion',
+        related: ['video-editor', 'video-to-gif', 'auto-trim'],
         isNew: true,
         categoryId: 'media-images',
     },
@@ -1817,6 +1824,7 @@ export const TOOLS: ToolData[] = [
         ],
         href: '/tools/audio-eraser',
         slug: 'audio-eraser',
+        related: ['music-remover', 'stem-splitter', 'extract-audio'],
         isNew: true,
         categoryId: 'media-images',
     },
@@ -1919,7 +1927,9 @@ export function getTool(slug: string): ToolData {
 export function relatedTools(tool: ToolData, limit: number): ToolData[] {
     const category = TOOLS.filter((entry) => entry.categoryId === tool.categoryId);
     const at = category.indexOf(tool);
-    return [...category.slice(at + 1), ...category.slice(0, at)].slice(0, limit);
+    const companions = (tool.related ?? []).map(getTool);
+    const neighbours = [...category.slice(at + 1), ...category.slice(0, at)];
+    return [...new Set([...companions, ...neighbours])].slice(0, limit);
 }
 
 export const SEARCH_SUGGESTIONS = [

@@ -9,7 +9,7 @@ export interface FillEvents {
  * Owns one model worker on the page side: the caller sends it a canvas and waits for the pixels back. The worker
  * keeps its model loaded between runs; `stop` ends it.
  */
-function createWorkerClient<Request extends { id: number }>(
+export function createWorkerClient<Request extends { id: number }>(
     start: () => Worker,
     transfer: (request: Omit<Request, 'id'>) => Transferable[],
 ) {

@@ -5,6 +5,7 @@ declare module 'onnxruntime-web' {
     export class Tensor {
         constructor(type: 'float32', data: Float32Array, dims: readonly number[]);
         constructor(type: 'uint8', data: Uint8Array, dims: readonly number[]);
+        constructor(type: 'int32', data: Int32Array, dims: readonly number[]);
         constructor(type: 'int64', data: BigInt64Array, dims: readonly number[]);
         /** Float32 for every model here except the eraser's MI-GAN, which answers in bytes. */
         readonly data: Float32Array;

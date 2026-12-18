@@ -29,6 +29,7 @@ import type { ColorModelId } from '@/features/colorize-photo/types';
 import type { FixId } from '@/features/photo-fix/types';
 import { ERASE_MODELS } from '@/features/object-eraser/constants';
 import { DIFFUSION, EXTEND_MODELS } from '@/features/extend-photo/constants';
+import { SKETCH, SKETCH_DOWNLOAD_ID } from '@/features/sketch-to-image/constants';
 import type { EraseModelId } from '@/features/object-eraser/types';
 import { MEETING_REPOS } from '@/features/meeting-notes/lib/models';
 import { KOKORO_MODELS, KOKORO_REPO, KOKORO_VOICES, type KokoroSize } from '@/features/text-to-speech/kokoro';
@@ -255,6 +256,23 @@ const extendBest: DownloadItem = {
         DIFFUSION.decoder,
         DIFFUSION.prompt,
         DIFFUSION.negativePrompt,
+        ...ORT_RUNTIME,
+    ],
+};
+
+const sketchToImage: DownloadItem = {
+    id: SKETCH_DOWNLOAD_ID,
+    name: 'Sketch to image model',
+    purpose: 'Stable Diffusion Inpainting with its text encoder: turns a drawing and a description into a picture',
+    group: 'Pictures',
+    unavailable: needsWebGpu,
+    files: () => [
+        SKETCH.unet,
+        SKETCH.encoder,
+        SKETCH.decoder,
+        SKETCH.textEncoder,
+        SKETCH.vocab,
+        SKETCH.merges,
         ...ORT_RUNTIME,
     ],
 };
@@ -609,6 +627,7 @@ export const DOWNLOADS: DownloadItem[] = [
         files: () => [{ url: HARMONIZE_MODEL.url, bytes: HARMONIZE_MODEL.bytes }, ...ORT_RUNTIME],
     },
     extendBest,
+    sketchToImage,
     ...FIX_ORDER.map(photoFix),
     ...COLOR_CHOICES.map(colorize),
     {

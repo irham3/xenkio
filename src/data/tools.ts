@@ -486,6 +486,25 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
+        title: 'AI Sketch to Image',
+        description: 'Draw a rough sketch, describe it, and an AI model on your device turns it into a picture',
+        keywords: [
+            'sketch to image',
+            'drawing to picture',
+            'doodle to art',
+            'ai drawing',
+            'turn sketch into photo',
+            'sketch to painting',
+            'gambar sketsa jadi foto',
+            'ubah coretan jadi gambar',
+        ],
+        href: '/tools/sketch-to-image',
+        slug: 'sketch-to-image',
+        related: ['extend-photo', 'image-upscaler', 'background-remover'],
+        isNew: true,
+        categoryId: 'media-images',
+    },
+    {
         title: 'AI Photo Fix',
         description: 'Sharpen a shaky photo and clean up grain, with the AI running on your device',
         keywords: [

@@ -16,7 +16,15 @@ import { save } from '@/lib/batch-download';
 import { cn } from '@/lib/utils';
 import { BG_MODEL_IDS, BG_MODELS } from '@/features/background-remover/constants';
 import type { BgModelId } from '@/features/background-remover/types';
-import { DEFAULT_LOOK, FORMAT_OPTIONS, JPEG_QUALITY, SCALE_RANGE, type OutputFormat } from '../constants';
+import {
+    DEFAULT_LOOK,
+    FORMAT_OPTIONS,
+    JPEG_QUALITY,
+    SAVE_BLEND_PIXELS,
+    SCALE_RANGE,
+    type OutputFormat,
+} from '../constants';
+import { useBlend } from '../hooks/use-blend';
 import { useCutout } from '../hooks/use-cutout';
 import { defaultPlacement, drawComposite, outputScale, resize, type Look, type Placement } from '../lib/composite';
 import { buildLayers, prepare } from '../lib/layers';
@@ -168,10 +176,10 @@ export function PhotoCompositor() {
         if (cutout && background) setMoved({ cutout, background: background.bitmap, placement: next });
     };
 
+    const { patch, blending, run } = useBlend(layers, placement, look);
+
     const isDefault =
-        look.match === DEFAULT_LOOK.match &&
-        look.feather === DEFAULT_LOOK.feather &&
-        look.shadow === DEFAULT_LOOK.shadow &&
+        (Object.keys(DEFAULT_LOOK) as (keyof Look)[]).every((key) => look[key] === DEFAULT_LOOK[key]) &&
         (!moved || moved.cutout !== cutout);
 
     const resetAll = () => {
@@ -193,7 +201,9 @@ export function PhotoCompositor() {
             canvas.height = Math.round(background.bitmap.height * output);
             const ctx = canvas.getContext('2d');
             if (!ctx) throw new Error('This browser cannot draw pictures.');
-            drawComposite(ctx, layers, placement, look, output);
+            // The download gets its own blend at full size; the preview's is smaller.
+            const full = await run(layers, placement, look, SAVE_BLEND_PIXELS, output);
+            drawComposite(ctx, layers, placement, look, output, full);
             const blob = await new Promise<Blob | null>((resolve) =>
                 canvas.toBlob(resolve, format, format === 'image/jpeg' ? JPEG_QUALITY : undefined),
             );
@@ -326,9 +336,12 @@ export function PhotoCompositor() {
                     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem]">
                         <div className="sticky top-24 z-10 min-w-0 space-y-2 bg-surface pb-2 lg:static">
                             {/* On a phone the preview stays in view while the settings below it scroll. */}
-                            <Stage layers={layers} placement={placement} look={look} onChange={place} />
+                            <Stage layers={layers} placement={placement} look={look} patch={patch} onChange={place} />
                             <p className="text-sm text-gray-600">
-                                Drag to move, drag the corner to resize. On the keyboard: arrow keys and + or −.
+                                Drag to move, drag the corner to resize. On the keyboard: arrow keys and + or −.{' '}
+                                <span role="status" aria-live="polite" className="text-ink">
+                                    {blending ? 'Blending in…' : 'Blended'}
+                                </span>
                             </p>
                         </div>
                         <div className="space-y-2">
@@ -376,6 +389,33 @@ export function PhotoCompositor() {
                                     max={1}
                                     step={0.05}
                                     onChange={(feather) => setLook((prev) => ({ ...prev, feather }))}
+                                />
+                                <SettingSlider
+                                    label="Blend edges"
+                                    value={look.edges}
+                                    display={percent(look.edges)}
+                                    min={0}
+                                    max={1}
+                                    step={0.05}
+                                    onChange={(edges) => setLook((prev) => ({ ...prev, edges }))}
+                                />
+                                <SettingSlider
+                                    label="Light wrap"
+                                    value={look.wrap}
+                                    display={percent(look.wrap)}
+                                    min={0}
+                                    max={1}
+                                    step={0.05}
+                                    onChange={(wrap) => setLook((prev) => ({ ...prev, wrap }))}
+                                />
+                                <SettingSlider
+                                    label="Match focus and grain"
+                                    value={look.grain}
+                                    display={percent(look.grain)}
+                                    min={0}
+                                    max={1}
+                                    step={0.05}
+                                    onChange={(grain) => setLook((prev) => ({ ...prev, grain }))}
                                 />
                                 <SettingSlider
                                     label="Shadow"

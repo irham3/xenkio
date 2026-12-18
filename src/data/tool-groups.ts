@@ -91,6 +91,7 @@ export const TOOL_GROUPS: Record<string, { label: string; slugs: string[] }[]> =
                 'jump-cut',
                 'auto-trim',
                 'slow-motion',
+                'auto-frame',
                 'extract-audio',
                 'screen-recorder',
                 'sound-recorder',

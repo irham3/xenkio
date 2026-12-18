@@ -165,6 +165,13 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M12 41H36" w={3} c={k} />
         </>
     ),
+    'auto-frame': (k) => (
+        <>
+            <Box x={4} y={10} w={40} h={28} rx={4} o={0.35} />
+            <Box x={17} y={10} w={14} h={28} rx={3} />
+            <Dot x={24} y={20} r={3.5} c={k} />
+        </>
+    ),
     'add-subtitles-to-video': (k) => (
         <>
             <Box x={5} y={8} w={38} h={30} rx={4} o={0.42} />

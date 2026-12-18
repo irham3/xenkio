@@ -8,7 +8,7 @@ import { context2d, createCanvas, exportCanvas, isMemoryError, TOO_LARGE, type O
 import { DETAILS, EXTEND_MODEL, MAX_OUTPUT_PIXELS } from '../constants';
 import type { Detail, Sides, WorkCanvas } from '../types';
 import { createFillClient } from '../lib/fill-client';
-import { guideScale, outputSize, stepsFor, stretchEdges, workScale } from '../lib/plan';
+import { drawnSides, guideScale, hasBackdrop, outputSize, stretchEdges, workScale } from '../lib/plan';
 
 export interface Source {
     name: string;
@@ -28,11 +28,8 @@ export interface Result {
 
 export interface Activity {
     download?: { loaded: number; total: number };
-    /** Share of the new area drawn, 0 to 1, over all steps. */
+    /** Share of the new area drawn, 0 to 1. */
     done: number;
-    /** Large extensions are made in several smaller steps. */
-    step: number;
-    steps: number;
 }
 
 const toUrl = (canvas: HTMLCanvasElement) =>
@@ -56,9 +53,34 @@ async function canvasFromFile(file: File) {
     }
 }
 
+/** A copy of `source` whose edges fade to transparent over `feather(side)` pixels on the sides it names. */
+function featheredCopy(source: HTMLCanvasElement, feather: (side: keyof Sides) => number) {
+    const copy = createCanvas(source.width, source.height);
+    const layer = context2d(copy);
+    layer.drawImage(source, 0, 0);
+    layer.globalCompositeOperation = 'destination-in';
+    const { width, height } = source;
+    const fades: [keyof Sides, number, number, number, number][] = [
+        ['left', 0, 0, 1, 0],
+        ['right', width, 0, -1, 0],
+        ['top', 0, 0, 0, 1],
+        ['bottom', 0, height, 0, -1],
+    ];
+    for (const [side, x0, y0, dx, dy] of fades) {
+        const size = feather(side);
+        if (size <= 0) continue;
+        const gradient = layer.createLinearGradient(x0, y0, x0 + dx * size, y0 + dy * size);
+        gradient.addColorStop(0, 'rgba(0,0,0,0)');
+        gradient.addColorStop(1, 'rgba(0,0,0,1)');
+        layer.fillStyle = gradient;
+        layer.fillRect(0, 0, width, height);
+    }
+    return copy;
+}
+
 /**
- * Lays the picture over the upscaled new area with a soft edge on each side that grew, so the sharp
- * original meets the softer generated pixels without a visible line.
+ * Lays the picture over the upscaled new area with a soft edge on each side that grew. Inside that edge the
+ * work canvas holds the picture itself, only softer, so the sharpness eases off instead of stopping at a line.
  */
 function compose(source: HTMLCanvasElement, work: HTMLCanvasElement, sides: Sides, scale: number) {
     const { width, height } = outputSize(source.width, source.height, sides);
@@ -66,26 +88,51 @@ function compose(source: HTMLCanvasElement, work: HTMLCanvasElement, sides: Side
     const context = context2d(output);
     context.imageSmoothingQuality = 'high';
     context.drawImage(work, 0, 0, width, height);
-    const picture = createCanvas(source.width, source.height);
-    const layer = context2d(picture);
-    layer.drawImage(source, 0, 0);
-    layer.globalCompositeOperation = 'destination-in';
-    const feather = Math.min(32, Math.max(2, Math.round(2 / scale)));
-    const fades: [keyof Sides, number, number, number, number][] = [
-        ['left', 0, 0, feather, 0],
-        ['right', source.width, 0, source.width - feather, 0],
-        ['top', 0, 0, 0, feather],
-        ['bottom', 0, source.height, 0, source.height - feather],
-    ];
-    for (const [side, x0, y0, x1, y1] of fades) {
-        if (!sides[side]) continue;
-        const gradient = layer.createLinearGradient(x0, y0, x1, y1);
-        gradient.addColorStop(0, 'rgba(0,0,0,0)');
-        gradient.addColorStop(1, 'rgba(0,0,0,1)');
-        layer.fillStyle = gradient;
-        layer.fillRect(0, 0, source.width, source.height);
-    }
-    context.drawImage(picture, sides.left, sides.top);
+    const feather = Math.min(48, Math.max(3, Math.round(6 / scale)));
+    context.drawImage(
+        featheredCopy(source, (side) => (sides[side] ? feather : 0)),
+        sides.left,
+        sides.top,
+    );
+    return output;
+}
+
+/** How small the background is drawn before it is enlarged again: the enlarging is what blurs it. */
+const BACKDROP_SHRINK = 24;
+
+/**
+ * Puts the drawn picture in the full frame over a soft background: the same picture stretched to cover the
+ * frame and blurred by shrinking and enlarging it, which every browser does well. The outer part of the drawn
+ * area, where the model is least sure, fades into that background.
+ */
+function backdrop(drawn: HTMLCanvasElement, width: number, height: number, sides: Sides, inner: Sides) {
+    const output = createCanvas(width, height);
+    const context = context2d(output);
+    context.imageSmoothingQuality = 'high';
+    const cover = Math.max(width / drawn.width, height / drawn.height);
+    const coverWidth = drawn.width * cover;
+    const coverHeight = drawn.height * cover;
+    const tiny = createCanvas(
+        Math.max(4, Math.round(width / BACKDROP_SHRINK)),
+        Math.max(4, Math.round(height / BACKDROP_SHRINK)),
+    );
+    const tinyContext = context2d(tiny);
+    tinyContext.imageSmoothingQuality = 'high';
+    const shrink = tiny.width / width;
+    tinyContext.drawImage(
+        drawn,
+        ((width - coverWidth) / 2) * shrink,
+        ((height - coverHeight) / 2) * shrink,
+        coverWidth * shrink,
+        coverHeight * shrink,
+    );
+    const middle = createCanvas(Math.round(width / 4), Math.round(height / 4));
+    const middleContext = context2d(middle);
+    middleContext.imageSmoothingQuality = 'high';
+    middleContext.drawImage(tiny, 0, 0, middle.width, middle.height);
+    context.drawImage(middle, 0, 0, width, height);
+    const band = (side: keyof Sides) => (sides[side] > inner[side] ? Math.max(8, Math.round(inner[side] * 0.6)) : 0);
+    context.drawImage(featheredCopy(drawn, band), sides.left - inner.left, sides.top - inner.top);
     return output;
 }
 
@@ -189,31 +236,30 @@ export function useExtendPhoto() {
         }
         const controller = new AbortController();
         abortRef.current = () => controller.abort();
-        const steps = stepsFor(source.width, source.height, sides);
+        const drawn = drawnSides(source.width, source.height, sides);
         setError('');
-        setActivity({ done: 0, step: 1, steps: steps.length });
+        setActivity({ done: 0 });
         try {
             await assertDownloaded(`erase-${EXTEND_MODEL}`);
             await whenCachingReady();
-            let picture = source.canvas;
-            for (const [index, step] of steps.entries()) {
-                const next = outputSize(picture.width, picture.height, step);
-                const scale = workScale(next.width, next.height, DETAILS[detail].longSide);
-                const fine = workCanvas(picture, step, scale);
-                const coarse = workCanvas(picture, step, guideScale(next.width, next.height));
-                const answer = await client.run(
-                    { type: 'extend', model: EXTEND_MODEL, fine: fine.work, coarse: coarse.work },
-                    controller.signal,
-                    {
-                        download: (loaded, total) => setActivity((a) => a && { ...a, download: { loaded, total } }),
-                        progress: (done) =>
-                            setActivity({ done: (index + done) / steps.length, step: index + 1, steps: steps.length }),
-                    },
-                );
-                const { width, height } = fine.work;
-                context2d(fine.canvas).putImageData(new ImageData(new Uint8ClampedArray(answer), width, height), 0, 0);
-                picture = compose(picture, fine.canvas, step, scale);
-            }
+            const next = outputSize(source.width, source.height, drawn);
+            const scale = workScale(next.width, next.height, DETAILS[detail].longSide);
+            const fine = workCanvas(source.canvas, drawn, scale);
+            const coarse = workCanvas(source.canvas, drawn, guideScale(next.width, next.height));
+            const answer = await client.run(
+                { type: 'extend', model: EXTEND_MODEL, fine: fine.work, coarse: coarse.work },
+                controller.signal,
+                {
+                    download: (loaded, total) => setActivity((a) => a && { ...a, download: { loaded, total } }),
+                    progress: (done) => setActivity({ done }),
+                },
+            );
+            const { width, height } = fine.work;
+            context2d(fine.canvas).putImageData(new ImageData(new Uint8ClampedArray(answer), width, height), 0, 0);
+            const extended = compose(source.canvas, fine.canvas, drawn, scale);
+            const picture = hasBackdrop(sides, drawn)
+                ? backdrop(extended, size.width, size.height, sides, drawn)
+                : extended;
             const before = createCanvas(size.width, size.height);
             context2d(before).drawImage(source.canvas, sides.left, sides.top);
             setResult({ canvas: picture, beforeUrl: await toUrl(before), afterUrl: await toUrl(picture) });

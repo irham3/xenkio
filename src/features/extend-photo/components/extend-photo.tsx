@@ -16,10 +16,10 @@ import { useWindowDrop } from '@/hooks/use-window-drop';
 import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { cn } from '@/lib/utils';
-import { DETAILS, EXTEND_MODEL, FRAMES, LARGE_GROWTH, MAX_SIDE_SHARE } from '../constants';
+import { DETAILS, EXTEND_MODEL, FRAMES, MAX_SIDE_SHARE } from '../constants';
 import type { Anchor, Detail, FrameId, Sides } from '../types';
 import { useExtendPhoto, type Activity, type Source } from '../hooks/use-extend-photo';
-import { growsSideways, NO_SIDES, outputSize, sidesForRatio, stepsFor } from '../lib/plan';
+import { drawnSides, growsSideways, hasBackdrop, NO_SIDES, outputSize, sidesForRatio } from '../lib/plan';
 
 const MB = 1024 * 1024;
 const megabytes = (bytes: number) => `${Math.round(bytes / MB)} MB`;
@@ -68,7 +68,7 @@ function FramePreview({ source, sides }: { source: Source; sides: Sides }) {
 }
 
 function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: () => void }) {
-    const { download, done, step, steps } = activity;
+    const { download, done } = activity;
     const loading = download && download.loaded < download.total;
     const percent = loading ? (download.loaded / download.total) * 100 : done * 100;
     return (
@@ -86,7 +86,7 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
                         'Starting the model'
                     ) : (
                         <>
-                            {steps > 1 ? `Drawing the new area, step ${step} of ${steps}` : 'Drawing the new area'}{' '}
+                            Drawing the new area{' '}
                             <span className="font-mono text-xs text-gray-600">{Math.round(done * 100)}%</span>
                         </>
                     )}
@@ -138,7 +138,7 @@ export function ExtendPhoto() {
     const size = source ? outputSize(source.width, source.height, sides) : null;
     const growth = source && size ? (size.width * size.height) / (source.width * source.height) - 1 : 0;
     const nothingToDo = growth <= 0;
-    const steps = source ? stepsFor(source.width, source.height, sides).length : 1;
+    const backdrop = source ? hasBackdrop(sides, drawnSides(source.width, source.height, sides)) : false;
 
     const { load } = tool;
     const addFiles = useCallback(
@@ -278,18 +278,17 @@ export function ExtendPhoto() {
                     <p className="font-mono text-xs text-gray-600 tabular-nums">
                         {source.width} × {source.height} px → {size.width} × {size.height} px
                         {!nothingToDo && ` · ${Math.round(growth * 100)}% new area`}
-                        {steps > 1 && ` · ${steps} steps`}
                     </p>
                     {nothingToDo && (
                         <p className="text-sm text-gray-600">
                             The picture already has this shape. Pick another shape, or Custom to add room around it.
                         </p>
                     )}
-                    {growth > LARGE_GROWTH && (
-                        <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-                            More is new than there was to begin with, so it is drawn in {steps} steps. Expect the far
-                            parts to be invented rather than true to the scene: check them, and choose a smaller change
-                            if they do not hold up.
+                    {backdrop && (
+                        <p className="rounded-lg border border-gray-200 bg-surface p-3 text-sm text-gray-700">
+                            This is a big change. The model draws new scenery close to the picture, and the outer part
+                            becomes a soft blurred background made from the picture, the way stories and reels fill a
+                            tall frame. Invented scenery that far out would look smeared.
                         </p>
                     )}
 

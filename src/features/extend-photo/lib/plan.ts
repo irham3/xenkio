@@ -1,5 +1,5 @@
 import { MODEL_SIZE } from '@/features/object-eraser/constants';
-import { MAX_STEP_GROWTH, REACH } from '../constants';
+import { MAX_DRAWN_GROWTH, REACH } from '../constants';
 import type { Anchor, Sides } from '../types';
 
 export const NO_SIDES: Sides = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -37,28 +37,26 @@ export function workScale(width: number, height: number, longSide: number) {
 export const guideScale = (width: number, height: number) => MODEL_SIZE / Math.max(width, height);
 
 /**
- * Splits a large extension into steps that each grow the area by at most MAX_STEP_GROWTH. Returns the sides
- * to add at each step, measured from the picture as it is before that step.
+ * The part of `sides` the model draws: all of it when the area grows by at most MAX_DRAWN_GROWTH, otherwise
+ * the same shape scaled down until it does. The rest of the frame is a soft background made from the picture.
  */
-export function stepsFor(width: number, height: number, sides: Sides): Sides[] {
-    const total = outputSize(width, height, sides);
-    const growth = (total.width * total.height) / (width * height);
-    const count = Math.max(1, Math.ceil(Math.log(growth) / Math.log(MAX_STEP_GROWTH) - 1e-9));
-    const steps: Sides[] = [];
-    let before = NO_SIDES;
-    for (let k = 1; k <= count; k++) {
-        const at = (key: keyof Sides) => Math.round((sides[key] * k) / count);
-        const now = { left: at('left'), right: at('right'), top: at('top'), bottom: at('bottom') };
-        steps.push({
-            left: now.left - before.left,
-            right: now.right - before.right,
-            top: now.top - before.top,
-            bottom: now.bottom - before.bottom,
-        });
-        before = now;
+export function drawnSides(width: number, height: number, sides: Sides): Sides {
+    const area = (k: number) => (width + k * (sides.left + sides.right)) * (height + k * (sides.top + sides.bottom));
+    if (area(1) <= MAX_DRAWN_GROWTH * width * height) return sides;
+    let low = 0;
+    let high = 1;
+    for (let i = 0; i < 30; i++) {
+        const mid = (low + high) / 2;
+        if (area(mid) <= MAX_DRAWN_GROWTH * width * height) low = mid;
+        else high = mid;
     }
-    return steps;
+    const at = (key: keyof Sides) => Math.floor(sides[key] * low);
+    return { left: at('left'), right: at('right'), top: at('top'), bottom: at('bottom') };
 }
+
+/** Whether a side grows past what the model draws, so the soft background shows there. */
+export const hasBackdrop = (sides: Sides, drawn: Sides) =>
+    (Object.keys(sides) as (keyof Sides)[]).some((key) => sides[key] > drawn[key]);
 
 /** Window starts along one axis: every `stride` pixels, and always one flush with the far end. */
 export function positions(length: number, size: number, stride: number) {

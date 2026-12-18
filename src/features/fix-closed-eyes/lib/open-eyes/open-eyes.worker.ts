@@ -142,32 +142,30 @@ async function openOn(device: Device, request: WorkerRequest): Promise<Uint8Clam
     return pixels;
 }
 
+const GPU_FAILED = 'The graphics card could not do it, so the processor does the work. It is slower.';
+const NO_WEBGPU = 'WebGPU is not available in this browser, so the processor does the work. It is slower.';
+
+// Once the graphics card fails, later runs go straight to the processor: trying it again would fail
+// the same way and throw away the face already read there.
+let gpuFailed = false;
+
 /** WebGPU first; on a GPU failure the processor, which is slower but has the memory. */
 async function openAnywhere(
     request: WorkerRequest,
 ): Promise<{ pixels: Uint8ClampedArray<ArrayBuffer>; device: Device }> {
     const { id } = request;
-    if (await hasWebGpu()) {
+    if (!gpuFailed && (await hasWebGpu())) {
         post({ type: 'device', id, device: 'webgpu' });
         try {
             return { pixels: await openOn('webgpu', request), device: 'webgpu' };
         } catch {
-            post({
-                type: 'device',
-                id,
-                device: 'wasm',
-                note: 'The graphics card could not do it, so the processor does the work. It is slower.',
-            });
+            gpuFailed = true;
+            post({ type: 'device', id, device: 'wasm', note: GPU_FAILED });
             source = null;
             await releaseDevice('webgpu');
         }
     } else {
-        post({
-            type: 'device',
-            id,
-            device: 'wasm',
-            note: 'WebGPU is not available in this browser, so the processor does the work. It is slower.',
-        });
+        post({ type: 'device', id, device: 'wasm', note: gpuFailed ? GPU_FAILED : NO_WEBGPU });
     }
     return { pixels: await openOn('wasm', request), device: 'wasm' };
 }

@@ -18,11 +18,14 @@ import { drawPixels, fullPixels, isImage, openPhoto, scalePoints, type Photo } f
 import { useFaces } from '@/lib/face-landmarks/use-faces';
 import { cn } from '@/lib/utils';
 import { candidatesFor, suggestion, type Choice, type Shot } from '../lib/choices';
+import { openEyes, type OpenedFace } from '../lib/open-eyes/open-eyes';
+import { OPEN_EYES_DOWNLOAD, OPENNESS_LABELS, type Openness } from '../lib/open-eyes/models';
 import { eyesClosed, PART_LABELS, swapPart, type Part } from '../lib/swap';
 
 const MAX_SHOTS = 6;
 const THUMB = 96;
 const PART_OPTIONS = Object.entries(PART_LABELS) as [Part, string][];
+const OPENNESS_OPTIONS = Object.entries(OPENNESS_LABELS) as [Openness, string][];
 const FORMAT_OPTIONS: [OutputFormat, string][] = [
     ['image/jpeg', 'JPEG'],
     ['image/png', 'PNG'],
@@ -42,10 +45,34 @@ function faceThumb(photo: Photo, face: Face): string {
     return canvas.toDataURL('image/jpeg', 0.85);
 }
 
-/** The main photo with every chosen part copied in. `useFull` works on the full-size pictures. */
-function compose(main: Photo, faces: Face[], shots: Shot[], choices: (Choice | null)[], useFull: boolean): ImageData {
+/** A face whose eyes are being opened from the photo itself, or have been. */
+type Opening =
+    | { state: 'working'; openness: Openness }
+    | { state: 'done'; openness: Openness; face: OpenedFace }
+    | { state: 'failed'; openness: Openness; message: string };
+
+/**
+ * The main photo with every chosen part copied in, and the eyes opened where the photo alone was used.
+ * `useFull` works on the full-size pictures.
+ */
+function compose(
+    main: Photo,
+    faces: Face[],
+    shots: Shot[],
+    choices: (Choice | null)[],
+    opened: Record<number, OpenedFace>,
+    useFull: boolean,
+): ImageData {
     const base = useFull ? fullPixels(main) : main.preview;
     const pixels = new ImageData(new Uint8ClampedArray(base.data), base.width, base.height);
+    Object.entries(opened).forEach(([index, face]) => {
+        swapPart(pixels, {
+            target: scalePoints(faces[Number(index)], useFull ? 1 : main.scale),
+            donor: face.points,
+            donorPixels: face.pixels,
+            part: 'eyes',
+        });
+    });
     choices.forEach((choice, index) => {
         if (!choice) return;
         const shot = shots[choice.shot];
@@ -119,8 +146,13 @@ export function FixClosedEyes() {
     const [saving, setSaving] = useState(false);
     const [addingShot, setAddingShot] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    /** Faces whose eyes are opened from this photo alone, when there is no other shot. */
+    const [openings, setOpenings] = useState<Record<number, Opening>>({});
+    const [openness, setOpenness] = useState<Openness>('natural');
+    const [openNote, setOpenNote] = useState<string | null>(null);
     const previewRef = useRef<HTMLCanvasElement>(null);
     const ready = useDownloaded(FACE_MESH_DOWNLOAD);
+    const openReady = useDownloaded(OPEN_EYES_DOWNLOAD);
     const { search } = useFaces(main?.full ?? null);
     const faces = useMemo(() => (search.state === 'found' ? search.faces : []), [search]);
 
@@ -129,6 +161,14 @@ export function FixClosedEyes() {
             main ? faces.map((face, index) => (index in picked ? picked[index] : suggestion(face, main, shots))) : [],
         [main, faces, shots, picked],
     );
+    const opened = useMemo(() => {
+        const done: Record<number, OpenedFace> = {};
+        if (shots.length > 0) return done;
+        for (const [index, opening] of Object.entries(openings)) {
+            if (opening.state === 'done') done[Number(index)] = opening.face;
+        }
+        return done;
+    }, [openings, shots.length]);
     const mainThumbs = useMemo(() => (main ? faces.map((face) => faceThumb(main, face)) : []), [main, faces]);
     const shotThumbs = useMemo(
         () => shots.map(({ photo, faces: shotFaces }) => shotFaces.map((face) => faceThumb(photo, face))),
@@ -143,8 +183,8 @@ export function FixClosedEyes() {
     useEffect(() => {
         const canvas = previewRef.current;
         if (!main || !canvas) return;
-        drawPixels(canvas, compose(main, faces, shots, choices, false));
-    }, [main, faces, shots, choices]);
+        drawPixels(canvas, compose(main, faces, shots, choices, opened, false));
+    }, [main, faces, shots, choices, opened]);
 
     const openMain = useCallback((files: File[]) => {
         const file = files.find(isImage);
@@ -154,6 +194,8 @@ export function FixClosedEyes() {
         }
         setError(null);
         setPicked({});
+        setOpenings({});
+        setOpenNote(null);
         openPhoto(file).then(setMain, (problem: unknown) => setError(errorText(problem)));
     }, []);
 
@@ -200,11 +242,43 @@ export function FixClosedEyes() {
     const choose = (faceIndex: number, choice: Choice | null) =>
         setPicked((current) => ({ ...current, [faceIndex]: choice }));
 
+    /** Opens one face's eyes from the photo alone; the openness is passed in so a new pick applies at once. */
+    const startOpening = (faceIndex: number, level: Openness) => {
+        if (!main) return;
+        setOpenings((current) => ({ ...current, [faceIndex]: { state: 'working', openness: level } }));
+        const keep = (opening: Opening) =>
+            setOpenings((current) =>
+                // A later pick or a new photo wins over this result.
+                current[faceIndex]?.state === 'working' && current[faceIndex].openness === level
+                    ? { ...current, [faceIndex]: opening }
+                    : current,
+            );
+        openEyes(main.full, faces[faceIndex], `${main.url}#${faceIndex}`, level, setOpenNote).then(
+            (face) => keep({ state: 'done', openness: level, face }),
+            (problem: unknown) => keep({ state: 'failed', openness: level, message: errorText(problem) }),
+        );
+    };
+
+    const toggleOpening = (faceIndex: number) => {
+        if (openings[faceIndex]) {
+            setOpenings((current) =>
+                Object.fromEntries(Object.entries(current).filter(([index]) => Number(index) !== faceIndex)),
+            );
+            return;
+        }
+        startOpening(faceIndex, openness);
+    };
+
+    const changeOpenness = (level: Openness) => {
+        setOpenness(level);
+        Object.keys(openings).forEach((index) => startOpening(Number(index), level));
+    };
+
     const download = async () => {
         if (!main) return;
         setSaving(true);
         try {
-            const result = compose(main, faces, shots, choices, true);
+            const result = compose(main, faces, shots, choices, opened, true);
             const out = createCanvas(result.width, result.height);
             drawPixels(out, result);
             const file = await exportCanvas(out, main.name, 'fixed', format, 0.92);
@@ -217,7 +291,8 @@ export function FixClosedEyes() {
     };
 
     const closedCount = faces.filter((face) => eyesClosed(face.points)).length;
-    const changes = choices.filter(Boolean).length;
+    const changes = choices.filter(Boolean).length + Object.keys(opened).length;
+    const opening = Object.values(openings).some(({ state }) => state === 'working');
 
     return (
         <div className="w-full space-y-6">
@@ -328,9 +403,63 @@ export function FixClosedEyes() {
                         afterAlt="After: the photo with the swapped parts"
                     />
                     {faces.length > 0 && shots.length === 0 && (
-                        <p className="text-sm text-gray-700">
-                            Add another shot above to pick open eyes or a smile from.
-                        </p>
+                        <div className="space-y-4">
+                            <p className="text-sm text-gray-700">
+                                Add another shot above to pick open eyes or a smile from. No other shot? Open the eyes
+                                from this photo alone: a model draws them, so the eye colour is its guess. Check the
+                                result before you share it.
+                            </p>
+                            {!openReady && (
+                                <div className="panel p-4">
+                                    <DownloadRows ids={[OPEN_EYES_DOWNLOAD]} />
+                                </div>
+                            )}
+                            {openReady && closedCount === 0 && (
+                                <p className="text-sm text-gray-700">No face here has closed eyes.</p>
+                            )}
+                            {openReady && closedCount > 0 && (
+                                <>
+                                    <ul className="flex flex-wrap gap-4" aria-label="Just this photo">
+                                        {faces.map((face, faceIndex) => {
+                                            if (!eyesClosed(face.points)) return null;
+                                            const state = openings[faceIndex];
+                                            return (
+                                                <li key={faceIndex} className="flex items-center gap-3">
+                                                    <FaceImage
+                                                        src={mainThumbs[faceIndex]}
+                                                        className="size-16 rounded-lg object-cover"
+                                                    />
+                                                    <div className="space-y-1">
+                                                        <Button
+                                                            variant={state ? 'default' : 'outline'}
+                                                            aria-pressed={Boolean(state)}
+                                                            onClick={() => toggleOpening(faceIndex)}
+                                                        >
+                                                            {state ? 'Eyes opened' : 'Open eyes'}
+                                                        </Button>
+                                                        <p className="text-xs text-gray-600" role="status">
+                                                            {state?.state === 'working' && 'Opening the eyes…'}
+                                                            {state?.state === 'failed' && state.message}
+                                                            {!state && `Face ${faceIndex + 1}, just this photo`}
+                                                        </p>
+                                                    </div>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                    {Object.keys(openings).length > 0 && (
+                                        <ChoiceField
+                                            legend="How open"
+                                            name="open-eyes-openness"
+                                            options={OPENNESS_OPTIONS}
+                                            value={openness}
+                                            onChange={changeOpenness}
+                                        />
+                                    )}
+                                    {openNote && <p className="text-xs text-gray-600">{openNote}</p>}
+                                </>
+                            )}
+                        </div>
                     )}
                     {faces.length > 0 && shots.length > 0 && (
                         <ul className="space-y-4">
@@ -405,7 +534,11 @@ export function FixClosedEyes() {
                         onChange={setFormat}
                     />
                     {format === 'image/jpeg' && <DownloadRows ids={['mozjpeg']} compact />}
-                    <Button className="h-12 px-8" disabled={saving || changes === 0} onClick={() => void download()}>
+                    <Button
+                        className="h-12 px-8"
+                        disabled={saving || opening || changes === 0}
+                        onClick={() => void download()}
+                    >
                         <DownloadSimple weight="bold" aria-hidden />
                         {saving ? 'Saving' : 'Download'}
                     </Button>

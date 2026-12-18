@@ -15,6 +15,12 @@ export interface Look {
     match: number;
     feather: number;
     shadow: number;
+    /** Melt the edge colours into the scene. */
+    edges: number;
+    /** Let the scene's light spill over the edge. */
+    wrap: number;
+    /** Match the scene's focus and grain. */
+    grain: number;
 }
 
 export interface Size {
@@ -165,47 +171,104 @@ export function hitTest(point: Point, placement: Placement, size: Size, handleRa
     return null;
 }
 
-export interface Layers {
-    background: CanvasImageSource & Size;
-    /** The colour-matched, feathered cut-out. */
-    subject: CanvasImageSource & Size;
-    /** The cut-out's shape in black, for the shadow. */
-    silhouette: CanvasImageSource;
+/** Where the subject touches the ground, as shares of the cut-out's width and height. */
+export interface Feet {
+    left: number;
+    right: number;
+    bottom: number;
 }
 
-const SHADOW_OPACITY = 0.55;
-const SHADOW_FLATTEN = 0.12;
+export interface Layers {
+    background: CanvasImageSource & Size;
+    /** The cut-out with a quick global colour match, for the preview while it moves. */
+    subject: CanvasImageSource & Size;
+    /** The cut-out's shape filled with the scene's shadow colour. */
+    silhouette: CanvasImageSource;
+    feet: Feet;
+    /** Horizontal lean of the cast shadow, away from the brighter side of the scene. */
+    lean: number;
+}
 
-/** Paints background, contact shadow and subject onto a canvas sized `outScale` times the background. */
+/** A blended subject drawn in place of the quick one, in background coordinates. */
+export interface Patch {
+    image: CanvasImageSource;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
+const CONTACT_OPACITY = 0.75;
+const CONTACT_HEIGHT = 0.022;
+const CAST_OPACITY = 0.4;
+const CAST_FLATTEN = 0.28;
+
+/** Ground point under the middle of the feet, in background coordinates. */
+export function groundOf(placement: Placement, size: Size, feet: Feet): Point {
+    const middle = (feet.left + feet.right) / 2 - 0.5;
+    return toWorld(
+        { x: (placement.flip ? -middle : middle) * size.width, y: (feet.bottom - 0.5) * size.height },
+        placement,
+    );
+}
+
+/**
+ * Two shadows under the subject, multiplied onto the scene in its own shadow colour: a tight dark
+ * one where the feet touch the ground, and a soft one cast along the ground away from the light.
+ */
+export function drawShadow(ctx: CanvasRenderingContext2D, layers: Layers, placement: Placement, look: Look) {
+    if (look.shadow <= 0) return;
+    const { subject, background, silhouette, feet, lean } = layers;
+    const size = drawnSize(subject, background, placement.scale);
+    const ground = groundOf(placement, size, feet);
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+
+    ctx.save();
+    ctx.globalAlpha = CAST_OPACITY * look.shadow;
+    ctx.filter = `blur(${Math.max(1, size.height * 0.012)}px)`;
+    ctx.translate(ground.x, ground.y);
+    // Points above the feet (negative y) move sideways by `lean` and flatten onto the ground.
+    ctx.transform(1, 0, -lean, CAST_FLATTEN, 0, 0);
+    ctx.scale(placement.flip ? -1 : 1, 1);
+    const middle = ((feet.left + feet.right) / 2) * size.width;
+    ctx.drawImage(silhouette, -middle, -feet.bottom * size.height, size.width, size.height);
+    ctx.restore();
+
+    ctx.globalAlpha = CONTACT_OPACITY * look.shadow;
+    ctx.filter = `blur(${Math.max(1, size.height * 0.006)}px)`;
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    const halfWidth = Math.max(2, ((feet.right - feet.left) * size.width * 1.1) / 2);
+    ctx.ellipse(ground.x, ground.y, halfWidth, Math.max(1, CONTACT_HEIGHT * size.height), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+/** Paints background, shadows and subject onto a canvas sized `outScale` times the background. */
 export function drawComposite(
     ctx: CanvasRenderingContext2D,
     layers: Layers,
     placement: Placement,
     look: Look,
     outScale: number,
+    patch?: Patch | null,
 ) {
-    const { background, subject, silhouette } = layers;
-    const size = drawnSize(subject, background, placement.scale);
+    const { background, subject } = layers;
     ctx.save();
     ctx.setTransform(outScale, 0, 0, outScale, 0, 0);
     ctx.drawImage(background, 0, 0, background.width, background.height);
+    drawShadow(ctx, layers, placement, look);
 
-    if (look.shadow > 0) {
-        // A flattened copy of the shape under the base of the subject reads as a contact shadow.
-        const foot = toWorld({ x: 0, y: size.height / 2 }, placement);
-        ctx.save();
-        ctx.globalAlpha = SHADOW_OPACITY * look.shadow;
-        ctx.filter = `blur(${Math.max(1, size.height * 0.02 * outScale)}px)`;
-        ctx.translate(foot.x, foot.y);
-        ctx.scale(placement.flip ? -1 : 1, SHADOW_FLATTEN);
-        ctx.drawImage(silhouette, -size.width / 2, -size.height / 2, size.width, size.height);
-        ctx.restore();
+    if (patch) {
+        ctx.drawImage(patch.image, patch.x, patch.y, patch.width, patch.height);
+    } else {
+        const size = drawnSize(subject, background, placement.scale);
+        ctx.translate(placement.x, placement.y);
+        ctx.rotate((placement.rotation * Math.PI) / 180);
+        ctx.scale(placement.flip ? -1 : 1, 1);
+        ctx.drawImage(subject, -size.width / 2, -size.height / 2, size.width, size.height);
     }
-
-    ctx.translate(placement.x, placement.y);
-    ctx.rotate((placement.rotation * Math.PI) / 180);
-    ctx.scale(placement.flip ? -1 : 1, 1);
-    ctx.drawImage(subject, -size.width / 2, -size.height / 2, size.width, size.height);
     ctx.restore();
 }
 
@@ -229,4 +292,12 @@ export function defaultPlacement(subject: Size, background: Size): Placement {
         rotation: 0,
         flip: false,
     };
+}
+
+/**
+ * For a subject taken with the camera guide: the second photo has the same frame as the first, so its
+ * cut-out (as large as the photo) covers the background exactly.
+ */
+export function alignedPlacement(background: Size): Placement {
+    return { x: background.width / 2, y: background.height / 2, scale: 1, rotation: 0, flip: false };
 }

@@ -10,6 +10,7 @@ import { TRANSLATION_MODELS } from '@/features/translator/models';
 import { NAME_MODELS, type NameModel } from '@/features/pii-scrubber/models';
 import { CUT_MODELS, type CutModelId } from '@/features/click-to-cut/lib/models';
 import { BG_MODELS } from '@/features/background-remover/constants';
+import { HARMONIZE_MODEL } from '@/features/photo-compositor/constants';
 import type { BgModelId } from '@/features/background-remover/types';
 import { YUNET_URL } from '@/features/face-anonymizer/lib/model';
 import { UPSCALE_MODELS } from '@/features/image-upscaler/constants';
@@ -592,6 +593,13 @@ export const DOWNLOADS: DownloadItem[] = [
     upscale('faithful'),
     erase('best'),
     erase('quick'),
+    {
+        id: HARMONIZE_MODEL.downloadId,
+        name: `${HARMONIZE_MODEL.label} model`,
+        purpose: HARMONIZE_MODEL.hint,
+        group: 'Pictures',
+        files: () => [{ url: HARMONIZE_MODEL.url, bytes: HARMONIZE_MODEL.bytes }, ...ORT_RUNTIME],
+    },
     extendBest,
     ...FIX_ORDER.map(photoFix),
     ...COLOR_CHOICES.map(colorize),

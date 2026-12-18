@@ -12,6 +12,7 @@ import {
     toWorld,
     type Layers,
     type Look,
+    type Patch,
     type Placement,
     type Point,
 } from '../lib/composite';
@@ -20,6 +21,8 @@ interface StageProps {
     layers: Layers;
     placement: Placement;
     look: Look;
+    /** The fully blended subject, when it is ready for this placement. */
+    patch: Patch | null;
     onChange: (placement: Placement) => void;
 }
 
@@ -35,7 +38,7 @@ const WIDE = '(min-width: 64rem)';
 
 const clamp = (value: number, [min, max]: readonly [number, number]) => Math.min(max, Math.max(min, value));
 
-export function Stage({ layers, placement, look, onChange }: StageProps) {
+export function Stage({ layers, placement, look, patch, onChange }: StageProps) {
     const boxRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const dragRef = useRef<Drag | null>(null);
@@ -78,7 +81,7 @@ export function Stage({ layers, placement, look, onChange }: StageProps) {
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
             const out = viewScale * ratio;
-            drawComposite(ctx, layers, placement, look, out);
+            drawComposite(ctx, layers, placement, look, out, patch);
 
             // Outline and resize handle, drawn on the preview only.
             const size = drawnSize(layers.subject, background, placement.scale);
@@ -112,7 +115,7 @@ export function Stage({ layers, placement, look, onChange }: StageProps) {
             ctx.restore();
         });
         return () => cancelAnimationFrame(frame);
-    }, [layers, placement, look, view, viewScale, background]);
+    }, [layers, placement, look, patch, view, viewScale, background]);
 
     // The wheel resizes the subject; a passive listener could not stop the page from scrolling.
     const resizeTo = (current: Placement, scale: number) =>

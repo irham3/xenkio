@@ -132,7 +132,7 @@ const MODELS: Credit[] = [
         name: 'DDColor (piddnad and others), ONNX',
         licence: 'Apache-2.0',
         url: gh('piddnad/DDColor'),
-        note: 'Modified: the published DDColor-T and DDColor-L weights exported to 16-bit ONNX for WebGPU, with normalisation kept at 32-bit. Trained on ImageNet.',
+        note: 'Modified: the published DDColor-T, DDColor-L (paper) and DDColor-L (artistic) weights exported to 16-bit ONNX for WebGPU, with normalisation kept at 32-bit. Trained on ImageNet; the artistic weights also on private data with many artistic images.',
         also: { label: 'DDColor (ICCV 2023)', url: 'https://arxiv.org/abs/2212.11613' },
     },
     {

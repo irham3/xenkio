@@ -21,6 +21,10 @@ const CASES: [string, string[], number][] = [
     ['ip', ['my-ip-address'], 3],
     ['epoch', ['unix-timestamp'], 1],
     ['hapus background', ['background-remover'], 1],
+    // Partial words while typing
+    ['pd', ['merge-pdf', 'split-pdf', 'organize-pdf'], 3],
+    ['mer', ['merge-pdf'], 1],
+    ['kompr', ['image-compressor', 'pdf-compressor', 'video-compressor'], 3],
 ];
 
 describe('searchTools', () => {

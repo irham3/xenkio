@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useId, useState } from 'react';
+import Image from 'next/image';
 import { DownloadSimple, Palette, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { Choice, DriveLinkImport } from '@/components/shared';
@@ -17,7 +18,8 @@ import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { cn } from '@/lib/utils';
 import { COLOR_CHOICES, COLOR_MODELS, MAX_STRENGTH } from '../constants';
-import { useColorizePhoto, type Activity } from '../hooks/use-colorize-photo';
+import { useColorizePhoto, type Activity, type Versions } from '../hooks/use-colorize-photo';
+import type { ColorModelId } from '../types';
 
 const MB = 1024 * 1024;
 const megabytes = (bytes: number) => `${Math.round(bytes / MB)} MB`;
@@ -29,6 +31,54 @@ const FORMAT_OPTIONS: [OutputFormat, string][] = [
     ['image/jpeg', 'JPEG'],
     ['image/webp', 'WebP'],
 ];
+
+/** Each model's take on the picture, to pick from; with one, a hint that another model gives a second take. */
+function VersionPicker({
+    versions,
+    shown,
+    disabled,
+    onShow,
+}: {
+    versions: Versions;
+    shown: ColorModelId;
+    disabled: boolean;
+    onShow: (version: ColorModelId) => void;
+}) {
+    const made = COLOR_CHOICES.filter((id) => versions[id]);
+    if (made.length < 2) {
+        return (
+            <p className="text-sm text-gray-600">
+                Each model guesses the colours its own way. For a second version to choose from, pick another model
+                above and add colour again; every version stays here.
+            </p>
+        );
+    }
+    return (
+        <fieldset className="space-y-1.5" disabled={disabled}>
+            <legend className="text-sm font-medium text-ink">Version</legend>
+            <div className="flex flex-wrap gap-2">
+                {made.map((id) => (
+                    <label
+                        key={id}
+                        className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 p-1.5 pr-3 transition-colors hover:border-primary-600/50 has-checked:border-primary has-checked:bg-primary-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
+                    >
+                        <input
+                            type="radio"
+                            name="colorize-version"
+                            className="sr-only"
+                            checked={shown === id}
+                            onChange={() => onShow(id)}
+                        />
+                        <span className="relative size-12 overflow-hidden rounded">
+                            <Image src={versions[id]?.url ?? ''} alt="" fill unoptimized className="object-cover" />
+                        </span>
+                        <span className="text-sm font-medium text-ink">{COLOR_MODELS[id].label}</span>
+                    </label>
+                ))}
+            </div>
+        </fieldset>
+    );
+}
 
 function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: () => void }) {
     const { download, device, note } = activity;
@@ -227,6 +277,12 @@ export function ColorizePhoto() {
             {source && result && (
                 <section className="panel space-y-5 p-4 sm:p-6">
                     <StepHeading step={3}>Check and download</StepHeading>
+                    <VersionPicker
+                        versions={tool.versions}
+                        shown={result.model}
+                        disabled={busy || tool.tinting}
+                        onShow={(version) => void tool.showVersion(version)}
+                    />
                     <CompareView
                         before={source.url}
                         after={result.url}

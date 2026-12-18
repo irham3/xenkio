@@ -3,7 +3,7 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
-import { CheckCircle, DownloadSimple, FlipHorizontal, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { Camera, CheckCircle, DownloadSimple, FlipHorizontal, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useDropzone, type FileRejection } from '@/lib/file-drop';
 import { Choice } from '@/components/shared';
 import { DownloadRows } from '@/components/tools/download-rows';
@@ -16,10 +16,31 @@ import { save } from '@/lib/batch-download';
 import { cn } from '@/lib/utils';
 import { BG_MODEL_IDS, BG_MODELS } from '@/features/background-remover/constants';
 import type { BgModelId } from '@/features/background-remover/types';
-import { DEFAULT_LOOK, FORMAT_OPTIONS, JPEG_QUALITY, SCALE_RANGE, type OutputFormat } from '../constants';
+import {
+    COLOUR_MODE_OPTIONS,
+    DEFAULT_LOOK,
+    HARMONIZE_MODEL,
+    FORMAT_OPTIONS,
+    JPEG_QUALITY,
+    SAVE_BLEND_PIXELS,
+    SCALE_RANGE,
+    type ColourMode,
+    type OutputFormat,
+} from '../constants';
+import { useDownloaded } from '@/lib/downloads/use-downloads';
+import { useBlend } from '../hooks/use-blend';
 import { useCutout } from '../hooks/use-cutout';
-import { defaultPlacement, drawComposite, outputScale, resize, type Look, type Placement } from '../lib/composite';
+import {
+    alignedPlacement,
+    defaultPlacement,
+    drawComposite,
+    outputScale,
+    resize,
+    type Look,
+    type Placement,
+} from '../lib/composite';
 import { buildLayers, prepare } from '../lib/layers';
+import { CameraCapture } from './camera-capture';
 import { Stage } from './stage';
 
 interface Background {
@@ -127,6 +148,13 @@ export function PhotoCompositor() {
     const [background, setBackground] = useState<Background | null>(null);
     const [look, setLook] = useState<Look>(DEFAULT_LOOK);
     const [format, setFormat] = useState<OutputFormat>('image/png');
+    const [camera, setCamera] = useState(false);
+    // The second camera photo shares the first one's frame, so its cut-out starts exactly in place.
+    const [aligned, setAligned] = useState<File | null>(null);
+    const [colourMode, setColourMode] = useState<ColourMode>('ai');
+    const aiSaved = useDownloaded(HARMONIZE_MODEL.downloadId);
+    // The AI colours only run once their model is saved; until then the quick match stands in.
+    const ai = colourMode === 'ai' && aiSaved;
     const [saving, setSaving] = useState(false);
     // A placement belongs to one subject and background pair; a new pair starts from the default.
     const [moved, setMoved] = useState<{ cutout: ImageBitmap; background: ImageBitmap; placement: Placement } | null>(
@@ -161,17 +189,18 @@ export function PhotoCompositor() {
     const placement = useMemo(() => {
         if (!cutout || !background) return null;
         if (moved?.cutout === cutout && moved.background === background.bitmap) return moved.placement;
+        if (aligned && image?.originalFile === aligned) return alignedPlacement(background.bitmap);
         return defaultPlacement(cutout, background.bitmap);
-    }, [cutout, background, moved]);
+    }, [cutout, background, moved, aligned, image]);
 
     const place = (next: Placement) => {
         if (cutout && background) setMoved({ cutout, background: background.bitmap, placement: next });
     };
 
+    const { patch, blending, run } = useBlend(layers, placement, look, ai);
+
     const isDefault =
-        look.match === DEFAULT_LOOK.match &&
-        look.feather === DEFAULT_LOOK.feather &&
-        look.shadow === DEFAULT_LOOK.shadow &&
+        (Object.keys(DEFAULT_LOOK) as (keyof Look)[]).every((key) => look[key] === DEFAULT_LOOK[key]) &&
         (!moved || moved.cutout !== cutout);
 
     const resetAll = () => {
@@ -193,7 +222,9 @@ export function PhotoCompositor() {
             canvas.height = Math.round(background.bitmap.height * output);
             const ctx = canvas.getContext('2d');
             if (!ctx) throw new Error('This browser cannot draw pictures.');
-            drawComposite(ctx, layers, placement, look, output);
+            // The download gets its own blend at full size; the preview's is smaller.
+            const full = await run(layers, placement, look, ai, SAVE_BLEND_PIXELS, output);
+            drawComposite(ctx, layers, placement, look, output, full);
             const blob = await new Promise<Blob | null>((resolve) =>
                 canvas.toBlob(resolve, format, format === 'image/jpeg' ? JPEG_QUALITY : undefined),
             );
@@ -270,22 +301,44 @@ export function PhotoCompositor() {
                 <StepHeading step={1}>
                     <span id="compositor-photos">Two photos</span>
                 </StepHeading>
-                <div className="grid gap-4 md:grid-cols-2">
-                    <PhotoSlot
-                        label="Subject photo"
-                        hint="The person or object to cut out"
-                        file={image?.originalFile ?? null}
-                        onFile={cut.setSubject}
-                    >
-                        {subjectStatus}
-                    </PhotoSlot>
-                    <PhotoSlot
-                        label="Background photo"
-                        hint="The scene to place it in"
-                        file={background?.file ?? null}
-                        onFile={(file) => void chooseBackground(file)}
+                {camera ? (
+                    <CameraCapture
+                        onFirst={(file) => void chooseBackground(file)}
+                        onSecond={(file) => {
+                            setAligned(file);
+                            cut.setSubject(file);
+                        }}
+                        onClose={() => setCamera(false)}
                     />
-                </div>
+                ) : (
+                    <>
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <PhotoSlot
+                                label="Subject photo"
+                                hint="The person or object to cut out"
+                                file={image?.originalFile ?? null}
+                                onFile={cut.setSubject}
+                            >
+                                {subjectStatus}
+                            </PhotoSlot>
+                            <PhotoSlot
+                                label="Background photo"
+                                hint="The scene to place it in"
+                                file={background?.file ?? null}
+                                onFile={(file) => void chooseBackground(file)}
+                            />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                            <Button variant="outline" onClick={() => setCamera(true)}>
+                                <Camera weight="bold" aria-hidden />
+                                Take both with the camera
+                            </Button>
+                            <span className="text-sm text-gray-600">
+                                Photo the first person, then the second with the first as a see-through guide.
+                            </span>
+                        </div>
+                    </>
+                )}
                 <details className="border-t border-dashed border-gray-200 pt-2" open={!modelSaved}>
                     <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink">
                         Cutout model: {BG_MODELS[modelStatus.modelId].label}
@@ -326,9 +379,12 @@ export function PhotoCompositor() {
                     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem]">
                         <div className="sticky top-24 z-10 min-w-0 space-y-2 bg-surface pb-2 lg:static">
                             {/* On a phone the preview stays in view while the settings below it scroll. */}
-                            <Stage layers={layers} placement={placement} look={look} onChange={place} />
+                            <Stage layers={layers} placement={placement} look={look} patch={patch} onChange={place} />
                             <p className="text-sm text-gray-600">
-                                Drag to move, drag the corner to resize. On the keyboard: arrow keys and + or −.
+                                Drag to move, drag the corner to resize. On the keyboard: arrow keys and + or −.{' '}
+                                <span role="status" aria-live="polite" className="text-ink">
+                                    {blending ? 'Blending in…' : 'Blended'}
+                                </span>
                             </p>
                         </div>
                         <div className="space-y-2">
@@ -358,6 +414,24 @@ export function PhotoCompositor() {
                                 <FlipHorizontal weight="bold" aria-hidden />
                                 Flip
                             </Button>
+                            <div className="space-y-2 border-t border-dashed border-gray-200 pt-3">
+                                <Choice
+                                    legend="Colour match"
+                                    name="colour-mode"
+                                    options={COLOUR_MODE_OPTIONS}
+                                    value={colourMode}
+                                    onChange={setColourMode}
+                                />
+                                {colourMode === 'ai' && !aiSaved && (
+                                    <>
+                                        <p className="text-sm text-gray-600">
+                                            Download the model to let it relight the colours. The quick match is used
+                                            until then.
+                                        </p>
+                                        <DownloadRows ids={[HARMONIZE_MODEL.downloadId]} compact />
+                                    </>
+                                )}
+                            </div>
                             <div className="border-t border-dashed border-gray-200 pt-2">
                                 <SettingSlider
                                     label="Match colours"
@@ -376,6 +450,33 @@ export function PhotoCompositor() {
                                     max={1}
                                     step={0.05}
                                     onChange={(feather) => setLook((prev) => ({ ...prev, feather }))}
+                                />
+                                <SettingSlider
+                                    label="Blend edges"
+                                    value={look.edges}
+                                    display={percent(look.edges)}
+                                    min={0}
+                                    max={1}
+                                    step={0.05}
+                                    onChange={(edges) => setLook((prev) => ({ ...prev, edges }))}
+                                />
+                                <SettingSlider
+                                    label="Light wrap"
+                                    value={look.wrap}
+                                    display={percent(look.wrap)}
+                                    min={0}
+                                    max={1}
+                                    step={0.05}
+                                    onChange={(wrap) => setLook((prev) => ({ ...prev, wrap }))}
+                                />
+                                <SettingSlider
+                                    label="Match focus and grain"
+                                    value={look.grain}
+                                    display={percent(look.grain)}
+                                    min={0}
+                                    max={1}
+                                    step={0.05}
+                                    onChange={(grain) => setLook((prev) => ({ ...prev, grain }))}
                                 />
                                 <SettingSlider
                                     label="Shadow"

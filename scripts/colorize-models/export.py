@@ -3,13 +3,14 @@
 Needs the DDColor source and weights:
   git clone https://github.com/piddnad/DDColor ddcolor && git -C ddcolor checkout 2adb63f2656ac41cbdf7b894cddd94121a3faf13
   weights from https://huggingface.co/piddnad/DDColor-models at e9e7b527709c8aeb2f5e1bf701e72fd468a13baa:
-    ddcolor_paper_tiny.pth (sha256 81dd6439...), ddcolor_modelscope.pth (sha256 17c460d7...)
+    ddcolor_paper_tiny.pth (sha256 81dd6439...), ddcolor_modelscope.pth (sha256 17c460d7...),
+    ddcolor_artistic.pth (sha256 a591ee5b...), ddcolor_paper.pth (sha256 78978178...)
 
 Run from the repository root with DDCOLOR_DIR (default ./ddcolor) and WEIGHTS_DIR (default ./weights):
   uv run -p 3.12 --with torch --with timm --with onnx --with onnxsim --with onnxconverter-common \
       --with scikit-image --with opencv-python-headless python scripts/colorize-models/export.py
 
-Writes ddcolor-{tiny,large}-512-mixed.onnx. Input: 1 x 3 x 512 x 512 grey RGB (Lab lightness, no colour, 0 to 1).
+Writes ddcolor-{tiny,large,artistic,paper}-512-mixed.onnx; name variants as arguments to build only those. Input: 1 x 3 x 512 x 512 grey RGB (Lab lightness, no colour, 0 to 1).
 Output: 1 x 2 x 512 x 512 Lab a and b. Weights are 16-bit; normalisation, softmax, erf and the divisions stay
 32-bit, because a fully 16-bit graph gives wrong colours on WebGPU (mean error 14 to 27 grey levels, on
 onnxruntime-web 1.22 and 1.31) while this one is within one grey level of PyTorch. Split nodes become Slice
@@ -34,6 +35,8 @@ KEEP_32_BIT = ["ReduceMean", "Pow", "Sqrt", "LayerNormalization", "Softmax", "Er
 VARIANTS = {
     "tiny": ("ddcolor_paper_tiny.pth", "convnext-t"),
     "large": ("ddcolor_modelscope.pth", "convnext-l"),
+    "artistic": ("ddcolor_artistic.pth", "convnext-l"),
+    "paper": ("ddcolor_paper.pth", "convnext-l"),
 }
 
 sys.path.insert(0, str(DDCOLOR_DIR))
@@ -87,7 +90,10 @@ def splits_to_slices(model: onnx.ModelProto) -> None:
 
 
 def main() -> None:
+    wanted = sys.argv[1:] or list(VARIANTS)
     for variant, (weights, encoder) in VARIANTS.items():
+        if variant not in wanted:
+            continue
         full = Path(f"ddcolor-{variant}-{SIZE}.onnx")
         torch.onnx.export(
             build(weights, encoder),

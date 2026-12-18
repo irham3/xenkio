@@ -2,7 +2,7 @@
 import * as ort from 'onnxruntime-web-next/webgpu';
 import { COLOR_MODELS, MAX_PIXELS, MODEL_SIDE } from '../constants';
 import type { ColorModelId, Device, WorkerRequest, WorkerResponse } from '../types';
-import { addColour, greyInput, type Colours } from './lab';
+import { addColour, faintLimits, greyInput, type Colours } from './lab';
 
 // Minimal WebGPU surface; the project does not ship @webgpu/types.
 interface GpuNavigator {
@@ -142,7 +142,12 @@ async function guessOn(device: Device, picture: Picture, model: ColorModelId, id
     const created = await session(model, device, id);
     const input = new ort.Tensor('float32', greyInput(picture.small), [1, 3, MODEL_SIDE, MODEL_SIDE]);
     const output = await created.run({ [created.inputNames[0]]: input });
-    return { ab: output[created.outputNames[0]].data as Float32Array, side: MODEL_SIDE };
+    return {
+        ab: output[created.outputNames[0]].data as Float32Array,
+        faint: faintLimits(picture.small, MODEL_SIDE, COLOR_MODELS[model].taming.faint),
+        taming: COLOR_MODELS[model].taming,
+        side: MODEL_SIDE,
+    };
 }
 
 const isStop = (error: unknown) => error instanceof Cancelled || error instanceof DownloadFailed;
@@ -177,12 +182,18 @@ async function guessAnywhere(picture: Picture, model: ColorModelId, id: number) 
     return { colours: await guessOn('wasm', picture, model, id), device: 'wasm' as const };
 }
 
-/** The last picture and its colours, so a new strength needs no model run. */
-let last: { picture: Picture; colours: Colours; device: Device } | null = null;
+/** The current picture and each model's colours for it, so a new strength or version needs no model run. */
+let current: {
+    key: number;
+    picture: Picture;
+    guesses: Map<ColorModelId, { colours: Colours; device: Device }>;
+} | null = null;
 
-function finish(id: number, strength: number) {
-    if (!last) throw new Error('Add colour to a picture first.');
-    const { picture, colours, device } = last;
+function finish(id: number, model: ColorModelId, strength: number) {
+    const guess = current?.guesses.get(model);
+    if (!current || !guess) throw new Error('Add colour to a picture first.');
+    const { picture } = current;
+    const { colours, device } = guess;
     const pixels = addColour(picture.pixels, picture.width, picture.height, colours, strength);
     const { width, height } = picture;
     post({ type: 'done', id, width, height, device, pixels: pixels.buffer }, [pixels.buffer]);
@@ -193,8 +204,12 @@ async function run(request: Exclude<WorkerRequest, { type: 'cancel' }>) {
     try {
         if (cancelled.has(id)) throw new Cancelled();
         if (request.type === 'run') {
-            last = null;
-            const picture = await readPixels(request.image);
+            if (current?.key !== request.picture) {
+                current = null;
+                current = { key: request.picture, picture: await readPixels(request.image), guesses: new Map() };
+            }
+            const { picture, guesses } = current;
+            guesses.delete(request.model);
             const { colours, device } = await guessAnywhere(picture, request.model, id).catch((error: unknown) => {
                 if (isStop(error)) throw error;
                 const memory = error instanceof RangeError || /memory|allocat/i.test(String(error));
@@ -206,9 +221,9 @@ async function run(request: Exclude<WorkerRequest, { type: 'cancel' }>) {
                 );
             });
             if (cancelled.has(id)) throw new Cancelled();
-            last = { picture, colours, device };
+            guesses.set(request.model, { colours, device });
         }
-        finish(id, request.strength);
+        finish(id, request.model, request.strength);
     } catch (error) {
         post({
             type: 'error',

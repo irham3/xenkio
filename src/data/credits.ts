@@ -114,6 +114,13 @@ const MODELS: Credit[] = [
         note: 'Modified: converted to ONNX. The files are the 4.9 export by edgetools and the 4.17 lite export by archgod94.',
         also: { label: 'RIFE (ECCV 2022)', url: gh('hzwer/ECCV2022-RIFE') },
     },
+    {
+        name: 'NAFNet for deblurring and denoising (megvii-research), ONNX',
+        licence: 'MIT',
+        url: gh('megvii-research/NAFNet'),
+        note: 'Modified: exported to ONNX by kurzemnieks (blur, width 64) and by litert-community and mlboydaisuke (noise, width 32, 16-bit), all MIT. Trained on the GOPRO_Large dataset (CC BY 4.0, Seungjun Nah and others) and the SIDD dataset (MIT, Abdelrahman Abdelhamed and others).',
+        also: { label: 'GOPRO_Large dataset, CC BY 4.0', url: 'https://seungjunnah.github.io/Datasets/gopro.html' },
+    },
     { name: 'YuNet (Shiqi Yu, OpenCV Zoo)', licence: 'MIT', url: hf('opencv/face_detection_yunet') },
     {
         name: 'SlimSAM-77 and Segment Anything ViT-B (Meta AI), ONNX',

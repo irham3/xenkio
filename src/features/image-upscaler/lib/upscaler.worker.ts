@@ -2,8 +2,8 @@ import type { InferenceSession, Tensor } from 'onnxruntime-web';
 import { MODEL_SCALE, SMALL_TILE_WINDOW, TILE_BLEND, TILE_MARGIN, TILE_WINDOW, UPSCALE_MODELS } from '../constants';
 import type { Device, UpscaleJob, UpscaleModelId, WorkerRequest, WorkerResponse } from '../types';
 import { outputSizeProblem } from './limits';
-import { outputSize } from './tiles';
-import { upscalePixels, type TileOptions } from './upscale';
+import { outputSize } from '@/lib/tiling/tiles';
+import { upscalePixels, type TileOptions } from '@/lib/tiling/upscale';
 
 type Ort = typeof import('onnxruntime-web');
 

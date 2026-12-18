@@ -482,6 +482,26 @@ export const TOOLS: ToolData[] = [
         categoryId: 'media-images',
     },
     {
+        title: 'AI Photo Fix',
+        description: 'Sharpen a shaky photo and clean up grain, with the AI running on your device',
+        keywords: [
+            'deblur',
+            'unblur photo',
+            'sharpen blurry photo',
+            'remove noise',
+            'denoise photo',
+            'remove grain',
+            'fix blurry photo',
+            'camera shake',
+            'perbaiki foto buram',
+            'hilangkan noise foto',
+        ],
+        href: '/tools/photo-fix',
+        slug: 'photo-fix',
+        isNew: true,
+        categoryId: 'media-images',
+    },
+    {
         title: 'Image Compressor',
         description: 'Shrink JPG, PNG and WebP files in batches',
         keywords: [

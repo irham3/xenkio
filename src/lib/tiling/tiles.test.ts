@@ -120,6 +120,20 @@ describe('upscalePixels', () => {
         expect(worst).toBeLessThanOrEqual(1);
     });
 
+    it('leaves a picture unchanged when a same-size model returns what it was given', async () => {
+        const width = 131;
+        const height = 77;
+        const pixels = randomImage(width, height);
+        const out = await upscalePixels(
+            { pixels, width, height, scale: 1 },
+            { window: 48, margin: 6, blend: 6, fixed: true, modelScale: 1 },
+            async (input) => input,
+        );
+        expect(out.width).toBe(width);
+        expect(out.height).toBe(height);
+        expect(Array.from(out.data)).toEqual(Array.from(pixels));
+    });
+
     it('fades between tiles instead of leaving a seam', async () => {
         const width = 200;
         const pixels = new Uint8ClampedArray(width * 4 * 4).fill(0);

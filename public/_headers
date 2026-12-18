@@ -29,6 +29,11 @@
   Cross-Origin-Embedder-Policy: credentialless
   Cross-Origin-Opener-Policy: same-origin
 
+# Photo Fix runs the same way: several threads on the processor where the browser allows it.
+/tools/photo-fix*
+  Cross-Origin-Embedder-Policy: credentialless
+  Cross-Origin-Opener-Policy: same-origin
+
 # LibreOffice needs shared memory.
 /tools/office-to-pdf*
   Cross-Origin-Embedder-Policy: require-corp

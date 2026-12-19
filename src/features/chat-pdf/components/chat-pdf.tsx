@@ -53,9 +53,8 @@ export function ChatPdf() {
     const builtin = useBuiltinAI('en');
 
     useEffect(() => {
-        // Gemma is left out: its terms are not the permissive kind the other choices carry.
         void detectDevice().then(({ gpu, f16 }) =>
-            setModels(summaryModels({ webgpu: gpu, f16 }).filter((m) => m.supported && m.id !== 'gemma3-1b')),
+            setModels(summaryModels({ webgpu: gpu, f16 }).filter((m) => m.supported)),
         );
     }, []);
 

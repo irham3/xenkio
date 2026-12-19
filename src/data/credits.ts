@@ -32,12 +32,6 @@ const python = (name: string, licence: string): Credit => ({
     url: `https://pypi.org/project/${name}/`,
 });
 
-const GEMMA_TERMS = 'https://ai.google.dev/gemma/terms';
-export const GEMMA_LINKS = {
-    terms: GEMMA_TERMS,
-    prohibitedUse: 'https://ai.google.dev/gemma/prohibited_use_policy',
-};
-
 export const BUILTIN_AI_POLICY = 'https://policies.google.com/terms/generative-ai/use-policy';
 
 const MODELS: Credit[] = [
@@ -67,12 +61,6 @@ const MODELS: Credit[] = [
     { name: 'Whisper base and small (OpenAI), ONNX', licence: 'Apache-2.0', url: hf('openai/whisper-base') },
     { name: 'Whisper large v3 turbo (OpenAI), ONNX', licence: 'MIT', url: hf('openai/whisper-large-v3-turbo') },
     { name: 'Qwen3 0.6B and 4B (Alibaba Qwen team), ONNX', licence: 'Apache-2.0', url: hf('Qwen/Qwen3-0.6B') },
-    {
-        name: 'Gemma 3 1B (Google), ONNX',
-        licence: 'Gemma Terms of Use',
-        url: GEMMA_TERMS,
-        also: { label: 'Prohibited Use Policy', url: GEMMA_LINKS.prohibitedUse },
-    },
     {
         name: 'Gemini Nano, Chrome built-in AI (Google)',
         licence: 'Generative AI Prohibited Uses Policy',

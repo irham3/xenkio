@@ -481,22 +481,6 @@ const MEETING_DOWNLOADS: DownloadItem[] = [
             ]),
     },
     {
-        id: 'notes-gemma',
-        name: 'Balanced text model',
-        purpose: 'Gemma 3 1B: meeting notes, better Indonesian',
-        group: 'Documents and data',
-        unavailable: needsWebGpu,
-        files: () =>
-            modelFiles(MEETING_REPOS.gemma, [
-                ['config.json', 1_975],
-                ['generation_config.json', 244],
-                ['tokenizer_config.json', 2_327],
-                ['tokenizer.json', 20_323_013],
-                ['onnx/model_q4.onnx', 347_363],
-                ['onnx/model_q4.onnx_data', 859_106_816],
-            ]),
-    },
-    {
         id: 'notes-qwen-large',
         name: 'Best text model',
         purpose: 'Qwen3 4B: the most reliable notes and rewrites, needs a recent GPU',

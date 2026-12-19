@@ -12,10 +12,7 @@ import { buildPrompt, cleanReply, guessLanguage, tokenBudget } from '../lib/prom
 
 export const BUILTIN = 'builtin';
 const BEST = 'qwen3-4b';
-/**
- * The notes models that rewrite well enough. Gemma 3 1B is left out: it fails to start on this runtime's WebGPU
- * backend in testing, and Qwen3 0.6B stays as the small option for GPUs without 16-bit support.
- */
+/** The notes models. Qwen3 0.6B stays as the small option for GPUs without 16-bit support. */
 const WRITING_MODELS = ['qwen3-0.6b', BEST];
 
 interface Writer {

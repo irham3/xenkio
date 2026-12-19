@@ -10,7 +10,7 @@ import { useSavedTools } from '@/hooks/use-saved-tools';
 import { track } from '@/lib/analytics';
 import { KIND_TOOLS, type FileKind } from '@/lib/file-kinds';
 import { toolSlug, toolsBySlug } from '@/lib/tool-slug';
-import { cn } from '@/lib/utils';
+import { PaperCorners } from '@/components/ui/paper-corners';
 
 const STARTERS: { label: string; kinds: FileKind[] }[] = [
     { label: 'A PDF', kinds: ['pdf'] },
@@ -19,13 +19,6 @@ const STARTERS: { label: string; kinds: FileKind[] }[] = [
     { label: 'Text or data', kinds: ['data', 'text'] },
 ];
 const POPULAR_SLUGS = ['merge-pdf', 'image-compressor', 'qr-code-generator', 'password-generator', 'color-picker'];
-const CORNERS = [
-    '-top-1.5 -left-1.5 [clip-path:polygon(0_0,100%_0,0_100%)]',
-    '-top-1.5 -right-1.5 [clip-path:polygon(0_0,100%_0,100%_100%)]',
-    '-bottom-1.5 -left-1.5 [clip-path:polygon(0_0,0_100%,100%_100%)]',
-    '-bottom-1.5 -right-1.5 [clip-path:polygon(100%_0,100%_100%,0_100%)]',
-];
-
 /** The search panel: type a job, or start from the kind of file you have. */
 export function SearchModal({ onClose }: { onClose: () => void }) {
     const dialog = useRef<HTMLDialogElement>(null);
@@ -144,9 +137,7 @@ export function SearchModal({ onClose }: { onClose: () => void }) {
                 animate={{ opacity: 1, y: 0 }}
                 className="relative bg-surface p-4 shadow-lift sm:p-5"
             >
-                {CORNERS.map((corner) => (
-                    <span key={corner} aria-hidden="true" className={cn('absolute size-8 bg-[#0272ad]', corner)} />
-                ))}
+                <PaperCorners />
                 <div className="flex items-center gap-3 rounded-xl border-2 border-brand px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
                     <MagnifyingGlass aria-hidden="true" weight="bold" className="size-5 shrink-0 text-brand" />
                     <input

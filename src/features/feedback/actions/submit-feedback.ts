@@ -1,91 +1,39 @@
 import { z } from 'zod';
 
-const FeedbackSchema = z.object({
-    email: z.string().trim().email({ message: 'Invalid email address' }).optional().or(z.literal('')),
-    feedback: z
-        .string()
-        .trim()
-        .min(2, { message: 'Feedback is too short' })
-        .max(2000, { message: 'Feedback is too long (max 2000 characters)' }),
-    honeypot: z.string().max(0).optional(), // Must be empty
-});
+const endpoint =
+    process.env.NEXT_PUBLIC_FEEDBACK_API_URL ||
+    'https://script.google.com/macros/s/AKfycbw5Z91nv1-t1pw2KD3Wr1IW-Hxsf5lphaPCODLpIN9HRC7p223w73WiRKQ4ub3n3P8g/exec';
 
-export type FeedbackState = {
-    success: boolean;
-    message: string;
-    errors?: {
-        email?: string[];
-        feedback?: string[];
-        honeypot?: string[];
-    };
-};
+const receipt = z.object({ success: z.boolean() });
 
-export async function submitFeedback(prevState: FeedbackState, formData: FormData): Promise<FeedbackState> {
-    // Basic rate limit check could go here if using a KV store,
-    // for now we stick to schema and honeypot.
+export interface Feedback {
+    id: string;
+    category: string;
+    tool: string;
+    feedback: string;
+    email: string;
+    device: string;
+}
 
-    const validatedFields = FeedbackSchema.safeParse({
-        email: formData.get('email'),
-        feedback: formData.get('feedback'),
-        honeypot: formData.get('hp_field'), // Check the honeypot field
-    });
-
-    if (!validatedFields.success) {
-        // If honeypot is filled, we just pretend it succeeded or return a generic error without helping the bot
-        if (validatedFields.error.flatten().fieldErrors.honeypot) {
-            return {
-                success: true,
-                message: 'Thank you for your feedback!',
-            };
-        }
-
-        return {
-            success: false,
-            message: 'Please check your inputs and try again.',
-            errors: validatedFields.error.flatten().fieldErrors,
-        };
-    }
-
-    const { email, feedback } = validatedFields.data;
-    const feedbackApiUrl =
-        process.env.NEXT_PUBLIC_FEEDBACK_API_URL ||
-        'https://script.google.com/macros/s/AKfycbzdmM5hqbYkIJGCZWSrZJ6iQE-rDguR4RZdfPetELEUzSZYVVtVS-d0lKPqKob1FMI9/exec';
-
-    if (!feedbackApiUrl) {
-        console.error('Feedback API URL is not defined');
-        return {
-            success: false,
-            message: 'Service is temporarily unavailable.',
-        };
-    }
-
+export async function submitFeedback(input: Feedback) {
     try {
-        const response = await fetch(feedbackApiUrl, {
+        const response = await fetch(endpoint, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'text/plain;charset=utf-8',
-            },
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            referrerPolicy: 'no-referrer',
+            credentials: 'omit',
+            signal: AbortSignal.timeout(20000),
             body: JSON.stringify({
-                email,
-                feedback,
+                ...input,
                 timestamp: new Date().toISOString(),
                 source: 'xenkio_web',
             }),
         });
-
-        if (!response.ok) {
-            throw new Error(`API responded with status: ${response.status}`);
-        }
-
-        return {
-            success: true,
-            message: 'Thank you! Your feedback has been sent.',
-        };
-    } catch (error) {
-        console.error('Error submitting feedback:', error);
-        return {
-            success: false,
-            message: 'Failed to send feedback. Please try again later.',
-        };
+        if (!response.ok) return 'failed';
+        const result = receipt.safeParse(await response.json().catch(() => null));
+        if (!result.success) return 'unknown';
+        return result.data.success ? 'sent' : 'failed';
+    } catch {
+        return 'failed';
     }
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { FeedbackDialog } from '@/features/feedback/components/feedback-dialog';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
@@ -95,6 +96,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
                                     saved={favorites.includes(toolSlug(tool))}
                                     onToggle={() => toggleFavorite(toolSlug(tool))}
                                 />
+                                <FeedbackDialog className="inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-sm font-semibold text-primary-950 hover:underline" />
                                 <LocalReadout
                                     network={usesNetwork(toolSlug(tool))}
                                     label={readoutNote(toolSlug(tool))}

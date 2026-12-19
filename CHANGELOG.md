@@ -2,6 +2,45 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.7.0](https://github.com/irham3/xenkio/compare/v1.6.0...v1.7.0) (2026-12-19)
+
+
+### Features
+
+* **audio-eraser:** add the AI Audio Eraser tool ([#566](https://github.com/irham3/xenkio/issues/566)) ([9aaff9f](https://github.com/irham3/xenkio/commit/9aaff9fc45291486ccc8a549bdc07a992312a8f7))
+* **auto-trim:** cut a long video down to its liveliest moments on the device ([#573](https://github.com/irham3/xenkio/issues/573)) ([a197b9c](https://github.com/irham3/xenkio/commit/a197b9c03258379a4efa77c4b3831b3cb5b2780f))
+* **black-and-white:** turn a colour photo black and white ([#581](https://github.com/irham3/xenkio/issues/581)) ([8ea0b7b](https://github.com/irham3/xenkio/commit/8ea0b7b1abd3402d7363e480de603b5fef80e9da))
+* **colorize-photo:** colour a black and white photo on the device ([#579](https://github.com/irham3/xenkio/issues/579)) ([4b30f52](https://github.com/irham3/xenkio/commit/4b30f52fb52270bd2d83d66a6ef598b6f93c10aa))
+* **colorize-photo:** keep each model's version to choose from ([#589](https://github.com/irham3/xenkio/issues/589)) ([6c11ce8](https://github.com/irham3/xenkio/commit/6c11ce8f434cc93b53218d3f59c8972e72b4361a))
+* **colorize-photo:** Natural and Artistic models, no patches on plain backgrounds ([#596](https://github.com/irham3/xenkio/issues/596)) ([64b3317](https://github.com/irham3/xenkio/commit/64b3317a69c2185c71213b63b3b9d8094e4a49ac))
+* **extend-photo:** add a Best model that draws new scenery ([#583](https://github.com/irham3/xenkio/issues/583)) ([209166f](https://github.com/irham3/xenkio/commit/209166f457bd20b5320dc453a3324f6a279c663d))
+* **face-tools:** edit expressions and fix closed eyes on the device ([#593](https://github.com/irham3/xenkio/issues/593)) ([94b86cf](https://github.com/irham3/xenkio/commit/94b86cf28be46382f3ed0714824e566aa84f7c85))
+* **fix-closed-eyes:** warn before opening eyes on a low-memory device ([#612](https://github.com/irham3/xenkio/issues/612)) ([ee5fcb5](https://github.com/irham3/xenkio/commit/ee5fcb5626399dfce2965bfce33bdf26d63e398e))
+* **interpreter:** talk across two languages on the device ([#616](https://github.com/irham3/xenkio/issues/616)) ([2ed5004](https://github.com/irham3/xenkio/commit/2ed500492ae6a1a9e5cd547db682e5d482ab311a))
+* **photo-compositor:** blend the subject in, AI colour match and camera mode ([#597](https://github.com/irham3/xenkio/issues/597)) ([9c07d77](https://github.com/irham3/xenkio/commit/9c07d778190bd448e992b25a7a773096b28370f4))
+* **photo-compositor:** follow the scene's light and keep the subject's colours ([#608](https://github.com/irham3/xenkio/issues/608)) ([ad985bb](https://github.com/irham3/xenkio/commit/ad985bb12d916bd566644fda5a2cde123616e536))
+* **photo-fix:** fix blur and noise in a photo on the device ([#570](https://github.com/irham3/xenkio/issues/570)) ([a84c2d6](https://github.com/irham3/xenkio/commit/a84c2d65bb95cdadbf3341854ec09e1936f1c45c))
+* **seo:** link new tools to their companion tools ([#575](https://github.com/irham3/xenkio/issues/575)) ([65c105f](https://github.com/irham3/xenkio/commit/65c105f969c5f2860ce12a03b5444911269b2056))
+* **sketch-to-image:** turn a drawing into a picture on the device ([#604](https://github.com/irham3/xenkio/issues/604)) ([dde451d](https://github.com/irham3/xenkio/commit/dde451d7f9fcef7478bc2952dbb9219def8372fe))
+* **slow-motion:** AI Slow Motion, frame interpolation on the device ([#568](https://github.com/irham3/xenkio/issues/568)) ([285c7bb](https://github.com/irham3/xenkio/commit/285c7bb85a5a5a25be5305394194bd8c28398f75))
+* **writing-assist:** rewrite, fix and summarise text on the device ([#614](https://github.com/irham3/xenkio/issues/614)) ([02d7143](https://github.com/irham3/xenkio/commit/02d71434b493cc8c2ac0ba39a7f9351a2fe601a5))
+
+
+### Bug Fixes
+
+* **colorize-photo:** stop bold and invented colours ([#587](https://github.com/irham3/xenkio/issues/587)) ([89bc688](https://github.com/irham3/xenkio/commit/89bc6887eb3845cc3cae214801995e9899e0193d))
+* **extend-photo:** stop smearing large extensions ([#577](https://github.com/irham3/xenkio/issues/577)) ([c930c63](https://github.com/irham3/xenkio/commit/c930c632b3a2bd6a1cef4eaa34faf2af11fefa58))
+* **fix-closed-eyes:** stay on the processor once the graphics card fails ([#606](https://github.com/irham3/xenkio/issues/606)) ([48e3cbb](https://github.com/irham3/xenkio/commit/48e3cbbd07c346de92d266e417b538f4e298281a))
+* **meeting-notes:** remove the Balanced Gemma 3 1B notes model ([#620](https://github.com/irham3/xenkio/issues/620)) ([aea048c](https://github.com/irham3/xenkio/commit/aea048c548b97fbbd2b98d96f3f9bf214cf13ce4))
+* **photo-compositor:** camera and layout fixes for phones ([#601](https://github.com/irham3/xenkio/issues/601)) ([692982e](https://github.com/irham3/xenkio/commit/692982e1b43c762e39aeabb13cbf226d1c82b703)), closes [#600](https://github.com/irham3/xenkio/issues/600) [#602](https://github.com/irham3/xenkio/issues/602)
+* **search:** find tools from a partial word ([#585](https://github.com/irham3/xenkio/issues/585)) ([66852fe](https://github.com/irham3/xenkio/commit/66852fed86b9ba6d449c2cd6a9056c4868554013))
+* **sketch-to-image:** redraw each picture at 704 px for matching eyes ([#610](https://github.com/irham3/xenkio/issues/610)) ([4056ea8](https://github.com/irham3/xenkio/commit/4056ea85aa3f46cce62f96ecf140054acb5bfc9f))
+
+
+### Performance Improvements
+
+* **fix-closed-eyes:** open eyes on the processor in about a third less memory ([#618](https://github.com/irham3/xenkio/issues/618)) ([993cafc](https://github.com/irham3/xenkio/commit/993cafc24d57bd61400fd5a8b2c41cc7d2e6e19d))
+
 ## [1.6.0](https://github.com/irham3/xenkio/compare/v1.5.0...v1.6.0) (2026-12-17)
 
 

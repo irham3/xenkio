@@ -211,7 +211,8 @@ export function AutoFrame() {
                         <div className="space-y-2 border-t border-dashed border-gray-200 pt-4">
                             <DownloadRows ids={['face']} compact />
                             <p className="text-xs text-gray-600">
-                                Face detection runs on this device. Download it once in Models and engines above; it is saved for offline use.
+                                Face detection runs on this device. Download it once in Models and engines above; it is
+                                saved for offline use.
                             </p>
                         </div>
                     )}

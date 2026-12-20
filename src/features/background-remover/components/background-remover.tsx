@@ -227,7 +227,9 @@ export function BackgroundRemover() {
             {!modelSaved && (
                 <div className="panel p-4">
                     <DownloadRows ids={[`bg-${modelStatus.modelId}`]} />
-                    <p className="mt-2 text-xs text-gray-600">Your images wait here until the model is downloaded.</p>
+                    <p className="mt-2 text-xs text-gray-600">
+                        Your images wait here until you download the model under Models and engines above.
+                    </p>
                 </div>
             )}
 

@@ -51,12 +51,3 @@ export function useRegisterModels(ids: string[]) {
         return register?.(token, key.split(' '));
     }, [register, token, key]);
 }
-
-/** Opens the panel at the top of the page and brings it into view. */
-export function openModelsPanel(panel: ModelsContextValue) {
-    panel.setChoice(true);
-    const element = document.getElementById(MODELS_PANEL_ID);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    element?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-    element?.querySelector('button')?.focus({ preventScroll: true });
-}

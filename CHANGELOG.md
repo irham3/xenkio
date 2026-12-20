@@ -2,6 +2,13 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.8.0](https://github.com/irham3/xenkio/compare/v1.7.0...v1.8.0) (2026-12-20)
+
+
+### Features
+
+* **auto-frame:** crop a video to vertical with a camera that follows faces ([#591](https://github.com/irham3/xenkio/issues/591)) ([3724687](https://github.com/irham3/xenkio/commit/37246870ab835ab8f3aaec1189566de52cd5bc5b))
+
 ## [1.7.0](https://github.com/irham3/xenkio/compare/v1.6.0...v1.7.0) (2026-12-20)
 
 

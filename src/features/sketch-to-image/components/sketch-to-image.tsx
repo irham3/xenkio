@@ -137,8 +137,9 @@ export function SketchToImage() {
                 />
                 <p className="text-sm text-gray-600">
                     The model is Stable Diffusion 1.5 Inpainting, a 2.2 GB download that needs WebGPU and a graphics
-                    card with about 3 GB free. It shares 2 GB with the Best model of AI Extend Photo. A picture takes
-                    about a minute and a half, and each run draws a different one. Its{' '}
+                    card with about 3 GB free. It shares 2 GB with the Best model of AI Extend Photo. Drawing and adding
+                    detail can take several minutes, depending on your device and the shape of the picture. Each run
+                    draws a different one. Its{' '}
                     <a
                         className="font-medium text-primary-800 underline underline-offset-2"
                         href={SKETCH.licenceUrl}

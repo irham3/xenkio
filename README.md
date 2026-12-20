@@ -28,13 +28,17 @@
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-![Xenkio home page: search for a job and open the tool](public/og-image.jpg)
+## Try Xenkio in 30 seconds
 
-You have a contract to sign, a bank statement to black out, or a clip that is too big to email. The usual route is to upload it to a stranger's server and hope it gets deleted. Xenkio brings the code to the file: the page loads, your own processor does the work, and you download the result.
+1. Open [Merge PDF](https://xenkio.com/tools/merge-pdf) and wait for the page to load. If you need files for the demo, [download two sample PDFs](docs/demo/merge-samples.zip) and unzip them first.
+2. Switch off your connection, then drop in two PDFs that are safe to use for a test.
+3. Download the merged PDF and open it to check the page order.
 
-![Merge PDF merging three files after the network is switched off](docs/demo/merge-pdf-offline.gif)
+![Xenkio merges three PDFs after the network is switched off](docs/demo/merge-pdf-offline.gif)
 
-<sub>Merge PDF with the network switched off after the page loads. The three files are merged in the tab.</sub>
+Try [PDF redaction](https://xenkio.com/tools/redact-pdf) if you need to remove information before sharing a file, or [Speech to Text](https://xenkio.com/tools/speech-to-text) if you have a recording to transcribe. Speech to Text shows the size before downloading its model. See [what uses the network](#what-uses-the-network).
+
+If the offline test worked for you, [star Xenkio on GitHub](https://github.com/irham3/xenkio). Use [Watch → Custom → Releases](https://github.com/irham3/xenkio) to follow updates.
 
 ## Why Xenkio
 
@@ -204,7 +208,9 @@ Models, engines, libraries and fonts made by others keep their own licences: see
 
 Third-party libraries and models keep their own licenses. Note that [GSAP](https://gsap.com/standard-license) is distributed under its own terms, not an open source license. The Xenkio name and logo are not covered by the code license; use your own branding for a fork.
 
-If Xenkio saved you a trip to an upload site, a star helps other people find it.
+## Support Xenkio
+
+[GitHub Sponsors](https://github.com/sponsors/irham3) is the funding link for Xenkio. Sponsorship helps cover browser testing, hosting and maintenance. You can also [report a tool problem](https://github.com/irham3/xenkio/issues/new/choose) with the browser, tool and steps that failed.
 
 ## The name
 

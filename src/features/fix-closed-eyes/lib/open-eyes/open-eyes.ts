@@ -1,5 +1,6 @@
 import { context2d, createCanvas } from '@/lib/canvas-image';
 import type { Face } from '@/lib/face-landmarks/landmarker';
+import { centreOf } from '@/lib/face-landmarks/mesh';
 import type { Pixels } from '@/lib/face-landmarks/warp';
 import { faceSquare, photoToSquare, sourceEyeRatio, squareToPhoto } from './crop';
 import { INPUT_SIDE, OPENNESS, OUTPUT_SIDE, type Openness } from './models';
@@ -94,12 +95,18 @@ export function openEyes(
     onNote?: (note: string) => void,
 ): Promise<OpenedFace> {
     const id = nextId++;
+    const [a, b, c, d, e, f] = photoToSquare(faceSquare(face.points), 1);
+    const eye = (indices: number[]) => {
+        const { x, y } = centreOf(face.points, indices);
+        return { x: a * x + c * y + e, y: b * x + d * y + f };
+    };
     const request: WorkerRequest = {
         type: 'run',
         id,
         face: key,
         input: squareInput(photo, face),
         sourceRatio: sourceEyeRatio(face.points),
+        eyes: [eye([33, 159, 133, 145]), eye([263, 386, 362, 374])],
         targetRatio: OPENNESS[openness],
     };
     return new Promise<Uint8ClampedArray>((resolve, reject) => {

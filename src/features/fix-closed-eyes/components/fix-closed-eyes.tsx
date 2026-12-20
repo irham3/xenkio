@@ -265,7 +265,7 @@ export function FixClosedEyes() {
     };
 
     const toggleOpening = (faceIndex: number) => {
-        if (openings[faceIndex]) {
+        if (openings[faceIndex] && openings[faceIndex].state !== 'failed') {
             setOpenings((current) =>
                 Object.fromEntries(Object.entries(current).filter(([index]) => Number(index) !== faceIndex)),
             );
@@ -447,7 +447,11 @@ export function FixClosedEyes() {
                                                             aria-pressed={Boolean(state)}
                                                             onClick={() => toggleOpening(faceIndex)}
                                                         >
-                                                            {state ? 'Eyes opened' : 'Open eyes'}
+                                                            {state?.state === 'done'
+                                                                ? 'Eyes opened'
+                                                                : state?.state === 'working'
+                                                                  ? 'Cancel'
+                                                                  : 'Open eyes'}
                                                         </Button>
                                                         <p className="text-xs text-gray-600" role="status">
                                                             {state?.state === 'working' && 'Opening the eyes…'}

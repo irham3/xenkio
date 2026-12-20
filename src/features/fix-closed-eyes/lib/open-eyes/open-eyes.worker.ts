@@ -2,6 +2,7 @@
 import * as ort from 'onnxruntime-web-next/webgpu';
 import { INPUT_SIDE, OPEN_EYES_MODELS, OUTPUT_SIDE, type OpenEyesModel } from './models';
 import { posedKeypoints } from './keypoints';
+import { usablePrediction } from './prediction';
 import type { Device, WorkerRequest, WorkerResponse } from './types';
 
 // Minimal WebGPU surface; the project does not ship @webgpu/types.
@@ -138,6 +139,9 @@ async function openOn(device: Device, request: WorkerRequest): Promise<Uint8Clam
         kp_source: new ort.Tensor('float32', keypoints, [1, 21, 3]),
     });
     const planes = data(out.out);
+    if (!usablePrediction(request.input, planes, INPUT_SIDE, OUTPUT_SIDE, request.eyes)) {
+        throw new UnusablePrediction();
+    }
     const plane = OUTPUT_SIDE * OUTPUT_SIDE;
     const pixels = new Uint8ClampedArray(new ArrayBuffer(plane * 4));
     for (let at = 0; at < plane; at++) {
@@ -148,6 +152,8 @@ async function openOn(device: Device, request: WorkerRequest): Promise<Uint8Clam
     }
     return pixels;
 }
+
+class UnusablePrediction extends Error {}
 
 const GPU_FAILED = 'The graphics card could not do it, so the processor does the work. It is slower.';
 const NO_WEBGPU = 'WebGPU is not available in this browser, so the processor does the work. It is slower.';
@@ -188,7 +194,9 @@ async function run(request: WorkerRequest) {
             id: request.id,
             message: memory
                 ? 'Ran out of memory. Close other tabs, then try again.'
-                : 'The eyes could not be opened in this browser.',
+                : error instanceof UnusablePrediction
+                  ? 'The model returned damaged eye detail. Try using another shot of the same person.'
+                  : 'The eyes could not be opened in this browser.',
         });
     }
 }

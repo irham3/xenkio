@@ -1,3 +1,5 @@
+import type { Point } from '@/lib/face-landmarks/mesh';
+
 export type Device = 'webgpu' | 'wasm';
 
 export type WorkerRequest = {
@@ -9,6 +11,7 @@ export type WorkerRequest = {
     input: Float32Array;
     /** How open the eyes are now, on LivePortrait's scale. */
     sourceRatio: number;
+    eyes: [Point, Point];
     /** How open they should be. */
     targetRatio: number;
 };

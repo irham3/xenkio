@@ -144,7 +144,9 @@ export function AddCaptions() {
             {tool.needsEngine && (
                 <div className="panel p-4">
                     <DownloadRows ids={['ffmpeg']} />
-                    <p className="mt-2 text-xs text-gray-600">Download it, then try again.</p>
+                    <p className="mt-2 text-xs text-gray-600">
+                        Download the engine under Models and engines above, then try again.
+                    </p>
                 </div>
             )}
 

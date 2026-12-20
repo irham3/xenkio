@@ -331,7 +331,9 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
             {editor.needsEngine && (
                 <div className="panel p-4">
                     <DownloadRows ids={['ffmpeg']} />
-                    <p className="mt-2 text-xs text-gray-600">Download it, then add the file again.</p>
+                    <p className="mt-2 text-xs text-gray-600">
+                        Download the engine under Models and engines above, then add the file again.
+                    </p>
                 </div>
             )}
 

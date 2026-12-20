@@ -225,7 +225,8 @@ export function PdfReader() {
                 <div className="panel p-4">
                     <DownloadRows ids={['hand']} />
                     <p className="mt-2 text-xs text-gray-600">
-                        Download it, then press the gesture button again. The reader works without it.
+                        Download it under Models and engines above, then press the gesture button again. The reader
+                        works without it.
                     </p>
                 </div>
             )}

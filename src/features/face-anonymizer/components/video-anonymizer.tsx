@@ -115,7 +115,9 @@ export function VideoAnonymizer({ file, onReset }: { file: File; onReset: () => 
             {!modelSaved && (
                 <div className="panel p-4">
                     <DownloadRows ids={['face']} />
-                    <p className="mt-2 text-xs text-gray-600">Videos need face detection. Download it to continue.</p>
+                    <p className="mt-2 text-xs text-gray-600">
+                        Videos need face detection. Download it under Models and engines above to continue.
+                    </p>
                 </div>
             )}
 

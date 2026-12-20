@@ -200,7 +200,9 @@ function PhotoSlot({
 function ModelDownload({ id }: { id: BgModelId }) {
     return (
         <div className="space-y-2 rounded-lg border border-gray-200 p-3">
-            <p className="text-sm text-ink">To cut out the person, download the model once. It stays on this device.</p>
+            <p className="text-sm text-ink">
+                To cut out the person, download the model once under Models and engines above. It stays on this device.
+            </p>
             <DownloadRows ids={[`bg-${id}`]} compact />
         </div>
     );

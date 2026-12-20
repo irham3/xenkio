@@ -10,7 +10,7 @@ import { DOWNLOADS } from '@/lib/downloads/catalog';
 import { formatDownloadSize } from '@/lib/downloads/format';
 import type { ItemState } from '@/lib/downloads/store';
 import { useDownloads } from '@/lib/downloads/use-downloads';
-import { openModelsPanel, useModelsPanel, useRegisterModels } from '@/components/tools/models-context';
+import { useModelsPanel, useRegisterModels } from '@/components/tools/models-context';
 import { setOfflineOptOut } from '@/lib/offline-mode';
 import { cn } from '@/lib/utils';
 
@@ -153,12 +153,14 @@ export function DownloadRowList({ ids, className, compact }: { ids: string[]; cl
     );
 }
 
-/** In a tool page the rows live in the Models panel at the top; here only a pointer shows, and only while one is needed. */
-function ModelsPointer({ ids, className }: { ids: string[]; className?: string }) {
-    const panel = useModelsPanel();
+/**
+ * In a tool page the Models panel at the top holds the download buttons. Here only what the panel cannot say next to
+ * the controls shows: why this device cannot use a model, or that everything needed is saved.
+ */
+function ModelsStatus({ ids, className }: { ids: string[]; className?: string }) {
     const { items } = useDownloads(ids);
+    if (ids.some((id) => !items[id])) return null;
     const needed = ids.filter((id) => items[id]?.status !== 'saved');
-    if (!panel || ids.some((id) => !items[id])) return null;
     if (needed.length === 0) {
         return (
             <p className={cn('flex items-center gap-1.5 text-sm text-gray-600', className)}>
@@ -167,29 +169,13 @@ function ModelsPointer({ ids, className }: { ids: string[]; className?: string }
             </p>
         );
     }
-
-    const active = needed.filter((id) => items[id]?.status === 'downloading');
-    const downloading = active.length > 0;
-    const names = (downloading ? active : needed).map((id) => DOWNLOADS.find((entry) => entry.id === id)?.name ?? id);
     const note = needed.map((id) => items[id]?.note).find(Boolean);
-
-    return (
-        <div className={cn('flex flex-wrap items-center justify-between gap-2 text-sm', className)}>
-            <p className="min-w-0 flex-1 basis-56 text-gray-600">
-                {note ?? `${downloading ? 'Downloading' : 'Needs'} ${names.join(', ')}.`}
-            </p>
-            {!note && (
-                <Button type="button" variant="outline" size="sm" onClick={() => openModelsPanel(panel)}>
-                    {downloading ? 'Show progress' : 'View downloads'}
-                </Button>
-            )}
-        </div>
-    );
+    return note ? <p className={cn('text-sm text-gray-600', className)}>{note}</p> : null;
 }
 
 /** What a tool offers to download. Inside a tool page the Models panel lists it; elsewhere the rows show in full. */
 export function DownloadRows(props: { ids: string[]; className?: string; compact?: boolean }) {
     const panel = useModelsPanel();
     useRegisterModels(props.ids);
-    return panel ? <ModelsPointer ids={props.ids} className={props.className} /> : <DownloadRowList {...props} />;
+    return panel ? <ModelsStatus ids={props.ids} className={props.className} /> : <DownloadRowList {...props} />;
 }

@@ -222,11 +222,7 @@ export function ImageUpscaler() {
                                         </label>
                                     );
                                 })}
-                                <DownloadRows
-                                    ids={Object.keys(UPSCALE_MODELS).map((id) => `upscale-${id}`)}
-                                    compact
-                                    className="pt-2"
-                                />
+                                <DownloadRows ids={[`upscale-${settings.model}`]} compact className="pt-2" />
                             </fieldset>
 
                             <div className="space-y-3 border-t border-dashed border-gray-200 pt-5">
@@ -331,12 +327,6 @@ export function ImageUpscaler() {
                                         {runLabel}
                                     </Button>
                                 )
-                            )}
-                            {!modelReady && !isBusy && (
-                                <p className="text-xs text-gray-600">
-                                    Download the {model.label} model above to upscale. It stays on this device and works
-                                    offline
-                                </p>
                             )}
                             {!isDefault && (
                                 <Button

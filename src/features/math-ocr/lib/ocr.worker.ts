@@ -1,6 +1,6 @@
 import type { InferenceSession } from 'onnxruntime-web';
 import { IMAGE_SIZE, MATH_MODELS, mathModelUrls, type MathModelId } from './models';
-import { decodeTokens, loopStart } from './tokens';
+import { decodeTokens, loopStart, normalizeFormula } from './tokens';
 
 const END_TOKEN = 2;
 const MAX_TOKENS = 512;
@@ -86,7 +86,7 @@ async function read({ model, pixels }: ReadRequest): Promise<string> {
 
 self.onmessage = async ({ data }: MessageEvent<ReadRequest>) => {
     try {
-        post({ latex: await read(data) });
+        post({ latex: normalizeFormula(await read(data)) });
     } catch (error) {
         console.error(error);
         post({ error: 'The formula could not be read. Download the model again and retry.' });

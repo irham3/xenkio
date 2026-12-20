@@ -7,7 +7,15 @@ import type { ModelOption } from '@/features/meeting-notes/lib/models';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { openPdf, type OpenPdf } from '@/lib/pdf-preview';
 import { embed } from '../lib/embed';
-import { answerPrompt, isScanned, passagesFrom, search, type Match, type Passage } from '../lib/passages';
+import {
+    answerPrompt,
+    checkedAnswer,
+    isScanned,
+    passagesFrom,
+    search,
+    type Match,
+    type Passage,
+} from '../lib/passages';
 import { readPages } from '../lib/read';
 import type { Embedder } from '../models';
 
@@ -147,14 +155,11 @@ export function useChat() {
             setStatus('Loading the model…');
             const generator = await generatorFor(writes, signal);
             signal.throwIfAborted();
-            setStatus('Writing the answer…');
-            let written = '';
-            const answer = await generator.generate(answerPrompt(question, matches), ANSWER_TOKENS, (token) => {
-                written += token;
-                if (!signal.aborted) show({ answer: written.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim() });
-            });
+            const extract = writes !== 'builtin' && writes.id === 'qwen3-0.6b';
+            setStatus(extract ? 'Finding an exact quote…' : 'Writing the answer…');
+            const answer = await generator.generate(answerPrompt(question, matches, extract), ANSWER_TOKENS, () => {});
             signal.throwIfAborted();
-            show({ answer, done: true });
+            show({ answer: checkedAnswer(answer, matches, extract), done: true });
         });
 
     return { file, scanned, turns, status, error, open, ask, stop };

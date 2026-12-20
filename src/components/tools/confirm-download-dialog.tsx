@@ -20,6 +20,7 @@ interface ConfirmDownloadDialogProps {
     onConfirm: () => void;
     /** Replaces the default explanation, for downloads that are not a model. */
     description?: string;
+    sources?: string[];
     confirmLabel?: string;
 }
 
@@ -31,6 +32,7 @@ export function ConfirmDownloadDialog({
     bytes,
     onConfirm,
     description,
+    sources,
     confirmLabel = 'Download',
 }: ConfirmDownloadDialogProps) {
     return (
@@ -40,10 +42,16 @@ export function ConfirmDownloadDialog({
                     <DialogTitle>Download {name}?</DialogTitle>
                     <DialogDescription>
                         {description ??
-                            `This is a one-time download of ${formatDownloadSize(bytes)}. It is saved in this browser, so next time it opens with no connection.`}
+                            (typeof caches === 'undefined'
+                                ? 'This browser can only keep the download until you reload the page.'
+                                : 'This browser saves the download for offline use. Your files stay on your device.')}
                     </DialogDescription>
                 </DialogHeader>
-                <p className="text-sm text-gray-600">{DOWNLOAD_SOURCES_NOTE}</p>
+                <p className="text-sm text-gray-600">
+                    {sources?.length
+                        ? `Download sources include ${sources.join(', ')}. Hosts can see your IP address.`
+                        : DOWNLOAD_SOURCES_NOTE}
+                </p>
                 <DialogFooter className="gap-2 sm:gap-0">
                     <DialogClose asChild>
                         <Button type="button" variant="outline">

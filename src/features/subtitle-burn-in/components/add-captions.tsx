@@ -8,6 +8,7 @@ import { DownloadRows } from '@/components/tools/download-rows';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { LanguageSelector } from '@/features/speech-to-text/components/language-selector';
+import { DEFAULT_WHISPER_MODEL } from '@/features/speech-to-text/constants';
 import { ModelSelector } from '@/features/speech-to-text/components/model-selector';
 import type { WhisperPhase } from '@/features/speech-to-text/hooks/use-whisper';
 import { useLeaveGuard } from '@/lib/leave-guard';
@@ -179,7 +180,7 @@ export function AddCaptions() {
                                 />
                                 <ModelSelector value={tool.model} onChange={tool.chooseModel} disabled={transcribing} />
                             </div>
-                            <DownloadRows ids={['whisper-fast', 'whisper-accurate']} compact />
+                            <DownloadRows ids={[`whisper-${tool.model ?? DEFAULT_WHISPER_MODEL}`]} compact />
                             <div className="flex flex-wrap items-center gap-3">
                                 <Button
                                     type="button"
@@ -218,9 +219,7 @@ export function AddCaptions() {
                                 {status ??
                                     (cues.length > 0
                                         ? `${cues.length} captions. Check them below while the video plays.`
-                                        : !whisper.modelSaved
-                                          ? 'Download a speech model above to transcribe. It stays on this device.'
-                                          : 'Speech becomes timed captions here, in this tab.')}
+                                        : 'Check the timing and wording before exporting your video.')}
                             </p>
                         </section>
 

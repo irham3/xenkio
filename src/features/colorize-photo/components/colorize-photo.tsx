@@ -262,11 +262,6 @@ export function ColorizePhoto() {
                             <Palette weight="bold" aria-hidden />
                             Add colour
                         </Button>
-                        {!tool.modelReady && (
-                            <p className="text-sm text-gray-600">
-                                Download the model above first. It is saved for offline use.
-                            </p>
-                        )}
                         <span className="font-mono text-xs text-gray-600 tabular-nums">
                             {source.width} × {source.height} px
                         </span>

@@ -69,7 +69,7 @@ export function FileScrubber({ look }: { look: Look }) {
     const [findings, setFindings] = useState<Finding[]>([]);
     const [page, setPage] = useState(0);
     const [status, setStatus] = useState('');
-    const { busy, error, run, cancel } = useJob();
+    const { busy, error, run, cancel, currentResults } = useJob(look);
 
     useEffect(() => () => opened?.close(), [opened]);
 
@@ -99,7 +99,9 @@ export function FileScrubber({ look }: { look: Look }) {
             });
             try {
                 setStatus('Looking for personal data…');
-                setFindings(await findInSheets(result, look, signal));
+                const next = await findInSheets(result, look, signal);
+                signal.throwIfAborted();
+                setFindings(next);
                 setOpened(result);
             } catch (failure) {
                 result.close();
@@ -107,14 +109,16 @@ export function FileScrubber({ look }: { look: Look }) {
             }
         });
     const download = () =>
-        run(async () => {
+        run(async (signal) => {
             if (!opened) return;
             setStatus('Painting the boxes into the file…');
             const boxes = opened.sheets.map((_, index) =>
                 findings.filter((finding) => finding.on && finding.page === index).map((finding) => finding.rect),
             );
             // A fixed name: the original one may hold a person's name.
-            save(await exportRedacted(opened, boxes), opened.isPdf ? 'redacted.pdf' : 'redacted.png');
+            const redacted = await exportRedacted(opened, boxes);
+            signal.throwIfAborted();
+            save(redacted, opened.isPdf ? 'redacted.pdf' : 'redacted.png');
         });
     const toggle = (ids: string[], on?: boolean) =>
         setFindings((all) =>
@@ -198,7 +202,7 @@ export function FileScrubber({ look }: { look: Look }) {
                 </p>
             )}
 
-            {opened && (
+            {opened && currentResults && (
                 <div className="space-y-4">
                     <FindingList items={findings} onChange={toggle} />
                     {opened.sheets.length > 1 && (

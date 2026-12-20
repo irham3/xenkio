@@ -376,11 +376,6 @@ export function ExtendPhoto() {
                             <ArrowsOutSimple weight="bold" aria-hidden />
                             Extend
                         </Button>
-                        {!tool.modelReady && (
-                            <p className="text-sm text-gray-600">
-                                Download the model above first. It is saved for offline use.
-                            </p>
-                        )}
                     </div>
                 </section>
             )}

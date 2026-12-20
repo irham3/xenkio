@@ -163,11 +163,6 @@ export function AudioEraser() {
                             <WaveSine weight="bold" aria-hidden />
                             {separation ? 'Split again' : 'Split the sound'}
                         </Button>
-                        {!tool.ready && (
-                            <p className="text-sm text-gray-600">
-                                Download the models above first. They are saved for offline use.
-                            </p>
-                        )}
                     </div>
                     {busy && activity && (
                         <div role="status" className="space-y-2">

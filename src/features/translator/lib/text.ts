@@ -31,14 +31,27 @@ export function planText(text: string, language: string): Plan {
         .split('\n')
         .forEach((line, index) => {
             if (index > 0) plan.parts.push('\n');
-            let first = true;
-            for (const { segment } of segmenter.segment(line)) {
-                for (const sentence of short(segment.trim())) {
-                    // Chinese and Japanese are written without spaces, but the target may not be.
-                    if (!first) plan.parts.push(' ');
-                    first = false;
-                    plan.parts.push(plan.sentences.push(sentence) - 1);
+            // Keep addresses out of the model, even when a URL exceeds its input length.
+            const pieces = line.split(
+                /((?:https?:\/\/|www\.)[^\s<>"]+|[\p{L}\p{N}._%+'-]{1,64}@[\p{L}\p{N}.-]+\.[\p{L}]{2,})/iu,
+            );
+            for (const [position, piece] of pieces.entries()) {
+                if (position % 2 || !/[\p{L}\p{N}]/u.test(piece)) {
+                    plan.parts.push(piece);
+                    continue;
                 }
+                const prefix = piece.match(/^\s+/)?.[0];
+                if (prefix) plan.parts.push(prefix);
+                let first = true;
+                for (const { segment } of segmenter.segment(piece.trim())) {
+                    for (const sentence of short(segment.trim())) {
+                        if (!first) plan.parts.push(' ');
+                        first = false;
+                        plan.parts.push(plan.sentences.push(sentence) - 1);
+                    }
+                }
+                const suffix = piece.match(/\s+$/)?.[0];
+                if (suffix) plan.parts.push(suffix);
             }
         });
     return plan;

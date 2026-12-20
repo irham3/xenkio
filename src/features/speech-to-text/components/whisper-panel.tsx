@@ -103,9 +103,6 @@ export function WhisperPanel({
                     onFile={(file) => onFiles([file])}
                     disabled={busy || !modelSaved || phase === 'recording'}
                 />
-                {!modelSaved && (
-                    <p className="text-sm text-gray-600">Download the chosen model above to record or add files.</p>
-                )}
             </div>
 
             {queue && queue.total > 1 && (

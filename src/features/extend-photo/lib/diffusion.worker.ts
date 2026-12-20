@@ -42,11 +42,10 @@ function loadModel(): Promise<Model> {
     modelPromise ??= (async () => {
         await requireWebGpu('The Best model needs a browser with WebGPU. Use Quick here.');
         const ort = await loadOrt();
-        const create = (url: string) => gpuSession(ort, url);
         // One after another: each file is read whole into memory while its session is made.
-        const encoder = await create(DIFFUSION.encoder.url);
-        const decoder = await create(DIFFUSION.decoder.url);
-        const unet = await create(DIFFUSION.unet.url);
+        const encoder = await gpuSession(ort, DIFFUSION.encoder);
+        const decoder = await gpuSession(ort, DIFFUSION.decoder);
+        const unet = await gpuSession(ort, DIFFUSION.unet);
         const [prompt, negative] = await Promise.all([
             embedding(DIFFUSION.prompt.url),
             embedding(DIFFUSION.negativePrompt.url),

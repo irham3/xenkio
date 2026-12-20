@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { enginePath } from '@/lib/engine-path';
 import type { DownloadItem } from './catalog';
+import { modelParts } from './parts';
 import { olderCopies } from './shelf';
 import { createDownloadStore, type Shelf } from './store';
 
@@ -15,7 +16,7 @@ const item = (id: string, urls: string[]): DownloadItem => ({
 const ORIGIN = 'https://site.test';
 const engine = (version: string) => enginePath('/vendor/pdf/worker.mjs', { '/vendor/pdf': version });
 
-function setup(broken: string[] = []) {
+function setup(broken: string[] = [], fetchPart?: (init: RequestInit) => Response) {
     const kept = new Set<string>();
     const shelf: Shelf = {
         has: async (url) => kept.has(url),
@@ -41,16 +42,36 @@ function setup(broken: string[] = []) {
             item('full', ['/a', '/b']),
             item('other', ['/a', '/c']),
             item('engine', [engine('22222222')]),
+            { ...item('blur', []), files: () => modelParts(ORIGIN + '/blur', 3) },
         ],
         shelf,
         device: async () => ({ gpu: false, f16: false, simd: true, relaxedSimd: false }),
-        fetch: async (url) =>
-            broken.includes(url) ? new Response(null, { status: 500 }) : new Response('abc', { status: 200 }),
+        fetch: async (url, init) =>
+            fetchPart
+                ? fetchPart(init)
+                : broken.includes(url)
+                  ? new Response(null, { status: 500 })
+                  : new Response('abc', { status: 200 }),
     });
     return { store, kept };
 }
 
 describe('download store', () => {
+    it('keeps a model part only after the requested byte range arrives in full', async () => {
+        const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+        let body = 'ab';
+        const { store, kept } = setup([], (init) => {
+            expect(new Headers(init.headers).get('Range')).toBe('bytes=0-2');
+            return new Response(body, { status: 206, headers: { 'Content-Range': 'bytes 0-2/3' } });
+        });
+        await store.download('blur');
+        expect(kept.size).toBe(0);
+        body = 'abc';
+        await store.download('blur');
+        expect(await store.isDownloaded('blur')).toBe(true);
+        logged.mockRestore();
+    });
+
     it('never counts a half download as saved', async () => {
         const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
         const { store } = setup(['/b']);

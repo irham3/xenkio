@@ -99,16 +99,23 @@ export function Translator() {
         const controller = new AbortController();
         job.current = controller;
         const { subtitles } = source;
-        const plan = subtitles ? null : planText(text, from);
-        const sentences = plan ? plan.sentences : cueTexts(subtitles?.cues ?? []);
+        const inputs = subtitles ? cueTexts(subtitles.cues) : [text];
+        const plans = inputs.map((input) => planText(input, from));
+        const sentences = plans.flatMap((plan) => plan.sentences);
         setProgress({ done: 0, total: sentences.length });
         try {
             const translated = await translate(model, from, to, sentences, controller.signal, (done) =>
                 setProgress({ done, total: sentences.length }),
             );
-            if (plan) setResult(fillPlan(plan, translated));
-            else if (subtitles) {
-                const cues = translatedCues(subtitles.cues, translated);
+            let offset = 0;
+            const results = plans.map((plan) => {
+                const start = offset;
+                offset += plan.sentences.length;
+                return fillPlan(plan, translated.slice(start, offset));
+            });
+            if (!subtitles) setResult(results[0]);
+            else {
+                const cues = translatedCues(subtitles.cues, results);
                 setResult(subtitles.format === 'srt' ? toSrt(cues) : toVtt(cues));
             }
         } catch (failure) {
@@ -242,7 +249,7 @@ export function Translator() {
                 <p role="status" className="text-sm text-gray-600">
                     {progress.done === 0
                         ? 'Loading the model…'
-                        : `Translated ${progress.done} of ${progress.total} ${source.subtitles ? 'captions' : 'sentences'}…`}
+                        : `Translated ${progress.done} of ${progress.total} text segments…`}
                 </p>
             )}
             {error && (

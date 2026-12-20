@@ -26,4 +26,16 @@ describe('onBrightness', () => {
         const out = await onBrightness(async (grey) => grey.map((v) => v + 0.1))(tile);
         out.forEach((value, i) => expect(value).toBeCloseTo(tile[i] + 0.1));
     });
+
+    it('retries a divergent tile without changing the original contrast', async () => {
+        let attempts = 0;
+        const fix = onBrightness(async (grey) => (++attempts === 1 ? grey.map(() => 210) : grey.map((v) => v + 0.006)));
+        const out = await fix(tile);
+        expect(attempts).toBe(2);
+        out.forEach((value, i) => expect(value).toBeCloseTo(tile[i] + 0.05));
+    });
+
+    it('rejects a non-finite retry instead of exporting a corrupt tile', async () => {
+        await expect(onBrightness(async (grey) => grey.map(() => NaN))(tile)).rejects.toThrow('reliably');
+    });
 });

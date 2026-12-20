@@ -1,4 +1,5 @@
 import type { InferenceSession, Tensor } from 'onnxruntime-web';
+import { readModel } from '@/lib/downloads/parts';
 
 /**
  * The parts of running Stable Diffusion that Extend Photo's Best model and Sketch to Image share: the runtime,
@@ -30,8 +31,9 @@ export async function requireWebGpu(message: string) {
     if (!(await nav.gpu?.requestAdapter().catch(() => null))) throw new Error(message);
 }
 
-export const gpuSession = (ort: Ort, url: string): Promise<InferenceSession> =>
-    ort.InferenceSession.create(url, {
+/** Reads a model back from its saved parts when it is too large to be kept as one file. */
+export const gpuSession = async (ort: Ort, { url, bytes }: { url: string; bytes: number }): Promise<InferenceSession> =>
+    ort.InferenceSession.create(await readModel(url, bytes), {
         executionProviders: ['webgpu'],
         graphOptimizationLevel: 'all',
         logSeverityLevel: 3,

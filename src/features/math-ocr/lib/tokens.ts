@@ -25,6 +25,11 @@ export function decodeTokens(vocabulary: Record<string, number>, ids: number[]):
     return new TextDecoder().decode(Uint8Array.from(spelled, (character) => bytes.get(character) ?? 32)).trim();
 }
 
+// MFR 1.5 sometimes marks a variable as small caps, which KaTeX cannot display.
+export function normalizeFormula(latex: string): string {
+    return latex.replace(/\\textsc\s*\{\s*([a-zA-Z])\s*\}/g, '\\mathrm{$1}');
+}
+
 const LOOP_REPEATS = 6;
 const LOOP_LONGEST = 40;
 

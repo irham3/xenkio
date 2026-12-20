@@ -32,6 +32,7 @@ export interface ItemState {
     outdated: boolean;
     /** Why this device cannot run it. */
     note: string | null;
+    sources: string[];
 }
 
 export interface Snapshot {
@@ -163,6 +164,16 @@ export function createDownloadStore({ items, shelf, device, fetch }: StoreOption
                 usedBy: saved && urls.length === 0 ? usedBy : [],
                 outdated: !saved && all.some((file) => reading.older.has(file.url)),
                 note,
+                sources: [
+                    ...new Set(
+                        all.flatMap((file) => {
+                            const urls = file.mirror ? [file.url, file.mirror] : [file.url];
+                            return urls.map((url) =>
+                                url.startsWith('https://') ? new URL(url).hostname : 'this site',
+                            );
+                        }),
+                    ),
+                ],
             };
         }
         const used = [...reading.present].reduce((total, url) => total + (reading.known.get(url) ?? 0), 0);
@@ -171,6 +182,24 @@ export function createDownloadStore({ items, shelf, device, fetch }: StoreOption
 
     async function request(file: DownloadFile, signal: AbortSignal): Promise<Response> {
         // 'no-store' also tells the service worker to stay out, so only a complete file is kept, by us.
+        if (file.range) {
+            const { source, start, total } = file.range;
+            const interval = `${start}-${start + file.bytes - 1}`;
+            const response = await fetch(source, {
+                signal,
+                cache: 'no-store',
+                headers: { Range: `bytes=${interval}` },
+            });
+            if (
+                response.status !== 206 ||
+                response.headers.get('content-range') !== `bytes ${interval}/${total}` ||
+                !response.body
+            ) {
+                await response.body?.cancel();
+                throw new Error(`Expected bytes ${interval}/${total}, received HTTP ${response.status}`);
+            }
+            return response;
+        }
         const get = async (url: string) => {
             const response = await fetch(url, { signal, cache: 'no-store' });
             if (!response.ok) throw new Error(`${url} answered ${response.status}`);
@@ -184,14 +213,25 @@ export function createDownloadStore({ items, shelf, device, fetch }: StoreOption
         }
     }
 
-    function counted(response: Response, signal: AbortSignal, count: (bytes: number) => void): Response {
+    function counted(
+        response: Response,
+        signal: AbortSignal,
+        count: (bytes: number) => void,
+        expected?: number,
+    ): Response {
         const headers = new Headers(response.headers);
         // The body is already decoded, and Vary would hide the saved copy from a plain lookup.
         for (const name of ['content-encoding', 'content-length', 'vary']) headers.delete(name);
+        if (expected !== undefined) headers.delete('content-range');
+        let received = 0;
         const counter = new TransformStream<Uint8Array, Uint8Array>({
             transform(chunk, controller) {
+                received += chunk.byteLength;
                 count(chunk.byteLength);
                 controller.enqueue(chunk);
+            },
+            flush() {
+                if (expected !== undefined && received !== expected) throw new Error('Incomplete model part');
             },
         });
         return new Response(response.body?.pipeThrough(counter, { signal }), { headers });
@@ -216,12 +256,17 @@ export function createDownloadStore({ items, shelf, device, fetch }: StoreOption
                 const response = await request(file, signal);
                 await shelf.put(
                     file.url,
-                    counted(response, signal, (bytes) => {
-                        job.loaded += bytes;
-                        if (Date.now() - notified < NOTIFY_EVERY_MS) return;
-                        notified = Date.now();
-                        patch(id, { loaded: job.loaded });
-                    }),
+                    counted(
+                        response,
+                        signal,
+                        (bytes) => {
+                            job.loaded += bytes;
+                            if (Date.now() - notified < NOTIFY_EVERY_MS) return;
+                            notified = Date.now();
+                            patch(id, { loaded: job.loaded });
+                        },
+                        file.range ? file.bytes : undefined,
+                    ),
                 );
             });
             const replaced = await shelf.older(files.map((file) => file.url));

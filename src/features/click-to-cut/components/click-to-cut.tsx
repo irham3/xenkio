@@ -312,7 +312,6 @@ export function ClickToCut() {
                     {error}
                 </p>
             )}
-            {photo && !saved && <p className="text-sm text-gray-600">Download the model above to start.</p>}
 
             {photo && (
                 <div className="panel space-y-4 p-4">
@@ -352,7 +351,9 @@ export function ClickToCut() {
                         <p className="text-sm text-gray-600">
                             {ready
                                 ? 'Click the object. Alt-click or “Remove” leaves a part out.'
-                                : 'Waiting for the model.'}
+                                : !saved
+                                  ? 'Choose a selection model to start.'
+                                  : 'Preparing the photo…'}
                             {timing.decode !== undefined && ` Last click: ${(timing.decode / 1000).toFixed(2)} s.`}
                         </p>
                     </div>

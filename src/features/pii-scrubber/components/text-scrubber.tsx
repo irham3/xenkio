@@ -12,12 +12,13 @@ import { FindingList } from './finding-list';
 export function TextScrubber({ look }: { look: Look }) {
     const [text, setText] = useState('');
     const [spans, setSpans] = useState<(Span & { id: string; on: boolean })[] | null>(null);
-    const { busy, error, run, cancel } = useJob();
+    const { busy, error, run, cancel, currentResults } = useJob(look);
     const { isCopied, copy } = useClipboard();
 
     const find = () =>
         run(async (signal) => {
             const [found] = await findInTexts([text], look, signal);
+            signal.throwIfAborted();
             setSpans(found.map((span) => ({ ...span, id: String(span.start), on: true })));
         });
     const result =
@@ -49,7 +50,7 @@ export function TextScrubber({ look }: { look: Look }) {
                     {error}
                 </p>
             )}
-            {spans && (
+            {currentResults && spans && (
                 <FindingList
                     items={spans}
                     onChange={(ids, on) =>
@@ -57,7 +58,7 @@ export function TextScrubber({ look }: { look: Look }) {
                     }
                 />
             )}
-            {result !== null && (
+            {currentResults && result !== null && (
                 <>
                     <pre className="max-h-72 overflow-auto rounded-xl border border-gray-200 bg-gray-50 p-4 font-sans text-sm whitespace-pre-wrap text-ink">
                         {result}

@@ -23,6 +23,7 @@ import {
 import { OPEN_EYES_DOWNLOAD, OPEN_EYES_MODELS } from '@/features/fix-closed-eyes/lib/open-eyes/models';
 import { UPSCALE_MODELS } from '@/features/image-upscaler/constants';
 import type { UpscaleModelId } from '@/features/image-upscaler/types';
+import { modelDownloads, type FileRange } from './parts';
 import { FIX_ORDER, FIXES } from '@/features/photo-fix/constants';
 import { COLOR_CHOICES, COLOR_MODELS } from '@/features/colorize-photo/constants';
 import type { ColorModelId } from '@/features/colorize-photo/types';
@@ -64,6 +65,7 @@ export interface DownloadFile {
     bytes: number;
     /** A second host for the same bytes, tried when the first fails. Saved under `url`. */
     mirror?: string;
+    range?: FileRange;
 }
 
 /** What this browser can run; model weights and engine builds are picked from it. */
@@ -251,7 +253,7 @@ const extendBest: DownloadItem = {
     group: 'Pictures',
     unavailable: needsWebGpu,
     files: () => [
-        DIFFUSION.unet,
+        ...modelDownloads(DIFFUSION.unet.url, DIFFUSION.unet.bytes),
         DIFFUSION.encoder,
         DIFFUSION.decoder,
         DIFFUSION.prompt,
@@ -267,7 +269,7 @@ const sketchToImage: DownloadItem = {
     group: 'Pictures',
     unavailable: needsWebGpu,
     files: () => [
-        SKETCH.unet,
+        ...modelDownloads(SKETCH.unet.url, SKETCH.unet.bytes),
         SKETCH.encoder,
         SKETCH.decoder,
         SKETCH.textEncoder,
@@ -295,7 +297,7 @@ const photoFix = (fixId: FixId): DownloadItem => {
         name: `${fix.label} photo fix model`,
         purpose: fix.hint,
         group: 'Pictures',
-        files: () => [{ url: fix.url, bytes: fix.bytes }, ...MUSIC_RUNTIME],
+        files: () => [...modelDownloads(fix.url, fix.bytes), ...MUSIC_RUNTIME],
     };
 };
 
@@ -306,7 +308,7 @@ const colorize = (modelId: ColorModelId): DownloadItem => {
         name: `${model.label} colouring model`,
         purpose: model.hint,
         group: 'Pictures',
-        files: () => [{ url: model.url, bytes: model.bytes }, ...MUSIC_RUNTIME],
+        files: () => [...modelDownloads(model.url, model.bytes), ...MUSIC_RUNTIME],
     };
 };
 

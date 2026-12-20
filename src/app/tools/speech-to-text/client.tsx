@@ -8,7 +8,7 @@ import { ModelSelector } from '@/features/speech-to-text/components/model-select
 import { WhisperPanel } from '@/features/speech-to-text/components/whisper-panel';
 import { useWhisper } from '@/features/speech-to-text/hooks/use-whisper';
 import { useWhisperModel } from '@/features/speech-to-text/hooks/use-whisper-model';
-import { DEFAULT_LANGUAGE } from '@/features/speech-to-text/constants';
+import { DEFAULT_LANGUAGE, DEFAULT_WHISPER_MODEL } from '@/features/speech-to-text/constants';
 import type { TranscriptChunk } from '@/features/speech-to-text/types';
 
 export default function SpeechToTextClient() {
@@ -34,12 +34,10 @@ export default function SpeechToTextClient() {
                 <div className="space-y-6">
                     <div className="panel divide-y divide-gray-200">
                         <div className="space-y-4 p-5">
-                            <p className="text-sm text-gray-600">
-                                Whisper runs in this tab. Download a model once and it works offline
-                            </p>
+                            <p className="text-sm text-gray-600">Choose the language spoken in the recording.</p>
                             <LanguageSelector value={language} onChange={setLanguage} disabled={busy} />
                             <ModelSelector value={model} onChange={chooseModel} disabled={busy} />
-                            <DownloadRows ids={['whisper-fast', 'whisper-accurate']} compact />
+                            <DownloadRows ids={[`whisper-${model ?? DEFAULT_WHISPER_MODEL}`]} compact />
                         </div>
 
                         <div className="p-5">

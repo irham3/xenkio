@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import { UploadSimple, Copy, Check, DownloadSimple } from '@phosphor-icons/react';
@@ -122,7 +123,14 @@ export function ImageToText() {
                     </div>
                 </div>
                 <div className="flex min-h-[360px] flex-col bg-gray-50/50 p-5 lg:col-span-3 lg:p-6">
-                    <h2 className="mb-3 text-sm font-semibold text-ink">Text found</h2>
+                    <h2 className="text-sm font-semibold text-ink">Text found</h2>
+                    <p className="mt-1 mb-3 text-sm text-gray-600">
+                        Check the text against the image. For equations, use{' '}
+                        <Link href="/tools/math-ocr" className="font-medium text-brand underline underline-offset-4">
+                            Math OCR
+                        </Link>
+                        .
+                    </p>
                     {items.length === 0 ? (
                         <EmptyState>Choose images to read their text</EmptyState>
                     ) : (

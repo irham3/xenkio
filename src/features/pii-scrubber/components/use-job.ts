@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Look } from '../lib/find';
 import { useLeaveGuard } from '@/lib/leave-guard';
 
 /** One piece of work at a time; starting or cancelling drops the one before. */
-export function useJob() {
+export function useJob(look: Look) {
+    const [searched, setSearched] = useState<Look | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const current = useRef<AbortController | null>(null);
@@ -14,7 +16,7 @@ export function useJob() {
         setError(null);
     }, []);
 
-    useEffect(() => () => current.current?.abort(), []);
+    useEffect(() => () => current.current?.abort(), [look]);
     useLeaveGuard(busy, cancel);
 
     const run = useCallback(
@@ -25,6 +27,7 @@ export function useJob() {
             setBusy(true);
             try {
                 await work(controller.signal);
+                if (!controller.signal.aborted) setSearched(look);
             } catch (failure) {
                 if (controller.signal.aborted) return;
                 setError(failure instanceof Error ? failure.message : 'That did not work.');
@@ -32,8 +35,8 @@ export function useJob() {
                 if (current.current === controller) setBusy(false);
             }
         },
-        [cancel],
+        [cancel, look],
     );
 
-    return { busy, error, run, cancel };
+    return { busy, error, run, cancel, currentResults: searched === look };
 }

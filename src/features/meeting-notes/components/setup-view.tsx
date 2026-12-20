@@ -25,6 +25,7 @@ interface SetupViewProps {
     builtin: BuiltinAI;
     /** Models that recording or opening a file needs, while any of them is not saved. */
     missingIds: string[];
+    fileMissingIds: string[];
     notesDownloadId?: string;
     /** Whether the models each way of starting needs are saved. */
     canRecord: boolean;
@@ -68,6 +69,7 @@ export function SetupView(props: SetupViewProps) {
         callSupported,
         builtin,
         missingIds,
+        fileMissingIds,
         notesDownloadId,
         canRecord,
         canOpen,
@@ -76,26 +78,11 @@ export function SetupView(props: SetupViewProps) {
     } = props;
     const [file, setFile] = useState<File | null>(null);
     const call = settings.call && callSupported;
+    const required = file ? fileMissingIds : missingIds;
     const ready = speech !== null && (settings.mic || call);
 
     return (
         <div className="grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
-            {/* Above both steps, so the buttons that unlock the page show without scrolling. */}
-            {missingIds.length > 0 && (
-                <section aria-labelledby="meeting-downloads" className="panel space-y-3 p-5 lg:col-span-2">
-                    <div className="flex flex-wrap items-baseline gap-x-3">
-                        <h2 id="meeting-downloads" className="text-lg font-semibold text-ink">
-                            Download these to start
-                        </h2>
-                        <p className="text-sm text-gray-600">Needed once. After that they work offline.</p>
-                    </div>
-                    <DownloadRows
-                        ids={missingIds}
-                        compact
-                        className="md:grid md:grid-cols-3 md:items-start md:gap-x-8 md:divide-y-0 md:[&>li]:py-0"
-                    />
-                </section>
-            )}
             <section className="panel space-y-5 p-5">
                 <StepHeading step={1}>Record or open a file</StepHeading>
                 <LanguageSelector value={settings.language} onChange={(language) => onChange({ language })} />
@@ -126,11 +113,7 @@ export function SetupView(props: SetupViewProps) {
                         Turn on the microphone or call audio to record.
                     </p>
                 )}
-                {missingIds.length > 0 && (
-                    <p role="status" className="text-sm text-gray-700">
-                        Download the models at the top of the page first.
-                    </p>
-                )}
+                {required.length > 0 && <DownloadRows ids={required} compact />}
                 <Button
                     size="lg"
                     className="w-full"

@@ -227,7 +227,7 @@ export function DepthPhoto() {
             )}
             {photo && !result && !busy && (
                 <button type="button" className="btn-primary text-sm" disabled={!saved} onClick={() => estimate(photo)}>
-                    {saved ? 'Measure depth' : 'Download the model above first'}
+                    Measure depth
                 </button>
             )}
 

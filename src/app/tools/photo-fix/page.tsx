@@ -43,7 +43,7 @@ export default function PhotoFixPage() {
         >
             <ToolGuide
                 title="How does AI Photo Fix work?"
-                summary="AI Photo Fix takes a photo with camera shake or grain and tries to give it clean edges and calm shadows. Two small restoration networks run in your browser, one for blur and one for noise. The photo is cut into overlapping 256 pixel tiles, each tile goes through the network, and the tiles are blended back together, so a large photo needs no more memory than a small one. Nothing is uploaded."
+                summary="Photo Fix processes overlapping sections of your image in this browser. It blends the edges, then lets you compare the result with the original. Use the Amount slider to adjust how much of the correction to keep."
                 questions={[
                     {
                         question: 'What can it fix, and what can it not?',
@@ -55,11 +55,11 @@ export default function PhotoFixPage() {
                     },
                     {
                         question: 'Which models does it use, and how big are they?',
-                        answer: 'Both are NAFNet. Blur uses the width 64 network trained for motion deblurring (272 MB). Noise uses the width 32 network trained on real camera noise (124 MB), stored at half precision. Smaller blur networks were tried and left out: one produced garbage on many photos and another barely sharpened. A larger noise network exists at 468 MB; it was not tested here. When you choose both fixes, noise is removed first because the blur model would sharpen grain.',
+                        answer: 'Blur uses NAFNet trained on camera shake (272 MB). Noise and grain uses NAFNet trained on camera noise (124 MB). When you choose both, Photo Fix removes noise first so sharpening does not amplify the grain.',
                     },
                     {
                         question: 'Why does the blur fix work on brightness only?',
-                        answer: 'The published blur weights produce garbage on strongly saturated colour. So the model is shown only the brightness of the picture, and the change it makes is added back to the original colours. This costs a little sharpness on coloured streaks and removes the failure.',
+                        answer: 'Strong colours and sharp edges can cause visible artefacts. Photo Fix sharpens brightness and keeps the original colours. If the model gives an extreme result, Photo Fix tries again with less contrast and stops if the result is still unreliable.',
                     },
                     {
                         question: 'Can it fix faces?',

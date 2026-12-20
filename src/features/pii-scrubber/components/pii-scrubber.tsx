@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { parseTerms } from '@/features/redact-pdf/lib/patterns';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { NAME_MODELS } from '../models';
@@ -12,7 +12,7 @@ export function PiiScrubber() {
     const [modelId, setModelId] = useState('');
     const [words, setWords] = useState('');
     const model = NAME_MODELS.find((entry) => entry.id === modelId) ?? null;
-    const look = { model, terms: parseTerms(words) };
+    const look = useMemo(() => ({ model, terms: parseTerms(words) }), [model, words]);
 
     return (
         <div className="w-full space-y-4">
@@ -44,17 +44,20 @@ export function PiiScrubber() {
                     ))}
                 </select>
             </label>
-            {model && <DownloadRows ids={[model.downloadId]} compact />}
+            {model && (
+                <>
+                    <p className="text-sm text-gray-600">
+                        Both models can miss names, especially outside English. Add any names you need hidden below and
+                        run the search again.
+                    </p>
+                    <DownloadRows ids={[model.downloadId]} compact />
+                </>
+            )}
             <label className="block text-sm text-gray-600">
                 Also hide these words, such as names that were missed (separate with commas)
                 <input value={words} onChange={(event) => setWords(event.target.value)} className="field mt-1 w-full" />
             </label>
-            {/* A changed model starts the work over, so no list is left that another model made. */}
-            {source === 'file' ? (
-                <FileScrubber key={modelId} look={look} />
-            ) : (
-                <TextScrubber key={modelId} look={look} />
-            )}
+            {source === 'file' ? <FileScrubber look={look} /> : <TextScrubber look={look} />}
         </div>
     );
 }

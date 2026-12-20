@@ -12,6 +12,13 @@ describe('translator', () => {
         expect(fillPlan(plan, ['Hi.', 'How are you?', 'See you.'])).toBe('Hi. How are you?\n\nSee you.');
     });
 
+    it('keeps email addresses and long URLs out of translation and restores them verbatim', () => {
+        const link = 'https://example.org/Report?id=' + 'a'.repeat(440);
+        const plan = planText('Hubungi Test+qa@example.com atau buka ' + link + '.', 'id');
+        expect(plan.sentences).toEqual(['Hubungi', 'atau buka']);
+        expect(fillPlan(plan, ['Contact', 'or open'])).toBe('Contact Test+qa@example.com or open ' + link + '.');
+    });
+
     it('keeps each caption at its time', () => {
         const cues = parseSubtitles('1\n00:00:01,500 --> 00:00:04,000\nSelamat\npagi\n');
 

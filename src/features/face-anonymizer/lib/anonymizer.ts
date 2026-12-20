@@ -1,4 +1,4 @@
-import type { AnonymizationMode } from '../types';
+import type { AnonymizationMode, ApplyMode, DetectedFace } from '../types';
 import { sampleSize } from './sample-size';
 
 export interface FaceRegion {
@@ -6,6 +6,18 @@ export interface FaceRegion {
     y: number;
     width: number;
     height: number;
+}
+
+export function selectedRegions(faces: DetectedFace[], applyTo: ApplyMode): FaceRegion[] {
+    return faces
+        .filter((face) => applyTo === 'all' || face.selected)
+        .map(({ topLeft, bottomRight }) => ({
+            x: topLeft[0],
+            y: topLeft[1],
+            width: bottomRight[0] - topLeft[0],
+            height: bottomRight[1] - topLeft[1],
+        }))
+        .filter(({ width, height }) => width > 0 && height > 0);
 }
 
 /**
@@ -22,12 +34,12 @@ export function applyAnonymization(
     intensity: number,
     canvasWidth: number,
     canvasHeight: number,
-): void {
+): number {
     // Clear and draw the full image
     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
     ctx.drawImage(image, 0, 0, canvasWidth, canvasHeight);
 
-    if (faces.length === 0) return;
+    if (faces.length === 0) return 0;
 
     const scaleX = canvasWidth / source.width;
     const scaleY = canvasHeight / source.height;
@@ -52,7 +64,7 @@ export function applyAnonymization(
         })
         .filter((region): region is NonNullable<typeof region> => region !== null);
 
-    if (regions.length === 0) return;
+    let covered = 0;
 
     for (const { sx, sy, sw, sh, dx, dy, dw, dh } of regions) {
         if (dw <= 0 || dh <= 0) continue;
@@ -73,7 +85,9 @@ export function applyAnonymization(
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(tempCanvas, 0, 0, sample.width, sample.height, dx, dy, dw, dh);
         ctx.restore();
+        covered++;
     }
+    return covered;
 }
 
 /**
@@ -92,7 +106,9 @@ export async function renderToBlob(
     if (!ctx) throw new Error('Could not get canvas context');
 
     const size = { width: image.naturalWidth, height: image.naturalHeight };
-    applyAnonymization(ctx, image, size, faces, mode, intensity, size.width, size.height);
+    const covered = applyAnonymization(ctx, image, size, faces, mode, intensity, size.width, size.height);
+    if (!covered || covered !== faces.length)
+        throw new Error('Some areas could not be covered. Check the image and try again.');
 
     return new Promise<Blob>((resolve, reject) => {
         canvas.toBlob((blob) => {

@@ -148,14 +148,10 @@ export function BackgroundRemover() {
                     <p className="text-sm text-gray-600" role="status">
                         {modelStatus.error
                             ? `The model did not start: ${modelStatus.error}. Reload the page and try again.`
-                            : modelSaved
-                              ? 'Model downloaded. This tool works offline.'
-                              : 'Download a model to remove backgrounds. High detail needs WebGPU.'}
+                            : 'Use High detail for fine edges such as hair. It requires WebGPU.'}
                     </p>
                 </div>
-                <div className="panel p-4">
-                    <DownloadRows ids={['bg-standard', 'bg-detailed']} />
-                </div>
+                <DownloadRows ids={[`bg-${modelStatus.modelId}`]} />
 
                 <div
                     {...getRootProps()}

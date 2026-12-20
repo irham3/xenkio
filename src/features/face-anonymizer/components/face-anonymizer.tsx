@@ -12,7 +12,7 @@ import {
     CircleNotch,
     UserFocus,
 } from '@phosphor-icons/react/dist/ssr';
-import { DownloadRows } from '@/components/tools/download-rows';
+import { useRegisterModels } from '@/components/tools/models-context';
 import { Button } from '@/components/ui/button';
 import { DriveLinkImport } from '@/components/shared';
 import { cn } from '@/lib/utils';
@@ -42,10 +42,12 @@ export function FaceAnonymizer() {
         handleModeChange,
         setApplyTo,
         setIntensity,
+        canDownload,
         handleDownload,
         reset,
     } = useFaceAnonymizer();
 
+    useRegisterModels(['face']);
     const [video, setVideo] = useState<File | null>(null);
     const open = useCallback(
         (file: File) => {
@@ -144,14 +146,11 @@ export function FaceAnonymizer() {
                     </div>
                 </div>
                 <DriveLinkImport onFile={open} />
-                <div className="panel p-4">
-                    <DownloadRows ids={['face']} />
-                    {!modelSaved && (
-                        <p className="mt-2 text-xs text-gray-600">
-                            Without it you can still cover faces by dragging over them.
-                        </p>
-                    )}
-                </div>
+                {!modelSaved && (
+                    <p className="text-sm text-gray-600">
+                        On photos you can draw boxes by hand. Download Face finder for automatic detection or video.
+                    </p>
+                )}
             </div>
         );
     }
@@ -176,11 +175,11 @@ export function FaceAnonymizer() {
                         </span>
                     ) : faces.length > 0 ? (
                         <span className="px-2 py-0.5 rounded-md bg-washi-deep text-gray-700 text-sm font-medium">
-                            {faces.length} face{faces.length !== 1 ? 's' : ''} detected
+                            {faces.length} area{faces.length !== 1 ? 's' : ''} marked
                         </span>
                     ) : (
                         <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-xs font-medium">
-                            {modelSaved ? 'No faces detected' : 'Face detection is not downloaded'}
+                            {modelSaved ? 'No faces detected' : 'Manual mode'}
                         </span>
                     )}
                 </div>
@@ -189,15 +188,6 @@ export function FaceAnonymizer() {
                     New image
                 </Button>
             </div>
-
-            {!modelSaved && (
-                <div className="panel p-4">
-                    <DownloadRows ids={['face']} />
-                    <p className="mt-2 text-xs text-gray-600">
-                        Faces are found after the download. Until then, drag over them to cover them.
-                    </p>
-                </div>
-            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Canvas + overlay */}
@@ -373,11 +363,19 @@ export function FaceAnonymizer() {
                     )}
 
                     {/* Download */}
-                    <Button onClick={handleDownload} disabled={status.isDetecting} className="w-full" size="lg">
+                    <Button onClick={handleDownload} disabled={!canDownload} className="w-full" size="lg">
                         <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
                         Download PNG
                     </Button>
-                    <p className="text-xs text-gray-600 text-center">Saved at full original resolution</p>
+                    <p role="status" className="text-xs text-gray-600 text-center">
+                        {status.isDetecting
+                            ? 'Looking for faces…'
+                            : canDownload
+                              ? 'Check that every face you want to hide is covered.'
+                              : faces.length
+                                ? 'Select at least one area to cover before downloading.'
+                                : 'Drag over a face in the photo to cover it before downloading.'}
+                    </p>
                 </div>
             </div>
         </div>

@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import type { DetectedFace, AnonymizationMode, ApplyMode, FaceAnonymizerStatus } from '../types';
 import { toast } from 'sonner';
 import { loadFaceDetector, detectFaces } from '../lib/face-detection';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
-import { applyAnonymization, renderToBlob, type FaceRegion } from '../lib/anonymizer';
+import { applyAnonymization, renderToBlob, selectedRegions } from '../lib/anonymizer';
 import {
     DEFAULT_BLUR_INTENSITY,
     DEFAULT_PIXELATE_INTENSITY,
@@ -51,6 +51,7 @@ export function useFaceAnonymizer() {
 
         try {
             await loadFaceDetector();
+            if (imageElRef.current !== imgEl) return;
             setStatus((s) => ({ ...s, isModelLoading: false, modelReady: true }));
             const rawFaces = await detectFaces(imgEl, imgEl.naturalWidth, imgEl.naturalHeight);
             // A newer image replaced this one while detection was running.
@@ -79,6 +80,7 @@ export function useFaceAnonymizer() {
             setStatus((s) => ({ ...s, isDetecting: false }));
             if (detected.length === 0) toast.info('No faces found in this image');
         } catch (err) {
+            if (imageElRef.current !== imgEl) return;
             const msg = err instanceof Error ? err.message : 'Face detection failed';
             setStatus((s) => ({ ...s, isDetecting: false, isModelLoading: false, error: msg }));
             toast.error('Face detection failed', { description: msg });
@@ -89,7 +91,7 @@ export function useFaceAnonymizer() {
     useEffect(() => {
         if (!modelSaved) return;
         const detect = () => {
-            if (!pendingImage || detectedRef.current === pendingImage) return;
+            if (!pendingImage || imageElRef.current !== pendingImage || detectedRef.current === pendingImage) return;
             detectedRef.current = pendingImage;
             void runDetection(pendingImage);
         };
@@ -100,6 +102,9 @@ export function useFaceAnonymizer() {
         }, detect);
     }, [modelSaved, pendingImage, runDetection]);
 
+    const activeFaces = useMemo(() => selectedRegions(faces, applyTo), [faces, applyTo]);
+    const canDownload = activeFaces.length > 0 && !status.isDetecting;
+
     // Draw on canvas whenever relevant state changes
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -109,49 +114,58 @@ export function useFaceAnonymizer() {
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        const activeFaces: FaceRegion[] = faces
-            .filter((f) => applyTo === 'all' || f.selected)
-            .map((f) => ({
-                x: f.topLeft[0],
-                y: f.topLeft[1],
-                width: f.bottomRight[0] - f.topLeft[0],
-                height: f.bottomRight[1] - f.topLeft[1],
-            }));
-
         const size = { width: imgEl.naturalWidth, height: imgEl.naturalHeight };
         const { width, height } = imageDimensions;
         applyAnonymization(ctx, imgEl, size, activeFaces, mode, intensity, width, height);
-    }, [faces, mode, applyTo, intensity, imageDimensions]);
+    }, [activeFaces, mode, intensity, imageDimensions]);
 
-    const handleImageUpload = useCallback(async (file: File) => {
+    const reset = useCallback(() => {
         if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
-
-        const url = URL.createObjectURL(file);
-        imageUrlRef.current = url;
-        setImageFile(file);
-        setImageUrl(url);
+        imageUrlRef.current = null;
+        setImageFile(null);
+        setImageUrl(null);
+        setImageDimensions(null);
+        setNaturalDimensions(null);
         setFaces([]);
-
-        const img = new Image();
-        try {
-            img.src = url;
-            await img.decode();
-        } catch {
-            toast.error('This image could not be opened');
-            return;
-        }
-        if (imageUrlRef.current !== url) return;
-        imageElRef.current = img;
-
-        // Scale to fit within display constraints
-        const ratio = Math.min(MAX_DISPLAY_WIDTH / img.naturalWidth, MAX_DISPLAY_HEIGHT / img.naturalHeight, 1);
-        setImageDimensions({
-            width: Math.round(img.naturalWidth * ratio),
-            height: Math.round(img.naturalHeight * ratio),
-        });
-        setNaturalDimensions({ width: img.naturalWidth, height: img.naturalHeight });
-        setPendingImage(img);
+        imageElRef.current = null;
+        detectedRef.current = null;
+        setStatus((s) => ({ ...s, isDetecting: false, isModelLoading: false, error: null }));
+        setPendingImage(null);
     }, []);
+
+    const handleImageUpload = useCallback(
+        async (file: File) => {
+            reset();
+
+            const url = URL.createObjectURL(file);
+            imageUrlRef.current = url;
+            setImageFile(file);
+            setImageUrl(url);
+
+            const img = new Image();
+            try {
+                img.src = url;
+                await img.decode();
+            } catch {
+                if (imageUrlRef.current !== url) return;
+                reset();
+                toast.error('This image could not be opened');
+                return;
+            }
+            if (imageUrlRef.current !== url) return;
+            imageElRef.current = img;
+
+            // Scale to fit within display constraints
+            const ratio = Math.min(MAX_DISPLAY_WIDTH / img.naturalWidth, MAX_DISPLAY_HEIGHT / img.naturalHeight, 1);
+            setImageDimensions({
+                width: Math.round(img.naturalWidth * ratio),
+                height: Math.round(img.naturalHeight * ratio),
+            });
+            setNaturalDimensions({ width: img.naturalWidth, height: img.naturalHeight });
+            setPendingImage(img);
+        },
+        [reset],
+    );
 
     const toggleFaceSelection = useCallback((id: string) => {
         setFaces((prev) => prev.map((f) => (f.id === id ? { ...f, selected: !f.selected } : f)));
@@ -164,16 +178,7 @@ export function useFaceAnonymizer() {
 
     const handleDownload = useCallback(async () => {
         const imgEl = imageElRef.current;
-        if (!imgEl || !imageFile) return;
-
-        const activeFaces: FaceRegion[] = faces
-            .filter((f) => applyTo === 'all' || f.selected)
-            .map((f) => ({
-                x: f.topLeft[0],
-                y: f.topLeft[1],
-                width: f.bottomRight[0] - f.topLeft[0],
-                height: f.bottomRight[1] - f.topLeft[1],
-            }));
+        if (!imgEl || !imageFile || !canDownload) return;
 
         try {
             const blob = await renderToBlob(imgEl, activeFaces, mode, intensity);
@@ -190,19 +195,7 @@ export function useFaceAnonymizer() {
             const msg = err instanceof Error ? err.message : 'Download failed';
             toast.error('Download failed', { description: msg });
         }
-    }, [faces, applyTo, mode, intensity, imageFile]);
-
-    const reset = useCallback(() => {
-        if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
-        imageUrlRef.current = null;
-        setImageFile(null);
-        setImageUrl(null);
-        setImageDimensions(null);
-        setNaturalDimensions(null);
-        setFaces([]);
-        imageElRef.current = null;
-        setPendingImage(null);
-    }, []);
+    }, [activeFaces, canDownload, mode, intensity, imageFile]);
 
     /** Adds a region the detector missed, in natural-image pixels. */
     const addManualFace = useCallback((x: number, y: number, width: number, height: number) => {
@@ -246,6 +239,7 @@ export function useFaceAnonymizer() {
         handleModeChange,
         setApplyTo,
         setIntensity,
+        canDownload,
         handleDownload,
         reset,
     };

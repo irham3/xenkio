@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { DownloadSimple, FileArrowUp } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { save } from '@/lib/batch-download';
-import { MissingDownloadError } from '@/lib/downloads';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { DOWNLOAD_ID, EXTENSIONS, extensionOf, startOffice, type Office } from '../lib/engine';
@@ -14,8 +13,7 @@ const RELOADED = 'office-isolated';
 export function OfficeToPdf() {
     const [status, setStatus] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
-    // The "not downloaded" message is out of date once the engine has been downloaded.
-    const [missing, setMissing] = useState(false);
+    const [pending, setPending] = useState<File | null>(null);
     const downloaded = useDownloaded(DOWNLOAD_ID);
     const [result, setResult] = useState<{ pdf: Blob; name: string } | null>(null);
     // Without it even after a reload, the browser cannot run the engine.
@@ -47,10 +45,14 @@ export function OfficeToPdf() {
 
     const convert = async (file: File) => {
         setError(null);
-        setMissing(false);
+        setPending(null);
         setResult(null);
         if (!EXTENSIONS.includes(extensionOf(file.name))) {
             setError(`Choose one of: ${EXTENSIONS.join(', ')}.`);
+            return;
+        }
+        if (!downloaded && !office.current) {
+            setPending(file);
             return;
         }
         // The engine stays loaded for the next file, so its controller outlives one conversion.
@@ -69,7 +71,6 @@ export function OfficeToPdf() {
             office.current?.dispose();
             office.current = null;
             setError(failure instanceof Error ? failure.message : String(failure));
-            setMissing(failure instanceof MissingDownloadError);
         }
         if (job.current === controller) setStatus(null);
     };
@@ -113,7 +114,23 @@ export function OfficeToPdf() {
                     {status}
                 </p>
             )}
-            {error && !(missing && downloaded) && (
+            {pending && (
+                <div className="flex flex-wrap items-center gap-3">
+                    <p className="min-w-0 break-all text-sm text-ink">{pending.name}</p>
+                    <button
+                        type="button"
+                        className="btn-primary"
+                        disabled={!downloaded}
+                        onClick={() => void convert(pending)}
+                    >
+                        Convert to PDF
+                    </button>
+                    <button type="button" className="btn-secondary" onClick={() => setPending(null)}>
+                        Remove file
+                    </button>
+                </div>
+            )}
+            {error && (
                 <p role="alert" className="text-sm text-error-600">
                     {error}
                 </p>

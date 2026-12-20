@@ -25,11 +25,11 @@ const DEFAULTS: MeetingSettings = {
     language: DEFAULT_LANGUAGE,
     mic: true,
     call: false,
-    live: 'base',
+    live: 'none',
     final: 'small',
     notes: 'qwen3-0.6b',
     ollamaModel: '',
-    separateSpeakers: true,
+    separateSpeakers: false,
     speakers: 'auto',
 };
 

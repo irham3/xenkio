@@ -18,7 +18,7 @@
   <a href="https://github.com/irham3/xenkio/releases/latest"><img src="https://img.shields.io/github/v/release/irham3/xenkio" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License: AGPL-3.0"></a>
   <a href="https://github.com/irham3/xenkio/stargazers"><img src="https://img.shields.io/github/stars/irham3/xenkio?style=flat" alt="GitHub stars"></a>
-  <a href="https://github.com/irham3/xenkio/pkgs/container/xenkio"><img src="https://img.shields.io/badge/docker-ghcr.io%2Firham3%2Fxenkio-2496ED?logo=docker&logoColor=white" alt="Docker image"></a>
+  <a href="https://github.com/irham3/xenkio/pkgs/container/xenkio"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fghcr-badge.elias.eu.org%2Fapi%2Firham3%2Fxenkio%2Fxenkio&query=%24.downloadCount&label=docker%20pulls&logo=docker&logoColor=white&color=2496ED" alt="Docker pulls"></a>
 </p>
 
 <p align="center">

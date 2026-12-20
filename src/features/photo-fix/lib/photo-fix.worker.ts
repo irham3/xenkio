@@ -1,9 +1,10 @@
 // A newer runtime than most tools use: on the older one the WebGPU results for these models are garbage.
 import * as ort from 'onnxruntime-web-next/webgpu';
+import { readModel } from '@/lib/downloads/parts';
 import { upscalePixels } from '@/lib/tiling/upscale';
 import { FIX_ORDER, FIXES, MAX_PIXELS, TILE_BLEND, TILE_MARGIN } from '../constants';
 import type { Device, FixId, WorkerRequest, WorkerResponse } from '../types';
-import { onBrightness } from './luma';
+import { onBrightness, UnstablePrediction } from './luma';
 
 // Minimal WebGPU surface; the project does not ship @webgpu/types.
 interface GpuNavigator {
@@ -47,26 +48,9 @@ async function download(fix: FixId, id: number): Promise<Uint8Array> {
     const controller = new AbortController();
     downloads.set(id, controller);
     try {
-        const response = await fetch(url, { signal: controller.signal });
-        if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
-        const total = Number(response.headers.get('content-length')) || expected;
-        const reader = response.body.getReader();
-        const parts: Uint8Array[] = [];
-        let loaded = 0;
-        for (;;) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            parts.push(value);
-            loaded += value.length;
-            post({ type: 'download', id, loaded, total });
-        }
-        const file = new Uint8Array(loaded);
-        let offset = 0;
-        for (const part of parts) {
-            file.set(part, offset);
-            offset += part.length;
-        }
-        return file;
+        return await readModel(url, expected, controller.signal, (loaded) =>
+            post({ type: 'download', id, loaded, total: expected }),
+        );
     } catch (error) {
         if (controller.signal.aborted) throw new Cancelled();
         throw new DownloadFailed(`Could not load the ${label} model. Download it again and retry.`, { cause: error });
@@ -144,7 +128,11 @@ async function restoreOn(device: Device, input: Picture, fixes: FixId[], id: num
                 [model.inputNames[0]]: new ort.Tensor('float32', data, [1, 3, window, window]),
             };
             const output = await model.run(feeds);
-            return output[model.outputNames[0]].data as Float32Array;
+            const pixels = output[model.outputNames[0]].data;
+            if (!(pixels instanceof Float32Array) || pixels.length !== data.length) {
+                throw new Error('The model returned an unexpected image format.');
+            }
+            return pixels;
         };
         const { data, width, height } = await upscalePixels(
             { ...picture, scale: 1 },
@@ -203,7 +191,7 @@ async function run({ id, image, fixes }: Extract<WorkerRequest, { type: 'run' }>
         const input = await readPixels(image);
         const ordered = FIX_ORDER.filter((fix) => fixes.includes(fix));
         const { picture, device } = await restoreAnywhere(input, ordered, id).catch((error: unknown) => {
-            if (isStop(error)) throw error;
+            if (isStop(error) || error instanceof UnstablePrediction) throw error;
             const memory = error instanceof RangeError || /memory|allocat/i.test(String(error));
             throw new Error(
                 memory

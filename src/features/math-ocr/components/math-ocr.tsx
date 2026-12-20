@@ -23,7 +23,7 @@ export function MathOcr() {
     const [crop, setCrop] = useState<PercentCrop>();
     const [model, setModel] = useState<MathModelId>('mfr');
     const [status, setStatus] = useState('');
-    const [latex, setLatex] = useState<string | null>(null);
+    const [result, setResult] = useState<{ latex: string; model: MathModelId; crop?: PercentCrop } | null>(null);
     const [error, setError] = useState('');
     const worker = useRef<Worker | null>(null);
     const image = useRef<HTMLImageElement>(null);
@@ -49,7 +49,7 @@ export function MathOcr() {
             if (!file) return;
             stop();
             setCrop(undefined);
-            setLatex(null);
+            setResult(null);
             setError('');
             setPicture({ name: file.name, url: URL.createObjectURL(file) });
         },
@@ -62,10 +62,14 @@ export function MathOcr() {
         const current = (worker.current ??= new Worker(new URL('../lib/ocr.worker.ts', import.meta.url), {
             type: 'module',
         }));
+        current.onerror = () => {
+            stop();
+            setError('The formula reader stopped. Try again or choose a different model.');
+        };
         current.onmessage = ({ data }: MessageEvent<ReadResponse>) => {
             if ('tokens' in data) return setStatus(`Reading, ${data.tokens} symbols so far`);
             setStatus('');
-            if ('latex' in data) setLatex(data.latex);
+            if ('latex' in data) setResult({ latex: data.latex, model, crop });
             else setError(data.error);
         };
         try {
@@ -98,7 +102,12 @@ export function MathOcr() {
             {picture && (
                 <div className="space-y-2">
                     <p className="text-sm text-gray-600">Drag a box around one formula, as close to it as you can.</p>
-                    <ReactCrop crop={crop} onChange={(_, percent) => setCrop(percent)} className="max-w-full">
+                    <ReactCrop
+                        disabled={busy}
+                        crop={crop}
+                        onChange={(_, percent) => setCrop(percent)}
+                        className="max-w-full"
+                    >
                         {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL */}
                         <img
                             ref={image}
@@ -119,7 +128,11 @@ export function MathOcr() {
                     id={modelSelect}
                     value={model}
                     disabled={busy}
-                    onChange={(event) => setModel(event.target.value as MathModelId)}
+                    onChange={(event) => {
+                        const next = MATH_MODEL_IDS.find((id) => id === event.target.value);
+                        if (next) setModel(next);
+                        setError('');
+                    }}
                     className="field min-h-11 w-full text-sm"
                 >
                     {MATH_MODEL_IDS.map((id) => {
@@ -154,7 +167,16 @@ export function MathOcr() {
                     {error}
                 </p>
             )}
-            {latex !== null && <FormulaResult latex={latex} onChange={setLatex} />}
+            {result && !busy && (
+                <div className="space-y-2">
+                    <p className="text-sm text-gray-600">
+                        {result.model !== model || result.crop !== crop || error
+                            ? `Previous result from ${MATH_MODELS[result.model].label}. Select Read formula to update it.`
+                            : `Result from ${MATH_MODELS[result.model].label}`}
+                    </p>
+                    <FormulaResult latex={result.latex} onChange={(latex) => setResult({ ...result, latex })} />
+                </div>
+            )}
         </div>
     );
 }

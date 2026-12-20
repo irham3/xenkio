@@ -49,10 +49,10 @@ function loadModel(): Promise<Model> {
         const [vocab, merges] = await Promise.all([fetchText(SKETCH.vocab.url), fetchText(SKETCH.merges.url)]);
         const tokenize = createClipTokenizer(JSON.parse(vocab) as Record<string, number>, merges);
         // One after another: each file is read whole into memory while its session is made.
-        const text = await gpuSession(ort, SKETCH.textEncoder.url);
-        const encoder = await gpuSession(ort, SKETCH.encoder.url);
-        const decoder = await gpuSession(ort, SKETCH.decoder.url);
-        const unet = await gpuSession(ort, SKETCH.unet.url);
+        const text = await gpuSession(ort, SKETCH.textEncoder);
+        const encoder = await gpuSession(ort, SKETCH.encoder);
+        const decoder = await gpuSession(ort, SKETCH.decoder);
+        const unet = await gpuSession(ort, SKETCH.unet);
         return { ort, tokenize, text, unet, encoder, decoder };
     })();
     modelPromise.catch(() => {

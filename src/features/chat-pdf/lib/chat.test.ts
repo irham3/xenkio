@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isScanned, passagesFrom, search } from './passages';
+import { checkedAnswer, isScanned, passagesFrom, search } from './passages';
 
 const vector = (x: number, y: number) => Float32Array.of(x, y);
 
@@ -21,6 +21,16 @@ describe('chat with PDF', () => {
 
         expect(search(passages, vectors, vector(0, 1), 0.3).map((match) => match.page)).toEqual([2]);
         expect(search(passages, vectors, vector(0, -1), 0.3)).toEqual([]);
+    });
+
+    it('shows only complete source sentences in exact quote mode', () => {
+        const matches = [{ page: 2, text: 'Launch is July 18. Anita owns the project.', score: 0.8 }];
+        expect(checkedAnswer('“Anita owns the project.”', matches, true)).toBe('Anita owns the project.');
+        expect(checkedAnswer('Anita', matches, true)).toBe(matches[0].text);
+        const missing = checkedAnswer('UNKNOWN', matches, true);
+        expect(missing).toContain('couldn’t find');
+        expect(checkedAnswer('Her favourite colour is red.', matches, true)).toBe(missing);
+        expect(checkedAnswer('Launch is July 1', matches, true)).toBe(missing);
     });
 
     it('tells a scanned file from a written one', () => {

@@ -34,7 +34,7 @@ export const EXTEND_MODELS: Record<ExtendModel, { label: string; hint: string; d
 
 const SD_REPO = 'jdp8/sd-inpainting-onnx-notune-fp16';
 const SD_REVISION = 'fb156fe97f17162b18a8c763d3a7851d5b5c9998';
-const sdFile = (path: string, bytes: number) => ({
+export const sdFile = (path: string, bytes: number) => ({
     url: `https://huggingface.co/${SD_REPO}/resolve/${SD_REVISION}/${path}`,
     bytes,
 });

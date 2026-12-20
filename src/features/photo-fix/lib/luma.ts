@@ -31,10 +31,37 @@ export function addBrightnessChange(input: Float32Array, grey: Float32Array, out
     return result;
 }
 
+export class UnstablePrediction extends Error {}
+
+// Even greyscale text and hard edges can make this model diverge. Check raw values
+// before conversion to bytes turns an invalid prediction into black and white noise.
+function plausible(source: Float32Array, prediction: Float32Array) {
+    if (prediction.length !== source.length) return false;
+    let change = 0;
+    for (let i = 0; i < prediction.length; i++) {
+        const delta = Math.abs(prediction[i] - source[i]);
+        if (!Number.isFinite(delta) || delta > 1) return false;
+        change += delta;
+    }
+    return change <= 0.15 * source.length;
+}
+
 /** Wraps a network so it only works on brightness. */
 export const onBrightness =
     (run: RunTile): RunTile =>
     async (input) => {
         const grey = toGrey(input);
-        return addBrightnessChange(input, grey, await run(grey));
+        const output = await run(grey);
+        if (plausible(grey, output)) return addBrightnessChange(input, grey, output);
+
+        // Text and flat colours can destabilize different tiles at different contrasts.
+        // Only apply the residual so the original brightness and colours stay intact.
+        for (const contrast of [0.12, 0.06]) {
+            const reduced = grey.map((value) => 0.45 + (value - 0.45) * contrast);
+            const retry = await run(reduced);
+            // Cap the gain on the last attempt to avoid magnifying small errors.
+            const restored = retry.map((value, i) => grey[i] + (value - reduced[i]) / 0.12);
+            if (plausible(grey, restored)) return addBrightnessChange(input, grey, restored);
+        }
+        throw new UnstablePrediction('Blur could not restore this image reliably. Try another photo or turn off Blur.');
     };

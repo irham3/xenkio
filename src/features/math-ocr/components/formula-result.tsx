@@ -6,12 +6,19 @@ import 'katex/dist/katex.min.css';
 import { Button } from '@/components/ui/button';
 import { useFlash } from '@/hooks/use-flash';
 
-const render = (latex: string, output: 'htmlAndMathml' | 'mathml') =>
-    katex.renderToString(latex, { displayMode: true, throwOnError: false, output, strict: false });
+function render(latex: string) {
+    if (!latex.trim()) return null;
+    try {
+        return katex.renderToString(latex, { displayMode: true, output: 'htmlAndMathml', strict: false });
+    } catch {
+        return null;
+    }
+}
 
 export function FormulaResult({ latex, onChange }: { latex: string; onChange: (latex: string) => void }) {
     const [copied, setCopied] = useFlash<string>();
-    const preview = useMemo(() => render(latex, 'htmlAndMathml'), [latex]);
+    const preview = useMemo(() => render(latex), [latex]);
+    const mathml = preview?.match(/<math[\s\S]*<\/math>/)?.[0];
 
     const copy = async (label: string, text: string) => {
         try {
@@ -36,7 +43,16 @@ export function FormulaResult({ latex, onChange }: { latex: string; onChange: (l
             </label>
             <div className="space-y-2">
                 <p className="text-sm font-semibold text-ink">Preview</p>
-                <div className="overflow-x-auto py-2 text-lg text-ink" dangerouslySetInnerHTML={{ __html: preview }} />
+                {preview ? (
+                    <div
+                        className="overflow-x-auto py-2 text-lg text-ink"
+                        dangerouslySetInnerHTML={{ __html: preview }}
+                    />
+                ) : (
+                    <p role="status" className="text-sm text-gray-600">
+                        Check the LaTeX. This formula can’t be previewed or copied as MathML yet.
+                    </p>
+                )}
             </div>
             <div className="flex flex-wrap items-center gap-2 lg:col-span-2">
                 <Button type="button" className="min-h-11" onClick={() => void copy('LaTeX', latex)}>
@@ -46,7 +62,10 @@ export function FormulaResult({ latex, onChange }: { latex: string; onChange: (l
                     type="button"
                     variant="outline"
                     className="min-h-11"
-                    onClick={() => void copy('MathML', /<math[\s\S]*<\/math>/.exec(render(latex, 'mathml'))?.[0] ?? '')}
+                    disabled={!mathml}
+                    onClick={() => {
+                        if (mathml) void copy('MathML', mathml);
+                    }}
                 >
                     Copy MathML
                 </Button>

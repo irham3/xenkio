@@ -25,11 +25,11 @@ const DEFAULTS: MeetingSettings = {
     language: DEFAULT_LANGUAGE,
     mic: true,
     call: false,
-    live: 'base',
+    live: 'none',
     final: 'small',
     notes: 'qwen3-0.6b',
     ollamaModel: '',
-    separateSpeakers: true,
+    separateSpeakers: false,
     speakers: 'auto',
 };
 
@@ -57,8 +57,7 @@ export function parseSettings(raw: string, gpu: GpuSupport | null): MeetingSetti
     // The smaller speech models are much weaker in Indonesian, so start with the best one that runs.
     if (!saved.final && gpu?.webgpu && settings.language.startsWith('id')) settings.final = 'large-v3-turbo';
     // A model that is no longer offered falls back to the default.
-    if (!['qwen3-0.6b', 'gemma3-1b', 'qwen3-4b', 'ollama', 'builtin'].includes(settings.notes))
-        settings.notes = DEFAULTS.notes;
+    if (!['qwen3-0.6b', 'qwen3-4b', 'ollama', 'builtin'].includes(settings.notes)) settings.notes = DEFAULTS.notes;
     return settings;
 }
 

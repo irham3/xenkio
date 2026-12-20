@@ -31,7 +31,17 @@ export interface Analysis {
 function cover(target: CanvasRenderingContext2D, frame: HTMLCanvasElement, faces: Region[], style: Cover): void {
     const size = { width: frame.width, height: frame.height };
     const regions = faces.map((face) => padRegion(face, style.padding, size.width, size.height));
-    applyAnonymization(target, frame, size, regions, style.mode, style.intensity, size.width, size.height);
+    const covered = applyAnonymization(
+        target,
+        frame,
+        size,
+        regions,
+        style.mode,
+        style.intensity,
+        size.width,
+        size.height,
+    );
+    if (covered !== regions.length) throw new Error('A face could not be covered. Try a smaller video.');
 }
 
 async function facesIn(frame: HTMLCanvasElement): Promise<Region[]> {

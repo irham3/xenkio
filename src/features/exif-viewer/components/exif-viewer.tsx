@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
-import exifr from 'exifr';
 import Image from 'next/image';
 import {
     UploadSimple,
@@ -52,7 +51,9 @@ const IMAGE_EXTENSION = /\.(jpe?g|tiff?|png|heic|heif|avif)$/i;
 const isExifData = (value: unknown): value is ExifData => typeof value === 'object' && value !== null;
 
 async function readExif(file: File): Promise<ExifData> {
-    const data: unknown = await exifr.parse(file, {
+    const data: unknown = await (
+        await import('exifr')
+    ).default.parse(file, {
         tiff: true,
         exif: true,
         gps: true,

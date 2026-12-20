@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
 import { ArrowCounterClockwise, DownloadSimple, UserFocus } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
@@ -84,7 +83,7 @@ export function VideoAnonymizer({ file, onReset }: { file: File; onReset: () => 
             // Faces do not move when the effect changes, so one search serves every render.
             analysisRef.current ??= await analyze(file, controller.signal, track('Finding faces'));
             if (!analysisRef.current.faces.some((faces) => faces.length > 0)) {
-                toast.info('No faces found in this video');
+                setError('No faces were detected. No video was exported. Try a clip with clearer faces.');
                 return;
             }
             track('Writing video')(0);
@@ -116,7 +115,9 @@ export function VideoAnonymizer({ file, onReset }: { file: File; onReset: () => 
             {!modelSaved && (
                 <div className="panel p-4">
                     <DownloadRows ids={['face']} />
-                    <p className="mt-2 text-xs text-gray-600">Videos need face detection. Download it to continue.</p>
+                    <p className="mt-2 text-xs text-gray-600">
+                        Videos need face detection. Download it under Models and engines above to continue.
+                    </p>
                 </div>
             )}
 
@@ -192,7 +193,11 @@ export function VideoAnonymizer({ file, onReset }: { file: File; onReset: () => 
                         </div>
                     </div>
 
-                    {error && <div className="bg-error-50 rounded-xl p-3 text-sm text-error-600">{error}</div>}
+                    {error && (
+                        <div role="alert" className="bg-error-50 rounded-xl p-3 text-sm text-error-600">
+                            {error}
+                        </div>
+                    )}
 
                     {progress ? (
                         <div className="panel p-4 space-y-3">
@@ -217,9 +222,11 @@ export function VideoAnonymizer({ file, onReset }: { file: File; onReset: () => 
                             Anonymize video
                         </Button>
                     )}
-                    <p className="text-xs text-gray-600 text-center">
-                        Every face found is covered. Watch the result before you share it.
-                    </p>
+                    {result && (
+                        <p className="text-xs text-gray-600 text-center">
+                            Watch the entire video before sharing. The detector can miss faces.
+                        </p>
+                    )}
                 </div>
             </div>
         </div>

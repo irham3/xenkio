@@ -414,11 +414,6 @@ export function SlowMotion() {
                             <FilmStrip weight="bold" aria-hidden />
                             {plan.kind === 'slow' ? 'Make slow motion' : 'Make it smooth'}
                         </Button>
-                        {!tool.modelReady && (
-                            <p className="text-sm text-gray-600">
-                                Download the model above first. It is saved for offline use.
-                            </p>
-                        )}
                     </div>
                 </section>
             )}

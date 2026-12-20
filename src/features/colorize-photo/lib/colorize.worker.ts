@@ -1,8 +1,9 @@
 // The newer runtime: on the older one this model runs at half the speed.
 import * as ort from 'onnxruntime-web-next/webgpu';
+import { readModel } from '@/lib/downloads/parts';
 import { COLOR_MODELS, MAX_PIXELS, MODEL_SIDE } from '../constants';
 import type { ColorModelId, Device, WorkerRequest, WorkerResponse } from '../types';
-import { addColour, greyInput, type Colours } from './lab';
+import { addColour, faintLimits, greyInput, type Colours } from './lab';
 
 // Minimal WebGPU surface; the project does not ship @webgpu/types.
 interface GpuNavigator {
@@ -46,26 +47,9 @@ async function download(model: ColorModelId, id: number): Promise<Uint8Array> {
     const controller = new AbortController();
     downloads.set(id, controller);
     try {
-        const response = await fetch(url, { signal: controller.signal });
-        if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
-        const total = Number(response.headers.get('content-length')) || expected;
-        const reader = response.body.getReader();
-        const parts: Uint8Array[] = [];
-        let loaded = 0;
-        for (;;) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            parts.push(value);
-            loaded += value.length;
-            post({ type: 'download', id, loaded, total });
-        }
-        const file = new Uint8Array(loaded);
-        let offset = 0;
-        for (const part of parts) {
-            file.set(part, offset);
-            offset += part.length;
-        }
-        return file;
+        return await readModel(url, expected, controller.signal, (loaded) =>
+            post({ type: 'download', id, loaded, total: expected }),
+        );
     } catch (error) {
         if (controller.signal.aborted) throw new Cancelled();
         throw new DownloadFailed(`Could not load the ${label} model. Download it again and retry.`, { cause: error });
@@ -142,7 +126,12 @@ async function guessOn(device: Device, picture: Picture, model: ColorModelId, id
     const created = await session(model, device, id);
     const input = new ort.Tensor('float32', greyInput(picture.small), [1, 3, MODEL_SIDE, MODEL_SIDE]);
     const output = await created.run({ [created.inputNames[0]]: input });
-    return { ab: output[created.outputNames[0]].data as Float32Array, side: MODEL_SIDE };
+    return {
+        ab: output[created.outputNames[0]].data as Float32Array,
+        faint: faintLimits(picture.small, MODEL_SIDE, COLOR_MODELS[model].taming.faint),
+        taming: COLOR_MODELS[model].taming,
+        side: MODEL_SIDE,
+    };
 }
 
 const isStop = (error: unknown) => error instanceof Cancelled || error instanceof DownloadFailed;

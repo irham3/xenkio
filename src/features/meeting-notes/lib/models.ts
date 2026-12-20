@@ -33,7 +33,6 @@ export const MEETING_REPOS = {
     turbo: 'onnx-community/whisper-large-v3-turbo',
     voice: 'onnx-community/wespeaker-voxceleb-resnet34-LM',
     qwen: 'onnx-community/Qwen3-0.6B-ONNX',
-    gemma: 'onnx-community/gemma-3-1b-it-ONNX',
     qwenLarge: 'onnx-community/Qwen3-4B-Instruct-2507-ONNX',
 };
 
@@ -101,14 +100,6 @@ export function summaryModels(gpu: GpuSupport): ModelOption[] {
             supported: gpu.webgpu,
             spec: { kind: 'llm', repo: MEETING_REPOS.qwen, device: 'webgpu', dtype: gpu.f16 ? 'q4f16' : 'q4' },
             downloadId: 'notes-qwen',
-        },
-        {
-            id: 'gemma3-1b',
-            label: 'Balanced',
-            detail: 'Better Indonesian, but needs plenty of memory.',
-            supported: gpu.webgpu,
-            spec: { kind: 'llm', repo: MEETING_REPOS.gemma, device: 'webgpu', dtype: 'q4' },
-            downloadId: 'notes-gemma',
         },
         {
             id: 'qwen3-4b',

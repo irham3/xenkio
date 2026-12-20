@@ -54,6 +54,7 @@ export default function MeetingNotesClient() {
                     notes={models?.notes ?? null}
                     callSupported={callSupported}
                     missingIds={recordIds.filter(isMissing)}
+                    fileMissingIds={models ? idsFor('file').filter(isMissing) : []}
                     builtin={builtin}
                     notesDownloadId={notesModel && isMissing(notesModel.downloadId) ? notesModel.downloadId : undefined}
                     canRecord={saved('record')}

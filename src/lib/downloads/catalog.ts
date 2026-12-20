@@ -10,16 +10,27 @@ import { TRANSLATION_MODELS } from '@/features/translator/models';
 import { NAME_MODELS, type NameModel } from '@/features/pii-scrubber/models';
 import { CUT_MODELS, type CutModelId } from '@/features/click-to-cut/lib/models';
 import { BG_MODELS } from '@/features/background-remover/constants';
+import { HARMONIZE_MODEL } from '@/features/photo-compositor/constants';
 import type { BgModelId } from '@/features/background-remover/types';
 import { YUNET_URL } from '@/features/face-anonymizer/lib/model';
+import {
+    FACE_MESH_DOWNLOAD,
+    FACE_MESH_MODEL_BYTES,
+    FACE_MESH_MODEL_URL,
+    FACE_MESH_WASM_DIR,
+    FACE_MESH_WASM_FILES,
+} from '@/lib/face-landmarks/landmarker';
+import { OPEN_EYES_DOWNLOAD, OPEN_EYES_MODELS } from '@/features/fix-closed-eyes/lib/open-eyes/models';
 import { UPSCALE_MODELS } from '@/features/image-upscaler/constants';
 import type { UpscaleModelId } from '@/features/image-upscaler/types';
+import { modelDownloads, type FileRange } from './parts';
 import { FIX_ORDER, FIXES } from '@/features/photo-fix/constants';
 import { COLOR_CHOICES, COLOR_MODELS } from '@/features/colorize-photo/constants';
 import type { ColorModelId } from '@/features/colorize-photo/types';
 import type { FixId } from '@/features/photo-fix/types';
 import { ERASE_MODELS } from '@/features/object-eraser/constants';
 import { DIFFUSION, EXTEND_MODELS } from '@/features/extend-photo/constants';
+import { SKETCH, SKETCH_DOWNLOAD_ID } from '@/features/sketch-to-image/constants';
 import type { EraseModelId } from '@/features/object-eraser/types';
 import { MEETING_REPOS } from '@/features/meeting-notes/lib/models';
 import { KOKORO_MODELS, KOKORO_REPO, KOKORO_VOICES, type KokoroSize } from '@/features/text-to-speech/kokoro';
@@ -54,6 +65,7 @@ export interface DownloadFile {
     bytes: number;
     /** A second host for the same bytes, tried when the first fails. Saved under `url`. */
     mirror?: string;
+    range?: FileRange;
 }
 
 /** What this browser can run; model weights and engine builds are picked from it. */
@@ -241,11 +253,28 @@ const extendBest: DownloadItem = {
     group: 'Pictures',
     unavailable: needsWebGpu,
     files: () => [
-        DIFFUSION.unet,
+        ...modelDownloads(DIFFUSION.unet.url, DIFFUSION.unet.bytes),
         DIFFUSION.encoder,
         DIFFUSION.decoder,
         DIFFUSION.prompt,
         DIFFUSION.negativePrompt,
+        ...ORT_RUNTIME,
+    ],
+};
+
+const sketchToImage: DownloadItem = {
+    id: SKETCH_DOWNLOAD_ID,
+    name: 'Sketch to image model',
+    purpose: 'Stable Diffusion Inpainting with its text encoder: turns a drawing and a description into a picture',
+    group: 'Pictures',
+    unavailable: needsWebGpu,
+    files: () => [
+        ...modelDownloads(SKETCH.unet.url, SKETCH.unet.bytes),
+        SKETCH.encoder,
+        SKETCH.decoder,
+        SKETCH.textEncoder,
+        SKETCH.vocab,
+        SKETCH.merges,
         ...ORT_RUNTIME,
     ],
 };
@@ -268,7 +297,7 @@ const photoFix = (fixId: FixId): DownloadItem => {
         name: `${fix.label} photo fix model`,
         purpose: fix.hint,
         group: 'Pictures',
-        files: () => [{ url: fix.url, bytes: fix.bytes }, ...MUSIC_RUNTIME],
+        files: () => [...modelDownloads(fix.url, fix.bytes), ...MUSIC_RUNTIME],
     };
 };
 
@@ -279,7 +308,7 @@ const colorize = (modelId: ColorModelId): DownloadItem => {
         name: `${model.label} colouring model`,
         purpose: model.hint,
         group: 'Pictures',
-        files: () => [{ url: model.url, bytes: model.bytes }, ...MUSIC_RUNTIME],
+        files: () => [...modelDownloads(model.url, model.bytes), ...MUSIC_RUNTIME],
     };
 };
 
@@ -440,8 +469,8 @@ const MEETING_DOWNLOADS: DownloadItem[] = [
     },
     {
         id: 'notes-qwen',
-        name: 'Light notes model',
-        purpose: 'Qwen3 0.6B: writes short meeting notes',
+        name: 'Light text model',
+        purpose: 'Qwen3 0.6B: short meeting notes and Writing Assist',
         group: 'Documents and data',
         unavailable: needsWebGpu,
         files: (device) =>
@@ -454,25 +483,9 @@ const MEETING_DOWNLOADS: DownloadItem[] = [
             ]),
     },
     {
-        id: 'notes-gemma',
-        name: 'Balanced notes model',
-        purpose: 'Gemma 3 1B: meeting notes, better Indonesian',
-        group: 'Documents and data',
-        unavailable: needsWebGpu,
-        files: () =>
-            modelFiles(MEETING_REPOS.gemma, [
-                ['config.json', 1_975],
-                ['generation_config.json', 244],
-                ['tokenizer_config.json', 2_327],
-                ['tokenizer.json', 20_323_013],
-                ['onnx/model_q4.onnx', 347_363],
-                ['onnx/model_q4.onnx_data', 859_106_816],
-            ]),
-    },
-    {
         id: 'notes-qwen-large',
-        name: 'Best notes model',
-        purpose: 'Qwen3 4B: the most reliable meeting notes, needs a recent GPU',
+        name: 'Best text model',
+        purpose: 'Qwen3 4B: the most reliable notes and rewrites, needs a recent GPU',
         group: 'Documents and data',
         unavailable: (device) => (device.gpu && device.f16 ? null : 'Needs a recent GPU with WebGPU'),
         files: () =>
@@ -592,7 +605,15 @@ export const DOWNLOADS: DownloadItem[] = [
     upscale('faithful'),
     erase('best'),
     erase('quick'),
+    {
+        id: HARMONIZE_MODEL.downloadId,
+        name: `${HARMONIZE_MODEL.label} model`,
+        purpose: HARMONIZE_MODEL.hint,
+        group: 'Pictures',
+        files: () => [{ url: HARMONIZE_MODEL.url, bytes: HARMONIZE_MODEL.bytes }, ...ORT_RUNTIME],
+    },
     extendBest,
+    sketchToImage,
     ...FIX_ORDER.map(photoFix),
     ...COLOR_CHOICES.map(colorize),
     {
@@ -601,6 +622,23 @@ export const DOWNLOADS: DownloadItem[] = [
         purpose: 'Finds the faces to blur',
         group: 'Pictures',
         files: () => [{ url: YUNET_URL, bytes: 232_589 }, ...ORT_RUNTIME],
+    },
+    {
+        id: FACE_MESH_DOWNLOAD,
+        name: 'Face points (MediaPipe)',
+        purpose: 'Finds the eyes, brows and lips of each face',
+        group: 'Pictures',
+        files: () => [
+            { url: FACE_MESH_MODEL_URL, bytes: FACE_MESH_MODEL_BYTES },
+            ...vendor(FACE_MESH_WASM_DIR.replace('/vendor/', ''), FACE_MESH_WASM_FILES),
+        ],
+    },
+    {
+        id: OPEN_EYES_DOWNLOAD,
+        name: 'Eye opening model (LivePortrait)',
+        purpose: 'Opens closed eyes from one photo, with no second shot',
+        group: 'Pictures',
+        files: () => [...Object.values(OPEN_EYES_MODELS), ...MUSIC_RUNTIME],
     },
     {
         id: 'mozjpeg',

@@ -69,6 +69,14 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Line d="M8 24H12M36 24H40M24 8V12M24 36V40" w={2.4} o={0.8} />
         </>
     ),
+    'sketch-to-image': () => (
+        <>
+            <Box x={6} y={8} w={36} h={32} rx={4} o={0.35} />
+            <Hills x={9} y={22} w={22} h={15} o={0.55} />
+            <Line d="M27 37L40 14" w={2.6} />
+            <Shape d="M38 12L42 14L41 18L38 16Z" />
+        </>
+    ),
     'move-object': () => (
         <>
             <Box x={6} y={8} w={36} h={32} rx={4} o={0.35} />
@@ -339,6 +347,25 @@ export const mediaImageGlyphs: Record<string, Glyph> = {
             <Shape d="M10 8H24V40H10C7.8 40 6 38.2 6 36V12C6 9.8 7.8 8 10 8Z" />
             <Hills x={8} y={26} w={15} h={11} c={k} />
             <Dot x={33} y={18} r={4} o={0.7} />
+        </>
+    ),
+    'face-expression': (k) => (
+        <>
+            <Dot x={24} y={24} r={18} o={0.3} />
+            <Dot x={17} y={20} r={2.6} c={k} />
+            <Dot x={31} y={20} r={2.6} c={k} />
+            <Line d="M15 28C19 34 29 34 33 28" w={3.4} />
+            <Line d="M13 13L20 11M35 13L28 11" w={2.6} o={0.7} />
+        </>
+    ),
+    'fix-closed-eyes': (k) => (
+        <>
+            <Box x={4} y={10} w={19} h={28} rx={4} o={0.3} />
+            <Box x={25} y={10} w={19} h={28} rx={4} />
+            <Line d="M9 22C11 24 15 24 17 22" w={2.6} />
+            <Ring x={34.5} y={21} r={4} w={2.4} c={k} />
+            <Dot x={34.5} y={21} r={1.6} c={k} />
+            <Line d="M10 31H17M30 31H39" w={2.6} o={0.6} />
         </>
     ),
     'screen-recorder': (k) => (

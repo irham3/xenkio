@@ -1,4 +1,4 @@
-import type { InferenceSession, Tensor } from 'onnxruntime-web';
+import type { InferenceSession } from 'onnxruntime-web';
 import { DIFFUSION } from '../constants';
 import type { DiffusionRequest, WorkerResponse } from '../types';
 import {
@@ -13,30 +13,12 @@ import {
     modelPixels,
     VAE_SCALE,
 } from './diffusion';
-
-type Ort = typeof import('onnxruntime-web');
-
-// Minimal WebGPU surface; the project does not ship @webgpu/types.
-interface GpuNavigator {
-    gpu?: { requestAdapter(): Promise<object | null> };
-}
+import { floats, gpuSession, loadOrt, requireWebGpu, workerMessage, type Ort } from './sd-runtime';
 
 const post = (message: WorkerResponse, transfer: Transferable[] = []) => self.postMessage(message, { transfer });
 
 /** The prompt embeddings: 77 tokens of 768 values from the model's text encoder, run once ahead of time. */
 const EMBEDDING = 77 * 768;
-
-// This model needs the older runtime: on 1.31 its WebGPU first layer ignores every input channel past the fourth,
-// so the mask and the picture never reach the model and it draws noise.
-let ortPromise: Promise<Ort> | null = null;
-function loadOrt(): Promise<Ort> {
-    ortPromise ??= import('onnxruntime-web').then((ort) => {
-        ort.env.wasm.wasmPaths = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ort.env.versions.web}/dist/`;
-        ort.env.logLevel = 'error';
-        return ort;
-    });
-    return ortPromise;
-}
 
 async function embedding(url: string): Promise<Float32Array> {
     const response = await fetch(url);
@@ -58,21 +40,12 @@ interface Model {
 let modelPromise: Promise<Model> | null = null;
 function loadModel(): Promise<Model> {
     modelPromise ??= (async () => {
-        const nav: WorkerNavigator & GpuNavigator = navigator;
-        if (!(await nav.gpu?.requestAdapter().catch(() => null))) {
-            throw new Error('The Best model needs a browser with WebGPU. Use Quick here.');
-        }
+        await requireWebGpu('The Best model needs a browser with WebGPU. Use Quick here.');
         const ort = await loadOrt();
-        const create = (url: string) =>
-            ort.InferenceSession.create(url, {
-                executionProviders: ['webgpu'],
-                graphOptimizationLevel: 'all',
-                logSeverityLevel: 3,
-            });
         // One after another: each file is read whole into memory while its session is made.
-        const encoder = await create(DIFFUSION.encoder.url);
-        const decoder = await create(DIFFUSION.decoder.url);
-        const unet = await create(DIFFUSION.unet.url);
+        const encoder = await gpuSession(ort, DIFFUSION.encoder);
+        const decoder = await gpuSession(ort, DIFFUSION.decoder);
+        const unet = await gpuSession(ort, DIFFUSION.unet);
         const [prompt, negative] = await Promise.all([
             embedding(DIFFUSION.prompt.url),
             embedding(DIFFUSION.negativePrompt.url),
@@ -87,12 +60,6 @@ function loadModel(): Promise<Model> {
     });
     return modelPromise;
 }
-
-const floats = (tensor: Tensor) => {
-    const { data } = tensor;
-    if (data instanceof Float32Array) return data;
-    throw new Error('The model answered in an unexpected format.');
-};
 
 /** How much the soft start is shrunk before it is enlarged again; the enlarging is what blurs it. */
 const SOFT_SHRINK = 16;
@@ -180,14 +147,11 @@ async function diffuse({ id, frame, seed }: DiffusionRequest) {
 self.onmessage = ({ data }: MessageEvent<DiffusionRequest>) => {
     diffuse(data)
         .then((pixels) => post({ type: 'done', id: data.id, pixels: pixels.buffer }, [pixels.buffer]))
-        .catch((error: unknown) => {
-            const message = error instanceof Error ? error.message : 'Drawing failed in this browser.';
+        .catch((error: unknown) =>
             post({
                 type: 'error',
                 id: data.id,
-                message: /memory|allocate|bad_alloc/i.test(message)
-                    ? 'The graphics card ran out of memory. Close other tabs, or use Quick.'
-                    : message,
-            });
-        });
+                message: workerMessage(error, 'Drawing failed in this browser.', ', or use Quick'),
+            }),
+        );
 };

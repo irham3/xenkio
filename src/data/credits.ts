@@ -32,12 +32,6 @@ const python = (name: string, licence: string): Credit => ({
     url: `https://pypi.org/project/${name}/`,
 });
 
-const GEMMA_TERMS = 'https://ai.google.dev/gemma/terms';
-export const GEMMA_LINKS = {
-    terms: GEMMA_TERMS,
-    prohibitedUse: 'https://ai.google.dev/gemma/prohibited_use_policy',
-};
-
 export const BUILTIN_AI_POLICY = 'https://policies.google.com/terms/generative-ai/use-policy';
 
 const MODELS: Credit[] = [
@@ -67,12 +61,6 @@ const MODELS: Credit[] = [
     { name: 'Whisper base and small (OpenAI), ONNX', licence: 'Apache-2.0', url: hf('openai/whisper-base') },
     { name: 'Whisper large v3 turbo (OpenAI), ONNX', licence: 'MIT', url: hf('openai/whisper-large-v3-turbo') },
     { name: 'Qwen3 0.6B and 4B (Alibaba Qwen team), ONNX', licence: 'Apache-2.0', url: hf('Qwen/Qwen3-0.6B') },
-    {
-        name: 'Gemma 3 1B (Google), ONNX',
-        licence: 'Gemma Terms of Use',
-        url: GEMMA_TERMS,
-        also: { label: 'Prohibited Use Policy', url: GEMMA_LINKS.prohibitedUse },
-    },
     {
         name: 'Gemini Nano, Chrome built-in AI (Google)',
         licence: 'Generative AI Prohibited Uses Policy',
@@ -105,7 +93,7 @@ const MODELS: Credit[] = [
         name: 'Stable Diffusion Inpainting (Runway and Stability AI), ONNX',
         licence: 'CreativeML OpenRAIL-M',
         url: hf('stable-diffusion-v1-5/stable-diffusion-inpainting'),
-        note: 'Modified: the 16-bit ONNX export by jdp8. Its prompt is encoded once ahead of time with the model’s CLIP ViT-L/14 text encoder (OpenAI, MIT). The licence forbids unlawful, harmful, harassing, defamatory and deceptive uses; its full list of restrictions applies to everyone who uses the model.',
+        note: 'Modified: the 16-bit ONNX export by jdp8, with its CLIP ViT-L/14 text encoder (OpenAI, MIT) and tokenizer. AI Extend Photo uses a prompt encoded once ahead of time; AI Sketch to Image downloads the text encoder to read your description. The licence forbids unlawful, harmful, harassing, defamatory and deceptive uses; its full list of restrictions applies to everyone who uses the model.',
         also: { label: 'Licence text', url: 'https://huggingface.co/spaces/CompVis/stable-diffusion-license' },
     },
     {
@@ -132,8 +120,15 @@ const MODELS: Credit[] = [
         name: 'DDColor (piddnad and others), ONNX',
         licence: 'Apache-2.0',
         url: gh('piddnad/DDColor'),
-        note: 'Modified: the published DDColor-T and DDColor-L weights exported to 16-bit ONNX for WebGPU, with normalisation kept at 32-bit. Trained on ImageNet.',
+        note: 'Modified: the published DDColor-T, DDColor-L (paper) and DDColor-L (artistic) weights exported to 16-bit ONNX for WebGPU, with normalisation kept at 32-bit. Trained on ImageNet; the artistic weights also on private data with many artistic images.',
         also: { label: 'DDColor (ICCV 2023)', url: 'https://arxiv.org/abs/2212.11613' },
+    },
+    {
+        name: 'LivePortrait (Kuaishou Visual Generation and Interaction Center), ONNX',
+        licence: 'MIT',
+        url: gh('KlingAIResearch/LivePortrait'),
+        note: "Modified: the FasterLivePortrait ONNX exports by warmshao (MIT), with the warper's 5D GridSample rewritten as 4D for WebGPU and the warper and motion models stored as 16-bit. The InsightFace models LivePortrait uses are not included.",
+        also: { label: 'FasterLivePortrait ONNX', url: hf('warmshao/FasterLivePortrait') },
     },
     { name: 'YuNet (Shiqi Yu, OpenCV Zoo)', licence: 'MIT', url: hf('opencv/face_detection_yunet') },
     {
@@ -191,6 +186,11 @@ const MODELS: Credit[] = [
         name: 'Mel-Band RoFormer Duality student (musetric, distilled from Aname-Tommy)',
         licence: 'Apache-2.0',
         url: hf('musetric/mel-band-roformer-duality-student-onnx'),
+    },
+    {
+        name: 'MediaPipe Face Landmarker (Google)',
+        licence: 'Apache-2.0',
+        url: 'https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker',
     },
     {
         name: 'MediaPipe Handpose (Google)',
@@ -358,6 +358,7 @@ const LIBRARIES: Credit[] = [
     npm('@jsquash/jpeg', 'Apache-2.0'),
     npm('@jsquash/jxl', 'Apache-2.0'),
     npm('@mediapipe/hands', 'Apache-2.0'),
+    npm('@mediapipe/tasks-vision', 'Apache-2.0'),
     npm('@noble/ciphers', 'MIT'),
     npm('@noble/hashes', 'MIT'),
     npm('@pdf-lib/fontkit', 'MIT'),

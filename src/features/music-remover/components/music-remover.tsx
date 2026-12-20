@@ -7,7 +7,7 @@ import {
     MusicNote,
     Play,
     Scissors,
-    Sparkle,
+    Waveform,
     Trash,
     UploadSimple,
     X,
@@ -265,7 +265,10 @@ export function MusicRemover() {
                 </div>
 
                 <DownloadRows
-                    ids={[...MODEL_LIST.map((spec) => musicDownloadId(spec.id)), 'ffmpeg']}
+                    ids={[
+                        musicDownloadId(modelId),
+                        ...(queue.some((item) => isVideoFile(item.file) || item.status === 'error') ? ['ffmpeg'] : []),
+                    ]}
                     compact
                     className="border-t border-dashed border-gray-200 pt-4"
                 />
@@ -355,7 +358,7 @@ export function MusicRemover() {
                         disabled={queue.length === 0 || isProcessing || !trimValidation.valid || !modelReady}
                         onClick={() => void startProcessing(false)}
                     >
-                        <Sparkle className="mr-2 size-4" weight="bold" />
+                        <Waveform className="mr-2 size-4" weight="bold" />
                         {isProcessing
                             ? 'Processing...'
                             : queue.length > 1
@@ -387,9 +390,6 @@ export function MusicRemover() {
                         </Button>
                     )}
                 </div>
-                {!modelReady && (
-                    <p className="text-sm text-gray-600">Download the {selectedModel.label} model above first.</p>
-                )}
 
                 {/* Progress Bar */}
                 {(isProcessing || statusText || errorText) && (

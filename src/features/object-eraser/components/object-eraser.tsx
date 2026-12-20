@@ -430,7 +430,7 @@ export function ObjectEraser() {
                                 : eraser.hasErased
                                   ? 'Paint again to touch up what is left.'
                                   : 'Paint, box or lasso what you want gone.'}{' '}
-                            {!eraser.modelReady && `Download the ${ERASE_MODELS[model].label} model below first.`}
+                            {!eraser.modelReady && `Download the ${ERASE_MODELS[model].label} model to start.`}
                         </p>
                         <details className="border-t border-dashed border-gray-200 pt-2">
                             <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink">
@@ -460,7 +460,7 @@ export function ObjectEraser() {
                             </fieldset>
                         </details>
                         <DownloadRows
-                            ids={Object.keys(ERASE_MODELS).map((id) => `erase-${id}`)}
+                            ids={[`erase-${model}`]}
                             compact
                             className="border-t border-dashed border-gray-200 pt-4"
                         />

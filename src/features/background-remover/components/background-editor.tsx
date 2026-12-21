@@ -43,7 +43,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
         zoom,
         handleZoomIn,
         handleZoomOut,
-        handleWheel,
+        handleFitZoom,
         canvasDims,
         scaleFactor,
         cursorPos,
@@ -92,30 +92,29 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                 {/* Canvas Container */}
                 <div
                     ref={containerRef}
-                    className="flex-1 overflow-auto flex items-center justify-center p-4 sm:p-8 theme-fixed bg-ink relative"
-                    onWheel={handleWheel}
+                    className="flex-1 overflow-auto flex p-4 sm:p-8 theme-fixed bg-ink relative"
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                     style={{ cursor: activeTab !== 'manual' ? 'default' : tool === 'smart' ? 'crosshair' : 'none' }}
                 >
-                    {/* Checkerboard Level 0 */}
-                    <div
-                        className="absolute inset-0 opacity-20 pointer-events-none z-0"
-                        style={{
-                            backgroundImage: `linear-gradient(45deg, #808080 25%, transparent 25%), linear-gradient(-45deg, #808080 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #808080 75%), linear-gradient(-45deg, transparent 75%, #808080 75%)`,
-                            backgroundSize: '20px 20px',
-                            backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
-                        }}
-                    />
-
                     {/* Canvas Wrapper for Stacking */}
                     <div
-                        className="relative z-10 shadow-medium border border-white/10"
+                        className="relative z-10 m-auto shrink-0 shadow-medium border border-white/10"
                         style={{
                             width: canvasDims ? canvasDims.width * zoom : 'auto',
                             height: canvasDims ? canvasDims.height * zoom : 'auto',
                         }}
                     >
+                        {/* 0. Checkerboard */}
+                        <div
+                            className="absolute inset-0 opacity-20 pointer-events-none z-0"
+                            style={{
+                                backgroundImage: `linear-gradient(45deg, #808080 25%, transparent 25%), linear-gradient(-45deg, #808080 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #808080 75%), linear-gradient(-45deg, transparent 75%, #808080 75%)`,
+                                backgroundSize: '20px 20px',
+                                backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
+                            }}
+                        />
+
                         {/* 1. Dynamic Background Layer */}
                         <div className="absolute inset-0 z-0 bg-contain bg-center bg-no-repeat" style={bgStyle} />
 
@@ -156,7 +155,12 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                         activeTab === 'manual' && tool === 'smart' && 'sm:pl-36',
                     )}
                 >
-                    <ZoomControl zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} />
+                    <ZoomControl
+                        zoom={zoom}
+                        onZoomIn={handleZoomIn}
+                        onZoomOut={handleZoomOut}
+                        onFitZoom={handleFitZoom}
+                    />
 
                     {activeTab === 'manual' ? (
                         <ManualControls

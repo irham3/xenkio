@@ -4,8 +4,10 @@ import { drawBackground, getBgStyle } from '../lib/compose';
 import type { BackgroundType } from '../types';
 import { useEditHistory } from './use-edit-history';
 
-const MIN_ZOOM = 0.5;
-const MAX_ZOOM = 3.0;
+const MIN_ZOOM = 0.1;
+const MAX_ZOOM = 5.0;
+
+const clampZoom = (value: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(value.toFixed(2))));
 
 interface Options {
     originalUrl: string;
@@ -46,6 +48,8 @@ export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options)
 
     // Zoom & Pan
     const [zoom, setZoom] = useState(1);
+    const fitZoomRef = useRef(1);
+    const lastPointRef = useRef<{ x: number; y: number } | null>(null);
 
     // Images & State
     const [originalImage, setOriginalImage] = useState<HTMLImageElement | null>(null);
@@ -97,8 +101,9 @@ export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options)
                     const availableH = container.clientHeight - padding;
                     const scaleW = availableW / imgResult.naturalWidth;
                     const scaleH = availableH / imgResult.naturalHeight;
-                    const fitScale = Math.min(scaleW, scaleH, 1);
-                    setZoom(parseFloat(fitScale.toFixed(2)));
+                    const fitScale = clampZoom(Math.min(scaleW, scaleH, 1));
+                    fitZoomRef.current = fitScale;
+                    setZoom(fitScale);
                 }
             },
         );
@@ -132,24 +137,35 @@ export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options)
         }
     }, [bgType, bgValue]);
 
-    // Main interaction Logic
-    const handleZoomIn = () => setZoom((prev) => Math.min(MAX_ZOOM, prev + 0.25));
-    const handleZoomOut = () => setZoom((prev) => Math.max(MIN_ZOOM, prev - 0.25));
+    // Intercept Ctrl/Cmd + wheel (and trackpad pinch) as non-passive so the browser page does not zoom.
+    useEffect(() => {
+        const container = containerRef.current;
+        if (!container) return;
 
-    const handleWheel = (e: React.WheelEvent) => {
-        if (e.ctrlKey) {
+        const onWheel = (e: WheelEvent) => {
+            if (!e.ctrlKey && !e.metaKey) return;
             e.preventDefault();
             const delta = e.deltaY > 0 ? -0.1 : 0.1;
-            setZoom((prev) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, prev + delta)));
-        }
-    };
+            setZoom((prev) => clampZoom(prev + delta));
+        };
+
+        container.addEventListener('wheel', onWheel, { passive: false });
+        return () => container.removeEventListener('wheel', onWheel);
+    }, []);
+
+    // Main interaction Logic
+    const handleZoomIn = () => setZoom((prev) => clampZoom(prev + 0.25));
+    const handleZoomOut = () => setZoom((prev) => clampZoom(prev - 0.25));
+    const handleFitZoom = () => setZoom(fitZoomRef.current);
 
     const getCanvasPoint = (e: React.MouseEvent | React.TouchEvent) => {
         const canvas = canvasRef.current;
         if (!canvas) return { x: 0, y: 0 };
         const rect = canvas.getBoundingClientRect();
-        let clientX, clientY;
+        let clientX = 0;
+        let clientY = 0;
         if ('touches' in e) {
+            if (e.touches.length === 0) return { x: 0, y: 0 };
             clientX = e.touches[0].clientX;
             clientY = e.touches[0].clientY;
         } else {
@@ -162,28 +178,63 @@ export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options)
         };
     };
 
-    const draw = (e: React.MouseEvent | React.TouchEvent) => {
-        if (!isDrawing || !originalImage || !canvasRef.current || activeTab !== 'manual') return;
+    const paintStroke = (from: { x: number; y: number }, to: { x: number; y: number }) => {
+        if (!originalImage || !canvasRef.current) return;
         const ctx = canvasRef.current.getContext('2d', { willReadFrequently: true });
         if (!ctx) return;
 
-        const { x, y } = getCanvasPoint(e);
         const scaleFactor = Math.max(canvasDims?.width || 1000, canvasDims?.height || 1000) / 1000;
-        const radius = (brushSize[0] * scaleFactor) / 2;
+        const diameter = brushSize[0] * scaleFactor;
 
         ctx.save();
         ctx.beginPath();
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = diameter;
 
-        if (mode === 'erase') {
-            ctx.globalCompositeOperation = 'destination-out';
-            ctx.fill();
+        if (from.x === to.x && from.y === to.y) {
+            ctx.arc(to.x, to.y, diameter / 2, 0, Math.PI * 2);
+            if (mode === 'erase') {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.fill();
+            } else {
+                ctx.clip();
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.drawImage(originalImage, 0, 0);
+            }
         } else {
-            ctx.clip();
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.drawImage(originalImage, 0, 0);
+            ctx.moveTo(from.x, from.y);
+            ctx.lineTo(to.x, to.y);
+            if (mode === 'erase') {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.stroke();
+            } else {
+                // Draw the restored stroke onto a temporary mask or clip along interpolated steps.
+                const dist = Math.hypot(to.x - from.x, to.y - from.y);
+                const step = Math.max(1, diameter / 4);
+                const steps = Math.ceil(dist / step);
+                ctx.beginPath();
+                for (let i = 0; i <= steps; i++) {
+                    const t = i / steps;
+                    const px = from.x + (to.x - from.x) * t;
+                    const py = from.y + (to.y - from.y) * t;
+                    ctx.moveTo(px + diameter / 2, py);
+                    ctx.arc(px, py, diameter / 2, 0, Math.PI * 2);
+                }
+                ctx.clip();
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.drawImage(originalImage, 0, 0);
+            }
         }
         ctx.restore();
+    };
+
+    const draw = (e: React.MouseEvent | React.TouchEvent) => {
+        if (!isDrawing || !originalImage || !canvasRef.current || activeTab !== 'manual') return;
+        const point = getCanvasPoint(e);
+        const from = lastPointRef.current ?? point;
+        paintStroke(from, point);
+        lastPointRef.current = point;
     };
 
     const getOriginalPixels = () => {
@@ -244,15 +295,18 @@ export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options)
 
     const startDrawing = (e: React.MouseEvent | React.TouchEvent) => {
         if (activeTab !== 'manual') return;
+        const point = getCanvasPoint(e);
         if (tool === 'smart') {
-            updateSelection(getCanvasPoint(e), tolerance[0], connected);
+            updateSelection(point, tolerance[0], connected);
             return;
         }
         setIsDrawing(true);
-        draw(e);
+        lastPointRef.current = point;
+        paintStroke(point, point);
     };
 
     const stopDrawing = () => {
+        lastPointRef.current = null;
         if (isDrawing) {
             setIsDrawing(false);
             pushHistory();
@@ -340,7 +394,7 @@ export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options)
         zoom,
         handleZoomIn,
         handleZoomOut,
-        handleWheel,
+        handleFitZoom,
         canvasDims,
         scaleFactor,
         cursorPos,

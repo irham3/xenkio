@@ -19,7 +19,6 @@ const CLOUDS = [
 const PAPER = [
     { src: '/art/paper-back.svg', depth: 70 },
     { src: '/art/paper-mid.svg', depth: 36 },
-    { src: '/art/paper-front.svg', depth: 0 },
 ];
 
 export function HeroScene() {
@@ -87,10 +86,15 @@ export function HeroScene() {
                         src={layer.src}
                         alt=""
                         data-depth={layer.depth}
-                        className="h-56 w-full object-cover object-bottom sm:h-80"
+                        className="h-56 w-full object-cover object-bottom sm:h-80 dark:brightness-[0.36] dark:saturate-125"
                     />
                 </picture>
             ))}
+            {/* The nearest sheet is the page itself, so it takes the page's colour in both themes. */}
+            <div
+                className="paper-rise absolute inset-x-0 -bottom-0.5 h-56 bg-washi [mask:url(/art/paper-front.svg)_bottom/cover_no-repeat] sm:h-80"
+                style={{ animationDelay: '340ms' }}
+            />
         </div>
     );
 }

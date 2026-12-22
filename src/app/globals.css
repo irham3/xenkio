@@ -772,6 +772,68 @@ li:nth-child(even) > .slip {
     clip-path: polygon(0 54%, 12% 47%, 25% 52%, 41% 44%, 57% 50%, 72% 41%, 86% 47%, 100% 40%, 100% 100%, 0 100%);
 }
 
+/* A coloured band torn along both edges. */
+.torn-band {
+    clip-path: polygon(
+        0 18px,
+        6% 4px,
+        14% 20px,
+        23% 6px,
+        34% 22px,
+        45% 5px,
+        57% 19px,
+        68% 3px,
+        79% 21px,
+        90% 7px,
+        100% 18px,
+        100% calc(100% - 14px),
+        92% 100%,
+        81% calc(100% - 18px),
+        70% calc(100% - 2px),
+        58% calc(100% - 20px),
+        47% calc(100% - 4px),
+        36% calc(100% - 19px),
+        25% calc(100% - 3px),
+        13% calc(100% - 17px),
+        5% calc(100% - 2px),
+        0 calc(100% - 14px)
+    );
+}
+
+/* A paper tag with a punched hole, swinging from it on hover. */
+.price-tag {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    padding: 2.5rem 1.25rem 1.25rem;
+    background: #fff8e6;
+    color: #0a1a2a;
+    clip-path: polygon(24px 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%, 0 24px);
+    transform-origin: 50% 14px;
+}
+.price-tag::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: calc(50% - 8px);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--color-ai);
+}
+.dark .price-tag::before {
+    background: #0b2f49;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .price-tag {
+        transition: rotate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .price-tag:hover {
+        rotate: 2.5deg;
+    }
+}
+
 /* A fold that opens to its own height. Works in every browser, unlike `interpolate-size`. */
 .fold {
     display: grid;

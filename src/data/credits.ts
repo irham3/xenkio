@@ -487,12 +487,22 @@ const CODE: Credit[] = [
     },
 ];
 
+const PHOTOS: Credit[] = [
+    {
+        name: 'Bruce McCandless Floating Free, NASA',
+        licence: 'Public domain',
+        url: 'https://www.nasa.gov/image-article/astronaut-bruce-mccandless-floating-free/',
+        note: 'The sample photo. The cutout and the photo without the astronaut were made with Xenkio.',
+    },
+];
+
 export const CREDIT_GROUPS: CreditGroup[] = [
     { title: 'Models', entries: MODELS },
     { title: 'Engines', entries: ENGINES },
     { title: 'Libraries', entries: LIBRARIES },
     { title: 'Fonts', entries: FONTS },
     { title: 'Ported code', entries: CODE },
+    { title: 'Photos', entries: PHOTOS },
 ];
 
 export const ARTWORK_NOTE = 'The artwork in public/art and og-image.jpg is original work made for Xenkio.';

@@ -187,7 +187,7 @@ export function SearchModal({ onClose }: { onClose: () => void }) {
                         ['cloud-from-left', '-left-9 top-11'],
                         ['cloud-from-right', '-right-5 -top-4'],
                     ].map(([motion, position]) => (
-                        <picture key={position} aria-hidden="true" className={`absolute w-32 ${position} ${motion}`}>
+                        <picture key={position} className={`absolute w-32 ${position} ${motion}`}>
                             <img src="/art/cloud.svg" alt="" className="w-full dark:opacity-15" />
                         </picture>
                     ))}

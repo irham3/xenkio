@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { HeroSection } from '@/components/home/hero-section';
-import { MostUsed } from '@/components/home/most-used';
-import { OnDeviceTools } from '@/components/home/on-device-tools';
+import { FolderShelf } from '@/components/home/folder-shelf';
+import { FileBorder } from '@/components/home/border-map';
+import { ModelTags } from '@/components/home/model-tags';
+import { SideBySide } from '@/components/home/side-by-side';
+import { StarterTiles } from '@/components/home/starter-tiles';
 import { SavedTools } from '@/components/home/saved-tools';
-import { Shelves } from '@/components/home/shelves';
-import { WhyXenkio } from '@/components/home/why-xenkio';
-import { FileFinder } from '@/components/home/file-finder';
 import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
 import { CATEGORIES } from '@/data/categories';
@@ -34,12 +34,12 @@ export default function Home() {
             <Navbar />
             <main className="flex-1">
                 <HeroSection />
-                <MostUsed />
                 <SavedTools />
-                <FileFinder />
-                <OnDeviceTools />
-                <WhyXenkio />
-                <Shelves />
+                <StarterTiles />
+                <FolderShelf />
+                <ModelTags />
+                <FileBorder />
+                <SideBySide />
             </main>
             <Footer />
         </div>

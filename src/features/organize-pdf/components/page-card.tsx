@@ -121,7 +121,7 @@ export function PageCardBody({
                 eager={badge !== undefined}
             />
 
-            <div className="flex items-center justify-between gap-2 px-1 text-xs">
+            <div className="flex items-center justify-between gap-2 px-1 text-sm">
                 <span className="font-mono font-medium text-ink tabular-nums">{position}</span>
                 <span className="truncate text-gray-600">
                     {page.kind === 'blank' ? (

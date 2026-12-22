@@ -61,14 +61,14 @@ export function TextSignature({ onSave, color }: TextSignatureProps) {
     return (
         <form className="space-y-6" onSubmit={handleSave}>
             <label className="block space-y-2">
-                <span className="text-sm font-medium text-gray-700">Type your name</span>
+                <span className="font-medium text-ink">Type your name</span>
                 <input
                     type="text"
                     value={text}
                     maxLength={MAX_LENGTH}
                     onChange={(e) => setText(e.target.value)}
                     placeholder="Signature text..."
-                    className="field"
+                    className="field w-full"
                 />
             </label>
 
@@ -91,7 +91,7 @@ export function TextSignature({ onSave, color }: TextSignatureProps) {
                 ))}
             </div>
 
-            <Button type="submit" disabled={!text.trim()} className="h-11 w-full text-base">
+            <Button type="submit" variant="outline" disabled={!text.trim()} className="h-11 w-full text-base">
                 <Check className="w-4 h-4 mr-2" weight="bold" />
                 Use text signature
             </Button>

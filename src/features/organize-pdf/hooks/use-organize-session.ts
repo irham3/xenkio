@@ -31,7 +31,7 @@ export function useOrganizeSession() {
     const [lastSaved, setLastSaved] = useState<{ name: string; size: number; pages: BoardPage[] } | null>(null);
     const board = useBoard();
     const { pages, update, select, setStatus } = board;
-    const { thumbnail, measureInk, reset } = usePageRenderer(files);
+    const { thumbnail, measureInk } = usePageRenderer(files);
     const filesRef = useRef(files);
     const saveController = useRef<AbortController | null>(null);
     const scanController = useRef<AbortController | null>(null);
@@ -132,25 +132,6 @@ export function useOrganizeSession() {
         [update, findTurnedPages],
     );
 
-    const clearAll = () => {
-        // Clearing cannot be undone, so ask first when there is work to lose.
-        if (unsaved && !window.confirm('Clear all files? Your new page order is lost.')) return;
-        listVersion.current += 1;
-        scanController.current?.abort();
-        detectController.current.abort();
-        detectController.current = new AbortController();
-        setUpright(new Map());
-        setLastSaved(null);
-        files.forEach((file) => void file.preview?.loadingTask.destroy());
-        reset();
-        filesRef.current = [];
-        setFiles([]);
-        setOutputName('');
-        setError(null);
-        board.replace([]);
-        setStatus('Cleared');
-    };
-
     const findBlank = async () => {
         scanController.current?.abort();
         const controller = new AbortController();
@@ -233,7 +214,6 @@ export function useOrganizeSession() {
         lastSaved,
         cancelSave,
         onDrop,
-        clearAll,
         findBlank,
         stopBlankSearch,
         save,

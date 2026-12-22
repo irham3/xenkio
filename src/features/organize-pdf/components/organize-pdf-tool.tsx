@@ -1,5 +1,6 @@
 'use client';
 
+import { AddFiles } from '@/components/tools/start-sheet';
 import { useDropzone } from '@/lib/file-drop';
 import { useBoardActions } from '../hooks/use-board-actions';
 import { useBoardDrag } from '../hooks/use-board-drag';
@@ -27,7 +28,7 @@ export function OrganizePdfTool() {
         // usePageDrop handles drops outside the uploader; react-dropzone would swallow them.
         preventDropOnDocument: false,
     });
-    const { getInputProps, open } = dropzone;
+    const { open } = dropzone;
 
     const droppingOnPage = usePageDrop(
         (dropped) =>
@@ -38,7 +39,6 @@ export function OrganizePdfTool() {
     );
 
     const [dragged, setDragged] = useBoardDrag(files.length, board.undo, board.redo);
-    const onFile = (file: File) => void onDrop([file], []);
 
     const downloadAll = (compact: boolean) => (
         <DownloadButton
@@ -67,16 +67,15 @@ export function OrganizePdfTool() {
 
     return (
         <div
-            className="grid grid-cols-1 gap-6 lg:grid-cols-4"
+            className="grid gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_18rem]"
             // A click or key that is not part of a drag lets Motion animate the next reorder again.
             onPointerDownCapture={() => setDragged(false)}
             onKeyDownCapture={(event) => {
                 if (event.key !== 'Enter' && event.key !== ' ') setDragged(false);
             }}
         >
-            <div className="min-w-0 space-y-6 lg:col-span-3">
-                <input {...getInputProps()} />
-                <FilesSection files={files} pendingLoads={pendingLoads} onAdd={open} onFile={onFile} />
+            <div className="min-w-0 space-y-6">
+                <FilesSection files={files} pendingLoads={pendingLoads} />
 
                 <ArrangeSection
                     board={board}
@@ -94,6 +93,13 @@ export function OrganizePdfTool() {
                     onAdd={open}
                     download={downloadAll(true)}
                 />
+
+                <AddFiles
+                    dropzone={dropzone}
+                    label="Add more PDFs"
+                    disabled={pendingLoads > 0}
+                    drive={{ onFiles: (added) => void onDrop(added, []) }}
+                />
             </div>
 
             <SavePanel
@@ -106,7 +112,6 @@ export function OrganizePdfTool() {
                 totalSize={totalSize}
                 lastSaved={session.lastSaved}
                 error={error}
-                onClear={session.clearAll}
             />
             {dropOverlay}
         </div>

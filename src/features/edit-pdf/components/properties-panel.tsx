@@ -191,13 +191,13 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                     </optgroup>
                 </select>
                 {item.detectedFont && (
-                    <p className="text-xs text-gray-600">
+                    <p className="text-sm text-gray-600">
                         The PDF uses {readable(item.detectedFont)}.
                         {match >= 0 ? (
                             <Button
                                 type="button"
                                 variant="link"
-                                className="ml-1 h-auto p-0 text-xs"
+                                className="ml-1 h-auto p-0 text-sm"
                                 onClick={() => void choose(`system:${match}`)}
                             >
                                 Use it
@@ -206,7 +206,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                             <Button
                                 type="button"
                                 variant="link"
-                                className="ml-1 h-auto p-0 text-xs"
+                                className="ml-1 h-auto p-0 text-sm"
                                 onClick={() => void editor.showSystemFonts()}
                             >
                                 Look for it on this computer
@@ -366,7 +366,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
-                        <Label htmlFor="edit-pdf-spacing" className="text-xs text-gray-600">
+                        <Label htmlFor="edit-pdf-spacing" className="text-sm text-gray-600">
                             Line spacing
                         </Label>
                         <select
@@ -385,7 +385,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                         </select>
                     </div>
                     <div className="space-y-1">
-                        <Label htmlFor="edit-pdf-tracking" className="text-xs text-gray-600">
+                        <Label htmlFor="edit-pdf-tracking" className="text-sm text-gray-600">
                             Letter spacing (pt)
                         </Label>
                         <Input
@@ -433,7 +433,7 @@ function TextProps({ item, editor }: { item: TextItem; editor: Editor }) {
                     </Button>
                 </div>
                 <div className="space-y-1">
-                    <Label id="edit-pdf-opacity-label" className="text-xs text-gray-600">
+                    <Label id="edit-pdf-opacity-label" className="text-sm text-gray-600">
                         Opacity {Math.round((item.opacity ?? 1) * 100)}%
                     </Label>
                     <Slider
@@ -485,7 +485,7 @@ function EraseOption({ editor }: { editor: Editor }) {
                     </p>
                 </InfoDialog>
             </div>
-            <p className="text-xs text-gray-600">
+            <p className="text-sm text-gray-600">
                 {editor.eraseOriginal
                     ? 'Pages with changes become pictures.'
                     : 'Off: old text stays in the file under the cover.'}

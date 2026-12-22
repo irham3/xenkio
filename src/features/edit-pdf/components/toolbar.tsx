@@ -12,7 +12,6 @@ import {
     Circle,
     LineSegment,
     Rectangle,
-    ArrowCounterClockwise,
     ArrowArcLeft,
     ArrowArcRight,
     CaretLeft,
@@ -94,7 +93,7 @@ function PageInput({ position, total, onGo }: { position: number; total: number;
         setDraft(null);
     };
     return (
-        <label className="flex items-center gap-1.5 font-mono text-sm text-gray-600">
+        <label className="flex items-center gap-1.5 text-sm text-ink tabular-nums">
             <span className="sr-only">Go to page</span>
             <input
                 ref={input}
@@ -290,7 +289,7 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
                 type="button"
                 title="Fit to width"
                 aria-label={`Zoom ${Math.round(zoom * 100)}%. Reset to fit width.`}
-                className={cn('w-12 rounded-full py-1 text-center font-mono text-xs text-gray-600 hover:bg-washi-deep')}
+                className={cn('w-14 rounded-full py-1 text-center text-sm text-ink tabular-nums hover:bg-washi-deep')}
                 onClick={() => onZoom(1)}
             >
                 {Math.round(zoom * 100)}%
@@ -302,15 +301,6 @@ export function Toolbar({ editor, zoom, onZoom, onPickImage, onPickPdf }: Toolba
                 <Help />
             </InfoDialog>
             <div className="ml-auto flex items-center gap-1">
-                <Button
-                    type="button"
-                    variant="ghost"
-                    className="h-10 text-error-600 hover:bg-error-50 hover:text-error-600"
-                    onClick={editor.reset}
-                >
-                    <ArrowCounterClockwise className="mr-2 size-4" weight="bold" />
-                    Close
-                </Button>
                 <Button type="button" className="h-10" onClick={editor.download} disabled={editor.isSaving}>
                     <DownloadSimple className="mr-2 size-5" weight="bold" />
                     {editor.isSaving ? 'Saving...' : 'Download'}

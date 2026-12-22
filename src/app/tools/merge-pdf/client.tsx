@@ -1,10 +1,7 @@
 'use client';
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback } from 'react';
 import { useDropzone, FileRejection } from '@/lib/file-drop';
-import { motion } from 'motion/react';
-import { Trash, Plus } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
     DndContext,
@@ -20,7 +17,7 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy } from '@dnd-kit/sortable';
 import { PageSizeMode, PdfFile, StandardPageSize } from '@/features/merge-pdf/types';
-import { StartSheet } from '@/components/tools/start-sheet';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { MergeScene } from '@/features/merge-pdf/components/merge-scene';
 import { PdfCard } from '@/features/merge-pdf/components/pdf-card';
 import { SortablePdfCard } from '@/features/merge-pdf/components/sortable-pdf-card';
@@ -33,8 +30,8 @@ import {
     loadPdfDocument,
     pdfBlob,
 } from '@/features/merge-pdf/lib/pdf-utils';
+import { ErrorSlip } from '@/components/tools/spread';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { StepHeading } from '@/components/tools/step-heading';
 
 export function MergePdfClient() {
     const [pdfFiles, setPdfFiles] = useState<PdfFile[]>([]);
@@ -47,9 +44,6 @@ export function MergePdfClient() {
     const [activeId, setActiveId] = useState<string | null>(null);
     const [activeDragWidth, setActiveDragWidth] = useState<number | undefined>(undefined);
     const [pendingLoads, setPendingLoads] = useState(0);
-    // Bumped by "Clear all" so files still being read are not added afterwards.
-    const listVersion = useRef(0);
-
     const sensors = useSensors(
         useSensor(MouseSensor, {
             activationConstraint: {
@@ -87,7 +81,6 @@ export function MergePdfClient() {
 
     const onDrop = useCallback(async (acceptedFiles: File[], rejections: FileRejection[]) => {
         const failures = rejections.map(({ file }) => `${file.name} (not a PDF)`);
-        const version = listVersion.current;
         setError(null);
         setPendingLoads((count) => count + 1);
 
@@ -112,7 +105,6 @@ export function MergePdfClient() {
         }
 
         setPendingLoads((count) => count - 1);
-        if (version !== listVersion.current) return;
         if (failures.length > 0) setError(`Failed to load: ${failures.join(', ')}`);
         if (loaded.length > 0) setPdfFiles((prev) => [...prev, ...loaded]);
     }, []);
@@ -125,16 +117,11 @@ export function MergePdfClient() {
         noClick: pdfFiles.length > 0,
         noKeyboard: pdfFiles.length > 0,
     });
-    const { getRootProps, getInputProps, isDragActive, open } = dropzone;
+    const { getRootProps, getInputProps, isDragActive } = dropzone;
+    const adder = useDropzone({ onDrop, accept: { 'application/pdf': ['.pdf'] } });
 
     const removePdf = (id: string) => {
         setPdfFiles((prev) => prev.filter((pdf) => pdf.id !== id));
-        setError(null);
-    };
-
-    const clearAll = () => {
-        listVersion.current += 1;
-        setPdfFiles([]);
         setError(null);
     };
 
@@ -194,14 +181,10 @@ export function MergePdfClient() {
                     sample={{ label: 'Try two sample files', files: ['contract', 'invoice'] }}
                     scene={<MergeScene />}
                 />
-                <p role="status" className="text-center text-sm text-gray-600">
+                <p role="status" className="text-gray-600">
                     {pendingLoads > 0 ? 'Reading files...' : ''}
                 </p>
-                {error && (
-                    <p role="alert" className="text-center text-sm text-error-600">
-                        {error}
-                    </p>
-                )}
+                {error && <ErrorSlip>{error}</ErrorSlip>}
             </div>
         );
     }
@@ -213,111 +196,69 @@ export function MergePdfClient() {
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
         >
-            <div className="w-full space-y-4">
-                {/* Top Bar Info */}
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                            <span className="font-medium">{pdfFiles.length}</span>
-                            <span>file{pdfFiles.length !== 1 ? 's' : ''}</span>
-                            <span aria-hidden="true" className="text-gray-300">
-                                /
-                            </span>
-                            <span className="font-medium">{totalPages}</span>
-                            <span>page{totalPages !== 1 ? 's' : ''}</span>
-                            <span aria-hidden="true" className="text-gray-300">
-                                /
-                            </span>
-                            <span className="font-mono">{formatSize(totalSize)}</span>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={clearAll}
-                            className="h-11 text-gray-600 hover:text-error-600"
-                        >
-                            <Trash className="w-4 h-4 mr-2" weight="bold" />
-                            Clear all
-                        </Button>
-                    </div>
-                </div>
+            <div className="grid gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                <div className="min-w-0 space-y-5">
+                    <p className="text-gray-700 tabular-nums">
+                        {pdfFiles.length} {pdfFiles.length === 1 ? 'file' : 'files'}, {totalPages}{' '}
+                        {totalPages === 1 ? 'page' : 'pages'}, {formatSize(totalSize)}. Drag to set the order
+                    </p>
+                    <div
+                        {...getRootProps()}
+                        className={cn(
+                            'relative rounded-xl outline-2 outline-offset-8 outline-transparent outline-dashed',
+                            isDragActive && 'bg-primary-50 outline-primary',
+                        )}
+                    >
+                        <input {...getInputProps()} />
 
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                    <div className="space-y-4 lg:col-span-3">
-                        <StepHeading step={1}>Files</StepHeading>
-                        <div
-                            {...getRootProps()}
-                            className={cn(
-                                'dropzone relative min-h-100 p-4 sm:p-6',
-                                isDragActive && 'border-primary bg-primary-100',
-                            )}
-                        >
-                            <input {...getInputProps()} />
-
-                            <SortableContext items={pdfFiles.map((p) => p.id)} strategy={rectSortingStrategy}>
-                                <div className="flex flex-wrap gap-4">
-                                    {pdfFiles.map((pdf, index) => (
-                                        <SortablePdfCard
-                                            key={pdf.id}
-                                            pdf={pdf}
-                                            index={index}
-                                            onRotate={rotatePdf}
-                                            onRemove={removePdf}
-                                            updateThumbnail={updateThumbnail}
-                                        />
-                                    ))}
-
-                                    {/* Add More Card */}
-                                    <motion.button
-                                        type="button"
-                                        className="relative w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] dropzone p-4 cursor-pointer flex flex-col items-center justify-center text-center min-h-50"
-                                        onClick={open}
-                                    >
-                                        <Plus className="mb-2 size-7 text-brand" weight="bold" />
-                                        <span className="text-sm font-medium text-ink">Add PDF</span>
-                                    </motion.button>
-                                </div>
-                            </SortableContext>
-
-                            {/* Overlay for smoother drag */}
-                            <DragOverlay dropAnimation={null}>
-                                {activePdf ? (
-                                    <PdfCard
-                                        pdf={activePdf}
-                                        index={pdfFiles.findIndex((p) => p.id === activePdf.id)}
+                        <SortableContext items={pdfFiles.map((p) => p.id)} strategy={rectSortingStrategy}>
+                            <div className="flex flex-wrap gap-5 pt-3">
+                                {pdfFiles.map((pdf, index) => (
+                                    <SortablePdfCard
+                                        key={pdf.id}
+                                        pdf={pdf}
+                                        index={index}
+                                        onRotate={rotatePdf}
+                                        onRemove={removePdf}
                                         updateThumbnail={updateThumbnail}
-                                        isOverlay
-                                        dragWidth={activeDragWidth}
                                     />
-                                ) : null}
-                            </DragOverlay>
+                                ))}
+                            </div>
+                        </SortableContext>
 
-                            {isDragActive && (
-                                <div className="absolute inset-0 flex items-center justify-center bg-primary-50/90 rounded-2xl z-20">
-                                    <p className="text-lg font-semibold text-brand">Drop PDFs here to add</p>
-                                </div>
-                            )}
-                        </div>
+                        {/* Overlay for smoother drag */}
+                        <DragOverlay dropAnimation={null}>
+                            {activePdf ? (
+                                <PdfCard
+                                    pdf={activePdf}
+                                    index={pdfFiles.findIndex((p) => p.id === activePdf.id)}
+                                    updateThumbnail={updateThumbnail}
+                                    isOverlay
+                                    dragWidth={activeDragWidth}
+                                />
+                            ) : null}
+                        </DragOverlay>
                     </div>
-
-                    <div className="lg:col-span-1">
-                        <MergeSettings
-                            outputFilename={outputFilename}
-                            setOutputFilename={setOutputFilename}
-                            pageMode={pageMode}
-                            setPageMode={setPageMode}
-                            standardSize={standardSize}
-                            setStandardSize={setStandardSize}
-                            error={error}
-                            pdfFilesCount={pdfFiles.length}
-                            isProcessing={isProcessing}
-                            isLoading={pendingLoads > 0}
-                            onMerge={mergePdfs}
-                        />
-                    </div>
+                    <AddFiles
+                        dropzone={adder}
+                        label="Add more PDFs"
+                        drive={{ onFiles: (files) => void onDrop(files, []) }}
+                    />
                 </div>
+
+                <MergeSettings
+                    outputFilename={outputFilename}
+                    setOutputFilename={setOutputFilename}
+                    pageMode={pageMode}
+                    setPageMode={setPageMode}
+                    standardSize={standardSize}
+                    setStandardSize={setStandardSize}
+                    error={error}
+                    pdfFilesCount={pdfFiles.length}
+                    isProcessing={isProcessing}
+                    isLoading={pendingLoads > 0}
+                    onMerge={mergePdfs}
+                />
             </div>
         </DndContext>
     );

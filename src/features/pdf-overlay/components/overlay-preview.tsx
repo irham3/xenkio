@@ -62,13 +62,13 @@ export function OverlayPreview({
             : null);
 
     return (
-        <section aria-labelledby="overlay-preview-title" className="panel space-y-4 p-4 sm:p-5 lg:sticky lg:top-24">
+        <section aria-labelledby="overlay-preview-title" className="panel space-y-4 p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id="overlay-preview-title" className="text-lg font-semibold text-ink">
+                <h2 id="overlay-preview-title" className="text-xl font-semibold text-ink">
                     Preview
                 </h2>
                 {files.length > 1 && (
-                    <label className="flex min-w-0 flex-1 basis-56 items-center gap-2 text-sm text-gray-700 sm:flex-none">
+                    <label className="flex min-w-0 flex-1 basis-56 items-center gap-2 text-ink sm:flex-none">
                         <span className="sr-only">File to preview</span>
                         <select
                             value={current?.id ?? ''}
@@ -109,7 +109,7 @@ export function OverlayPreview({
                 className={cn(
                     'relative min-h-64 rounded-lg bg-washi-deep p-3 sm:p-6',
                     zoomed
-                        ? 'max-h-[55vh] overflow-auto lg:max-h-[calc(100vh-16rem)]'
+                        ? 'max-h-[55vh] overflow-auto min-[54rem]:max-h-[calc(100vh-16rem)]'
                         : 'flex items-center justify-center',
                 )}
             >
@@ -121,60 +121,57 @@ export function OverlayPreview({
                     }
                     className={cn(
                         'block h-auto bg-white shadow-lift',
-                        zoomed ? 'w-[200%] max-w-none' : 'max-h-[55vh] w-auto max-w-full lg:max-h-[calc(100vh-16rem)]',
+                        zoomed
+                            ? 'w-[200%] max-w-none'
+                            : 'max-h-[55vh] w-auto max-w-full min-[54rem]:max-h-[calc(100vh-16rem)]',
                         !preview.ready && 'opacity-60',
                         // The canvas still holds the file shown before, which is not the one that failed.
                         preview.error && 'invisible',
                     )}
                 />
                 {preview.loading && (
-                    <p
-                        className={cn('absolute text-sm text-gray-600', zoomed && 'inset-x-0 top-6 text-center')}
-                        role="status"
-                    >
+                    <p className={cn('absolute text-gray-700', zoomed && 'inset-x-0 top-6 text-center')} role="status">
                         Reading the PDF…
                     </p>
                 )}
             </div>
 
             {note && (
-                <p className="text-sm text-gray-700" role="status">
+                <p className="text-ink" role="status">
                     {note}
                 </p>
             )}
 
             {pageCount > 0 && (
                 <div className="flex items-center justify-between gap-3">
-                    <Button
+                    <button
                         type="button"
-                        variant="outline"
-                        size="icon"
+                        className="btn-secondary size-11 p-0"
                         aria-label="Previous page"
                         disabled={position === 0}
                         onClick={() => setCursor(position - 1)}
                     >
                         <CaretLeft className="size-4" weight="bold" aria-hidden />
-                    </Button>
-                    <p className="text-sm text-gray-700" aria-live="polite">
-                        Page <span className="font-mono tabular-nums">{pageIndex + 1}</span> of{' '}
-                        <span className="font-mono tabular-nums">{pageCount}</span>
+                    </button>
+                    <p className="text-ink" aria-live="polite">
+                        Page <span className="tabular-nums">{pageIndex + 1}</span> of{' '}
+                        <span className="tabular-nums">{pageCount}</span>
                         {chosen.length > 0 && chosen.length < pageCount && (
                             <span className="text-gray-600">
                                 {' '}
-                                (<span className="font-mono tabular-nums">{chosen.length}</span> chosen)
+                                (<span className="tabular-nums">{chosen.length}</span> chosen)
                             </span>
                         )}
                     </p>
-                    <Button
+                    <button
                         type="button"
-                        variant="outline"
-                        size="icon"
+                        className="btn-secondary size-11 p-0"
                         aria-label="Next page"
                         disabled={position >= pages.length - 1}
                         onClick={() => setCursor(position + 1)}
                     >
                         <CaretRight className="size-4" weight="bold" aria-hidden />
-                    </Button>
+                    </button>
                 </div>
             )}
         </section>

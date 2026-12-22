@@ -5,10 +5,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle, DownloadSimple, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Choice } from '@/components/shared/choice';
-import { StepHeading } from '@/components/tools/step-heading';
+import { FoldBody } from '@/components/shared/fold';
+import { Choices } from '@/components/tools/spread';
 import type { RedactPdfApi } from '../hooks/use-redact-pdf';
 import type { BoxColor, ExportResult, ExportStage, Method, Quality } from '../types';
 
@@ -40,7 +39,7 @@ function Checked({ result }: { result: ExportResult }) {
     const { checked, leftovers } = verification;
     const items = removedItems(result);
     return (
-        <div className="space-y-3 text-sm text-gray-700">
+        <div className="space-y-3 text-gray-700">
             {leftovers.length === 0 ? (
                 <p className="flex gap-2 text-ink">
                     <CheckCircle className="mt-0.5 size-5 shrink-0 text-success-600" weight="bold" aria-hidden="true" />
@@ -73,7 +72,7 @@ function Checked({ result }: { result: ExportResult }) {
                     </div>
                 </div>
             )}
-            <ul className="space-y-1 border-t border-dashed border-gray-200 pt-3">
+            <ul className="space-y-1 border-t border-dashed border-gray-300 pt-3">
                 <li>
                     {listPages(redacted)}:{' '}
                     {flattened.length > 0
@@ -81,7 +80,7 @@ function Checked({ result }: { result: ExportResult }) {
                         : 'boxed content cut out, the rest stays selectable text.'}
                 </li>
                 <li>
-                    Size: {formatBytes(inputSize)} before, {formatBytes(bytes.byteLength)} after.
+                    {formatBytes(inputSize)} became {formatBytes(bytes.byteLength)}.
                 </li>
                 {!verification.metadataRemoved && <li>Some document metadata could not be removed.</li>}
                 {ocrPages.length > 0 && (
@@ -147,52 +146,55 @@ export function ExportPanel({
     };
 
     return (
-        <section className="panel space-y-4 p-4 sm:p-5" aria-labelledby={headingId}>
-            <StepHeading step={3}>
-                <span id={headingId}>Redact and download</span>
-            </StepHeading>
+        <section className="space-y-4" aria-labelledby={headingId}>
+            <h2 className="text-xl font-semibold text-ink" id={headingId}>
+                Redact and download
+            </h2>
 
-            <Choice<Method>
+            <Choices<Method>
                 legend="Method"
+                showLegend
                 name="redact-method"
                 options={[
-                    ['remove', 'Remove text'],
-                    ['flatten', 'Flatten pages'],
+                    { value: 'remove', label: 'Remove text' },
+                    { value: 'flatten', label: 'Flatten pages' },
                 ]}
                 value={method}
                 onChange={onMethod}
             />
-            {method === 'flatten' && (
-                <Choice<Quality>
+            <FoldBody open={method === 'flatten'}>
+                <Choices<Quality>
                     legend="Picture quality"
+                    showLegend
                     name="redact-quality"
                     options={[
-                        ['150', '150\u00a0dpi'],
-                        ['200', '200\u00a0dpi'],
-                        ['300', '300\u00a0dpi'],
+                        { value: '150', label: '150\u00a0dpi' },
+                        { value: '200', label: '200\u00a0dpi' },
+                        { value: '300', label: '300\u00a0dpi' },
                     ]}
                     value={quality}
                     onChange={onQuality}
                 />
-            )}
-            <Choice<BoxColor>
+            </FoldBody>
+            <Choices<BoxColor>
                 legend="Fill the boxes"
+                showLegend
                 name="redact-color"
                 options={[
-                    ['black', 'Black'],
-                    ['white', 'Leave blank'],
+                    { value: 'black', label: 'Black' },
+                    { value: 'white', label: 'Leave blank' },
                 ]}
                 value={color}
                 onChange={onColor}
             />
 
-            <p className="text-xs text-gray-600">
+            <p className="text-[0.9375rem] text-gray-600">
                 {method === 'remove'
                     ? 'Text and picture pixels under each box are cut out, and so is any drawing a box touches. Other text stays selectable.'
                     : 'The same cut, then pages with a box become pictures: nothing on them can be selected or searched. Larger file.'}
             </p>
 
-            <DownloadRows ids={['mupdf']} compact className="border-t border-dashed border-gray-200 pt-3" />
+            <DownloadRows ids={['mupdf']} compact className="border-t border-dashed border-gray-300 pt-3" />
 
             {running ? (
                 <div className="space-y-2">
@@ -205,27 +207,28 @@ export function ExportPanel({
                         value={STAGES[exportState.stage][0]}
                     />
                     <div className="flex items-center justify-between gap-3">
-                        <span className="text-sm text-gray-700" aria-live="polite">
+                        <span className="text-gray-700" aria-live="polite">
                             {STAGES[exportState.stage][1]}
                         </span>
-                        <Button variant="outline" onClick={api.cancel}>
+                        <button type="button" className="btn-secondary" onClick={api.cancel}>
                             Cancel
-                        </Button>
+                        </button>
                     </div>
                 </div>
             ) : (
                 <div className="space-y-2">
-                    <Button
-                        className="w-full font-semibold"
+                    <button
+                        type="button"
+                        className="btn-primary min-h-12 w-full"
                         disabled={blocker !== null || !api.engineSaved}
                         aria-describedby={blocker ? blockerId : undefined}
                         onClick={() => void start()}
                     >
-                        <DownloadSimple className="mr-2 size-4" weight="bold" aria-hidden="true" />
+                        <DownloadSimple className="size-5" weight="bold" aria-hidden="true" />
                         Redact and download
-                    </Button>
+                    </button>
                     {blocker && (
-                        <p id={blockerId} className="text-sm text-gray-700">
+                        <p id={blockerId} className="text-gray-700">
                             {blocker}
                         </p>
                     )}
@@ -233,7 +236,7 @@ export function ExportPanel({
             )}
 
             {exportState.status === 'error' && (
-                <p role="alert" className="text-sm text-error-700">
+                <p role="alert" className="text-error-600">
                     {exportState.message}
                 </p>
             )}
@@ -246,22 +249,19 @@ export function ExportPanel({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className="space-y-3 border-t border-dashed border-gray-200 pt-4"
+                        className="space-y-3 border-t border-dashed border-gray-300 pt-4"
                         role="status"
                     >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p
-                                className="min-w-0 truncate text-sm font-medium text-ink"
-                                title={exportState.result.name}
-                            >
+                            <p className="min-w-0 truncate font-medium text-ink" title={exportState.result.name}>
                                 {exportState.result.name}{' '}
-                                <span className="font-mono font-normal text-gray-600">
+                                <span className="font-normal text-gray-600">
                                     {formatBytes(exportState.result.bytes.byteLength)}
                                 </span>
                             </p>
-                            <Button variant="outline" size="sm" className="min-h-11" onClick={api.downloadAgain}>
+                            <button type="button" className="btn-secondary" onClick={api.downloadAgain}>
                                 Download again
-                            </Button>
+                            </button>
                         </div>
                         <Checked result={exportState.result} />
                     </motion.div>

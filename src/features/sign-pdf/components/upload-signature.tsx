@@ -33,10 +33,10 @@ export function UploadSignature({ onSave }: { onSave: (image: SignatureImage) =>
         <div className="space-y-6">
             <div className="flex flex-col items-center gap-1">
                 <AddFiles dropzone={dropzone} label="Choose a signature image" />
-                <p className="text-xs text-gray-600">PNG or JPG</p>
+                <p className="text-[0.9375rem] text-gray-600">PNG or JPG</p>
             </div>
 
-            <label className="flex min-h-11 items-center justify-center gap-2 text-sm text-gray-600">
+            <label className="flex min-h-11 items-center justify-center gap-2 text-ink">
                 <input
                     type="checkbox"
                     checked={removeWhite}

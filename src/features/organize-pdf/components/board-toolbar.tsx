@@ -37,7 +37,7 @@ function ToolButton({ icon: Glyph, label, short, text, shortcut, disabled, dange
             aria-keyshortcuts={shortcut}
             title={label}
             className={cn(
-                'inline-flex h-12 min-w-11 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-xs font-medium text-ink transition-colors md:h-11 md:flex-row md:gap-2 md:px-2.5 md:text-sm',
+                'inline-flex h-12 min-w-11 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-sm font-medium text-ink transition-colors md:h-11 md:flex-row md:gap-2 md:px-2.5',
                 'hover:bg-washi-deep focus-visible:outline-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-40',
                 danger && 'hover:text-error-600',
             )}
@@ -155,16 +155,16 @@ export function BoardToolbar({
                 onClick={onExtract}
             />
             <span className="col-span-4 flex shrink-0 items-center justify-between gap-2 pl-2 md:ml-auto md:justify-end">
-                <span className="text-sm whitespace-nowrap text-gray-600">
+                <span className="whitespace-nowrap text-gray-700">
                     {none ? (
                         <span>Nothing selected</span>
                     ) : (
                         <>
-                            <span className="font-mono text-ink tabular-nums">{selectedCount}</span> selected
+                            <span className="text-ink tabular-nums">{selectedCount}</span> selected
                         </>
                     )}
                 </span>
-                <span className="lg:hidden">{download}</span>
+                <span className="min-[54rem]:hidden">{download}</span>
             </span>
         </div>
     );

@@ -1,8 +1,8 @@
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 interface DownloadButtonProps {
+    /** The copy in the page toolbar on narrow screens, where the main button sits below the board. */
     compact: boolean;
     saving: boolean;
     disabled: boolean;
@@ -11,13 +11,14 @@ interface DownloadButtonProps {
 
 export function DownloadButton({ compact, saving, disabled, onDownload }: DownloadButtonProps) {
     return (
-        <Button
+        <button
+            type="button"
             onClick={onDownload}
             disabled={disabled}
-            className={cn('font-semibold', compact ? 'h-11 px-4' : 'h-12 w-full text-base')}
+            className={cn(compact ? 'btn-secondary' : 'btn-primary min-h-12 w-full')}
         >
-            <DownloadSimple className="size-4.5" weight="bold" aria-hidden="true" />
-            <span className="ml-2">{saving ? 'Saving…' : 'Download PDF'}</span>
-        </Button>
+            <DownloadSimple className="size-5" weight="bold" aria-hidden="true" />
+            {saving ? 'Saving' : 'Download PDF'}
+        </button>
     );
 }

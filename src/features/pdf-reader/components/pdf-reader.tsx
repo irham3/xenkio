@@ -3,7 +3,7 @@
 import { useCallback, useState, useRef, useEffect } from 'react';
 import { toast } from 'sonner';
 import { useDropzone } from '@/lib/file-drop';
-import { FileText, ArrowsOut } from '@phosphor-icons/react/dist/ssr';
+import { FileText } from '@phosphor-icons/react/dist/ssr';
 
 import { usePdfReader } from '../hooks/use-pdf-reader';
 import { DownloadRows } from '@/components/tools/download-rows';
@@ -13,7 +13,8 @@ import { PdfControls } from './pdf-controls';
 import { GestureOverlay } from './gesture-overlay';
 import { GestureGuide } from './gesture-guide';
 import { AnimatePresence, motion } from 'motion/react';
-import { StartSheet } from '@/components/tools/start-sheet';
+import { ErrorSlip } from '@/components/tools/spread';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { ReaderScene } from './reader-scene';
 
 const GUIDE_SEEN_KEY = 'xenkio-gesture-guide-seen';
@@ -44,7 +45,6 @@ export function PdfReader() {
         prevPage,
         goToPage,
         setZoom,
-        resetReader,
     } = usePdfReader();
 
     const gesture = useGestureControl(nextPage, prevPage);
@@ -60,12 +60,6 @@ export function PdfReader() {
             // Storage is blocked: the guide may show again next visit.
         }
     }, []);
-
-    const closeDocument = () => {
-        // The camera must not outlive the reader view.
-        gesture.stopGesture();
-        resetReader();
-    };
 
     const toggleFullscreen = useCallback(() => {
         const showError = () => toast.error('Full screen is not available in this browser.');
@@ -89,7 +83,10 @@ export function PdfReader() {
         // A rejected file still goes to the loader, which explains what is wrong.
         onDrop: (accepted, rejected) => {
             const dropped = accepted[0] ?? rejected[0]?.file;
-            if (dropped) void handleFileUpload(dropped);
+            if (!dropped) return;
+            // The camera must not outlive the view that shows it.
+            gesture.stopGesture();
+            void handleFileUpload(dropped);
         },
         accept: { 'application/pdf': ['.pdf'] },
         multiple: false,
@@ -110,17 +107,14 @@ export function PdfReader() {
                 />
 
                 {error && (
-                    <div
-                        role="alert"
-                        className="mt-4 flex items-center gap-3 p-4 rounded-xl bg-error-50 border border-red-100"
-                    >
-                        <span className="text-sm text-red-700">{error}</span>
+                    <div className="mt-4">
+                        <ErrorSlip>{error}</ErrorSlip>
                     </div>
                 )}
 
-                <section className="mt-12 space-y-4 border-t border-gray-200 pt-12">
-                    <h2 className="text-xl font-semibold tracking-tight text-ink">Gesture navigation</h2>
-                    <p className="max-w-2xl text-sm leading-relaxed text-gray-600">
+                <section className="mt-12 space-y-3 border-t border-dashed border-gray-300 pt-10">
+                    <h2 className="text-xl font-semibold text-ink">Gesture navigation</h2>
+                    <p className="max-w-[60ch] text-gray-700">
                         Swipe your hand in front of the camera to turn pages. Camera frames stay on your device, and the
                         hand model downloads when you turn gestures on.
                     </p>
@@ -134,8 +128,8 @@ export function PdfReader() {
         return (
             <div className="flex flex-col items-center justify-center py-32">
                 <FileText className="mb-3 size-10 animate-pulse text-brand" weight="bold" />
-                <p className="text-sm font-medium text-gray-600">Loading PDF...</p>
-                {file && <p className="text-xs text-gray-500 mt-1">{file.name}</p>}
+                <p className="font-medium text-ink">Loading the PDF</p>
+                {file && <p className="mt-1 text-gray-600">{file.name}</p>}
             </div>
         );
     }
@@ -143,27 +137,10 @@ export function PdfReader() {
     // Reader view
     return (
         <div ref={containerRef} className={`space-y-4 ${isFullscreen ? 'bg-washi p-6 h-full flex flex-col' : ''}`}>
-            {/* Header info - Hide in fullscreen to maximize space */}
-            {!isFullscreen && (
-                <div className="panel flex items-center gap-3 py-1.5 pl-4 pr-1.5">
-                    <FileText className="w-4 h-4 text-brand shrink-0" weight="bold" />
-                    <span className="text-sm font-medium text-ink truncate">{file?.name}</span>
-                    <button
-                        onClick={toggleFullscreen}
-                        className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-washi-deep hover:text-ink"
-                        title="Fullscreen"
-                        aria-label="Enter fullscreen"
-                    >
-                        <ArrowsOut className="w-4 h-4" weight="bold" />
-                    </button>
-                </div>
-            )}
+            {!isFullscreen && <h2 className="text-xl font-semibold break-words text-ink">{file?.name}</h2>}
 
             {/* PDF Viewer with Page Turn Effect */}
-            <div
-                className={`relative flex-1 min-h-0 overflow-hidden rounded-xl border border-gray-200 bg-washi-deep`}
-                style={{ perspective: '1200px' }}
-            >
+            <div className="panel relative min-h-0 flex-1 overflow-hidden" style={{ perspective: '1200px' }}>
                 <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                         key={currentPage}
@@ -216,26 +193,22 @@ export function PdfReader() {
                     onZoomChange={setZoom}
                     onToggleGesture={gesture.toggleGesture}
                     onToggleFullscreen={toggleFullscreen}
-                    onReset={closeDocument}
                 />
             </div>
 
+            {!isFullscreen && <AddFiles dropzone={dropzone} label="Choose another PDF" />}
+
             {gesture.needsDownload && (
-                <div className="panel p-4">
+                <div className="space-y-2">
                     <DownloadRows ids={['hand']} />
-                    <p className="mt-2 text-xs text-gray-600">
+                    <p className="text-gray-700">
                         Download it under Models and engines above, then press the gesture button again. The reader
-                        works without it.
+                        works without it
                     </p>
                 </div>
             )}
 
-            {gesture.error && (
-                <div role="alert" className="flex flex-col gap-1 p-4 rounded-xl bg-error-50 border border-red-100">
-                    <span className="text-sm font-semibold text-red-800">Gesture control unavailable</span>
-                    <span className="text-sm text-red-700">{gesture.error}</span>
-                </div>
-            )}
+            {gesture.error && <ErrorSlip>Gesture control is unavailable. {gesture.error}</ErrorSlip>}
 
             {/* Gesture Overlay with detection feedback */}
             <GestureOverlay

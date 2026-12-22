@@ -3,11 +3,9 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useDropzone, FileRejection } from '@/lib/file-drop';
 import { toast } from 'sonner';
-import { Plus, Trash } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ConversionOptions, ImageFile } from '@/features/image-to-pdf/types';
-import { StartSheet } from '@/components/tools/start-sheet';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { ImageToPdfScene } from '@/features/image-to-pdf/components/image-to-pdf-scene';
 import { ImageGrid } from '@/features/image-to-pdf/components/image-grid';
 import { ImageSettings } from '@/features/image-to-pdf/components/image-settings';
@@ -16,7 +14,6 @@ import { downloadBlob, pdfBlob } from '@/features/merge-pdf/lib/pdf-utils';
 import { OutputFiles } from '@/components/tools/output-files';
 import type { BatchEntry } from '@/lib/batch-download';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { StepHeading } from '@/components/tools/step-heading';
 
 const DEFAULT_OPTIONS: ConversionOptions = {
     pageMode: 'original',
@@ -24,6 +21,14 @@ const DEFAULT_OPTIONS: ConversionOptions = {
     orientation: 'auto',
     margin: 'none',
     outputMode: 'single',
+};
+
+const ACCEPT = {
+    'image/jpeg': ['.jpg', '.jpeg'],
+    'image/png': ['.png'],
+    'image/webp': ['.webp'],
+    'image/gif': ['.gif'],
+    'image/bmp': ['.bmp'],
 };
 
 /** Creates a preview entry, rejecting files the browser cannot decode. */
@@ -71,7 +76,7 @@ export function ImageToPdfClient() {
     useLeaveGuard(isProcessing);
     const [pendingLoads, setPendingLoads] = useState(0);
     const [options, setOptions] = useState<ConversionOptions>(DEFAULT_OPTIONS);
-    // Bumped on reset and unmount so images still decoding are discarded.
+    // Bumped on unmount so images still decoding are discarded.
     const listVersion = useRef(0);
     const imagesRef = useRef(images);
 
@@ -114,29 +119,16 @@ export function ImageToPdfClient() {
 
     const dropzone = useDropzone({
         onDrop,
-        accept: {
-            'image/jpeg': ['.jpg', '.jpeg'],
-            'image/png': ['.png'],
-            'image/webp': ['.webp'],
-            'image/gif': ['.gif'],
-            'image/bmp': ['.bmp'],
-        },
+        accept: ACCEPT,
         noClick: images.length > 0, // Disable click on container when images exist (to allow button click)
         noKeyboard: true,
     });
-    const { getRootProps, getInputProps, isDragActive, open: openFileDialog } = dropzone;
+    const { getRootProps, getInputProps, isDragActive } = dropzone;
+    const adder = useDropzone({ onDrop, accept: ACCEPT });
 
     const removeImage = (id: string) => {
         revokePreviews(images.filter((image) => image.id === id));
         setImages((prev) => prev.filter((image) => image.id !== id));
-    };
-
-    const handleReset = () => {
-        listVersion.current += 1;
-        revokePreviews(images);
-        setImages([]);
-        setOutputs([]);
-        setOptions(DEFAULT_OPTIONS);
     };
 
     const convertToPdf = async () => {
@@ -167,53 +159,27 @@ export function ImageToPdfClient() {
         );
     }
 
-    // Active Workspace View
     return (
-        <div className="grid w-full grid-cols-1 lg:grid-cols-4 gap-6">
-            {/* Left: Preview Grid, also the drop target for more images */}
+        <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem]">
+            {/* The pictures, also the drop target for more */}
             <div
                 {...getRootProps({
-                    className: cn(
-                        'space-y-4 lg:col-span-3 rounded-2xl',
-                        isDragActive && 'ring-2 ring-primary ring-offset-4',
-                    ),
+                    className: cn('min-w-0 space-y-5', isDragActive && 'ring-2 ring-primary ring-offset-4'),
                 })}
             >
                 <input {...getInputProps()} />
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <StepHeading step={1}>Preview and reorder</StepHeading>
-                    <div className="flex gap-2">
-                        <Button variant="outline" onClick={openFileDialog}>
-                            <Plus className="w-4 h-4 mr-2" weight="bold" />
-                            Add images
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            onClick={handleReset}
-                            disabled={isProcessing}
-                            className="text-error-600 hover:bg-error-50 hover:text-red-700"
-                        >
-                            <Trash className="w-4 h-4 mr-2" weight="bold" />
-                            Clear all
-                        </Button>
-                    </div>
-                </div>
-
                 <OutputFiles files={outputs} zipName="converted_images.zip" onClose={() => setOutputs([])} />
-
                 <ImageGrid images={images} onReorder={setImages} onRemove={removeImage} />
-
-                <p role="status" className="text-sm text-center text-gray-600 mt-2">
-                    {pendingLoads > 0 ? 'Reading images...' : 'Drag to reorder, or drop more images here'}
+                <p role="status" className="text-gray-600">
+                    {pendingLoads > 0 ? 'Reading images' : 'Drag to reorder, or drop more images here'}
                 </p>
+                <AddFiles dropzone={adder} label="Add images" drive={{ onFiles: (files) => void onDrop(files, []) }} />
             </div>
 
-            {/* Right: Gear Panel */}
             <ImageSettings
                 images={images}
                 options={options}
                 onOptionsChange={setOptions}
-                onReset={handleReset}
                 onConvert={convertToPdf}
                 isProcessing={isProcessing}
                 isLoading={pendingLoads > 0}

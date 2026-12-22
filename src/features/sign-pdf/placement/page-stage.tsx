@@ -29,8 +29,8 @@ export function PageStage({
     const goTo = onPageChange;
 
     return (
-        <div className="flex h-full min-h-0 flex-col overflow-hidden panel bg-washi-deep">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-surface p-2">
+        <div className="panel flex h-full min-h-0 flex-col overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 p-2">
                 <div className="flex items-center gap-1">
                     <Button
                         type="button"
@@ -42,7 +42,7 @@ export function PageStage({
                     >
                         <CaretLeft className="h-4 w-4" weight="bold" />
                     </Button>
-                    <span className="font-mono text-sm text-gray-600" aria-live="polite">
+                    <span className="text-ink tabular-nums" aria-live="polite">
                         Page {position + 1} of {total}
                     </span>
                     <Button
@@ -67,7 +67,7 @@ export function PageStage({
                     >
                         <MagnifyingGlassMinus className="h-4 w-4" weight="bold" />
                     </Button>
-                    <span className="w-12 text-center font-mono text-xs text-gray-600">{Math.round(zoom * 100)}%</span>
+                    <span className="w-14 text-center text-ink tabular-nums">{Math.round(zoom * 100)}%</span>
                     <Button
                         type="button"
                         variant="ghost"

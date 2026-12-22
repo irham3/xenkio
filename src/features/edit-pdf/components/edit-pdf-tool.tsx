@@ -221,8 +221,8 @@ export function EditPdfTool() {
                 onPickPdf={() => pdfInput.current?.click()}
             />
             {editor.find.open && <FindBar find={editor.find} onRedact={editor.redactMatches} />}
-            <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-                <aside className="hidden w-36 shrink-0 border-r border-gray-200 bg-surface lg:block">
+            <div className="flex min-h-0 flex-1 flex-col min-[54rem]:flex-row">
+                <aside className="hidden w-36 shrink-0 border-r border-gray-200 bg-surface min-[54rem]:block">
                     <PageStrip
                         sources={editor.sources}
                         refs={editor.refs}
@@ -281,7 +281,7 @@ export function EditPdfTool() {
                         }}
                     />
                 </div>
-                <aside className="max-h-48 shrink-0 border-t border-gray-200 bg-surface lg:max-h-none lg:w-64 lg:border-l lg:border-t-0">
+                <aside className="max-h-48 shrink-0 border-t border-gray-200 bg-surface min-[54rem]:max-h-none min-[54rem]:w-64 min-[54rem]:border-l min-[54rem]:border-t-0">
                     <PropertiesPanel editor={editor} />
                 </aside>
             </div>

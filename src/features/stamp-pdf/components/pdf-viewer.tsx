@@ -98,13 +98,13 @@ export function PdfViewer({
                                 aria-label={`Go to page ${i + 1}`}
                                 aria-current={i === currentPageIndex ? 'page' : undefined}
                                 className={cn(
-                                    'relative flex-shrink-0 w-16 h-20 border-2 rounded overflow-hidden bg-surface transition-colors',
-                                    i === currentPageIndex ? 'border-primary' : 'border-gray-200 hover:border-gray-400',
+                                    'theme-fixed relative h-20 w-16 shrink-0 overflow-hidden bg-white shadow-soft',
+                                    i === currentPageIndex && 'outline-4 -outline-offset-4 outline-primary',
                                 )}
                             >
                                 <PageCanvas doc={pdf.doc} pageIndex={i} className="object-contain" />
                                 {pageStampCount > 0 && (
-                                    <span className="absolute top-0.5 right-0.5 bg-primary text-white text-xs font-semibold rounded-full w-4 h-4 flex items-center justify-center">
+                                    <span className="absolute top-0.5 right-0.5 bg-primary text-white text-sm font-semibold rounded-full size-5 flex items-center justify-center">
                                         {pageStampCount}
                                     </span>
                                 )}

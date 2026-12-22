@@ -8,10 +8,11 @@ import { SignatureCanvas } from './signature-canvas';
 import { TextSignature } from './text-signature';
 import { UploadSignature } from './upload-signature';
 import { PdfViewer } from './pdf-viewer';
-import { DownloadSimple, UploadSimple, TextT, PenNib, Trash, Gear, Palette } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, PenNib, Trash } from '@phosphor-icons/react/dist/ssr';
 import { useDropzone } from '@/lib/file-drop';
 import { cn } from '@/lib/utils';
-import { StartSheet } from '@/components/tools/start-sheet';
+import { ErrorSlip } from '@/components/tools/spread';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { SignScene } from './sign-scene';
 import { SIGN_MODES, type SignMode } from '../types';
 import { COLORS } from '../constants';
@@ -63,47 +64,42 @@ export function SignPdfTool() {
                     sample={{ label: 'Try a sample contract', files: ['contract'] }}
                     scene={<SignScene />}
                 />
-                {error && (
-                    <p role="alert" className="text-sm text-error-600">
-                        {error}
-                    </p>
-                )}
+                {error && <ErrorSlip>{error}</ErrorSlip>}
             </div>
         );
     }
 
     return (
-        <div className="flex h-auto flex-col gap-4 lg:h-[calc(100vh-8rem)] lg:min-h-[750px] lg:flex-row">
-            {/* Left Sidebar - Pdf Viewer */}
-            <div className="flex h-[600px] min-w-0 flex-col gap-4 lg:h-full lg:w-2/3">
-                <PdfViewer
-                    pdf={pdf}
-                    pageIndex={pageIndex}
-                    signatures={signatures}
-                    selectedId={selectedId}
-                    onPageChange={setPageIndex}
-                    onUpdate={updateSignature}
-                    onRemove={removeSignature}
-                    onSelect={selectSignature}
-                />
+        <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="min-w-0 space-y-3">
+                <p className="break-words text-ink">
+                    <span className="text-xl font-semibold">{pdf.file.name}</span>
+                </p>
+                <div className="h-[600px] min-[54rem]:h-[min(70vh,48rem)] min-[54rem]:min-h-[36rem]">
+                    <PdfViewer
+                        pdf={pdf}
+                        pageIndex={pageIndex}
+                        signatures={signatures}
+                        selectedId={selectedId}
+                        onPageChange={setPageIndex}
+                        onUpdate={updateSignature}
+                        onRemove={removeSignature}
+                        onSelect={selectSignature}
+                    />
+                </div>
+                <AddFiles dropzone={dropzone} label="Choose another PDF" disabled={isLoading || isSaving} />
             </div>
 
-            {/* Right Sidebar - Tools */}
-            <div className="panel scrollbar-hide flex h-full flex-col gap-6 overflow-y-auto p-5 lg:w-1/3">
-                <div className="flex items-center justify-between pb-2 border-b">
-                    <h2 className="text-lg font-semibold text-ink">
-                        {editingSignature ? 'Edit signature' : 'Add signature'}
-                    </h2>
-                </div>
+            <div className="space-y-5">
+                <h2 className="text-xl font-semibold text-ink">
+                    {editingSignature ? 'Edit signature' : 'Add signature'}
+                </h2>
 
                 <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                            <Palette className="w-4 h-4" weight="bold" />
-                            Signature color
-                        </div>
-                        <span className="text-xs text-gray-600">New and edited only</span>
-                    </div>
+                    <p className="text-ink">
+                        <span className="font-medium">Ink colour</span>{' '}
+                        <span className="text-[0.9375rem] text-gray-600">for new and edited signatures</span>
+                    </p>
                     <div className="flex gap-2">
                         {Object.entries(COLORS).map(([name, value]) => (
                             <button
@@ -137,18 +133,9 @@ export function SignPdfTool() {
                         className="w-full"
                     >
                         <TabsList className="grid w-full grid-cols-3">
-                            <TabsTrigger value="draw" className="gap-2">
-                                <PenNib weight="bold" className="w-4 h-4" />
-                                Draw
-                            </TabsTrigger>
-                            <TabsTrigger value="type" className="gap-2">
-                                <TextT className="w-4 h-4" weight="bold" />
-                                Type
-                            </TabsTrigger>
-                            <TabsTrigger value="upload" className="gap-2">
-                                <UploadSimple className="w-4 h-4" weight="bold" />
-                                Upload
-                            </TabsTrigger>
+                            <TabsTrigger value="draw">Draw</TabsTrigger>
+                            <TabsTrigger value="type">Type</TabsTrigger>
+                            <TabsTrigger value="upload">Upload</TabsTrigger>
                         </TabsList>
 
                         <TabsContent value="draw" className="mt-4 outline-none">
@@ -169,20 +156,15 @@ export function SignPdfTool() {
                 </div>
 
                 {signatures.length > 0 && (
-                    <div className="space-y-3 mt-2">
-                        <div className="flex items-center gap-2 text-sm font-medium text-gray-700 pb-2 border-b">
-                            <Gear className="w-4 h-4" weight="bold" />
-                            Manage signatures ({signatures.length})
-                        </div>
-                        <div className="space-y-2 max-h-56 overflow-y-auto pr-2 no-scrollbar">
+                    <div className="border-t border-dashed border-gray-300 pt-4">
+                        <h2 className="text-xl font-semibold text-ink">Signatures placed ({signatures.length})</h2>
+                        <div className="max-h-56 divide-y divide-dashed divide-gray-300 overflow-y-auto">
                             {signatures.map((sig) => (
                                 <div
                                     key={sig.id}
                                     className={cn(
-                                        'flex items-center justify-between p-2 rounded-xl border transition-colors',
-                                        selectedId === sig.id
-                                            ? 'border-primary bg-primary-50'
-                                            : 'border-gray-200 hover:bg-washi-deep',
+                                        'flex items-center justify-between py-2',
+                                        selectedId === sig.id && 'font-semibold',
                                     )}
                                 >
                                     <button
@@ -194,7 +176,7 @@ export function SignPdfTool() {
                                             selectSignature(sig.id);
                                         }}
                                     >
-                                        <span className="w-12 h-8 bg-surface border rounded flex items-center justify-center p-1 shrink-0">
+                                        <span className="theme-fixed flex h-9 w-14 shrink-0 items-center justify-center bg-white p-1 shadow-soft">
                                             <Image
                                                 src={sig.dataUrl}
                                                 alt=""
@@ -204,9 +186,11 @@ export function SignPdfTool() {
                                                 className="max-w-full max-h-full w-auto h-auto object-contain"
                                             />
                                         </span>
-                                        <span className="truncate text-xs">
-                                            <span className="block font-semibold text-ink capitalize">{sig.type}</span>
-                                            <span className="block text-gray-600">Page {sig.pageIndex + 1}</span>
+                                        <span className="truncate">
+                                            <span className="block text-ink capitalize">{sig.type}</span>
+                                            <span className="block text-[0.9375rem] font-normal text-gray-600">
+                                                Page {sig.pageIndex + 1}
+                                            </span>
                                         </span>
                                     </button>
                                     <div className="flex items-center gap-1">
@@ -242,26 +226,17 @@ export function SignPdfTool() {
                     </div>
                 )}
 
-                <div className="mt-auto pt-4 border-t space-y-3">
-                    {error && (
-                        <p role="alert" className="text-sm text-error-600">
-                            {error}
-                        </p>
-                    )}
-                    <Button
-                        className="h-12 w-full text-base"
+                <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                    {error && <ErrorSlip>{error}</ErrorSlip>}
+                    <button
+                        type="button"
+                        className="btn-primary min-h-12 w-full"
                         onClick={download}
                         disabled={signatures.length === 0 || isSaving}
                     >
-                        {isSaving ? (
-                            'Processing...'
-                        ) : (
-                            <>
-                                <DownloadSimple className="w-5 h-5 mr-2" weight="bold" />
-                                Sign and download PDF
-                            </>
-                        )}
-                    </Button>
+                        <DownloadSimple className="size-5" weight="bold" aria-hidden="true" />
+                        {isSaving ? 'Processing' : 'Sign and download PDF'}
+                    </button>
                 </div>
             </div>
         </div>

@@ -3,8 +3,7 @@
 import React from 'react';
 import { PDFStamp, ChecklistItem } from '../types';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Copy, Plus, Trash } from '@phosphor-icons/react/dist/ssr';
+import { Trash } from '@phosphor-icons/react/dist/ssr';
 import { v4 as uuidv4 } from 'uuid';
 import { Slider } from '@/components/ui/slider';
 
@@ -33,37 +32,34 @@ export function StampContentEditor({ stamp, onUpdate }: StampContentEditorProps)
 function ApprovalEditor({ stamp, onUpdate }: StampContentEditorProps) {
     return (
         <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-ink">Approval stamp</h3>
+            <h3 className="text-xl font-semibold text-ink">Approval stamp</h3>
             <div>
                 <label className="block">
-                    <span className="text-xs font-medium text-gray-600 mb-1 block">Label</span>
+                    <span className="mb-1 block font-medium text-ink">Label</span>
                     <Input
                         value={stamp.label || ''}
                         onChange={(e) => onUpdate(stamp.id, { label: e.target.value })}
                         placeholder="APPROVED"
-                        className="text-sm"
                     />
                 </label>
             </div>
             <div>
                 <label className="block">
-                    <span className="text-xs font-medium text-gray-600 mb-1 block">Signer name</span>
+                    <span className="mb-1 block font-medium text-ink">Signer name</span>
                     <Input
                         value={stamp.signerName || ''}
                         onChange={(e) => onUpdate(stamp.id, { signerName: e.target.value })}
                         placeholder="John Doe"
-                        className="text-sm"
                     />
                 </label>
             </div>
             <div>
                 <label className="block">
-                    <span className="text-xs font-medium text-gray-600 mb-1 block">Date</span>
+                    <span className="mb-1 block font-medium text-ink">Date</span>
                     <Input
                         type="date"
                         value={stamp.date ?? ''}
                         onChange={(e) => onUpdate(stamp.id, { date: e.target.value })}
-                        className="text-sm"
                     />
                 </label>
             </div>
@@ -74,26 +70,24 @@ function ApprovalEditor({ stamp, onUpdate }: StampContentEditorProps) {
 function DateEditor({ stamp, onUpdate }: StampContentEditorProps) {
     return (
         <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-ink">Date stamp</h3>
+            <h3 className="text-xl font-semibold text-ink">Date stamp</h3>
             <div>
                 <label className="block">
-                    <span className="text-xs font-medium text-gray-600 mb-1 block">Label</span>
+                    <span className="mb-1 block font-medium text-ink">Label</span>
                     <Input
                         value={stamp.dateLabel || ''}
                         onChange={(e) => onUpdate(stamp.id, { dateLabel: e.target.value })}
                         placeholder="Date"
-                        className="text-sm"
                     />
                 </label>
             </div>
             <div>
                 <label className="block">
-                    <span className="text-xs font-medium text-gray-600 mb-1 block">Date</span>
+                    <span className="mb-1 block font-medium text-ink">Date</span>
                     <Input
                         type="date"
                         value={stamp.date ?? ''}
                         onChange={(e) => onUpdate(stamp.id, { date: e.target.value })}
-                        className="text-sm"
                     />
                 </label>
             </div>
@@ -129,20 +123,19 @@ function ChecklistEditor({ stamp, onUpdate }: StampContentEditorProps) {
 
     return (
         <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-ink">Checklist stamp</h3>
+            <h3 className="text-xl font-semibold text-ink">Checklist stamp</h3>
             <div>
                 <label className="block">
-                    <span className="text-xs font-medium text-gray-600 mb-1 block">Title</span>
+                    <span className="mb-1 block font-medium text-ink">Title</span>
                     <Input
                         value={stamp.checklistTitle || ''}
                         onChange={(e) => onUpdate(stamp.id, { checklistTitle: e.target.value })}
                         placeholder="Checklist"
-                        className="text-sm"
                     />
                 </label>
             </div>
             <div className="space-y-1.5">
-                <span className="text-xs font-medium text-gray-600 block">Items</span>
+                <span className="block font-medium text-ink">Items</span>
                 {items.map((item) => (
                     <div key={item.id} className="flex items-center gap-2">
                         <input
@@ -150,13 +143,13 @@ function ChecklistEditor({ stamp, onUpdate }: StampContentEditorProps) {
                             aria-label={`Mark "${item.text}" as done`}
                             checked={item.checked}
                             onChange={() => toggleItem(item.id)}
-                            className="w-4 h-4 accent-primary cursor-pointer"
+                            className="size-[1.125rem] shrink-0 cursor-pointer accent-primary"
                         />
                         <Input
                             aria-label="Item text"
                             value={item.text}
                             onChange={(e) => updateItemText(item.id, e.target.value)}
-                            className="flex-1 text-sm"
+                            className="flex-1"
                         />
                         <button
                             type="button"
@@ -168,10 +161,9 @@ function ChecklistEditor({ stamp, onUpdate }: StampContentEditorProps) {
                         </button>
                     </div>
                 ))}
-                <Button variant="outline" onClick={addItem} className="mt-1 w-full">
-                    <Plus className="w-3 h-3 mr-1" weight="bold" />
+                <button type="button" className="link-action" onClick={addItem}>
                     Add item
-                </Button>
+                </button>
             </div>
         </div>
     );
@@ -180,15 +172,15 @@ function ChecklistEditor({ stamp, onUpdate }: StampContentEditorProps) {
 function NotesEditor({ stamp, onUpdate }: StampContentEditorProps) {
     return (
         <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-ink">Notes stamp</h3>
+            <h3 className="text-xl font-semibold text-ink">Notes stamp</h3>
             <div>
                 <label className="block">
-                    <span className="text-xs font-medium text-gray-600 mb-1 block">Notes</span>
+                    <span className="mb-1 block font-medium text-ink">Notes</span>
                     <textarea
                         value={stamp.notes || ''}
                         onChange={(e) => onUpdate(stamp.id, { notes: e.target.value })}
                         placeholder="Write your notes..."
-                        className="field h-24 resize-none text-sm"
+                        className="field h-24 w-full resize-none"
                     />
                 </label>
             </div>
@@ -199,39 +191,36 @@ function NotesEditor({ stamp, onUpdate }: StampContentEditorProps) {
 function CostEditor({ stamp, onUpdate }: StampContentEditorProps) {
     return (
         <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-ink">Cost or fee stamp</h3>
+            <h3 className="text-xl font-semibold text-ink">Cost or fee stamp</h3>
             <div>
                 <label className="block">
-                    <span className="text-xs font-medium text-gray-600 mb-1 block">Label</span>
+                    <span className="mb-1 block font-medium text-ink">Label</span>
                     <Input
                         value={stamp.costLabel || ''}
                         onChange={(e) => onUpdate(stamp.id, { costLabel: e.target.value })}
                         placeholder="Total"
-                        className="text-sm"
                     />
                 </label>
             </div>
             <div className="flex gap-2">
                 <div className="w-24">
                     <label className="block">
-                        <span className="text-xs font-medium text-gray-600 mb-1 block">Currency</span>
+                        <span className="mb-1 block font-medium text-ink">Currency</span>
                         <Input
                             value={stamp.costCurrency ?? ''}
                             onChange={(e) => onUpdate(stamp.id, { costCurrency: e.target.value })}
                             placeholder="IDR"
-                            className="text-sm"
                         />
                     </label>
                 </div>
                 <div className="flex-1">
                     <label className="block">
-                        <span className="text-xs font-medium text-gray-600 mb-1 block">Amount</span>
+                        <span className="mb-1 block font-medium text-ink">Amount</span>
                         <Input
                             type="number"
                             value={stamp.costAmount || ''}
                             onChange={(e) => onUpdate(stamp.id, { costAmount: e.target.value })}
                             placeholder="0"
-                            className="text-sm"
                         />
                     </label>
                 </div>
@@ -250,9 +239,9 @@ interface StampAppearanceProps {
 
 export function StampAppearance({ stamp, pageCount, onRotate, onOpacity, onCopyToAllPages }: StampAppearanceProps) {
     return (
-        <div className="mt-3 space-y-3 border-t border-gray-200 pt-3">
+        <div className="mt-3 space-y-3">
             <label className="block">
-                <span className="text-xs font-medium text-gray-600 mb-1 block">Rotation: {stamp.rotation}&deg;</span>
+                <span className="mb-1 block font-medium text-ink">Rotation: {stamp.rotation}&deg;</span>
                 <Slider
                     aria-label="Stamp rotation"
                     min={-180}
@@ -263,9 +252,7 @@ export function StampAppearance({ stamp, pageCount, onRotate, onOpacity, onCopyT
                 />
             </label>
             <label className="block">
-                <span className="text-xs font-medium text-gray-600 mb-1 block">
-                    Opacity: {Math.round(stamp.opacity * 100)}%
-                </span>
+                <span className="mb-1 block font-medium text-ink">Opacity: {Math.round(stamp.opacity * 100)}%</span>
                 <Slider
                     aria-label="Stamp opacity"
                     min={10}
@@ -276,10 +263,9 @@ export function StampAppearance({ stamp, pageCount, onRotate, onOpacity, onCopyT
                 />
             </label>
             {pageCount > 1 && (
-                <Button type="button" variant="outline" onClick={onCopyToAllPages} className="w-full">
-                    <Copy className="w-3.5 h-3.5 mr-1.5" weight="bold" />
+                <button type="button" onClick={onCopyToAllPages} className="btn-secondary w-full">
                     Copy to all pages
-                </Button>
+                </button>
             )}
         </div>
     );

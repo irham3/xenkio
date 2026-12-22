@@ -3,13 +3,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useDropzone, type Accept } from '@/lib/file-drop';
-import { motion } from 'motion/react';
-import { ArrowCounterClockwise, DownloadSimple, Plus } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
-import { DriveLinkImport } from '@/components/shared';
-import { StartSheet } from '@/components/tools/start-sheet';
+import { ErrorSlip } from '@/components/tools/spread';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { BatchList } from '@/components/tools/batch-list';
-import { StepHeading } from '@/components/tools/step-heading';
 import { useBatch, type BatchItem, type BatchJob } from '@/hooks/use-batch';
 import { downloadAll } from '@/lib/batch-download';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
@@ -84,7 +82,7 @@ export function OverlayWorkspace({
     );
 
     const batch = useBatch<StampResult>(process, { concurrency: 1, autoStart: prepare !== null });
-    const { items, add, start, reset, remove, cancelOne, cancelAll, clear, isBusy, done } = batch;
+    const { items, add, start, reset, remove, cancelOne, cancelAll, isBusy, done } = batch;
     const offsetFor = (id: string) =>
         offsetBefore(
             items
@@ -145,7 +143,8 @@ export function OverlayWorkspace({
         noKeyboard: true,
     });
 
-    const { getRootProps, getInputProps, isDragActive, open } = dropzone;
+    const { getRootProps, getInputProps, isDragActive } = dropzone;
+    const adder = useDropzone({ onDrop, accept: PDF_ACCEPT, multiple: true });
 
     const finished = done.flatMap(({ file, result }) =>
         // A file with nothing stamped would be an unchanged copy, so it is not offered.
@@ -157,10 +156,10 @@ export function OverlayWorkspace({
     const renderDone = ({ file, result }: BatchItem<StampResult>) =>
         result && (
             <>
-                <span className="min-w-0 flex-1 text-sm text-gray-700">
+                <span className="min-w-0 flex-1 text-[0.9375rem] text-ink">
                     {describeResult(result)}
-                    <span className="block font-mono text-xs tabular-nums text-gray-600">
-                        {formatSize(file.size)} → {formatSize(result.blob.size)}
+                    <span className="block text-gray-600 tabular-nums">
+                        {formatSize(file.size)} became {formatSize(result.blob.size)}
                     </span>
                 </span>
                 <Button
@@ -174,11 +173,7 @@ export function OverlayWorkspace({
             </>
         );
 
-    const rejectedAlert = rejected && (
-        <p role="alert" className="text-sm text-error-600">
-            {rejected}
-        </p>
-    );
+    const rejectedAlert = rejected && <ErrorSlip>{rejected}</ErrorSlip>;
 
     if (items.length === 0) {
         return (
@@ -198,111 +193,87 @@ export function OverlayWorkspace({
     }
 
     return (
-        <div {...getRootProps({ className: 'relative w-full space-y-6 outline-none' })}>
+        <div {...getRootProps({ className: 'relative w-full outline-none' })}>
             <input {...getInputProps()} />
             {isDragActive && (
                 <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -inset-3 z-20 flex items-start justify-center rounded-[1.25rem] border-2 border-dashed border-primary bg-primary-50/80 pt-24"
                 >
-                    <p className="rounded-full bg-surface px-4 py-2 text-sm font-medium text-ink shadow-soft">
+                    <p className="rounded-full bg-surface px-4 py-2 font-medium text-ink shadow-soft">
                         Drop to add {extraAccept ? 'PDFs or an image' : 'PDFs'}
                     </p>
                 </div>
             )}
 
-            <section aria-labelledby="overlay-step-files" className="space-y-4">
-                <StepHeading step={1}>
-                    <span id="overlay-step-files">Choose PDFs</span>
-                </StepHeading>
-                <div className="space-y-3">
-                    <BatchList
-                        items={items}
-                        renderDone={renderDone}
-                        onRemove={removeFile}
-                        onRetry={restart}
-                        onCancel={cancelOne}
-                        onClear={clear}
-                    />
-                    <Button type="button" variant="outline" onClick={open}>
-                        <Plus className="mr-2 size-4" weight="bold" aria-hidden />
-                        Add more PDFs
-                    </Button>
+            <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem]">
+                <div className="min-w-0 space-y-6">
+                    <OverlayPreview files={items} prepare={prepare} pagesFor={pagesFor} offsetFor={offsetFor} />
+                    <section aria-label="PDFs" className="space-y-3">
+                        <BatchList
+                            items={items}
+                            renderDone={renderDone}
+                            onRemove={removeFile}
+                            onRetry={restart}
+                            onCancel={cancelOne}
+                        />
+                        <AddFiles dropzone={adder} label="Add more PDFs" drive={{ onFiles: add }} disabled={isBusy} />
+                        {rejectedAlert}
+                        {encrypted && (
+                            <p role="alert" className="text-ink">
+                                A password-protected PDF can&rsquo;t be changed here. Remove the password with{' '}
+                                <Link href="/tools/protect-unlock-pdf" className="link-action inline">
+                                    Protect / Unlock PDF
+                                </Link>
+                                , then add the unlocked copy.
+                            </p>
+                        )}
+                    </section>
                 </div>
-                {rejectedAlert}
-                {encrypted && (
-                    <p role="alert" className="text-sm text-gray-700">
-                        A password-protected PDF can&rsquo;t be changed here. Remove the password with{' '}
-                        <Link
-                            href="/tools/protect-unlock-pdf"
-                            className="rounded-sm font-medium text-primary-800 underline hover:text-primary-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                            Protect / Unlock PDF
-                        </Link>
-                        , then add the unlocked copy.
-                    </p>
-                )}
-                <DriveLinkImport onFile={(file) => add([file])} disabled={isBusy} />
-            </section>
 
-            <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]"
-            >
-                <OverlayPreview files={items} prepare={prepare} pagesFor={pagesFor} offsetFor={offsetFor} />
-
-                <div className="space-y-6">
-                    <section aria-labelledby="overlay-step-settings" className="panel space-y-5 p-5">
-                        <StepHeading step={2}>
-                            <span id="overlay-step-settings">{settingsTitle}</span>
-                        </StepHeading>
+                <div className="space-y-5">
+                    <section aria-labelledby="overlay-settings" className="space-y-5">
+                        <h2 id="overlay-settings" className="text-xl font-semibold text-ink">
+                            {settingsTitle}
+                        </h2>
                         {settings}
                         {problem && (
-                            <p role="alert" className="rounded-lg bg-washi-deep px-3 py-2 text-sm text-ink">
+                            <p role="alert" className="font-medium text-error-600">
                                 {problem}
                             </p>
                         )}
                         {onReset && (
-                            <Button type="button" variant="outline" className="w-full" onClick={onReset}>
-                                <ArrowCounterClockwise className="mr-2 size-4" weight="bold" aria-hidden />
+                            <button type="button" className="link-action" onClick={onReset}>
                                 Reset to defaults
-                            </Button>
+                            </button>
                         )}
                     </section>
 
-                    <section aria-labelledby="overlay-step-download" className="panel space-y-4 p-5">
-                        <StepHeading step={3}>
-                            <span id="overlay-step-download">Download</span>
-                        </StepHeading>
-                        <p className="text-sm text-gray-700" aria-live="polite">
+                    <section aria-label="Download" className="space-y-3">
+                        <p className="text-gray-700" aria-live="polite">
                             {problem
                                 ? 'Finish the settings above to get your files.'
                                 : working > 0
                                   ? `Applying your settings to ${working} ${working === 1 ? 'file' : 'files'}…`
                                   : `${finished.length} of ${items.length} ${items.length === 1 ? 'file' : 'files'} ready`}
                         </p>
-                        <div className="flex flex-wrap gap-3">
-                            <Button
-                                type="button"
-                                size="lg"
-                                className="h-12 flex-1"
-                                disabled={finished.length === 0 || prepare === null}
-                                onClick={() => downloadAll(finished, zipName)}
-                            >
-                                <DownloadSimple className="mr-2 size-5" weight="bold" aria-hidden />
-                                {finished.length > 1 ? 'Download all (ZIP)' : 'Download PDF'}
-                            </Button>
-                            {isBusy && (
-                                <Button type="button" size="lg" variant="outline" className="h-12" onClick={cancelAll}>
-                                    Cancel
-                                </Button>
-                            )}
-                        </div>
+                        <button
+                            type="button"
+                            className="btn-primary min-h-12 w-full"
+                            disabled={finished.length === 0 || prepare === null}
+                            onClick={() => downloadAll(finished, zipName)}
+                        >
+                            <DownloadSimple className="size-5" weight="bold" aria-hidden />
+                            {finished.length > 1 ? 'Download all (ZIP)' : 'Download PDF'}
+                        </button>
+                        {isBusy && (
+                            <button type="button" className="btn-secondary w-full" onClick={cancelAll}>
+                                Cancel
+                            </button>
+                        )}
                     </section>
                 </div>
-            </motion.div>
+            </div>
         </div>
     );
 }

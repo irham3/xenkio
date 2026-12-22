@@ -23,7 +23,6 @@ interface BatchListProps<R> {
     onRetry: (id: string) => void;
     onCancel: (id: string) => void;
     /** Leave out where the page's Start over does the same. */
-    onClear?: () => void;
     /** Shown once at least two files are done. */
     onDownloadAll?: () => void;
     downloadAllLabel?: string;
@@ -35,7 +34,6 @@ export function BatchList<R>({
     onRemove,
     onRetry,
     onCancel,
-    onClear,
     onDownloadAll,
     downloadAllLabel = 'Download all (ZIP)',
 }: BatchListProps<R>) {
@@ -52,11 +50,6 @@ export function BatchList<R>({
                     {onDownloadAll && doneCount > 1 && (
                         <Button size="sm" className="pointer-coarse:h-11" onClick={onDownloadAll}>
                             {downloadAllLabel}
-                        </Button>
-                    )}
-                    {onClear && (
-                        <Button size="sm" className="pointer-coarse:h-11" variant="outline" onClick={onClear}>
-                            Clear all
                         </Button>
                     )}
                 </div>

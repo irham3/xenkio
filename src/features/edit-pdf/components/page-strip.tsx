@@ -180,7 +180,7 @@ export function PageStrip({
                                         </div>
                                         <span
                                             className={cn(
-                                                'font-mono text-xs',
+                                                'text-sm tabular-nums',
                                                 active ? 'font-semibold text-brand' : 'text-gray-600',
                                             )}
                                         >

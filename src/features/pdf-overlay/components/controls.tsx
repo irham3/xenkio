@@ -1,34 +1,36 @@
 'use client';
 
 import { useId, useState, type ReactNode } from 'react';
+import { Fold } from '@/components/shared/fold';
+import { Choices } from '@/components/tools/spread';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import type { Anchor } from '../lib/geometry';
 
-const LABEL = 'text-sm font-medium text-gray-700';
-/** 16px on phones so iOS does not zoom into the field. */
-export const FIELD = 'field text-base sm:text-sm';
+const LABEL = 'font-medium text-ink';
+const HINT = 'text-[0.9375rem] text-gray-600';
+export const FIELD = 'field w-full';
 
 /** A group of settings, split from the next one by a dashed line. */
-export function SettingGroup({ title, children }: { title?: string; children: ReactNode }) {
-    return (
-        <div className="space-y-4 border-b border-dashed border-gray-200 pb-5 last:border-b-0 last:pb-0">
-            {title && <h3 className="text-sm font-semibold text-ink">{title}</h3>}
-            {children}
-        </div>
-    );
+export function SettingGroup({ children }: { children: ReactNode }) {
+    return <div className="space-y-4 border-b border-dashed border-gray-300 pb-5">{children}</div>;
 }
 
 /** Settings most files never need, closed until asked for. */
-export function MoreSettings({ label, children }: { label: string; children: ReactNode }) {
+export function MoreSettings({
+    label,
+    defaultOpen,
+    children,
+}: {
+    label: ReactNode;
+    defaultOpen?: boolean;
+    children: ReactNode;
+}) {
     return (
-        <details className="space-y-4 border-b border-dashed border-gray-200 pb-5 last:border-b-0 last:pb-0">
-            <summary className="min-h-11 cursor-pointer content-center rounded-md text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                {label}
-            </summary>
-            {children}
-        </details>
+        <Fold label={label} defaultOpen={defaultOpen}>
+            <div className="space-y-4 pb-4">{children}</div>
+        </Fold>
     );
 }
 
@@ -50,32 +52,7 @@ export function ChoiceGroup<T extends string>({
     onChange: (value: T) => void;
 }) {
     const name = useId();
-    return (
-        <fieldset className="space-y-2">
-            <legend className={cn(LABEL, 'mb-2')}>{legend}</legend>
-            <div
-                className="grid gap-1 rounded-full bg-washi-deep p-1"
-                style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
-            >
-                {options.map((option) => (
-                    <label
-                        key={option.value}
-                        className="relative flex min-h-11 cursor-pointer items-center justify-center rounded-full px-2 text-center text-sm font-medium text-gray-700 transition-colors has-checked:bg-solid has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2"
-                    >
-                        <input
-                            type="radio"
-                            name={name}
-                            value={option.value}
-                            checked={value === option.value}
-                            onChange={() => onChange(option.value)}
-                            className="sr-only"
-                        />
-                        {option.label}
-                    </label>
-                ))}
-            </div>
-        </fieldset>
-    );
+    return <Choices legend={legend} showLegend name={name} value={value} options={options} onChange={onChange} />;
 }
 
 const SPOT_LABELS: Record<Anchor, string> = {
@@ -166,7 +143,7 @@ export function SliderField({
                 <span id={id} className={LABEL}>
                     {label}
                 </span>
-                <span className="font-mono text-sm tabular-nums text-ink">{display}</span>
+                <span className="text-ink tabular-nums">{display}</span>
             </div>
             <Slider
                 aria-labelledby={id}
@@ -197,7 +174,7 @@ export function ColorField({
                 {label}
             </label>
             <span className="flex items-center gap-2">
-                <span className="font-mono text-sm text-gray-600">{value.toUpperCase()}</span>
+                <span className="text-gray-600 tabular-nums">{value.toUpperCase()}</span>
                 <input
                     id={id}
                     type="color"
@@ -228,7 +205,7 @@ export function SwitchField({
                 <label htmlFor={id} className={LABEL}>
                     {label}
                 </label>
-                {hint && <p className="text-xs text-gray-600">{hint}</p>}
+                {hint && <p className={HINT}>{hint}</p>}
             </div>
             <Switch
                 id={id}
@@ -281,7 +258,7 @@ export function TextField({
                 className={cn(FIELD, error && 'border-error-600')}
             />
             {(error || hint) && (
-                <p id={help} className={cn('text-xs', error ? 'text-error-600' : 'text-gray-600')} aria-live="polite">
+                <p id={help} className={cn(HINT, error && 'text-error-600')} aria-live="polite">
                     {error ?? hint}
                 </p>
             )}

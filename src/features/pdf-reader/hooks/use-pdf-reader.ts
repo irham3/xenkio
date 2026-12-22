@@ -17,7 +17,6 @@ interface UsePdfReaderReturn {
     prevPage: () => void;
     goToPage: (page: number) => void;
     setZoom: (zoom: number) => void;
-    resetReader: () => void;
 }
 
 export function usePdfReader(): UsePdfReaderReturn {
@@ -93,17 +92,6 @@ export function usePdfReader(): UsePdfReaderReturn {
         setZoomState(Math.max(0.5, Math.min(3, newZoom)));
     }, []);
 
-    const resetReader = useCallback(() => {
-        releaseDocument();
-        setFile(null);
-        setPdfDoc(null);
-        setCurrentPage(1);
-        setTotalPages(0);
-        setZoomState(DEFAULT_ZOOM);
-        setIsLoading(false);
-        setError(null);
-    }, [releaseDocument]);
-
     // Keyboard navigation
     useEffect(() => {
         if (!pdfDoc) return;
@@ -141,6 +129,5 @@ export function usePdfReader(): UsePdfReaderReturn {
         prevPage,
         goToPage,
         setZoom,
-        resetReader,
     };
 }

@@ -60,12 +60,11 @@ function SortablePageItem({ pageNum, isSelected, selectable, onToggle, pdf }: So
                 onToggle(pageNum);
             }}
             className={cn(
-                'relative aspect-3/4 rounded-xl border-2 cursor-move transition-colors group select-none',
-                isSelected ? 'border-primary ring-2 ring-primary-200' : 'border-transparent hover:border-primary-300',
+                'theme-fixed group relative aspect-3/4 cursor-move bg-white shadow-lift select-none',
+                isSelected && 'outline-4 outline-offset-2 outline-primary',
             )}
         >
-            {/* Page Number Badge */}
-            <div className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-black/60 text-white text-xs font-medium flex items-center justify-center">
+            <div className="absolute top-2 left-2 z-10 flex size-7 items-center justify-center rounded-full bg-[#0a1a2a] text-[0.9375rem] font-medium text-white">
                 {pageNum}
             </div>
 
@@ -82,10 +81,10 @@ function SortablePageItem({ pageNum, isSelected, selectable, onToggle, pdf }: So
                     // Otherwise the card's keyboard drag sensor swallows Enter and Space.
                     onKeyDown={(e) => e.stopPropagation()}
                     className={cn(
-                        'absolute top-2 right-2 z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors cursor-pointer',
+                        'absolute top-2 right-2 z-10 flex size-7 cursor-pointer items-center justify-center rounded-full border-2 after:absolute after:-inset-2',
                         isSelected
-                            ? 'bg-primary border-primary text-white'
-                            : 'bg-surface/80 border-gray-300 text-transparent group-hover:border-primary-400',
+                            ? 'border-primary bg-primary text-white'
+                            : 'border-[#4a5568] bg-white text-transparent',
                     )}
                 >
                     <Check className="w-3.5 h-3.5" weight="bold" />
@@ -93,8 +92,6 @@ function SortablePageItem({ pageNum, isSelected, selectable, onToggle, pdf }: So
             )}
 
             <PdfPageThumbnail pdfDocument={pdf.preview?.document} pageNumber={pageNum} />
-
-            {isSelected && <div className="absolute inset-0 bg-primary/10 rounded-xl pointer-events-none" />}
         </div>
     );
 }
@@ -129,7 +126,7 @@ export function PdfPageGrid({ pdf, selectedPages, selectable, pageOrder, onToggl
 
     return (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-4 max-h-[60vh] overflow-y-auto bg-gray-50 rounded-xl border border-gray-200">
+            <div className="grid max-h-[60vh] grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-5 overflow-y-auto p-2">
                 <SortableContext items={pageOrder} strategy={rectSortingStrategy}>
                     {pageOrder.map((pageNum) => (
                         <SortablePageItem

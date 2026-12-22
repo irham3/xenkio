@@ -7,12 +7,12 @@ import { useStampPdf } from '../hooks/use-stamp-pdf';
 import { StampPicker } from './stamp-picker';
 import { StampAppearance, StampContentEditor } from './stamp-content-editor';
 import { PdfViewer } from './pdf-viewer';
-import { Button } from '@/components/ui/button';
 import { useDropzone } from '@/lib/file-drop';
 import { cn } from '@/lib/utils';
-import { StartSheet } from '@/components/tools/start-sheet';
+import { ErrorSlip } from '@/components/tools/spread';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { StampScene } from './stamp-scene';
-import { DownloadSimple, CircleNotch, FileText, ArrowsClockwise, WarningCircle } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, CircleNotch } from '@phosphor-icons/react/dist/ssr';
 
 export function StampPdfTool() {
     const {
@@ -45,7 +45,12 @@ export function StampPdfTool() {
         noClick: !!pdf,
         noKeyboard: !!pdf,
     });
-    const { getRootProps, getInputProps, open: openFilePicker } = dropzone;
+    const { getRootProps, getInputProps } = dropzone;
+    const adder = useDropzone({
+        onDrop: ([file]: File[]) => file && openFile(file),
+        accept: { 'application/pdf': ['.pdf'] },
+        multiple: false,
+    });
 
     const handleEditStamp = (id: string) => {
         if (editingId === id) {
@@ -72,12 +77,7 @@ export function StampPdfTool() {
                     sample={{ label: 'Try a sample invoice', files: ['invoice'] }}
                     scene={<StampScene />}
                 />
-                {error && (
-                    <p role="alert" className="flex items-center gap-2 text-sm text-error-600">
-                        <WarningCircle className="size-4" weight="bold" />
-                        {error}
-                    </p>
-                )}
+                {error && <ErrorSlip>{error}</ErrorSlip>}
             </div>
         );
     }
@@ -86,47 +86,36 @@ export function StampPdfTool() {
         <div className="space-y-4" {...getRootProps()}>
             <input {...getInputProps()} />
 
-            {/* Toolbar */}
-            <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-2 min-w-0">
-                    <FileText className="w-4 h-4 text-gray-500 flex-shrink-0" weight="bold" />
-                    <span className="max-w-[200px] truncate text-sm font-medium text-ink">{pdf.file.name}</span>
-                    <span className="font-mono text-xs text-gray-600">
-                        ({pdf.pages.length} {pdf.pages.length === 1 ? 'page' : 'pages'})
-                    </span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="outline" onClick={openFilePicker} disabled={isLoading}>
-                        <ArrowsClockwise className="w-3.5 h-3.5 mr-1.5" weight="bold" />
-                        Switch PDF
-                    </Button>
-                    <Button onClick={download} disabled={stamps.length === 0 || isSaving || isLoading}>
-                        {isSaving || isLoading ? (
-                            <CircleNotch className="w-3.5 h-3.5 mr-1.5 animate-spin" weight="bold" />
-                        ) : (
-                            <DownloadSimple className="w-3.5 h-3.5 mr-1.5" weight="bold" />
-                        )}
-                        Download
-                    </Button>
-                </div>
-            </div>
+            {error && <ErrorSlip>{error}</ErrorSlip>}
 
-            {error && (
-                <div role="alert" className="flex items-center gap-2 text-error-600 bg-error-50 rounded-xl p-3 text-sm">
-                    <WarningCircle className="w-4 h-4 flex-shrink-0" weight="bold" />
-                    {error}
+            <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                <div className="min-w-0 space-y-3">
+                    <p className="break-words text-ink">
+                        <span className="text-xl font-semibold">{pdf.file.name}</span>{' '}
+                        <span className="text-gray-600">
+                            {pdf.pages.length} {pdf.pages.length === 1 ? 'page' : 'pages'}
+                        </span>
+                    </p>
+                    <PdfViewer
+                        pdf={pdf}
+                        stamps={stamps}
+                        currentPageIndex={pageIndex}
+                        selectedStampId={selectedId}
+                        editingStampId={editingId}
+                        onUpdateStamp={updateStamp}
+                        onRemoveStamp={removeStamp}
+                        onSelectStamp={selectStamp}
+                        onEditStamp={handleEditStamp}
+                        onPageChange={changePage}
+                    />
+                    <AddFiles dropzone={adder} label="Choose another PDF" disabled={isLoading || isSaving} />
                 </div>
-            )}
 
-            {/* Main layout: sidebar + PDF viewer */}
-            <div className="flex gap-4 flex-col lg:flex-row">
-                {/* Left sidebar — stamp picker & editor */}
-                <div className="w-full lg:w-72 flex-shrink-0 space-y-4 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+                <div className="space-y-5">
                     <StampPicker onSelect={addStamp} />
 
-                    {/* Stamp editor panel */}
                     {editingStamp && (
-                        <div className="panel p-3">
+                        <div className="border-t border-dashed border-gray-300 pt-4">
                             <StampContentEditor stamp={editingStamp} onUpdate={updateStamp} />
                             <StampAppearance
                                 stamp={editingStamp}
@@ -143,21 +132,18 @@ export function StampPdfTool() {
                         </div>
                     )}
 
-                    {/* Stamps list */}
                     {stamps.length > 0 && (
-                        <div className="space-y-2">
-                            <h2 className="text-sm font-semibold text-ink">Placed stamps ({stamps.length})</h2>
-                            <div className="space-y-1">
+                        <div className="border-t border-dashed border-gray-300 pt-4">
+                            <h2 className="text-xl font-semibold text-ink">Placed stamps ({stamps.length})</h2>
+                            <div className="divide-y divide-dashed divide-gray-300">
                                 {stamps.map((stamp) => (
                                     <button
                                         type="button"
                                         key={stamp.id}
                                         aria-pressed={selectedId === stamp.id}
                                         className={cn(
-                                            'flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl border px-3 text-left text-sm transition-colors',
-                                            selectedId === stamp.id
-                                                ? 'border-primary bg-primary-50'
-                                                : 'border-gray-200 bg-surface hover:bg-washi-deep',
+                                            'flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 text-left text-ink',
+                                            selectedId === stamp.id && 'font-semibold',
                                         )}
                                         onClick={() => {
                                             changePage(stamp.pageIndex);
@@ -165,35 +151,31 @@ export function StampPdfTool() {
                                             setEditingStamp(stamp.id);
                                         }}
                                     >
-                                        <span className="text-gray-700 truncate capitalize text-xs">
+                                        <span className="truncate capitalize">
                                             {stamp.type}
                                             {stamp.label ? `: ${stamp.label}` : ''}
                                             {stamp.type === 'date' ? `: ${stamp.date}` : ''}
                                         </span>
-                                        <span className="text-xs text-gray-500 flex-shrink-0 ml-2">
-                                            p.{stamp.pageIndex + 1}
-                                        </span>
+                                        <span className="shrink-0 text-gray-600">p.{stamp.pageIndex + 1}</span>
                                     </button>
                                 ))}
                             </div>
                         </div>
                     )}
-                </div>
 
-                {/* PDF viewer */}
-                <div className="flex-1 min-w-0">
-                    <PdfViewer
-                        pdf={pdf}
-                        stamps={stamps}
-                        currentPageIndex={pageIndex}
-                        selectedStampId={selectedId}
-                        editingStampId={editingId}
-                        onUpdateStamp={updateStamp}
-                        onRemoveStamp={removeStamp}
-                        onSelectStamp={selectStamp}
-                        onEditStamp={handleEditStamp}
-                        onPageChange={changePage}
-                    />
+                    <button
+                        type="button"
+                        className="btn-primary min-h-12 w-full"
+                        onClick={download}
+                        disabled={stamps.length === 0 || isSaving || isLoading}
+                    >
+                        {isSaving || isLoading ? (
+                            <CircleNotch className="size-5 animate-spin" weight="bold" aria-hidden="true" />
+                        ) : (
+                            <DownloadSimple className="size-5" weight="bold" aria-hidden="true" />
+                        )}
+                        Download
+                    </button>
                 </div>
             </div>
         </div>

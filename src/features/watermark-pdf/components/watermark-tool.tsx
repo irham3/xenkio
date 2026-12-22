@@ -2,7 +2,6 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { PDFDocument } from 'pdf-lib';
-import { Button } from '@/components/ui/button';
 import {
     ChoiceGroup,
     ColorField,
@@ -174,7 +173,7 @@ export function WatermarkTool() {
                         ) : (
                             <>
                                 <div className="flex items-center gap-3">
-                                    <p className="min-w-0 flex-1 text-sm text-gray-700">
+                                    <p className="min-w-0 flex-1 text-gray-700">
                                         {settings.image ? (
                                             <>
                                                 <span
@@ -183,7 +182,7 @@ export function WatermarkTool() {
                                                 >
                                                     {settings.image.name}
                                                 </span>
-                                                <span className="font-mono text-xs text-gray-600">
+                                                <span className="block text-[0.9375rem] text-gray-600">
                                                     {settings.image.width} × {settings.image.height} px,{' '}
                                                     {formatSize(settings.image.bytes.length)}
                                                 </span>
@@ -205,16 +204,15 @@ export function WatermarkTool() {
                                         event.target.value = '';
                                     }}
                                 />
-                                <Button
+                                <button
                                     type="button"
-                                    variant="outline"
-                                    className="w-full"
+                                    className="btn-secondary w-full"
                                     onClick={() => imageInput.current?.click()}
                                 >
                                     {settings.image ? 'Choose another image' : 'Choose image'}
-                                </Button>
+                                </button>
                                 {imageError && (
-                                    <p role="alert" className="text-sm text-error-600">
+                                    <p role="alert" className="text-error-600">
                                         {imageError}
                                     </p>
                                 )}
@@ -281,7 +279,7 @@ export function WatermarkTool() {
                             onChange={(layer) => update({ layer })}
                         />
                         {settings.layer === 'behind' && (
-                            <p className="text-xs text-gray-600">
+                            <p className="text-[0.9375rem] text-gray-600">
                                 Scanned pages and pages with a filled background hide anything behind them. Check the
                                 preview.
                             </p>

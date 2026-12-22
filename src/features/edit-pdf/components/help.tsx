@@ -35,7 +35,7 @@ export function Help() {
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
                 {SHORTCUTS.map(([keys, what]) => (
                     <div key={keys} className="contents">
-                        <dt className="font-mono text-xs text-gray-600">{keys}</dt>
+                        <dt className="font-mono text-sm text-gray-700">{keys}</dt>
                         <dd>{what}</dd>
                     </div>
                 ))}
@@ -45,7 +45,7 @@ export function Help() {
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
                 {TEXT_SHORTCUTS.map(([keys, what]) => (
                     <div key={keys} className="contents">
-                        <dt className="font-mono text-xs text-gray-600">{keys}</dt>
+                        <dt className="font-mono text-sm text-gray-700">{keys}</dt>
                         <dd>{what}</dd>
                     </div>
                 ))}

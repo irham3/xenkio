@@ -209,7 +209,7 @@ export function SignatureCanvas({
                         <CursorClick className="w-4 h-4 mr-2" weight="bold" />
                         Draw with trackpad
                     </Button>
-                    <p role="status" className="text-center text-sm text-gray-700">
+                    <p role="status" className="text-center text-[0.9375rem] text-gray-600">
                         {trackpad.pen
                             ? `Pen ${trackpad.pen.down ? 'down' : 'up'}. Click to ${trackpad.pen.down ? 'lift' : 'draw'}, press Enter to finish.`
                             : 'Draw without holding the button down.'}
@@ -292,7 +292,13 @@ export function SignatureCanvas({
                 </Button>
             </div>
 
-            <Button type="button" onClick={handleSave} disabled={step < 0} className="h-11 w-full text-base">
+            <Button
+                type="button"
+                variant="outline"
+                onClick={handleSave}
+                disabled={step < 0}
+                className="h-11 w-full text-base"
+            >
                 <Check className="w-4 h-4 mr-2" weight="bold" />
                 Apply signature
             </Button>

@@ -1,11 +1,22 @@
 'use client';
-// Force TS re-check
 
 import { BarcodeConfig } from '../types';
-import { Slider } from '@/components/ui/slider';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Choices } from '@/components/tools/spread';
+import { ColorText, Group, SliderRow } from '@/features/box-shadow/components/css-sheet';
+import { useId } from 'react';
+
+const ALIGNS = [
+    { value: 'left', label: 'Left' },
+    { value: 'center', label: 'Center' },
+    { value: 'right', label: 'Right' },
+] as const;
+
+const FONT_STYLES = [
+    { value: 'normal', label: 'Normal' },
+    { value: 'bold', label: 'Bold' },
+    { value: 'italic', label: 'Italic' },
+    { value: 'bold italic', label: 'Bold italic' },
+] as const;
 
 interface BarcodeCustomizerProps {
     config: BarcodeConfig;
@@ -13,153 +24,70 @@ interface BarcodeCustomizerProps {
 }
 
 export function BarcodeCustomizer({ config, onChange }: BarcodeCustomizerProps) {
+    const groupName = useId();
+    const slider = (
+        label: string,
+        key: 'width' | 'height' | 'margin' | 'fontSize',
+        min: number,
+        max: number,
+        step: number,
+    ) => (
+        <SliderRow
+            label={label}
+            shown={config[key]}
+            value={config[key]}
+            min={min}
+            max={max}
+            step={step}
+            onChange={(value) => onChange({ [key]: value })}
+        />
+    );
+
     return (
-        <div className="space-y-6">
-            {/* Dimensions */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                    <Label>Width (Scale)</Label>
-                    <div className="flex items-center space-x-4">
-                        <Slider
-                            value={[config.width]}
-                            min={1}
-                            max={4}
-                            step={0.5}
-                            onValueChange={([val]: number[]) => onChange({ width: val })}
-                            className="flex-1"
-                        />
-                        <span className="text-sm font-medium w-8 text-right">{config.width}</span>
-                    </div>
-                </div>
+        <div className="space-y-8">
+            <Group title="Size">
+                {slider('Width (scale)', 'width', 1, 4, 0.5)}
+                {slider('Height', 'height', 10, 150, 10)}
+                {slider('Margin', 'margin', 0, 50, 1)}
+            </Group>
 
-                <div className="space-y-2">
-                    <Label>Height</Label>
-                    <div className="flex items-center space-x-4">
-                        <Slider
-                            value={[config.height]}
-                            min={10}
-                            max={150}
-                            step={10}
-                            onValueChange={([val]: number[]) => onChange({ height: val })}
-                            className="flex-1"
-                        />
-                        <span className="text-sm font-medium w-8 text-right">{config.height}</span>
-                    </div>
-                </div>
-            </div>
-
-            {/* Margins */}
-            <div className="space-y-2">
-                <Label>Margin</Label>
-                <div className="flex items-center space-x-4">
-                    <Slider
-                        value={[config.margin]}
-                        min={0}
-                        max={50}
-                        step={1}
-                        onValueChange={([val]: number[]) => onChange({ margin: val })}
-                        className="flex-1"
+            <Group title="Colors">
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <ColorText
+                        id="line-color"
+                        label="Line color"
+                        value={config.lineColor}
+                        onChange={(lineColor) => onChange({ lineColor })}
                     />
-                    <span className="text-sm font-medium w-8 text-right">{config.margin}</span>
+                    <ColorText
+                        id="bg-color"
+                        label="Background color"
+                        value={config.background}
+                        onChange={(background) => onChange({ background })}
+                    />
                 </div>
-            </div>
+            </Group>
 
-            {/* Colors */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                    <Label htmlFor="line-color">Line color</Label>
-                    <div className="flex items-center gap-2">
-                        <Input
-                            id="line-color"
-                            type="color"
-                            value={config.lineColor}
-                            onChange={(e) => onChange({ lineColor: e.target.value })}
-                            className="w-14 shrink-0 p-1 cursor-pointer"
-                        />
-                        <Input
-                            type="text"
-                            value={config.lineColor}
-                            onChange={(e) => onChange({ lineColor: e.target.value })}
-                            className="flex-1 font-mono"
-                        />
-                    </div>
-                </div>
-
-                <div className="space-y-2">
-                    <Label htmlFor="bg-color">Background color</Label>
-                    <div className="flex items-center gap-2">
-                        <Input
-                            id="bg-color"
-                            type="color"
-                            value={config.background}
-                            onChange={(e) => onChange({ background: e.target.value })}
-                            className="w-14 shrink-0 p-1 cursor-pointer"
-                        />
-                        <Input
-                            type="text"
-                            value={config.background}
-                            onChange={(e) => onChange({ background: e.target.value })}
-                            className="flex-1 font-mono"
-                        />
-                    </div>
-                </div>
-            </div>
-
-            {/* Text Options */}
             {config.displayValue && (
-                <div className="space-y-4 pt-4 border-t border-gray-200">
-                    <h3 className="text-sm font-semibold text-ink">Text options</h3>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-2">
-                            <Label>Font size</Label>
-                            <div className="flex items-center space-x-4">
-                                <Slider
-                                    value={[config.fontSize]}
-                                    min={8}
-                                    max={36}
-                                    step={1}
-                                    onValueChange={([val]: number[]) => onChange({ fontSize: val })}
-                                    className="flex-1"
-                                />
-                                <span className="text-sm font-medium w-8 text-right">{config.fontSize}</span>
-                            </div>
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label>Text align</Label>
-                            <Select value={config.textAlign} onValueChange={(val) => onChange({ textAlign: val })}>
-                                <SelectTrigger>
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="left">Left</SelectItem>
-                                    <SelectItem value="center">Center</SelectItem>
-                                    <SelectItem value="right">Right</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        {/* Font Style */}
-                        <div className="space-y-2">
-                            <Label>Font style</Label>
-                            <Select
-                                value={config.fontOptions || 'normal'}
-                                onValueChange={(val) => onChange({ fontOptions: val === 'normal' ? '' : val })}
-                            >
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Normal" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="normal">Normal</SelectItem>
-                                    <SelectItem value="bold">Bold</SelectItem>
-                                    <SelectItem value="italic">Italic</SelectItem>
-                                    <SelectItem value="bold italic">Bold italic</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    </div>
-                </div>
+                <Group title="Text options">
+                    {slider('Font size', 'fontSize', 8, 36, 1)}
+                    <Choices
+                        legend="Text align"
+                        showLegend
+                        name={`${groupName}align`}
+                        value={config.textAlign}
+                        options={ALIGNS}
+                        onChange={(textAlign) => onChange({ textAlign })}
+                    />
+                    <Choices
+                        legend="Font style"
+                        showLegend
+                        name={`${groupName}style`}
+                        value={config.fontOptions || 'normal'}
+                        options={FONT_STYLES}
+                        onChange={(val) => onChange({ fontOptions: val === 'normal' ? '' : val })}
+                    />
+                </Group>
             )}
         </div>
     );

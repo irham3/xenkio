@@ -2,8 +2,6 @@
 
 import { useId, useRef } from 'react';
 import { QRConfig } from '../types';
-import { Button } from '@/components/ui/button';
-import { FileImage, FileCode, CheckCircle, XCircle, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
 import { QRCodeSVG } from 'qrcode.react';
 import { QR_BYTE_CAPACITY, qrByteLength } from '../constants';
 import { useQrMatrix, useScannability } from '../hooks/use-qr-render';
@@ -291,31 +289,11 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
                 />
             )}
 
-            <div className="theme-fixed relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-washi p-4 pt-10 [&>svg]:h-auto [&>svg]:max-w-full">
-                {/* Scannability Status Badge */}
-                <div className="absolute top-2 right-2 z-10" aria-live="polite">
-                    {scanStatus === 'checking' ? (
-                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold">
-                            <SpinnerGap weight="bold" className="w-3 h-3 animate-spin" />
-                            Validating...
-                        </div>
-                    ) : scanStatus === 'ok' ? (
-                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-success-50 text-success-700 text-xs font-semibold border border-success-100">
-                            <CheckCircle className="w-3 h-3" weight="bold" />
-                            Safe to scan
-                        </div>
-                    ) : scanStatus === 'fail' ? (
-                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-error-50 text-error-600 text-xs font-semibold">
-                            <XCircle className="w-3 h-3" weight="bold" />
-                            Unscannable
-                        </div>
-                    ) : null}
-                </div>
-
+            <div className="theme-fixed relative flex w-full items-center justify-center overflow-hidden bg-white p-4 shadow-[0_12px_24px_var(--color-shade)] [&>svg]:h-auto [&>svg]:max-w-full">
                 {!canRender && (
                     <p
                         role="alert"
-                        className="absolute inset-x-8 top-1/2 -translate-y-1/2 z-10 text-center text-sm font-medium text-gray-600"
+                        className="absolute inset-x-8 top-1/2 z-10 -translate-y-1/2 text-center font-medium text-gray-600"
                     >
                         {tooLong
                             ? `Content is too long: ${byteLength} of ${capacity} bytes allowed at this error correction level.`
@@ -367,20 +345,29 @@ export function QrPreview({ config, onDownload }: QrPreviewProps) {
                 </svg>
             </div>
 
-            <div className="grid w-full grid-cols-2 gap-3 max-w-xs">
-                <Button onClick={() => onDownload('png', svgId)} className="w-full" disabled={!canRender}>
-                    <FileImage weight="bold" className="mr-2 h-4 w-4" />
-                    PNG
-                </Button>
-                <Button
-                    onClick={() => onDownload('svg', svgId)}
-                    variant="outline"
-                    className="w-full"
+            <p aria-live="polite" className="min-h-6 font-medium text-ink">
+                {scanStatus === 'checking' && 'Checking that it scans'}
+                {scanStatus === 'ok' && 'Safe to scan'}
+                {scanStatus === 'fail' && <span className="text-error-600">Unscannable</span>}
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+                <button
+                    type="button"
+                    onClick={() => onDownload('png', svgId)}
+                    className="btn-primary"
                     disabled={!canRender}
                 >
-                    <FileCode className="mr-2 h-4 w-4" weight="bold" />
-                    SVG
-                </Button>
+                    Download PNG
+                </button>
+                <button
+                    type="button"
+                    onClick={() => onDownload('svg', svgId)}
+                    className="link-action disabled:opacity-45"
+                    disabled={!canRender}
+                >
+                    Download SVG
+                </button>
             </div>
         </div>
     );

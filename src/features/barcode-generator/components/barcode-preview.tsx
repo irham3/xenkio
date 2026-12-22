@@ -3,9 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import JsBarcode from 'jsbarcode';
 import { BarcodeConfig } from '../types';
-import { Button } from '@/components/ui/button';
-import { DownloadSimple, FileCode, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
+import { ErrorSlip } from '@/components/tools/spread';
 import { getBarcodeError, normalizeBarcodeValue, toJsBarcodeOptions } from '../lib/barcode-validation';
 
 function triggerDownload(href: string, fileName: string) {
@@ -88,37 +87,40 @@ export function BarcodePreview({ config }: BarcodePreviewProps) {
     };
 
     return (
-        <div className="flex flex-col items-center space-y-6">
-            {/* Visual Preview Area */}
-            <div className="theme-fixed w-full flex items-center justify-center bg-washi rounded-xl p-4 sm:p-8 min-h-75 overflow-hidden relative">
-                {error && (
-                    <div
-                        role="alert"
-                        className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-washi text-error-600 p-4 text-center"
-                    >
-                        <WarningCircle className="w-8 h-8 mb-2" weight="bold" />
-                        <p className="font-medium text-lg">Invalid data</p>
-                        <p className="text-sm">{error}</p>
+        <div className="flex flex-col items-center gap-5">
+            {/* The barcode on a label with a hole to hang it by. */}
+            <div className="paper-grid flex w-full justify-center px-2 py-10">
+                <div className="theme-fixed w-full max-w-md -rotate-1 rounded-xl bg-white px-4 pt-4 pb-8 text-[#0a1a2a] shadow-[0_12px_24px_var(--color-shade)]">
+                    <span
+                        aria-hidden="true"
+                        className="mx-auto mb-6 block size-4 rounded-full bg-[#d8d2c0] shadow-inner"
+                    />
+                    <div className="flex min-h-40 items-center justify-center overflow-hidden">
+                        <svg
+                            ref={svgRef}
+                            className={error ? 'hidden' : 'h-auto max-w-full'}
+                            role="img"
+                            aria-label={`${config.format} barcode for ${value}`}
+                        />
+                        {error && <p className="text-center text-gray-600">The barcode appears here</p>}
                     </div>
-                )}
-                <svg
-                    ref={svgRef}
-                    className="max-w-full h-auto"
-                    role="img"
-                    aria-label={`${config.format} barcode for ${value}`}
-                />
+                </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-                <Button variant="outline" className="w-full gap-2" onClick={downloadSvg} disabled={!!error}>
-                    <FileCode className="w-4 h-4" weight="bold" />
-                    Download SVG
-                </Button>
-                <Button className="w-full gap-2" onClick={downloadPng} disabled={!!error}>
-                    <DownloadSimple className="w-4 h-4" weight="bold" />
+            {error && <ErrorSlip>{error}</ErrorSlip>}
+
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+                <button type="button" className="btn-primary" onClick={downloadPng} disabled={!!error}>
                     Download PNG
-                </Button>
+                </button>
+                <button
+                    type="button"
+                    className="link-action disabled:opacity-45"
+                    onClick={downloadSvg}
+                    disabled={!!error}
+                >
+                    Download SVG
+                </button>
             </div>
         </div>
     );

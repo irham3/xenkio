@@ -11,7 +11,6 @@ interface ImageSettingsProps {
     onOptionsChange: (options: ConversionOptions) => void;
     isProcessing: boolean;
     onConvert: () => void;
-    onReset: () => void;
     hasImages: boolean;
 }
 
@@ -28,14 +27,7 @@ const FORMAT_OPTIONS: { value: ImageFormat; label: string }[] = [
     { value: 'tiff', label: 'TIFF' },
 ];
 
-export function ImageSettings({
-    options,
-    onOptionsChange,
-    isProcessing,
-    onConvert,
-    onReset,
-    hasImages,
-}: ImageSettingsProps) {
+export function ImageSettings({ options, onOptionsChange, isProcessing, onConvert, hasImages }: ImageSettingsProps) {
     const handleFormatChange = (value: string) => {
         const match = FORMAT_OPTIONS.find((f) => f.value === value);
         if (match) onOptionsChange({ ...options, targetFormat: match.value });
@@ -123,11 +115,7 @@ export function ImageSettings({
                             Convert images
                         </>
                     )}
-                </Button>
-
-                <Button variant="outline" className="w-full" onClick={onReset} disabled={!hasImages && !isProcessing}>
-                    Reset all
-                </Button>
+                </Button>{' '}
             </div>
         </div>
     );

@@ -2,12 +2,13 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useDropzone, type FileRejection } from '@/lib/file-drop';
-import { Plus, Trash } from '@phosphor-icons/react/dist/ssr';
+import { Plus } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ConversionOptions, ImageFile, ImageFormat } from '@/features/image-converter/types';
 import { StepHeading } from '@/components/tools/step-heading';
-import { ImageUploader } from '@/features/image-converter/components/image-uploader';
+import { StartSheet } from '@/components/tools/start-sheet';
+import { ImageConverterScene, type FormatPair } from '@/features/image-converter/components/image-converter-scene';
 import { ImageGrid } from '@/features/image-converter/components/image-grid';
 import { ImageSettings } from '@/features/image-converter/components/image-settings';
 import { OutputFiles } from '@/components/tools/output-files';
@@ -29,7 +30,13 @@ const canDecode = (file: File) =>
         () => false,
     );
 
-export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat?: ImageFormat }) {
+interface ImageConverterClientProps {
+    initialFormat?: ImageFormat;
+    /** The two formats a format page is about, named on its start sheet. */
+    pair?: FormatPair;
+}
+
+export function ImageConverterClient({ initialFormat = 'jpeg', pair }: ImageConverterClientProps) {
     const [images, setImages] = useState<ImageFile[]>([]);
     const [isProcessing, setIsProcessing] = useState(false);
     const [outputs, setOutputs] = useState<BatchEntry[]>([]);
@@ -186,12 +193,7 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
         [onDrop],
     );
 
-    const {
-        getRootProps,
-        getInputProps,
-        isDragActive,
-        open: openFileDialog,
-    } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         accept: {
             'image/*': [
@@ -214,6 +216,8 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
         noClick: images.length > 0,
     });
 
+    const { getRootProps, getInputProps, open: openFileDialog } = dropzone;
+
     const removeImage = (id: string) => {
         setImages((prev) => {
             const newImages = prev.filter((img) => img.id !== id);
@@ -223,22 +227,6 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
                 if (removed.convertedUrl) URL.revokeObjectURL(removed.convertedUrl);
             }
             return newImages;
-        });
-    };
-
-    const handleReset = () => {
-        images.forEach((img) => {
-            if (img.preview) URL.revokeObjectURL(img.preview);
-            if (img.convertedUrl) URL.revokeObjectURL(img.convertedUrl);
-        });
-        setImages([]);
-        setOutputs([]);
-        unopenedRef.current = [];
-        setUnopened([]);
-        setOptions({
-            targetFormat: initialFormat,
-            quality: 0.9,
-            maintainAspectRatio: true,
         });
     };
 
@@ -416,12 +404,15 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
         return (
             <div className="space-y-4">
                 {codecNotice}
-                <ImageUploader
-                    isDragActive={isDragActive}
-                    getRootProps={getRootProps}
-                    getInputProps={getInputProps}
-                    description="JPG, PNG, WebP, GIF, BMP, ICO, SVG, HEIC, AVIF, JPEG XL or TIFF"
-                    onDriveFile={(file) => void onDrop([file], [])}
+                <StartSheet
+                    dropzone={dropzone}
+                    title={pair ? `Drop ${pair.from} images here` : 'Drop images here'}
+                    hint="JPG, PNG, WebP, GIF, BMP, ICO, SVG, HEIC, AVIF, JPEG XL or TIFF"
+                    action="Choose images"
+                    onFiles={(files) => void onDrop(files, [])}
+                    // The sample is a JPG, so it is only offered where converting it changes something.
+                    sample={!pair || pair.from === 'JPG' ? { label: 'Try a NASA photo', files: ['photo'] } : undefined}
+                    scene={<ImageConverterScene pair={pair} />}
                 />
             </div>
         );
@@ -437,15 +428,6 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
                         <Button variant="outline" size="sm" onClick={openFileDialog} className="cursor-pointer">
                             <Plus className="w-4 h-4 mr-2" weight="bold" />
                             Add images
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={handleReset}
-                            className="text-error-600 hover:text-error-600 hover:bg-error-50 cursor-pointer"
-                        >
-                            <Trash className="w-4 h-4 mr-2" weight="bold" />
-                            Clear all
                         </Button>
                     </div>
                 </div>
@@ -467,7 +449,6 @@ export function ImageConverterClient({ initialFormat = 'jpeg' }: { initialFormat
             <ImageSettings
                 options={options}
                 onOptionsChange={setOptions}
-                onReset={handleReset}
                 onConvert={processConversion}
                 isProcessing={isProcessing}
                 hasImages={images.length > 0}

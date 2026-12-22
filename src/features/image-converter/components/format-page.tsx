@@ -44,7 +44,7 @@ export function FormatPage({ slug }: { slug: string }) {
             <div className="pb-16">
                 <FormatJsonLd page={page} />
                 <ToolSurface>
-                    <ImageConverterClient initialFormat={page.format} />
+                    <ImageConverterClient initialFormat={page.format} pair={{ from: page.from, to: page.to }} />
                 </ToolSurface>
                 <GuideSection title={`Converting ${page.from} to ${page.to}`}>
                     {page.intro.map((paragraph) => (

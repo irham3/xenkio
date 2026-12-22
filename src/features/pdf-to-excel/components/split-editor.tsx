@@ -73,7 +73,7 @@ export function SplitEditor({ document, part, splits, onChange }: SplitEditorPro
     const add = (event: MouseEvent) => onChange([...splits, pointAt(event.clientX)].sort((a, b) => a - b));
 
     return (
-        <div ref={frame} className="relative overflow-hidden rounded-xl border border-gray-200 bg-white">
+        <div ref={frame} className="theme-fixed relative overflow-hidden bg-white shadow-lift">
             <canvas ref={canvas} onDoubleClick={add} className="block w-full" />
             {splits.map((split, index) => (
                 <div

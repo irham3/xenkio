@@ -1,26 +1,23 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
+import { useMemo } from 'react';
+import { DownloadSimple, Printer } from '@phosphor-icons/react/dist/ssr';
 import { Progress } from '@/components/ui/progress';
-import {
-    FileText,
-    DownloadSimple,
-    ArrowsCounterClockwise,
-    WarningCircle,
-    CheckCircle,
-    ArrowRight,
-    Printer,
-} from '@phosphor-icons/react/dist/ssr';
-import { WordFile, ConversionStatus } from '../types';
-import { motion } from 'motion/react';
+import { ErrorSlip } from '@/components/tools/spread';
+import { AddFiles } from '@/components/tools/start-sheet';
+import { FirstPage, NameSheet } from '@/components/tools/first-page';
+import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
+import type { useDropzone } from '@/lib/file-drop';
+import type { WordFile, ConversionStatus } from '../types';
 
 interface WordProcessProps {
     file: WordFile;
     status: ConversionStatus;
     progress: number;
     error: string | null;
+    pdfBlob: Blob | null;
+    dropzone: ReturnType<typeof useDropzone>;
     onConvert: () => void;
-    onReset: () => void;
     onDownload: () => void;
     onPrint: () => void;
     isPreparingPrint: boolean;
@@ -31,114 +28,80 @@ export function WordProcess({
     status,
     progress,
     error,
+    pdfBlob,
+    dropzone,
     onConvert,
-    onReset,
     onDownload,
     onPrint,
     isPreparingPrint,
 }: WordProcessProps) {
+    const pdf = useMemo(
+        () => (pdfBlob ? new File([pdfBlob], 'converted.pdf', { type: 'application/pdf' }) : null),
+        [pdfBlob],
+    );
+
     return (
-        <div className="panel mx-auto w-full max-w-2xl p-5 sm:p-8">
-            <div className="flex flex-col items-center text-center space-y-6">
-                {/* File Info */}
-                <div className="flex w-full items-center gap-3 border-b border-gray-200 pb-4">
-                    <FileText className="size-8 shrink-0 text-brand" weight="bold" />
-                    <div className="flex-1 text-left min-w-0">
-                        <h2 className="truncate font-semibold text-ink">{file.name}</h2>
-                        <p className="font-mono text-sm text-gray-600">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
-                    </div>
-                    {status === 'idle' && (
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={onReset}
-                            className="text-gray-500 hover:text-error-600"
-                            aria-label="Choose a different file"
-                            title="Choose a different file"
-                        >
-                            <ArrowsCounterClockwise weight="bold" className="w-4 h-4" />
-                        </Button>
-                    )}
+        <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem]">
+            {pdf && status === 'completed' ? (
+                <FirstPage file={pdf} className="mx-auto" />
+            ) : (
+                <NameSheet name={file.name} />
+            )}
+
+            <div className="space-y-4">
+                <div>
+                    <h2 className="text-xl font-semibold break-words text-ink">{file.name}</h2>
+                    <p className="text-gray-600 tabular-nums">{formatSize(file.size)}</p>
                 </div>
 
-                {/* Status: Idle */}
                 {status === 'idle' && (
-                    <div className="w-full space-y-4">
-                        <Button onClick={onConvert} size="lg" className="h-12 w-full text-base">
+                    <>
+                        <button type="button" className="btn-primary min-h-12 w-full" onClick={onConvert}>
                             Convert to PDF
-                            <ArrowRight className="w-4 h-4 ml-2" weight="bold" />
-                        </Button>
-                        <Button
+                        </button>
+                        <button
+                            type="button"
+                            className="btn-secondary w-full"
                             onClick={onPrint}
                             disabled={isPreparingPrint}
-                            variant="outline"
-                            size="lg"
-                            className="w-full h-12 text-base"
                         >
-                            <Printer className="w-4 h-4 mr-2" weight="bold" />
-                            {isPreparingPrint ? 'Preparing...' : 'Print or save as PDF'}
-                        </Button>
-                        <p className="text-xs text-gray-600">
+                            <Printer className="size-4" weight="bold" aria-hidden="true" />
+                            {isPreparingPrint ? 'Preparing' : 'Print or save as PDF'}
+                        </button>
+                        <p className="text-[0.9375rem] text-gray-600">
                             Convert keeps the layout with selectable text. Printing to PDF gives sharper text
                         </p>
-                    </div>
+                    </>
                 )}
 
-                {/* Status: Processing */}
                 {status === 'processing' && (
-                    <div className="w-full space-y-4" role="status">
-                        <div className="space-y-2">
-                            <div className="flex justify-between text-sm font-medium">
-                                <span className="text-brand">Converting...</span>
-                                <span className="text-gray-600">{progress}%</span>
-                            </div>
-                            <Progress value={progress} className="h-2" aria-label="Conversion progress" />
-                        </div>
+                    <div className="space-y-2" role="status">
+                        <p className="flex justify-between text-ink">
+                            <span>Converting</span>
+                            <span className="tabular-nums">{progress}%</span>
+                        </p>
+                        <Progress value={progress} className="h-2" aria-label="Conversion progress" />
                     </div>
                 )}
 
-                {/* Status: Completed */}
                 {status === 'completed' && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="w-full space-y-6"
-                    >
-                        <div className="flex flex-col items-center justify-center p-6 bg-success-50 rounded-2xl border border-success-100 space-y-3">
-                            <CheckCircle className="size-12 text-success-600" weight="bold" />
-                            <h3 className="text-lg font-semibold text-success-700">PDF ready</h3>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-3">
-                            <Button variant="outline" onClick={onReset} className="h-12">
-                                Convert another
-                            </Button>
-                            <Button onClick={onDownload} className="h-12">
-                                <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
-                                Download PDF
-                            </Button>
-                        </div>
-                    </motion.div>
+                    <>
+                        <p role="status" className="text-ink">
+                            PDF ready
+                            {pdfBlob ? `, ${formatSize(pdfBlob.size)}` : ''}
+                        </p>
+                        <button type="button" className="btn-primary min-h-12 w-full" onClick={onDownload}>
+                            <DownloadSimple className="size-5" weight="bold" aria-hidden="true" />
+                            Download PDF
+                        </button>
+                    </>
                 )}
 
-                {/* Status: Error */}
-                {status === 'error' && (
-                    <div className="w-full space-y-4">
-                        <div
-                            role="alert"
-                            className="flex items-start gap-3 p-4 bg-error-50 rounded-xl border border-error-500/40 text-left"
-                        >
-                            <WarningCircle className="w-5 h-5 text-error-600 shrink-0 mt-0.5" weight="bold" />
-                            <div>
-                                <h3 className="font-semibold text-error-600">Conversion failed</h3>
-                                <p className="text-sm text-error-600 mt-1">{error}</p>
-                            </div>
-                        </div>
-                        <Button onClick={onReset} variant="outline" className="w-full">
-                            Try again
-                        </Button>
-                    </div>
-                )}
+                {status === 'error' && <ErrorSlip>Conversion failed. {error}</ErrorSlip>}
+
+                <div className="border-t border-dashed border-gray-300 pt-4">
+                    <AddFiles dropzone={dropzone} label="Choose another Word file" disabled={status === 'processing'} />
+                </div>
             </div>
         </div>
     );

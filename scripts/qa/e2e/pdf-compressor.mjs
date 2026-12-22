@@ -23,6 +23,8 @@ export default async function flow({ page, context, origin, check }) {
 
     await page.getByText('Advanced', { exact: true }).click();
     const target = page.getByLabel('Get under (MB)');
+    // A click waits for the fold to finish opening; typing alone does not.
+    await target.click();
     await target.pressSequentially('0.05');
     check('target keeps the zeros typed into it', (await target.inputValue()) === '0.05');
     await page.getByRole('button', { name: 'Reset to defaults' }).click();

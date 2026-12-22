@@ -1,10 +1,7 @@
-import { Label } from '@/components/ui/label';
-import { ConversionOptions, ImageFormat } from '../types';
-import { CaretDown, DownloadSimple, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
+import { SpinnerGap } from '@phosphor-icons/react/dist/ssr';
+import { Choices } from '@/components/tools/spread';
 import { Slider } from '@/components/ui/slider';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { StepHeading } from '@/components/tools/step-heading';
+import { ConversionOptions, ImageFormat } from '../types';
 
 const FORMATS: ImageFormat[] = ['jpg', 'png'];
 const PRINT_SCALE = 300 / 72;
@@ -36,122 +33,87 @@ export function ConversionControls({
     };
 
     return (
-        <div className="panel space-y-6 p-5">
-            <StepHeading step={2}>Conversion settings</StepHeading>
-
-            <div className="space-y-6">
-                {/* Format Selection */}
-                <div className="space-y-3">
-                    <Label className="text-xs font-semibold text-gray-600">Output format</Label>
-                    <div className="flex gap-1 rounded-full bg-washi-deep p-1">
-                        {FORMATS.map((fmt) => (
-                            <button
-                                key={fmt}
-                                type="button"
-                                disabled={disabled}
-                                aria-pressed={options.format === fmt}
-                                onClick={() => handleFormatChange(fmt)}
-                                className="min-h-11 flex-1 rounded-full text-sm font-medium text-gray-700 transition-colors aria-pressed:bg-solid aria-pressed:text-white"
-                            >
-                                {fmt}
-                            </button>
-                        ))}
-                    </div>
-                    {/* Format Description */}
-                    <p className="text-xs text-gray-600">
-                        {options.format === 'jpg' ? 'Smaller files, best for photos' : 'Lossless, best for text'}
-                    </p>
-                </div>
-
-                {/* Quality Slider (JPG only) */}
-                <div className={cn('space-y-3 transition-opacity duration-200', options.format === 'png' && 'hidden')}>
-                    <div className="flex justify-between items-center">
-                        <Label id="image-quality-label" className="text-xs font-semibold text-gray-600">
-                            Image quality
-                        </Label>
-                        <span className="font-mono text-xs text-ink">{Math.round(options.quality * 100)}%</span>
-                    </div>
-                    <div className="pt-2">
-                        <Slider
-                            aria-labelledby="image-quality-label"
-                            disabled={disabled || options.format === 'png'}
-                            value={[options.quality]}
-                            onValueChange={([value]) => onChange({ ...options, quality: value })}
-                            max={1}
-                            min={0.1}
-                            step={0.1}
-                        />
-                    </div>
-                </div>
-
-                {/* Resolution Selection */}
-                <div className="space-y-3">
-                    <Label htmlFor="resolution" className="text-xs font-semibold text-gray-600">
-                        Resolution (DPI)
-                    </Label>
-                    <div className="relative">
-                        <select
-                            id="resolution"
-                            disabled={disabled}
-                            value={options.scale.toString()}
-                            onChange={handleScaleChange}
-                            className="field cursor-pointer appearance-none pr-8 text-sm"
-                        >
-                            <option value="1">Standard (72 DPI)</option>
-                            <option value="1.5">High (108 DPI)</option>
-                            <option value="2">Pro (144 DPI)</option>
-                            <option value="3">Ultra (216 DPI)</option>
-                            <option value={PRINT_SCALE}>Print (300 DPI)</option>
-                        </select>
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-600">
-                            <CaretDown className="size-3.5" weight="bold" aria-hidden="true" />
-                        </div>
-                    </div>
-                </div>
-
-                {/* Page Selection */}
-                <div className="space-y-3">
-                    <Label htmlFor="page-range" className="text-xs font-semibold text-gray-600">
-                        Pages
-                    </Label>
-                    <input
-                        id="page-range"
-                        type="text"
-                        inputMode="text"
-                        disabled={disabled}
-                        value={options.pageRange}
-                        onChange={(e) => onChange({ ...options, pageRange: e.target.value })}
-                        placeholder="All pages"
-                        aria-describedby="page-range-help"
-                        className="field text-sm"
-                    />
-                    <p id="page-range-help" className="text-xs text-gray-600">
-                        Leave empty for every page, or enter 1-3, 5
-                    </p>
-                </div>
-
-                {/* Action Button */}
-                <div className="pt-4 border-t border-gray-200 space-y-3">
-                    <Button
-                        className="h-12 w-full text-base"
-                        size="lg"
-                        onClick={onConvert}
-                        disabled={isProcessing || fileCount === 0}
-                    >
-                        {isProcessing ? (
-                            <>
-                                <SpinnerGap weight="bold" className="mr-2 h-5 w-5 animate-spin" />
-                                Converting...
-                            </>
-                        ) : (
-                            <>
-                                <DownloadSimple className="mr-2 h-5 w-5" weight="bold" />
-                                {fileCount === 1 ? 'Convert 1 file' : `Convert ${fileCount} files`}
-                            </>
-                        )}
-                    </Button>
-                </div>
+        <div className="space-y-6">
+            <div className="space-y-2">
+                <Choices<ImageFormat>
+                    legend="Output format"
+                    showLegend
+                    name="pdf-to-image-format"
+                    options={FORMATS.map((format) => ({ value: format, label: format.toUpperCase(), disabled }))}
+                    value={options.format}
+                    onChange={handleFormatChange}
+                />
+                <p className="text-[0.9375rem] text-gray-600">
+                    {options.format === 'jpg' ? 'Smaller files, best for photos' : 'Lossless, best for text'}
+                </p>
             </div>
+
+            {options.format !== 'png' && (
+                <div className="space-y-3">
+                    <p className="flex items-center justify-between font-medium text-ink">
+                        <span id="image-quality-label">Image quality</span>
+                        <span className="tabular-nums">{Math.round(options.quality * 100)}%</span>
+                    </p>
+                    <Slider
+                        aria-labelledby="image-quality-label"
+                        disabled={disabled}
+                        value={[options.quality]}
+                        onValueChange={([value]) => onChange({ ...options, quality: value })}
+                        max={1}
+                        min={0.1}
+                        step={0.1}
+                    />
+                </div>
+            )}
+
+            <div className="space-y-2">
+                <label htmlFor="resolution" className="block font-medium text-ink">
+                    Resolution (DPI)
+                </label>
+                <select
+                    id="resolution"
+                    disabled={disabled}
+                    value={options.scale.toString()}
+                    onChange={handleScaleChange}
+                    className="field w-full cursor-pointer"
+                >
+                    <option value="1">Standard (72 DPI)</option>
+                    <option value="1.5">High (108 DPI)</option>
+                    <option value="2">Pro (144 DPI)</option>
+                    <option value="3">Ultra (216 DPI)</option>
+                    <option value={PRINT_SCALE}>Print (300 DPI)</option>
+                </select>
+            </div>
+
+            <div className="space-y-2">
+                <label htmlFor="page-range" className="block font-medium text-ink">
+                    Pages
+                </label>
+                <input
+                    id="page-range"
+                    type="text"
+                    inputMode="text"
+                    disabled={disabled}
+                    value={options.pageRange}
+                    onChange={(e) => onChange({ ...options, pageRange: e.target.value })}
+                    placeholder="All pages"
+                    aria-describedby="page-range-help"
+                    className="field w-full"
+                />
+                <p id="page-range-help" className="text-[0.9375rem] text-gray-600">
+                    Leave empty for every page, or enter 1-3, 5
+                </p>
+            </div>
+
+            <button
+                type="button"
+                className="btn-primary min-h-12 w-full"
+                onClick={onConvert}
+                disabled={isProcessing || fileCount === 0}
+            >
+                {isProcessing && <SpinnerGap weight="bold" className="size-5 animate-spin" aria-hidden="true" />}
+                {isProcessing ? 'Converting' : fileCount === 1 ? 'Convert 1 file' : `Convert ${fileCount} files`}
+            </button>
         </div>
     );
 }

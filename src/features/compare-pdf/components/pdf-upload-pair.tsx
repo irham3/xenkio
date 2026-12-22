@@ -1,25 +1,22 @@
 'use client';
 
 import { useDropzone } from '@/lib/file-drop';
-import { FileText, X, CheckCircle } from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { DriveLinkImport } from '@/components/shared';
 import { PdfInfo } from '../types';
 import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { CompareScene } from './compare-scene';
+import { PagePrint } from './page-print';
 
 interface SinglePdfDropzoneProps {
     label: string;
-    accentClass: string;
     pdfInfo: PdfInfo | null;
     onFileSelect: (file: File) => void;
     onClear: () => void;
     disabled?: boolean;
 }
 
-function SinglePdfDropzone({ label, accentClass, pdfInfo, onFileSelect, onClear, disabled }: SinglePdfDropzoneProps) {
+function SinglePdfDropzone({ label, pdfInfo, onFileSelect, onClear, disabled }: SinglePdfDropzoneProps) {
     const dropzone = useDropzone({
         onDrop: (accepted: File[]) => {
             if (accepted.length > 0) onFileSelect(accepted[0]);
@@ -37,35 +34,25 @@ function SinglePdfDropzone({ label, accentClass, pdfInfo, onFileSelect, onClear,
     };
 
     return (
-        <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-gray-700 mb-2">{label}</p>
+        <div className="min-w-0 space-y-3">
+            <h2 className="text-xl font-semibold text-ink">{label}</h2>
             {pdfInfo ? (
-                <div
-                    className={cn(
-                        'relative flex min-h-40 items-center gap-3 rounded-2xl border-2 bg-surface p-4',
-                        accentClass,
-                    )}
-                >
-                    <FileText className="size-8 shrink-0 text-brand" weight="bold" />
-                    <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-ink truncate text-sm" title={pdfInfo.name}>
-                            {pdfInfo.name}
-                        </p>
-                        <p className="mt-0.5 font-mono text-xs text-gray-600">
-                            {pdfInfo.numPages} page{pdfInfo.numPages !== 1 ? 's' : ''} · {formatSize(pdfInfo.size)}
-                        </p>
-                    </div>
-                    <CheckCircle className="w-5 h-5 text-success-600 shrink-0" weight="bold" />
+                <>
+                    <PagePrint pdf={pdfInfo} />
+                    <p className="font-medium break-words text-ink">{pdfInfo.name}</p>
+                    <p className="text-gray-600 tabular-nums">
+                        {pdfInfo.numPages} page{pdfInfo.numPages !== 1 ? 's' : ''}, {formatSize(pdfInfo.size)}
+                    </p>
                     <button
                         type="button"
                         onClick={onClear}
                         disabled={disabled}
                         aria-label={`Remove ${pdfInfo.name}`}
-                        className="absolute top-1 right-1 flex size-11 items-center justify-center rounded-full text-error-600 hover:bg-error-50 transition-colors"
+                        className="link-action"
                     >
-                        <X className="w-3.5 h-3.5" weight="bold" />
+                        Remove
                     </button>
-                </div>
+                </>
             ) : (
                 <div className="flex min-h-40 items-center">
                     <AddFiles dropzone={dropzone} label="Choose a PDF" disabled={disabled} />
@@ -128,26 +115,16 @@ export function PdfUploadPair({
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row gap-4">
+            <div className="grid max-w-3xl gap-8 sm:grid-cols-2">
                 <SinglePdfDropzone
-                    label="Original PDF (Version A)"
-                    accentClass="border-primary-200"
+                    label="Original (A)"
                     pdfInfo={pdfA}
                     onFileSelect={onSelectA}
                     onClear={onClearA}
                     disabled={disabled}
                 />
-
-                {/* Divider */}
-                <div className="flex sm:flex-col items-center justify-center gap-2 shrink-0">
-                    <div className="h-px sm:h-16 w-16 sm:w-px bg-gray-200" />
-                    <span className="text-xs font-semibold text-gray-600">vs</span>
-                    <div className="h-px sm:h-16 w-16 sm:w-px bg-gray-200" />
-                </div>
-
                 <SinglePdfDropzone
-                    label="Modified PDF (Version B)"
-                    accentClass="border-gray-300"
+                    label="Changed (B)"
                     pdfInfo={pdfB}
                     onFileSelect={onSelectB}
                     onClear={onClearB}
@@ -157,9 +134,9 @@ export function PdfUploadPair({
 
             {!(pdfA && pdfB) && <DriveLinkImport onFile={pdfA ? onSelectB : onSelectA} disabled={disabled} />}
 
-            <Button onClick={onCompare} disabled={!canCompare} className="h-12 w-full text-base">
-                {isComparing ? 'Comparing…' : 'Compare PDFs'}
-            </Button>
+            <button type="button" onClick={onCompare} disabled={!canCompare} className="btn-primary min-h-12 px-8">
+                {isComparing ? 'Comparing' : 'Compare PDFs'}
+            </button>
         </div>
     );
 }

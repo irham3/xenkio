@@ -13,26 +13,30 @@ export function WordToPdfClient() {
     const [wordFile, setWordFile] = useState<WordFile | null>(null);
     const { convertToPdf, printDocument, isPreparingPrint, reset, status, progress, error, pdfBlob } = useWordToPdf();
 
-    const onDrop = useCallback((acceptedFiles: File[]) => {
-        const file = acceptedFiles[0];
-        if (!file) return;
+    const onDrop = useCallback(
+        (acceptedFiles: File[]) => {
+            const file = acceptedFiles[0];
+            if (!file) return;
 
-        if (/\.doc$/i.test(file.name)) {
-            toast.error('Old .doc files are not supported. Open it in your word processor and save it as .docx.');
-            return;
-        }
+            if (/\.doc$/i.test(file.name)) {
+                toast.error('Old .doc files are not supported. Open it in your word processor and save it as .docx.');
+                return;
+            }
 
-        if (!/\.docx$/i.test(file.name)) {
-            toast.error('Please upload a Word document (.docx)');
-            return;
-        }
+            if (!/\.docx$/i.test(file.name)) {
+                toast.error('Please upload a Word document (.docx)');
+                return;
+            }
 
-        setWordFile({
-            file,
-            name: file.name,
-            size: file.size,
-        });
-    }, []);
+            reset();
+            setWordFile({
+                file,
+                name: file.name,
+                size: file.size,
+            });
+        },
+        [reset],
+    );
 
     const dropzone = useDropzone({
         onDrop,
@@ -43,11 +47,6 @@ export function WordToPdfClient() {
         },
         maxFiles: 1,
     });
-
-    const handleReset = useCallback(() => {
-        setWordFile(null);
-        reset();
-    }, [reset]);
 
     const handleConvert = useCallback(() => {
         if (wordFile) {
@@ -76,19 +75,18 @@ export function WordToPdfClient() {
 
     if (wordFile) {
         return (
-            <div>
-                <WordProcess
-                    file={wordFile}
-                    status={status}
-                    progress={progress}
-                    error={error}
-                    onConvert={handleConvert}
-                    onReset={handleReset}
-                    onDownload={handleDownload}
-                    onPrint={handlePrint}
-                    isPreparingPrint={isPreparingPrint}
-                />
-            </div>
+            <WordProcess
+                file={wordFile}
+                status={status}
+                progress={progress}
+                error={error}
+                pdfBlob={pdfBlob}
+                dropzone={dropzone}
+                onConvert={handleConvert}
+                onDownload={handleDownload}
+                onPrint={handlePrint}
+                isPreparingPrint={isPreparingPrint}
+            />
         );
     }
 
@@ -103,10 +101,10 @@ export function WordToPdfClient() {
                 scene={<WordToPdfScene />}
             />
 
-            <div className="mt-12 grid gap-10 border-t border-gray-200 pt-8 lg:grid-cols-2">
+            <div className="mt-12 grid gap-10 border-t border-dashed border-gray-300 pt-8 min-[54rem]:grid-cols-2">
                 <div className="space-y-3">
                     <h2 className="text-xl font-semibold tracking-tight text-ink">What carries over</h2>
-                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                    <ul className="space-y-2 leading-relaxed text-gray-600">
                         <li>Formatting, images, tables and page size are kept.</li>
                         <li>Fonts missing from your device are substituted, so line breaks can differ from Word.</li>
                         <li>Old .doc files and password-protected documents are not supported.</li>
@@ -114,7 +112,7 @@ export function WordToPdfClient() {
                 </div>
                 <div className="space-y-3">
                     <h2 className="text-xl font-semibold tracking-tight text-ink">Two kinds of PDF</h2>
-                    <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+                    <ul className="space-y-2 leading-relaxed text-gray-600">
                         <li>
                             <strong className="font-semibold text-ink">Convert to PDF</strong> downloads each page as a
                             picture with selectable, searchable text. Latin, Greek and Cyrillic text can be selected;

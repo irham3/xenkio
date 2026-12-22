@@ -3,10 +3,12 @@
 import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { useDropzone } from '@/lib/file-drop';
 import { OfficeScene } from './office-scene';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { save } from '@/lib/batch-download';
+import { ErrorSlip } from '@/components/tools/spread';
+import { FirstPage, NameSheet } from '@/components/tools/first-page';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { DOWNLOAD_ID, EXTENSIONS, extensionOf, startOffice, type Office } from '../lib/engine';
@@ -14,6 +16,7 @@ import { DOWNLOAD_ID, EXTENSIONS, extensionOf, startOffice, type Office } from '
 const RELOADED = 'office-isolated';
 
 export function OfficeToPdf() {
+    const [source, setSource] = useState('');
     const [status, setStatus] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, setPending] = useState<File | null>(null);
@@ -50,6 +53,7 @@ export function OfficeToPdf() {
         setError(null);
         setPending(null);
         setResult(null);
+        setSource(file.name);
         if (!EXTENSIONS.includes(extensionOf(file.name))) {
             setError(`Choose one of: ${EXTENSIONS.join(', ')}.`);
             return;
@@ -78,6 +82,11 @@ export function OfficeToPdf() {
         if (job.current === controller) setStatus(null);
     };
 
+    const preview = useMemo(
+        () => (result ? new File([result.pdf], result.name, { type: 'application/pdf' }) : null),
+        [result],
+    );
+
     // Any one file reaches `convert`, which names the accepted formats when it is not one of them.
     const pick = (files: File[]) => {
         if (files[0]) void convert(files[0]);
@@ -91,16 +100,16 @@ export function OfficeToPdf() {
 
     if (!isolated) {
         return (
-            <p role="alert" className="text-sm text-error-600">
+            <ErrorSlip>
                 This browser does not give the page the shared memory LibreOffice needs. Try a current Chrome, Edge or
                 Firefox.
-            </p>
+            </ErrorSlip>
         );
     }
 
-    return (
-        <div className="w-full space-y-4">
-            {status === null && !pending && !result ? (
+    if (status === null && !pending && !result) {
+        return (
+            <div className="w-full space-y-6">
                 <StartSheet
                     dropzone={dropzone}
                     title="Drop an Office file here"
@@ -111,49 +120,54 @@ export function OfficeToPdf() {
                     drive={false}
                     scene={<OfficeScene />}
                 />
-            ) : (
-                <div className="flex flex-wrap items-center gap-3">
-                    <AddFiles dropzone={dropzone} label="Choose another file" disabled={status !== null} />
-                    {status !== null && (
+                <DownloadRows ids={[DOWNLOAD_ID]} compact />
+                {error && <ErrorSlip>{error}</ErrorSlip>}
+            </div>
+        );
+    }
+
+    return (
+        <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem]">
+            {preview ? <FirstPage file={preview} className="mx-auto" /> : <NameSheet name={source} />}
+
+            <div className="space-y-5">
+                <h2 className="text-xl font-semibold break-all text-ink">{source}</h2>
+                <DownloadRows ids={[DOWNLOAD_ID]} compact />
+                {status && (
+                    <div className="space-y-2">
+                        <p role="status" className="text-gray-600">
+                            {status}
+                        </p>
                         <button type="button" onClick={stop} className="btn-secondary">
                             Stop
                         </button>
-                    )}
-                </div>
-            )}
-            <DownloadRows ids={[DOWNLOAD_ID]} compact />
-            {status && (
-                <p role="status" className="text-sm text-gray-600">
-                    {status}
-                </p>
-            )}
-            {pending && (
-                <div className="flex flex-wrap items-center gap-3">
-                    <p className="min-w-0 break-all text-sm text-ink">{pending.name}</p>
+                    </div>
+                )}
+                {pending && (
                     <button
                         type="button"
-                        className="btn-primary"
+                        className="btn-primary min-h-12 w-full"
                         disabled={!downloaded}
                         onClick={() => void convert(pending)}
                     >
                         Convert to PDF
                     </button>
-                    <button type="button" className="btn-secondary" onClick={() => setPending(null)}>
-                        Remove file
+                )}
+                {error && <ErrorSlip>{error}</ErrorSlip>}
+                {result && (
+                    <button
+                        type="button"
+                        onClick={() => save(result.pdf, result.name)}
+                        className="btn-primary min-h-12 w-full break-all whitespace-normal"
+                    >
+                        <DownloadSimple className="size-5 shrink-0" weight="bold" aria-hidden="true" />
+                        Download {result.name} ({Math.max(1, Math.round(result.pdf.size / 1024))} KB)
                     </button>
+                )}
+                <div className="border-t border-dashed border-gray-300 pt-4">
+                    <AddFiles dropzone={dropzone} label="Choose another file" disabled={status !== null} />
                 </div>
-            )}
-            {error && (
-                <p role="alert" className="text-sm text-error-600">
-                    {error}
-                </p>
-            )}
-            {result && (
-                <button type="button" onClick={() => save(result.pdf, result.name)} className="btn-primary">
-                    <DownloadSimple weight="bold" /> Download {result.name} (
-                    {Math.max(1, Math.round(result.pdf.size / 1024))} KB)
-                </button>
-            )}
+            </div>
         </div>
     );
 }

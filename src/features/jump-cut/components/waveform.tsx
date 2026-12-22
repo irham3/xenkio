@@ -29,11 +29,11 @@ export function Waveform({ channels, duration, cuts, kept, onToggle }: WaveformP
     }, [channels]);
 
     return (
-        <div className="relative h-28 overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
+        <div className="theme-fixed relative h-28 overflow-hidden rounded-sm bg-[#2b2723] shadow-md">
             <svg
                 viewBox={`0 0 ${COLUMNS} 100`}
                 preserveAspectRatio="none"
-                className="h-full w-full text-brand"
+                className="h-full w-full text-[#f3ead8]"
                 aria-hidden="true"
             >
                 <path d={outline} stroke="currentColor" strokeWidth="1" />
@@ -48,8 +48,8 @@ export function Waveform({ channels, duration, cuts, kept, onToggle }: WaveformP
                     onClick={() => onToggle(index)}
                     className={
                         kept.has(index)
-                            ? 'absolute inset-y-0 border-x border-dashed border-gray-500'
-                            : 'absolute inset-y-0 border-x border-error-500 bg-error-500/30'
+                            ? 'absolute inset-y-0 border-x border-dashed border-white/70'
+                            : 'absolute inset-y-0 border-x border-[#ff6b57] bg-[repeating-linear-gradient(45deg,rgb(255_107_87/0.6)_0_5px,rgb(43_39_35/0.55)_5px_10px)]'
                     }
                     style={{
                         left: `${(cut.start / duration) * 100}%`,

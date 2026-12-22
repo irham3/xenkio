@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { DownloadSimple, FolderOpen, Play, Plus, Stop } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { Button } from '@/components/ui/button';
+import { ErrorSlip } from '@/components/tools/spread';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { downloadBlob } from '@/features/merge-pdf/lib/pdf-utils';
@@ -108,14 +107,20 @@ export function PythonRunner() {
     return (
         <div className="w-full space-y-4">
             <DownloadRows ids={['python-runner']} />
-            <p className="text-sm text-gray-600">
-                Libraries such as numpy, pandas and matplotlib download from jsDelivr the first time your code imports
-                them. Code you run can use the network, so read a notebook from someone else before running it.
-            </p>
 
-            <div className="flex flex-wrap items-center gap-2">
-                <label className="btn-secondary min-h-11 cursor-pointer text-sm focus-within:outline-2">
-                    <FolderOpen className="mr-2 size-4" weight="bold" />
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <button
+                    type="button"
+                    className="btn-primary"
+                    disabled={!ready || busy || !code.length}
+                    onClick={() => start(code)}
+                >
+                    Run all
+                </button>
+                <button type="button" className="btn-secondary" disabled={!busy} onClick={() => kernel.current?.stop()}>
+                    Stop
+                </button>
+                <label className="link-action cursor-pointer focus-within:outline-2">
                     Open .ipynb or .py
                     <input
                         type="file"
@@ -130,41 +135,22 @@ export function PythonRunner() {
                         }}
                     />
                 </label>
-                <Button
-                    type="button"
-                    className="min-h-11"
-                    disabled={!ready || busy || !code.length}
-                    onClick={() => start(code)}
-                >
-                    <Play className="mr-2 size-4" weight="fill" />
-                    Run all
-                </Button>
-                <Button
-                    type="button"
-                    variant="outline"
-                    className="min-h-11"
-                    disabled={!busy}
-                    onClick={() => kernel.current?.stop()}
-                >
-                    <Stop className="mr-2 size-4" weight="fill" />
-                    Stop
-                </Button>
-                <Button type="button" variant="outline" className="min-h-11" onClick={save}>
-                    <DownloadSimple className="mr-2 size-4" weight="bold" />
+                <button type="button" className="link-action" onClick={save}>
                     Download .ipynb
-                </Button>
+                </button>
+                <span className="ml-auto font-mono text-gray-600">{name}</span>
             </div>
+            <p className="text-[0.9375rem] text-pretty text-gray-600">
+                Libraries such as numpy, pandas and matplotlib download from jsDelivr the first time your code imports
+                them. Code you run can use the network, so read a notebook from someone else before running it.
+            </p>
 
-            <p role="status" className="min-h-5 text-sm text-gray-600">
+            <p role="status" className="text-gray-600 empty:hidden">
                 {status}
             </p>
-            {error && (
-                <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-                    {error}
-                </p>
-            )}
+            {error && <ErrorSlip>{error}</ErrorSlip>}
 
-            <ol className="space-y-3">
+            <ol className="divide-y divide-dashed divide-gray-300 border-y border-dashed border-gray-300">
                 {notebook.cells.map((cell, index) => (
                     <NotebookCell
                         key={cell.key}
@@ -188,15 +174,13 @@ export function PythonRunner() {
                 ))}
             </ol>
 
-            <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" className="min-h-11" onClick={() => add('code')}>
-                    <Plus className="mr-2 size-4" weight="bold" />
-                    Code cell
-                </Button>
-                <Button type="button" variant="outline" className="min-h-11" onClick={() => add('markdown')}>
-                    <Plus className="mr-2 size-4" weight="bold" />
-                    Text cell
-                </Button>
+            <div className="flex flex-wrap gap-3">
+                <button type="button" className="btn-secondary" onClick={() => add('code')}>
+                    Add code cell
+                </button>
+                <button type="button" className="btn-secondary" onClick={() => add('markdown')}>
+                    Add text cell
+                </button>
             </div>
         </div>
     );

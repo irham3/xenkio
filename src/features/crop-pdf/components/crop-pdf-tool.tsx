@@ -2,20 +2,9 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import {
-    UploadSimple,
-    Plus,
-    DownloadSimple,
-    ArrowCounterClockwise,
-    SpinnerGap,
-    Copy,
-    CaretLeft,
-    CaretRight,
-    CaretDown,
-} from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { DriveLinkImport } from '@/components/shared';
+import { DownloadSimple, SpinnerGap, CaretLeft, CaretRight } from '@phosphor-icons/react/dist/ssr';
+import { Choices } from '@/components/tools/spread';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { toast } from 'sonner';
 import { saveAs } from 'file-saver';
 import { useCropPdf } from '../hooks/use-crop-pdf';
@@ -24,6 +13,7 @@ import { CROP_PRESETS } from '../constants';
 import { PageThumbnail } from './page-thumbnail';
 import { PdfCanvas } from './pdf-canvas';
 import { CropOverlay } from './crop-overlay';
+import { CropScene } from './crop-scene';
 
 // ============================================================================
 // Main Crop PDF Tool Component
@@ -100,7 +90,7 @@ export default function CropPdfTool() {
         [loadPdf],
     );
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         onDropRejected: () => toast.error('Please choose a single PDF file.'),
         accept: { 'application/pdf': ['.pdf'] },
@@ -179,14 +169,6 @@ export default function CropPdfTool() {
             toast.error('Failed to crop PDF. Please try again.');
         }
     }, [pdfFile, cropRects, cropPdf]);
-
-    const handleReset = useCallback(() => {
-        setPdfFile(null);
-        setCurrentPage(1);
-        setCropRects(new Map());
-        setCropMode('all');
-        setSelectedPreset('free');
-    }, []);
 
     // Apply a preset to all pages (or current page in individual mode)
     const handlePresetChange = useCallback(
@@ -285,36 +267,16 @@ export default function CropPdfTool() {
     if (!pdfFile) {
         return (
             <div>
-                <div className="w-full">
-                    <div
-                        {...getRootProps()}
-                        className={cn(
-                            'dropzone cursor-pointer px-6 py-12',
-                            isDragActive && 'border-primary bg-primary-50',
-                        )}
-                    >
-                        <input {...getInputProps()} />
-                        <div className="flex flex-col items-center justify-center text-center gap-4">
-                            <UploadSimple className="size-10 text-brand" weight="bold" />
-                            <p className="text-lg font-semibold text-ink">
-                                {isLoadingFile
-                                    ? 'Opening PDF...'
-                                    : isDragActive
-                                      ? 'Drop your PDF here'
-                                      : 'Select PDF file'}
-                            </p>
-                            <Button size="lg" type="button" disabled={isLoadingFile}>
-                                {isLoadingFile ? (
-                                    <SpinnerGap weight="bold" className="w-4 h-4 mr-2 animate-spin" />
-                                ) : (
-                                    <Plus className="w-4 h-4 mr-2" weight="bold" />
-                                )}
-                                Select PDF file
-                            </Button>
-                        </div>
-                    </div>
-                    <DriveLinkImport onFile={(file) => void onDrop([file])} disabled={isLoadingFile} />
-                </div>
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a PDF here"
+                    hint="Trim the margins of one page or all of them"
+                    action={isLoadingFile ? 'Opening the PDF' : 'Choose a PDF'}
+                    disabled={isLoadingFile}
+                    onFiles={(files) => void onDrop(files)}
+                    sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                    scene={<CropScene />}
+                />
             </div>
         );
     }
@@ -325,108 +287,76 @@ export default function CropPdfTool() {
     return (
         <div className="space-y-4">
             {/* Toolbar */}
-            <div className="panel flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4">
-                <div className="flex items-center gap-3 flex-wrap">
-                    {/* Crop Mode Toggle */}
-                    <div className="flex items-center gap-1 rounded-full bg-washi-deep p-1">
-                        <button
-                            type="button"
-                            className="min-h-11 rounded-full px-4 text-sm font-medium text-gray-700 transition-colors aria-pressed:bg-solid aria-pressed:text-white"
-                            aria-pressed={cropMode === 'all'}
-                            onClick={() => setCropMode('all')}
-                        >
-                            All pages
-                        </button>
-                        <button
-                            type="button"
-                            className="min-h-11 rounded-full px-4 text-sm font-medium text-gray-700 transition-colors aria-pressed:bg-solid aria-pressed:text-white"
-                            aria-pressed={cropMode === 'individual'}
-                            onClick={() => setCropMode('individual')}
-                        >
-                            Per page
-                        </button>
-                    </div>
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                    <Choices
+                        legend="Which pages the box applies to"
+                        name="crop-mode"
+                        value={cropMode}
+                        options={[
+                            { value: 'all', label: 'All pages' },
+                            { value: 'individual', label: 'Per page' },
+                        ]}
+                        onChange={setCropMode}
+                    />
 
-                    {/* Paper size preset dropdown */}
-                    <div className="relative">
-                        <div className="flex items-center gap-1.5">
-                            <label htmlFor="crop-preset-select" className="text-xs text-gray-600 hidden sm:inline">
-                                Format:
-                            </label>
-                            <div className="relative">
-                                <select
-                                    id="crop-preset-select"
-                                    aria-label="Crop format"
-                                    value={selectedPreset}
-                                    onChange={(e) => handlePresetChange(e.target.value)}
-                                    className="field cursor-pointer appearance-none pr-8 text-sm"
-                                >
-                                    <option value="free">Free crop</option>
-                                    <optgroup label="Paper sizes">
-                                        {CROP_PRESETS.filter((p) => p.group === 'paper').map((p) => (
-                                            <option key={p.id} value={p.id}>
-                                                {p.label}
-                                            </option>
-                                        ))}
-                                    </optgroup>
-                                    <optgroup label="Aspect ratios">
-                                        {CROP_PRESETS.filter((p) => p.group === 'ratio').map((p) => (
-                                            <option key={p.id} value={p.id}>
-                                                {p.label}
-                                            </option>
-                                        ))}
-                                    </optgroup>
-                                </select>
-                                <CaretDown
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500 pointer-events-none"
-                                    weight="bold"
-                                />
-                            </div>
-                        </div>
-                    </div>
+                    <select
+                        id="crop-preset-select"
+                        aria-label="Crop format"
+                        value={selectedPreset}
+                        onChange={(e) => handlePresetChange(e.target.value)}
+                        className="field w-auto cursor-pointer"
+                    >
+                        <option value="free">Free crop</option>
+                        <optgroup label="Paper sizes">
+                            {CROP_PRESETS.filter((p) => p.group === 'paper').map((p) => (
+                                <option key={p.id} value={p.id}>
+                                    {p.label}
+                                </option>
+                            ))}
+                        </optgroup>
+                        <optgroup label="Aspect ratios">
+                            {CROP_PRESETS.filter((p) => p.group === 'ratio').map((p) => (
+                                <option key={p.id} value={p.id}>
+                                    {p.label}
+                                </option>
+                            ))}
+                        </optgroup>
+                    </select>
 
                     {cropMode === 'individual' && (
-                        <Button variant="outline" onClick={handleApplyToAll}>
-                            <Copy className="w-3.5 h-3.5 mr-1" weight="bold" />
+                        <button type="button" className="link-action" onClick={handleApplyToAll}>
                             Apply to all
-                        </Button>
+                        </button>
                     )}
-
-                    <Button variant="outline" onClick={handleResetCrop}>
-                        <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1" weight="bold" />
+                    <button type="button" className="link-action" onClick={handleResetCrop}>
                         Reset crop
-                    </Button>
-
+                    </button>
                     {cropInfo && (
-                        <span className="hidden font-mono text-xs text-gray-600 sm:inline">
+                        <span className="text-gray-600 tabular-nums">
                             {cropInfo.width} × {cropInfo.height} pt
                         </span>
                     )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="ghost" onClick={handleReset}>
-                        Change file
-                    </Button>
-                    <Button onClick={handleDownload} disabled={isProcessing || cropRects.size === 0}>
-                        {isProcessing ? (
-                            <>
-                                <SpinnerGap weight="bold" className="w-4 h-4 mr-2 animate-spin" />
-                                Processing...
-                            </>
-                        ) : (
-                            <>
-                                <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
-                                Download cropped PDF
-                            </>
-                        )}
-                    </Button>
-                </div>
+                <button
+                    type="button"
+                    className="btn-primary min-h-12"
+                    onClick={handleDownload}
+                    disabled={isProcessing || cropRects.size === 0}
+                >
+                    {isProcessing ? (
+                        <SpinnerGap weight="bold" className="size-5 animate-spin" aria-hidden="true" />
+                    ) : (
+                        <DownloadSimple className="size-5" weight="bold" aria-hidden="true" />
+                    )}
+                    {isProcessing ? 'Processing' : 'Download cropped PDF'}
+                </button>
             </div>
 
-            <p className="text-xs text-gray-600">
+            <p className="max-w-[75ch] text-[0.9375rem] text-gray-600">
                 Cropping hides everything outside the box. The hidden content stays inside the file, so do not use it to
-                redact sensitive text.
+                redact sensitive text
             </p>
 
             {/* Main editor area */}
@@ -448,7 +378,7 @@ export default function CropPdfTool() {
                 )}
 
                 {/* Canvas + Crop overlay */}
-                <div className="panel min-w-0 flex-1 overflow-hidden bg-washi-deep">
+                <div className="panel min-w-0 flex-1 overflow-hidden">
                     <div
                         ref={containerRef}
                         className="relative flex items-center justify-center p-2"
@@ -485,32 +415,34 @@ export default function CropPdfTool() {
 
                     {/* Navigation bar for pages */}
                     {pdfFile.pageCount > 1 && (
-                        <div className="flex items-center justify-center gap-4 py-3 bg-surface border-t border-gray-200">
-                            <Button
-                                variant="outline"
-                                size="icon"
+                        <div className="flex items-center justify-center gap-4 py-3">
+                            <button
+                                type="button"
+                                className="btn-secondary size-11 p-0"
                                 aria-label="Previous page"
                                 disabled={currentPage <= 1}
                                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                             >
-                                <CaretLeft className="w-4 h-4" weight="bold" />
-                            </Button>
-                            <span className="font-mono text-sm text-gray-600">
+                                <CaretLeft className="size-4" weight="bold" aria-hidden="true" />
+                            </button>
+                            <span className="text-ink tabular-nums">
                                 Page {currentPage} of {pdfFile.pageCount}
                             </span>
-                            <Button
-                                variant="outline"
-                                size="icon"
+                            <button
+                                type="button"
+                                className="btn-secondary size-11 p-0"
                                 aria-label="Next page"
                                 disabled={currentPage >= pdfFile.pageCount}
                                 onClick={() => setCurrentPage((p) => Math.min(pdfFile.pageCount, p + 1))}
                             >
-                                <CaretRight className="w-4 h-4" weight="bold" />
-                            </Button>
+                                <CaretRight className="size-4" weight="bold" aria-hidden="true" />
+                            </button>
                         </div>
                     )}
                 </div>
             </div>
+
+            <AddFiles dropzone={dropzone} label="Choose another PDF" disabled={isLoadingFile || isProcessing} />
         </div>
     );
 }

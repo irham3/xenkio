@@ -1,12 +1,9 @@
 'use client';
 
 import { DownloadSimple, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
-import { motion } from 'motion/react';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
+import { FoldBody } from '@/components/shared/fold';
+import { Choices, ErrorSlip } from '@/components/tools/spread';
 import { PageSizeMode, StandardPageSize, PAGE_SIZE_OPTIONS } from '../types';
-import { StepHeading } from '@/components/tools/step-heading';
 
 interface MergeSettingsProps {
     outputFilename: string;
@@ -36,142 +33,77 @@ export function MergeSettings({
     onMerge,
 }: MergeSettingsProps) {
     return (
-        <div className="panel space-y-5 p-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
-            <StepHeading step={2}>Settings</StepHeading>
-
-            <div className="space-y-4">
-                <div className="space-y-2">
-                    <Label htmlFor="merge-filename" className="text-xs font-semibold text-gray-600">
-                        Output filename
-                    </Label>
-                    <div className="flex items-center gap-1">
-                        <input
-                            id="merge-filename"
-                            type="text"
-                            value={outputFilename}
-                            onChange={(e) => setOutputFilename(e.target.value)}
-                            placeholder="merged"
-                            className="field flex-1 text-sm"
-                        />
-                        <span className="text-sm text-gray-500">.pdf</span>
-                    </div>
+        <div className="space-y-5">
+            <div className="space-y-2">
+                <label htmlFor="merge-filename" className="block text-xl font-semibold text-ink">
+                    File name
+                </label>
+                <div className="flex items-center gap-2">
+                    <input
+                        id="merge-filename"
+                        type="text"
+                        value={outputFilename}
+                        onChange={(e) => setOutputFilename(e.target.value)}
+                        placeholder="merged"
+                        className="field min-w-0 flex-1"
+                    />
+                    <span className="text-gray-600">.pdf</span>
                 </div>
-
-                <div className="space-y-3">
-                    <Label className="text-xs font-semibold text-gray-600">Page size</Label>
-                    <div className="space-y-2">
-                        <label
-                            className={cn(
-                                'flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors',
-                                pageMode === 'default'
-                                    ? 'border-primary bg-primary-50'
-                                    : 'border-gray-200 hover:border-gray-300',
-                            )}
-                        >
-                            <input
-                                type="radio"
-                                name="pageMode"
-                                value="default"
-                                checked={pageMode === 'default'}
-                                onChange={() => setPageMode('default')}
-                                className="w-4 h-4 mt-0.5 accent-primary"
-                            />
-                            <div>
-                                <p className="font-medium text-sm text-ink">Keep original</p>
-                            </div>
-                        </label>
-                        <label
-                            className={cn(
-                                'flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors',
-                                pageMode === 'standard'
-                                    ? 'border-primary bg-primary-50'
-                                    : 'border-gray-200 hover:border-gray-300',
-                            )}
-                        >
-                            <input
-                                type="radio"
-                                name="pageMode"
-                                value="standard"
-                                checked={pageMode === 'standard'}
-                                onChange={() => setPageMode('standard')}
-                                className="w-4 h-4 mt-0.5 accent-primary"
-                            />
-                            <div>
-                                <p className="font-medium text-sm text-ink">Standardize</p>
-                                <p className="text-xs text-gray-600">Fit every page onto one portrait size</p>
-                            </div>
-                        </label>
-                    </div>
-                </div>
-
-                {pageMode === 'standard' && (
-                    <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        className="space-y-2"
-                    >
-                        <Label htmlFor="merge-target-size" className="text-xs font-semibold text-gray-600">
-                            Target size
-                        </Label>
-                        <select
-                            id="merge-target-size"
-                            value={standardSize}
-                            onChange={(e) => {
-                                const next = PAGE_SIZE_OPTIONS.find((option) => option.value === e.target.value);
-                                if (next) setStandardSize(next.value);
-                            }}
-                            className="field text-sm"
-                        >
-                            {PAGE_SIZE_OPTIONS.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
-                    </motion.div>
-                )}
             </div>
 
-            {error && (
-                <div role="alert" className="p-3 rounded-xl bg-error-50 border border-red-100">
-                    <p className="text-sm text-error-600">{error}</p>
-                </div>
-            )}
+            <section className="space-y-2 border-t border-dashed border-gray-300 pt-4">
+                <h2 className="text-xl font-semibold text-ink">Page size</h2>
+                <Choices
+                    legend="Page size"
+                    name="pageMode"
+                    value={pageMode}
+                    options={[
+                        { value: 'default', label: 'Keep original' },
+                        { value: 'standard', label: 'One size' },
+                    ]}
+                    onChange={setPageMode}
+                />
+                <FoldBody open={pageMode === 'standard'}>
+                    <label htmlFor="merge-target-size" className="block pb-1 font-medium text-ink">
+                        Fit every page onto this portrait size
+                    </label>
+                    <select
+                        id="merge-target-size"
+                        value={standardSize}
+                        onChange={(e) => {
+                            const next = PAGE_SIZE_OPTIONS.find((option) => option.value === e.target.value);
+                            if (next) setStandardSize(next.value);
+                        }}
+                        className="field w-full"
+                    >
+                        {PAGE_SIZE_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>
+                                {option.label}
+                            </option>
+                        ))}
+                    </select>
+                </FoldBody>
+                <p className="text-[0.9375rem] text-gray-600">
+                    Form fields keep their values but may not stay editable
+                </p>
+            </section>
 
-            <div className="pt-4 border-t border-gray-200 space-y-3">
-                <Button
-                    className="w-full h-12 cursor-pointer"
-                    size="lg"
+            <div className="space-y-2 border-t border-dashed border-gray-300 pt-5">
+                {error && <ErrorSlip>{error}</ErrorSlip>}
+                <button
+                    type="button"
+                    className="btn-primary min-h-12 w-full"
                     onClick={onMerge}
                     disabled={pdfFilesCount < 2 || isProcessing || isLoading}
                 >
-                    {isProcessing ? (
-                        <>
-                            <SpinnerGap weight="bold" className="mr-2 h-5 w-5 animate-spin" />
-                            Merging...
-                        </>
-                    ) : isLoading ? (
-                        <>
-                            <SpinnerGap weight="bold" className="mr-2 h-5 w-5 animate-spin" />
-                            Reading files...
-                        </>
+                    {isProcessing || isLoading ? (
+                        <SpinnerGap weight="bold" className="size-5 animate-spin" aria-hidden="true" />
                     ) : (
-                        <>
-                            <DownloadSimple className="mr-2 h-5 w-5" weight="bold" />
-                            Merge PDF
-                        </>
+                        <DownloadSimple className="size-5" weight="bold" aria-hidden="true" />
                     )}
-                </Button>
-                {pdfFilesCount === 1 && (
-                    <p className="text-center text-xs text-gray-600">Add at least 2 PDFs to merge</p>
-                )}
-            </div>
-
-            <div className="space-y-2 border-t border-gray-200 pt-4">
-                <p className="text-xs text-gray-600 leading-relaxed">
-                    Form fields keep their values but may not stay editable
-                </p>
+                    {isProcessing ? 'Merging' : isLoading ? 'Reading files' : 'Merge PDF'}
+                </button>
+                {pdfFilesCount === 1 && <p className="text-gray-600">Add at least 2 PDFs to merge</p>}
             </div>
         </div>
     );

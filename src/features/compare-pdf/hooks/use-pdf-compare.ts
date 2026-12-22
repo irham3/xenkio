@@ -137,17 +137,6 @@ export function usePdfCompare() {
         [pdfA, pdfB],
     );
 
-    const reset = useCallback(() => {
-        runRef.current?.abort();
-        setPdfA(null);
-        setPdfB(null);
-        setResult(null);
-        setStatus('idle');
-        setError(null);
-        setProgress(0);
-        setCurrentPage(1);
-    }, []);
-
     return {
         status,
         pdfA,
@@ -161,6 +150,5 @@ export function usePdfCompare() {
         clearPdf,
         compare,
         getRenderedPage,
-        reset,
     };
 }

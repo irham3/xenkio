@@ -53,8 +53,8 @@ export function ProfileChart({
     const playhead = Math.max(0, Math.min(100, ((time - start) / span) * 100));
 
     return (
-        <figure className="space-y-2 rounded-2xl border border-gray-200 bg-surface p-4">
-            <figcaption className="flex flex-wrap items-center justify-between gap-2 text-sm text-gray-600">
+        <figure className="space-y-2">
+            <figcaption className="flex flex-wrap items-center justify-between gap-2 text-[0.9375rem] text-gray-600">
                 <span className="flex flex-wrap gap-4">
                     {lines.map((line) => (
                         <span key={line.key} className="flex items-center gap-1.5">
@@ -67,7 +67,7 @@ export function ProfileChart({
                     {formatClock(time)} / {formatClock(end)}
                 </span>
             </figcaption>
-            <div className="relative h-24 rounded-lg has-focus-visible:ring-2 has-focus-visible:ring-primary-500">
+            <div className="relative h-24 has-focus-visible:ring-2 has-focus-visible:ring-primary-500">
                 <svg viewBox="0 0 1000 100" preserveAspectRatio="none" className="h-full w-full" aria-hidden="true">
                     {lines.map((line) => (
                         <path

@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 import { ReverbEchoClient } from './client';
 
@@ -38,52 +39,40 @@ export default function ReverbEchoPage() {
             ]}
             tool={<ReverbEchoClient />}
         >
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">How it works</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    Choose a space first: Studio and Warm add a little room, Grand and Majestic give a
-                                    long, wide reverb. Then move any slider while the sound plays to hear the change.
-                                </li>
-                                <li>
-                                    Reverb level is measured against the voice: at 0 dB the reverb is as loud as the
-                                    voice itself. Pre-delay leaves a short gap so words stay clear under a long reverb.
-                                </li>
-                                <li>
-                                    The reverb is calculated from a model of the space, not a recording, so there is
-                                    nothing extra to download for the preview or for WAV.
-                                </li>
-                                <li>Switch between Original and With effect at any time to compare.</li>
-                            </ul>
-                        </div>
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Saving and limits</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    A video keeps its picture and length; only the sound is replaced. Turn on Hold the
-                                    last frame to let the echo fade after the end, which re-encodes the picture and
-                                    takes longer.
-                                </li>
-                                <li>
-                                    Video, MP3, M4A and FLAC use an audio engine (ffmpeg) that you download once with a
-                                    button. WAV and Ogg need nothing extra.
-                                </li>
-                                <li>
-                                    The sound is held in memory, about 23 MB for each minute of stereo, so very long
-                                    recordings need a lot of free memory.
-                                </li>
-                                <li>
-                                    Studio voice is tuned for one voice. Turn it off for music so the mix is left as it
-                                    is.
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="How it works">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        Choose a space first: Studio and Warm add a little room, Grand and Majestic give a long, wide
+                        reverb. Then move any slider while the sound plays to hear the change.
+                    </li>
+                    <li>
+                        Reverb level is measured against the voice: at 0 dB the reverb is as loud as the voice itself.
+                        Pre-delay leaves a short gap so words stay clear under a long reverb.
+                    </li>
+                    <li>
+                        The reverb is calculated from a model of the space, not a recording, so there is nothing extra
+                        to download for the preview or for WAV.
+                    </li>
+                    <li>Switch between Original and With effect at any time to compare.</li>
+                </ul>
+            </GuideSection>
+            <GuideSection title="Saving and limits">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        A video keeps its picture and length; only the sound is replaced. Turn on Hold the last frame to
+                        let the echo fade after the end, which re-encodes the picture and takes longer.
+                    </li>
+                    <li>
+                        Video, MP3, M4A and FLAC use an audio engine (ffmpeg) that you download once with a button. WAV
+                        and Ogg need nothing extra.
+                    </li>
+                    <li>
+                        The sound is held in memory, about 23 MB for each minute of stereo, so very long recordings need
+                        a lot of free memory.
+                    </li>
+                    <li>Studio voice is tuned for one voice. Turn it off for music so the mix is left as it is.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

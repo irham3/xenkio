@@ -12,10 +12,11 @@ export interface JsonFormatterResult {
     formatted: string;
     isValid: boolean;
     error?: string;
-    executionTime?: number;
 }
 
 export interface JsonFormatterStats {
     originalSize: number;
     formattedSize: number;
 }
+
+export type JsonView = 'format' | 'minify' | 'graph' | 'typescript';

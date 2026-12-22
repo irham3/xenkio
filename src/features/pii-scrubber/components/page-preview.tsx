@@ -28,7 +28,7 @@ export function PagePreview({
     const percent = (value: number, of: number) => `${(value / of) * 100}%`;
 
     return (
-        <div className="relative overflow-hidden rounded-xl border border-gray-200 bg-white">
+        <div className="theme-fixed relative overflow-hidden bg-white shadow-lift">
             <div ref={holder} />
             {findings.map(({ id, rect, text, on }) => (
                 <button

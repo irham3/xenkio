@@ -1,176 +1,112 @@
 'use client';
 
-import { WarningCircle } from '@phosphor-icons/react/dist/ssr';
-import { EmptyState } from '@/components/shared';
-import { cn } from '@/lib/utils';
-import { JwtResult } from '../types';
+import type { ReactNode } from 'react';
 import { CopyButton } from '@/components/shared';
+import { JsonHighlighter } from '@/components/shared/json-highlighter';
+import { ErrorSlip, Leaf } from '@/components/tools/spread';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { normalizeToken } from '../lib/jwt';
+import { STANDARD_CLAIMS, type JwtOptions, type JwtResult } from '../types';
 import { VerificationBadge } from './verification-badge';
 
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { JsonHighlighter } from '@/components/shared/json-highlighter';
-import { STANDARD_CLAIMS } from '../types';
+// The zigzag edge of a slip torn off the one above it.
+const TORN =
+    'polygon(0 6px, 4% 0, 8% 6px, 12% 0, 16% 6px, 20% 0, 24% 6px, 28% 0, 32% 6px, 36% 0, 40% 6px, 44% 0, 48% 6px, 52% 0, 56% 6px, 60% 0, 64% 6px, 68% 0, 72% 6px, 76% 0, 80% 6px, 84% 0, 88% 6px, 92% 0, 96% 6px, 100% 0, 100% 100%, 0 100%)';
 
-interface DecodedOutputPanelProps {
-    mode: 'decode' | 'encode';
-    result: JwtResult;
-    hasToken: boolean;
+interface TornPartProps {
+    title: string;
+    /** The piece of the token exactly as it is encoded. */
+    segment: string;
+    /** The colour of its slip. */
+    paper: string;
+    action?: ReactNode;
+    children: ReactNode;
 }
 
-export function DecodedOutputPanel({ mode, result, hasToken }: DecodedOutputPanelProps) {
-    const isDecode = mode === 'decode';
-
+function TornPart({ title, segment, paper, action, children }: TornPartProps) {
     return (
-        <div className="p-5 lg:p-6 space-y-6 flex flex-col h-full">
-            <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-                    {isDecode ? 'Decoded result' : 'Generated token'}
-                    {isDecode && (
-                        <VerificationBadge
-                            isVerified={result.isVerified}
-                            hasToken={hasToken}
-                            verificationError={result.verificationError}
-                        />
-                    )}
-                </h3>
+        <section className={`theme-fixed px-4 pt-4 pb-4 text-ink ${paper}`} style={{ clipPath: TORN }}>
+            <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
+                <h3 className="font-semibold text-ink">{title}</h3>
+                {action}
             </div>
-
-            <div className="flex-1 space-y-6">
-                {isDecode ? (
-                    <>
-                        {result.timing && (
-                            <p
-                                role="status"
-                                className={cn(
-                                    'text-xs font-semibold rounded-lg border px-3 py-2',
-                                    result.timing.isActive
-                                        ? 'border-success-500/30 bg-success-50 text-success-700'
-                                        : 'border-red-200 bg-error-50 text-error-600',
-                                )}
-                            >
-                                {result.timing.message}
-                            </p>
-                        )}
-                        {result.verificationError && result.decodedHeader && (
-                            <p className="text-xs text-error-600">{result.verificationError}</p>
-                        )}
-                        {/* Header */}
-                        <div className="space-y-3">
-                            <div className="flex items-center justify-between">
-                                <LabelSm text="Header" color="text-ink" />
-                                {result.decodedHeader && (
-                                    <CopyButton
-                                        value={JSON.stringify(result.decodedHeader, null, 2)}
-                                        size="sm"
-                                        variant="ghost"
-                                        className="h-6"
-                                    />
-                                )}
-                            </div>
-                            <CodeBlock
-                                content={result.decodedHeader}
-                                colorClass="text-gray-600 border-gray-200 bg-gray-50"
-                                placeholder="Header appears here"
-                            />
-                        </div>
-
-                        {/* Payload */}
-                        <div className="space-y-3 flex-1">
-                            <div className="flex items-center justify-between">
-                                <LabelSm text="Payload" color="text-ink" />
-                                {result.decodedPayload && (
-                                    <CopyButton
-                                        value={JSON.stringify(result.decodedPayload, null, 2)}
-                                        size="sm"
-                                        variant="ghost"
-                                        className="h-6"
-                                    />
-                                )}
-                            </div>
-                            <CodeBlock
-                                content={result.decodedPayload}
-                                colorClass="text-gray-600 border-gray-200 bg-gray-50"
-                                placeholder="Payload appears here"
-                                className="min-h-[250px]"
-                            />
-                        </div>
-                    </>
-                ) : (
-                    <div className="space-y-3 h-full flex flex-col">
-                        <div className="flex items-center justify-between">
-                            <LabelSm text="Signed JWT" color="text-primary-600" />
-                            {result.encodedToken && (
-                                <CopyButton value={result.encodedToken} size="sm" variant="ghost" className="h-6" />
-                            )}
-                        </div>
-                        <div
-                            className={cn(
-                                'w-full flex-1 p-5 rounded-xl border font-mono text-sm leading-relaxed break-all transition-colors duration-300 overflow-auto',
-                                result.error
-                                    ? 'border-red-200 bg-error-50 text-error-600'
-                                    : 'bg-gray-50 border-gray-200 text-gray-700',
-                            )}
-                        >
-                            {result.error ? (
-                                <div className="h-full flex flex-col items-center justify-center gap-2">
-                                    <WarningCircle className="w-8 h-8 opacity-20" weight="bold" />
-                                    <p className="text-xs font-semibold">{result.error}</p>
-                                </div>
-                            ) : result.encodedToken ? (
-                                <div className="space-y-1 break-all">
-                                    <span className="text-red-700 font-medium">
-                                        {result.encodedToken.split('.')[0]}
-                                    </span>
-                                    <span className="text-gray-400 font-semibold mx-px">.</span>
-                                    <span className="text-purple-700 dark:text-purple-400 font-medium">
-                                        {result.encodedToken.split('.')[1]}
-                                    </span>
-                                    <span className="text-gray-400 font-semibold mx-px">.</span>
-                                    <span className="text-blue-700 font-medium">
-                                        {result.encodedToken.split('.')[2] || ''}
-                                    </span>
-                                </div>
-                            ) : (
-                                <EmptyState className="h-full font-sans">The signed token appears here</EmptyState>
-                            )}
-                        </div>
-                    </div>
-                )}
-            </div>
-        </div>
+            <p className="font-mono text-[0.9375rem] break-all">{segment}</p>
+            {children}
+        </section>
     );
 }
 
-function LabelSm({ text, color }: { text: string; color: string }) {
-    return <span className={cn('text-xs font-semibold', color)}>{text}</span>;
+function Claims({ content }: { content: Record<string, unknown> }) {
+    return (
+        <pre className="mt-3 overflow-auto font-mono text-sm leading-relaxed break-words whitespace-pre-wrap">
+            <JsonHighlighter json={JSON.stringify(content, null, 2)} keyTooltips={STANDARD_CLAIMS} />
+        </pre>
+    );
 }
 
-function CodeBlock({
-    content,
-    colorClass,
-    placeholder,
-    className,
-}: {
-    content: Record<string, unknown> | null;
-    colorClass: string;
-    placeholder: string;
-    className?: string;
-}) {
+const copyJson = (content: Record<string, unknown> | null) =>
+    content && <CopyButton value={JSON.stringify(content, null, 2)} label="Copy JSON" />;
+
+export function DecodedOutputPanel({ options, result }: { options: JwtOptions; result: JwtResult }) {
+    const isDecode = options.mode === 'decode';
+    const token = isDecode ? normalizeToken(options.token) : result.encodedToken;
+    const [header = '', payload = '', signature = ''] = token.split('.');
+    const showParts = isDecode ? Boolean(result.decodedHeader) : Boolean(result.encodedToken);
+
     return (
-        <div
-            className={cn(
-                'w-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed transition-colors duration-300 overflow-auto min-h-[120px] shadow-soft whitespace-pre-wrap',
-                content ? colorClass : 'bg-gray-50 border-gray-200 flex items-center justify-center',
-                className,
-            )}
+        <Leaf
+            title={isDecode ? 'Decoded result' : 'Signed JWT'}
+            actions={!isDecode && token && <CopyButton value={token} label="Copy token" variant="default" />}
         >
-            {content ? (
+            {isDecode && (
+                <VerificationBadge
+                    isVerified={result.isVerified}
+                    hasToken={Boolean(options.token)}
+                    verificationError={result.verificationError}
+                />
+            )}
+            {isDecode && result.timing && (
+                <p
+                    role="status"
+                    className={`font-medium ${result.timing.isActive ? 'text-success-700' : 'text-error-600'}`}
+                >
+                    {result.timing.message}
+                </p>
+            )}
+            {!isDecode && result.error && <ErrorSlip>{result.error}</ErrorSlip>}
+            {isDecode && !result.decodedHeader && result.verificationError && (
+                <ErrorSlip>{result.verificationError}</ErrorSlip>
+            )}
+            {showParts ? (
                 <TooltipProvider delayDuration={0}>
-                    <JsonHighlighter json={JSON.stringify(content, null, 2)} keyTooltips={STANDARD_CLAIMS} />
+                    <TornPart
+                        title="Header"
+                        segment={header}
+                        paper="bg-[#fdeee9]"
+                        action={copyJson(result.decodedHeader)}
+                    >
+                        {result.decodedHeader && <Claims content={result.decodedHeader} />}
+                    </TornPart>
+                    <TornPart
+                        title="Payload"
+                        segment={payload}
+                        paper="bg-[#e8f4fb]"
+                        action={copyJson(result.decodedPayload)}
+                    >
+                        {result.decodedPayload && <Claims content={result.decodedPayload} />}
+                    </TornPart>
+                    <TornPart title="Signature" segment={signature} paper="bg-[#eef6e7]">
+                        <p className="mt-2 text-gray-600">Made from the header, the payload and the key</p>
+                    </TornPart>
                 </TooltipProvider>
             ) : (
-                <EmptyState className="min-h-0 p-0 font-sans">{placeholder}</EmptyState>
+                !result.error &&
+                !result.verificationError && (
+                    <p className="text-gray-600">
+                        {isDecode ? 'Paste a token to tear it into its parts' : 'The signed token appears here'}
+                    </p>
+                )
             )}
-        </div>
+        </Leaf>
     );
 }

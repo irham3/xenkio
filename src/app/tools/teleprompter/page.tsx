@@ -3,7 +3,7 @@ import { TOOLS } from '@/data/tools';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { notFound } from 'next/navigation';
 import TeleprompterClient from './client';
-import { ToolJsonLd } from '@/components/tools/tool-page';
+import { ToolPage } from '@/components/tools/tool-page';
 
 const slug = 'teleprompter';
 
@@ -27,23 +27,22 @@ export default function TeleprompterPage() {
     if (!tool) notFound();
 
     return (
-        <>
-            <ToolJsonLd
-                slug="teleprompter"
-                name="Teleprompter Online"
-                category="UtilitiesApplication"
-                description="Online teleprompter with auto-scroll and reading modes. Adjustable font size, perfect for presentations and recording."
-                features={[
-                    'Teleprompter mode with auto-scroll',
-                    'Reading mode with page navigation',
-                    'Adjustable font size',
-                    'Mirror mode for glass teleprompters',
-                    'Full-screen support',
-                    'Color presets',
-                    'Keyboard and swipe navigation',
-                ]}
-            />
-            <TeleprompterClient />
+        <ToolPage
+            slug="teleprompter"
+            name="Teleprompter Online"
+            category="UtilitiesApplication"
+            description="Online teleprompter with auto-scroll and reading modes. Adjustable font size, perfect for presentations and recording."
+            features={[
+                'Teleprompter mode with auto-scroll',
+                'Reading mode with page navigation',
+                'Adjustable font size',
+                'Mirror mode for glass teleprompters',
+                'Full-screen support',
+                'Color presets',
+                'Keyboard and swipe navigation',
+            ]}
+            tool={<TeleprompterClient />}
+        >
             <ToolGuide
                 title="What does the online Teleprompter do?"
                 summary="Teleprompter shows your typed or pasted script in large text, either auto-scrolling at ten speeds with optional mirroring for beam splitter glass, or one segment at a time."
@@ -58,6 +57,6 @@ export default function TeleprompterPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

@@ -1,20 +1,10 @@
 'use client';
 
-import { useRef } from 'react';
-import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
-import { ClearButton } from '@/components/shared/clear-button';
-import { CopyButton } from '@/components/shared/copy-button';
-import { JwtOptions } from '../types';
-import { decodeToken, JWT_ALGORITHMS, normalizeToken, usesSharedSecret } from '../lib/jwt';
-import { CaretDown, Lock, ArrowsCounterClockwise } from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-
-import { TooltipProvider } from '@/components/ui/tooltip';
-
-import { JsonHighlighter } from '@/components/shared/json-highlighter';
-import { STANDARD_CLAIMS } from '../types';
+import { CopyButton } from '@/components/shared';
+import { Leaf } from '@/components/tools/spread';
+import { decodeToken, normalizeToken, usesSharedSecret } from '../lib/jwt';
+import type { JwtOptions } from '../types';
 
 interface TokenInputPanelProps {
     options: JwtOptions;
@@ -34,25 +24,9 @@ function activeAlgorithm({ mode, token, algorithm }: JwtOptions): string {
 export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps) {
     const isDecode = options.mode === 'decode';
     const isSharedSecret = usesSharedSecret(activeAlgorithm(options));
-    const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const highlightRef = useRef<HTMLDivElement>(null);
+    const source = isDecode ? options.token : options.payload;
+    const keyLabel = isSharedSecret ? 'Shared secret' : isDecode ? 'Public key' : 'Private key';
 
-    const handleClear = () => {
-        if (isDecode) {
-            updateOption('token', '');
-        } else {
-            updateOption('payload', '{\n  \n}');
-        }
-    };
-
-    const handleScroll = () => {
-        if (textareaRef.current && highlightRef.current) {
-            highlightRef.current.scrollTop = textareaRef.current.scrollTop;
-            highlightRef.current.scrollLeft = textareaRef.current.scrollLeft;
-        }
-    };
-
-    // Signing is live, so re-signing only has to move the timestamps, keeping the lifetime.
     const handleReSign = () => {
         try {
             const current = JSON.parse(options.payload);
@@ -66,162 +40,54 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
         }
     };
 
-    const sharedClass =
-        'w-full h-full p-4 font-mono text-[13px] leading-relaxed break-all whitespace-pre-wrap border-0 outline-none resize-none bg-transparent';
-
     return (
-        <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface space-y-6">
-            <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                    <Label className="text-sm font-semibold text-ink tracking-tight">
-                        {isDecode ? 'Encoded token' : 'Payload (JSON)'}
-                    </Label>
-                    <div className="flex gap-2">
-                        {((isDecode && options.token) || (!isDecode && options.payload)) && (
-                            <CopyButton
-                                value={isDecode ? options.token : options.payload}
-                                size="sm"
-                                variant="ghost"
-                                className="h-6 px-2 text-xs"
-                            />
-                        )}
-                        <ClearButton onClick={handleClear} size="sm" variant="ghost" className="h-6 px-2 text-xs" />
-                    </div>
-                </div>
-
-                <TooltipProvider delayDuration={0}>
-                    <div className="field relative w-full h-[300px] overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 group">
-                        {/* Highlight Layer (Visual) */}
-                        <div
-                            ref={highlightRef}
-                            className={cn(
-                                sharedClass,
-                                'absolute inset-0 z-20 text-transparent overflow-hidden pointer-events-none select-none',
-                            )}
-                            aria-hidden="true"
-                        >
-                            {isDecode && options.token ? (
-                                options.token.split('.').map((part, index, array) => (
-                                    <span key={index}>
-                                        <span
-                                            className={cn(
-                                                'font-medium',
-                                                index === 0 && 'text-red-700',
-                                                index === 1 && 'text-purple-700 dark:text-purple-400',
-                                                index === 2 && 'text-blue-700',
-                                                index > 2 && 'text-gray-600',
-                                            )}
-                                        >
-                                            {part}
-                                        </span>
-                                        {index < array.length - 1 && (
-                                            <span className="text-gray-400 font-semibold">.</span>
-                                        )}
-                                    </span>
-                                ))
-                            ) : !isDecode && options.payload ? (
-                                <JsonHighlighter json={options.payload} keyTooltips={STANDARD_CLAIMS} />
-                            ) : null}
-                        </div>
-
-                        {/* Editor Layer (Input) */}
-                        <textarea
-                            ref={textareaRef}
-                            onScroll={handleScroll}
-                            value={isDecode ? options.token : options.payload}
-                            onChange={(e) => updateOption(isDecode ? 'token' : 'payload', e.target.value)}
-                            placeholder={isDecode ? 'Paste a JWT' : 'Payload JSON'}
-                            className={cn(
-                                sharedClass,
-                                'absolute inset-0 z-10 caret-gray-900 focus:ring-0',
-                                // Hide text if content exists to show highlight layer
-                                (isDecode && options.token) || (!isDecode && options.payload)
-                                    ? 'text-transparent placeholder:text-gray-400'
-                                    : 'text-ink placeholder:text-gray-400',
-                            )}
-                            spellCheck={false}
-                        />
-
-                        {/* Copy Button */}
-                        {((isDecode && options.token) || (!isDecode && options.payload)) && (
-                            <div className="absolute top-3 right-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none group-hover:pointer-events-auto">
-                                {/* Add pointer-events handling to ensure button is clickable */}
-                                <CopyButton
-                                    value={isDecode ? options.token : options.payload}
-                                    size="sm"
-                                    variant="outline"
-                                    className="h-7 px-2 text-xs bg-surface/80 border-gray-200 hover:bg-surface shadow-soft"
-                                />
-                            </div>
-                        )}
-                    </div>
-                </TooltipProvider>
-            </div>
-
-            {!isDecode && (
-                <div className="space-y-4">
-                    <div className="grid grid-cols-1 gap-4">
-                        <div className="space-y-2">
-                            <Label className="text-xs font-semibold text-gray-600">Algorithm</Label>
-                            <div className="relative">
-                                <select
-                                    value={options.algorithm}
-                                    onChange={(e) => updateOption('algorithm', e.target.value)}
-                                    className="field w-full appearance-none text-sm font-medium pr-10 cursor-pointer"
-                                >
-                                    {JWT_ALGORITHMS.map((alg) => (
-                                        <option key={alg.id} value={alg.id}>
-                                            {alg.label}
-                                        </option>
-                                    ))}
-                                </select>
-                                <CaretDown
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
-                                    weight="bold"
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            <div className="space-y-3">
-                <Label htmlFor="jwt-key" className="text-sm font-semibold text-ink tracking-tight">
-                    {isSharedSecret ? 'Shared secret' : isDecode ? 'Public key' : 'Private key'}
-                </Label>
+        <Leaf
+            title={isDecode ? 'Encoded token' : 'Payload (JSON)'}
+            htmlFor="jwt-source"
+            actions={
+                <>
+                    {!isDecode && (
+                        <button type="button" onClick={handleReSign} className="link-action">
+                            Re-sign token
+                        </button>
+                    )}
+                    {source && <CopyButton value={source} />}
+                </>
+            }
+        >
+            <textarea
+                id="jwt-source"
+                value={source}
+                onChange={(event) => updateOption(isDecode ? 'token' : 'payload', event.target.value)}
+                placeholder={isDecode ? 'Paste a JWT' : 'Payload JSON'}
+                spellCheck={false}
+                className="ruled break-all"
+            />
+            <div className="flex flex-col gap-1">
+                <label htmlFor="jwt-key" className="font-medium text-ink">
+                    {keyLabel}
+                </label>
                 {isSharedSecret ? (
                     <>
-                        <div className="relative group">
-                            <div className="absolute left-3 top-0 bottom-0 flex items-center justify-center text-gray-400 pointer-events-none">
-                                <Lock className="w-4 h-4" weight="bold" />
-                            </div>
+                        <div className="flex items-center gap-3">
                             <input
                                 id="jwt-key"
                                 type="text"
                                 value={options.secret}
-                                onChange={(e) => updateOption('secret', e.target.value)}
+                                onChange={(event) => updateOption('secret', event.target.value)}
                                 placeholder="your-256-bit-secret"
                                 autoComplete="off"
                                 spellCheck={false}
-                                className="field w-full h-11 pl-10 pr-12 text-sm font-mono"
+                                className="field min-w-0 flex-1 font-mono"
                             />
-                            {options.secret && (
-                                <div className="absolute right-2 top-0 bottom-0 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
-                                    <CopyButton
-                                        value={options.secret}
-                                        size="icon"
-                                        variant="ghost"
-                                        className="h-8 w-8 text-gray-600 hover:text-ink hover:bg-gray-100 rounded-lg bg-transparent"
-                                    />
-                                </div>
-                            )}
+                            {options.secret && <CopyButton value={options.secret} />}
                         </div>
-                        <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
+                        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ink">
                             <input
                                 type="checkbox"
                                 checked={options.isBase64Secret}
-                                onChange={(e) => updateOption('isBase64Secret', e.target.checked)}
-                                className="w-4 h-4 rounded border-gray-300"
+                                onChange={(event) => updateOption('isBase64Secret', event.target.checked)}
+                                className="size-[1.125rem] shrink-0 accent-primary"
                             />
                             Secret is Base64 encoded
                         </label>
@@ -230,29 +96,17 @@ export function TokenInputPanel({ options, updateOption }: TokenInputPanelProps)
                     <textarea
                         id="jwt-key"
                         value={options.secret}
-                        onChange={(e) => updateOption('secret', e.target.value)}
+                        onChange={(event) => updateOption('secret', event.target.value)}
                         placeholder={
                             isDecode
                                 ? '-----BEGIN PUBLIC KEY----- or a public JWK'
                                 : '-----BEGIN PRIVATE KEY----- or a private JWK'
                         }
                         spellCheck={false}
-                        className="field w-full h-32 text-xs font-mono resize-y"
+                        className="field min-h-28 w-full py-2 font-mono text-sm"
                     />
                 )}
             </div>
-
-            {!isDecode && (
-                <div className="pt-2">
-                    <Button
-                        onClick={handleReSign}
-                        className="w-full h-11 bg-solid hover:bg-solid-hover text-white font-semibold shadow-soft transition-colors"
-                    >
-                        <ArrowsCounterClockwise weight="bold" className="w-4 h-4 mr-2" />
-                        Re-sign token
-                    </Button>
-                </div>
-            )}
-        </div>
+        </Leaf>
     );
 }

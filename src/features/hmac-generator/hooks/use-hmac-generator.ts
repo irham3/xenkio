@@ -23,15 +23,6 @@ export function useHmacGenerator() {
 
     const toggleSecretVisibility = () => setIsSecretVisible(!isSecretVisible);
 
-    const reset = () => {
-        setMessage('');
-        setSecret('');
-        setAlgorithm('SHA256');
-        setFormat('Hex');
-        setKeyEncoding('Text');
-        setExpected('');
-    };
-
     return {
         message,
         setMessage,
@@ -48,6 +39,5 @@ export function useHmacGenerator() {
         isSecretVisible,
         toggleSecretVisibility,
         result,
-        reset,
     };
 }

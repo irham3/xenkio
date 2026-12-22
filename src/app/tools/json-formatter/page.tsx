@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import JsonFormatterClient from './client';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -29,19 +30,14 @@ export default function JsonFormatterPage() {
             tool={<JsonFormatterClient />}
         >
             {/* Educational Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
-                    <div className="space-y-4 border-t border-gray-200 pt-12">
-                        <h2 className="text-xl font-semibold tracking-tight text-ink">Parsing rules and limits</h2>
-                        <ul className="max-w-2xl list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
-                            <li>Syntax errors are reported with line and column as you type.</li>
-                            <li>Big integers and long decimals are kept digit for digit.</li>
-                            <li>Sorting compares character codes, so uppercase keys come before lowercase ones.</li>
-                            <li>Syntax highlighting is turned off above 50,000 characters.</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="Parsing rules and limits">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>Syntax errors are reported with line and column as you type.</li>
+                    <li>Big integers and long decimals are kept digit for digit.</li>
+                    <li>Sorting compares character codes, so uppercase keys come before lowercase ones.</li>
+                    <li>Syntax highlighting is turned off above 50,000 characters.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

@@ -10,7 +10,7 @@ export const RICH_TEXT =
 
 const Plain = ({ text, error }: { text: string; error?: boolean }) => (
     <pre
-        className={`overflow-x-auto font-mono text-xs leading-relaxed whitespace-pre-wrap ${error ? 'text-red-700 dark:text-red-400' : 'text-ink'}`}
+        className={`overflow-x-auto font-mono text-[0.9375rem] leading-6 whitespace-pre-wrap ${error ? 'text-red-700 dark:text-red-400' : 'text-ink'}`}
     >
         {text}
     </pre>

@@ -2,7 +2,6 @@
 
 import { cn } from '@/lib/utils';
 import { ScheduleEvent } from '../types';
-import { Play, Pause, SkipForward, SkipBack, Square, Clock, Warning } from '@phosphor-icons/react/dist/ssr';
 import { useState, useEffect } from 'react';
 import { formatClock } from '@/features/timer/lib/countdown';
 import { keepFocusOnClick } from '@/features/timer/lib/shortcuts';
@@ -25,17 +24,9 @@ interface ActiveDisplayProps {
 }
 
 function getTimerColor(remainingSeconds: number, warningMin: number, criticalMin: number): string {
-    if (remainingSeconds <= 0) return 'text-error-600';
-    if (remainingSeconds <= criticalMin * 60) return 'text-error-600';
-    if (remainingSeconds <= warningMin * 60) return 'text-amber-700';
-    return 'text-success-600';
-}
-
-function getTimerBg(remainingSeconds: number, warningMin: number, criticalMin: number): string {
-    if (remainingSeconds <= 0) return 'bg-error-50 border-red-200';
-    if (remainingSeconds <= criticalMin * 60) return 'bg-error-50 border-red-200';
-    if (remainingSeconds <= warningMin * 60) return 'bg-amber-50 border-amber-200';
-    return 'bg-surface border-gray-200';
+    if (remainingSeconds <= criticalMin * 60) return 'bg-error-50 text-error-600';
+    if (remainingSeconds <= warningMin * 60) return 'bg-[#ffe08a] text-[#0a1a2a]';
+    return 'text-ink';
 }
 
 function useWallClock(): string {
@@ -76,202 +67,94 @@ export function ActiveDisplay({
     const isOvertime = activeEvent ? activeEvent.elapsedSeconds > activeEvent.durationMinutes * 60 : false;
     const overtimeSeconds = activeEvent ? activeEvent.elapsedSeconds - activeEvent.durationMinutes * 60 : 0;
 
-    // Progress percentage
-    const totalDuration = activeEvent ? activeEvent.durationMinutes * 60 : 1;
-    const progress = activeEvent ? Math.min(100, (activeEvent.elapsedSeconds / totalDuration) * 100) : 0;
-
-    // Delay info
     const delayMin = activeEvent?.delayMinutes ?? 0;
 
     return (
-        <div
-            className={cn(
-                'rounded-2xl border p-6 md:p-8 shadow-soft transition-colors duration-500 relative',
-                activeEvent
-                    ? getTimerBg(remainingSeconds, warningThreshold, criticalThreshold)
-                    : 'bg-surface border-gray-200',
-            )}
-        >
-            {/* Wall Clock — always visible top-right */}
-            <div className="absolute top-4 right-4 flex items-center gap-1.5 text-gray-400">
-                <Clock className="w-3.5 h-3.5" weight="bold" />
-                <span className="text-sm font-mono">{wallClock}</span>
+        <div className="space-y-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b-4 border-double border-gray-300 pb-2">
+                <p className="text-xl font-semibold text-ink">
+                    {activeEvent ? 'Now on stage' : isFinished ? 'Schedule complete' : 'No event in progress'}
+                </p>
+                <p className="text-gray-600">
+                    Time now <span className="font-mono text-xl text-ink">{wallClock}</span>
+                </p>
             </div>
 
-            {/* Delay Badge — prominent if delayed */}
-            {isRunning && delayMin > 0 && (
-                <div className="absolute top-4 left-4">
-                    <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-error-50 text-error-600 border border-red-200">
-                        +{delayMin}m late
-                    </span>
-                </div>
-            )}
-            {isRunning && delayMin < 0 && (
-                <div className="absolute top-4 left-4">
-                    <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-success-100 text-success-700">
-                        {delayMin}m ahead
-                    </span>
-                </div>
-            )}
-
-            {/* Current Event Info */}
-            {activeEvent ? (
-                <div className="text-center mb-2 pt-4">
-                    <p className="text-xs font-semibold text-gray-400 mb-1">Now playing</p>
-                    <h2 className="text-xl md:text-2xl font-semibold text-ink mb-1">{activeEvent.title}</h2>
+            {activeEvent && (
+                <div>
+                    <h2 className="text-3xl font-semibold text-balance text-ink">{activeEvent.title}</h2>
                     {activeEvent.presenter && activeEvent.presenter !== '-' && (
-                        <p className="text-sm text-gray-600">{activeEvent.presenter}</p>
+                        <p className="text-xl text-gray-600">{activeEvent.presenter}</p>
                     )}
                     {activeEvent.notes && (
-                        <p className="text-sm text-gray-600 mt-2 max-w-xl mx-auto whitespace-pre-line">
-                            {activeEvent.notes}
-                        </p>
+                        <p className="mt-2 max-w-prose whitespace-pre-line text-ink">{activeEvent.notes}</p>
                     )}
-                    {/* Show actual time vs planned */}
-                    {delayMin !== 0 && (
-                        <p className="text-xs text-gray-400 mt-1">
-                            Planned {activeEvent.startTime}–{activeEvent.endTime}
-                            {' → '}Actual {activeEvent.actualStartTime}–{activeEvent.actualEndTime}
-                        </p>
-                    )}
-                </div>
-            ) : (
-                <div className="text-center mb-2 pt-4">
-                    <p className="text-lg text-gray-400">{isFinished ? 'Schedule complete' : 'No event in progress'}</p>
+                    <p className="mt-2 text-gray-600">
+                        {activeEvent.durationMinutes} min, {activeEvent.actualStartTime} to {activeEvent.actualEndTime}
+                        {delayMin !== 0 && ` (planned ${activeEvent.startTime} to ${activeEvent.endTime})`}
+                    </p>
                 </div>
             )}
+            {isRunning && delayMin !== 0 && (
+                <p className={cn('text-lg font-semibold', delayMin > 0 ? 'text-error-600' : 'text-success-700')}>
+                    {delayMin > 0 ? `+${delayMin}m late` : `${delayMin}m ahead`}
+                </p>
+            )}
 
-            {/* Big Timer */}
-            <div className="flex flex-col items-center justify-center py-6 md:py-10">
-                {isOvertime ? (
-                    <div className="text-center">
-                        <p className="flex items-center justify-center gap-1.5 text-xs font-semibold text-error-600 mb-2 motion-safe:animate-pulse">
-                            <Warning className="w-4 h-4" weight="bold" />
-                            Overtime
-                        </p>
-                        <div
-                            role="timer"
-                            className="text-6xl md:text-8xl font-mono font-semibold text-error-600 tracking-tight motion-safe:animate-pulse"
-                        >
-                            +{formatClock(overtimeSeconds)}
-                        </div>
-                    </div>
-                ) : (
-                    <div
-                        role="timer"
-                        className={cn(
-                            'text-6xl md:text-8xl font-mono font-semibold tracking-tight transition-colors duration-500',
-                            activeEvent
-                                ? getTimerColor(remainingSeconds, warningThreshold, criticalThreshold)
-                                : 'text-gray-500',
-                            isPaused && 'opacity-60',
-                        )}
-                    >
-                        {formatClock(remainingSeconds)}
-                    </div>
-                )}
-
-                {/* Progress Bar */}
-                {activeEvent && (
-                    <div className="w-full max-w-md mt-6">
-                        <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                            <div
-                                className={cn(
-                                    'h-full rounded-full transition-[width] duration-1000 ease-linear',
-                                    isOvertime
-                                        ? 'bg-error-500'
-                                        : remainingSeconds <= criticalThreshold * 60
-                                          ? 'bg-error-500'
-                                          : remainingSeconds <= warningThreshold * 60
-                                            ? 'bg-amber-400'
-                                            : 'bg-success-500',
-                                )}
-                                style={{ width: `${Math.min(progress, 100)}%` }}
-                            />
-                        </div>
-                        <div className="flex justify-between text-xs text-gray-400 mt-1">
-                            <span>{activeEvent.actualStartTime}</span>
-                            <span>{activeEvent.durationMinutes}m</span>
-                            <span>{activeEvent.actualEndTime}</span>
-                        </div>
-                    </div>
-                )}
+            <div>
+                {isOvertime && <p className="text-xl font-semibold text-error-600">Overtime</p>}
+                <div
+                    role="timer"
+                    className={cn(
+                        'theme-fixed inline-block px-3 font-mono text-[clamp(4rem,16vw,9rem)] leading-tight font-semibold tracking-tight tabular-nums',
+                        isOvertime
+                            ? 'bg-error-50 text-error-600 motion-safe:animate-pulse'
+                            : activeEvent
+                              ? getTimerColor(remainingSeconds, warningThreshold, criticalThreshold)
+                              : 'text-[#5b6472]',
+                        !activeEvent && 'bg-[#fffdf6]',
+                        activeEvent && remainingSeconds > warningThreshold * 60 && !isOvertime && 'bg-[#fffdf6]',
+                    )}
+                >
+                    {isOvertime ? `+${formatClock(overtimeSeconds)}` : formatClock(remainingSeconds)}
+                </div>
+                {isPaused && <p className="text-xl font-semibold text-ink">Paused</p>}
             </div>
 
-            {/* Controls — BIG buttons for hectic organizers */}
-            <div onMouseDown={keepFocusOnClick} className="flex items-center justify-center gap-3 flex-wrap">
+            <div onMouseDown={keepFocusOnClick} className="flex flex-wrap items-center gap-3">
                 {!isRunning ? (
-                    <button
-                        onClick={onStart}
-                        className="flex items-center gap-2 px-10 py-4 rounded-full bg-solid hover:bg-solid-hover font-semibold text-white text-lg transition-colors"
-                    >
-                        <Play className="w-6 h-6 fill-current" weight="bold" />
+                    <button type="button" onClick={onStart} className="btn-primary min-w-36">
                         {isFinished ? 'Restart' : 'Start'}
                     </button>
                 ) : (
                     <>
+                        <button type="button" onClick={isPaused ? onResume : onPause} className="btn-primary min-w-36">
+                            {isPaused ? 'Resume' : 'Pause'}
+                        </button>
                         <button
+                            type="button"
                             onClick={onPrevious}
-                            className="flex items-center justify-center w-14 h-14 rounded-full border-2 border-gray-200 text-gray-400 hover:text-gray-700 hover:border-gray-300 transition-colors"
                             title="Previous session (P)"
-                            aria-label="Previous session"
+                            className="btn-secondary"
                         >
-                            <SkipBack className="w-6 h-6" weight="bold" />
+                            Previous session
                         </button>
-
-                        {isPaused ? (
-                            <button
-                                onClick={onResume}
-                                className="flex items-center gap-2 px-10 py-4 rounded-full bg-solid hover:bg-solid-hover font-semibold text-white text-lg transition-colors"
-                            >
-                                <Play className="w-6 h-6 fill-current" weight="bold" />
-                                Resume
-                            </button>
-                        ) : (
-                            <button
-                                onClick={onPause}
-                                className="flex items-center gap-2 px-10 py-4 rounded-full bg-solid hover:bg-solid-hover font-semibold text-white text-lg transition-colors"
-                            >
-                                <Pause className="w-6 h-6 fill-current" weight="bold" />
-                                Pause
-                            </button>
-                        )}
-
-                        <button
-                            onClick={onNext}
-                            className="flex items-center gap-2 px-8 py-4 rounded-full border-2 border-primary-200 text-primary-700 hover:bg-primary-50 font-semibold text-lg transition-colors"
-                            title="Next session"
-                        >
-                            Next
-                            <SkipForward className="w-6 h-6" weight="bold" />
+                        <button type="button" onClick={onNext} title="Next session (N)" className="btn-secondary">
+                            Next session
                         </button>
-
-                        <button
-                            onClick={onStop}
-                            className="flex items-center justify-center w-14 h-14 rounded-full border-2 border-gray-200 text-gray-400 hover:text-error-600 hover:border-red-200 transition-colors"
-                            title="Stop all"
-                            aria-label="Stop and reset the schedule"
-                        >
-                            <Square className="w-6 h-6 fill-current" weight="bold" />
+                        <button type="button" onClick={onStop} className="link-action">
+                            Stop and reset the schedule
                         </button>
                     </>
                 )}
             </div>
 
-            {/* Next Up — glanceable */}
             {nextEvent && isRunning && (
-                <div className="mt-6 pt-4 border-t border-gray-100">
-                    <div className="flex items-center justify-center gap-2 text-sm text-gray-400">
-                        <SkipForward className="w-3.5 h-3.5" weight="bold" />
-                        <span>
-                            Next: <strong className="text-gray-600">{nextEvent.title}</strong>
-                        </span>
-                        {nextEvent.presenter && nextEvent.presenter !== '-' && (
-                            <span className="text-gray-300">· {nextEvent.presenter}</span>
-                        )}
-                        <span className="text-gray-300">({nextEvent.durationMinutes}m)</span>
-                    </div>
-                </div>
+                <p className="text-lg text-ink">
+                    Next: <strong>{nextEvent.title}</strong>
+                    {nextEvent.presenter && nextEvent.presenter !== '-' && `, ${nextEvent.presenter}`} (
+                    {nextEvent.durationMinutes}m)
+                </p>
             )}
         </div>
     );

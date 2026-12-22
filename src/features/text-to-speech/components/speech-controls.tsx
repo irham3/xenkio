@@ -1,7 +1,7 @@
 'use client';
 
 import { Play, Pause, Square } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
+import { ErrorSlip } from '@/components/tools/spread';
 
 interface SpeechControlsProps {
     isSpeaking: boolean;
@@ -29,66 +29,32 @@ export function SpeechControls({
     onStop,
 }: SpeechControlsProps) {
     if (!isSupported) {
-        return (
-            <div className="rounded-xl border border-error-500/40 bg-error-50 p-5 text-center text-error-600">
-                <p className="font-medium">Browser not supported</p>
-                <p className="text-sm mt-1">Try Chrome, Edge or Safari</p>
-            </div>
-        );
+        return <ErrorSlip>This browser has no speech voices. Try Chrome, Edge or Safari</ErrorSlip>;
     }
 
+    const playing = isSpeaking && !isPaused;
+    const Icon = playing ? Pause : Play;
+
     return (
-        <div className="flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap">
-            <Button
-                size="lg"
-                onClick={() => {
-                    if (isSpeaking && !isPaused) {
-                        onPause();
-                    } else if (isPaused) {
-                        onResume();
-                    } else {
-                        onPlay();
-                    }
-                }}
+        <div className="flex flex-wrap items-center gap-3">
+            <button
+                type="button"
+                onClick={playing ? onPause : isPaused ? onResume : onPlay}
                 disabled={!canPlay && !isSpeaking}
-                className="w-full gap-2 font-semibold sm:w-auto"
+                className="btn-primary"
             >
-                {isSpeaking && !isPaused ? (
-                    <>
-                        <Pause className="h-5 w-5" weight="bold" />
-                        Pause speech
-                    </>
-                ) : isPaused ? (
-                    <>
-                        <Play className="h-5 w-5" weight="bold" />
-                        Resume speech
-                    </>
-                ) : (
-                    <>
-                        <Play className="h-5 w-5" weight="bold" />
-                        Play speech
-                    </>
-                )}
-            </Button>
-
+                <Icon aria-hidden="true" className="size-5" weight="bold" />
+                {playing ? 'Pause speech' : isPaused ? 'Resume speech' : 'Play speech'}
+            </button>
             {isSpeaking && (
-                <Button variant="outline" size="lg" onClick={onStop} className="w-full gap-2 sm:w-auto">
-                    <Square className="h-5 w-5" weight="bold" />
+                <button type="button" onClick={onStop} className="btn-secondary">
+                    <Square aria-hidden="true" className="size-5" weight="bold" />
                     Stop
-                </Button>
+                </button>
             )}
-
-            <div className="min-w-0 text-center sm:ml-auto sm:text-right">
-                <p role="status" className="font-semibold text-ink">
-                    {isPreparing
-                        ? 'Preparing the voice...'
-                        : isPaused
-                          ? 'Paused'
-                          : isSpeaking
-                            ? 'Speaking...'
-                            : 'Ready to speak'}
-                </p>
-            </div>
+            <p role="status" className="ml-auto text-gray-600">
+                {isPreparing ? 'Preparing the voice' : isPaused ? 'Paused' : isSpeaking ? 'Speaking' : 'Ready to speak'}
+            </p>
         </div>
     );
 }

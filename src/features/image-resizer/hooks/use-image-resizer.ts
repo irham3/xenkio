@@ -192,16 +192,6 @@ export function useImageResizer() {
         });
     }, [imageState.originalWidth, imageState.originalHeight]);
 
-    const clear = useCallback(() => {
-        setCrop(undefined);
-        setCompletedCrop(undefined);
-        setImageState(EMPTY_IMAGE);
-        setConfig(DEFAULT_RESIZE_CONFIG);
-        if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-        previewUrlRef.current = null;
-        setPreviewUrl(null);
-    }, []);
-
     return {
         imageState,
         setImageState,
@@ -217,6 +207,5 @@ export function useImageResizer() {
         generateFinalImage,
         previewUrl,
         reset,
-        clear,
     };
 }

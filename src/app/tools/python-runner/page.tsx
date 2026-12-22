@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { PythonRunner } from '@/features/python-runner/components/python-runner';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -20,19 +21,16 @@ export default function PythonRunnerPage() {
             features={['Open and save .ipynb files', 'Stop a running cell', 'numpy, pandas and matplotlib on import']}
             tool={<PythonRunner />}
         >
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] space-y-3 px-4 py-12 text-sm leading-relaxed text-gray-600 sm:px-8">
-                    <h2 className="text-xl font-semibold text-ink">How notebooks are handled</h2>
-                    <p className="max-w-[65ch]">
-                        Opening a notebook runs nothing. Its saved outputs are shown with scripts, styles and remote
-                        pictures removed, so interactive widgets and some table styling do not appear.
-                    </p>
-                    <p className="max-w-[65ch]">
-                        Cells run with Pyodide, a build of Python for the browser. It has no access to your disk, cannot
-                        start other programs, and only installs the libraries that ship with it.
-                    </p>
-                </div>
-            </section>
+            <GuideSection title="How notebooks are handled">
+                <p className="max-w-[65ch]">
+                    Opening a notebook runs nothing. Its saved outputs are shown with scripts, styles and remote
+                    pictures removed, so interactive widgets and some table styling do not appear.
+                </p>
+                <p className="max-w-[65ch]">
+                    Cells run with Pyodide, a build of Python for the browser. It has no access to your disk, cannot
+                    start other programs, and only installs the libraries that ship with it.
+                </p>
+            </GuideSection>
         </ToolPage>
     );
 }

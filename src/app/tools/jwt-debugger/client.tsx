@@ -1,17 +1,21 @@
 'use client';
 
-import { useJwtDebugger } from '@/features/jwt-debugger/hooks/use-jwt-debugger';
+import { Choices, Spread } from '@/components/tools/spread';
 import { TokenInputPanel } from '@/features/jwt-debugger/components/token-input-panel';
 import { DecodedOutputPanel } from '@/features/jwt-debugger/components/decoded-output-panel';
-import { FileMagnifyingGlass, CodeSimple } from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils';
+import { useJwtDebugger } from '@/features/jwt-debugger/hooks/use-jwt-debugger';
+import { JWT_ALGORITHMS } from '@/features/jwt-debugger/lib/jwt';
+import { DEFAULT_TOKEN, type JwtMode } from '@/features/jwt-debugger/types';
 
-import { DEFAULT_TOKEN } from '@/features/jwt-debugger/types';
+const MODES = [
+    { value: 'encode', label: 'Sign & encode' },
+    { value: 'decode', label: 'Verify & decode' },
+] as const;
 
 export function JwtDebuggerClient() {
     const { options, result, updateOption } = useJwtDebugger();
 
-    const handleModeChange = (mode: 'encode' | 'decode') => {
+    const handleModeChange = (mode: JwtMode) => {
         if (mode === 'decode' && !options.token) {
             updateOption('token', result.encodedToken || DEFAULT_TOKEN);
         }
@@ -19,45 +23,37 @@ export function JwtDebuggerClient() {
     };
 
     return (
-        <div className="w-full">
-            {/* Tab Switcher */}
-            <div className="flex items-center gap-1 p-1 bg-washi-deep rounded-full mb-6 w-full [&_button]:min-h-11 [&_button]:rounded-full">
-                <button
-                    onClick={() => handleModeChange('encode')}
-                    className={cn(
-                        'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-colors cursor-pointer',
-                        options.mode === 'encode'
-                            ? 'bg-solid text-white'
-                            : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
-                    )}
-                >
-                    <CodeSimple weight="bold" className="w-4 h-4" />
-                    Sign & encode
-                </button>
-                <button
-                    onClick={() => handleModeChange('decode')}
-                    className={cn(
-                        'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg transition-colors cursor-pointer',
-                        options.mode === 'decode'
-                            ? 'bg-solid text-white'
-                            : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
-                    )}
-                >
-                    <FileMagnifyingGlass weight="bold" className="w-4 h-4" />
-                    Verify & decode
-                </button>
-            </div>
-
-            <div className="panel overflow-hidden">
-                <div className="grid lg:grid-cols-2 gap-0">
-                    <TokenInputPanel options={options} updateOption={updateOption} />
-                    <DecodedOutputPanel
-                        mode={options.mode}
-                        result={result}
-                        hasToken={options.mode === 'decode' ? !!options.token : !!options.payload}
+        <Spread
+            toolbar={
+                <>
+                    <Choices
+                        legend="What to do"
+                        name="jwt-mode"
+                        value={options.mode}
+                        options={MODES}
+                        onChange={handleModeChange}
                     />
-                </div>
-            </div>
-        </div>
+                    {options.mode === 'encode' && (
+                        <label className="flex min-h-11 min-w-0 items-center gap-2 text-ink">
+                            Algorithm
+                            <select
+                                value={options.algorithm}
+                                onChange={(event) => updateOption('algorithm', event.target.value)}
+                                className="field w-auto min-w-0 flex-1"
+                            >
+                                {JWT_ALGORITHMS.map((algorithm) => (
+                                    <option key={algorithm.id} value={algorithm.id}>
+                                        {algorithm.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    )}
+                </>
+            }
+        >
+            <TokenInputPanel options={options} updateOption={updateOption} />
+            <DecodedOutputPanel options={options} result={result} />
+        </Spread>
     );
 }

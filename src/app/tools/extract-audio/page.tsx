@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 import { AudioEditorClient } from '../audio-editor/client';
 
@@ -31,34 +32,26 @@ export default function ExtractAudioPage() {
             ]}
             tool={<AudioEditorClient mode="video" />}
         >
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">How it works</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>Choose a video. Its sound opens in the audio editor; the picture is ignored.</li>
-                                <li>Export straight away, or select and keep only the part you need first.</li>
-                                <li>
-                                    MP3 plays everywhere. M4A is smaller at the same quality. WAV and FLAC keep every
-                                    detail for further editing.
-                                </li>
-                            </ul>
-                        </div>
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Limits</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>No set length limit. Very long videos need a lot of free memory.</li>
-                                <li>
-                                    Videos your browser cannot read, and MP3, M4A, Ogg and FLAC export, need an audio
-                                    engine (ffmpeg). You download it with a button.
-                                </li>
-                                <li>A video without a sound track cannot be used.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="How it works">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>Choose a video. Its sound opens in the audio editor; the picture is ignored.</li>
+                    <li>Export straight away, or select and keep only the part you need first.</li>
+                    <li>
+                        MP3 plays everywhere. M4A is smaller at the same quality. WAV and FLAC keep every detail for
+                        further editing.
+                    </li>
+                </ul>
+            </GuideSection>
+            <GuideSection title="Limits">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>No set length limit. Very long videos need a lot of free memory.</li>
+                    <li>
+                        Videos your browser cannot read, and MP3, M4A, Ogg and FLAC export, need an audio engine
+                        (ffmpeg). You download it with a button.
+                    </li>
+                    <li>A video without a sound track cannot be used.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

@@ -1,10 +1,7 @@
 'use client';
 
 import { BarcodeConfig, BarcodeFormat } from '../types';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
+import { CheckRow } from '@/features/box-shadow/components/css-sheet';
 
 interface BarcodeFormProps {
     config: BarcodeConfig;
@@ -34,44 +31,40 @@ export function BarcodeForm({ config, onChange }: BarcodeFormProps) {
     ];
 
     return (
-        <div className="space-y-6">
-            {/* Barcode Value */}
-            <div className="space-y-2">
-                <Label htmlFor="barcode-value">Value</Label>
-                <Input
+        <div className="space-y-4">
+            <label className="block space-y-1">
+                <span className="text-ink">Value</span>
+                <input
                     id="barcode-value"
                     value={config.value}
                     onChange={(e) => onChange({ value: e.target.value })}
                     placeholder="Enter barcode value"
+                    className="field font-mono"
                 />
-            </div>
-
-            {/* Barcode Format */}
-            <div className="space-y-2">
-                <Label htmlFor="barcode-format">Format</Label>
-                <Select value={config.format} onValueChange={(val: BarcodeFormat) => onChange({ format: val })}>
-                    <SelectTrigger id="barcode-format">
-                        <SelectValue placeholder="Select format" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {formats.map((fmt) => (
-                            <SelectItem key={fmt.value} value={fmt.value}>
-                                {fmt.label}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </div>
-
-            {/* Display Value Checkbox */}
-            <div className="flex items-center space-x-2">
-                <Checkbox
-                    id="display-value"
-                    checked={config.displayValue}
-                    onCheckedChange={(checked) => onChange({ displayValue: checked === true })}
-                />
-                <Label htmlFor="display-value">Show text (value)</Label>
-            </div>
+            </label>
+            <label className="block space-y-1">
+                <span className="text-ink">Format</span>
+                <select
+                    id="barcode-format"
+                    value={config.format}
+                    onChange={(e) => {
+                        const format = formats.find((fmt) => fmt.value === e.target.value)?.value;
+                        if (format) onChange({ format });
+                    }}
+                    className="field"
+                >
+                    {formats.map((fmt) => (
+                        <option key={fmt.value} value={fmt.value}>
+                            {fmt.label}
+                        </option>
+                    ))}
+                </select>
+            </label>
+            <CheckRow
+                label="Show text (value)"
+                checked={config.displayValue}
+                onChange={(displayValue) => onChange({ displayValue })}
+            />
         </div>
     );
 }

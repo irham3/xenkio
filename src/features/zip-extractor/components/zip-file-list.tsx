@@ -2,19 +2,20 @@
 
 import { ZipDownloadProgress, ZipFileEntry } from '../types';
 import { displayName, formatSize } from '../lib/zip-utils';
-import { Folder, DownloadSimple, MagnifyingGlass, Trash, ArrowLeft } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/shared';
+import { Folder, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { toast } from 'sonner';
+import { AddFiles } from '@/components/tools/start-sheet';
+import { useDropzone } from '@/lib/file-drop';
+import { ZIP_ACCEPT } from './zip-uploader';
 import { ZipEntryPreview } from './zip-entry-preview';
 import { useState, useMemo } from 'react';
-import { cn } from '@/lib/utils';
 
 interface ZipFileListProps {
     files: ZipFileEntry[];
     zipName: string;
     progress: ZipDownloadProgress | null;
     onDownload: (entries: ZipFileEntry[]) => void;
-    onReset: () => void;
+    onOpen: (file: File) => void;
 }
 
 // Rendering every row of a very large archive would freeze the page.
@@ -22,7 +23,13 @@ const PAGE_SIZE = 500;
 // Above this many files, "download all" asks before filling the downloads folder.
 const CONFIRM_FILE_COUNT = 20;
 
-export function ZipFileList({ files, zipName, progress, onDownload, onReset }: ZipFileListProps) {
+export function ZipFileList({ files, zipName, progress, onDownload, onOpen }: ZipFileListProps) {
+    const dropzone = useDropzone({
+        onDrop: ([file]: File[]) => file && onOpen(file),
+        onDropRejected: () => toast.error('Choose a single .zip file.'),
+        accept: ZIP_ACCEPT,
+        multiple: false,
+    });
     const [search, setSearch] = useState('');
     const [limit, setLimit] = useState(PAGE_SIZE);
 
@@ -48,140 +55,83 @@ export function ZipFileList({ files, zipName, progress, onDownload, onReset }: Z
     };
 
     return (
-        <div className="w-full">
-            <div className="panel overflow-hidden">
-                {/* Header */}
-                <div className="flex flex-col justify-between gap-4 border-b border-gray-200 p-4 md:flex-row md:items-center">
-                    <div className="flex min-w-0 items-center gap-3">
-                        <button
-                            onClick={onReset}
-                            aria-label="Open another archive"
-                            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink"
-                        >
-                            <ArrowLeft className="w-5 h-5" weight="bold" />
-                        </button>
-                        <div className="min-w-0">
-                            <h2 className="font-semibold text-ink truncate max-w-[200px] md:max-w-xs" title={zipName}>
-                                {zipName}
-                            </h2>
-                            <p className="font-mono text-xs text-gray-600">
-                                {fileCount} files, {formatSize(totalSize)} uncompressed
+        <div className="w-full space-y-5">
+            <div>
+                <h2 className="text-xl font-semibold break-all text-ink">{zipName}</h2>
+                <p className="text-gray-600">
+                    {fileCount} {fileCount === 1 ? 'file' : 'files'}, {formatSize(totalSize)} uncompressed
+                </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+                <button
+                    type="button"
+                    onClick={downloadAll}
+                    disabled={progress !== null || matches.length === 0}
+                    className="btn-primary min-h-12"
+                >
+                    <DownloadSimple className="size-5" weight="bold" aria-hidden="true" />
+                    <span aria-live="polite">
+                        {progress
+                            ? `Extracting ${progress.done + 1} of ${progress.total}`
+                            : search
+                              ? `Download matches (${matches.length})`
+                              : 'Download all'}
+                    </span>
+                </button>
+                <input
+                    type="search"
+                    aria-label="Search files by name"
+                    placeholder="Search files inside zip..."
+                    value={search}
+                    onChange={(e) => {
+                        setSearch(e.target.value);
+                        setLimit(PAGE_SIZE);
+                    }}
+                    className="field w-full sm:ml-auto sm:w-72"
+                />
+            </div>
+
+            <ul className="scrollbar-themed max-h-[600px] divide-y divide-dashed divide-gray-300 overflow-auto">
+                {filteredFiles.slice(0, limit).map((file) => (
+                    <li key={file.path} className="flex items-center gap-3 py-2">
+                        {file.isDirectory ? (
+                            <span className="flex w-11 shrink-0 justify-center">
+                                <Folder className="size-6 text-amber-600" weight="bold" aria-hidden="true" />
+                            </span>
+                        ) : (
+                            <ZipEntryPreview entry={file} />
+                        )}
+                        <div className="min-w-0 flex-1">
+                            <p className="truncate text-ink" title={displayName(file.path)}>
+                                {displayName(file.path)}
+                            </p>
+                            <p className="text-[0.9375rem] text-gray-600">
+                                {file.isDirectory ? 'Directory' : file.size !== undefined && formatSize(file.size)}
                             </p>
                         </div>
-                    </div>
-
-                    <div className="group relative flex flex-1 md:max-w-md">
-                        <MagnifyingGlass
-                            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 group-focus-within:text-brand transition-colors"
-                            weight="bold"
-                        />
-                        <input
-                            type="search"
-                            aria-label="Search files by name"
-                            placeholder="Search files inside zip..."
-                            value={search}
-                            onChange={(e) => {
-                                setSearch(e.target.value);
-                                setLimit(PAGE_SIZE);
-                            }}
-                            className="field pl-10 text-sm"
-                        />
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        <Button
-                            onClick={downloadAll}
-                            disabled={progress !== null || matches.length === 0}
-                            className="flex-1 md:flex-none"
-                        >
-                            <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
-                            <span aria-live="polite">
-                                {progress
-                                    ? `Extracting ${progress.done + 1} of ${progress.total}`
-                                    : search
-                                      ? `Download matches (${matches.length})`
-                                      : 'Download all'}
-                            </span>
-                        </Button>
-                        <Button
-                            variant="remove"
-                            size="icon"
-                            onClick={onReset}
-                            aria-label="Close archive"
-                            className="shrink-0"
-                        >
-                            <Trash className="w-4 h-4" weight="bold" />
-                        </Button>
-                    </div>
-                </div>
-
-                {/* File List */}
-                <div className="max-h-[600px] overflow-auto scrollbar-themed">
-                    <div className="divide-y divide-gray-200">
-                        {filteredFiles.length > 0 ? (
-                            filteredFiles.slice(0, limit).map((file) => (
-                                <div
-                                    key={file.path}
-                                    className={cn(
-                                        'group/file flex items-center justify-between gap-3 px-4 py-2 transition-colors hover:bg-washi-deep',
-                                        file.isDirectory ? 'bg-washi' : 'bg-surface',
-                                    )}
-                                >
-                                    <div className="flex min-w-0 items-center gap-3">
-                                        {file.isDirectory ? (
-                                            <span className="flex w-11 shrink-0 justify-center">
-                                                <Folder className="size-6 text-amber-600" weight="bold" />
-                                            </span>
-                                        ) : (
-                                            <ZipEntryPreview entry={file} />
-                                        )}
-                                        <div className="min-w-0">
-                                            <p
-                                                className="text-sm font-semibold text-ink truncate"
-                                                title={displayName(file.path)}
-                                            >
-                                                {displayName(file.path)}
-                                            </p>
-                                            <div className="flex items-center gap-2 mt-0.5">
-                                                {file.size !== undefined && (
-                                                    <span className="font-mono text-xs text-gray-600">
-                                                        {formatSize(file.size)}
-                                                    </span>
-                                                )}
-                                                {file.isDirectory && (
-                                                    <span className="text-xs text-gray-600">Directory</span>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {!file.isDirectory && (
-                                        <button
-                                            onClick={() => onDownload([file])}
-                                            disabled={progress !== null}
-                                            aria-label={`Download ${file.name}`}
-                                            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-primary-50 hover:text-brand disabled:cursor-wait md:opacity-0 md:group-hover/file:opacity-100 md:focus-visible:opacity-100"
-                                            title="Download this file"
-                                        >
-                                            <DownloadSimple className="w-4 h-4" weight="bold" />
-                                        </button>
-                                    )}
-                                </div>
-                            ))
-                        ) : (
-                            <EmptyState>No files match your search</EmptyState>
-                        )}
-                        {filteredFiles.length > limit && (
+                        {!file.isDirectory && (
                             <button
-                                onClick={() => setLimit(limit + PAGE_SIZE)}
-                                className="w-full p-4 text-sm font-semibold text-brand hover:bg-washi-deep cursor-pointer"
+                                type="button"
+                                onClick={() => onDownload([file])}
+                                disabled={progress !== null}
+                                aria-label={`Download ${file.name}`}
+                                className="link-action shrink-0"
                             >
-                                Show more ({filteredFiles.length - limit} hidden)
+                                Download
                             </button>
                         )}
-                    </div>
-                </div>
-            </div>
+                    </li>
+                ))}
+            </ul>
+            {filteredFiles.length === 0 && <p className="text-gray-600">No files match your search</p>}
+            {filteredFiles.length > limit && (
+                <button type="button" onClick={() => setLimit(limit + PAGE_SIZE)} className="link-action">
+                    Show more ({filteredFiles.length - limit} hidden)
+                </button>
+            )}
+
+            <AddFiles dropzone={dropzone} label="Choose another ZIP" drive={{ onFiles: ([file]) => onOpen(file) }} />
         </div>
     );
 }

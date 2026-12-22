@@ -7,7 +7,6 @@ const flow = async ({ page, context, origin, check }) => {
 
     await page.locator('#discount-price').fill('19.99');
     await page.locator('#discount-value').fill('15');
-    await page.getByRole('button', { name: /Additional discount/ }).click();
     await page.locator('#discount-additional').fill('10');
     await page.locator('#discount-tax').fill('8.25');
     const body = await page.locator('body').innerText();

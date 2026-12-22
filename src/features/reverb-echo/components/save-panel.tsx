@@ -3,8 +3,6 @@
 import { useId, useState } from 'react';
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { StepHeading } from '@/components/tools/step-heading';
-import { Button } from '@/components/ui/button';
 import { BusyBar } from '@/features/audio-editor/components/busy-bar';
 import { ChoiceCard } from '@/features/audio-editor/components/choice-card';
 import type { BusyState } from '@/features/audio-editor/hooks/use-engine-job';
@@ -15,7 +13,6 @@ import type { OutputFormat, SavedResult, SaveOptions } from '../hooks/use-reverb
 import { TARGET_LUFS } from '../lib/render';
 
 interface SavePanelProps {
-    step: number;
     isVideo: boolean;
     busy: BusyState | null;
     onCancel: () => void;
@@ -31,20 +28,20 @@ function Option(props: { checked: boolean; onChange: (checked: boolean) => void;
         <label className="flex cursor-pointer items-start gap-3 py-1">
             <input
                 type="checkbox"
-                className="mt-0.5 size-4 shrink-0 accent-primary"
+                className="mt-1 size-[1.125rem] shrink-0 accent-primary"
                 checked={props.checked}
                 onChange={(event) => props.onChange(event.target.checked)}
             />
             <span className="space-y-0.5">
-                <span className="block text-sm font-medium text-ink">{props.label}</span>
-                <span className="block text-xs text-gray-600">{props.hint}</span>
+                <span className="block text-ink">{props.label}</span>
+                <span className="block text-[0.9375rem] text-gray-600">{props.hint}</span>
             </span>
         </label>
     );
 }
 
 /** Output choice and the one main action of the page. */
-export function SavePanel({ step, isVideo, busy, onCancel, onSave, version }: SavePanelProps) {
+export function SavePanel({ isVideo, busy, onCancel, onSave, version }: SavePanelProps) {
     const bitrateId = useId();
     const [format, setFormat] = useState<OutputFormat>(isVideo ? 'video' : 'mp3');
     const [bitrates, setBitrates] = useState<Partial<Record<OutputFormat, number>>>({});
@@ -73,12 +70,12 @@ export function SavePanel({ step, isVideo, busy, onCancel, onSave, version }: Sa
     };
 
     return (
-        <section aria-labelledby="reverb-save-heading" className="panel space-y-5 p-5">
-            <StepHeading step={step}>
-                <span id="reverb-save-heading">Save</span>
-            </StepHeading>
+        <section aria-labelledby="reverb-save-heading" className="space-y-5">
+            <h2 id="reverb-save-heading" className="text-xl font-semibold text-ink">
+                Save
+            </h2>
 
-            <fieldset className="grid grid-cols-2 gap-2" disabled={busy !== null}>
+            <fieldset disabled={busy !== null}>
                 <legend className="sr-only">Format</legend>
                 {choices.map((choice) => (
                     <ChoiceCard
@@ -95,12 +92,12 @@ export function SavePanel({ step, isVideo, busy, onCancel, onSave, version }: Sa
 
             {info?.bitrates && (
                 <div className="space-y-1">
-                    <label htmlFor={bitrateId} className="text-xs font-medium text-gray-600">
+                    <label htmlFor={bitrateId} className="text-ink">
                         Quality
                     </label>
                     <select
                         id={bitrateId}
-                        className="field font-mono tabular-nums"
+                        className="field"
                         value={bitrate}
                         disabled={busy !== null}
                         onChange={(event) => setBitrates((prev) => ({ ...prev, [format]: Number(event.target.value) }))}
@@ -141,31 +138,27 @@ export function SavePanel({ step, isVideo, busy, onCancel, onSave, version }: Sa
 
             <div className="space-y-3">
                 {busy?.task === 'export' && <BusyBar busy={busy} onCancel={onCancel} />}
-                <Button
+                <button
                     type="button"
-                    className="w-full gap-2 font-semibold"
+                    className="btn-primary min-h-12 w-full"
                     onClick={() => void run()}
                     disabled={busy !== null || needsEngine}
                 >
                     <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
                     Save {info ? info.label : 'video'}
-                </Button>
+                </button>
                 {/* Mounted before it has text, so screen readers announce the save */}
-                <p className="text-center text-xs text-gray-600 empty:hidden" role="status">
+                <p className="text-center text-gray-600 empty:hidden" role="status">
                     {fresh && (
                         <>
                             Saved {fresh.name} ({formatBytes(fresh.blob.size)}).{' '}
-                            <button
-                                type="button"
-                                onClick={() => download(fresh)}
-                                className="inline-flex min-h-11 items-center rounded font-medium text-primary-800 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                            >
+                            <button type="button" onClick={() => download(fresh)} className="link-action">
                                 Download again
                             </button>
                         </>
                     )}
                 </p>
-                <p className="text-xs text-gray-600">
+                <p className="text-[0.9375rem] text-gray-600">
                     Video, MP3, M4A and FLAC use the audio engine. WAV and Ogg work without it.
                 </p>
                 <DownloadRows ids={['ffmpeg']} />

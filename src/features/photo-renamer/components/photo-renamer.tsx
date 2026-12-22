@@ -2,14 +2,15 @@
 
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { DownloadSimple, FolderSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { DownloadSimple, FolderSimple } from '@phosphor-icons/react/dist/ssr';
+import { Choices } from '@/components/tools/spread';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { canSaveToDisk } from '@/features/file-encryptor/lib/destination';
 import { useDropzone } from '@/lib/file-drop';
-import { cn } from '@/lib/utils';
 import { readPhoto } from '../lib/read';
 import { DEFAULT_PATTERN, planNames, TOKENS, type Fallback, type Photo } from '../lib/rename';
 import { download, saveToDisk, type Renamed } from '../lib/save';
+import { PhotoRenamerScene } from './photo-renamer-scene';
 
 const FALLBACKS: { value: Fallback; label: string }[] = [
     { value: 'file-date', label: 'Use the file date' },
@@ -40,7 +41,7 @@ export function PhotoRenamer() {
         setReading(false);
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files: File[], rejected) => {
             if (rejected.length > 0) {
                 toast.error(`Not a supported photo type: ${rejected.map(({ file }) => file.name).join(', ')}`);
@@ -86,143 +87,124 @@ export function PhotoRenamer() {
         }
     };
 
+    if (photos.length === 0) {
+        return (
+            <StartSheet
+                dropzone={dropzone}
+                title={reading ? 'Reading dates' : 'Drop your photos here'}
+                hint="JPG, HEIC, PNG, TIFF, WebP and most raw files. Renamed by capture date, nothing uploaded"
+                action="Choose photos"
+                scene={<PhotoRenamerScene />}
+                onFiles={(files) => void add(files)}
+                sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+                disabled={reading}
+            />
+        );
+    }
+
     return (
-        <div className="w-full space-y-5">
-            <div
-                {...getRootProps()}
-                className={cn(
-                    'dropzone cursor-pointer text-center',
-                    photos.length > 0 ? 'p-6' : 'p-8 sm:p-16',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} aria-label="Choose photos" />
-                {photos.length === 0 && <UploadSimple className="mx-auto mb-3 size-8 text-brand" weight="bold" />}
-                <p className="text-base font-semibold text-gray-700">
-                    {reading
-                        ? 'Reading dates…'
-                        : photos.length > 0
-                          ? 'Add more photos'
-                          : 'Drop photos or click to choose'}
+        <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+            <div className="min-w-0 space-y-4">
+                <p className="text-xl font-semibold text-ink">
+                    {renamed.length} of {photos.length} photos get a new name
                 </p>
-                <p className="text-sm text-gray-600">
-                    JPG, HEIC, PNG, TIFF, WebP and most raw files. Nothing is uploaded.
-                </p>
-                <DriveLinkImport onFile={(file) => void add([file])} />
+                <div className="max-h-[28rem] overflow-auto">
+                    <table className="w-full text-left text-[0.9375rem]">
+                        <thead className="sticky top-0 bg-surface text-gray-600">
+                            <tr>
+                                <th className="py-2 pr-3 font-medium">Current name</th>
+                                <th className="py-2 pr-3 font-medium">New name</th>
+                                <th className="py-2 font-medium">Date from</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {plan.map((row, index) => (
+                                <tr key={index} className="border-t border-dashed border-gray-300">
+                                    <td className="py-2 pr-3 break-all text-gray-600">{row.file.name}</td>
+                                    <td className="py-2 pr-3 font-medium break-all text-ink">{row.name ?? '—'}</td>
+                                    <td className="py-2 text-gray-600">{SOURCES[row.source]}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+                {/* The wrapper stops a drop here from also reaching the page. */}
+                <div onDrop={(event) => event.stopPropagation()}>
+                    <AddFiles
+                        dropzone={dropzone}
+                        label={reading ? 'Reading dates' : 'Add more photos'}
+                        disabled={reading}
+                        drive={{ onFiles: (files) => void add(files) }}
+                    />
+                </div>
             </div>
 
-            {photos.length > 0 && (
-                <>
-                    <div className="panel space-y-4 p-4 sm:p-5">
-                        <div className="space-y-2">
-                            <label htmlFor="rename-pattern" className="block text-sm font-semibold text-ink">
-                                Name pattern
-                            </label>
-                            <input
-                                id="rename-pattern"
-                                value={pattern}
-                                onChange={(event) => edit(event.target.value)}
-                                spellCheck={false}
-                                className="min-h-11 w-full rounded-lg border border-gray-300 bg-surface px-3 font-mono text-sm text-ink"
-                            />
-                            <div className="flex flex-wrap gap-2">
-                                {TOKENS.map((token) => (
-                                    <button
-                                        key={token}
-                                        type="button"
-                                        onClick={() => edit(pattern + token)}
-                                        className="min-h-11 rounded-lg border border-gray-200 px-3 font-mono text-xs text-gray-700 hover:bg-gray-50"
-                                    >
-                                        {token}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                        {undated > 0 && (
-                            <fieldset className="flex flex-wrap items-center gap-2">
-                                <legend className="mb-2 text-sm font-semibold text-ink">
-                                    {undated} of {photos.length} have no capture date
-                                </legend>
-                                {FALLBACKS.map(({ value, label }) => (
-                                    <label
-                                        key={value}
-                                        className="flex min-h-11 items-center gap-2 rounded-lg border border-gray-200 px-3 text-sm text-ink"
-                                    >
-                                        <input
-                                            type="radio"
-                                            name="fallback"
-                                            checked={fallback === value}
-                                            onChange={() => {
-                                                setFallback(value);
-                                                setStatus(null);
-                                            }}
-                                        />
-                                        {label}
-                                    </label>
-                                ))}
-                            </fieldset>
-                        )}
-                    </div>
-
-                    <div className="panel max-h-[28rem] overflow-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="sticky top-0 bg-surface text-gray-600">
-                                <tr>
-                                    <th className="p-3 font-medium">Current name</th>
-                                    <th className="p-3 font-medium">New name</th>
-                                    <th className="p-3 font-medium">Date from</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {plan.map((row, index) => (
-                                    <tr key={index} className="border-t border-gray-100">
-                                        <td className="p-3 break-all text-gray-600">{row.file.name}</td>
-                                        <td className="p-3 font-medium break-all text-ink">{row.name ?? '—'}</td>
-                                        <td className="p-3 text-gray-600">{SOURCES[row.source]}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3">
-                        <button
-                            type="button"
-                            className="btn-primary"
-                            disabled={busy || reading || renamed.length === 0}
-                            onClick={() => void run(() => download(renamed).then(() => null))}
-                        >
-                            <DownloadSimple className="size-4" weight="bold" />
-                            {renamed.length === 1 ? 'Download photo' : 'Download ZIP'}
-                        </button>
-                        {canSaveToDisk(renamed.length) && (
+            <div className="min-w-0 space-y-5">
+                <div className="space-y-2">
+                    <label htmlFor="rename-pattern" className="block text-lg font-semibold text-ink">
+                        Name pattern
+                    </label>
+                    <input
+                        id="rename-pattern"
+                        value={pattern}
+                        onChange={(event) => edit(event.target.value)}
+                        spellCheck={false}
+                        className="field min-h-11 w-full px-3 font-mono text-[0.9375rem]"
+                    />
+                    <div className="flex flex-wrap gap-x-4">
+                        {TOKENS.map((token) => (
                             <button
+                                key={token}
                                 type="button"
-                                className="min-h-11 rounded-full border border-gray-300 px-5 text-sm font-semibold text-ink hover:bg-gray-50 disabled:opacity-50"
-                                disabled={busy || reading || renamed.length === 0}
-                                onClick={() => void run(() => saveToDisk(renamed))}
+                                onClick={() => edit(pattern + token)}
+                                className="link-action min-h-11 font-mono text-[0.9375rem]"
                             >
-                                <FolderSimple className="mr-2 inline size-4" weight="bold" />
-                                {renamed.length === 1 ? 'Save as' : 'Save to a folder'}
+                                {token}
                             </button>
-                        )}
+                        ))}
+                    </div>
+                </div>
+
+                {undated > 0 && (
+                    <Choices
+                        showLegend
+                        legend={`${undated} of ${photos.length} have no capture date`}
+                        name="fallback"
+                        value={fallback}
+                        options={FALLBACKS}
+                        onChange={(value) => {
+                            setFallback(value);
+                            setStatus(null);
+                        }}
+                    />
+                )}
+
+                <div className="flex flex-wrap items-center gap-3 border-t border-dashed border-gray-300 pt-5">
+                    <button
+                        type="button"
+                        className="btn-primary"
+                        disabled={busy || reading || renamed.length === 0}
+                        onClick={() => void run(() => download(renamed).then(() => null))}
+                    >
+                        <DownloadSimple className="size-4" weight="bold" />
+                        {renamed.length === 1 ? 'Download photo' : 'Download ZIP'}
+                    </button>
+                    {canSaveToDisk(renamed.length) && (
                         <button
                             type="button"
-                            className="min-h-11 px-3 text-sm text-gray-600 underline"
-                            disabled={busy || reading}
-                            onClick={() => {
-                                setPhotos([]);
-                                setStatus(null);
-                            }}
+                            className="btn-secondary"
+                            disabled={busy || reading || renamed.length === 0}
+                            onClick={() => void run(() => saveToDisk(renamed))}
                         >
-                            Clear all
+                            <FolderSimple className="size-4" weight="bold" />
+                            {renamed.length === 1 ? 'Save as' : 'Save to a folder'}
                         </button>
-                        <p role="status" className="text-sm text-gray-600">
-                            {status}
-                        </p>
-                    </div>
-                </>
-            )}
+                    )}
+                    <p role="status" className="text-gray-600">
+                        {status}
+                    </p>
+                </div>
+            </div>
         </div>
     );
 }

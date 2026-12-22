@@ -17,10 +17,6 @@ export function useMetaTagGenerator() {
         setConfig((prev) => ({ ...prev, ...presetConfig }));
     }, []);
 
-    const resetConfig = useCallback(() => {
-        setConfig(getDefaultConfig());
-    }, []);
-
     const downloadFile = useCallback(() => {
         const blob = new Blob([output], { type: 'text/html' });
         const url = URL.createObjectURL(blob);
@@ -36,7 +32,6 @@ export function useMetaTagGenerator() {
         output,
         updateField,
         applyPreset,
-        resetConfig,
         downloadFile,
     };
 }

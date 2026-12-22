@@ -26,27 +26,21 @@ export function ShotList({
     onRemove: (id: string) => void;
 }) {
     return (
-        <ul className="flex flex-wrap gap-3" aria-label="Screenshots">
+        <ul className="divide-y divide-dashed divide-gray-300" aria-label="Screenshots">
             {items.map((item) => (
-                <li
-                    key={item.id}
-                    className={cn(
-                        'flex items-center gap-1 rounded-lg border border-gray-200 bg-surface pr-1',
-                        item.id === selectedId && 'border-primary bg-primary-50',
-                    )}
-                >
+                <li key={item.id} className={cn('flex items-center gap-1', item.id === selectedId && 'bg-primary-50')}>
                     <button
                         type="button"
                         aria-current={item.id === selectedId}
                         onClick={() => onSelect(item.id)}
-                        className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg p-2 text-left focus-visible:outline-2 focus-visible:outline-primary"
+                        className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg p-2 text-left focus-visible:outline-2 focus-visible:outline-primary"
                     >
                         <img src={item.thumbnail} alt="" className="size-10 rounded-xs object-cover" />
                         <span className="min-w-0">
-                            <span className="block max-w-36 truncate text-sm font-medium text-ink" title={item.name}>
+                            <span className="block truncate font-medium text-ink" title={item.name}>
                                 {item.name}
                             </span>
-                            <span className="block text-xs text-gray-600">{note(item)}</span>
+                            <span className="block text-[0.9375rem] text-gray-600">{note(item)}</span>
                         </span>
                     </button>
                     <Button

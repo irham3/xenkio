@@ -1,6 +1,5 @@
 'use client';
 
-import { Copy, Trash } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 import type { TotpAccount } from '../types';
 import type { TotpCodeEntry } from '../hooks/use-totp-authenticator';
@@ -12,6 +11,25 @@ interface AccountCardProps {
     onRemove: (account: TotpAccount) => void;
 }
 
+/** A kitchen-timer face: the dark wedge is the time the code still has. */
+function TimeDial({ fraction }: { fraction: number }) {
+    return (
+        <svg viewBox="0 0 32 32" className="size-9 shrink-0 -rotate-90" aria-hidden="true">
+            <circle cx="16" cy="16" r="15" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <circle
+                cx="16"
+                cy="16"
+                r="6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="12"
+                pathLength="100"
+                strokeDasharray={`${fraction * 100} 100`}
+            />
+        </svg>
+    );
+}
+
 export function AccountCard({ account, codeEntry, onCopy, onRemove }: AccountCardProps) {
     const code = codeEntry?.code ?? '-'.repeat(account.digits);
     const remaining = codeEntry?.remainingSeconds ?? account.period;
@@ -20,70 +38,45 @@ export function AccountCard({ account, codeEntry, onCopy, onRemove }: AccountCar
     const label = account.issuer ? `${account.issuer} ${account.name}` : account.name;
 
     return (
-        <div className="panel p-5 flex flex-col gap-4 hover:border-gray-300 transition-colors">
-            <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                    {account.issuer && (
-                        <p className="text-xs font-semibold text-primary-600 truncate">{account.issuer}</p>
-                    )}
-                    <p className="text-sm font-medium text-ink truncate mt-0.5">{account.name}</p>
-                </div>
-                <span className="shrink-0 text-xs text-gray-600 font-mono">
-                    {account.algorithm} · {account.digits}d · {account.period}s
+        <li className="theme-fixed flex flex-col gap-2 bg-[#fffdf5] px-5 py-4 text-[#1c1a17] shadow-soft odd:-rotate-[0.5deg] even:rotate-[0.5deg]">
+            <div className="min-w-0">
+                <p className="truncate text-lg font-semibold">{account.issuer || account.name}</p>
+                {account.issuer && <p className="truncate">{account.name}</p>}
+            </div>
+
+            <div className={cn('flex items-center justify-between gap-3', isUrgent && 'text-[#b3261e]')}>
+                <span className="font-mono text-4xl font-semibold select-all">
+                    {code.slice(0, split)} {code.slice(split)}
+                </span>
+                <span className="flex items-center gap-2 tabular-nums">
+                    <TimeDial fraction={codeEntry ? remaining / account.period : 0} />
+                    <span className="w-9">{codeEntry ? `${remaining}s` : '…'}</span>
                 </span>
             </div>
 
-            <div className="flex items-center justify-between gap-3">
-                <span
-                    className={cn(
-                        'font-mono text-3xl font-semibold select-all transition-colors',
-                        isUrgent ? 'text-error-600' : 'text-ink',
-                    )}
-                >
-                    {code.slice(0, split)} {code.slice(split)}
-                </span>
+            <p className="text-sm text-[#4a463f]">
+                {account.algorithm}, {account.digits} digits, every {account.period}s
+            </p>
+
+            <div className="flex gap-5 border-t border-dashed border-[#c9c2b3] pt-1">
                 <button
                     type="button"
                     onClick={() => onCopy(code)}
                     disabled={!codeEntry}
-                    className="p-2 rounded-lg text-gray-600 hover:text-primary-600 hover:bg-primary-50 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="min-h-11 cursor-pointer font-semibold underline underline-offset-4 disabled:cursor-not-allowed"
                     aria-label={`Copy code for ${label}`}
-                    title="Copy code"
                 >
-                    <Copy weight="bold" className="w-4 h-4" aria-hidden />
+                    Copy code
+                </button>
+                <button
+                    type="button"
+                    onClick={() => onRemove(account)}
+                    className="min-h-11 cursor-pointer text-[#b3261e] underline underline-offset-4"
+                    aria-label={`Remove ${label}`}
+                >
+                    Remove
                 </button>
             </div>
-
-            <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                    <span
-                        className={cn(
-                            'text-xs font-semibold tabular-nums',
-                            isUrgent ? 'text-error-600' : 'text-gray-600',
-                        )}
-                    >
-                        {codeEntry ? `${remaining}s` : 'Unavailable'}
-                    </span>
-                    <button
-                        type="button"
-                        onClick={() => onRemove(account)}
-                        className="p-1 rounded text-gray-400 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer"
-                        aria-label={`Remove ${label}`}
-                        title="Remove account"
-                    >
-                        <Trash weight="bold" className="w-3.5 h-3.5" aria-hidden />
-                    </button>
-                </div>
-                <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden" aria-hidden>
-                    <div
-                        className={cn(
-                            'h-full rounded-full transition-[width] duration-1000 ease-linear motion-reduce:transition-none',
-                            isUrgent ? 'bg-error-500' : 'bg-primary-500',
-                        )}
-                        style={{ width: codeEntry ? `${(remaining / account.period) * 100}%` : 0 }}
-                    />
-                </div>
-            </div>
-        </div>
+        </li>
     );
 }

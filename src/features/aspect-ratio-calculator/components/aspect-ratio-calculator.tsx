@@ -1,21 +1,10 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
-import {
-    ArrowCounterClockwise,
-    ArrowsLeftRight,
-    ArrowsOut,
-    Check,
-    Copy,
-    Crop,
-    GridFour,
-} from '@phosphor-icons/react/dist/ssr';
-import { toast } from 'sonner';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
+import { useMemo, useState } from 'react';
+import { CopyButton } from '@/components/shared';
+import { Blank, Receipt, Sentence, Worksheet } from '@/components/tools/worksheet';
 import { formatDecimal, pairedSide, sanitizeDimension, simplifyRatio, toNumber } from '../lib/aspect-ratio-utils';
+import { Frame } from './frame';
 
 type ActiveTarget = 'width' | 'height';
 
@@ -34,83 +23,12 @@ function formatCompact(value: number): string {
     return value.toLocaleString('en-US', { maximumFractionDigits: 4 });
 }
 
-function CopyButton({
-    value,
-    copied,
-    onCopy,
-    label = 'Copy',
-    disabled = false,
-}: {
-    value: string;
-    copied: boolean;
-    onCopy: (value: string) => void;
-    label?: string;
-    disabled?: boolean;
-}) {
-    return (
-        <button
-            type="button"
-            onClick={() => onCopy(value)}
-            disabled={disabled}
-            aria-label={`${label} ${value}`}
-            className={cn(
-                'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-                copied
-                    ? 'border-success-500/30 bg-success-50 text-success-700'
-                    : 'border-gray-200 bg-surface text-gray-600 hover:bg-gray-50 hover:text-gray-700',
-            )}
-        >
-            {copied ? <Check className="h-3.5 w-3.5" weight="bold" /> : <Copy className="h-3.5 w-3.5" weight="bold" />}
-            {copied ? 'Copied' : label}
-        </button>
-    );
-}
-
-function MetricCard({
-    label,
-    value,
-    detail,
-    icon,
-    copyValue,
-    copied,
-    onCopy,
-    disabled,
-}: {
-    label: string;
-    value: string;
-    detail: string;
-    icon: ReactNode;
-    copyValue: string;
-    copied: boolean;
-    onCopy: (value: string) => void;
-    disabled: boolean;
-}) {
-    return (
-        <div className="panel p-4">
-            <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                    <p className="text-xs font-semibold text-gray-600">{label}</p>
-                    <p className="mt-1 break-words text-2xl font-semibold tracking-tight text-ink">{value}</p>
-                    <p className="mt-1 text-xs text-gray-600">{detail}</p>
-                </div>
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
-                    {icon}
-                </div>
-            </div>
-            <div className="mt-4">
-                <CopyButton value={copyValue} copied={copied} onCopy={onCopy} disabled={disabled} />
-            </div>
-        </div>
-    );
-}
-
 export function AspectRatioCalculator() {
     const [sourceWidth, setSourceWidth] = useState('1920');
     const [sourceHeight, setSourceHeight] = useState('1080');
     const [targetWidth, setTargetWidth] = useState('1280');
     const [targetHeight, setTargetHeight] = useState('720');
     const [activeTarget, setActiveTarget] = useState<ActiveTarget>('width');
-    const [copied, setCopied] = useState<string | null>(null);
 
     const source = useMemo(() => {
         const width = toNumber(sourceWidth);
@@ -137,7 +55,7 @@ export function AspectRatioCalculator() {
         };
     }, [sourceWidth, sourceHeight]);
 
-    const ratioLabel = source.isValid ? `${source.ratioWidth}:${source.ratioHeight}` : 'Set dimensions';
+    const ratioLabel = `${source.ratioWidth}:${source.ratioHeight}`;
     const sourceLabel = source.isValid
         ? `${formatCompact(source.width)} x ${formatCompact(source.height)}`
         : 'Invalid dimensions';
@@ -181,347 +99,136 @@ export function AspectRatioCalculator() {
         return { label: preset.label, isExact: distance(preset) < 1e-9 };
     }, [source.decimal, source.isValid]);
 
-    const handleCopy = useCallback(async (value: string) => {
-        try {
-            await navigator.clipboard.writeText(value);
-            setCopied(value);
-            window.setTimeout(() => setCopied(null), 1500);
-        } catch {
-            toast.error('Failed to copy');
-        }
-    }, []);
-
-    const applyPreset = useCallback((width: number, height: number) => {
-        setSourceWidth(String(width));
-        setSourceHeight(String(height));
-    }, []);
-
-    const handleSwap = useCallback(() => {
-        setSourceWidth(sourceHeight);
-        setSourceHeight(sourceWidth);
-    }, [sourceHeight, sourceWidth]);
-
-    const handleReset = useCallback(() => {
-        setSourceWidth('1920');
-        setSourceHeight('1080');
-        setTargetWidth('1280');
-        setTargetHeight('720');
-        setActiveTarget('width');
-    }, []);
-
     return (
-        <div className="w-full space-y-6">
-            <div className="overflow-hidden panel">
-                <div className="grid gap-0 lg:grid-cols-5">
-                    <div className="border-b border-gray-100 p-5 lg:col-span-2 lg:border-b-0 lg:border-r lg:p-6">
-                        <div className="space-y-5">
-                            <div>
-                                <h2 className="text-sm font-semibold text-ink">Source dimensions</h2>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-3">
-                                <div className="space-y-2">
-                                    <Label htmlFor="source-width" className="text-sm font-semibold text-ink">
-                                        Width
-                                    </Label>
-                                    <div className="relative">
-                                        <Input
-                                            id="source-width"
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={sourceWidth}
-                                            onChange={(event) => setSourceWidth(sanitizeDimension(event.target.value))}
-                                            className="h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-surface"
-                                            placeholder="1920"
-                                        />
-                                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400">
-                                            px
-                                        </span>
-                                    </div>
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="source-height" className="text-sm font-semibold text-ink">
-                                        Height
-                                    </Label>
-                                    <div className="relative">
-                                        <Input
-                                            id="source-height"
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={sourceHeight}
-                                            onChange={(event) => setSourceHeight(sanitizeDimension(event.target.value))}
-                                            className="h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-surface"
-                                            placeholder="1080"
-                                        />
-                                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400">
-                                            px
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-2">
-                                <button
-                                    type="button"
-                                    onClick={handleSwap}
-                                    className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-50"
-                                >
-                                    <ArrowsLeftRight className="h-3.5 w-3.5" weight="bold" />
-                                    Swap
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={handleReset}
-                                    className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-50"
-                                >
-                                    <ArrowCounterClockwise className="h-3.5 w-3.5" weight="bold" />
-                                    Reset
-                                </button>
-                            </div>
-
-                            <div className="border-t border-gray-100 pt-5">
-                                <p className="mb-2 block text-xs font-semibold text-gray-600">Common presets</p>
-                                <div className="grid grid-cols-2 gap-2">
-                                    {PRESETS.map((preset) => {
-                                        const [presetWidth, presetHeight] = simplifyRatio(preset.width, preset.height);
-                                        const isActive =
-                                            source.ratioWidth === presetWidth && source.ratioHeight === presetHeight;
-
-                                        return (
-                                            <button
-                                                key={`${preset.width}-${preset.height}`}
-                                                type="button"
-                                                aria-pressed={isActive}
-                                                onClick={() => applyPreset(preset.width, preset.height)}
-                                                className={cn(
-                                                    'rounded-xl border p-3 text-left transition-colors',
-                                                    isActive
-                                                        ? 'border-primary-200 bg-primary-50 text-primary-800'
-                                                        : 'border-gray-100 bg-gray-50/70 text-gray-700 hover:border-gray-200 hover:bg-gray-50',
-                                                )}
-                                            >
-                                                <span className="block text-sm font-semibold">{preset.label}</span>
-                                                <span className="mt-0.5 block text-[11px] text-gray-600">
-                                                    {preset.name}
-                                                </span>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="bg-gray-50/50 p-5 lg:col-span-3 lg:p-6">
-                        <div className="space-y-5">
-                            <div className="flex items-center justify-between gap-4">
-                                <div>
-                                    <h2 className="text-sm font-semibold text-ink">Ratio result</h2>
-                                    <p className="mt-1 text-xs text-gray-600">
-                                        {source.isValid
-                                            ? `${source.orientation} format from ${sourceLabel}`
-                                            : 'Enter positive dimensions to calculate'}
-                                    </p>
-                                </div>
-                                {closestPreset && (
-                                    <span className="rounded-full border border-gray-200 bg-surface px-3 py-1 text-xs font-semibold text-gray-600">
-                                        {closestPreset.isExact ? 'Matches' : 'Closest'} {closestPreset.label}
-                                    </span>
-                                )}
-                            </div>
-
-                            <div className="panel p-5">
-                                <div className="flex flex-col gap-5 md:flex-row md:items-center">
-                                    <div className="flex-1 text-center md:text-left">
-                                        <p className="text-xs font-semibold text-gray-600">Simplified ratio</p>
-                                        <p className="mt-1 break-all text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-                                            {ratioLabel}
-                                        </p>
-                                        <p className="mt-2 text-sm text-gray-600">
-                                            Decimal ratio {source.isValid ? formatDecimal(source.decimal) : '0'}
-                                        </p>
-                                    </div>
-                                    <div className="flex h-48 flex-1 items-center justify-center rounded-xl border border-gray-100 bg-gray-50 p-4">
-                                        <div
-                                            className="relative rounded-lg border-2 border-primary-300 bg-surface"
-                                            style={{
-                                                aspectRatio: source.isValid ? source.decimal : 16 / 9,
-                                                // At most 150px tall, so tall shapes narrow instead of distorting.
-                                                width: `min(100%, ${150 * (source.isValid ? source.decimal : 16 / 9)}px)`,
-                                            }}
-                                        >
-                                            <div className="absolute inset-0 grid grid-cols-3 grid-rows-3">
-                                                {Array.from({ length: 9 }).map((_, index) => (
-                                                    <div key={index} className="border border-primary-100/70" />
-                                                ))}
-                                            </div>
-                                            <div className="absolute inset-x-0 bottom-2 text-center text-xs font-semibold text-primary-700">
-                                                {source.isValid ? ratioLabel : 'Ratio'}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="grid gap-4 md:grid-cols-3">
-                                <MetricCard
-                                    label="CSS"
-                                    value={cssAspectRatio}
-                                    detail="aspect-ratio value"
-                                    icon={<Crop className="h-4 w-4" weight="bold" />}
-                                    copyValue={`aspect-ratio: ${cssAspectRatio};`}
-                                    copied={copied === `aspect-ratio: ${cssAspectRatio};`}
-                                    onCopy={handleCopy}
-                                    disabled={!source.isValid}
-                                />
-                                <MetricCard
-                                    label="Fallback"
-                                    value={paddingFallback}
-                                    detail="padding-bottom"
-                                    icon={<GridFour className="h-4 w-4" weight="bold" />}
-                                    copyValue={`padding-bottom: ${paddingFallback};`}
-                                    copied={copied === `padding-bottom: ${paddingFallback};`}
-                                    onCopy={handleCopy}
-                                    disabled={!source.isValid}
-                                />
-                                <MetricCard
-                                    label="Source"
-                                    value={sourceLabel}
-                                    detail={source.orientation}
-                                    icon={<ArrowsOut className="h-4 w-4" weight="bold" />}
-                                    copyValue={sourceLabel}
-                                    copied={copied === sourceLabel}
-                                    onCopy={handleCopy}
-                                    disabled={!source.isValid}
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="overflow-hidden panel">
-                <div className="grid gap-0 lg:grid-cols-5">
-                    <div className="border-b border-gray-100 p-5 lg:col-span-2 lg:border-b-0 lg:border-r lg:p-6">
-                        <div className="space-y-5">
-                            <div>
-                                <h2 className="text-sm font-semibold text-ink">Scale dimensions</h2>
-                            </div>
-
-                            <div className="space-y-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="target-width" className="text-sm font-semibold text-ink">
-                                        Target width
-                                    </Label>
-                                    <div className="relative">
-                                        <Input
-                                            id="target-width"
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={target.widthInput}
-                                            onChange={(event) => {
-                                                setActiveTarget('width');
-                                                setTargetWidth(sanitizeDimension(event.target.value));
-                                            }}
-                                            className={cn(
-                                                'h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-surface',
-                                                activeTarget === 'width' && 'border-primary-300 bg-surface',
-                                            )}
-                                            placeholder="1280"
-                                        />
-                                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400">
-                                            px
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="target-height" className="text-sm font-semibold text-ink">
-                                        Target height
-                                    </Label>
-                                    <div className="relative">
-                                        <Input
-                                            id="target-height"
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={target.heightInput}
-                                            onChange={(event) => {
-                                                setActiveTarget('height');
-                                                setTargetHeight(sanitizeDimension(event.target.value));
-                                            }}
-                                            className={cn(
-                                                'h-14 rounded-xl border-gray-200 bg-gray-50 pr-10 text-lg font-semibold focus:bg-surface',
-                                                activeTarget === 'height' && 'border-primary-300 bg-surface',
-                                            )}
-                                            placeholder="720"
-                                        />
-                                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400">
-                                            px
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="bg-gray-50/50 p-5 lg:col-span-3 lg:p-6">
-                        <div className="space-y-4">
-                            <h2 className="text-sm font-semibold text-ink">Resized output</h2>
-                            <div className="panel p-6 text-center">
-                                <p className="text-xs font-semibold text-gray-600">New dimensions</p>
-                                <p className="mt-1 text-4xl font-semibold tracking-tight text-ink">{target.label}</p>
-                                <p className="mt-2 text-sm text-gray-600">
-                                    {target.isValid
-                                        ? `${formatDecimal(target.scale, 2)}% of the original width`
-                                        : 'Enter valid source and target dimensions'}
-                                </p>
-                                {target.roundingNote && (
-                                    <p className="mt-1 text-xs text-gray-600">{target.roundingNote}</p>
-                                )}
-
-                                <div className="mt-5 flex flex-wrap justify-center gap-2">
-                                    <CopyButton
-                                        value={target.label}
-                                        copied={copied === target.label}
-                                        onCopy={handleCopy}
-                                        label="Copy size"
-                                        disabled={!target.isValid}
-                                    />
+        <Worksheet
+            aside={
+                source.isValid ? (
+                    <Receipt
+                        label="The ratio is"
+                        value={ratioLabel}
+                        rows={[
+                            { label: 'As a decimal', value: formatDecimal(source.decimal) },
+                            { label: 'Shape', value: source.orientation },
+                            ...(closestPreset
+                                ? [
+                                      {
+                                          label: closestPreset.isExact ? 'Matches' : 'Closest to',
+                                          value: closestPreset.label,
+                                      },
+                                  ]
+                                : []),
+                            { label: 'aspect-ratio', value: cssAspectRatio },
+                            { label: 'padding-bottom', value: paddingFallback },
+                            { label: 'Width', value: `height × ${formatDecimal(source.decimal)}` },
+                            { label: 'Height', value: `width / ${formatDecimal(source.decimal)}` },
+                            ...(target.isValid
+                                ? [
+                                      { label: 'New size', value: target.label },
+                                      { label: 'Scale', value: `${formatDecimal(target.scale, 2)}% of the width` },
+                                  ]
+                                : []),
+                        ]}
+                    >
+                        <div className="flex flex-wrap gap-x-3">
+                            <CopyButton value={`aspect-ratio: ${cssAspectRatio};`} label="Copy CSS" variant="ghost" />
+                            <CopyButton
+                                value={`padding-bottom: ${paddingFallback};`}
+                                label="Copy fallback"
+                                variant="ghost"
+                            />
+                            <CopyButton value={sourceLabel} label="Copy source" variant="ghost" />
+                            {target.isValid && (
+                                <>
+                                    <CopyButton value={target.label} label="Copy new size" variant="ghost" />
                                     <CopyButton
                                         value={`${target.width}w ${target.height}h`}
-                                        copied={copied === `${target.width}w ${target.height}h`}
-                                        onCopy={handleCopy}
                                         label="Copy shorthand"
-                                        disabled={!target.isValid}
+                                        variant="ghost"
                                     />
-                                </div>
-                            </div>
-
-                            <div className="grid gap-3 sm:grid-cols-3">
-                                {[
-                                    {
-                                        label: 'Width formula',
-                                        value: `height x ${formatDecimal(source.decimal)}`,
-                                    },
-                                    {
-                                        label: 'Height formula',
-                                        value: `width / ${formatDecimal(source.decimal)}`,
-                                    },
-                                    {
-                                        label: 'Ratio lock',
-                                        value: ratioLabel,
-                                    },
-                                ].map((item) => (
-                                    <div key={item.label} className="rounded-xl border border-gray-200 bg-surface p-4">
-                                        <p className="text-xs font-medium text-gray-600">{item.label}</p>
-                                        <p className="mt-1 text-sm font-semibold text-ink">{item.value}</p>
-                                    </div>
-                                ))}
-                            </div>
+                                </>
+                            )}
                         </div>
-                    </div>
-                </div>
+                    </Receipt>
+                ) : (
+                    <Receipt label="The ratio is" value="?">
+                        <p>Enter a width and a height above zero</p>
+                    </Receipt>
+                )
+            }
+        >
+            <Sentence>
+                My picture is{' '}
+                <Blank
+                    aria-label="Source width in pixels"
+                    value={sourceWidth}
+                    onChange={(value) => setSourceWidth(sanitizeDimension(value))}
+                />{' '}
+                by{' '}
+                <Blank
+                    aria-label="Source height in pixels"
+                    value={sourceHeight}
+                    onChange={(value) => setSourceHeight(sanitizeDimension(value))}
+                />
+                . Make it{' '}
+                <span className="whitespace-nowrap">
+                    <Blank
+                        aria-label="Target width"
+                        value={target.widthInput}
+                        onChange={(value) => {
+                            setActiveTarget('width');
+                            setTargetWidth(sanitizeDimension(value));
+                        }}
+                    />{' '}
+                    wide
+                </span>{' '}
+                and it is{' '}
+                <span className="whitespace-nowrap">
+                    <Blank
+                        aria-label="Target height"
+                        value={target.heightInput}
+                        onChange={(value) => {
+                            setActiveTarget('height');
+                            setTargetHeight(sanitizeDimension(value));
+                        }}
+                    />{' '}
+                    tall
+                </span>
+            </Sentence>
+            {target.roundingNote && <p className="text-gray-600">{target.roundingNote}</p>}
+            <div className="mt-3 flex flex-wrap items-center gap-x-5">
+                <button
+                    type="button"
+                    className="link-action"
+                    onClick={() => {
+                        setSourceWidth(sourceHeight);
+                        setSourceHeight(sourceWidth);
+                    }}
+                >
+                    Swap width and height
+                </button>
+                {PRESETS.map((preset) => (
+                    <button
+                        key={preset.label}
+                        type="button"
+                        className="link-action"
+                        title={`${preset.width} x ${preset.height}`}
+                        onClick={() => {
+                            setSourceWidth(String(preset.width));
+                            setSourceHeight(String(preset.height));
+                        }}
+                    >
+                        {preset.label} {preset.name.toLowerCase()}
+                    </button>
+                ))}
             </div>
-        </div>
+            {source.isValid && (
+                <Frame
+                    width={source.width}
+                    height={source.height}
+                    target={target.isValid ? { width: target.width, height: target.height } : null}
+                    ratio={ratioLabel}
+                />
+            )}
+        </Worksheet>
     );
 }

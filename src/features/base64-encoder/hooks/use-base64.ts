@@ -1,21 +1,20 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useDeferredValue, useMemo } from 'react';
 import { Base64Options, Base64Result, Base64Mode } from '../types';
 import { encodeBlob, processBase64 } from '../lib/base64-utils';
 import { DEFAULT_OPTIONS, PREVIEW_CHARS } from '../constants';
 
 export function useBase64() {
     const [options, setOptions] = useState<Base64Options>(DEFAULT_OPTIONS);
-    const [result, setResult] = useState<Base64Result | null>(null);
+    // An encoded file stands in for the text until the text or a setting changes.
+    const [fileResult, setFileResult] = useState<Base64Result | null>(null);
     const [isEncoding, setIsEncoding] = useState(false);
-
-    const process = useCallback(() => {
-        setResult(options.input ? processBase64(options) : null);
-    }, [options]);
+    const settled = useDeferredValue(options);
+    const textResult = useMemo(() => (settled.input ? processBase64(settled) : null), [settled]);
+    const result = fileResult ?? (options.input ? textResult : null);
 
     const updateOption = useCallback(<K extends keyof Base64Options>(key: K, value: Base64Options[K]) => {
         setOptions((prev) => ({ ...prev, [key]: value }));
-        // A shown result must never belong to different input or settings.
-        setResult(null);
+        setFileResult(null);
     }, []);
 
     const encodeFile = useCallback(
@@ -25,14 +24,14 @@ export function useBase64() {
             try {
                 const encoded = await encodeBlob(file, options.urlSafe);
                 const preview = await encoded.slice(0, PREVIEW_CHARS).text();
-                setResult({
+                setFileResult({
                     ...failed,
                     output: preview,
                     outputLength: encoded.size,
                     fullOutput: encoded.size > PREVIEW_CHARS ? encoded : undefined,
                 });
             } catch {
-                setResult({ ...failed, error: 'The file could not be read.' });
+                setFileResult({ ...failed, error: 'The file could not be read.' });
             } finally {
                 setIsEncoding(false);
             }
@@ -44,13 +43,13 @@ export function useBase64() {
         if (result?.output && !result.error && !result.fullOutput) {
             const newMode: Base64Mode = result.mode === 'encode' ? 'decode' : 'encode';
             setOptions((prev) => ({ ...prev, mode: newMode, input: result.output }));
-            setResult(null);
+            setFileResult(null);
         }
     }, [result]);
 
     const clear = useCallback(() => {
         setOptions((prev) => ({ ...prev, input: '' }));
-        setResult(null);
+        setFileResult(null);
     }, []);
 
     return {
@@ -58,7 +57,6 @@ export function useBase64() {
         result,
         isEncoding,
         updateOption,
-        process,
         encodeFile,
         swapInputOutput,
         clear,

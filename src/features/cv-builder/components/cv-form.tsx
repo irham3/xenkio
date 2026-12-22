@@ -1,7 +1,6 @@
 'use client';
 
 import { useId } from 'react';
-import { Plus, Trash } from '@phosphor-icons/react/dist/ssr';
 import { emptyEntry, type Cv, type Entry, type Section } from '../lib/data';
 
 function Field({
@@ -19,10 +18,10 @@ function Field({
     hint?: string;
 }) {
     const id = useId();
-    const props = { id, value, className: 'field w-full text-sm' };
+    const props = { id, value, className: 'field w-full' };
     return (
         <div className="space-y-1">
-            <label htmlFor={id} className="block text-sm text-gray-600">
+            <label htmlFor={id} className="block text-ink">
                 {label}
             </label>
             {rows ? (
@@ -41,8 +40,8 @@ function Field({
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
     return (
-        <fieldset className="space-y-3 rounded-2xl border border-gray-200 bg-surface p-4">
-            <legend className="px-1 text-sm font-semibold text-ink">{title}</legend>
+        <fieldset className="space-y-3 border-t border-dashed border-gray-300 pt-3">
+            <legend className="pr-3 text-lg font-semibold text-ink">{title}</legend>
             {children}
         </fieldset>
     );
@@ -50,8 +49,8 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 
 function Remove({ label, onClick }: { label: string; onClick: () => void }) {
     return (
-        <button type="button" onClick={onClick} className="btn-secondary">
-            <Trash weight="bold" /> {label}
+        <button type="button" onClick={onClick} className="link-action">
+            {label}
         </button>
     );
 }
@@ -76,7 +75,7 @@ function Entries({
     return (
         <Group title={title}>
             {list.map((entry, index) => (
-                <div key={index} className="space-y-2 border-b border-gray-200 pb-3 last:border-0">
+                <div key={index} className="space-y-2 border-b border-dashed border-gray-300 pb-3 last:border-0">
                     <Field label={heading} value={entry.heading} onChange={(v) => set(index, 'heading', v)} />
                     <Field label={place} value={entry.place} onChange={(v) => set(index, 'place', v)} />
                     <Field label="Dates" value={entry.dates} onChange={(v) => set(index, 'dates', v)} />
@@ -90,7 +89,7 @@ function Entries({
                 </div>
             ))}
             <button type="button" onClick={() => onChange([...list, emptyEntry()])} className="btn-secondary">
-                <Plus weight="bold" /> Add {one}
+                Add {one}
             </button>
         </Group>
     );
@@ -142,7 +141,7 @@ export function CvForm({ cv, onChange }: { cv: Cv; onChange: (cv: Cv) => void })
             </Group>
             <Group title="Other sections">
                 {cv.sections.map((section, index) => (
-                    <div key={index} className="space-y-2 border-b border-gray-200 pb-3 last:border-0">
+                    <div key={index} className="space-y-2 border-b border-dashed border-gray-300 pb-3 last:border-0">
                         <Field
                             label="Heading"
                             hint="Certificates, projects, volunteering"
@@ -171,7 +170,7 @@ export function CvForm({ cv, onChange }: { cv: Cv; onChange: (cv: Cv) => void })
                     onClick={() => set('sections', [...cv.sections, { heading: '', text: '' }])}
                     className="btn-secondary"
                 >
-                    <Plus weight="bold" /> Add section
+                    Add section
                 </button>
             </Group>
         </div>

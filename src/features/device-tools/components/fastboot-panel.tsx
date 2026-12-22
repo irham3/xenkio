@@ -1,11 +1,11 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { Warning } from '@phosphor-icons/react/dist/ssr';
 import type { FastbootDevice } from 'android-fastboot';
-import { Button } from '@/components/ui/button';
+import { Leaf } from '@/components/tools/spread';
 import { connectionError, flashPhrase, isPartitionName, parseVariables, type Variable } from '../lib/parse';
-import { Field, inputClass, Status, type Message } from './fields';
+import { DevicePicture } from './device-picture';
+import { Field, fileClass, inputClass, Status, type Message } from './fields';
 
 export function FastbootPanel() {
     const [device, setDevice] = useState<FastbootDevice | null>(null);
@@ -70,23 +70,34 @@ export function FastbootPanel() {
 
     if (!device) {
         return (
-            <div className="panel space-y-3 p-5 text-sm text-gray-600">
-                <p>
-                    Restart the device into its bootloader (fastboot mode), usually by holding volume down while it
-                    starts, then plug it in.
-                </p>
-                <Button type="button" size="lg" disabled={busy !== null} onClick={() => void connect()}>
-                    Connect over Fastboot
-                </Button>
-                <Status busy={busy} message={message} />
-            </div>
+            <>
+                <Leaf title="Plug in and connect">
+                    <ol className="list-decimal space-y-2 pl-6 text-lg text-ink">
+                        <li>Restart the device into its bootloader, usually by holding volume down while it starts</li>
+                        <li>Plug it in with a data cable, then connect here</li>
+                    </ol>
+                    <button
+                        type="button"
+                        disabled={busy !== null}
+                        onClick={() => void connect()}
+                        className="btn-primary self-start"
+                    >
+                        Connect over Fastboot
+                    </button>
+                    <Status busy={busy} message={message} />
+                </Leaf>
+                <Leaf title="What you can do then">
+                    <p className="text-gray-600">Read bootloader variables and write your own image to a partition</p>
+                    <DevicePicture bootloader />
+                </Leaf>
+            </>
         );
     }
 
     return (
-        <div className="space-y-5">
-            <div className="panel space-y-4 p-5">
-                <div className="flex flex-wrap gap-2">
+        <>
+            <Leaf title="Bootloader">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
                     {(
                         [
                             ['Restart', ''],
@@ -94,10 +105,9 @@ export function FastbootPanel() {
                             ['Restart to recovery', 'recovery'],
                         ] as const
                     ).map(([label, target]) => (
-                        <Button
+                        <button
                             key={label}
                             type="button"
-                            variant="outline"
                             disabled={busy !== null}
                             onClick={() =>
                                 void run('Restarting…', async () => {
@@ -105,42 +115,43 @@ export function FastbootPanel() {
                                     forget();
                                 })
                             }
+                            className="link-action"
                         >
                             {label}
-                        </Button>
+                        </button>
                     ))}
-                    <Button type="button" variant="ghost" disabled={busy !== null} onClick={forget}>
+                    <button type="button" disabled={busy !== null} onClick={forget} className="link-action">
                         Disconnect
-                    </Button>
+                    </button>
                 </div>
                 <Status busy={busy} message={message} />
                 {progress !== null && (
                     <progress className="w-full" max={1} value={progress} aria-label="Flash progress" />
                 )}
-                <table className="w-full text-left text-sm">
-                    <caption className="pb-2 text-left font-semibold text-ink">
+                <table className="w-full text-left text-[0.9375rem]">
+                    <caption className="pb-2 text-left text-xl font-semibold text-ink">
                         Bootloader variables ({variables.length})
                     </caption>
-                    <tbody className="block max-h-72 overflow-auto">
+                    <tbody className="block max-h-[28rem] overflow-auto">
                         {variables.map(({ name, value }) => (
-                            <tr key={name} className="flex justify-between gap-3 border-b border-gray-100 py-1">
-                                <th scope="row" className="break-all font-normal text-gray-600">
+                            <tr key={name} className="flex justify-between gap-3 border-b border-gray-200 py-1.5">
+                                <th scope="row" className="font-normal break-all text-gray-600">
                                     {name}
                                 </th>
-                                <td className="break-all text-right font-mono text-ink">{value}</td>
+                                <td className="text-right font-mono break-all text-ink">{value}</td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
-            </div>
+            </Leaf>
 
-            <div className="panel space-y-4 p-5">
-                <div role="alert" className="flex gap-3 rounded-xl border border-red-600 p-4 text-sm text-ink">
-                    <Warning weight="bold" className="size-5 shrink-0 text-red-600" />
+            <Leaf title="Flash a partition">
+                <div role="alert" className="bg-error-50 px-4 py-3 text-ink">
                     <p>
-                        <strong>Flashing can brick the device or wipe its data.</strong> A wrong or damaged image, the
-                        wrong partition, a locked bootloader or a pulled cable can leave it unable to start, and may
-                        void the warranty. Back up first. Use only an image made for exactly this device.
+                        <strong className="text-error-600">Flashing can brick the device or wipe its data.</strong> A
+                        wrong or damaged image, the wrong partition, a locked bootloader or a pulled cable can leave it
+                        unable to start, and may void the warranty. Back up first. Use only an image made for exactly
+                        this device.
                     </p>
                 </div>
                 <Field
@@ -167,7 +178,7 @@ export function FastbootPanel() {
                             id={id}
                             type="file"
                             accept=".img,.bin"
-                            className="block w-full text-sm text-gray-600"
+                            className={fileClass}
                             onChange={(event) => {
                                 setImage(event.target.files?.[0] ?? null);
                                 setTyped('');
@@ -190,10 +201,15 @@ export function FastbootPanel() {
                         )}
                     </Field>
                 )}
-                <Button type="button" variant="destructive" disabled={!confirmed || busy !== null} onClick={flash}>
+                <button
+                    type="button"
+                    disabled={!confirmed || busy !== null}
+                    onClick={flash}
+                    className="btn-primary self-start"
+                >
                     Flash partition
-                </Button>
-            </div>
-        </div>
+                </button>
+            </Leaf>
+        </>
     );
 }

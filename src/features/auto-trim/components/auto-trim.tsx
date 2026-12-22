@@ -1,11 +1,11 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { AutoTrimScene } from './auto-trim-scene';
 import { useId, useRef } from 'react';
-import { DownloadSimple, Scissors, UploadSimple } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { DownloadSimple, Scissors } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { StepHeading } from '@/components/tools/step-heading';
-import { Button } from '@/components/ui/button';
+import { Choices } from '@/components/tools/spread';
 import { Slider } from '@/components/ui/slider';
 import { formatClock } from '@/features/jump-cut/lib/clock';
 import { formatSize } from '@/features/sound-recorder/lib/format';
@@ -14,14 +14,10 @@ import { save } from '@/lib/batch-download';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { useAutoTrim } from '../hooks/use-auto-trim';
 import { MIN_SEGMENT_SECONDS, targetOptions } from '../lib/select';
 import { ActivityLine } from './activity-line';
 import { Timeline } from './timeline';
-
-const CHOICE =
-    'min-h-11 rounded-lg border border-gray-200 px-4 text-sm font-medium text-ink transition-colors hover:border-primary-600/50 aria-pressed:border-primary aria-pressed:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50';
 
 export function AutoTrim() {
     const ready = useDownloaded('ffmpeg');
@@ -34,7 +30,7 @@ export function AutoTrim() {
     useLeaveGuard(busy, tool.cancel);
     useWakeLock(busy);
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: ([file]) => file && tool.open(file),
         accept: { 'video/*': ['.mp4', '.mov', '.webm', '.mkv', '.m4v'] },
         multiple: false,
@@ -49,78 +45,90 @@ export function AutoTrim() {
     const duration = source?.info.duration ?? 0;
     const kept = active.reduce((sum, segment) => sum + segment.end - segment.start, 0);
 
+    const problem = error && (
+        <p role="alert" className="font-medium text-error-600">
+            {error}
+        </p>
+    );
+
+    if (!source) {
+        return (
+            <div className="space-y-5">
+                {problem}
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a long video here"
+                    hint="MP4, MOV, WebM, MKV or M4V. It stays on this device"
+                    action="Choose a video"
+                    onFiles={([file]) => file && tool.open(file)}
+                    sample={{ label: 'Try a short sample video', files: ['video'] }}
+                    disabled={busy}
+                    scene={<AutoTrimScene />}
+                />
+                {activity && <ActivityLine activity={activity} onCancel={tool.cancel} />}
+                <DownloadRows ids={['ffmpeg']} />
+            </div>
+        );
+    }
+
     return (
-        <div className="w-full space-y-6">
+        <div className="space-y-6">
+            {problem}
             <DownloadRows ids={['ffmpeg']} />
-
-            {error && (
-                <p
-                    role="alert"
-                    className="rounded-2xl border border-error-500/40 bg-error-50 p-4 text-sm text-error-600"
-                >
-                    {error}
-                </p>
-            )}
-
-            <section className="space-y-4" aria-label="Video">
-                {source && <StepHeading step={1}>Video</StepHeading>}
-                <div
-                    {...getRootProps({ role: 'button', 'aria-label': 'Choose or drop a video' })}
-                    className={cn(
-                        'dropzone cursor-pointer px-6 text-center',
-                        source ? 'py-4' : 'py-12',
-                        isDragActive && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    {!source && <UploadSimple className="mx-auto mb-4 size-10 text-brand" weight="bold" aria-hidden />}
-                    <p className="font-semibold text-ink">
-                        {source ? `${source.file.name} · open another` : 'Drop a video or click to choose'}
-                    </p>
-                    {!source && (
-                        <p className="mt-1 text-sm text-gray-600">MP4, MOV, WebM or MKV. It stays on this device</p>
-                    )}
-                </div>
-                {!source && <DriveLinkImport onFile={tool.open} disabled={busy} />}
-                {activity && !source && <ActivityLine activity={activity} onCancel={tool.cancel} />}
-            </section>
-
-            {source && (
-                <section className="panel min-w-0 space-y-5 p-4 sm:p-6">
-                    <StepHeading step={2}>Choose how long it should be</StepHeading>
+            <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                <div className="min-w-0 space-y-4">
                     <video
                         ref={player}
                         src={source.url}
                         controls
                         playsInline
                         preload="metadata"
-                        className="mx-auto max-h-[22rem] w-full rounded-xl bg-black"
+                        aria-label={source.file.name}
+                        className="theme-fixed max-h-[28rem] w-full bg-[#141414] shadow-md"
                     />
+                    <Timeline
+                        scores={source.scores}
+                        duration={duration}
+                        segments={segments}
+                        skipped={skipped}
+                        onToggle={toggle}
+                    />
+                    <p role="status" className="text-ink">
+                        {active.length === 0
+                            ? 'Nothing is kept. Press a part on the tape to bring it back.'
+                            : `${active.length} ${active.length === 1 ? 'part' : 'parts'} kept: ${formatClock(duration)} becomes ${formatClock(kept)}. Press a part on the tape to leave it out.`}
+                    </p>
+                    <p className="text-[0.9375rem] text-gray-600">
+                        The parts are picked for motion and sound, not for what is in them, so a quiet moment that
+                        matters can be missed. Check the result.
+                    </p>
+                    <div className="space-y-2">
+                        <p className="text-[0.9375rem] break-all text-gray-600">{source.file.name}</p>
+                        <AddFiles dropzone={dropzone} label="Choose another video" disabled={busy} />
+                    </div>
+                </div>
 
-                    <div className="space-y-3">
-                        <div className="flex flex-wrap gap-2" role="group" aria-label="Common lengths">
-                            {targetOptions(duration).map((option) => (
-                                <button
-                                    key={option.label}
-                                    type="button"
-                                    className={CHOICE}
-                                    aria-pressed={target === option.seconds}
-                                    disabled={busy}
-                                    onClick={() => tool.changeTarget(option.seconds)}
-                                >
-                                    {option.label}
-                                </button>
-                            ))}
-                        </div>
+                <div className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
+                    <section className="space-y-3">
+                        <h2 className="text-xl font-semibold text-ink">How long</h2>
+                        <Choices
+                            legend="Common lengths"
+                            name={targetLabel}
+                            value={String(target)}
+                            onChange={(value) => tool.changeTarget(Number(value))}
+                            options={targetOptions(duration).map((option) => ({
+                                value: String(option.seconds),
+                                label: option.label,
+                                disabled: busy,
+                            }))}
+                        />
                         <div className="space-y-1">
-                            <div className="flex items-baseline justify-between">
-                                <span id={targetLabel} className="text-sm text-ink">
-                                    Length of the short video
-                                </span>
-                                <span className="font-mono text-xs text-gray-600 tabular-nums">{target} s</span>
+                            <div className="flex items-baseline justify-between gap-3">
+                                <span className="text-ink">Length of the short video</span>
+                                <span className="text-gray-600 tabular-nums">{target} s</span>
                             </div>
                             <Slider
-                                aria-labelledby={targetLabel}
+                                aria-label="Length of the short video"
                                 className="py-3"
                                 min={MIN_SEGMENT_SECONDS}
                                 max={Math.max(MIN_SEGMENT_SECONDS + 1, Math.floor(duration * 0.9))}
@@ -130,63 +138,48 @@ export function AutoTrim() {
                                 onValueChange={([next]) => tool.changeTarget(next)}
                             />
                         </div>
-                    </div>
+                    </section>
 
-                    <Timeline
-                        scores={source.scores}
-                        duration={duration}
-                        segments={segments}
-                        skipped={skipped}
-                        onToggle={toggle}
-                    />
-                    <p role="status" className="text-sm text-gray-600">
-                        {active.length === 0
-                            ? 'Nothing is kept. Press a part on the strip to bring it back.'
-                            : `${active.length} ${active.length === 1 ? 'part' : 'parts'} kept: ${formatClock(duration)} becomes ${formatClock(kept)}. Press a part on the strip to leave it out.`}
-                    </p>
-                    <p className="text-sm text-gray-600">
-                        The parts are picked for motion and sound, not for what is in them, so a quiet moment that
-                        matters can be missed. Check the result.
-                    </p>
-
-                    {activity && source && <ActivityLine activity={activity} onCancel={tool.cancel} />}
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Button
-                            className="h-12 px-8"
+                    {activity && <ActivityLine activity={activity} onCancel={tool.cancel} />}
+                    <div className="space-y-2">
+                        <button
+                            type="button"
+                            className={result ? 'btn-secondary w-full' : 'btn-primary min-h-12 w-full'}
                             disabled={!ready || active.length === 0 || busy}
                             onClick={tool.render}
                         >
-                            <Scissors weight="bold" aria-hidden />
+                            <Scissors weight="bold" aria-hidden="true" className="size-4" />
                             Make the short video
-                        </Button>
-                        {!ready && <p className="text-sm text-gray-600">Download the video engine above first.</p>}
+                        </button>
+                        {!ready && (
+                            <p className="text-[0.9375rem] text-gray-600">Download the video engine above first.</p>
+                        )}
                     </div>
-                </section>
-            )}
+                </div>
+            </div>
 
-            {source && result && (
-                <section className="panel space-y-5 p-4 sm:p-6">
-                    <StepHeading step={3}>Check and download</StepHeading>
+            {result && (
+                <section className="space-y-4 border-t border-dashed border-gray-300 pt-5">
+                    <h2 className="text-xl font-semibold text-ink">Your short video</h2>
                     <video
                         src={result.url}
                         controls
                         playsInline
                         preload="metadata"
-                        className="mx-auto max-h-[22rem] w-full rounded-xl bg-black"
+                        className="theme-fixed max-h-[28rem] w-full bg-[#141414] shadow-md"
                     />
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Button
-                            className="h-12 px-8"
-                            disabled={busy}
-                            onClick={() => save(result.blob, `${source.file.name.replace(/\.[^.]+$/, '')}-short.mp4`)}
-                        >
-                            <DownloadSimple weight="bold" aria-hidden /> Download MP4
-                        </Button>
-                        <span className="font-mono text-xs text-gray-600 tabular-nums">
-                            {formatClock(kept)} · {formatSize(result.blob.size)}
-                            {source.info.hasAudio ? '' : ' · no sound'}
-                        </span>
-                    </div>
+                    <p className="text-ink">
+                        {formatClock(duration)} became {formatClock(kept)}, {formatSize(result.blob.size)}
+                        {source.info.hasAudio ? '' : ', no sound'}
+                    </p>
+                    <button
+                        type="button"
+                        className="btn-primary min-h-12 px-8"
+                        disabled={busy}
+                        onClick={() => save(result.blob, `${source.file.name.replace(/\.[^.]+$/, '')}-short.mp4`)}
+                    >
+                        <DownloadSimple weight="bold" aria-hidden="true" className="size-4" /> Download MP4
+                    </button>
                 </section>
             )}
         </div>

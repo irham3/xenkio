@@ -1,19 +1,11 @@
 'use client';
 
-import {
-    SlidersHorizontal,
-    TerminalWindow,
-    ArrowCounterClockwise,
-    WarningCircle,
-    CheckCircle,
-} from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'motion/react';
+import { Choices, ErrorSlip, Leaf, Spread } from '@/components/tools/spread';
 import { CopyButton } from '@/components/shared';
 import { useCrontabGenerator } from '../hooks/use-crontab-generator';
 import { CronFieldEditor } from './cron-field-editor';
 import { NextExecutions } from './next-executions';
+import { ExpressionSlots } from './expression-slots';
 import { CRON_PRESETS } from '../lib/cron-utils';
 import { CronFieldType } from '../types';
 
@@ -24,7 +16,6 @@ export function CrontabGenerator() {
         config,
         parserInput,
         setParserInput,
-        generatedExpression,
         humanReadable,
         nextExecutions,
         isUtc,
@@ -33,233 +24,98 @@ export function CrontabGenerator() {
         currentExpression,
         updateField,
         applyPreset,
-        resetConfig,
     } = useCrontabGenerator();
 
     const cronFields: CronFieldType[] = ['minute', 'hour', 'dayOfMonth', 'month', 'dayOfWeek'];
-    const runs = (
-        <NextExecutions
-            dates={nextExecutions}
-            isUtc={isUtc}
-            onUtcChange={setIsUtc}
-            emptyText={
-                !currentExpression.trim()
-                    ? 'Enter a cron expression to see next executions'
-                    : isValid
-                      ? 'This expression has no upcoming run'
-                      : 'Invalid cron expression'
-            }
-        />
+    const presets = (
+        <section>
+            <h3 className="text-lg font-semibold text-ink">{mode === 'generator' ? 'Quick presets' : 'Examples'}</h3>
+            <ul className="grid gap-x-6 sm:grid-cols-2">
+                {CRON_PRESETS.map((preset) => (
+                    <li key={preset.expression} className="flex flex-wrap items-baseline gap-x-3">
+                        <button
+                            type="button"
+                            onClick={() =>
+                                mode === 'generator'
+                                    ? applyPreset(preset.expression)
+                                    : setParserInput(preset.expression)
+                            }
+                            aria-pressed={currentExpression === preset.expression}
+                            className={`link-action ${currentExpression === preset.expression ? 'font-bold' : ''}`}
+                        >
+                            {preset.label}
+                        </button>
+                        <span className="font-mono text-gray-600">{preset.expression}</span>
+                    </li>
+                ))}
+            </ul>
+        </section>
     );
 
     return (
-        <div className="w-full space-y-8">
-            {/* Mode Tabs */}
-            <div className="bg-surface rounded-2xl shadow-soft border border-gray-200 p-2">
-                <div className="grid grid-cols-2 gap-2">
-                    <button
-                        aria-pressed={mode === 'generator'}
-                        onClick={() => setMode('generator')}
-                        className={cn(
-                            'flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-semibold transition cursor-pointer',
-                            mode === 'generator'
-                                ? 'bg-solid text-white'
-                                : 'text-gray-500 hover:text-ink hover:bg-gray-50',
-                        )}
-                    >
-                        <SlidersHorizontal className="h-4 w-4" weight="bold" />
-                        Generator
-                    </button>
-                    <button
-                        aria-pressed={mode === 'parser'}
-                        onClick={() => setMode('parser')}
-                        className={cn(
-                            'flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-semibold transition cursor-pointer',
-                            mode === 'parser' ? 'bg-solid text-white' : 'text-gray-500 hover:text-ink hover:bg-gray-50',
-                        )}
-                    >
-                        <TerminalWindow className="h-4 w-4" weight="bold" />
-                        Parser
-                    </button>
-                </div>
-            </div>
-
-            {/* Expression Display */}
-            <div className="panel p-6 md:p-8">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
-                    <h3 className="text-xl font-semibold text-ink flex items-center gap-2">Cron expression</h3>
-                    <div className="flex items-center gap-3">
-                        {mode === 'generator' && (
-                            <Button
-                                onClick={resetConfig}
-                                variant="outline"
-                                className="rounded-xl h-11 border border-gray-200 hover:bg-gray-50 transition font-medium text-gray-700 hover:text-primary-600 cursor-pointer"
-                            >
-                                <ArrowCounterClockwise className="mr-2 h-4 w-4" weight="bold" />
-                                Reset
-                            </Button>
-                        )}
-                        <CopyButton
-                            value={currentExpression}
-                            label="Copy"
-                            className="rounded-xl h-11 border border-gray-200 hover:bg-gray-50 transition font-medium text-gray-700 hover:text-primary-600"
-                        />
-                    </div>
-                </div>
-
-                {/* Expression output/input */}
-                {mode === 'generator' ? (
-                    <div className="theme-fixed bg-ink rounded-xl p-6 text-center">
-                        <p className="font-mono text-2xl md:text-4xl font-semibold text-white select-all">
-                            {generatedExpression}
-                        </p>
-                        <div className="flex justify-center gap-4 mt-3">
-                            {['MIN', 'HOUR', 'DOM', 'MON', 'DOW'].map((label) => (
-                                <span key={label} className="text-xs font-semibold text-gray-500 ">
-                                    {label}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
-                ) : (
+        <Spread
+            toolbar={
+                <Choices
+                    legend="Mode"
+                    name="cron-mode"
+                    value={mode}
+                    options={[
+                        { value: 'generator', label: 'Generator' },
+                        { value: 'parser', label: 'Parser' },
+                    ]}
+                    onChange={setMode}
+                />
+            }
+        >
+            <Leaf title={mode === 'generator' ? 'When it should run' : 'Your expression'}>
+                {mode === 'parser' && (
+                    <input
+                        type="text"
+                        value={parserInput}
+                        onChange={(e) => setParserInput(e.target.value)}
+                        placeholder="for example */5 * * * *"
+                        aria-label="Cron expression"
+                        aria-invalid={!isValid}
+                        spellCheck={false}
+                        className="field font-mono text-xl placeholder:text-gray-600"
+                    />
+                )}
+                {presets}
+                {mode === 'generator' && (
                     <div className="space-y-3">
-                        <input
-                            type="text"
-                            value={parserInput}
-                            onChange={(e) => setParserInput(e.target.value)}
-                            placeholder="Enter cron expression, e.g. */5 * * * *"
-                            aria-label="Cron expression"
-                            spellCheck={false}
-                            className={cn(
-                                'w-full h-16 bg-solid rounded-xl px-6 text-center font-mono text-2xl md:text-3xl font-semibold text-white placeholder:text-gray-600 focus:outline-none focus:ring-2 transition',
-                                isValid
-                                    ? 'focus:ring-primary-500/30'
-                                    : 'focus:ring-error-500/30 ring-2 ring-error-500/30',
-                            )}
-                        />
-                        <div className="flex justify-center gap-4">
-                            {['MIN', 'HOUR', 'DOM', 'MON', 'DOW'].map((label) => (
-                                <span key={label} className="text-xs font-semibold text-gray-400 ">
-                                    {label}
-                                </span>
-                            ))}
-                        </div>
+                        {cronFields.map((fieldType) => (
+                            <CronFieldEditor
+                                key={fieldType}
+                                fieldType={fieldType}
+                                field={config[fieldType]}
+                                onChange={updateField}
+                            />
+                        ))}
                     </div>
                 )}
-
-                {/* Human readable description */}
-                <div
-                    className={cn(
-                        'mt-6 p-4 rounded-xl border flex items-start gap-3',
-                        isValid ? 'bg-primary-50/30 border-primary-200' : 'bg-error-50 border-error-500/30',
-                    )}
-                >
-                    {isValid ? (
-                        <CheckCircle className="h-5 w-5 text-primary-700 shrink-0 mt-0.5" weight="bold" />
-                    ) : (
-                        <WarningCircle className="h-5 w-5 text-error-600 shrink-0 mt-0.5" weight="bold" />
-                    )}
-                    <p className={cn('text-sm font-medium', isValid ? 'text-primary-700' : 'text-error-600')}>
+            </Leaf>
+            <Leaf title="Cron expression" actions={<CopyButton value={currentExpression} label="Copy" />}>
+                <ExpressionSlots expression={currentExpression} />
+                {isValid ? (
+                    <p className="text-xl font-medium text-pretty text-ink" aria-live="polite">
                         {humanReadable}
                     </p>
-                </div>
-            </div>
-
-            <AnimatePresence mode="wait">
-                {mode === 'generator' ? (
-                    <motion.div
-                        key="generator"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        className="grid grid-cols-1 lg:grid-cols-3 gap-8"
-                    >
-                        {/* Field Editors */}
-                        <div className="lg:col-span-2 space-y-8">
-                            {runs}
-                            <div className="panel p-6 md:p-8">
-                                <h3 className="text-lg font-semibold text-ink mb-6">Configure fields</h3>
-                                <div className="space-y-8">
-                                    {cronFields.map((fieldType) => (
-                                        <CronFieldEditor
-                                            key={fieldType}
-                                            fieldType={fieldType}
-                                            field={config[fieldType]}
-                                            onChange={updateField}
-                                        />
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Presets Sidebar */}
-                        <div className="space-y-8">
-                            <div className="panel p-6 sticky top-24">
-                                <h3 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
-                                    Quick presets
-                                </h3>
-                                <div className="space-y-2 max-h-[60vh] overflow-y-auto">
-                                    {CRON_PRESETS.map((preset) => (
-                                        <button
-                                            key={preset.expression}
-                                            onClick={() => applyPreset(preset.expression)}
-                                            className={cn(
-                                                'w-full text-left p-3 rounded-xl transition cursor-pointer group',
-                                                generatedExpression === preset.expression
-                                                    ? 'bg-primary-50 border-2 border-primary-200'
-                                                    : 'hover:bg-gray-50 border-2 border-transparent',
-                                            )}
-                                        >
-                                            <span className="text-sm font-semibold text-ink block">{preset.label}</span>
-                                            <span className="text-xs font-mono text-gray-400 group-hover:text-primary-700 transition-colors">
-                                                {preset.expression}
-                                            </span>
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </motion.div>
                 ) : (
-                    <motion.div
-                        key="parser"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        className="grid grid-cols-1 lg:grid-cols-3 gap-8"
-                    >
-                        <div className="lg:col-span-2">{runs}</div>
-
-                        {/* Quick Examples Sidebar */}
-                        <div>
-                            <div className="panel p-6 sticky top-24">
-                                <h3 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
-                                    Examples
-                                </h3>
-                                <div className="space-y-2 max-h-[60vh] overflow-y-auto">
-                                    {CRON_PRESETS.map((preset) => (
-                                        <button
-                                            key={preset.expression}
-                                            onClick={() => setParserInput(preset.expression)}
-                                            className={cn(
-                                                'w-full text-left p-3 rounded-xl transition cursor-pointer group',
-                                                parserInput === preset.expression
-                                                    ? 'bg-primary-50 border-2 border-primary-200'
-                                                    : 'hover:bg-gray-50 border-2 border-transparent',
-                                            )}
-                                        >
-                                            <span className="text-sm font-semibold text-ink block">{preset.label}</span>
-                                            <span className="text-xs font-mono text-gray-400 group-hover:text-primary-700 transition-colors">
-                                                {preset.expression}
-                                            </span>
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </motion.div>
+                    <ErrorSlip>{humanReadable}</ErrorSlip>
                 )}
-            </AnimatePresence>
-        </div>
+                <NextExecutions
+                    dates={nextExecutions}
+                    isUtc={isUtc}
+                    onUtcChange={setIsUtc}
+                    emptyText={
+                        !currentExpression.trim()
+                            ? 'Enter a cron expression to see next executions'
+                            : isValid
+                              ? 'This expression has no upcoming run'
+                              : 'Invalid cron expression'
+                    }
+                />
+            </Leaf>
+        </Spread>
     );
 }

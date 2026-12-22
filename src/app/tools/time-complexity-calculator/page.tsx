@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { TimeComplexityCalculator } from '@/features/time-complexity-calculator/components/time-complexity-calculator';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -38,37 +39,25 @@ export default function TimeComplexityCalculatorPage() {
                 'Common algorithm pattern presets',
             ]}
             tool={<TimeComplexityCalculator />}
-            toolClassName="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8"
         >
             {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-3xl px-4 pb-12 pt-4 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">What the estimate covers</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    <strong className="font-semibold text-ink">Big O</strong> describes how time or
-                                    memory grows with input size n, ignoring constants.
-                                </li>
-                                <li>The analyzer reads JavaScript-style code, Python and simple pseudocode.</li>
-                                <li>Paste a single algorithm of up to 20,000 characters.</li>
-                            </ul>
-                        </div>
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Limits</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    No program can determine complexity for all code, so treat every result as an
-                                    estimate.
-                                </li>
-                                <li>Loops or recursion that are not recognised show as Unknown.</li>
-                                <li>Recursive code uses stack space in proportion to its depth.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="What the estimate covers">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        <strong className="font-semibold text-ink">Big O</strong> describes how time or memory grows
+                        with input size n, ignoring constants.
+                    </li>
+                    <li>The analyzer reads JavaScript-style code, Python and simple pseudocode.</li>
+                    <li>Paste a single algorithm of up to 20,000 characters.</li>
+                </ul>
+            </GuideSection>
+            <GuideSection title="Limits">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>No program can determine complexity for all code, so treat every result as an estimate.</li>
+                    <li>Loops or recursion that are not recognised show as Unknown.</li>
+                    <li>Recursive code uses stack space in proportion to its depth.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

@@ -31,7 +31,7 @@ export function AnnotatorToolbar({
     onZoomOut,
 }: AnnotatorToolbarProps) {
     return (
-        <div className="flex lg:flex-col gap-2 flex-wrap lg:flex-nowrap">
+        <div className="flex min-[54rem]:flex-col gap-2 flex-wrap min-[54rem]:flex-nowrap">
             {TOOLS.map((t) => (
                 <button
                     key={t.id}
@@ -41,17 +41,15 @@ export function AnnotatorToolbar({
                     aria-pressed={activeTool === t.id}
                     onClick={() => onSelectTool(t.id)}
                     className={cn(
-                        'w-11 h-11 rounded-xl flex items-center justify-center border transition cursor-pointer',
-                        activeTool === t.id
-                            ? 'bg-solid border-ink text-white'
-                            : 'bg-surface border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300',
+                        'flex size-11 cursor-pointer items-center justify-center rounded-md transition',
+                        activeTool === t.id ? 'bg-marker text-[#0a1a2a]' : 'text-ink hover:bg-washi-deep',
                     )}
                 >
-                    <t.icon weight="bold" className="w-4 h-4" />
+                    <t.icon weight="bold" className="size-5" />
                 </button>
             ))}
 
-            <div className="my-0 lg:my-2 h-px w-full bg-gray-200 hidden lg:block" />
+            <div className="my-0 min-[54rem]:my-2 hidden w-full border-t border-dashed border-gray-300 min-[54rem]:block" />
 
             {/* Undo */}
             <button
@@ -60,9 +58,9 @@ export function AnnotatorToolbar({
                 aria-label="Undo"
                 onClick={onUndo}
                 disabled={!canUndo}
-                className="w-11 h-11 rounded-xl flex items-center justify-center border bg-surface border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+                className="flex size-11 cursor-pointer items-center justify-center rounded-md text-ink transition hover:bg-washi-deep disabled:cursor-not-allowed disabled:opacity-40"
             >
-                <ArrowCounterClockwise className="w-4 h-4" weight="bold" />
+                <ArrowCounterClockwise className="size-5" weight="bold" />
             </button>
 
             {/* Redo */}
@@ -72,9 +70,9 @@ export function AnnotatorToolbar({
                 aria-label="Redo"
                 onClick={onRedo}
                 disabled={!canRedo}
-                className="w-11 h-11 rounded-xl flex items-center justify-center border bg-surface border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+                className="flex size-11 cursor-pointer items-center justify-center rounded-md text-ink transition hover:bg-washi-deep disabled:cursor-not-allowed disabled:opacity-40"
             >
-                <ArrowClockwise className="w-4 h-4" weight="bold" />
+                <ArrowClockwise className="size-5" weight="bold" />
             </button>
 
             {/* Zoom In */}
@@ -83,9 +81,9 @@ export function AnnotatorToolbar({
                 title="Zoom in"
                 aria-label="Zoom in"
                 onClick={onZoomIn}
-                className="w-11 h-11 rounded-xl flex items-center justify-center border bg-surface border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition"
+                className="flex size-11 cursor-pointer items-center justify-center rounded-md text-ink transition hover:bg-washi-deep"
             >
-                <MagnifyingGlassPlus className="w-4 h-4" weight="bold" />
+                <MagnifyingGlassPlus className="size-5" weight="bold" />
             </button>
 
             {/* Zoom Out */}
@@ -94,9 +92,9 @@ export function AnnotatorToolbar({
                 title="Zoom out"
                 aria-label="Zoom out"
                 onClick={onZoomOut}
-                className="w-11 h-11 rounded-xl flex items-center justify-center border bg-surface border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer transition"
+                className="flex size-11 cursor-pointer items-center justify-center rounded-md text-ink transition hover:bg-washi-deep"
             >
-                <MagnifyingGlassMinus className="w-4 h-4" weight="bold" />
+                <MagnifyingGlassMinus className="size-5" weight="bold" />
             </button>
         </div>
     );

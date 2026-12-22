@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { JsonToCsvClient } from './client';
 import { JsonToCsvContent } from '@/features/json-to-csv';
 import { ToolGuide } from '@/components/tools/tool-guide';
-import { ToolJsonLd } from '@/components/tools/tool-page';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'JSON to CSV Converter - Free Online Tool',
@@ -20,31 +20,22 @@ export const metadata: Metadata = {
 
 export default function JsonToCsvPage() {
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <ToolJsonLd
-                    slug="json-to-csv"
-                    name={'JSON to CSV Converter'}
-                    category="DeveloperApplication"
-                    features={[
-                        'Flatten nested JSON objects',
-                        'Table Preview Mode',
-                        'Comma, semicolon, tab or pipe delimiter',
-                        'Drag & Drop File Upload',
-                        'Client-side processing (secure)',
-                        'Download CSV',
-                        'Copy to Clipboard',
-                    ]}
-                />
-
-                {/* Feature UI - Interactive Tool */}
-                <JsonToCsvClient />
-
-                {/* Content Section - Explanation & Features */}
-                <div className="mt-8">
-                    <JsonToCsvContent />
-                </div>
-            </div>
+        <ToolPage
+            slug="json-to-csv"
+            name={'JSON to CSV Converter'}
+            category="DeveloperApplication"
+            features={[
+                'Flatten nested JSON objects',
+                'Table Preview Mode',
+                'Comma, semicolon, tab or pipe delimiter',
+                'Drag & Drop File Upload',
+                'Client-side processing (secure)',
+                'Download CSV',
+                'Copy to Clipboard',
+            ]}
+            tool={<JsonToCsvClient />}
+        >
+            <JsonToCsvContent />
             <ToolGuide
                 title="How is JSON turned into CSV rows?"
                 summary="JSON to CSV Converter turns each array item from pasted JSON or a .json file into a row, with columns from every key. A single object becomes one row. It runs in your browser."
@@ -59,6 +50,6 @@ export default function JsonToCsvPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

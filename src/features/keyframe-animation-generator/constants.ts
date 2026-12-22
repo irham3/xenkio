@@ -4,12 +4,12 @@ import { createKeyframe, createProperty } from './lib/animation';
 export const EASING_OPTIONS = [
     { value: 'linear', label: 'Linear' },
     { value: 'ease', label: 'Ease' },
-    { value: 'ease-in', label: 'Ease In' },
-    { value: 'ease-out', label: 'Ease Out' },
-    { value: 'ease-in-out', label: 'Ease In Out' },
-    { value: 'cubic-bezier(0.68,-0.55,0.265,1.55)', label: 'Spring (Bounce)' },
-    { value: 'cubic-bezier(0.25,0.46,0.45,0.94)', label: 'Ease Out Quad' },
-    { value: 'cubic-bezier(0.55,0.055,0.675,0.19)', label: 'Ease In Cubic' },
+    { value: 'ease-in', label: 'Ease in' },
+    { value: 'ease-out', label: 'Ease out' },
+    { value: 'ease-in-out', label: 'Ease in out' },
+    { value: 'cubic-bezier(0.68,-0.55,0.265,1.55)', label: 'Spring (bounce)' },
+    { value: 'cubic-bezier(0.25,0.46,0.45,0.94)', label: 'Ease out quad' },
+    { value: 'cubic-bezier(0.55,0.055,0.675,0.19)', label: 'Ease in cubic' },
     { value: 'steps(5, end)', label: 'Steps (5)' },
 ];
 
@@ -17,7 +17,7 @@ export const DIRECTION_OPTIONS: { value: AnimationDirection; label: string }[] =
     { value: 'normal', label: 'Normal' },
     { value: 'reverse', label: 'Reverse' },
     { value: 'alternate', label: 'Alternate' },
-    { value: 'alternate-reverse', label: 'Alternate Reverse' },
+    { value: 'alternate-reverse', label: 'Alternate reverse' },
 ];
 
 export const FILL_MODE_OPTIONS: { value: AnimationFillMode; label: string }[] = [

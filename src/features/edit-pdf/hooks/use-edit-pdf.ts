@@ -110,7 +110,7 @@ interface RunState {
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 export function useEditPdf() {
-    const { pdf, error, isLoading, load, close } = usePdfFile();
+    const { pdf, error, isLoading, load } = usePdfFile();
     const [history, setHistory] = useState<History<Doc>>(() => createHistory(EMPTY));
     const [selection, setSelection] = useState<string[]>([]);
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -234,11 +234,6 @@ export function useEditPdf() {
     );
 
     const openFile = useCallback((file: File) => load(file, clear), [load, clear]);
-    const reset = useCallback(() => {
-        clear();
-        close();
-    }, [clear, close]);
-
     // ---- items ----
     const add = useCallback(
         (item: EditItem) => {
@@ -965,7 +960,6 @@ export function useEditPdf() {
         undo: () => setHistory(undo),
         redo: () => setHistory(redo),
         openFile,
-        reset,
         addText,
         addShape,
         addFigure,

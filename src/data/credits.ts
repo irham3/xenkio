@@ -2,6 +2,7 @@
  * Everything Xenkio ships or downloads that someone else made. /credits and THIRD_PARTY_NOTICES.md show this
  * list; credits.test.ts keeps both complete. Licences were read on each source's own page or package.
  */
+import { enginePath } from '@/lib/engine-path';
 import { TRANSLATION_MODELS } from '@/features/translator/models';
 import { EMBEDDERS } from '@/features/chat-pdf/models';
 
@@ -458,7 +459,7 @@ const FONTS: Credit[] = [
     {
         name: 'Source Serif 4 (Adobe)',
         licence: 'OFL-1.1',
-        url: '/vendor/cv-fonts/LICENSE-source-serif-4.txt',
+        url: enginePath('/vendor/cv-fonts/LICENSE-source-serif-4.txt'),
     },
     { name: 'JetBrains Mono', licence: 'OFL-1.1', url: gh('JetBrains/JetBrainsMono') },
     {
@@ -487,12 +488,22 @@ const CODE: Credit[] = [
     },
 ];
 
+const PHOTOS: Credit[] = [
+    {
+        name: 'Bruce McCandless Floating Free, NASA',
+        licence: 'Public domain',
+        url: 'https://www.nasa.gov/image-article/astronaut-bruce-mccandless-floating-free/',
+        note: 'The sample photo. The cutout and the photo without the astronaut were made with Xenkio.',
+    },
+];
+
 export const CREDIT_GROUPS: CreditGroup[] = [
     { title: 'Models', entries: MODELS },
     { title: 'Engines', entries: ENGINES },
     { title: 'Libraries', entries: LIBRARIES },
     { title: 'Fonts', entries: FONTS },
     { title: 'Ported code', entries: CODE },
+    { title: 'Photos', entries: PHOTOS },
 ];
 
 export const ARTWORK_NOTE = 'The artwork in public/art and og-image.jpg is original work made for Xenkio.';

@@ -1,11 +1,11 @@
 'use client';
 
-import { MagnifyingGlass, X } from '@phosphor-icons/react';
-import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { ToolIcon } from '@/components/icons/ki';
-import { ScrollReveal } from '@/components/motion/scroll-reveal';
+import { MagnifyingGlass } from '@phosphor-icons/react';
+import { useMemo, useRef, useState } from 'react';
+import { FoldBody } from '@/components/shared/fold';
+import { ToolLink } from '@/components/shared/tool-link';
 import { CategoryNav } from '@/components/tools/category-nav';
+import { FolderArt } from '@/components/ui/folder-art';
 
 export interface CatalogTool {
     slug: string;
@@ -13,122 +13,172 @@ export interface CatalogTool {
     description: string;
     href: string;
     categoryId: string;
+    need: keyof typeof NEEDS;
 }
 
 export interface CatalogCategory {
     id: string;
     name: string;
-    color: string;
+    count: number;
 }
 
-function ToolCard({ tool }: { tool: CatalogTool }) {
+const NEEDS = {
+    nothing: { filter: 'No download', note: undefined },
+    download: { filter: 'Uses a model or engine', note: 'Needs a download' },
+    network: { filter: 'Needs the network', note: 'Needs the network' },
+};
+const FIRST = 9;
+
+function ToolList({ tools }: { tools: CatalogTool[] }) {
     return (
-        <Link
-            href={tool.href}
-            className="note-card flex h-full items-center gap-4 rounded-[0.375rem_1.25rem_1.25rem_1.25rem] border border-gray-200 bg-surface p-4"
-        >
-            <ToolIcon slug={tool.slug} categoryId={tool.categoryId} size={48} />
-            <span className="min-w-0">
-                <span className="block font-semibold text-ink">{tool.title}</span>
-                <span className="line-clamp-2 text-sm text-gray-600">{tool.description}</span>
-            </span>
-        </Link>
+        <ul className="grid grid-cols-1 gap-x-3 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
+            {tools.map((tool) => (
+                <li key={tool.slug}>
+                    <ToolLink tool={tool} note={NEEDS[tool.need].note} />
+                </li>
+            ))}
+        </ul>
     );
 }
 
-function matches(tool: CatalogTool, categoryName: string, query: string) {
-    return [tool.title, tool.description, categoryName].some((text) => text.toLowerCase().includes(query));
-}
+function CategoryShelf({ category, tools }: { category: CatalogCategory; tools: CatalogTool[] }) {
+    const [open, setOpen] = useState(false);
+    const section = useRef<HTMLElement>(null);
+    const rest = tools.slice(FIRST);
+    const restId = `${category.id}-more`;
 
-/** Every tool by category, with a filter that narrows the list to one flat set of matches. */
-export function ToolsCatalog({ categories, tools }: { categories: CatalogCategory[]; tools: CatalogTool[] }) {
-    const [filter, setFilter] = useState('');
-    const query = filter.trim().toLowerCase();
-
-    const found = useMemo(() => {
-        if (!query) return tools;
-        const names = new Map(categories.map((category) => [category.id, category.name]));
-        return tools.filter((tool) => matches(tool, names.get(tool.categoryId) ?? '', query));
-    }, [categories, tools, query]);
+    const toggle = () => {
+        // Folding a long shelf from its end would drop the reader somewhere below it.
+        if (open) section.current?.scrollIntoView({ block: 'start' });
+        setOpen(!open);
+    };
 
     return (
-        <div className="flex flex-col gap-8">
-            <div className="relative max-w-md">
-                <MagnifyingGlass
-                    aria-hidden="true"
-                    weight="bold"
-                    className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-gray-600"
-                />
-                <input
-                    type="search"
-                    value={filter}
-                    onChange={(event) => setFilter(event.target.value)}
-                    aria-label="Filter tools"
-                    placeholder={`Filter ${tools.length} tools by name or task`}
-                    className="min-h-12 w-full rounded-full border border-gray-500 bg-surface pl-11 pr-12 text-ink placeholder:text-gray-600 [&::-webkit-search-cancel-button]:hidden"
-                />
-                {filter && (
+        <section
+            ref={section}
+            id={category.id}
+            aria-labelledby={`${category.id}-title`}
+            className="scroll-mt-48 pb-10 max-lg:scroll-mt-56"
+        >
+            <h2
+                id={`${category.id}-title`}
+                className="flex items-center gap-3 px-3 pb-3 text-2xl font-semibold tracking-tight text-ink"
+            >
+                <FolderArt categoryId={category.id} className="h-8 w-9 shrink-0" />
+                {category.name}
+            </h2>
+            <ToolList tools={tools.slice(0, FIRST)} />
+            {rest.length > 0 && (
+                <>
+                    <FoldBody id={restId} open={open}>
+                        <div className="pt-1">
+                            <ToolList tools={rest} />
+                        </div>
+                    </FoldBody>
                     <button
                         type="button"
-                        onClick={() => setFilter('')}
-                        aria-label="Clear filter"
-                        className="absolute right-1.5 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 hover:text-ink"
+                        aria-expanded={open}
+                        aria-controls={restId}
+                        onClick={toggle}
+                        className="btn-secondary mt-3 ml-3"
                     >
-                        <X aria-hidden="true" className="size-4" />
+                        {open ? 'Show fewer' : `Show ${rest.length} more in ${category.name}`}
                     </button>
-                )}
-            </div>
-
-            {query ? (
-                <section aria-label="Matching tools" className="flex flex-col gap-4">
-                    <p role="status" className="text-sm text-gray-600">
-                        {found.length} of {tools.length} tools match
-                    </p>
-                    {found.length > 0 ? (
-                        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            {found.map((tool) => (
-                                <li key={tool.slug}>
-                                    <ToolCard tool={tool} />
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <p className="rounded-2xl border-2 border-dashed border-gray-300 px-5 py-8 text-gray-600">
-                            No tool matches &quot;{filter.trim()}&quot;. Try a shorter word, such as pdf or image.
-                        </p>
-                    )}
-                </section>
-            ) : (
-                <>
-                    <CategoryNav items={categories} />
-                    <ScrollReveal className="flex flex-col gap-10">
-                        {categories.map((category) => (
-                            <section
-                                key={category.id}
-                                id={category.id}
-                                aria-labelledby={`${category.id}-title`}
-                                className="flex scroll-mt-44 flex-col gap-4"
-                            >
-                                <h2
-                                    id={`${category.id}-title`}
-                                    className="text-2xl font-semibold tracking-tight text-ink"
-                                >
-                                    {category.name}
-                                </h2>
-                                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                                    {tools
-                                        .filter((tool) => tool.categoryId === category.id)
-                                        .map((tool) => (
-                                            <li key={tool.slug} data-reveal="">
-                                                <ToolCard tool={tool} />
-                                            </li>
-                                        ))}
-                                </ul>
-                            </section>
-                        ))}
-                    </ScrollReveal>
                 </>
             )}
+        </section>
+    );
+}
+
+/** Every tool by category, with filters that narrow the page to one flat list of matches. */
+export function ToolsCatalog({ categories, tools }: { categories: CatalogCategory[]; tools: CatalogTool[] }) {
+    const [text, setText] = useState('');
+    const [need, setNeed] = useState<CatalogTool['need'] | ''>('');
+    const input = useRef<HTMLInputElement>(null);
+    const query = text.trim().toLowerCase();
+    const filtering = query !== '' || need !== '';
+
+    const found = useMemo(() => {
+        const names = new Map(categories.map((category) => [category.id, category.name]));
+        const matches = (tool: CatalogTool) =>
+            [tool.title, tool.description, names.get(tool.categoryId) ?? ''].some((value) =>
+                value.toLowerCase().includes(query),
+            );
+        return tools.filter((tool) => (!need || tool.need === need) && (!query || matches(tool)));
+    }, [categories, tools, query, need]);
+
+    const clear = () => {
+        setText('');
+        setNeed('');
+        input.current?.focus();
+    };
+
+    return (
+        <div className="relative mx-auto w-full max-w-[74rem] px-4 sm:px-8">
+            <div className="z-30 sm:sticky sm:top-22 flex flex-wrap items-center gap-3 rounded-2xl bg-surface p-3 shadow-lift sm:p-4">
+                <span className="relative min-w-0 flex-1 basis-60">
+                    <MagnifyingGlass
+                        aria-hidden="true"
+                        weight="bold"
+                        className="pointer-events-none absolute top-4 left-4 size-4 text-gray-600"
+                    />
+                    <input
+                        ref={input}
+                        type="search"
+                        value={text}
+                        onChange={(event) => setText(event.target.value)}
+                        aria-label="Filter tools"
+                        placeholder="Filter by name or task"
+                        className="field min-h-12 pl-11!"
+                    />
+                </span>
+                <select
+                    aria-label="What it needs"
+                    value={need}
+                    onChange={(event) => setNeed(event.target.value as CatalogTool['need'] | '')}
+                    className="field min-h-12 w-auto max-sm:flex-1"
+                >
+                    <option value="">Needs anything</option>
+                    {Object.entries(NEEDS).map(([value, { filter }]) => (
+                        <option key={value} value={value}>
+                            {filter}
+                        </option>
+                    ))}
+                </select>
+                <p role="status" className="min-w-20 text-right font-medium text-ink empty:hidden">
+                    {filtering && `${found.length} ${found.length === 1 ? 'tool' : 'tools'}`}
+                </p>
+            </div>
+
+            <div className="mt-9 grid items-start gap-9 lg:grid-cols-[15rem_minmax(0,1fr)]">
+                <CategoryNav items={categories} hidden={filtering} />
+                {filtering ? (
+                    <section aria-label="Matching tools" className="min-h-[60vh] lg:col-span-2">
+                        {found.length > 0 ? (
+                            <ToolList tools={found} />
+                        ) : (
+                            <div className="flex flex-col items-start gap-4 px-3 py-8">
+                                <p className="text-lg text-ink">
+                                    No tool matches that. Try a shorter word or clear the filters
+                                </p>
+                                <button type="button" onClick={clear} className="btn-primary">
+                                    Clear filters
+                                </button>
+                            </div>
+                        )}
+                    </section>
+                ) : (
+                    <div>
+                        {categories.map((category) => (
+                            <CategoryShelf
+                                key={category.id}
+                                category={category}
+                                tools={tools.filter((tool) => tool.categoryId === category.id)}
+                            />
+                        ))}
+                    </div>
+                )}
+            </div>
         </div>
     );
 }

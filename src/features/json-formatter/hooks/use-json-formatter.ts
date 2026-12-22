@@ -1,119 +1,40 @@
-import { useState, useCallback, useMemo } from 'react';
-import { JsonFormatterOptions, JsonFormatterResult, JsonFormatterStats } from '../types';
+import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import type { JsonFormatterOptions, JsonFormatterResult, JsonFormatterStats, JsonView } from '../types';
 import { formatJson, minifyJson } from '../lib/json-utils';
 
-export function useJsonFormatter() {
-    const [options, setOptions] = useState<JsonFormatterOptions>({
-        json: '',
-        indentType: 'SPACE',
-        indentSize: 2,
-        sortKeys: false,
-    });
+const INITIAL: JsonFormatterOptions = { json: '', indentType: 'SPACE', indentSize: 2, sortKeys: false };
 
-    const [result, setResult] = useState<JsonFormatterResult | null>(null);
-    const [isFormatting, setIsFormatting] = useState(false);
-    const [validationError, setValidationError] = useState<string | null>(null);
+export function useJsonFormatter(view: JsonView) {
+    const [options, setOptions] = useState(INITIAL);
+    // Typing stays smooth on large input: the output catches up when the browser has time.
+    const settled = useDeferredValue(options);
 
     const updateOption = useCallback(<K extends keyof JsonFormatterOptions>(key: K, value: JsonFormatterOptions[K]) => {
         setOptions((prev) => ({ ...prev, [key]: value }));
-        if (key === 'json') {
-            setValidationError(null); // Clear error on text change
-            if (typeof value === 'string' && !value.trim()) setResult(null);
-        }
     }, []);
 
-    const format = useCallback(() => {
-        if (!options.json.trim()) return;
-
-        setIsFormatting(true);
-        const startTime = performance.now();
-        setValidationError(null);
-
+    const result = useMemo((): JsonFormatterResult | null => {
+        const { json, indentType, indentSize, sortKeys } = settled;
+        if (!json.trim()) return null;
         try {
-            const formatted = formatJson(options.json, options.indentType, options.indentSize, options.sortKeys);
-
-            const endTime = performance.now();
-
-            setResult({
-                formatted,
-                isValid: true,
-                executionTime: endTime - startTime,
-            });
-        } catch (error: unknown) {
-            const message = error instanceof Error ? error.message : String(error);
-            setValidationError(message);
-            setResult({
-                formatted: '',
-                isValid: false,
-                error: message,
-            });
-        } finally {
-            setIsFormatting(false);
+            const formatted =
+                view === 'minify' ? minifyJson(json, sortKeys) : formatJson(json, indentType, indentSize, sortKeys);
+            return { formatted, isValid: true };
+        } catch (error) {
+            return { formatted: '', isValid: false, error: error instanceof Error ? error.message : String(error) };
         }
-    }, [options]);
+    }, [settled, view]);
 
-    const minify = useCallback(() => {
-        if (!options.json.trim()) return;
+    const stats = useMemo(
+        (): JsonFormatterStats | null =>
+            result?.isValid
+                ? {
+                      originalSize: new Blob([settled.json]).size,
+                      formattedSize: new Blob([result.formatted]).size,
+                  }
+                : null,
+        [settled.json, result],
+    );
 
-        setIsFormatting(true);
-        const startTime = performance.now();
-        setValidationError(null);
-
-        try {
-            const minified = minifyJson(options.json, options.sortKeys);
-            const endTime = performance.now();
-            setResult({
-                formatted: minified,
-                isValid: true,
-                executionTime: endTime - startTime,
-            });
-        } catch (error: unknown) {
-            const message = error instanceof Error ? error.message : String(error);
-            setValidationError(message);
-            setResult({
-                formatted: '',
-                isValid: false,
-                error: message,
-            });
-        } finally {
-            setIsFormatting(false);
-        }
-    }, [options.json, options.sortKeys]);
-
-    const reset = useCallback(() => {
-        setOptions({
-            json: '',
-            indentType: 'SPACE',
-            indentSize: 2,
-            sortKeys: false,
-        });
-        setResult(null);
-        setValidationError(null);
-    }, []);
-
-    const loadSample = useCallback((sample: string) => {
-        setOptions((prev) => ({ ...prev, json: sample }));
-    }, []);
-
-    const formatted = result?.formatted;
-    const stats: JsonFormatterStats | null = useMemo(() => {
-        if (!options.json || !formatted) return null;
-        return {
-            originalSize: new Blob([options.json]).size,
-            formattedSize: new Blob([formatted]).size,
-        };
-    }, [options.json, formatted]);
-
-    return {
-        options,
-        result,
-        stats,
-        isFormatting,
-        validationError,
-        updateOption,
-        format,
-        minify,
-        reset,
-        loadSample,
-    };
+    return { options, result, stats, updateOption };
 }

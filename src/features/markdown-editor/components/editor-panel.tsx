@@ -1,16 +1,14 @@
 'use client';
 
-import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { CopyButton } from '@/components/shared';
 import React from 'react';
+import { Leaf } from '@/components/tools/spread';
+import { CopyAction } from '@/features/box-shadow/components/css-sheet';
+import { cn } from '@/lib/utils';
 
 interface EditorPanelProps {
     markdown: string;
     onUpdate: (val: string) => void;
     onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
-    formattedChars: string;
     onDownload: () => void;
     heightClass: string;
     textareaRef: React.RefObject<HTMLTextAreaElement | null>;
@@ -21,20 +19,26 @@ export function EditorPanel({
     markdown,
     onUpdate,
     onKeyDown,
-    formattedChars,
     onDownload,
     heightClass,
     textareaRef,
     id,
 }: EditorPanelProps) {
     return (
-        <div className="p-5 flex-1 flex flex-col overflow-hidden">
-            <div className="flex items-baseline justify-between mb-3 shrink-0">
-                <label htmlFor={id} className="text-sm font-semibold text-ink">
-                    Markdown
-                </label>
-                <span className="text-xs text-gray-400 font-medium tabular-nums">{formattedChars} chars</span>
-            </div>
+        <Leaf
+            title="Markdown"
+            htmlFor={id}
+            actions={
+                <>
+                    {markdown.trim() && (
+                        <button type="button" onClick={onDownload} className="link-action">
+                            Download .md
+                        </button>
+                    )}
+                    <CopyAction text={markdown} what="Markdown" />
+                </>
+            }
+        >
             <textarea
                 ref={textareaRef}
                 id={id}
@@ -43,29 +47,8 @@ export function EditorPanel({
                 onKeyDown={onKeyDown}
                 placeholder="Write markdown"
                 spellCheck={false}
-                className={cn(
-                    'w-full p-4 text-[14px] font-mono leading-relaxed bg-surface border border-gray-300 rounded-[0.875rem] focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 focus:bg-surface outline-none transition resize-none placeholder:text-gray-400 overflow-y-auto',
-                    heightClass,
-                )}
+                className={cn('ruled', heightClass)}
             />
-            <div className="flex gap-2 mt-3 shrink-0">
-                <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={onDownload}
-                    disabled={!markdown.trim()}
-                    className="h-11 gap-1.5 text-xs font-medium border-gray-200 hover:bg-gray-100 cursor-pointer"
-                >
-                    <DownloadSimple className="w-3.5 h-3.5" weight="bold" />
-                    Download .md
-                </Button>
-                <CopyButton
-                    value={markdown}
-                    size="sm"
-                    variant="outline"
-                    className="h-11 gap-1.5 text-xs font-medium border-gray-200"
-                />
-            </div>
-        </div>
+        </Leaf>
     );
 }

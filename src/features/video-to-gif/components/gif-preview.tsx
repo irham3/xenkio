@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play, Scissors } from '@phosphor-icons/react/dist/ssr';
+import { Pause, Play } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { readFileDuration } from '../lib/duration';
 import { MAX_CLIP, MIN_CLIP, type GifSettings } from '../lib/convert';
@@ -71,8 +71,8 @@ export function GifPreview({ file, settings, onChange }: GifPreviewProps) {
     };
 
     return (
-        <div className="panel overflow-hidden">
-            <div className="relative aspect-video theme-fixed bg-ink">
+        <div className="space-y-4">
+            <div className="theme-fixed relative aspect-video bg-[#141414] shadow-md">
                 {url && (
                     <video
                         ref={videoRef}
@@ -107,23 +107,23 @@ export function GifPreview({ file, settings, onChange }: GifPreviewProps) {
             </div>
 
             {length !== null && (
-                <div className="border-t border-gray-200 px-4 py-3">
-                    <div className="mb-2 flex items-center gap-2">
-                        <Scissors className="h-3.5 w-3.5 text-gray-500" weight="bold" />
-                        <span className="text-xs font-medium text-gray-600">Trim</span>
-                        <span className="ml-auto font-mono text-xs text-gray-500">
-                            {formatTime(settings.startTime)} – {formatTime(settings.startTime + settings.duration)} /{' '}
-                            {formatTime(length)}
-                        </span>
-                    </div>
-                    <div className="relative h-8 cursor-pointer overflow-hidden rounded-lg bg-gray-100">
+                <div className="space-y-2">
+                    <p className="text-ink">
+                        Keep {formatTime(settings.startTime)} to {formatTime(settings.startTime + settings.duration)}
+                        <span className="text-gray-600"> of {formatTime(length)}</span>
+                    </p>
+                    {/* The whole video as a strip: the yellow part is the GIF */}
+                    <div aria-hidden="true" className="h-10 bg-washi-deep">
                         <div
-                            className="absolute bottom-0 top-0 border-x-2 border-primary-400 bg-primary-100"
+                            className="theme-fixed h-full bg-marker"
                             style={{
-                                left: `${(settings.startTime / length) * 100}%`,
+                                marginLeft: `${(settings.startTime / length) * 100}%`,
                                 width: `${(settings.duration / length) * 100}%`,
                             }}
                         />
+                    </div>
+                    <div className="grid grid-cols-[auto_minmax(0,1fr)_3.5rem] items-center gap-x-4">
+                        <span className="text-ink">Start</span>
                         <Slider
                             aria-label="Clip start time"
                             min={0}
@@ -131,30 +131,24 @@ export function GifPreview({ file, settings, onChange }: GifPreviewProps) {
                             step={0.1}
                             value={[settings.startTime]}
                             onValueChange={([v]) => {
-                                const start = v;
                                 onChange({
-                                    startTime: start,
-                                    duration: Math.max(MIN_CLIP, Math.min(settings.duration, length - start)),
+                                    startTime: v,
+                                    duration: Math.max(MIN_CLIP, Math.min(settings.duration, length - v)),
                                 });
-                                if (videoRef.current) videoRef.current.currentTime = start;
+                                if (videoRef.current) videoRef.current.currentTime = v;
                             }}
                         />
-                    </div>
-                    <div className="mt-2 flex items-center gap-3">
-                        <label id="gif-preview-duration-label" className="text-xs text-gray-600">
-                            Duration:
-                        </label>
+                        <span className="text-right text-gray-600 tabular-nums">{settings.startTime.toFixed(1)} s</span>
+                        <span className="text-ink">Length</span>
                         <Slider
-                            aria-labelledby="gif-preview-duration-label"
+                            aria-label="Clip length"
                             min={MIN_CLIP}
                             max={Math.max(MIN_CLIP, Math.min(MAX_CLIP, length - settings.startTime))}
                             step={0.5}
                             value={[settings.duration]}
                             onValueChange={([v]) => onChange({ duration: v })}
                         />
-                        <span className="w-10 text-right font-mono text-xs text-gray-600">
-                            {settings.duration.toFixed(1)}s
-                        </span>
+                        <span className="text-right text-gray-600 tabular-nums">{settings.duration.toFixed(1)} s</span>
                     </div>
                 </div>
             )}

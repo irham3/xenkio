@@ -6,12 +6,7 @@ const ScreenRuler = dynamic(
     () => import('@/features/screen-ruler/components/screen-ruler').then((mod) => mod.ScreenRuler),
     {
         ssr: false,
-        loading: () => (
-            <div className="flex flex-col items-center justify-center min-h-[420px] gap-4">
-                <div className="animate-spin rounded-full h-10 w-10 border-2 border-gray-200 border-t-primary" />
-                <p className="text-gray-600">Loading screen ruler...</p>
-            </div>
-        ),
+        loading: () => <p className="min-h-[420px] text-gray-600">Loading screen ruler…</p>,
     },
 );
 

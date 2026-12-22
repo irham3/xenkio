@@ -4,7 +4,8 @@ import { DownloadRows } from '@/components/tools/download-rows';
 import { ocrDownloadId } from '@/lib/downloads';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { Plus, Trash } from '@phosphor-icons/react/dist/ssr';
-import { Choice } from '@/components/shared';
+import { Fold } from '@/components/shared/fold';
+import { Choices } from '@/components/tools/spread';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
@@ -50,7 +51,7 @@ export function RedactPanel(props: RedactPanelProps) {
     return (
         <div className="space-y-4">
             <div className="space-y-2" role="status" aria-live="polite">
-                <p className="text-sm text-gray-600">{status(scan, found)}</p>
+                <p className="text-gray-600">{status(scan, found)}</p>
                 {(scan.status === 'running' || scan.status === 'queued') && (
                     <>
                         <Progress value={percent} className="h-2" aria-label="Reading text" aria-valuenow={percent} />
@@ -77,16 +78,16 @@ export function RedactPanel(props: RedactPanelProps) {
                                 onPointerEnter={() => props.onActive(box.id)}
                                 onFocus={() => props.onActive(box.id)}
                                 className={cn(
-                                    'flex min-h-12 items-center gap-3 border-b border-dashed border-gray-200 py-1 last:border-b-0',
+                                    'flex min-h-12 items-center gap-3 border-b border-dashed border-gray-300 py-1 last:border-b-0',
                                     props.active === box.id && 'bg-primary-50',
                                 )}
                             >
                                 <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-between gap-3">
                                     <span className="min-w-0">
-                                        <span className="block text-sm font-medium text-ink">{name}</span>
+                                        <span className="block font-medium text-ink">{name}</span>
                                         {box.found && (
                                             <span
-                                                className="block truncate font-mono text-xs text-gray-600"
+                                                className="block truncate font-mono text-[0.9375rem] text-gray-600"
                                                 title={box.found.text}
                                             >
                                                 {box.found.text}
@@ -124,21 +125,21 @@ export function RedactPanel(props: RedactPanelProps) {
             >
                 {drawing ? 'Stop drawing' : 'Draw a box'}
             </Button>
-            {drawing && <p className="text-xs text-gray-600">Drag on the picture over what should be hidden.</p>}
+            {drawing && (
+                <p className="text-[0.9375rem] text-gray-600">Drag on the picture over what should be hidden.</p>
+            )}
 
-            <details className="border-t border-dashed border-gray-200 pt-2">
-                <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink focus-visible:ring-2 focus-visible:ring-primary">
-                    More options
-                </summary>
-                <div className="space-y-4 pt-2">
-                    <Choice
+            <Fold label="More options">
+                <div className="space-y-4 pb-4">
+                    <Choices
+                        showLegend
                         legend="Hide with"
                         name="redact-style"
-                        options={REDACT_STYLES}
+                        options={REDACT_STYLES.map(([value, label]) => ({ value, label }))}
                         value={style}
                         onChange={props.onStyle}
                     />
-                    <p className="text-xs text-gray-600">
+                    <p className="text-[0.9375rem] text-gray-600">
                         Both overwrite the pixels. The blur is painted from the colours around the box, so the file
                         holds nothing of the text to recover.
                     </p>
@@ -146,12 +147,12 @@ export function RedactPanel(props: RedactPanelProps) {
                         <Plus className="mr-1.5 size-4" weight="bold" aria-hidden />
                         Add a box with the keyboard
                     </Button>
-                    <p className="text-xs text-gray-600">
+                    <p className="text-[0.9375rem] text-gray-600">
                         Drag a box to move it and its corner to resize it. From the keyboard: arrow keys move, Shift
                         resizes, Delete removes.
                     </p>
                 </div>
-            </details>
+            </Fold>
         </div>
     );
 }

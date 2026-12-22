@@ -1,7 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { ArrowClockwise, ArrowsDownUp, Plus } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
-import { StepHeading } from '@/components/tools/step-heading';
 import { cn } from '@/lib/utils';
 import type { useBoard } from '../hooks/use-board';
 import type { useBoardActions } from '../hooks/use-board-actions';
@@ -47,12 +45,11 @@ export function ArrangeSection({
     return (
         <section aria-labelledby="organize-arrange" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <StepHeading step={2}>
-                    <span id="organize-arrange">Arrange pages</span>
-                </StepHeading>
-                <p className="text-sm text-gray-600">
-                    <span className="font-mono text-ink tabular-nums">{pages.length}</span>{' '}
-                    {pages.length === 1 ? 'page' : 'pages'}
+                <h2 id="organize-arrange" className="text-xl font-semibold text-ink">
+                    Arrange pages
+                </h2>
+                <p className="text-gray-700">
+                    <span className="tabular-nums">{pages.length}</span> {pages.length === 1 ? 'page' : 'pages'}
                 </p>
             </div>
 
@@ -71,8 +68,8 @@ export function ArrangeSection({
                 download={download}
             />
 
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Quick actions">
-                <span className="text-sm text-gray-600">Select</span>
+            <div className="flex flex-wrap items-center gap-x-5" role="group" aria-label="Quick actions">
+                <span className="text-gray-700">Select</span>
                 <Chip
                     onClick={() =>
                         select(
@@ -95,35 +92,33 @@ export function ArrangeSection({
                 </Chip>
                 {scanning ? (
                     <Chip onClick={onStopBlankSearch}>
-                        Stop finding blanks{' '}
-                        <span className="font-mono tabular-nums">{Math.round((scan ?? 0) * 100)}%</span>
+                        Stop finding blanks <span className="tabular-nums">{Math.round((scan ?? 0) * 100)}%</span>
                     </Chip>
                 ) : (
                     <Chip onClick={() => void onFindBlank()} disabled={pages.length === 0}>
                         Blank pages
                     </Chip>
                 )}
-                <span aria-hidden="true" className="mx-1 h-6 w-px bg-gray-200" />
                 <Chip onClick={actions.reverse} disabled={pages.length < 2}>
                     <ArrowsDownUp className="size-4" weight="bold" aria-hidden="true" />
                     {selected.size > 1 ? 'Reverse selected' : 'Reverse all'}
                 </Chip>
                 {actions.turned.length > 0 && (
-                    <Chip onClick={actions.fixRotation} tone="accent">
+                    <Chip onClick={actions.fixRotation}>
                         <ArrowClockwise className="size-4" weight="bold" aria-hidden="true" />
                         Turn {pagesWord(actions.turned.length)} upright
                     </Chip>
                 )}
             </div>
 
-            <p role="status" className="min-h-5 text-sm text-gray-600">
+            <p role="status" className="min-h-6 text-gray-600">
                 {board.status}
             </p>
 
             <div
                 className={cn(
-                    'relative min-h-80 rounded-2xl border border-gray-200 bg-washi p-2 sm:p-3',
-                    droppingOnPage && 'border-primary',
+                    'panel relative min-h-80 p-2 sm:p-3',
+                    droppingOnPage && 'outline-2 outline-primary outline-dashed',
                 )}
             >
                 {pages.length > 0 ? (
@@ -151,20 +146,25 @@ export function ArrangeSection({
                         <div className="space-y-3">
                             <p className="text-gray-600">Every page was deleted.</p>
                             <div className="flex justify-center gap-2">
-                                <Button variant="outline" onClick={board.undo} disabled={!board.canUndo}>
+                                <button
+                                    type="button"
+                                    className="btn-secondary"
+                                    onClick={board.undo}
+                                    disabled={!board.canUndo}
+                                >
                                     Undo
-                                </Button>
-                                <Button variant="outline" onClick={onAdd}>
-                                    <Plus className="mr-2 size-4" weight="bold" aria-hidden="true" />
+                                </button>
+                                <button type="button" className="btn-secondary" onClick={onAdd}>
+                                    <Plus className="size-4" weight="bold" aria-hidden="true" />
                                     Add PDF
-                                </Button>
+                                </button>
                             </div>
                         </div>
                     </div>
                 )}
             </div>
 
-            <p className="hidden text-sm text-gray-600 sm:block">
+            <p className="hidden text-[0.9375rem] text-gray-600 sm:block">
                 Click to select, <Key>Shift</Key> or <Key>Ctrl</Key> click to select more. Drag to move, or drop PDFs
                 anywhere on the page to add them. With the keyboard: arrows move between pages, <Key>Space</Key>{' '}
                 selects, <Key>Enter</Key> picks a page up and drops it.
@@ -175,35 +175,15 @@ export function ArrangeSection({
 
 function Key({ children }: { children: string }) {
     return (
-        <kbd className="rounded border border-gray-300 bg-surface px-1.5 py-0.5 font-sans text-xs font-medium text-ink">
+        <kbd className="rounded border border-gray-300 bg-surface px-1.5 py-0.5 font-sans text-sm font-medium text-ink">
             {children}
         </kbd>
     );
 }
 
-function Chip({
-    children,
-    onClick,
-    disabled,
-    tone = 'plain',
-}: {
-    children: ReactNode;
-    onClick: () => void;
-    disabled?: boolean;
-    tone?: 'plain' | 'accent';
-}) {
+function Chip({ children, onClick, disabled }: { children: ReactNode; onClick: () => void; disabled?: boolean }) {
     return (
-        <button
-            type="button"
-            onClick={onClick}
-            disabled={disabled}
-            className={cn(
-                'inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-40',
-                tone === 'accent'
-                    ? 'border-primary bg-primary-50 text-brand hover:bg-primary-100'
-                    : 'border-gray-300 bg-surface text-ink hover:bg-washi-deep',
-            )}
-        >
+        <button type="button" onClick={onClick} disabled={disabled} className="link-action gap-1.5">
             {children}
         </button>
     );

@@ -79,7 +79,7 @@ export function ContextMenu({
                             }}
                         >
                             {entry.label}
-                            {entry.hint && <span className="font-mono text-xs text-gray-500">{entry.hint}</span>}
+                            {entry.hint && <span className="text-sm text-gray-600">{entry.hint}</span>}
                         </button>
                     ),
                 )}

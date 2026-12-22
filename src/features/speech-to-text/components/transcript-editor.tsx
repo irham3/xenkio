@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Copy, DownloadSimple, Trash, Check } from '@phosphor-icons/react/dist/ssr';
+import { Leaf } from '@/components/tools/spread';
 import { toast } from 'sonner';
 import { toSrt, toVtt } from '../lib/subtitles';
 import type { TranscriptChunk } from '../types';
@@ -46,59 +45,57 @@ export function TranscriptEditor({ transcript, onChange, onClear, chunks = [] }:
         }
     };
 
-    return (
-        <div className="panel flex h-full w-full flex-col gap-4 p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold text-ink">Transcript</h2>
-                <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" onClick={handleCopy} disabled={!transcript}>
-                        {copied ? (
-                            <Check className="h-4 w-4 mr-2" weight="bold" />
-                        ) : (
-                            <Copy className="h-4 w-4 mr-2" weight="bold" />
-                        )}
-                        {copied ? 'Copied' : 'Copy'}
-                    </Button>
-                    <Button variant="outline" onClick={() => download(transcript, 'txt')} disabled={!transcript}>
-                        <DownloadSimple className="h-4 w-4 mr-2" weight="bold" />
-                        Export
-                    </Button>
-                    {chunks.length > 0 && (
-                        <Button variant="outline" onClick={() => download(toSrt(chunks), 'srt')}>
-                            <DownloadSimple className="h-4 w-4 mr-2" weight="bold" />
-                            SRT
-                        </Button>
-                    )}
-                    {chunks.length > 0 && (
-                        <Button variant="outline" onClick={() => download(toVtt(chunks), 'vtt')}>
-                            <DownloadSimple className="h-4 w-4 mr-2" weight="bold" />
-                            VTT
-                        </Button>
-                    )}
-                    <Button
-                        variant="ghost"
-                        onClick={handleClear}
-                        disabled={!transcript}
-                        className="text-error-600 hover:bg-error-50 hover:text-error-600"
-                    >
-                        <Trash className="h-4 w-4 mr-2" weight="bold" />
-                        Clear
-                    </Button>
-                </div>
-            </div>
+    const words = transcript.split(/\s+/).filter(Boolean).length;
 
-            <div className="relative flex min-h-[20rem] flex-1 flex-col">
-                <textarea
-                    value={transcript}
-                    onChange={(e) => onChange(e.target.value)}
-                    placeholder="Your transcript appears here..."
-                    aria-label="Transcript"
-                    className="field min-h-[20rem] flex-1 resize-none text-base leading-relaxed"
-                />
-            </div>
-            <div className="text-right text-xs text-gray-600">
-                {transcript.length} characters | {transcript.split(/\s+/).filter(Boolean).length} words
-            </div>
-        </div>
+    return (
+        <Leaf
+            title="Transcript"
+            htmlFor="transcript-text"
+            actions={
+                <>
+                    <button type="button" onClick={handleCopy} disabled={!transcript} className="link-action">
+                        {copied ? 'Copied' : 'Copy'}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => download(transcript, 'txt')}
+                        disabled={!transcript}
+                        className="link-action"
+                    >
+                        Export
+                    </button>
+                    {chunks.length > 0 && (
+                        <>
+                            <button
+                                type="button"
+                                onClick={() => download(toSrt(chunks), 'srt')}
+                                className="link-action"
+                            >
+                                SRT
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => download(toVtt(chunks), 'vtt')}
+                                className="link-action"
+                            >
+                                VTT
+                            </button>
+                        </>
+                    )}
+                    <button type="button" onClick={handleClear} disabled={!transcript} className="link-action">
+                        Clear
+                    </button>
+                </>
+            }
+            foot={`${transcript.length} characters, ${words} words`}
+        >
+            <textarea
+                id="transcript-text"
+                value={transcript}
+                onChange={(e) => onChange(e.target.value)}
+                placeholder="Your transcript appears here…"
+                className="ruled w-full flex-1"
+            />
+        </Leaf>
     );
 }

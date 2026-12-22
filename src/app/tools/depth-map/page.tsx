@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { DepthPhoto } from '@/features/depth-photo/components/depth-photo';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -25,19 +26,14 @@ export default function DepthMapPage() {
             ]}
             tool={<DepthPhoto />}
         >
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] space-y-3 px-4 py-12 text-sm leading-relaxed text-gray-600 sm:px-8">
-                    <h2 className="text-xl font-semibold text-ink">What to expect</h2>
-                    <ul className="max-w-[65ch] list-disc space-y-2 pl-5">
-                        <li>The depth is estimated from one picture: it shows what is nearer, not real distances.</li>
-                        <li>
-                            The 3D effect shifts the pixels of the photo. It cannot show what was hidden behind things.
-                        </li>
-                        <li>A gentle strength looks best. Thin things such as hair and railings can bend.</li>
-                        <li>Photos over 2048 px are reduced first, and the clip is at most 1280 px.</li>
-                    </ul>
-                </div>
-            </section>
+            <GuideSection title="What to expect">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>The depth is estimated from one picture: it shows what is nearer, not real distances.</li>
+                    <li>The 3D effect shifts the pixels of the photo. It cannot show what was hidden behind things.</li>
+                    <li>A gentle strength looks best. Thin things such as hair and railings can bend.</li>
+                    <li>Photos over 2048 px are reduced first, and the clip is at most 1280 px.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

@@ -228,17 +228,3 @@ export const UNIT_CATEGORIES: UnitCategoryData[] = [
         ],
     },
 ];
-
-export const CATEGORY_ICONS: Record<string, { icon: string }> = {
-    length: { icon: 'Ruler' },
-    weight: { icon: 'Weight' },
-    temperature: { icon: 'Thermometer' },
-    volume: { icon: 'Droplet' },
-    area: { icon: 'Square' },
-    speed: { icon: 'Gauge' },
-    pressure: { icon: 'ArrowDown' },
-    energy: { icon: 'Zap' },
-    power: { icon: 'Battery' },
-    data: { icon: 'HardDrive' },
-    time: { icon: 'Clock' },
-};

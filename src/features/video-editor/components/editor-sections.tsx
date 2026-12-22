@@ -1,13 +1,11 @@
 'use client';
 
+import { StartSheet } from '@/components/tools/start-sheet';
+import { VideoEditorScene } from './video-editor-scene';
 import { useId, useMemo, type RefObject } from 'react';
 import type { useDropzone } from '@/lib/file-drop';
-import { ArrowUUpLeft, ArrowUUpRight, UploadSimple } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
+import { ArrowUUpLeft, ArrowUUpRight } from '@phosphor-icons/react/dist/ssr';
 import { Switch } from '@/components/ui/switch';
-import { DriveLinkImport } from '@/components/shared';
-import { StepHeading } from '@/components/tools/step-heading';
-import { cn } from '@/lib/utils';
 import { MIN_CUT } from '../hooks/use-edit-actions';
 import type { useHistory } from '../hooks/use-history';
 import { formatSize } from '../lib/messages';
@@ -30,57 +28,32 @@ const SHORTCUTS: [string, string][] = [
 ];
 
 interface OpenScreenProps {
+    dropzone: ReturnType<typeof useDropzone>;
     opening: boolean;
     openError: string | null;
-    isDragActive: boolean;
-    browse: ReturnType<typeof useDropzone>['open'];
     onFile: (file: File) => void;
 }
 
-/** Shown before a video is open: the drop box, any error and the Drive link import. */
-export function OpenScreen({ opening, openError, isDragActive, browse, onFile }: OpenScreenProps) {
-    const dropzone = (
-        <div
-            className={cn(
-                'dropzone flex cursor-pointer flex-col items-center justify-center gap-4 px-6 py-14 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:py-20',
-                opening && 'pointer-events-none opacity-70',
-                isDragActive && 'border-primary bg-primary-100',
-            )}
-            onClick={opening ? undefined : browse}
-            onKeyDown={(event) => {
-                if (!opening && (event.key === 'Enter' || event.key === ' ')) {
-                    event.preventDefault();
-                    browse();
-                }
-            }}
-            role="button"
-            tabIndex={0}
-            aria-label="Choose a video"
-            aria-disabled={opening}
-        >
-            <UploadSimple className="size-8 text-brand" weight="bold" />
-            <div className="space-y-1">
-                <p className="text-lg font-medium text-ink" role="status">
-                    {opening
-                        ? 'Opening the video'
-                        : isDragActive
-                          ? 'Drop the video here'
-                          : 'Drop a video or click to browse'}
-                </p>
-                <p className="text-sm text-gray-600">MP4, MOV, WebM or MKV. It stays on this device</p>
-            </div>
-        </div>
-    );
-
+/** Shown before a video is open: the start sheet and any error. */
+export function OpenScreen({ dropzone, opening, openError, onFile }: OpenScreenProps) {
     return (
         <div className="space-y-4">
-            {dropzone}
+            <StartSheet
+                dropzone={dropzone}
+                title={opening ? 'Opening the video' : 'Drop a video here'}
+                hint="MP4, MOV, WebM or MKV. It stays on this device"
+                action="Choose a video"
+                inputLabel="Video file"
+                onFiles={([file]) => file && onFile(file)}
+                sample={{ label: 'Try a short sample video', files: ['video'] }}
+                disabled={opening}
+                scene={<VideoEditorScene />}
+            />
             {openError && (
-                <p role="alert" className="text-sm text-red-700">
+                <p role="alert" className="text-[0.9375rem] text-red-700">
                     {openError}
                 </p>
             )}
-            <DriveLinkImport onFile={onFile} />
         </div>
     );
 }
@@ -111,12 +84,18 @@ export function VideoSection({
     browse,
 }: VideoSectionProps) {
     return (
-        <section className="panel space-y-4 p-4 sm:p-6" aria-labelledby="step-video">
+        <section className="space-y-4" aria-labelledby="step-video">
+            <h2 id="step-video" className="sr-only">
+                Video
+            </h2>
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <StepHeading step={1} className="min-w-0">
-                    <span id="step-video">Video</span>
-                </StepHeading>
-                <div className="flex items-center gap-2">
+                <p className="min-w-0 text-gray-600">
+                    <span className="font-medium break-all text-ink">{info.name}</span>
+                    <span className="block tabular-nums">
+                        {formatSize(info.size)}, {info.width}×{info.height}, {formatTime(info.duration)}
+                    </span>
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
                     <IconButton
                         label="Undo"
                         shortcut="Control+Z"
@@ -133,17 +112,11 @@ export function VideoSection({
                     >
                         <ArrowUUpRight weight="bold" className="size-4" />
                     </IconButton>
-                    <Button variant="outline" onClick={browse} disabled={exporting}>
-                        Open another video
-                    </Button>
+                    <button type="button" onClick={browse} disabled={exporting} className="btn-secondary">
+                        Choose another video
+                    </button>
                 </div>
             </div>
-            <p className="truncate text-sm text-gray-600">
-                <span className="font-medium text-ink">{info.name}</span>{' '}
-                <span className="font-mono tabular-nums">
-                    {formatSize(info.size)} · {info.width}×{info.height} · {formatTime(info.duration)}
-                </span>
-            </p>
             <Preview
                 ref={previewRef}
                 src={src}
@@ -189,10 +162,10 @@ export function CutSection({
     };
 
     return (
-        <section className="panel space-y-5 p-4 sm:p-6" aria-labelledby="step-cut">
-            <StepHeading step={2}>
-                <span id="step-cut">Cut</span>
-            </StepHeading>
+        <section className="space-y-5 border-t border-dashed border-gray-300 pt-5" aria-labelledby="step-cut">
+            <h2 id="step-cut" className="text-xl font-semibold text-ink">
+                Cut
+            </h2>
             <Timeline
                 duration={info.duration}
                 start={edit.start}
@@ -207,15 +180,25 @@ export function CutSection({
             <div className="grid gap-3 sm:grid-cols-2">
                 <div className="flex items-end gap-2">
                     <TimeField label="In" value={edit.start} onCommit={(time) => seekAfter(setIn(time), time)} />
-                    <Button variant="outline" onClick={() => setIn(current)} aria-keyshortcuts="I">
+                    <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => setIn(current)}
+                        aria-keyshortcuts="I"
+                    >
                         Set in
-                    </Button>
+                    </button>
                 </div>
                 <div className="flex items-end gap-2">
                     <TimeField label="Out" value={edit.end} onCommit={(time) => seekAfter(setOut(time), time)} />
-                    <Button variant="outline" onClick={() => setOut(current)} aria-keyshortcuts="O">
+                    <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => setOut(current)}
+                        aria-keyshortcuts="O"
+                    >
                         Set out
-                    </Button>
+                    </button>
                 </div>
             </div>
             <CutStatus info={info} edit={edit} onExact={onExact} />
@@ -225,7 +208,7 @@ export function CutSection({
 
 export function ShortcutsHelp() {
     return (
-        <details className="panel hidden p-4 text-sm sm:p-6 md:block">
+        <details className="hidden border-t border-dashed border-gray-300 pt-3 md:block">
             <summary className="min-h-11 cursor-pointer content-center font-medium text-ink">
                 Keyboard shortcuts
             </summary>
@@ -236,7 +219,7 @@ export function ShortcutsHelp() {
                         className="flex justify-between gap-4 border-b border-dashed border-gray-200 py-2 last:border-0"
                     >
                         <dt>
-                            <kbd className="rounded border border-gray-300 bg-washi px-1.5 py-0.5 font-mono text-xs">
+                            <kbd className="rounded border border-gray-300 bg-washi px-1.5 py-0.5 font-mono text-[0.9375rem]">
                                 {keys}
                             </kbd>
                         </dt>
@@ -255,9 +238,9 @@ function CutStatus({ info, edit, onExact }: { info: SourceInfo; edit: Edit; onEx
     const canBeLossless = plan.start !== null || edit.exact;
     const shift = plan.start !== null ? plan.start - edit.start : 0;
     return (
-        <div className="space-y-3 rounded-lg border border-dashed border-gray-300 p-3">
+        <div className="space-y-2">
             {plan.start !== null ? (
-                <p className="text-sm text-ink">
+                <p className="text-[0.9375rem] text-ink">
                     <span className="font-medium">Lossless</span>, nearest keyframe at{' '}
                     <span className="font-mono tabular-nums">{formatTime(plan.start)}</span>
                     {Math.abs(shift) >= 0.05 && (
@@ -269,14 +252,14 @@ function CutStatus({ info, edit, onExact }: { info: SourceInfo; edit: Edit; onEx
                     . Instant, with the original quality.
                 </p>
             ) : (
-                <p className="text-sm text-ink">
+                <p className="text-[0.9375rem] text-ink">
                     <span className="font-medium">Re-encode.</span> <span className="text-gray-600">{plan.reason}</span>
                 </p>
             )}
             {canBeLossless && (
                 <label
                     htmlFor={exactId}
-                    className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm text-gray-600"
+                    className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-[0.9375rem] text-gray-600"
                 >
                     Exact cut (re-encode) for a frame-accurate start
                     <Switch id={exactId} checked={edit.exact} onCheckedChange={onExact} />

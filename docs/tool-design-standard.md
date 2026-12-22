@@ -1,9 +1,9 @@
 # Tool design standard
 
-How a tool page looks. The landing page is the source of truth: tool pages use the same paper, ink, card shape and type rules. This file adds checkable rules on top of [design/tool-pages.md](design/tool-pages.md); where they differ, this file wins. For how a tool behaves, see [tool-ux-standard.md](tool-ux-standard.md).
+How a tool page looks. The landing page is the source of truth: tool pages use the same paper, ink, card shape and type rules. This file adds checkable rules on top of [design/tool-pages.md](design/tool-pages.md); where they differ, that file wins on layout and this one on detail. For how a tool behaves, see [tool-ux-standard.md](tool-ux-standard.md).
 
-1. **Surface.** The page body sits on `washi`. Cards sit on `surface` with `border-gray-200` and `shadow-soft`. No other shadow on tool pages, except `shadow-lift` on one large preview.
-2. **One card shape.** Primary panels use the `panel` utility (asymmetric corner). Inputs, selects and small controls use `rounded-lg`. `rounded-full` is for the main button, filter chips and avatars only.
+1. **Surface.** The tool is one sheet of paper on `washi`; `ToolSurface` draws it with its shadow. No card with its own shadow inside it, except paper objects such as a receipt or a photo print.
+2. **No boxes in boxes.** Group with space, headings and dashed lines. `panel` is a flat tint without a border, at most one per view. Inputs and selects use `field`. `rounded-full` is for buttons, not for tabs.
 3. **One main action.** The main button is the solid ink pill (`btn-primary` or `<Button>`). Secondary actions are a bordered pill (`<Button variant="outline">`) or a text link in `primary-800`. No hand-made blue-filled button (`bg-primary-*`) on a tool page.
 4. **Mono is for data.** Use `font-mono` for file sizes, counts, hex values, code and numeric readouts. Never for labels, badges, headings or button text. No `uppercase` and no letter-spacing on labels.
 5. **Weight.** `font-semibold` on headings and the main button only. Labels and secondary buttons use `font-medium`. Body text is normal weight.
@@ -35,6 +35,8 @@ Nothing big downloads by itself. A model, an engine or a language data set is fe
 An editor that needs dense controls (for example Edit PDF) may break rule 2 or 6. Record the exception and the reason in the audit table below instead of bending the rule.
 
 ## Audit table
+
+The rows below predate the paper sheet of December 2026 and describe the older panels.
 
 Plan 016, step 5. Checked on the staging build, 10 tools, 375 and 1280 px, light and dark, empty state (before a file or input is added). Result states were checked by hand only for Image Compressor and Face Anonymizer.
 

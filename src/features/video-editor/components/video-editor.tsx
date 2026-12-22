@@ -55,12 +55,7 @@ export function VideoEditor() {
         runExport,
     } = useVideoSession(history);
 
-    const {
-        getRootProps,
-        getInputProps,
-        isDragActive,
-        open: browse,
-    } = useDropzone({
+    const dropzone = useDropzone({
         accept: ACCEPT,
         multiple: false,
         // The dropzone box and the buttons open the picker themselves
@@ -71,14 +66,20 @@ export function VideoEditor() {
         onDropRejected: () => toast.error('Choose an MP4, MOV, WebM or MKV video.'),
     });
 
+    const { getRootProps, getInputProps, isDragActive, open: browse } = dropzone;
+
     const update = history.update;
     const { setCut, setIn, setOut, chooseAspect, rotate, onCrop } = useEditActions(info, edit, update);
     const frames = useFrameExport(file, info, edit, current);
     useEditorShortcuts({ info, current, exporting, setIn, setOut, history, previewRef });
 
     return (
-        <div {...getRootProps({ className: 'relative w-full space-y-6 outline-none', role: undefined, tabIndex: -1 })}>
-            <input {...getInputProps()} aria-label="Video file" />
+        // Before a video is open the start sheet takes the drop itself.
+        <div
+            {...(info && file ? getRootProps({ role: undefined, tabIndex: -1 }) : {})}
+            className="relative w-full space-y-6 outline-none"
+        >
+            {info && file && <input {...getInputProps()} aria-label="Video file" />}
             {isDragActive && file && (
                 <div className="pointer-events-none absolute inset-0 z-30 grid place-items-center rounded-3xl border-2 border-dashed border-primary bg-primary-50/90">
                     <p className="text-lg font-medium text-ink">Drop to open this video instead</p>
@@ -87,17 +88,16 @@ export function VideoEditor() {
 
             {!info || !file || !src ? (
                 <OpenScreen
+                    dropzone={dropzone}
                     opening={opening}
                     openError={openError}
-                    isDragActive={isDragActive}
-                    browse={browse}
                     onFile={(next) => void open(next)}
                 />
             ) : (
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem]">
                     <div className="min-w-0 space-y-6">
                         {openError && (
-                            <p role="alert" className="panel p-4 text-sm font-medium text-red-700">
+                            <p role="alert" className="font-medium text-red-700">
                                 {openError}
                             </p>
                         )}
@@ -129,7 +129,7 @@ export function VideoEditor() {
                         <ShortcutsHelp />
                     </div>
 
-                    <div className="space-y-6">
+                    <div className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
                         <AdjustSection
                             info={info}
                             edit={edit}

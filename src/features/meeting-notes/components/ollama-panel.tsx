@@ -36,7 +36,7 @@ export function OllamaPanel({ model, onChange, disabled }: OllamaPanelProps) {
     };
 
     return (
-        <div className="space-y-2 text-sm">
+        <div className="space-y-2">
             <Button variant="outline" size="sm" onClick={connect} disabled={disabled || state.step === 'checking'}>
                 <ArrowsClockwise className="mr-2 size-4" weight="bold" />
                 {state.step === 'checking' ? 'Connecting…' : model ? 'Refresh models' : 'Connect to Ollama'}
@@ -72,7 +72,7 @@ export function OllamaPanel({ model, onChange, disabled }: OllamaPanelProps) {
                 </p>
             )}
             {state.step === 'failed' && (
-                <div role="alert" className="space-y-2 rounded-xl bg-washi-deep p-3 text-gray-700">
+                <div role="alert" className="space-y-2 bg-washi-deep p-3 text-gray-700">
                     <p>
                         Could not reach Ollama. Check that it is installed and allows this site. Quit Ollama, then run:
                     </p>

@@ -2,10 +2,6 @@ import { useState } from 'react';
 import type { Person, SplitItem, Currency } from '../types';
 import { NumberInput } from './number-input';
 import { MAX_PRICE, MAX_QUANTITY, formatMoney, splitEvenly, toMinor } from '../lib/split-math';
-import { Button } from '@/components/ui/button';
-import { Plus, Trash, Users, Check, Money } from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils';
-import { EmptyState } from '@/components/shared';
 
 interface ItemManagerProps {
     people: Person[];
@@ -66,251 +62,149 @@ export function ItemManager({
     };
 
     return (
-        <div className="panel p-5 space-y-6">
-            <div className="flex items-center gap-2 pb-2 border-b border-gray-50">
-                <h3 className="font-semibold text-ink">Items</h3>
-                <span className="ml-auto text-xs font-semibold bg-primary-50 text-primary-600 px-2.5 py-1 rounded-full">
-                    {items.length}
-                </span>
+        <section>
+            <h2 className="text-xl font-semibold text-ink">Items ({items.length})</h2>
+
+            <div className="mt-3 grid grid-cols-[5rem_1fr] items-end gap-3 sm:grid-cols-[minmax(12rem,1fr)_5rem_9rem_auto] min-[54rem]:grid-cols-[5rem_1fr_auto] xl:grid-cols-[1fr_5rem_9rem_auto]">
+                <label className="col-span-2 font-medium text-ink sm:col-span-1 min-[54rem]:col-span-3 xl:col-span-1">
+                    Item name
+                    <input
+                        id="new-item-name"
+                        type="text"
+                        maxLength={80}
+                        placeholder="e.g. Pizza Margarita"
+                        value={newItem.name}
+                        onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
+                        onKeyDown={handleKeyDown}
+                        className="field mt-1 font-normal"
+                    />
+                </label>
+                <label className="font-medium text-ink">
+                    Qty
+                    <input
+                        id="new-item-qty"
+                        type="number"
+                        min="1"
+                        max={MAX_QUANTITY}
+                        placeholder="1"
+                        value={newItem.quantity === 0 ? '' : newItem.quantity}
+                        onChange={(e) =>
+                            setNewItem({
+                                ...newItem,
+                                quantity: Math.min(Math.max(parseInt(e.target.value, 10) || 0, 0), MAX_QUANTITY),
+                            })
+                        }
+                        onKeyDown={handleKeyDown}
+                        className="field mt-1 font-normal"
+                    />
+                </label>
+                <label className="font-medium text-ink">
+                    Price ({currency.symbol})
+                    <input
+                        id="new-item-price"
+                        type="number"
+                        min="0"
+                        max={MAX_PRICE}
+                        step="any"
+                        placeholder="0"
+                        value={newItem.price}
+                        onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
+                        onKeyDown={handleKeyDown}
+                        className="field mt-1 font-normal"
+                    />
+                </label>
+                <button
+                    type="button"
+                    onClick={handleAdd}
+                    disabled={!canAdd}
+                    className="btn-secondary col-span-2 sm:col-span-1"
+                >
+                    Add item
+                </button>
             </div>
+            <p className="mt-2 text-gray-600">The price is for one, multiplied by the quantity</p>
 
-            {/* Quick Add Form */}
-            <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
-                <div className="flex flex-col sm:flex-row gap-3">
-                    <div className="flex-1">
-                        <label htmlFor="new-item-name" className="text-xs font-semibold text-gray-600 mb-1 block">
-                            Item name
-                        </label>
-                        <input
-                            id="new-item-name"
-                            type="text"
-                            maxLength={80}
-                            placeholder="e.g., Pizza Margarita"
-                            value={newItem.name}
-                            onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
-                            onKeyDown={handleKeyDown}
-                            className="field w-full h-10 px-3 text-sm"
-                        />
-                    </div>
-
-                    <div className="w-full sm:w-1/3 flex gap-2">
-                        <div className="w-16">
-                            <label htmlFor="new-item-qty" className="text-xs font-semibold text-gray-600 mb-1 block">
-                                Qty
-                            </label>
+            <ol>
+                {items.map((item, index) => (
+                    <li key={item.id} className="border-t-2 border-dashed border-gray-300 py-3 first:mt-3">
+                        <div className="flex flex-wrap items-center gap-2">
                             <input
-                                id="new-item-qty"
-                                type="number"
-                                min="1"
-                                max={MAX_QUANTITY}
-                                placeholder="1"
-                                value={newItem.quantity === 0 ? '' : newItem.quantity}
-                                onChange={(e) =>
-                                    setNewItem({
-                                        ...newItem,
-                                        quantity: Math.min(
-                                            Math.max(parseInt(e.target.value, 10) || 0, 0),
-                                            MAX_QUANTITY,
-                                        ),
-                                    })
-                                }
-                                onKeyDown={handleKeyDown}
-                                className="field w-full h-10 px-2 text-center text-sm"
+                                aria-label={`Name of item ${index + 1}`}
+                                maxLength={80}
+                                value={item.name}
+                                onChange={(e) => onUpdateItem(item.id, { name: e.target.value })}
+                                className="field min-w-40 flex-1 font-semibold"
                             />
+                            <NumberInput
+                                aria-label={`Quantity of item ${index + 1}`}
+                                value={item.quantity}
+                                min={1}
+                                max={MAX_QUANTITY}
+                                integer
+                                onValueChange={(quantity) => onUpdateItem(item.id, { quantity })}
+                                className="field w-20!"
+                            />
+                            <span aria-hidden="true" className="text-gray-600">
+                                × {currency.symbol}
+                            </span>
+                            <NumberInput
+                                aria-label={`Unit price of item ${index + 1}`}
+                                value={item.price}
+                                max={MAX_PRICE}
+                                placeholder="0"
+                                onValueChange={(price) => onUpdateItem(item.id, { price })}
+                                className="field w-32!"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => onRemoveItem(item.id)}
+                                aria-label={`Remove item ${index + 1}`}
+                                className="link-action"
+                            >
+                                Remove
+                            </button>
                         </div>
-                        <div className="flex-1">
-                            <label htmlFor="new-item-price" className="text-xs font-semibold text-gray-600 mb-1 block">
-                                Price
-                            </label>
-                            <div className="relative">
-                                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">
-                                    {currency.symbol}
-                                </div>
-                                <input
-                                    id="new-item-price"
-                                    type="number"
-                                    min="0"
-                                    max={MAX_PRICE}
-                                    step="any"
-                                    placeholder="0.00"
-                                    value={newItem.price}
-                                    onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
-                                    onKeyDown={handleKeyDown}
-                                    className="field w-full h-10 pl-10 pr-3 text-sm"
-                                />
-                            </div>
-                        </div>
-                    </div>
 
-                    <div className="flex items-end">
-                        <Button
-                            onClick={handleAdd}
-                            disabled={!canAdd}
-                            aria-label="Add Item"
-                            className="w-full sm:w-auto h-10 px-5 rounded-full bg-solid hover:bg-solid-hover text-white shadow-soft"
-                        >
-                            <Plus className="w-4 h-4 sm:mr-1.5" weight="bold" />
-                            <span className="hidden sm:inline">Add item</span>
-                        </Button>
-                    </div>
-                </div>
-                <p className="text-xs text-gray-400 mt-2 flex items-center gap-1.5">
-                    <Money className="w-3.5 h-3.5" weight="bold" />
-                    Unit price, multiplied by quantity
-                </p>
-            </div>
-
-            {/* Item List */}
-            {items.length > 0 ? (
-                <div className="space-y-4">
-                    {items.map((item, index) => (
-                        <div
-                            key={item.id}
-                            className="bg-surface border border-gray-200 rounded-xl overflow-hidden shadow-soft hover:border-gray-300 transition-colors group relative"
-                        >
-                            {/* Item Header (Edit Mode inline essentially) */}
-                            <div className="p-3 bg-gray-50 border-b border-gray-100 flex flex-wrap sm:flex-nowrap items-center gap-3">
-                                <span className="text-xs font-semibold text-gray-400 w-5 text-center">{index + 1}</span>
-
-                                <input
-                                    aria-label={`Name of item ${index + 1}`}
-                                    maxLength={80}
-                                    value={item.name}
-                                    onChange={(e) => onUpdateItem(item.id, { name: e.target.value })}
-                                    className="field flex-1 min-w-[120px] h-8 px-2 text-sm font-semibold"
-                                />
-
-                                <div className="flex items-center gap-1.5 ml-auto">
-                                    <NumberInput
-                                        aria-label={`Quantity of item ${index + 1}`}
-                                        value={item.quantity}
-                                        min={1}
-                                        max={MAX_QUANTITY}
-                                        integer
-                                        onValueChange={(quantity) => onUpdateItem(item.id, { quantity })}
-                                        className="field w-12 h-8 px-1 text-center text-sm font-medium"
-                                    />
-                                    <span className="text-gray-400 text-xs font-semibold mx-1">×</span>
-                                    <div className="relative flex items-center">
-                                        <span className="text-xs font-medium text-gray-600 absolute left-2 top-1/2 -translate-y-1/2 z-10">
-                                            {currency.symbol}
-                                        </span>
-                                        <NumberInput
-                                            aria-label={`Unit price of item ${index + 1}`}
-                                            value={item.price}
-                                            max={MAX_PRICE}
-                                            placeholder="0"
-                                            onValueChange={(price) => onUpdateItem(item.id, { price })}
-                                            className="field w-28 h-8 pl-8 pr-2 text-right text-sm font-semibold"
+                        {people.length === 0 ? (
+                            <p className="mt-2 text-gray-600">Add people to assign this item</p>
+                        ) : (
+                            <div className="mt-1 flex flex-wrap items-center gap-x-5 text-ink">
+                                <span className="text-gray-600">Split among</span>
+                                {people.map((person) => (
+                                    <label key={person.id} className="flex min-h-11 cursor-pointer items-center gap-2">
+                                        <input
+                                            type="checkbox"
+                                            checked={item.splitAmong.includes(person.id)}
+                                            onChange={() => onTogglePerson(item.id, person.id)}
+                                            className="size-[1.125rem] accent-primary"
                                         />
-                                    </div>
-
-                                    <div className="w-px h-5 bg-gray-200 mx-1"></div>
-
-                                    <button
-                                        onClick={() => onRemoveItem(item.id)}
-                                        className="text-gray-400 hover:text-error-600 p-1.5 rounded-md hover:bg-error-50 transition-colors"
-                                        type="button"
-                                        title="Remove item"
-                                        aria-label={`Remove item ${index + 1}`}
-                                    >
-                                        <Trash className="w-4 h-4" weight="bold" />
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* Who pays section */}
-                            <div className="p-3 sm:px-4">
-                                <div className="flex items-center justify-between mb-2.5">
-                                    <p className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
-                                        <Users className="w-3.5 h-3.5" weight="bold" />
-                                        Split among
-                                    </p>
-
-                                    {people.length > 0 && (
-                                        <div className="flex items-center gap-2">
-                                            <button
-                                                type="button"
-                                                onClick={() => onToggleAllPeople(item.id, true)}
-                                                className="text-xs font-semibold text-primary-600 hover:text-primary-700 bg-primary-50 hover:bg-primary-100 px-2 py-0.5 rounded transition-colors"
-                                            >
-                                                All
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => onToggleAllPeople(item.id, false)}
-                                                className="text-xs font-semibold text-gray-600 hover:text-gray-700 bg-gray-100 hover:bg-gray-200 px-2 py-0.5 rounded transition-colors"
-                                            >
-                                                None
-                                            </button>
-                                        </div>
-                                    )}
-                                </div>
-
-                                {people.length === 0 ? (
-                                    <p className="text-xs text-amber-600 bg-amber-50 p-2 rounded border border-amber-100">
-                                        Add people to assign this item
-                                    </p>
+                                        <span className="max-w-40 truncate">{person.name}</span>
+                                    </label>
+                                ))}
+                                <button
+                                    type="button"
+                                    className="link-action"
+                                    onClick={() => onToggleAllPeople(item.id, true)}
+                                >
+                                    All
+                                </button>
+                                <button
+                                    type="button"
+                                    className="link-action"
+                                    onClick={() => onToggleAllPeople(item.id, false)}
+                                >
+                                    None
+                                </button>
+                                {item.splitAmong.length > 0 ? (
+                                    <span className="ml-auto font-medium">{perPersonLabel(item)}</span>
                                 ) : (
-                                    <div className="flex flex-wrap gap-2">
-                                        {people.map((person) => {
-                                            const isSelected = item.splitAmong.includes(person.id);
-                                            return (
-                                                <button
-                                                    key={person.id}
-                                                    type="button"
-                                                    aria-pressed={isSelected}
-                                                    onClick={() => onTogglePerson(item.id, person.id)}
-                                                    className={cn(
-                                                        'flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full border text-sm transition-colors duration-200',
-                                                        isSelected
-                                                            ? 'bg-primary-50 border-primary-200'
-                                                            : 'bg-surface border-gray-200 opacity-60 hover:opacity-100 grayscale hover:grayscale-0',
-                                                    )}
-                                                >
-                                                    <div
-                                                        className={cn(
-                                                            'w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-white transition-colors relative',
-                                                            person.avatarColor,
-                                                        )}
-                                                    >
-                                                        {isSelected ? (
-                                                            <Check className="w-3.5 h-3.5" weight="bold" />
-                                                        ) : (
-                                                            person.name.substring(0, 2).toUpperCase()
-                                                        )}
-                                                    </div>
-                                                    <span
-                                                        className={cn(
-                                                            'font-medium truncate max-w-[80px]',
-                                                            isSelected ? 'text-primary-900' : 'text-gray-600',
-                                                        )}
-                                                    >
-                                                        {person.name}
-                                                    </span>
-                                                </button>
-                                            );
-                                        })}
-
-                                        {item.splitAmong.length > 0 && (
-                                            <div className="ml-auto flex items-center text-xs font-semibold text-gray-600 bg-gray-50 px-3 py-1.5 rounded-full">
-                                                {perPersonLabel(item)}
-                                            </div>
-                                        )}
-                                        {item.splitAmong.length === 0 && (
-                                            <div className="ml-auto flex items-center text-xs font-semibold text-error-600 bg-error-50 px-2 py-1 rounded">
-                                                Unassigned
-                                            </div>
-                                        )}
-                                    </div>
+                                    <span className="ml-auto font-medium text-error-600">Unassigned</span>
                                 )}
                             </div>
-                        </div>
-                    ))}
-                </div>
-            ) : (
-                <EmptyState>No items added yet</EmptyState>
-            )}
-        </div>
+                        )}
+                    </li>
+                ))}
+            </ol>
+        </section>
     );
 }

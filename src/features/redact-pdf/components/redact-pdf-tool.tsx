@@ -3,18 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import { MotionConfig } from 'motion/react';
-import { FilePdf, Plus, SpinnerGap, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { DriveLinkImport } from '@/components/shared';
-import { StepHeading } from '@/components/tools/step-heading';
-import { cn } from '@/lib/utils';
+import { Fold } from '@/components/shared/fold';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { useRedactPdf } from '../hooks/use-redact-pdf';
 import { useWindowDrop } from '@/hooks/use-window-drop';
 import type { BoxColor, Method, Quality } from '../types';
 import { ExportPanel } from './export-panel';
 import { FindPanel } from './find-panel';
 import { PageView } from './page-view';
+import { RedactScene } from './redact-scene';
 import { ReviewPanel } from './review-panel';
 
 const isTyping = (target: EventTarget | null) =>
@@ -22,8 +20,8 @@ const isTyping = (target: EventTarget | null) =>
 
 function WhatItDoes() {
     return (
-        <div className="space-y-2 text-sm text-gray-700">
-            <h2 className="font-medium text-ink">What redaction does here</h2>
+        <div className="max-w-[70ch] space-y-3 text-gray-700">
+            <h2 className="text-xl font-semibold text-ink">What redaction does here</h2>
             <p>
                 The text, pictures and drawings under each box are cut out of the file, not just covered, and the rest
                 of the page stays selectable. Document details, bookmarks, attachments and scripts are removed too, and
@@ -39,13 +37,13 @@ function WhatItDoes() {
 
 export default function RedactPdfTool() {
     const api = useRedactPdf();
-    const { doc, loading, loadError, open, close, boxes, undo, redo } = api;
+    const { doc, loading, loadError, open, boxes, undo, redo } = api;
     const [method, setMethod] = useState<Method>('remove');
     const [quality, setQuality] = useState<Quality>('200');
     const [color, setColor] = useState<BoxColor>('black');
     const [announcement, setAnnouncement] = useState('');
-    // Opening another file or closing this one waits for a yes while there are boxes to lose.
-    const [pending, setPending] = useState<{ file: File | null } | null>(null);
+    // Opening another file waits for a yes while there are boxes to lose.
+    const [pending, setPending] = useState<File | null>(null);
     const pageRef = useRef<HTMLDivElement>(null);
     const keepRef = useRef<HTMLButtonElement>(null);
 
@@ -67,14 +65,14 @@ export default function RedactPdfTool() {
                 toast.error('Choose one PDF file. Other file types cannot be redacted here.');
                 return;
             }
-            if (doc && boxes.length > 0) setPending({ file });
+            if (doc && boxes.length > 0) setPending(file);
             else void open(file);
         },
         [doc, boxes.length, open],
     );
 
     // The picker comes from react-dropzone; drops are taken anywhere in the window instead.
-    const { getInputProps, open: browse } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         accept: { 'application/pdf': ['.pdf'] },
         multiple: false,
@@ -112,7 +110,6 @@ export default function RedactPdfTool() {
     return (
         <MotionConfig reducedMotion="user">
             <div className="relative">
-                <input {...getInputProps()} aria-label="Choose a PDF to redact" />
                 <p className="sr-only" aria-live="polite">
                     {announcement}
                 </p>
@@ -124,111 +121,81 @@ export default function RedactPdfTool() {
                 )}
 
                 {!doc ? (
-                    <div className="mx-auto max-w-3xl space-y-4">
-                        <StepHeading step={1}>Choose a PDF</StepHeading>
-                        <div
-                            className={cn(
-                                'dropzone cursor-pointer px-6 py-12',
-                                isDragActive && 'border-primary bg-primary-50',
-                            )}
-                            onClick={browse}
-                        >
-                            <div className="flex flex-col items-center gap-4 text-center">
-                                <UploadSimple className="size-10 text-brand" weight="bold" aria-hidden="true" />
-                                <p className="text-lg font-semibold text-ink">
-                                    {loading ? 'Opening the PDF…' : 'Choose the PDF to redact'}
-                                </p>
-                                <p className="text-sm text-gray-600 pointer-coarse:hidden">
-                                    Or drop it anywhere on this page
-                                </p>
-                                <Button
-                                    size="lg"
-                                    type="button"
-                                    disabled={loading}
-                                    onClick={(event) => {
-                                        event.stopPropagation();
-                                        browse();
-                                    }}
-                                >
-                                    {loading ? (
-                                        <SpinnerGap
-                                            className="mr-2 size-4 animate-spin"
-                                            weight="bold"
-                                            aria-hidden="true"
-                                        />
-                                    ) : (
-                                        <Plus className="mr-2 size-4" weight="bold" aria-hidden="true" />
-                                    )}
-                                    Choose PDF
-                                </Button>
-                            </div>
-                        </div>
+                    <div className="space-y-4">
+                        <StartSheet
+                            dropzone={dropzone}
+                            title="Drop a PDF here"
+                            hint="Mark words or areas and they are cut out of the file"
+                            action={loading ? 'Opening the PDF' : 'Choose a PDF'}
+                            disabled={loading}
+                            inputLabel="Choose a PDF to redact"
+                            onFiles={onDrop}
+                            sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                            scene={<RedactScene />}
+                        />
                         {loadError && (
-                            <p role="alert" className="text-sm text-error-700">
+                            <p role="alert" className="text-error-600">
                                 {loadError}
                             </p>
                         )}
-                        <DriveLinkImport onFile={(file) => void open(file)} disabled={loading} />
-                        <div className="panel p-4 sm:p-5">
+                        <div className="mt-10 border-t border-dashed border-gray-300 pt-8">
                             <WhatItDoes />
                         </div>
                     </div>
                 ) : (
                     <div className="space-y-4">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                            <p className="flex min-w-0 items-center gap-2 text-sm text-gray-700">
-                                <FilePdf className="size-5 shrink-0 text-gray-600" weight="bold" aria-hidden="true" />
-                                <span className="truncate font-medium text-ink" title={doc.name}>
-                                    {doc.name}
-                                </span>
-                                <span className="shrink-0 font-mono text-gray-600">
-                                    {doc.pages.length} {doc.pages.length === 1 ? 'page' : 'pages'}
-                                </span>
-                            </p>
-                            <Button variant="outline" onClick={browse} disabled={api.busy}>
-                                Open another PDF
-                            </Button>
-                        </div>
+                        <p className="break-words text-ink">
+                            <span className="text-xl font-semibold">{doc.name}</span>{' '}
+                            <span className="text-gray-600">
+                                {doc.pages.length} {doc.pages.length === 1 ? 'page' : 'pages'}
+                            </span>
+                        </p>
 
                         {pending && (
                             <div role="alert" className="panel flex flex-wrap items-center justify-between gap-3 p-4">
-                                <p className="text-sm text-ink">
-                                    {pending.file ? `Open ${pending.file.name}?` : 'Close this PDF?'} The {boxes.length}{' '}
-                                    {boxes.length === 1 ? 'box' : 'boxes'} on {doc.name} will be lost.
+                                <p className="text-ink">
+                                    Open {pending.name}? The {boxes.length} {boxes.length === 1 ? 'box' : 'boxes'} on{' '}
+                                    {doc.name} will be lost.
                                 </p>
                                 <div className="flex gap-2">
-                                    <Button
+                                    <button
+                                        type="button"
+                                        className="btn-secondary"
                                         onClick={() => {
-                                            if (pending.file) void open(pending.file);
-                                            else close();
+                                            void open(pending);
                                             setPending(null);
                                         }}
                                     >
-                                        {pending.file ? 'Open it' : 'Close it'}
-                                    </Button>
-                                    <Button ref={keepRef} variant="outline" onClick={() => setPending(null)}>
+                                        Open it
+                                    </button>
+                                    <button
+                                        ref={keepRef}
+                                        type="button"
+                                        className="btn-secondary"
+                                        onClick={() => setPending(null)}
+                                    >
                                         Keep working
-                                    </Button>
+                                    </button>
                                 </div>
                             </div>
                         )}
                         {loadError && (
-                            <p role="alert" className="text-sm text-error-700">
+                            <p role="alert" className="text-error-600">
                                 {loadError}
                             </p>
                         )}
 
-                        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
-                            <div className="lg:col-start-2 lg:row-start-1">
+                        <div className="grid grid-cols-1 items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_22rem]">
+                            <div className="min-[54rem]:col-start-2 min-[54rem]:row-start-1">
                                 <FindPanel api={api} onFound={announce} />
                             </div>
                             <div
                                 ref={pageRef}
-                                className="scroll-mt-24 lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+                                className="min-w-0 scroll-mt-24 min-[54rem]:sticky min-[54rem]:top-24 min-[54rem]:col-start-1 min-[54rem]:row-span-2 min-[54rem]:row-start-1"
                             >
                                 <PageView api={api} color={color} onAnnounce={announce} />
                             </div>
-                            <div className="space-y-4 lg:col-start-2 lg:row-start-2">
+                            <div className="space-y-5 min-[54rem]:col-start-2 min-[54rem]:row-start-2">
                                 <ReviewPanel api={api} onGoTo={goTo} />
                                 <ExportPanel
                                     api={api}
@@ -239,25 +206,12 @@ export default function RedactPdfTool() {
                                     color={color}
                                     onColor={setColor}
                                 />
-                                <details className="panel p-4 sm:p-5">
-                                    <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink">
-                                        What redaction does and does not cover
-                                    </summary>
-                                    <div className="pt-2">
+                                <Fold label="What redaction does and does not cover">
+                                    <div className="pb-4">
                                         <WhatItDoes />
                                     </div>
-                                </details>
-                                <Button
-                                    variant="ghost"
-                                    className="w-full"
-                                    onClick={() => {
-                                        if (boxes.length > 0) setPending({ file: null });
-                                        else close();
-                                    }}
-                                    disabled={api.busy}
-                                >
-                                    Close this PDF
-                                </Button>
+                                </Fold>
+                                <AddFiles dropzone={dropzone} label="Choose another PDF" disabled={api.busy} />
                             </div>
                         </div>
                     </div>

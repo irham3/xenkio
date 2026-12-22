@@ -1,6 +1,5 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
 import type { BusyState } from '../hooks/use-audio-editor';
 
 /** Progress of slow work with a way to stop it. */
@@ -8,14 +7,14 @@ export function BusyBar({ busy, onCancel }: { busy: BusyState; onCancel: () => v
     const percent = busy.progress === null ? null : Math.round(busy.progress * 100);
     const label = busy.engineLoading ? 'Starting the audio engine' : busy.label;
     return (
-        <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-surface p-3">
+        <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1 space-y-2">
-                <div className="flex items-center justify-between gap-3 text-sm">
+                <div className="flex items-center justify-between gap-3">
                     <span className="truncate text-ink" role="status">
                         {label}
                     </span>
                     {percent !== null && !busy.engineLoading && (
-                        <span className="font-mono text-xs tabular-nums text-gray-600">{percent}%</span>
+                        <span className="tabular-nums text-gray-600">{percent}%</span>
                     )}
                 </div>
                 <div
@@ -36,9 +35,9 @@ export function BusyBar({ busy, onCancel }: { busy: BusyState; onCancel: () => v
                     />
                 </div>
             </div>
-            <Button type="button" variant="outline" onClick={onCancel}>
+            <button type="button" className="btn-secondary" onClick={onCancel}>
                 Cancel
-            </Button>
+            </button>
         </div>
     );
 }

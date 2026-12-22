@@ -43,7 +43,6 @@ export interface UseDateCalculatorReturn {
     addSubtractResult: DateAddSubtractResult | null;
     addSubtractError: string | null;
 
-    resetAll: () => void;
     setToday: (target: 'start' | 'end' | 'base') => void;
 }
 
@@ -79,9 +78,11 @@ export function useDateCalculator(): UseDateCalculatorReturn {
     const [mode, setMode] = useState<DateCalculatorMode>('difference');
     const today = useSyncExternalStore(subscribe, getTodayString, getServerToday);
 
-    // Difference mode state
-    const [startDateStr, setStartDateStr] = useState('');
-    const [endDateStr, setEndDateStr] = useState('');
+    // Difference mode state; until something is picked it shows this year so far
+    const [customStart, setStartDateStr] = useState<string | null>(null);
+    const [customEnd, setEndDateStr] = useState<string | null>(null);
+    const startDateStr = customStart ?? (today && `${today.slice(0, 4)}-01-01`);
+    const endDateStr = customEnd ?? today;
     const [includeEnd, setIncludeEnd] = useState(false);
 
     // Add/Subtract mode state; a null base date means "follow today"
@@ -111,16 +112,6 @@ export function useDateCalculator(): UseDateCalculatorReturn {
         [baseDateStr, amount, unit, operation],
     );
 
-    const resetAll = useCallback(() => {
-        setStartDateStr('');
-        setEndDateStr('');
-        setIncludeEnd(false);
-        setCustomBase(null);
-        setAmount('30');
-        setUnit('days');
-        setOperation('add');
-    }, []);
-
     const setToday = useCallback((target: 'start' | 'end' | 'base') => {
         const setters = { start: setStartDateStr, end: setEndDateStr, base: setCustomBase };
         setters[target](getTodayString());
@@ -149,7 +140,6 @@ export function useDateCalculator(): UseDateCalculatorReturn {
         setOperation,
         addSubtractResult,
         addSubtractError,
-        resetAll,
         setToday,
     };
 }

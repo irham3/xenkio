@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play } from '@phosphor-icons/react/dist/ssr';
-import { Choice } from '@/components/shared';
-import { Button } from '@/components/ui/button';
+import { Choices } from '@/components/tools/spread';
 import { Slider } from '@/components/ui/slider';
+import { Tape } from '@/features/audio-editor/components/tape';
 import { formatMediaDuration } from '@/features/music-remover/lib/trim';
 import { LayerPlayer } from '../lib/player';
 import type { Separation } from '../types';
@@ -113,20 +113,24 @@ export function MixPlayer({ separation, video, gains }: MixPlayerProps) {
                     src={url}
                     muted
                     playsInline
-                    className="max-h-80 w-full rounded-lg bg-black"
+                    className="theme-fixed max-h-[28rem] w-full bg-[#141414] shadow-md"
                     aria-label="Video preview, without its own sound"
                 />
             )}
+            <Tape channels={separation.original} />
             <div className="flex items-center gap-3">
-                <Button
+                <button
                     type="button"
-                    size="icon"
-                    className="size-11 shrink-0"
+                    className="btn-secondary size-11 shrink-0 px-0"
                     aria-label={playing ? 'Pause' : 'Play'}
                     onClick={() => void toggle()}
                 >
-                    {playing ? <Pause weight="fill" aria-hidden /> : <Play weight="fill" aria-hidden />}
-                </Button>
+                    {playing ? (
+                        <Pause className="size-4" weight="bold" aria-hidden />
+                    ) : (
+                        <Play className="size-4" weight="bold" aria-hidden />
+                    )}
+                </button>
                 <Slider
                     aria-label="Position"
                     className="py-3"
@@ -136,23 +140,24 @@ export function MixPlayer({ separation, video, gains }: MixPlayerProps) {
                     value={[Math.round(position * 10)]}
                     onValueChange={([value]) => seek(value / 10)}
                 />
-                <span className="shrink-0 font-mono text-xs tabular-nums text-gray-600">
+                <span className="shrink-0 tabular-nums text-gray-600">
                     {formatMediaDuration(position)} /{' '}
                     {formatMediaDuration(separation.original[0].length / separation.sampleRate)}
                 </span>
             </div>
-            <Choice
+            <Choices
                 legend="Listen to"
+                showLegend
                 name="eraser-listen"
                 options={[
-                    ['mix', 'Your mix'],
-                    ['original', 'Original'],
+                    { value: 'mix', label: 'Your mix' },
+                    { value: 'original', label: 'Original' },
                 ]}
                 value={listen}
                 onChange={setListen}
             />
             {problem && (
-                <p role="alert" className="text-sm text-red-700">
+                <p role="alert" className="text-red-700">
                     {problem}
                 </p>
             )}

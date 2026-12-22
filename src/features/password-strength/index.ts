@@ -1,4 +1,3 @@
-export * from './components/strength-visualization';
-export * from './components/analysis-grid';
+export * from './components/verdict';
 export * from './hooks/use-password-strength';
 export * from './lib/password-utils';

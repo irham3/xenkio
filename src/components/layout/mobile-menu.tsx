@@ -4,12 +4,13 @@ import { GithubLogo } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import Link from 'next/link';
 import type { ComponentProps } from 'react';
-import { CATEGORY_COLORS } from '@/components/icons/ki';
 import { ThemePicker } from '@/components/layout/theme-picker';
+import { FolderArt } from '@/components/ui/folder-art';
 import { CATEGORIES } from '@/data/categories';
 import { REPO_URL } from '@/data/site';
 import { SHORT_NAMES } from '@/data/tool-groups';
 import { FeedbackDialog } from '@/features/feedback/components/feedback-dialog';
+import { openModelsDrawer } from '@/lib/models-drawer';
 
 const ROW =
     'flex min-h-12 w-full items-center gap-2 border-t border-dashed border-gray-200 px-1 font-semibold text-ink';
@@ -35,17 +36,22 @@ export function MobileMenu({ id, open, panelProps, close }: MobileMenuProps) {
                 animate={{ opacity: open ? 1 : 0, y: open ? 0 : 16 }}
                 className="mx-auto max-w-xl"
             >
-                <h2 className="tape-rule mb-4 text-[0.9375rem]">Categories</h2>
-                <ul className="mb-6 grid grid-cols-2 gap-x-2 gap-y-4">
+                <h2 className="mb-2 font-semibold text-gray-600">Folders</h2>
+                <ul className="mb-5 grid grid-cols-2 gap-1">
                     {CATEGORIES.map((category) => (
                         <li key={category.id}>
                             <Link
                                 href={`/tools#${category.id}`}
                                 onClick={close}
-                                style={{ background: CATEGORY_COLORS[category.id] }}
-                                className="folder-tile block px-3 py-4 font-bold text-white"
+                                className="folder-link flex min-h-16 items-center gap-2.5 rounded-xl px-2 py-1.5 active:bg-washi-deep"
                             >
-                                {SHORT_NAMES[category.id] ?? category.name}
+                                <FolderArt categoryId={category.id} className="h-10 w-11 shrink-0" />
+                                <span className="min-w-0">
+                                    <span className="block leading-tight font-medium">
+                                        {SHORT_NAMES[category.id] ?? category.name}
+                                    </span>
+                                    <span className="block text-sm text-gray-600">{category.toolCount} tools</span>
+                                </span>
                             </Link>
                         </li>
                     ))}
@@ -56,6 +62,16 @@ export function MobileMenu({ id, open, panelProps, close }: MobileMenuProps) {
                 <Link href="/how-it-works" onClick={close} className={ROW}>
                     How it works
                 </Link>
+                <button
+                    type="button"
+                    onClick={() => {
+                        close();
+                        openModelsDrawer();
+                    }}
+                    className={ROW}
+                >
+                    Models on this device
+                </button>
                 <Link href="/tools" onClick={close} className={ROW}>
                     All tools
                 </Link>

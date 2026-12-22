@@ -1,14 +1,19 @@
 'use client';
 
 import { useState } from 'react';
+import { Choices, ErrorSlip, Leaf, Spread } from '@/components/tools/spread';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { Textarea } from '@/components/ui/textarea';
 import { formatDownloadSize } from '@/lib/downloads/format';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { TOKENIZERS, tokenizerDownloadId } from '../tokenizers';
 import { useTokenCount } from '../use-token-count';
 
-const SHADES = ['bg-primary-100', 'bg-gray-200'];
+// Neighbouring tokens take turns, so each one can be told apart.
+const SHADES = ['bg-marker text-[#0a1a2a]', 'bg-washi-deep text-ink'];
+
+const OPTIONS = TOKENIZERS.map((entry) => ({ value: entry.id, label: entry.name }));
+
+const SAMPLE = 'Tokenizers split unfamiliar words like antidisestablishmentarianism into pieces.';
 
 export function TokenCounterTool() {
     const [text, setText] = useState('');
@@ -19,101 +24,79 @@ export function TokenCounterTool() {
     const { result, counting } = useTokenCount(text, tokenizer, ready);
 
     const tokens = !text ? 0 : result && !result.error ? result.count : null;
-    const stats = [
-        ['Tokens', tokens === null ? '…' : tokens.toLocaleString('en-US')],
-        ['Characters', Array.from(text).length.toLocaleString('en-US')],
-        ['Words', text.split(/\s+/).filter(Boolean).length.toLocaleString('en-US')],
-    ];
+    const characters = Array.from(text).length.toLocaleString('en-US');
+    const words = text.split(/\s+/).filter(Boolean).length.toLocaleString('en-US');
     const shown = result?.segments.reduce((sum, segment) => sum + segment.tokens, 0) ?? 0;
+    const bytes =
+        tokenizer.kind === 'tiktoken' ? tokenizer.bytes : tokenizer.files.reduce((sum, [, size]) => sum + size, 0);
 
     return (
-        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-            <div className="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
-                <div className="panel space-y-4 p-5">
-                    <fieldset className="space-y-2">
-                        <legend className="mb-1.5 text-sm font-medium text-ink">Tokenizer</legend>
-                        {TOKENIZERS.map((entry) => (
-                            <label
-                                key={entry.id}
-                                className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-gray-300 bg-surface p-3 text-sm has-[:checked]:border-ink"
-                            >
-                                <input
-                                    type="radio"
-                                    name="tokenizer"
-                                    className="mt-0.5"
-                                    checked={id === entry.id}
-                                    onChange={() => setId(entry.id)}
-                                />
-                                <span>
-                                    <span className="block font-medium text-ink">{entry.name}</span>
-                                    <span className="block text-gray-600">{entry.detail}</span>
-                                    <span className="block text-gray-600">
-                                        {formatDownloadSize(
-                                            entry.kind === 'tiktoken'
-                                                ? entry.bytes
-                                                : entry.files.reduce((sum, [, bytes]) => sum + bytes, 0),
-                                        )}
-                                        , {entry.licence}
-                                    </span>
-                                </span>
-                            </label>
+        <Spread toolbar={<Choices legend="Tokenizer" name="tokenizer" value={id} options={OPTIONS} onChange={setId} />}>
+            <Leaf
+                title="Your text"
+                htmlFor="token-input"
+                actions={
+                    !text && (
+                        <button type="button" onClick={() => setText(SAMPLE)} className="link-action">
+                            Use the sample
+                        </button>
+                    )
+                }
+                foot={`${tokenizer.detail}. ${formatDownloadSize(bytes)}, ${tokenizer.licence}`}
+            >
+                {tokenizer.kind === 'hub' && <DownloadRows ids={[tokenizerDownloadId(tokenizer.id)]} />}
+                <textarea
+                    id="token-input"
+                    aria-label="Text to count"
+                    value={text}
+                    onChange={(event) => setText(event.target.value)}
+                    placeholder="Type or paste your text"
+                    spellCheck={false}
+                    className="ruled"
+                />
+            </Leaf>
+            <Leaf
+                title="Tokens in your text"
+                foot={
+                    result &&
+                    !result.error &&
+                    result.count > shown &&
+                    `Showing the first ${shown.toLocaleString('en-US')} tokens. The count covers all of them.`
+                }
+            >
+                <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-3">
+                    <span className="text-6xl leading-none font-semibold tracking-tight text-ink tabular-nums">
+                        {tokens === null ? '…' : tokens.toLocaleString('en-US')}
+                    </span>
+                    <span className="text-xl text-ink">{tokens === 1 ? 'token' : 'tokens'}</span>
+                    <span className="text-gray-600">
+                        from {words} words, {characters} characters
+                    </span>
+                </p>
+                {result?.error ? (
+                    <ErrorSlip>{result.error}</ErrorSlip>
+                ) : !text || !result ? (
+                    <p className="text-gray-600">
+                        {!ready
+                            ? 'Download this tokenizer to count with it'
+                            : counting
+                              ? 'Counting'
+                              : 'Each token is shaded here'}
+                    </p>
+                ) : (
+                    <div
+                        tabIndex={0}
+                        aria-label="Shaded tokens"
+                        className="max-h-96 overflow-auto font-mono leading-8 break-words whitespace-pre-wrap"
+                    >
+                        {result.segments.map((segment, index) => (
+                            <span key={index} className={`py-1 ${SHADES[index % SHADES.length]}`}>
+                                {segment.text}
+                            </span>
                         ))}
-                    </fieldset>
-                    {tokenizer.kind === 'hub' && <DownloadRows ids={[tokenizerDownloadId(tokenizer.id)]} />}
-                </div>
-
-                <div className="flex min-w-0 flex-col gap-4">
-                    <div className="panel p-4">
-                        <Textarea
-                            aria-label="Text to count"
-                            value={text}
-                            onChange={(event) => setText(event.target.value)}
-                            placeholder="Type or paste your text here..."
-                            spellCheck={false}
-                            className="field h-56 resize-y text-base"
-                        />
                     </div>
-
-                    <dl className="panel grid grid-cols-3 divide-x divide-gray-200" aria-live="polite">
-                        {stats.map(([label, value]) => (
-                            <div key={label} className="p-4 text-center">
-                                <dt className="text-sm text-gray-600">{label}</dt>
-                                <dd className="text-2xl font-semibold tabular-nums text-ink">{value}</dd>
-                            </div>
-                        ))}
-                    </dl>
-
-                    <section className="panel p-4" aria-label="Tokens in your text">
-                        <h2 className="mb-2 font-semibold text-ink">Tokens in your text</h2>
-                        {result?.error ? (
-                            <p role="alert" className="text-sm text-error-600">
-                                {result.error}
-                            </p>
-                        ) : !text || !result ? (
-                            <p className="text-sm text-gray-600">
-                                {!ready
-                                    ? 'Download this tokenizer to count with it.'
-                                    : counting
-                                      ? 'Counting...'
-                                      : 'Each token is shaded here.'}
-                            </p>
-                        ) : (
-                            <div className="max-h-96 overflow-auto whitespace-pre-wrap break-words font-mono text-sm leading-7 text-ink">
-                                {result.segments.map((segment, index) => (
-                                    <span key={index} className={SHADES[index % SHADES.length]}>
-                                        {segment.text}
-                                    </span>
-                                ))}
-                            </div>
-                        )}
-                        {result && result.count > shown && !result.error && (
-                            <p className="mt-2 text-sm text-gray-600">
-                                Showing the first {shown.toLocaleString('en-US')} tokens. The count covers all of them.
-                            </p>
-                        )}
-                    </section>
-                </div>
-            </div>
-        </div>
+                )}
+            </Leaf>
+        </Spread>
     );
 }

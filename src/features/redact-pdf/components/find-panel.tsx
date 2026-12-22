@@ -4,11 +4,9 @@ import { useId, useState, type FormEvent } from 'react';
 import { MagnifyingGlass, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { Button } from '@/components/ui/button';
 import { ocrDownloadId } from '@/lib/downloads';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { Progress } from '@/components/ui/progress';
-import { StepHeading } from '@/components/tools/step-heading';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr';
 import { PRESETS, parseTerms, type PresetId } from '../lib/patterns';
 import type { RedactPdfApi } from '../hooks/use-redact-pdf';
@@ -65,13 +63,16 @@ export function FindPanel({ api, onFound }: { api: RedactPdfApi; onFound: (messa
     const unread = api.scannedPages.length > 0 && api.ocr.status !== 'done';
 
     return (
-        <section className="panel space-y-4 p-4 sm:p-5" aria-labelledby={`${ids.terms}-heading`}>
-            <StepHeading step={1}>
-                <span id={`${ids.terms}-heading`}>Find text to hide</span>
-            </StepHeading>
+        <section
+            className="space-y-4 border-b border-dashed border-gray-300 pb-5"
+            aria-labelledby={`${ids.terms}-heading`}
+        >
+            <h2 className="text-xl font-semibold text-ink" id={`${ids.terms}-heading`}>
+                Find text to hide
+            </h2>
             <form onSubmit={submit} className="space-y-4">
                 <div className="space-y-1.5">
-                    <label htmlFor={ids.terms} className="text-sm font-medium text-ink">
+                    <label htmlFor={ids.terms} className="font-medium text-ink">
                         Words or phrases
                     </label>
                     <textarea
@@ -84,25 +85,25 @@ export function FindPanel({ api, onFound }: { api: RedactPdfApi; onFound: (messa
                         rows={2}
                         aria-describedby={ids.hint}
                         placeholder="Budi Santoso, Jl. Merdeka 10…"
-                        className="field min-h-11 w-full resize-y text-sm"
+                        className="field min-h-11 w-full resize-y"
                     />
-                    <p id={ids.hint} className="text-xs text-gray-600">
+                    <p id={ids.hint} className="text-[0.9375rem] text-gray-600">
                         Separate with commas or new lines. Case does not matter.
                     </p>
                 </div>
 
                 <fieldset className="space-y-2">
-                    <legend className="text-sm font-medium text-ink">Also find</legend>
-                    <div className="flex flex-wrap gap-2">
+                    <legend className="font-medium text-ink">Also find</legend>
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-x-4">
                         {PRESETS.map((preset) => (
                             <label
                                 key={preset.id}
                                 title={preset.hint}
-                                className="flex min-h-11 cursor-pointer items-center rounded-full bg-washi-deep px-4 text-sm font-medium text-ink has-checked:bg-solid has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
+                                className="flex min-h-11 cursor-pointer items-center gap-3 text-ink"
                             >
                                 <input
                                     type="checkbox"
-                                    className="sr-only"
+                                    className="size-[1.125rem] shrink-0 accent-primary"
                                     checked={presets.includes(preset.id)}
                                     onChange={() => toggle(preset.id)}
                                 />
@@ -113,29 +114,29 @@ export function FindPanel({ api, onFound }: { api: RedactPdfApi; onFound: (messa
                     </div>
                 </fieldset>
 
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink">
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-ink">
                     <input
                         type="checkbox"
                         checked={wholeWord}
                         onChange={(event) => setWholeWord(event.target.checked)}
-                        className="size-4 accent-[var(--color-solid)]"
+                        className="size-[1.125rem] shrink-0 accent-primary"
                     />
                     Whole words only
                 </label>
 
-                <Button type="submit" variant="outline" disabled={!ready || searching} className="w-full">
+                <button type="submit" disabled={!ready || searching} className="btn-secondary w-full">
                     {searching ? (
-                        <SpinnerGap className="mr-2 size-4 animate-spin" weight="bold" aria-hidden="true" />
+                        <SpinnerGap className="size-5 animate-spin" weight="bold" aria-hidden="true" />
                     ) : (
-                        <MagnifyingGlass className="mr-2 size-4" weight="bold" aria-hidden="true" />
+                        <MagnifyingGlass className="size-5" weight="bold" aria-hidden="true" />
                     )}
-                    {searching ? 'Searching every page…' : 'Find on every page'}
-                </Button>
+                    {searching ? 'Searching every page' : 'Find on every page'}
+                </button>
             </form>
 
             {api.scannedPages.length > 0 && (
-                <div className="space-y-3 border-t border-dashed border-gray-200 pt-4">
-                    <p className="text-sm text-gray-700">
+                <div className="space-y-3 border-t border-dashed border-gray-300 pt-4">
+                    <p className="text-gray-700">
                         {api.scannedPages.length === 1 ? 'Page' : 'Pages'} {pageList(api.scannedPages)}{' '}
                         {api.scannedPages.length === 1 ? 'has' : 'have'} no text layer, so search cannot see{' '}
                         {api.scannedPages.length === 1 ? 'it' : 'them'} yet.
@@ -152,31 +153,25 @@ export function FindPanel({ api, onFound }: { api: RedactPdfApi; onFound: (messa
                                 value={(api.ocr.done / Math.max(1, api.ocr.total)) * 100}
                             />
                             <div className="flex items-center justify-between gap-3">
-                                <span className="font-mono text-xs text-gray-600">
+                                <span className="font-mono text-[0.9375rem] text-gray-600">
                                     {api.ocr.done} / {api.ocr.total}
                                 </span>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    className="min-h-11"
-                                    onClick={api.cancel}
-                                >
+                                <button type="button" className="btn-secondary" onClick={api.cancel}>
                                     Cancel
-                                </Button>
+                                </button>
                             </div>
                         </div>
                     ) : unread ? (
                         <div className="flex flex-wrap items-end gap-2">
                             <div className="min-w-0 flex-1 space-y-1.5">
-                                <label htmlFor={ids.language} className="text-sm font-medium text-ink">
+                                <label htmlFor={ids.language} className="font-medium text-ink">
                                     Language
                                 </label>
                                 <select
                                     id={ids.language}
                                     value={language}
                                     onChange={(event) => setLanguage(event.target.value)}
-                                    className="field min-h-11 w-full text-sm"
+                                    className="field w-full"
                                 >
                                     {OCR_LANGUAGES.map((option) => (
                                         <option key={option.value} value={option.value}>
@@ -185,18 +180,18 @@ export function FindPanel({ api, onFound }: { api: RedactPdfApi; onFound: (messa
                                     ))}
                                 </select>
                             </div>
-                            <Button
+                            <button
                                 type="button"
-                                variant="outline"
+                                className="btn-secondary"
                                 disabled={!languageSaved}
                                 onClick={() => void readScans()}
                             >
                                 Read scanned pages
-                            </Button>
+                            </button>
                             <DownloadRows ids={[ocrDownloadId(language)]} compact className="basis-full" />
                         </div>
                     ) : (
-                        <p className="text-sm text-gray-700">Scanned pages are read. Search now covers them.</p>
+                        <p className="text-gray-700">Scanned pages are read. Search now covers them.</p>
                     )}
                 </div>
             )}

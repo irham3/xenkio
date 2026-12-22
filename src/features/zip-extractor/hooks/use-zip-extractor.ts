@@ -78,11 +78,6 @@ export function useZipExtractor() {
         [startSession],
     );
 
-    const reset = useCallback(() => {
-        startSession();
-        setState(EMPTY_STATE);
-    }, [startSession]);
-
     const downloadFiles = useCallback(async (entries: ZipFileEntry[]) => {
         if (busyRef.current) return;
         busyRef.current = true;
@@ -145,7 +140,6 @@ export function useZipExtractor() {
         ...state,
         progress,
         extractZip,
-        reset,
         downloadFiles,
     };
 }

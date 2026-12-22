@@ -1,11 +1,13 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { SqueezeScene } from './squeeze-scene';
 import { useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import { UploadSimple, DownloadSimple, ArrowRight, ArrowCounterClockwise, Plus } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
+import { Fold } from '@/components/shared/fold';
+import { Choices } from '@/components/tools/spread';
 import { Button } from '@/components/ui/button';
-import { DriveLinkImport } from '@/components/shared';
-import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { BatchList } from '@/components/tools/batch-list';
@@ -13,15 +15,16 @@ import { PreviewDialog } from '@/components/tools/media-preview';
 import { PdfCompare } from '@/components/tools/pdf-compare';
 import type { BatchItem } from '@/hooks/use-batch';
 import { downloadAll } from '@/lib/batch-download';
+import { FirstPage } from '@/components/tools/first-page';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 import { usePDFCompressor } from '../hooks/use-pdf-compressor';
 import { COMPRESSION_LEVELS, DEFAULT_SETTINGS, IMAGE_SIDE_CHOICES } from '../constants';
 import { isCustom, resolveProfile } from '../lib/settings';
 import { CompressionLevel, CompressionResult } from '../types';
 import { cn } from '@/lib/utils';
-import { StepHeading } from '@/components/tools/step-heading';
 
 const LEVELS: CompressionLevel[] = ['low', 'medium', 'high'];
+const LEVEL_NAMES: Record<CompressionLevel, string> = { low: 'Low', medium: 'Medium', high: 'High' };
 
 function savedLabel({ originalSize, compressedSize }: CompressionResult): string {
     const percent = ((originalSize - compressedSize) / originalSize) * 100;
@@ -39,7 +42,6 @@ export function PDFCompressor() {
         retry,
         cancelOne,
         cancelAll,
-        clear,
         isBusy,
         idleCount,
         done,
@@ -56,32 +58,29 @@ export function PDFCompressor() {
         (key) => settings[key] !== DEFAULT_SETTINGS[key],
     );
 
-    const {
-        getRootProps,
-        getInputProps,
-        isDragActive,
-        open: openFilePicker,
-    } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: add,
         accept: { 'application/pdf': ['.pdf'] },
         multiple: true,
         noClick: items.length > 0,
         noKeyboard: items.length > 0,
     });
+    const { getRootProps, getInputProps, isDragActive } = dropzone;
+    const adder = useDropzone({ onDrop: add, accept: { 'application/pdf': ['.pdf'] }, disabled: isProcessing });
 
     const renderDone = ({ file, result }: BatchItem<CompressionResult>) => {
         if (!result) return null;
         if (!result.blob) {
-            return <span className="text-xs text-amber-800">No smaller version found. Keep the original.</span>;
+            return <span className="text-[0.9375rem] text-ink">No smaller version found. Keep the original</span>;
         }
         const { blob } = result;
         return (
             <>
-                <span className="min-w-0 flex-1 text-sm text-gray-700">
-                    <span className="font-mono">{formatSize(result.compressedSize)}</span>, saved{' '}
-                    <span className="font-mono font-medium text-affirm">{savedLabel(result)}</span>
+                <span className="min-w-0 flex-1 text-[0.9375rem] text-ink">
+                    {formatSize(result.originalSize)} became <strong>{formatSize(result.compressedSize)}</strong>, saved{' '}
+                    {savedLabel(result)}
                     {result.targetMissed && settings.targetBytes !== null && (
-                        <span className="block text-amber-800">
+                        <span className="block text-error-600">
                             Above your {formatSize(settings.targetBytes)} target
                         </span>
                     )}
@@ -108,247 +107,198 @@ export function PDFCompressor() {
             'compressed-pdfs.zip',
         );
 
+    if (items.length === 0) {
+        return (
+            <StartSheet
+                dropzone={dropzone}
+                title="Drop PDF files here"
+                hint="As many as you like. Pick a level or a target size after that"
+                action="Choose PDF files"
+                onFiles={add}
+                sample={{ label: 'Try a sample file', files: ['contract'] }}
+                scene={<SqueezeScene />}
+            />
+        );
+    }
+
     return (
-        <div className="w-full">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-                {/* Main Workspace */}
-                <div className="lg:col-span-2 space-y-6">
-                    <StepHeading step={1}>Files</StepHeading>
-                    <div
-                        {...getRootProps()}
-                        className={cn(
-                            items.length === 0 ? 'dropzone cursor-pointer px-6 py-12' : 'space-y-4',
-                            isDragActive && 'border-primary bg-primary-50',
-                        )}
-                    >
-                        <input {...getInputProps()} />
-                        {items.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center text-center gap-4">
-                                <UploadSimple className="size-10 text-brand" weight="bold" />
-                                <div className="space-y-2">
-                                    <p className="text-lg font-semibold text-ink">
-                                        {isDragActive ? 'Drop your PDFs here' : 'Select PDF files'}
-                                    </p>
-                                    <p className="text-gray-600">or drag and drop as many PDFs as you like</p>
-                                </div>
-                                <Button size="lg" type="button">
-                                    <Plus className="w-4 h-4 mr-2" weight="bold" />
-                                    Select PDF files
-                                </Button>
-                            </div>
-                        ) : (
-                            <>
-                                <BatchList
-                                    items={items}
-                                    renderDone={renderDone}
-                                    onRemove={remove}
-                                    onRetry={retry}
-                                    onCancel={cancelOne}
-                                    onClear={clear}
-                                    onDownloadAll={handleDownloadAll}
-                                />
-                                <div className="flex flex-wrap gap-3">
-                                    {(idleCount > 0 || isProcessing) && (
-                                        <Button
-                                            onClick={start}
-                                            disabled={isProcessing}
-                                            size="lg"
-                                            className="h-12 flex-1 disabled:opacity-70"
-                                        >
-                                            {isProcessing ? (
-                                                <>
-                                                    <div className="mr-2 h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                                    Compressing...
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <ArrowRight className="mr-2 h-5 w-5" weight="bold" />
-                                                    {idleCount === 1
-                                                        ? 'Compress 1 file'
-                                                        : `Compress ${idleCount} files`}
-                                                </>
-                                            )}
-                                        </Button>
-                                    )}
-                                    {isProcessing && (
-                                        <Button size="lg" variant="outline" className="h-12" onClick={cancelAll}>
-                                            Cancel all
-                                        </Button>
-                                    )}
-                                    <Button size="lg" variant="outline" className="h-12" onClick={openFilePicker}>
-                                        <Plus className="w-4 h-4 mr-2" weight="bold" />
-                                        Add more files
-                                    </Button>
-                                </div>
-                            </>
-                        )}
-                    </div>
-                    <DriveLinkImport onFile={(file) => add([file])} disabled={isProcessing} />
+        <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+            <div className="min-w-0 space-y-6">
+                <div {...getRootProps()} className={cn('start-sheet space-y-6', isDragActive && 'start-sheet-over')}>
+                    <input {...getInputProps()} />
+                    <FirstPage file={items[0].file} className="mx-auto" />
+                    <BatchList
+                        items={items}
+                        renderDone={renderDone}
+                        onRemove={remove}
+                        onRetry={retry}
+                        onCancel={cancelOne}
+                        onDownloadAll={handleDownloadAll}
+                    />
                 </div>
+                <AddFiles dropzone={adder} label="Add more files" drive={{ onFiles: add }} disabled={isProcessing} />
+            </div>
 
-                {/* Sidebar Controls */}
-                <div className="lg:col-span-1">
-                    <div className="panel space-y-6 p-5">
-                        <StepHeading step={2}>Settings</StepHeading>
+            <div className="space-y-4">
+                <section>
+                    <h2 className="text-xl font-semibold text-ink">
+                        Compression: <span className="capitalize">{custom ? 'custom' : settings.level}</span>
+                    </h2>
+                    <Choices
+                        legend="Compression level"
+                        name="pdf-level"
+                        value={custom ? '' : settings.level}
+                        options={LEVELS.map((level) => ({
+                            value: level,
+                            label: LEVEL_NAMES[level],
+                            disabled: isProcessing,
+                        }))}
+                        onChange={(level) => {
+                            const next = LEVELS.find((entry) => entry === level);
+                            if (next) updateSettings({ level: next, quality: null, maxImageSide: null });
+                        }}
+                    />
+                    <p className="text-[0.9375rem] text-gray-600">{COMPRESSION_LEVELS[settings.level].description}</p>
+                </section>
 
-                        <div className="space-y-6">
-                            {/* Compression level */}
-                            <div className="space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <p className="text-sm font-medium text-gray-700">Compression level</p>
-                                    <span className="text-sm font-medium text-ink capitalize">
-                                        {custom ? 'Custom' : settings.level}
-                                    </span>
-                                </div>
-                                <div className="grid grid-cols-3 gap-1 rounded-full bg-washi-deep p-1">
-                                    {LEVELS.map((level) => (
-                                        <button
-                                            key={level}
-                                            type="button"
-                                            aria-pressed={settings.level === level && !custom}
-                                            disabled={isProcessing}
-                                            onClick={() => updateSettings({ level, quality: null, maxImageSide: null })}
-                                            className="min-h-11 cursor-pointer rounded-full text-sm font-medium capitalize text-gray-700 transition-colors aria-pressed:bg-solid aria-pressed:text-white disabled:cursor-not-allowed"
-                                        >
-                                            {level}
-                                        </button>
-                                    ))}
-                                </div>
-                                <p className="text-xs text-gray-600">
-                                    {COMPRESSION_LEVELS[settings.level].description}
-                                </p>
+                <section className="space-y-4 border-t border-dashed border-gray-300 pt-4">
+                    <div className="flex items-center justify-between gap-3">
+                        <label htmlFor="pdf-remove-metadata">
+                            <span className="block font-medium text-ink">Remove metadata</span>
+                            <span className="block text-[0.9375rem] text-gray-600">
+                                Strip author, creation date, etc.
+                            </span>
+                        </label>
+                        <Switch
+                            id="pdf-remove-metadata"
+                            checked={settings.removeMetadata}
+                            disabled={isProcessing}
+                            onCheckedChange={(checked) => updateSettings({ removeMetadata: checked })}
+                        />
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                        <label htmlFor="pdf-flatten">
+                            <span className="block font-medium text-ink">Flatten pages to images</span>
+                            <span className="block text-[0.9375rem] text-gray-600">
+                                For scans. Text can no longer be selected, and links and forms are removed
+                            </span>
+                        </label>
+                        <Switch
+                            id="pdf-flatten"
+                            checked={settings.flattenPages}
+                            disabled={isProcessing}
+                            onCheckedChange={(checked) => updateSettings({ flattenPages: checked })}
+                        />
+                    </div>
+                </section>
+
+                <Fold label="Advanced">
+                    <div className="space-y-5 pb-4">
+                        <div className="space-y-1">
+                            <div className="flex justify-between font-medium text-ink">
+                                <span id="pdf-quality-label">Image quality</span>
+                                <span className="tabular-nums">{Math.round(profile.quality * 100)}%</span>
                             </div>
-
-                            {/* Advanced */}
-                            <details className="space-y-4 pt-4 border-t border-gray-200">
-                                <summary className="cursor-pointer text-sm font-medium text-gray-700">Advanced</summary>
-                                <div className="space-y-5 pt-4">
-                                    <div className="space-y-2">
-                                        <div className="flex justify-between">
-                                            <Label id="pdf-quality-label" className="text-sm font-medium text-gray-700">
-                                                Image quality
-                                            </Label>
-                                            <span className="font-mono text-sm text-ink">
-                                                {Math.round(profile.quality * 100)}%
-                                            </span>
-                                        </div>
-                                        <Slider
-                                            aria-labelledby="pdf-quality-label"
-                                            min={20}
-                                            max={95}
-                                            step={5}
-                                            value={[Math.round(profile.quality * 100)]}
-                                            disabled={isProcessing || hasTarget}
-                                            onValueChange={([value]) => updateSettings({ quality: value / 100 })}
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="pdf-image-side" className="text-sm font-medium text-gray-700">
-                                            Longest image side
-                                        </Label>
-                                        <select
-                                            id="pdf-image-side"
-                                            value={
-                                                settings.maxImageSide ??
-                                                (Number.isFinite(profile.maxImageSide) ? profile.maxImageSide : 0)
-                                            }
-                                            disabled={isProcessing || hasTarget || settings.flattenPages}
-                                            onChange={(e) => updateSettings({ maxImageSide: Number(e.target.value) })}
-                                            className="h-11 w-full rounded-lg border border-gray-200 bg-surface px-3 text-sm text-ink"
-                                        >
-                                            {IMAGE_SIDE_CHOICES.map((side) => (
-                                                <option key={side} value={side}>
-                                                    {side === 0 ? 'Original size' : `${side} px`}
-                                                </option>
-                                            ))}
-                                        </select>
-                                        {settings.flattenPages && (
-                                            <p className="text-xs text-gray-600">Not used when flattening pages.</p>
-                                        )}
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="pdf-target" className="text-sm font-medium text-gray-700">
-                                            Get under (MB)
-                                        </Label>
-                                        <input
-                                            id="pdf-target"
-                                            type="number"
-                                            inputMode="decimal"
-                                            min="0.05"
-                                            step="0.1"
-                                            placeholder="Off"
-                                            disabled={isProcessing}
-                                            value={targetText}
-                                            onChange={(e) => {
-                                                setTargetText(e.target.value);
-                                                const mb = Number(e.target.value);
-                                                updateSettings({
-                                                    targetBytes: mb > 0 ? Math.round(mb * 1048576) : null,
-                                                });
-                                            }}
-                                            className="h-11 w-full rounded-lg border border-gray-200 bg-surface px-3 text-sm text-ink"
-                                        />
-                                        <p className="text-xs text-gray-600">
-                                            Tries up to 6 runs to fit this size. Quality and image size are chosen for
-                                            you while it is set.
-                                        </p>
-                                    </div>
-                                </div>
-                            </details>
-
-                            {/* Options */}
-                            <div className="space-y-4 pt-4 border-t border-gray-200">
-                                <div className="flex items-center justify-between gap-3">
-                                    <div className="space-y-0.5">
-                                        <Label
-                                            htmlFor="pdf-remove-metadata"
-                                            className="text-sm font-medium text-gray-700"
-                                        >
-                                            Remove metadata
-                                        </Label>
-                                        <p className="text-xs text-gray-600">Strip author, creation date, etc.</p>
-                                    </div>
-                                    <Switch
-                                        id="pdf-remove-metadata"
-                                        checked={settings.removeMetadata}
-                                        disabled={isProcessing}
-                                        onCheckedChange={(checked) => updateSettings({ removeMetadata: checked })}
-                                    />
-                                </div>
-                                <div className="flex items-center justify-between gap-3">
-                                    <div className="space-y-0.5">
-                                        <Label htmlFor="pdf-flatten" className="text-sm font-medium text-gray-700">
-                                            Flatten pages to images
-                                        </Label>
-                                        <p className="text-xs text-gray-600">
-                                            For scans. Text can no longer be selected, and links and forms are removed.
-                                        </p>
-                                    </div>
-                                    <Switch
-                                        id="pdf-flatten"
-                                        checked={settings.flattenPages}
-                                        disabled={isProcessing}
-                                        onCheckedChange={(checked) => updateSettings({ flattenPages: checked })}
-                                    />
-                                </div>
-                            </div>
-                            {changed && (
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    className="w-full"
-                                    disabled={isProcessing}
-                                    onClick={() => {
-                                        setTargetText('');
-                                        updateSettings(DEFAULT_SETTINGS);
-                                    }}
-                                >
-                                    <ArrowCounterClockwise className="mr-2 size-4" weight="bold" />
-                                    Reset to defaults
-                                </Button>
+                            <Slider
+                                aria-labelledby="pdf-quality-label"
+                                min={20}
+                                max={95}
+                                step={5}
+                                value={[Math.round(profile.quality * 100)]}
+                                disabled={isProcessing || hasTarget}
+                                onValueChange={([value]) => updateSettings({ quality: value / 100 })}
+                                className="min-h-11"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <label htmlFor="pdf-image-side" className="block font-medium text-ink">
+                                Longest image side
+                            </label>
+                            <select
+                                id="pdf-image-side"
+                                value={
+                                    settings.maxImageSide ??
+                                    (Number.isFinite(profile.maxImageSide) ? profile.maxImageSide : 0)
+                                }
+                                disabled={isProcessing || hasTarget || settings.flattenPages}
+                                onChange={(e) => updateSettings({ maxImageSide: Number(e.target.value) })}
+                                className="field w-full"
+                            >
+                                {IMAGE_SIDE_CHOICES.map((side) => (
+                                    <option key={side} value={side}>
+                                        {side === 0 ? 'Original size' : `${side} px`}
+                                    </option>
+                                ))}
+                            </select>
+                            {settings.flattenPages && (
+                                <p className="text-[0.9375rem] text-gray-600">Not used when flattening pages</p>
                             )}
                         </div>
+                        <div className="space-y-2">
+                            <label htmlFor="pdf-target" className="block font-medium text-ink">
+                                Get under (MB)
+                            </label>
+                            <input
+                                id="pdf-target"
+                                type="number"
+                                inputMode="decimal"
+                                min="0.05"
+                                step="0.1"
+                                placeholder="Off"
+                                disabled={isProcessing}
+                                value={targetText}
+                                onChange={(e) => {
+                                    setTargetText(e.target.value);
+                                    const mb = Number(e.target.value);
+                                    updateSettings({ targetBytes: mb > 0 ? Math.round(mb * 1048576) : null });
+                                }}
+                                className="field w-full"
+                            />
+                            <p className="text-[0.9375rem] text-gray-600">
+                                Tries up to 6 runs to fit this size. Quality and image size are chosen for you while it
+                                is set
+                            </p>
+                        </div>
                     </div>
+                </Fold>
+
+                {changed && (
+                    <button
+                        type="button"
+                        className="link-action"
+                        disabled={isProcessing}
+                        onClick={() => {
+                            setTargetText('');
+                            updateSettings(DEFAULT_SETTINGS);
+                        }}
+                    >
+                        Reset to defaults
+                    </button>
+                )}
+
+                <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                    {(idleCount > 0 || isProcessing) && (
+                        <button
+                            type="button"
+                            onClick={start}
+                            disabled={isProcessing}
+                            className="btn-primary min-h-12 w-full"
+                        >
+                            {isProcessing && (
+                                <SpinnerGap weight="bold" className="size-5 animate-spin" aria-hidden="true" />
+                            )}
+                            {isProcessing
+                                ? 'Compressing'
+                                : idleCount === 1
+                                  ? 'Compress 1 file'
+                                  : `Compress ${idleCount} files`}
+                        </button>
+                    )}
+                    {isProcessing && (
+                        <button type="button" className="btn-secondary w-full" onClick={cancelAll}>
+                            Cancel all
+                        </button>
+                    )}
                 </div>
             </div>
         </div>

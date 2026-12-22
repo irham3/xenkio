@@ -1,7 +1,4 @@
 import { DownloadRows } from '@/components/tools/download-rows';
-import { StepHeading } from '@/components/tools/step-heading';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { ConversionOptions, ImageFormat } from '../types';
 import { CaretDown, SpinnerGap, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
 import { Slider } from '@/components/ui/slider';
@@ -11,7 +8,6 @@ interface ImageSettingsProps {
     onOptionsChange: (options: ConversionOptions) => void;
     isProcessing: boolean;
     onConvert: () => void;
-    onReset: () => void;
     hasImages: boolean;
 }
 
@@ -28,25 +24,20 @@ const FORMAT_OPTIONS: { value: ImageFormat; label: string }[] = [
     { value: 'tiff', label: 'TIFF' },
 ];
 
-export function ImageSettings({
-    options,
-    onOptionsChange,
-    isProcessing,
-    onConvert,
-    onReset,
-    hasImages,
-}: ImageSettingsProps) {
+export function ImageSettings({ options, onOptionsChange, isProcessing, onConvert, hasImages }: ImageSettingsProps) {
     const handleFormatChange = (value: string) => {
         const match = FORMAT_OPTIONS.find((f) => f.value === value);
         if (match) onOptionsChange({ ...options, targetFormat: match.value });
     };
 
     return (
-        <div className="panel h-fit space-y-6 p-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
-            <StepHeading step={2}>Conversion settings</StepHeading>
+        <div className="min-w-0 space-y-6">
+            <h2 className="text-xl font-semibold text-ink">Conversion settings</h2>
 
             <div className="space-y-2">
-                <Label htmlFor="convert-format">Target format</Label>
+                <label htmlFor="convert-format" className="block font-medium text-ink">
+                    Target format
+                </label>
                 <div className="relative">
                     <select
                         id="convert-format"
@@ -73,11 +64,11 @@ export function ImageSettings({
                 options.targetFormat === 'gif' ||
                 options.targetFormat === 'svg') && (
                 <div className="space-y-4 pt-2">
-                    <div className="flex justify-between">
-                        <Label id="convert-quality-label">
+                    <div className="flex justify-between gap-3 text-ink">
+                        <span id="convert-quality-label" className="font-medium">
                             {options.targetFormat === 'svg' ? 'Detail level' : 'Quality'}
-                        </Label>
-                        <span className="text-xs text-gray-600 font-medium">{Math.round(options.quality * 100)}%</span>
+                        </span>
+                        <span className="tabular-nums">{Math.round(options.quality * 100)}%</span>
                     </div>
                     <Slider
                         aria-labelledby="convert-quality-label"
@@ -88,18 +79,18 @@ export function ImageSettings({
                         onValueChange={([v]) => onOptionsChange({ ...options, quality: v })}
                     />
                     {options.targetFormat === 'svg' && (
-                        <p className="text-xs text-gray-600">Higher detail uses more colors</p>
+                        <p className="text-[0.9375rem] text-gray-600">Higher detail uses more colors</p>
                     )}
                 </div>
             )}
 
             {(options.targetFormat === 'jpeg' || options.targetFormat === 'bmp' || options.targetFormat === 'gif') && (
-                <p className="text-xs text-gray-600">Transparent areas are filled with white</p>
+                <p className="text-[0.9375rem] text-gray-600">Transparent areas are filled with white</p>
             )}
             {(options.targetFormat === 'avif' || options.targetFormat === 'jxl') && (
                 <>
                     <DownloadRows ids={[options.targetFormat]} compact />
-                    <p className="text-xs text-gray-600">
+                    <p className="text-[0.9375rem] text-gray-600">
                         {options.targetFormat === 'avif'
                             ? 'Large photos can take a while to encode'
                             : 'Not every browser or app can open JPEG XL yet'}
@@ -107,27 +98,23 @@ export function ImageSettings({
                 </>
             )}
             {options.targetFormat === 'ico' && (
-                <p className="text-xs text-gray-600">Images larger than 256px are scaled down to fit</p>
+                <p className="text-[0.9375rem] text-gray-600">Images larger than 256px are scaled down to fit</p>
             )}
 
-            <div className="pt-4 space-y-3">
-                <Button className="w-full" onClick={onConvert} disabled={!hasImages || isProcessing}>
+            <div>
+                <button type="button" className="btn-primary" onClick={onConvert} disabled={!hasImages || isProcessing}>
                     {isProcessing ? (
                         <>
-                            <SpinnerGap weight="bold" className="mr-2 h-4 w-4 animate-spin" />
-                            Converting...
+                            <SpinnerGap weight="bold" className="size-4 animate-spin" />
+                            Converting…
                         </>
                     ) : (
                         <>
-                            <ArrowsClockwise className="mr-2 h-4 w-4" weight="bold" />
+                            <ArrowsClockwise className="size-4" weight="bold" />
                             Convert images
                         </>
                     )}
-                </Button>
-
-                <Button variant="outline" className="w-full" onClick={onReset} disabled={!hasImages && !isProcessing}>
-                    Reset all
-                </Button>
+                </button>
             </div>
         </div>
     );

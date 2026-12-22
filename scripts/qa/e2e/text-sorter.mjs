@@ -6,21 +6,21 @@ export default async ({ page, context, origin, check }) => {
     await goOffline(context, page);
 
     const input = page.getByLabel('Input text');
-    const output = page.getByLabel('Output', { exact: true });
-    const sort = page.getByRole('button', { name: 'Sort', exact: true });
+    const output = page.getByLabel('Result', { exact: true });
 
     await input.fill('Apple\n apple \nApple\n\nbanana\nbanana\ncafé\ncafe\u0301');
-    await page.getByRole('button', { name: 'Apply' }).click();
-    const unique = (await output.inputValue()).split('\n').join('|');
+    await output.waitFor();
+    const unique = (await output.textContent()).split('\n').join('|');
     check('duplicates removed', unique === 'Apple|apple||banana|café', unique);
 
-    await page.getByRole('button', { name: 'A → Z' }).click();
+    await page.getByRole('radio', { name: 'A → Z' }).click();
     await input.fill('banana\ncherry\napple');
-    await sort.click();
+    // The result is redrawn a moment after the input.
+    await output.filter({ hasText: 'cherry' }).waitFor();
     check(
         'sorted',
-        (await output.inputValue()).trim() === 'apple\nbanana\ncherry',
-        JSON.stringify(await output.inputValue()),
+        (await output.textContent()).trim() === 'apple\nbanana\ncherry',
+        JSON.stringify(await output.textContent()),
     );
 
     const rows = Array.from({ length: 100_000 }, (_, i) => `line ${(i * 7919) % 100_003}`);
@@ -29,12 +29,11 @@ export default async ({ page, context, origin, check }) => {
         el.dispatchEvent(new Event('input', { bubbles: true }));
     }, rows.join('\n'));
     const started = Date.now();
-    await sort.click();
     await page.waitForFunction(
-        () => document.querySelector('textarea[aria-label="Output"]')?.value.startsWith('line 0\n'),
+        () => document.querySelector('pre[aria-label="Result"]')?.textContent.startsWith('line 0\n'),
         null,
         { timeout: 30_000 },
     );
-    const sorted = (await output.inputValue()).trim().split('\n');
+    const sorted = (await output.textContent()).trim().split('\n');
     check('100k lines sorted', sorted.length === 100_000 && sorted[1] === 'line 1', `${Date.now() - started} ms`);
 };

@@ -26,9 +26,9 @@ export function Chip({
             disabled={disabled}
             onClick={onClick}
             className={cn(
-                'min-h-11 min-w-11 rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-45',
+                'min-h-11 min-w-11 rounded-full border px-3.5 text-[0.9375rem] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-45',
                 active
-                    ? 'border-(--color-solid) bg-solid text-white'
+                    ? 'border-ink bg-washi-deep font-semibold text-ink'
                     : 'border-gray-300 bg-surface text-ink hover:bg-washi-deep',
             )}
         >
@@ -64,7 +64,7 @@ export function IconButton({
             className={cn(
                 'grid size-11 place-items-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-45',
                 pressed
-                    ? 'border-(--color-solid) bg-solid text-white'
+                    ? 'border-ink bg-washi-deep text-ink ring-1 ring-ink'
                     : 'border-gray-300 bg-surface text-ink hover:bg-washi-deep',
             )}
         >
@@ -95,7 +95,7 @@ export function TimeField({
     };
     return (
         <div className="min-w-0 flex-1 space-y-1">
-            <label htmlFor={id} className="text-sm font-medium text-ink">
+            <label htmlFor={id} className="text-[0.9375rem] font-medium text-ink">
                 {label}
             </label>
             <input
@@ -118,7 +118,7 @@ export function TimeField({
                 className="field font-mono tabular-nums aria-invalid:border-red-600"
             />
             {invalid && (
-                <p id={`${id}-error`} role="alert" className="text-xs text-red-700">
+                <p id={`${id}-error`} role="alert" className="text-[0.9375rem] text-red-700">
                     Type a time inside the video, like 1:05.5
                 </p>
             )}

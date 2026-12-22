@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { TimeCalculator } from '@/features/time-calculator/components/time-calculator';
-import { ToolJsonLd } from '@/components/tools/tool-page';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Time Calculator: Add and Subtract Time',
@@ -21,27 +21,20 @@ export const metadata: Metadata = {
 
 export default function TimeCalculatorPage() {
     return (
-        <>
-            <div>
-                <ToolJsonLd
-                    slug="time-calculator"
-                    name="Time Calculator"
-                    category="UtilitiesApplication"
-                    features={[
-                        'Time difference in hours, minutes, and seconds',
-                        'Add or subtract hours, minutes, seconds',
-                        'Total seconds, minutes, hours between times',
-                        'Next-day and previous-day tracking',
-                        'Overnight difference when the end is before the start',
-                        'Instant results, no server needed',
-                    ]}
-                />
-
-                {/* Tool Section */}
-                <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                    <TimeCalculator />
-                </section>
-            </div>
+        <ToolPage
+            slug="time-calculator"
+            name="Time Calculator"
+            category="UtilitiesApplication"
+            features={[
+                'Time difference in hours, minutes, and seconds',
+                'Add or subtract hours, minutes, seconds',
+                'Total seconds, minutes, hours between times',
+                'Next-day and previous-day tracking',
+                'Overnight difference when the end is before the start',
+                'Instant results, no server needed',
+            ]}
+            tool={<TimeCalculator />}
+        >
             <ToolGuide
                 title="What does the Time Calculator do?"
                 summary="Time Calculator takes times in hours, minutes and seconds and returns the duration between two of them, or adds or subtracts an amount and shows any day change."
@@ -56,6 +49,6 @@ export default function TimeCalculatorPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

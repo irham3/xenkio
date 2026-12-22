@@ -1,9 +1,4 @@
-import { IndentType, IndentSize } from './types';
-
-export const INDENT_TYPES: { id: IndentType; label: string }[] = [
-    { id: 'SPACE', label: 'Spaces' },
-    { id: 'TAB', label: 'Tabs' },
-];
+import type { IndentSize } from './types';
 
 export const INDENT_SIZES: { id: IndentSize; label: string }[] = [
     { id: 2, label: '2 spaces' },

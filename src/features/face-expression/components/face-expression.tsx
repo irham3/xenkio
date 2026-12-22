@@ -1,13 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ArrowCounterClockwise, DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Choice, DriveLinkImport } from '@/components/shared';
+import { Choices } from '@/components/tools/spread';
 import { CompareView } from '@/components/tools/compare-view';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { StepHeading } from '@/components/tools/step-heading';
-import { Button } from '@/components/ui/button';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { Slider } from '@/components/ui/slider';
 import { useWindowDrop } from '@/hooks/use-window-drop';
 import { save } from '@/lib/batch-download';
@@ -19,6 +18,7 @@ import { useFaces } from '@/lib/face-landmarks/use-faces';
 import { warp } from '@/lib/face-landmarks/warp';
 import { cn } from '@/lib/utils';
 import { expressionControls, isNeutral, NEUTRAL, PRESETS, sameExpression, type Expression } from '../lib/expression';
+import { FaceExpressionScene } from './face-expression-scene';
 
 const FORMAT_OPTIONS: [OutputFormat, string][] = [
     ['image/jpeg', 'JPEG'],
@@ -84,10 +84,10 @@ function SettingSlider({
     return (
         <div className="space-y-1">
             <div className="flex items-baseline justify-between">
-                <span id={id} className="text-sm font-medium text-ink">
+                <span id={id} className="font-medium text-ink">
                     {label}
                 </span>
-                <span className="font-mono text-xs text-gray-600 tabular-nums">
+                <span className="text-gray-600 tabular-nums">
                     {value > 0 ? '+' : ''}
                     {Math.round(value * 100)}
                 </span>
@@ -101,7 +101,7 @@ function SettingSlider({
                 value={[value]}
                 onValueChange={([next]) => onChange(next)}
             />
-            <div className="flex justify-between text-xs text-gray-600" aria-hidden>
+            <div className="flex justify-between text-[0.9375rem] text-gray-600" aria-hidden>
                 <span>{less}</span>
                 <span>{more}</span>
             </div>
@@ -149,7 +149,7 @@ export function FaceExpression() {
         );
     }, []);
     const dragging = useWindowDrop(addFiles, true);
-    const { getRootProps, getInputProps } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files, rejected) => addFiles([...files, ...rejected.map(({ file }) => file)]),
         noDrag: true,
         multiple: false,
@@ -189,146 +189,147 @@ export function FaceExpression() {
 
     return (
         <div className="w-full space-y-6">
-            <section className="space-y-4" aria-label="Photo">
-                {photo && <StepHeading step={1}>Photo</StepHeading>}
-                <div
-                    {...getRootProps({ 'aria-label': 'Choose a photo' })}
-                    className={cn(
-                        'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 text-center',
-                        photo ? 'p-4' : 'px-6 py-14 sm:py-20',
-                        dragging && 'border-primary bg-primary-50',
+            {!photo ? (
+                <section className="space-y-4" aria-label="Photo">
+                    <StartSheet
+                        dropzone={{ ...dropzone, isDragActive: dragging }}
+                        title="Drop a photo with a face here"
+                        hint="PNG, JPEG, WebP or AVIF, up to 40 megapixels. It stays on this device"
+                        action="Choose a photo"
+                        scene={<FaceExpressionScene />}
+                        onFiles={addFiles}
+                    />
+                    {!ready && (
+                        <div className="panel p-4">
+                            <DownloadRows ids={[FACE_MESH_DOWNLOAD]} />
+                        </div>
                     )}
-                >
-                    <input {...getInputProps()} />
-                    {!photo && <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden />}
-                    <p className="text-base font-medium text-ink">
-                        {dragging
-                            ? 'Drop to open the photo'
-                            : photo
-                              ? 'Choose another photo'
-                              : 'Drop a photo with a face anywhere on this page, or click to choose'}
-                    </p>
-                    {!photo && (
-                        <p className="text-sm text-gray-600">
-                            PNG, JPEG, WebP or AVIF, up to 40 megapixels. It stays on this device
+                    {error && (
+                        <p role="alert" className="text-[0.9375rem] text-error-600">
+                            {error}
                         </p>
                     )}
-                </div>
-                <DriveLinkImport onFile={(file) => addFiles([file])} />
-                {!ready && (
-                    <div className="panel p-4">
-                        <DownloadRows ids={[FACE_MESH_DOWNLOAD]} />
-                    </div>
-                )}
-                {error && (
-                    <p role="alert" className="text-sm text-red-700">
-                        {error}
-                    </p>
-                )}
-            </section>
-
-            {photo && (
-                <section className="panel min-w-0 space-y-5 p-4 sm:p-6">
-                    <StepHeading step={2}>Adjust and download</StepHeading>
-                    <p className="text-sm text-gray-700" role="status">
-                        {search.state === 'waiting' && 'Download the face points above to start.'}
-                        {search.state === 'finding' && 'Finding faces…'}
-                        {search.state === 'failed' && search.message}
-                        {search.state === 'found' &&
-                            (faces.length === 0
-                                ? 'No face was found. Try a photo where the face is larger and turned to the camera.'
-                                : `${faces.length} ${faces.length === 1 ? 'face' : 'faces'} found.`)}
-                    </p>
-                    <CompareView
-                        before={photo.url}
-                        after={<canvas ref={previewRef} className="block size-full" />}
-                        width={photo.full.width}
-                        height={photo.full.height}
-                        zoom="fit"
-                        beforeAlt="Before: the original photo"
-                        afterAlt="After: the photo with the new expression"
-                    />
-                    {faces.length > 1 && (
-                        <Choice
-                            legend="Change"
-                            name="expression-face"
-                            options={faceOptions}
-                            value={chosen}
-                            onChange={setChosen}
-                        />
-                    )}
-                    {pictures.length > 0 && (
-                        <fieldset className="space-y-2">
-                            <legend className="text-sm font-medium text-ink">
-                                Expression{activePreset ? '' : ': your own mix'}
-                            </legend>
-                            <div className="flex gap-3 overflow-x-auto pb-1">
-                                {PRESETS.map((preset, index) => (
-                                    <label
-                                        key={preset.id}
-                                        className="flex w-28 shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-lg has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
-                                    >
-                                        <input
-                                            type="radio"
-                                            name="expression-preset"
-                                            className="sr-only"
-                                            checked={activePreset === preset.id}
-                                            onChange={() => setExpression(preset.expression)}
-                                        />
-                                        <span
-                                            className={cn(
-                                                'block size-28 overflow-hidden rounded-lg border-2 transition-colors',
-                                                activePreset === preset.id
-                                                    ? 'border-primary'
-                                                    : 'border-transparent hover:border-primary-600/50',
-                                            )}
-                                        >
-                                            <PresetImage src={pictures[index]} />
-                                        </span>
-                                        <span className="text-xs font-medium text-ink">{preset.label}</span>
-                                    </label>
-                                ))}
-                            </div>
-                        </fieldset>
-                    )}
-                    <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-                        {SETTINGS.map(({ key, ...setting }) => (
-                            <SettingSlider
-                                key={key}
-                                {...setting}
-                                value={expression[key]}
-                                onChange={(value) => setExpression((current) => ({ ...current, [key]: value }))}
-                            />
-                        ))}
-                    </div>
-                    <p className="text-xs text-gray-600">
-                        Faces are numbered from the largest. The changes move the pixels that are there, so they look
-                        natural in small steps. A closed eye cannot be opened this way: use Fix Closed Eyes with a
-                        second shot.
-                    </p>
-                    <Choice
-                        legend="Format"
-                        name="expression-format"
-                        options={FORMAT_OPTIONS}
-                        value={format}
-                        onChange={setFormat}
-                    />
-                    {format === 'image/jpeg' && <DownloadRows ids={['mozjpeg']} compact />}
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Button
-                            className="h-12 px-8"
-                            disabled={saving || isNeutral(expression) || edited.length === 0}
-                            onClick={() => void download()}
-                        >
-                            <DownloadSimple weight="bold" aria-hidden />
-                            {saving ? 'Saving' : 'Download'}
-                        </Button>
-                        <Button variant="ghost" disabled={isNeutral(expression)} onClick={() => setExpression(NEUTRAL)}>
-                            <ArrowCounterClockwise weight="bold" aria-hidden />
-                            Reset
-                        </Button>
-                    </div>
                 </section>
+            ) : (
+                <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                    <section className="min-w-0 space-y-4" aria-label="Photo">
+                        <p className="text-[0.9375rem] text-gray-700" role="status">
+                            {search.state === 'waiting' && 'Download the face points above to start.'}
+                            {search.state === 'finding' && 'Finding faces…'}
+                            {search.state === 'failed' && search.message}
+                            {search.state === 'found' &&
+                                (faces.length === 0
+                                    ? 'No face was found. Try a photo where the face is larger and turned to the camera.'
+                                    : `${faces.length} ${faces.length === 1 ? 'face' : 'faces'} found.`)}
+                        </p>
+                        <CompareView
+                            before={photo.url}
+                            after={<canvas ref={previewRef} className="block size-full" />}
+                            width={photo.full.width}
+                            height={photo.full.height}
+                            zoom="fit"
+                            beforeAlt="Before: the original photo"
+                            afterAlt="After: the photo with the new expression"
+                        />
+                        {faces.length > 1 && (
+                            <Choices
+                                showLegend
+                                legend="Change"
+                                name="expression-face"
+                                options={faceOptions.map(([value, label]) => ({ value, label }))}
+                                value={chosen}
+                                onChange={setChosen}
+                            />
+                        )}
+                        {pictures.length > 0 && (
+                            <fieldset className="space-y-2">
+                                <legend className="mb-1 font-medium text-ink">
+                                    Expression{activePreset ? '' : ': your own mix'}
+                                </legend>
+                                <div className="flex gap-3 overflow-x-auto pb-1">
+                                    {PRESETS.map((preset, index) => (
+                                        <label
+                                            key={preset.id}
+                                            className="flex w-28 shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-lg has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="expression-preset"
+                                                className="sr-only"
+                                                checked={activePreset === preset.id}
+                                                onChange={() => setExpression(preset.expression)}
+                                            />
+                                            <span
+                                                className={cn(
+                                                    'block size-28 overflow-hidden rounded-lg border-2 transition-colors',
+                                                    activePreset === preset.id
+                                                        ? 'border-primary'
+                                                        : 'border-transparent hover:border-primary-600/50',
+                                                )}
+                                            >
+                                                <PresetImage src={pictures[index]} />
+                                            </span>
+                                            <span className="font-medium text-ink">{preset.label}</span>
+                                        </label>
+                                    ))}
+                                </div>
+                            </fieldset>
+                        )}
+                        <AddFiles dropzone={{ ...dropzone, isDragActive: dragging }} label="Choose another photo" />
+                    </section>
+                    <div className="min-w-0 space-y-5">
+                        <h2 className="text-xl font-semibold text-ink">Adjust and download</h2>
+                        {!ready && <DownloadRows ids={[FACE_MESH_DOWNLOAD]} />}
+                        {error && (
+                            <p role="alert" className="text-[0.9375rem] text-error-600">
+                                {error}
+                            </p>
+                        )}
+                        <div className="space-y-4">
+                            {SETTINGS.map(({ key, ...setting }) => (
+                                <SettingSlider
+                                    key={key}
+                                    {...setting}
+                                    value={expression[key]}
+                                    onChange={(value) => setExpression((current) => ({ ...current, [key]: value }))}
+                                />
+                            ))}
+                        </div>
+                        <p className="text-[0.9375rem] text-gray-600">
+                            Faces are numbered from the largest. The changes move the pixels that are there, so they
+                            look natural in small steps. A closed eye cannot be opened this way: use Fix Closed Eyes
+                            with a second shot.
+                        </p>
+                        <Choices
+                            showLegend
+                            legend="Format"
+                            name="expression-format"
+                            options={FORMAT_OPTIONS.map(([value, label]) => ({ value, label }))}
+                            value={format}
+                            onChange={setFormat}
+                        />
+                        {format === 'image/jpeg' && <DownloadRows ids={['mozjpeg']} compact />}
+                        <div className="flex flex-wrap items-center gap-3">
+                            <button
+                                type="button"
+                                className="btn-primary"
+                                disabled={saving || isNeutral(expression) || edited.length === 0}
+                                onClick={() => void download()}
+                            >
+                                <DownloadSimple weight="bold" aria-hidden />
+                                {saving ? 'Saving' : 'Download'}
+                            </button>
+                            <button
+                                type="button"
+                                className="link-action"
+                                disabled={isNeutral(expression)}
+                                onClick={() => setExpression(NEUTRAL)}
+                            >
+                                Reset the sliders
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     );

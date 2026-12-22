@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { Translator } from '@/features/translator/components/translator';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -20,27 +21,24 @@ export default function TranslatorPage() {
             features={['Indonesian and English', 'Subtitle timing kept', 'Word and text files', 'No upload']}
             tool={<Translator />}
         >
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] space-y-3 px-4 py-12 text-sm leading-relaxed text-gray-600 sm:px-8">
-                    <h2 className="text-xl font-semibold text-ink">What to expect</h2>
-                    <ul className="max-w-[65ch] list-disc space-y-2 pl-5">
-                        <li>
-                            These are small models. They get the general meaning and make mistakes with names, idioms
-                            and casual speech. Have someone check anything that matters.
-                        </li>
-                        <li>
-                            A Word file is translated as plain text: its layout, pictures, headers and footnotes are not
-                            kept.
-                        </li>
-                        <li>Subtitles keep their times. A sentence split over two captions is translated in halves.</li>
-                        <li>
-                            The large M2M100 model was about six times slower in our test and read a few Indonesian
-                            sentences better. It may not fit in a private window.
-                        </li>
-                        <li>A model is downloaded once, then works offline.</li>
-                    </ul>
-                </div>
-            </section>
+            <GuideSection title="What to expect">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        These are small models. They get the general meaning and make mistakes with names, idioms and
+                        casual speech. Have someone check anything that matters.
+                    </li>
+                    <li>
+                        A Word file is translated as plain text: its layout, pictures, headers and footnotes are not
+                        kept.
+                    </li>
+                    <li>Subtitles keep their times. A sentence split over two captions is translated in halves.</li>
+                    <li>
+                        The large M2M100 model was about six times slower in our test and read a few Indonesian
+                        sentences better. It may not fit in a private window.
+                    </li>
+                    <li>A model is downloaded once, then works offline.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

@@ -7,7 +7,6 @@ import {
     MagnifyingGlassMinus,
     Hand,
     CircleNotch,
-    ArrowCounterClockwise,
     ArrowsOut,
     ArrowsIn,
 } from '@phosphor-icons/react/dist/ssr';
@@ -25,7 +24,6 @@ interface PdfControlsProps {
     onZoomChange: (zoom: number) => void;
     onToggleGesture: () => void;
     onToggleFullscreen: () => void;
-    onReset: () => void;
 }
 
 export function PdfControls({
@@ -41,7 +39,6 @@ export function PdfControls({
     onZoomChange,
     onToggleGesture,
     onToggleFullscreen,
-    onReset,
 }: PdfControlsProps) {
     // Committed on Enter or blur, so the field can be cleared while typing.
     function commitPageInput(input: HTMLInputElement): void {
@@ -53,7 +50,7 @@ export function PdfControls({
     }
 
     return (
-        <div className="panel flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-3 py-2 sm:justify-between">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:justify-between">
             {/* Left: Page navigation */}
             <div className="flex items-center gap-2">
                 <button
@@ -65,7 +62,7 @@ export function PdfControls({
                     <CaretLeft className="w-5 h-5" weight="bold" />
                 </button>
 
-                <div className="flex items-center gap-1.5 text-sm">
+                <div className="flex items-center gap-1.5">
                     <input
                         type="number"
                         min={1}
@@ -76,11 +73,11 @@ export function PdfControls({
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') commitPageInput(e.currentTarget);
                         }}
-                        className="field w-14 px-1 text-center font-mono text-sm"
+                        className="field w-16 px-1 text-center tabular-nums"
                         aria-label="Current page"
                     />
-                    <span className="text-gray-500">/</span>
-                    <span className="font-mono text-gray-600">{totalPages}</span>
+                    <span className="text-gray-600">/</span>
+                    <span className="text-ink tabular-nums">{totalPages}</span>
                 </div>
 
                 <button
@@ -103,7 +100,7 @@ export function PdfControls({
                 >
                     <MagnifyingGlassMinus className="w-4 h-4" weight="bold" />
                 </button>
-                <span className="w-12 text-center font-mono text-sm text-gray-700">{Math.round(zoom * 100)}%</span>
+                <span className="w-14 text-center text-ink tabular-nums">{Math.round(zoom * 100)}%</span>
                 <button
                     onClick={() => onZoomChange(zoom + 0.2)}
                     disabled={zoom >= 3}
@@ -119,14 +116,7 @@ export function PdfControls({
                 <button
                     onClick={onToggleGesture}
                     aria-pressed={isGestureActive}
-                    className={`
-                        flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors
-                        ${
-                            isGestureActive
-                                ? 'bg-solid text-white hover:bg-solid-hover'
-                                : 'bg-washi-deep text-gray-700 hover:text-ink'
-                        }
-                    `}
+                    className="btn-secondary min-h-11 aria-pressed:border-primary aria-pressed:text-brand"
                     aria-label={
                         isGestureLoading
                             ? 'Cancel loading gesture control'
@@ -155,15 +145,6 @@ export function PdfControls({
                     ) : (
                         <ArrowsOut className="w-4 h-4" weight="bold" />
                     )}
-                </button>
-
-                <button
-                    onClick={onReset}
-                    className="flex size-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
-                    aria-label="Close this PDF"
-                    title="Close this PDF"
-                >
-                    <ArrowCounterClockwise className="w-4 h-4" weight="bold" />
                 </button>
             </div>
         </div>

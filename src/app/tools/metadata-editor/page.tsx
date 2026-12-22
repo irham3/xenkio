@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { MetadataEditorClient } from './client';
-import { ToolJsonLd } from '@/components/tools/tool-page';
+import { ToolPage } from '@/components/tools/tool-page';
 
 const description =
     'Edit or remove PDF and Office metadata, strip EXIF from JPEG, and get commands for file dates and Where from. Files stay on your device.';
@@ -13,22 +13,19 @@ export const metadata: Metadata = {
 
 export default function MetadataEditorPage() {
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <ToolJsonLd
-                    slug="metadata-editor"
-                    name={'Metadata Editor'}
-                    category="UtilitiesApplication"
-                    description={description}
-                    features={[
-                        'Edit PDF, DOCX, XLSX and PPTX properties',
-                        'Remove document metadata',
-                        'Remove EXIF, XMP and IPTC from JPEG',
-                        'macOS and Windows commands for file dates and download origin',
-                    ]}
-                />
-                <MetadataEditorClient />
-            </div>
+        <ToolPage
+            slug="metadata-editor"
+            name={'Metadata Editor'}
+            category="UtilitiesApplication"
+            description={description}
+            features={[
+                'Edit PDF, DOCX, XLSX and PPTX properties',
+                'Remove document metadata',
+                'Remove EXIF, XMP and IPTC from JPEG',
+                'macOS and Windows commands for file dates and download origin',
+            ]}
+            tool={<MetadataEditorClient />}
+        >
             <ToolGuide
                 title="What can the Metadata Editor change?"
                 summary="Metadata Editor changes the author, title, dates and other properties stored inside PDF and Office files, and removes EXIF, XMP and IPTC data from JPEG photos. It runs in your browser and saves a new copy."
@@ -47,6 +44,6 @@ export default function MetadataEditorPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

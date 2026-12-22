@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { StampPdfClient } from './stamp-pdf-client';
-import { ToolJsonLd } from '@/components/tools/tool-page';
+import { GuideSection } from '@/components/tools/tool-guide';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Stamp PDF | Free Online PDF Stamp Tool',
@@ -18,39 +19,32 @@ export const metadata: Metadata = {
 
 export default function StampPdfPage() {
     return (
-        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-            <ToolJsonLd
-                slug="stamp-pdf"
-                name={'Stamp PDF'}
-                category="BusinessApplication"
-                description={
-                    'Add stamps to PDF documents directly in your browser. Approval, date, checklist, notes, and cost stamps.'
-                }
-                features={[
-                    'Approval stamps (Approved, Rejected, Draft, Confidential, Reviewed)',
-                    'Date stamps',
-                    'Checklist stamps with checkable items',
-                    'Notes stamps with free text',
-                    'Cost/Fee stamps',
-                    'Drag and resize stamps',
-                    'Rotation and opacity',
-                    'Copy a stamp to all pages',
-                    'Multi-page support',
-                    'Switch between PDFs',
-                    'Download stamped PDF',
-                ]}
-            />
-            <StampPdfClient />
-
-            <section className="mt-12 space-y-3 border-t border-dashed border-gray-300 pt-10 [&>*]:max-w-2xl">
-                <h2 className="text-xl font-semibold tracking-tight text-ink">In the downloaded file</h2>
-                <p className="text-sm leading-relaxed text-gray-600">
-                    Each stamp is added to the page as an image, so its text cannot be selected or searched.
-                </p>
-                <p className="text-sm leading-relaxed text-gray-600">
-                    A stamp is a visual mark, not a certificate-based digital signature.
-                </p>
-            </section>
-        </div>
+        <ToolPage
+            slug="stamp-pdf"
+            name={'Stamp PDF'}
+            category="BusinessApplication"
+            description={
+                'Add stamps to PDF documents directly in your browser. Approval, date, checklist, notes, and cost stamps.'
+            }
+            features={[
+                'Approval stamps (Approved, Rejected, Draft, Confidential, Reviewed)',
+                'Date stamps',
+                'Checklist stamps with checkable items',
+                'Notes stamps with free text',
+                'Cost/Fee stamps',
+                'Drag and resize stamps',
+                'Rotation and opacity',
+                'Copy a stamp to all pages',
+                'Multi-page support',
+                'Switch between PDFs',
+                'Download stamped PDF',
+            ]}
+            tool={<StampPdfClient />}
+        >
+            <GuideSection title="In the downloaded file">
+                <p>Each stamp is added to the page as an image, so its text cannot be selected or searched.</p>
+                <p>A stamp is a visual mark, not a certificate-based digital signature.</p>
+            </GuideSection>
+        </ToolPage>
     );
 }

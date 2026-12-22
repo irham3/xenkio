@@ -3,8 +3,9 @@
 import { useState, useCallback } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import { PDFDocument } from 'pdf-lib';
-import { DriveLinkImport } from '@/components/shared';
-import { PdfUploader } from '@/features/pdf-to-word/components/pdf-uploader';
+import { ErrorSlip } from '@/components/tools/spread';
+import { StartSheet } from '@/components/tools/start-sheet';
+import { PdfToWordScene } from '@/features/pdf-to-word/components/pdf-to-word-scene';
 import { ConversionPanel } from '@/features/pdf-to-word/components/conversion-panel';
 import { usePdfToWord } from '@/features/pdf-to-word/hooks/use-pdf-to-word';
 import { PdfFile, ConversionMode } from '@/features/pdf-to-word/types';
@@ -49,18 +50,12 @@ export function PdfToWordClient() {
         [reset],
     );
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         onDropRejected: () => setLoadError('Please upload a single PDF file'),
         accept: { 'application/pdf': ['.pdf'] },
         multiple: false,
     });
-
-    const handleReset = () => {
-        setPdfFile(null);
-        setLoadError(null);
-        reset();
-    };
 
     const handleConvert = (ocrLanguages: string | null) => {
         if (pdfFile) {
@@ -71,36 +66,41 @@ export function PdfToWordClient() {
     if (!pdfFile) {
         return (
             <div>
-                <PdfUploader isDragActive={isDragActive} getRootProps={getRootProps} getInputProps={getInputProps} />
-                <DriveLinkImport onFile={(file) => void onDrop([file])} />
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a PDF here"
+                    hint="Get a .docx file you can edit, with exact layout or flowing text"
+                    action="Choose a PDF"
+                    onFiles={(files) => void onDrop(files)}
+                    sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                    scene={<PdfToWordScene />}
+                />
 
                 {loadError && (
-                    <div role="alert" className="mt-4">
-                        <div className="p-4 bg-error-50 border border-error-500/20 rounded-xl text-center">
-                            <p className="text-sm text-error-600">{loadError}</p>
-                        </div>
+                    <div className="mt-4">
+                        <ErrorSlip>{loadError}</ErrorSlip>
                     </div>
                 )}
 
                 <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
                     <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">What carries over</h2>
-                        <p className="text-sm leading-relaxed">
+                        <h2 className="text-xl font-semibold tracking-tight text-ink">What carries over</h2>
+                        <p className="leading-relaxed text-gray-600">
                             Exact layout keeps lines, boxes, shaded bars, colors, pictures and filled form fields in
                             place. Each line of text is an editable text box.
                         </p>
-                        <p className="text-sm leading-relaxed">
+                        <p className="leading-relaxed text-gray-600">
                             Editable text flow rebuilds paragraphs and tables you can reflow, but colors, columns and
                             vector graphics are not recreated.
                         </p>
                     </section>
                     <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">Scanned pages</h2>
-                        <p className="text-sm leading-relaxed">
+                        <h2 className="text-xl font-semibold tracking-tight text-ink">Scanned pages</h2>
+                        <p className="leading-relaxed text-gray-600">
                             Exact layout keeps a scanned page as a picture. To get its text, use Editable text flow with
                             OCR, which is slower.
                         </p>
-                        <p className="text-sm leading-relaxed">
+                        <p className="leading-relaxed text-gray-600">
                             Exact layout needs no download. Editable text flow needs a converter, and OCR language data
                             for scans. You download them with a button.
                         </p>
@@ -111,7 +111,8 @@ export function PdfToWordClient() {
     }
 
     return (
-        <div>
+        <div className="space-y-4">
+            {loadError && <ErrorSlip>{loadError}</ErrorSlip>}
             <ConversionPanel
                 file={pdfFile}
                 status={status}
@@ -122,7 +123,7 @@ export function PdfToWordClient() {
                 onModeChange={setMode}
                 onConvert={handleConvert}
                 onDownload={downloadResult}
-                onReset={handleReset}
+                dropzone={dropzone}
             />
         </div>
     );

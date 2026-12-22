@@ -18,7 +18,7 @@ export default async function flow({ page, context, origin, check }) {
     check('protected file is encrypted', locked.includes('/Encrypt') && !locked.includes('plain page 1'));
 
     await page.reload();
-    await page.getByRole('button', { name: 'Unlock', exact: true }).click();
+    await page.getByRole('radio', { name: 'Unlock' }).check();
     await page
         .locator('input[type=file]')
         .first()

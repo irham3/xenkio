@@ -1,22 +1,14 @@
 'use client';
 
-import { useRef, useEffect, useState, type ReactNode } from 'react';
+import { useRef, useEffect, useState, useId, type ReactNode } from 'react';
 import { useTreeVisualizer } from '../hooks/use-tree-visualizer';
-import { Button } from '@/components/ui/button';
+import { Choices, ErrorSlip } from '@/components/tools/spread';
 import {
-    ArrowsClockwise,
-    Check,
-    Copy,
     CornersOut,
-    DownloadSimple,
-    FlipHorizontal,
-    Image as ImageIcon,
-    MagnifyingGlass,
     MagnifyingGlassMinus,
     MagnifyingGlassPlus,
     Pause,
     Play,
-    Plus,
     SkipBack,
     SkipForward,
 } from '@phosphor-icons/react/dist/ssr';
@@ -26,6 +18,14 @@ import { layoutTree } from '../lib/tree-utils';
 import { TreeNode } from '../types';
 import { Slider } from '@/components/ui/slider';
 
+const TRAVERSALS = [
+    { type: 'preorder', label: 'Pre-order' },
+    { type: 'inorder', label: 'In-order' },
+    { type: 'postorder', label: 'Post-order' },
+    { type: 'level-order', label: 'Level-order' },
+] as const;
+const ICON_BUTTON =
+    'flex size-11 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-washi-deep disabled:cursor-default disabled:opacity-40';
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 12;
 const clampZoom = (scale: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, scale));
@@ -161,6 +161,7 @@ export function TreeVisualizer() {
 
     const svgWrapperRef = useRef<HTMLDivElement>(null);
     const [copied, setCopied] = useState(false);
+    const choiceName = useId();
     const [bstInputVal, setBstInputVal] = useState<string>('');
 
     // Zoom and Pan State
@@ -274,350 +275,251 @@ export function TreeVisualizer() {
     };
 
     return (
-        <div className="space-y-6 max-w-6xl mx-auto">
-            {/* Mode Settings Tab */}
-            <div className="flex justify-center">
-                <div className="flex gap-1 rounded-full bg-washi-deep p-1">
-                    <button
-                        type="button"
-                        aria-pressed={state.mode === 'array'}
-                        className={cn(
-                            'min-h-11 rounded-full px-4 font-semibold text-sm transition-colors',
-                            state.mode === 'array' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
-                        )}
-                        onClick={() => setMode('array')}
-                    >
-                        Level-order array
-                    </button>
-                    <button
-                        type="button"
-                        aria-pressed={state.mode === 'bst'}
-                        className={cn(
-                            'min-h-11 rounded-full px-4 font-semibold text-sm transition-colors',
-                            state.mode === 'bst' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
-                        )}
-                        onClick={() => setMode('bst')}
-                    >
-                        Binary search tree
-                    </button>
-                </div>
+        <div className="-m-4 sm:-m-7">
+            <div className="spread-bar">
+                <Choices
+                    legend="Input"
+                    name={choiceName}
+                    value={state.mode}
+                    options={[
+                        { value: 'array', label: 'Level-order array' },
+                        { value: 'bst', label: 'Binary search tree' },
+                    ]}
+                    onChange={setMode}
+                />
+                <button type="button" onClick={generateRandom} className="link-action">
+                    Random tree
+                </button>
+                <button
+                    type="button"
+                    onClick={invertCurrentTree}
+                    className="link-action disabled:cursor-default disabled:opacity-50"
+                    disabled={state.mode === 'bst'}
+                    title={state.mode === 'bst' ? 'An inverted tree is no longer a search tree' : undefined}
+                >
+                    Invert tree
+                </button>
             </div>
 
-            {/* Input Controls */}
-            <div className="panel p-5 space-y-4">
-                <div className="flex flex-col md:flex-row gap-4 items-end">
-                    {state.mode === 'array' ? (
-                        <div className="flex-1 space-y-2 w-full">
-                            <label htmlFor="tree-array" className="text-sm font-semibold text-gray-700">
-                                Tree array representation (level-order)
-                            </label>
+            <div className="space-y-2 px-4 py-4 sm:px-7">
+                {state.mode === 'array' ? (
+                    <>
+                        <label htmlFor="tree-array" className="block text-ink">
+                            Tree array representation (level-order)
+                        </label>
+                        <input
+                            id="tree-array"
+                            type="text"
+                            aria-invalid={state.error !== null}
+                            value={state.arrayInput}
+                            onChange={(e) => handleArrayInput(e.target.value)}
+                            placeholder="e.g. [1, 2, 3, null, 5]"
+                            className={cn('field font-mono', state.error && 'border-error-500')}
+                        />
+                        <p className="text-gray-600">Comma-separated values, LeetCode style</p>
+                    </>
+                ) : (
+                    <>
+                        <label htmlFor="tree-bst-value" className="block text-ink">
+                            Value to insert or search for
+                        </label>
+                        <div className="flex flex-wrap items-center gap-3">
                             <input
-                                id="tree-array"
-                                type="text"
-                                aria-invalid={state.error !== null}
-                                value={state.arrayInput}
-                                onChange={(e) => handleArrayInput(e.target.value)}
-                                placeholder="e.g. [1, 2, 3, null, 5]"
-                                className={cn('field font-mono text-sm', state.error && 'border-error-500')}
+                                id="tree-bst-value"
+                                type="number"
+                                value={bstInputVal}
+                                onChange={(e) => setBstInputVal(e.target.value)}
+                                placeholder="Enter a number"
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') runBST(playBSTInsert);
+                                }}
+                                className="field min-w-0 flex-1 font-mono"
                             />
-                            {state.error && (
-                                <p role="alert" className="text-xs text-error-600 mt-1">
-                                    {state.error}
-                                </p>
-                            )}
-                            <p className="text-xs text-gray-500">Comma-separated values, LeetCode style</p>
+                            <button type="button" className="btn-primary" onClick={() => runBST(playBSTInsert)}>
+                                Insert
+                            </button>
+                            <button type="button" className="btn-secondary" onClick={() => runBST(playBSTSearch)}>
+                                Search
+                            </button>
                         </div>
-                    ) : (
-                        <div className="flex-1 space-y-2 w-full">
-                            <label htmlFor="tree-bst-value" className="text-sm font-semibold text-gray-700">
-                                Interactive BST tracer operations
-                            </label>
-                            <div className="flex flex-wrap gap-2">
-                                <input
-                                    id="tree-bst-value"
-                                    type="number"
-                                    value={bstInputVal}
-                                    onChange={(e) => setBstInputVal(e.target.value)}
-                                    placeholder="Enter a number..."
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') runBST(playBSTInsert);
-                                    }}
-                                    className="field min-w-0 flex-1 font-mono text-sm"
-                                />
-                                <Button className="gap-1.5" onClick={() => runBST(playBSTInsert)}>
-                                    <Plus weight="bold" className="w-4 h-4" /> Insert
-                                </Button>
-                                <Button variant="outline" className="gap-1.5" onClick={() => runBST(playBSTSearch)}>
-                                    <MagnifyingGlass weight="bold" className="w-4 h-4" /> Search
-                                </Button>
-                            </div>
-                            {state.error && (
-                                <p role="alert" className="text-xs text-error-600">
-                                    {state.error}
-                                </p>
-                            )}
-                            <p className="text-xs text-gray-500">
-                                Current values are reinserted as a search tree; duplicates are dropped
-                            </p>
-                        </div>
-                    )}
-
-                    <div className="flex flex-col gap-2 min-w-[140px]">
-                        <Button onClick={generateRandom} variant="outline" className="w-full shrink-0 gap-2">
-                            <ArrowsClockwise weight="bold" className="w-4 h-4" />
-                            Random tree
-                        </Button>
-                        <Button
-                            onClick={invertCurrentTree}
-                            variant="outline"
-                            className="w-full shrink-0 gap-2"
-                            disabled={state.mode === 'bst'}
-                            title={state.mode === 'bst' ? 'An inverted tree is no longer a search tree' : undefined}
-                        >
-                            <FlipHorizontal weight="bold" className="w-4 h-4" />
-                            Invert tree
-                        </Button>
-                    </div>
-                </div>
+                        <p className="text-gray-600">
+                            Current values are reinserted as a search tree; duplicates are dropped
+                        </p>
+                    </>
+                )}
+                {state.error && <ErrorSlip>{state.error}</ErrorSlip>}
             </div>
 
-            {/* Tree Canvas */}
-            <div className="panel overflow-hidden flex flex-col">
-                <div className="bg-gray-50 border-b border-gray-200 px-4 py-3 flex justify-between items-center">
-                    <h3 className="font-semibold text-gray-700">Visualization</h3>
-                    <div className="flex gap-2">
-                        <Button
-                            onClick={handleDownloadSVG}
-                            aria-label="Download SVG"
-                            variant="ghost"
-                            size="sm"
-                            className="h-11 min-w-11 gap-1.5 text-gray-600"
-                        >
-                            <DownloadSimple weight="bold" className="w-4 h-4" />
-                            <span className="hidden sm:inline">SVG</span>
-                        </Button>
-                        <Button
-                            onClick={handleDownloadPNG}
-                            aria-label="Download PNG"
-                            variant="ghost"
-                            size="sm"
-                            className="h-11 min-w-11 gap-1.5 text-gray-600"
-                        >
-                            <ImageIcon weight="bold" className="w-4 h-4" />
-                            <span className="hidden sm:inline">PNG</span>
-                        </Button>
-                    </div>
+            <div
+                ref={svgWrapperRef}
+                className={cn(
+                    'paper-grid relative flex h-[500px] min-h-[400px] w-full touch-pan-y items-center justify-center overflow-hidden p-4',
+                    isDragging ? 'cursor-grabbing' : 'cursor-grab',
+                )}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={stopDragging}
+                onPointerCancel={stopDragging}
+            >
+                <div className="absolute top-3 right-3 z-10 flex bg-surface shadow-[0_6px_16px_var(--color-shade)]">
+                    <button
+                        type="button"
+                        data-idle=""
+                        className={ICON_BUTTON}
+                        onClick={() => handleZoom(1.25)}
+                        title="Zoom in"
+                        aria-label="Zoom in"
+                    >
+                        <MagnifyingGlassPlus weight="bold" className="size-4" />
+                    </button>
+                    <button
+                        type="button"
+                        data-idle=""
+                        className={ICON_BUTTON}
+                        onClick={handleResetView}
+                        title="Reset view"
+                        aria-label="Reset view"
+                    >
+                        <CornersOut weight="bold" className="size-4" />
+                    </button>
+                    <button
+                        type="button"
+                        data-idle=""
+                        className={ICON_BUTTON}
+                        onClick={() => handleZoom(0.8)}
+                        title="Zoom out"
+                        aria-label="Zoom out"
+                    >
+                        <MagnifyingGlassMinus weight="bold" className="size-4" />
+                    </button>
                 </div>
 
                 <div
-                    ref={svgWrapperRef}
-                    className={cn(
-                        'w-full min-h-[400px] h-[500px] bg-washi relative overflow-hidden flex items-center justify-center p-4 touch-pan-y',
-                        isDragging ? 'cursor-grabbing' : 'cursor-grab',
-                    )}
-                    onPointerDown={handlePointerDown}
-                    onPointerMove={handlePointerMove}
-                    onPointerUp={stopDragging}
-                    onPointerCancel={stopDragging}
+                    style={{
+                        transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
+                        transformOrigin: 'center',
+                        transition: isDragging ? 'none' : 'transform 0.1s ease-out',
+                    }}
+                    className="flex h-full w-full items-center justify-center"
                 >
-                    <div className="absolute right-4 top-4 z-10 flex gap-2 panel p-1">
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-11 w-11"
-                            onClick={() => handleZoom(1.25)}
-                            title="Zoom in"
-                            aria-label="Zoom in"
-                        >
-                            <MagnifyingGlassPlus weight="bold" className="w-4 h-4" />
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-11 w-11"
-                            onClick={handleResetView}
-                            title="Reset view"
-                            aria-label="Reset view"
-                        >
-                            <CornersOut weight="bold" className="w-4 h-4" />
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-11 w-11"
-                            onClick={() => handleZoom(0.8)}
-                            title="Zoom out"
-                            aria-label="Zoom out"
-                        >
-                            <MagnifyingGlassMinus weight="bold" className="w-4 h-4" />
-                        </Button>
-                    </div>
-
-                    <div
-                        style={{
-                            transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
-                            transformOrigin: 'center',
-                            transition: isDragging ? 'none' : 'transform 0.1s ease-out',
-                        }}
-                        className="w-full h-full flex items-center justify-center"
-                    >
-                        {state.root ? (
-                            <TreeSVG root={state.root} currentStep={currentStep} />
-                        ) : (
-                            <div className="text-gray-400 font-medium">Empty tree</div>
-                        )}
-                    </div>
+                    {state.root ? (
+                        <TreeSVG root={state.root} currentStep={currentStep} />
+                    ) : (
+                        <p className="text-gray-600">Empty tree</p>
+                    )}
                 </div>
             </div>
 
-            {/* Traversal Controls */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Actions */}
-                <div className="panel p-5 space-y-4 lg:col-span-1">
-                    <h3 className="font-semibold text-ink text-sm ">Algorithms</h3>
-
-                    <div className="grid grid-cols-2 gap-2">
-                        <Button
-                            variant={state.traversalType === 'preorder' ? 'default' : 'outline'}
-                            onClick={() => playTraversal('preorder')}
-                            className="w-full text-xs"
+            <div className="space-y-4 px-4 py-4 sm:px-7">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+                    <h2 className="text-lg font-semibold text-ink">Traverse</h2>
+                    {TRAVERSALS.map((traversal) => (
+                        <button
+                            key={traversal.type}
+                            type="button"
+                            aria-pressed={state.traversalType === traversal.type}
+                            onClick={() => playTraversal(traversal.type)}
+                            className={cn(
+                                'min-h-11 cursor-pointer border-b-2',
+                                state.traversalType === traversal.type && state.traversalSteps.length > 0
+                                    ? 'border-ink font-semibold text-ink'
+                                    : 'border-transparent text-gray-600',
+                            )}
                         >
-                            Pre-order
-                        </Button>
-                        <Button
-                            variant={state.traversalType === 'inorder' ? 'default' : 'outline'}
-                            onClick={() => playTraversal('inorder')}
-                            className="w-full text-xs"
-                        >
-                            In-order
-                        </Button>
-                        <Button
-                            variant={state.traversalType === 'postorder' ? 'default' : 'outline'}
-                            onClick={() => playTraversal('postorder')}
-                            className="w-full text-xs"
-                        >
-                            Post-order
-                        </Button>
-                        <Button
-                            variant={state.traversalType === 'level-order' ? 'default' : 'outline'}
-                            onClick={() => playTraversal('level-order')}
-                            className="w-full text-xs"
-                        >
-                            Level-order
-                        </Button>
-                    </div>
-
-                    {state.traversalSteps.length > 0 && (
-                        <div className="pt-4 border-t border-gray-100 space-y-4 mt-2">
-                            <div className="flex items-center justify-center gap-2">
-                                <Button
-                                    onClick={() => step(-1)}
-                                    aria-label="Previous step"
-                                    variant="outline"
-                                    size="icon"
-                                    disabled={state.currentStepIndex === 0}
-                                >
-                                    <SkipBack weight="bold" className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                    onClick={togglePlay}
-                                    aria-label={state.isPlaying ? 'Pause' : 'Play'}
-                                    size="icon"
-                                >
-                                    {state.isPlaying ? (
-                                        <Pause weight="bold" className="w-4 h-4" />
-                                    ) : (
-                                        <Play weight="bold" className="w-4 h-4 ml-0.5" />
-                                    )}
-                                </Button>
-                                <Button
-                                    onClick={() => step(1)}
-                                    aria-label="Next step"
-                                    variant="outline"
-                                    size="icon"
-                                    disabled={state.currentStepIndex >= state.traversalSteps.length - 1}
-                                >
-                                    <SkipForward weight="bold" className="w-4 h-4" />
-                                </Button>
-                            </div>
-
-                            <div className="space-y-1">
-                                <div className="flex justify-between text-xs text-gray-500">
-                                    <span>Fast</span>
-                                    <span>Slow</span>
-                                </div>
-                                <Slider
-                                    aria-label="Delay between steps in milliseconds"
-                                    min={200}
-                                    max={2000}
-                                    step={100}
-                                    value={[state.speed]}
-                                    onValueChange={([v]) => setSpeed(v)}
-                                />
-                            </div>
-                        </div>
-                    )}
+                            {traversal.label}
+                        </button>
+                    ))}
+                    <span className="flex-1" />
+                    <button type="button" onClick={handleDownloadSVG} className="link-action">
+                        Download SVG
+                    </button>
+                    <button type="button" onClick={handleDownloadPNG} className="link-action">
+                        Download PNG
+                    </button>
                 </div>
 
-                {/* Traversal Output display */}
-                <div className="panel p-5 lg:col-span-2 flex flex-col">
-                    <div className="flex items-center justify-between mb-4">
-                        <h3 className="font-semibold text-ink ">
-                            {state.traversalSteps.length > 0 ? (
-                                <span className="block first-letter:uppercase">
-                                    {state.traversalType === 'bst-insert'
-                                        ? 'BST insertion'
-                                        : state.traversalType === 'bst-search'
-                                          ? 'BST search'
-                                          : `${state.traversalType} traversal`}
-                                </span>
-                            ) : (
-                                'Output log'
-                            )}
-                        </h3>
-                        {currentStep &&
-                            currentStep.outputVals.length > 0 &&
-                            !['bst-insert', 'bst-search'].includes(state.traversalType) && (
-                                <button
-                                    onClick={copyOutput}
-                                    className="flex min-h-11 items-center gap-1.5 text-xs text-gray-600 hover:text-primary-600 transition-colors"
-                                >
-                                    {copied ? (
-                                        <Check weight="bold" className="w-3.5 h-3.5 text-success-600" />
-                                    ) : (
-                                        <Copy weight="bold" className="w-3.5 h-3.5" />
-                                    )}
-                                    {copied ? 'Copied' : 'Copy array'}
-                                </button>
-                            )}
+                {state.traversalSteps.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                        <div className="flex items-center gap-1">
+                            <button
+                                type="button"
+                                onClick={() => step(-1)}
+                                aria-label="Previous step"
+                                className={ICON_BUTTON}
+                                disabled={state.currentStepIndex === 0}
+                            >
+                                <SkipBack weight="bold" className="size-4" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={togglePlay}
+                                aria-label={state.isPlaying ? 'Pause' : 'Play'}
+                                className={ICON_BUTTON}
+                            >
+                                {state.isPlaying ? (
+                                    <Pause weight="bold" className="size-4" />
+                                ) : (
+                                    <Play weight="bold" className="size-4" />
+                                )}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => step(1)}
+                                aria-label="Next step"
+                                className={ICON_BUTTON}
+                                disabled={state.currentStepIndex >= state.traversalSteps.length - 1}
+                            >
+                                <SkipForward weight="bold" className="size-4" />
+                            </button>
+                        </div>
+                        <div className="flex min-w-56 flex-1 items-center gap-3 text-gray-600">
+                            <span>Fast</span>
+                            <Slider
+                                aria-label="Delay between steps in milliseconds"
+                                min={200}
+                                max={2000}
+                                step={100}
+                                value={[state.speed]}
+                                onValueChange={([v]) => setSpeed(v)}
+                                className="flex-1"
+                            />
+                            <span>Slow</span>
+                        </div>
                     </div>
+                )}
 
-                    {currentStep?.description && (
-                        <p role="status" className="mb-3 text-sm font-medium text-ink">
-                            {currentStep.description}
-                        </p>
-                    )}
+                {currentStep?.description && (
+                    <p role="status" className="font-medium text-ink">
+                        {currentStep.description}
+                    </p>
+                )}
 
-                    <div className="bg-washi border border-gray-200 rounded-xl p-4 max-h-80 flex-1 font-mono text-lg flex flex-wrap gap-2 items-start content-start overflow-y-auto">
-                        {!currentStep || currentStep.outputVals.length === 0 ? (
-                            <span className="text-gray-600 text-sm">Select an algorithm to start visualization</span>
-                        ) : (
-                            currentStep.outputVals.map((val, idx) => (
-                                <span
+                {!currentStep || currentStep.outputVals.length === 0 ? (
+                    <p className="text-gray-600">Pick a traversal to watch the tree being visited</p>
+                ) : (
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <ol className="flex max-h-80 flex-wrap gap-x-3 gap-y-1 overflow-y-auto font-mono text-lg">
+                            {currentStep.outputVals.map((val, idx) => (
+                                <li
                                     key={`${idx}-${val}`}
                                     className={cn(
-                                        'px-2 py-1 rounded-xl border min-w-[2rem] text-center shadow-soft transition duration-300',
-                                        idx === currentStep.outputVals.length - 1 && currentStep.currentId // if it's the very last appended and currently being processed
-                                            ? 'bg-primary-500 text-white border-primary-600'
-                                            : 'bg-surface text-gray-700 border-gray-200',
+                                        'min-w-8 border-b-2 text-center',
+                                        idx === currentStep.outputVals.length - 1 && currentStep.currentId
+                                            ? 'border-brand font-semibold text-brand'
+                                            : 'border-gray-300 text-ink',
                                     )}
                                 >
                                     {val}
-                                </span>
-                            ))
+                                </li>
+                            ))}
+                        </ol>
+                        {!['bst-insert', 'bst-search'].includes(state.traversalType) && (
+                            <button type="button" data-idle="" onClick={copyOutput} className="link-action">
+                                {copied ? 'Copied' : 'Copy array'}
+                            </button>
                         )}
                     </div>
-                </div>
+                )}
             </div>
         </div>
     );

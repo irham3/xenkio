@@ -1,8 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { useState, useEffect, useCallback, useId, useMemo } from 'react';
 import { PaletteStrip } from './palette-strip';
 import {
     MAX_COLORS,
@@ -15,19 +13,33 @@ import {
     toTailwindTheme,
 } from '../lib/utils';
 import { Color } from '../types';
-import { ArrowsClockwise, DownloadSimple, Copy, Info, X } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { RECOMMENDED_PALETTES } from '../constants';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Slider } from '@/components/ui/slider';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Choices } from '@/components/tools/spread';
+import { SliderRow } from '@/features/box-shadow/components/css-sheet';
+
+const HARMONIES = [
+    ['random', 'Random'],
+    ['analogous', 'Analogous'],
+    ['monochromatic', 'Monochromatic'],
+    ['triadic', 'Triadic'],
+    ['complementary', 'Complementary'],
+    ['split-complementary', 'Split complementary'],
+    ['shades', 'Shades'],
+] as const;
+
+const SIZES = ['all', '3', '4', '5', '6'].map((value) => ({
+    value,
+    label: value === 'all' ? 'All sizes' : `${value} colors`,
+}));
 
 export function ColorPaletteGeneratorTool() {
     const [colors, setColors] = useState<Color[]>([]);
-    const [sidebarFilter, setSidebarFilter] = useState<string>('all');
+    const [sizeFilter, setSizeFilter] = useState<string>('all');
     const [harmony, setHarmony] = useState<string>('random');
     const [bulkText, setBulkText] = useState('');
     const colorCount = colors.length;
+    const sizeName = useId();
 
     // Random colors are generated after mount so the static HTML and the first render match.
     useEffect(() => {
@@ -121,10 +133,10 @@ export function ColorPaletteGeneratorTool() {
     };
 
     const filteredRecommended = useMemo(() => {
-        if (sidebarFilter === 'all') return RECOMMENDED_PALETTES;
-        const count = parseInt(sidebarFilter);
+        if (sizeFilter === 'all') return RECOMMENDED_PALETTES;
+        const count = parseInt(sizeFilter);
         return RECOMMENDED_PALETTES.filter((p) => p.count === count);
-    }, [sidebarFilter]);
+    }, [sizeFilter]);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -142,296 +154,138 @@ export function ColorPaletteGeneratorTool() {
 
     if (colors.length === 0) return null;
 
+    const lockedColors = colors.filter((c) => c.locked);
+
     return (
-        <div className="flex flex-col lg:flex-row gap-6 w-full max-w-7xl mx-auto items-stretch lg:h-175">
-            {/* Main Editor Area */}
-            <div className="flex-1 flex flex-col gap-4 min-w-0 h-full">
-                {/* Header Controls */}
-                <div className="panel p-3 md:p-4 flex flex-col md:flex-row items-center gap-5 justify-between">
-                    <div className="flex flex-wrap items-center gap-4 w-full md:w-auto">
-                        <div className="flex items-center gap-2">
-                            <Button
-                                size="lg"
-                                onClick={handleGenerate}
-                                className="font-semibold px-6 h-12 bg-solid hover:bg-solid-hover text-white rounded-xl transition"
-                            >
-                                <ArrowsClockwise className="w-4 h-4 mr-2" weight="bold" />
-                                Generate
-                            </Button>
-                        </div>
+        <div className="space-y-8">
+            {/* The palette as a fan of paint chips. */}
+            <ul className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3">
+                {colors.map((color) => (
+                    <PaletteStrip key={color.id} color={color} onToggleLock={toggleLock} onChange={handleColorUpdate} />
+                ))}
+            </ul>
 
-                        <div className="h-10 w-px bg-gray-100 hidden md:block" />
-
-                        <div className="flex-1 md:w-48 space-y-1">
-                            <div className="flex items-center justify-between px-1">
-                                <span className="text-xs font-semibold text-gray-600">Colors</span>
-                                <span className="text-xs font-semibold text-brand bg-primary-50 px-2 py-0.5 rounded-full">
-                                    {colorCount}
-                                </span>
-                            </div>
-                            <Slider
-                                value={[colorCount]}
-                                onValueChange={(val) => handleColorCountChange(val[0])}
-                                min={MIN_COLORS}
-                                max={MAX_COLORS}
-                                step={1}
-                                className="py-2"
-                            />
-                        </div>
-
-                        <div className="h-10 w-px bg-gray-100 hidden md:block" />
-
-                        <div className="flex-1 md:w-40 space-y-1">
-                            <div className="flex items-center gap-1 px-1">
-                                <span className="text-xs font-semibold text-gray-600">Harmony</span>
-                                <TooltipProvider>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <button
-                                                type="button"
-                                                aria-label="About harmony modes"
-                                                className="cursor-help"
-                                            >
-                                                <Info className="w-3 h-3 text-gray-600" weight="bold" />
-                                            </button>
-                                        </TooltipTrigger>
-                                        <TooltipContent side="top" className="max-w-xs text-xs">
-                                            <p className="font-semibold mb-1 border-b border-white/20 pb-1">
-                                                Generator mode
-                                            </p>
-                                            <ul className="space-y-1 opacity-90">
-                                                <li>
-                                                    • Editing a color <b>locks</b> it
-                                                </li>
-                                                <li>
-                                                    • Locked colors <b>anchor</b> the others
-                                                </li>
-                                                <li>
-                                                    • <b>Harmony</b> picks the remaining colors
-                                                </li>
-                                            </ul>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                </TooltipProvider>
-                            </div>
-                            <Select value={harmony} onValueChange={setHarmony}>
-                                <SelectTrigger aria-label="Harmony" className="field text-xs font-semibold">
-                                    <SelectValue placeholder="Harmony" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="random">Random</SelectItem>
-                                    <SelectItem value="analogous">Analogous</SelectItem>
-                                    <SelectItem value="monochromatic">Monochromatic</SelectItem>
-                                    <SelectItem value="triadic">Triadic</SelectItem>
-                                    <SelectItem value="complementary">Complementary</SelectItem>
-                                    <SelectItem value="split-complementary">Split-Comp</SelectItem>
-                                    <SelectItem value="shades">Shades</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
-                        <div className="h-6 w-px bg-gray-100 mx-1 hidden md:block" />
-
-                        <Button
-                            variant="ghost"
-                            onClick={() => copyText(toCssVariables(colors), 'CSS variables copied to clipboard')}
-                            className="text-xs font-semibold text-gray-600 hover:text-ink px-3"
-                        >
-                            <Copy className="w-3.5 h-3.5 mr-2" weight="bold" />
-                            CSS
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            onClick={() => copyText(toTailwindTheme(colors), 'Tailwind v4 theme copied to clipboard')}
-                            className="text-xs font-semibold text-gray-600 hover:text-ink px-3"
-                        >
-                            <Copy className="w-3.5 h-3.5 mr-2" weight="bold" />
-                            Tailwind
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            onClick={handleDownloadJson}
-                            className="text-xs font-semibold text-gray-600 hover:text-ink px-3"
-                        >
-                            <DownloadSimple className="w-3.5 h-3.5 mr-2" weight="bold" />
-                            JSON
-                        </Button>
-                    </div>
+            <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
+                <button type="button" onClick={handleGenerate} className="btn-primary">
+                    Generate
+                </button>
+                <div className="min-w-48 flex-1 sm:max-w-64">
+                    <SliderRow
+                        label="Colors"
+                        shown={colorCount}
+                        value={colorCount}
+                        min={MIN_COLORS}
+                        max={MAX_COLORS}
+                        step={1}
+                        onChange={handleColorCountChange}
+                    />
                 </div>
-
-                {/* Canvas Area */}
-                <div className="flex-1 w-full relative bg-surface rounded-3xl border-8 border-white overflow-hidden flex flex-col md:flex-row transition-colors duration-700 shrink-0">
-                    {colors.map((color) => (
-                        <PaletteStrip
-                            key={color.id}
-                            color={color}
-                            onToggleLock={toggleLock}
-                            onChange={handleColorUpdate}
-                        />
-                    ))}
-                </div>
-
-                <div className="flex items-center justify-center gap-2 py-2">
-                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-600">
-                        Edit a HEX code or lock a color to keep it
-                    </div>
+                <label className="space-y-1">
+                    <span className="block text-ink">Harmony</span>
+                    <select
+                        value={harmony}
+                        onChange={(e) => setHarmony(e.target.value)}
+                        aria-label="Harmony"
+                        className="field"
+                    >
+                        {HARMONIES.map(([value, label]) => (
+                            <option key={value} value={value}>
+                                {label}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                <div className="flex flex-wrap gap-x-5">
+                    <button
+                        type="button"
+                        onClick={() => copyText(toCssVariables(colors), 'CSS variables copied to clipboard')}
+                        className="link-action"
+                    >
+                        Copy CSS
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => copyText(toTailwindTheme(colors), 'Tailwind v4 theme copied to clipboard')}
+                        className="link-action"
+                    >
+                        Copy Tailwind
+                    </button>
+                    <button type="button" onClick={handleDownloadJson} className="link-action">
+                        Download JSON
+                    </button>
                 </div>
             </div>
+            <p className="text-gray-600">
+                Editing a color locks it. Harmony picks the other colors around the locked ones. Press Space to generate
+            </p>
 
-            {/* Sidebar - Library & Seed (Right Side) */}
-            <aside className="panel w-full lg:w-80 shrink-0 flex flex-col overflow-hidden h-full">
-                {/* Sidebar Tabs */}
-                <div className="p-2 border-b border-gray-100 flex items-center gap-1 bg-gray-50/30">
-                    <button
-                        onClick={() => setSidebarFilter('all')}
-                        className={cn(
-                            'min-h-11 flex-1 text-xs font-semibold rounded-full transition-colors',
-                            sidebarFilter !== 'seed' ? 'bg-solid text-white' : 'text-gray-700 hover:text-ink',
-                        )}
-                    >
-                        Library
-                    </button>
-                    <button
-                        onClick={() => setSidebarFilter('seed')}
-                        className={cn(
-                            'min-h-11 flex-1 text-xs font-semibold rounded-full transition-colors',
-                            sidebarFilter === 'seed' ? 'bg-solid text-white' : 'text-gray-700 hover:text-ink',
-                        )}
-                    >
-                        Seed box
+            <section className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                <h2 className="text-lg font-semibold text-ink">Seed colors</h2>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                    {lockedColors.map((c) => (
+                        <span key={c.id} className="flex items-center gap-2">
+                            <span className="size-6 rounded-full" style={{ backgroundColor: c.hex }} />
+                            <span className="font-mono text-ink uppercase">{c.hex}</span>
+                            <button
+                                type="button"
+                                onClick={() => toggleLock(c.id)}
+                                aria-label={`Unlock ${c.hex}`}
+                                className="link-action"
+                            >
+                                Unlock
+                            </button>
+                        </span>
+                    ))}
+                    {lockedColors.length === 0 && <span className="text-gray-600">No seed colors yet</span>}
+                    <label className="link-action cursor-pointer has-focus-visible:outline-2">
+                        <input ref={seedInputRef} type="color" className="sr-only" aria-label="Add a seed color" />
+                        Add color
+                    </label>
+                </div>
+                <div className="max-w-xl space-y-2">
+                    <label htmlFor="bulk-hex-import" className="block text-ink">
+                        Bulk HEX import
+                    </label>
+                    <textarea
+                        id="bulk-hex-import"
+                        value={bulkText}
+                        placeholder="#FF5500, #00A896"
+                        className="field h-20 resize-y font-mono"
+                        onChange={(e) => setBulkText(e.target.value)}
+                    />
+                    <button type="button" className="btn-secondary" onClick={importHexList} disabled={!bulkText.trim()}>
+                        Import colors
                     </button>
                 </div>
+            </section>
 
-                {/* Sidebar Content */}
-                {sidebarFilter !== 'seed' ? (
-                    <>
-                        <div className="p-4 border-b border-gray-50 flex items-center justify-between">
-                            <div className="flex items-center gap-2 font-semibold text-ink text-xs">
-                                <span>Curated</span>
-                            </div>
-                            <Select
-                                value={sidebarFilter === 'seed' ? 'all' : sidebarFilter}
-                                onValueChange={setSidebarFilter}
-                            >
-                                <SelectTrigger
-                                    aria-label="Palette size"
-                                    className="w-24 h-7 text-xs bg-surface border-gray-200"
-                                >
-                                    <SelectValue placeholder="Size" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">All sizes</SelectItem>
-                                    <SelectItem value="3">3 colors</SelectItem>
-                                    <SelectItem value="4">4 colors</SelectItem>
-                                    <SelectItem value="5">5 colors</SelectItem>
-                                    <SelectItem value="6">6 colors</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="flex-1 overflow-y-auto p-4 space-y-3">
-                            {filteredRecommended.map((p, idx) => (
-                                <button
-                                    key={idx}
-                                    onClick={() => applyRecommended(p.colors)}
-                                    className="group w-full flex flex-col gap-2 p-3 rounded-xl border border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-colors duration-200 text-left"
-                                >
-                                    <div className="flex h-8 w-full rounded-md overflow-hidden">
-                                        {p.colors.map((c, i) => (
-                                            <div key={i} className="flex-1" style={{ backgroundColor: c }} />
-                                        ))}
-                                    </div>
-                                    <div className="flex items-center justify-between">
-                                        <span className="font-semibold text-gray-700 text-xs truncate">{p.name}</span>
-                                        <span className="text-xs text-gray-600 font-mono">{p.count}c</span>
-                                    </div>
-                                </button>
-                            ))}
-                        </div>
-                    </>
-                ) : (
-                    <div className="flex-1 p-5 flex flex-col gap-6 overflow-y-auto">
-                        <div className="space-y-4">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <h3 className="text-xs font-semibold text-ink">Seed colors</h3>
-                                </div>
-                                <label className="cursor-pointer">
-                                    <input
-                                        ref={seedInputRef}
-                                        type="color"
-                                        className="sr-only peer"
-                                        aria-label="Add a seed color"
-                                    />
-                                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 text-brand rounded-lg hover:bg-primary-100 transition-colors border border-primary-100 peer-focus-visible:ring-2 peer-focus-visible:ring-primary">
-                                        <ArrowsClockwise className="w-3 h-3 rotate-45" weight="bold" />
-                                        <span className="text-xs font-semibold">Add color</span>
-                                    </div>
-                                </label>
-                            </div>
-
-                            {/* List of currently locked colors as seeds */}
-                            <div className="flex flex-wrap gap-2">
-                                {colors
-                                    .filter((c) => c.locked)
-                                    .map((c) => (
-                                        <div
-                                            key={c.id}
-                                            className="group/seed relative flex items-center gap-2 p-1 pr-2 bg-gray-50 border border-gray-100 rounded-lg"
-                                        >
-                                            <div className="w-4 h-4 rounded-md" style={{ backgroundColor: c.hex }} />
-                                            <span className="text-xs font-mono font-semibold text-gray-600 uppercase">
-                                                {c.hex}
-                                            </span>
-                                            <button
-                                                onClick={() => toggleLock(c.id)}
-                                                aria-label={`Unlock ${c.hex}`}
-                                                className="w-4 h-4 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center hover:bg-danger hover:text-white transition-colors"
-                                            >
-                                                <X className="w-2.5 h-2.5" weight="bold" />
-                                            </button>
-                                        </div>
-                                    ))}
-                                {colors.filter((c) => c.locked).length === 0 && (
-                                    <div className="w-full py-4 px-3 border border-dashed border-gray-200 rounded-xl text-center">
-                                        <span className="text-xs text-gray-600 font-medium">No seed colors yet</span>
-                                    </div>
-                                )}
-                            </div>
-
-                            <div className="space-y-2">
-                                <label htmlFor="bulk-hex-import" className="text-xs font-semibold text-gray-600 px-1">
-                                    Bulk HEX import
-                                </label>
-                                <textarea
-                                    id="bulk-hex-import"
-                                    value={bulkText}
-                                    placeholder="Paste HEX codes... e.g. #FF5500, #00A896"
-                                    className="field w-full h-24 text-xs font-mono resize-none"
-                                    onChange={(e) => setBulkText(e.target.value)}
-                                />
-                                <Button
-                                    variant="outline"
-                                    className="w-full text-xs"
-                                    onClick={importHexList}
-                                    disabled={!bulkText.trim()}
-                                >
-                                    Import colors
-                                </Button>
-                            </div>
-                        </div>
-
-                        <Button
-                            className="w-full h-11 font-semibold bg-solid hover:bg-solid-hover text-white rounded-xl transition"
-                            onClick={handleGenerate}
+            <section className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                <h2 className="text-lg font-semibold text-ink">Curated palettes</h2>
+                <Choices
+                    legend="Palette size"
+                    name={sizeName}
+                    value={sizeFilter}
+                    options={SIZES}
+                    onChange={setSizeFilter}
+                />
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-6 gap-y-4">
+                    {filteredRecommended.map((p) => (
+                        <button
+                            key={p.name}
+                            type="button"
+                            onClick={() => applyRecommended(p.colors)}
+                            className="group flex cursor-pointer flex-col items-start gap-1 text-left"
                         >
-                            Match & complete
-                        </Button>
-                    </div>
-                )}
-            </aside>
+                            <span aria-hidden="true" className="flex h-10 w-full">
+                                {p.colors.map((c, i) => (
+                                    <span key={i} className="flex-1" style={{ backgroundColor: c }} />
+                                ))}
+                            </span>
+                            <span className="link-action">{p.name}</span>
+                        </button>
+                    ))}
+                </div>
+            </section>
         </div>
     );
 }

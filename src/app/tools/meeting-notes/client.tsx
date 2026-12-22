@@ -45,7 +45,7 @@ export default function MeetingNotesClient() {
     };
 
     return (
-        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+        <div className="w-full">
             {meeting.phase === 'idle' && (
                 <SetupView
                     settings={settings}
@@ -72,14 +72,14 @@ export default function MeetingNotesClient() {
                 <RecordView meeting={meeting} live={settings.live !== 'none'} />
             )}
             {meeting.phase === 'processing' && (
-                <section className="panel mx-auto max-w-xl space-y-4 p-6">
+                <section className="max-w-xl space-y-4">
                     <h2 className="text-lg font-semibold text-ink">Preparing your transcript</h2>
-                    <p role="status" className="text-sm text-gray-600">
+                    <p role="status" className="text-gray-600">
                         {meeting.task?.label ?? 'Working…'}
                         {meeting.task?.percent != null && `: ${meeting.task.percent}%`}
                     </p>
                     <Progress value={meeting.task?.percent ?? 0} aria-label="Progress" />
-                    <p className="text-sm text-gray-600">Keep this tab open. Long meetings take a while.</p>
+                    <p className="text-gray-600">Keep this tab open. Long meetings take a while.</p>
                     <Button variant="outline" onClick={startOver}>
                         Cancel
                     </Button>

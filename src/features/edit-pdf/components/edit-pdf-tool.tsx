@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { toast } from 'sonner';
 import { useDropzone } from '@/lib/file-drop';
-import { Plus, UploadSimple } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { DriveLinkImport } from '@/components/shared';
+import { StartSheet } from '@/components/tools/start-sheet';
 import { useEditPdf } from '../hooks/use-edit-pdf';
 import { ContextMenu, type MenuEntry } from './context-menu';
+import { EditScene } from './edit-scene';
 import { FindBar } from './find-bar';
 import { PageStrip } from './page-strip';
 import { PdfViewer, type MenuTarget } from './pdf-viewer';
@@ -40,7 +39,7 @@ export function EditPdfTool() {
     const [zoom, setZoom] = useState(1);
     const [menu, setMenu] = useState<MenuTarget | null>(null);
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files: File[]) => {
             if (files[0]) editor.openFile(files[0]);
         },
@@ -65,32 +64,22 @@ export function EditPdfTool() {
 
     if (!pdf) {
         return (
-            <div className="mx-auto w-full max-w-4xl">
-                <div
-                    {...getRootProps()}
-                    className={cn('dropzone cursor-pointer px-6 py-12', isDragActive && 'border-primary bg-primary-50')}
-                >
-                    <input {...getInputProps()} />
-                    <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UploadSimple className="size-10 text-brand" weight="bold" />
-                        <div className="space-y-2">
-                            <p className="text-lg font-semibold text-ink">
-                                {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
-                            </p>
-                            <p className="text-gray-600">or drag and drop it here</p>
-                        </div>
-                        <Button size="lg" type="button" disabled={editor.isLoading}>
-                            <Plus className="mr-2 h-4 w-4" weight="bold" />
-                            {editor.isLoading ? 'Loading PDF...' : 'Select PDF file'}
-                        </Button>
-                        {editor.error && (
-                            <p role="alert" className="text-sm text-error-600">
-                                {editor.error}
-                            </p>
-                        )}
-                    </div>
-                </div>
-                <DriveLinkImport onFile={editor.openFile} disabled={editor.isLoading} />
+            <div className="space-y-3">
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a PDF here"
+                    hint="Change text, fill forms, redact, sign, draw and reorder pages"
+                    action={editor.isLoading ? 'Opening the PDF' : 'Choose a PDF'}
+                    disabled={editor.isLoading}
+                    onFiles={([file]) => file && editor.openFile(file)}
+                    sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                    scene={<EditScene />}
+                />
+                {editor.error && (
+                    <p role="alert" className="text-sm text-error-600">
+                        {editor.error}
+                    </p>
+                )}
             </div>
         );
     }
@@ -232,8 +221,8 @@ export function EditPdfTool() {
                 onPickPdf={() => pdfInput.current?.click()}
             />
             {editor.find.open && <FindBar find={editor.find} onRedact={editor.redactMatches} />}
-            <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-                <aside className="hidden w-36 shrink-0 border-r border-gray-200 bg-surface lg:block">
+            <div className="flex min-h-0 flex-1 flex-col min-[54rem]:flex-row">
+                <aside className="hidden w-36 shrink-0 border-r border-gray-200 bg-surface min-[54rem]:block">
                     <PageStrip
                         sources={editor.sources}
                         refs={editor.refs}
@@ -292,7 +281,7 @@ export function EditPdfTool() {
                         }}
                     />
                 </div>
-                <aside className="max-h-48 shrink-0 border-t border-gray-200 bg-surface lg:max-h-none lg:w-64 lg:border-l lg:border-t-0">
+                <aside className="max-h-48 shrink-0 border-t border-gray-200 bg-surface min-[54rem]:max-h-none min-[54rem]:w-64 min-[54rem]:border-l min-[54rem]:border-t-0">
                     <PropertiesPanel editor={editor} />
                 </aside>
             </div>

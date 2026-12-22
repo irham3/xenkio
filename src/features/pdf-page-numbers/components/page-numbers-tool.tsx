@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import { CaretRight } from '@phosphor-icons/react/dist/ssr';
 import {
     ChoiceGroup,
     ColorField,
@@ -16,6 +15,7 @@ import {
     spotLabel,
 } from '@/features/pdf-overlay/components/controls';
 import { OverlayWorkspace } from '@/features/pdf-overlay/components/overlay-workspace';
+import { PageNumbersScene } from '@/features/pdf-overlay/components/page-numbers-scene';
 import { unsupportedCharacters, type FontChoice } from '@/features/pdf-overlay/lib/draw';
 import { baseName, todayLabel, type NumberFormat } from '@/features/pdf-overlay/lib/labels';
 import { RANGE_HINT, parsePageRange, selectedPages } from '@/features/pdf-overlay/lib/page-range';
@@ -89,6 +89,7 @@ export function PageNumbersTool() {
 
     return (
         <OverlayWorkspace
+            scene={<PageNumbersScene />}
             prepare={prepare}
             problem={problem}
             pagesFor={pagesFor}
@@ -108,7 +109,7 @@ export function PageNumbersTool() {
                         {settings.showNumbers && (
                             <>
                                 <div className="space-y-2">
-                                    <label htmlFor="number-format" className="block text-sm font-medium text-gray-700">
+                                    <label htmlFor="number-format" className="block font-medium text-ink">
                                         Format
                                     </label>
                                     <select
@@ -141,7 +142,7 @@ export function PageNumbersTool() {
                                         onChange={(position) => update({ position })}
                                     />
                                     <div className="min-w-0 flex-1 space-y-4">
-                                        <p className="pt-7 text-sm text-gray-700">{spotLabel(settings.position)}</p>
+                                        <p className="pt-7 text-gray-700">{spotLabel(settings.position)}</p>
                                         <NumberField
                                             label="Start at"
                                             value={settings.start}
@@ -180,21 +181,15 @@ export function PageNumbersTool() {
                     </SettingGroup>
 
                     <SettingGroup>
-                        <details className="group space-y-4" open={filledSpots.length > 0 || undefined}>
-                            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                                <CaretRight
-                                    className="size-4 text-gray-600 transition-transform group-open:rotate-90"
-                                    weight="bold"
-                                    aria-hidden="true"
-                                />
-                                Header and footer text
-                                {filledSpots.length > 0 && (
-                                    <span className="ml-auto text-xs font-normal text-gray-600">
-                                        <span className="font-mono">{filledSpots.length}</span> filled
-                                    </span>
-                                )}
-                            </summary>
-                            <p className="text-xs text-gray-600">{TOKENS_HINT}</p>
+                        <MoreSettings
+                            label={
+                                filledSpots.length > 0
+                                    ? `Header and footer text, ${filledSpots.length} filled`
+                                    : 'Header and footer text'
+                            }
+                            defaultOpen={filledSpots.length > 0}
+                        >
+                            <p className="text-[0.9375rem] text-gray-600">{TOKENS_HINT}</p>
                             {EDGE_SPOTS.map((spot) => (
                                 <TextField
                                     key={spot}
@@ -203,7 +198,7 @@ export function PageNumbersTool() {
                                     onChange={(value) => setText(spot, value)}
                                 />
                             ))}
-                        </details>
+                        </MoreSettings>
                     </SettingGroup>
 
                     <SettingGroup>

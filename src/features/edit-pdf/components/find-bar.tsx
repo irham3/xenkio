@@ -40,7 +40,7 @@ export function FindBar({ find, onRedact }: { find: Find; onRedact: () => void }
                     }
                 }}
             />
-            <span aria-live="polite" className="min-w-20 font-mono text-xs text-gray-600">
+            <span aria-live="polite" className="min-w-20 text-sm text-gray-700 tabular-nums">
                 {status}
             </span>
             <Button

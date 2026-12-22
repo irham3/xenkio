@@ -1,15 +1,15 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { ImageToSvgScene } from './image-to-svg-scene';
 import { useEffect, useRef, useState } from 'react';
-import { DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { DriveLinkImport } from '@/components/shared';
 import { assertDownloaded } from '@/lib/downloads';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { downloadAll } from '@/lib/batch-download';
 import { enginePath } from '@/lib/engine-path';
 import { useDropzone } from '@/lib/file-drop';
-import { cn } from '@/lib/utils';
 import { DEFAULT_SETTINGS, flatten, pathCount, traceOptions, type Settings } from '../lib/options';
 
 /** Larger pictures are scaled down: tracing time and SVG size grow with the pixels. */
@@ -108,7 +108,7 @@ export function ImageToSvg() {
         }
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files: File[]) => files[0] && void open(files[0]),
         accept: { 'image/*': ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.avif'] },
         multiple: false,
@@ -116,14 +116,14 @@ export function ImageToSvg() {
     });
 
     const slider = (key: 'detail' | 'smoothing' | 'colours' | 'threshold', label: string, min: number, max: number) => (
-        <label className="block space-y-1 text-sm font-semibold text-ink">
+        <label className="block space-y-1 font-medium text-ink">
             <span className="flex justify-between">
                 {label}
                 <span className="font-normal text-gray-600">{settings[key]}</span>
             </span>
             <input
                 type="range"
-                className="w-full"
+                className="w-full accent-primary"
                 min={min}
                 max={max}
                 value={settings[key]}
@@ -133,17 +133,17 @@ export function ImageToSvg() {
     );
 
     const figure = (title: string, url: string | undefined, facts: string) => (
-        <figure className="panel space-y-3 p-4">
-            <figcaption className="flex flex-wrap justify-between gap-2 text-sm">
-                <span className="font-semibold text-ink">{title}</span>
+        <figure className="space-y-2">
+            <figcaption className="flex flex-wrap justify-between gap-2">
+                <span className="text-lg font-semibold text-ink">{title}</span>
                 <span className="text-gray-600">{facts}</span>
             </figcaption>
-            <div className="flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-white">
+            <div className="theme-fixed flex aspect-square items-center justify-center bg-white shadow-soft">
                 {url ? (
                     // eslint-disable-next-line @next/next/no-img-element -- a local object URL
                     <img src={url} alt={title} className="size-full object-contain" />
                 ) : (
-                    <span className="text-sm text-gray-600">{busy ? 'Tracing…' : 'No result yet'}</span>
+                    <span className="text-gray-600">{busy ? 'Tracing…' : 'No result yet'}</span>
                 )}
             </div>
         </figure>
@@ -151,44 +151,55 @@ export function ImageToSvg() {
 
     return (
         <div className="w-full space-y-5">
-            <div className="panel p-4 sm:p-5">
-                <DownloadRows ids={['vtracer']} />
-            </div>
-            <div
-                {...getRootProps()}
-                className={cn(
-                    'dropzone cursor-pointer text-center',
-                    source ? 'p-6' : 'p-8 sm:p-16',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} id="trace-file" aria-label="Choose a picture" />
-                {!source && <UploadSimple className="mx-auto mb-3 size-8 text-brand" weight="bold" />}
-                <p className="text-base font-semibold text-gray-700">
-                    {source ? `${source.name} · open another` : 'Drop a picture or click to choose'}
-                </p>
-                <p className="text-sm text-gray-600">
-                    {ready ? 'PNG, JPG, WebP and more.' : 'Download the engine first.'}
-                </p>
-                <DriveLinkImport onFile={(file) => void open(file)} />
-            </div>
+            {!source && (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a picture here"
+                    hint={ready ? 'PNG, JPG, WebP, GIF, BMP or AVIF' : 'Download the engine first'}
+                    action="Choose a picture"
+                    inputId="trace-file"
+                    scene={<ImageToSvgScene />}
+                    onFiles={([file]) => void open(file)}
+                    sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+                    disabled={!ready}
+                />
+            )}
+            <DownloadRows ids={['vtracer']} />
 
             {error && (
-                <p role="alert" className="panel p-4 text-sm font-medium text-error-600">
+                <p role="alert" className="font-medium text-error-600">
                     {error}
                 </p>
             )}
 
             {source && (
-                <>
+                <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                    <div className="min-w-0 space-y-4">
+                        {result && (
+                            <p className="text-xl font-semibold text-ink">
+                                {size(source.bytes)} became {size(result.blob.size)}
+                            </p>
+                        )}
+                        <div className="grid gap-5 sm:grid-cols-2" aria-live="polite">
+                            {figure('Source', source.url, `${source.image.width} × ${source.image.height}`)}
+                            {figure('SVG', result?.url, result ? `${result.paths.toLocaleString('en-US')} paths` : '')}
+                        </div>
+                        <p className="break-all text-gray-600">{source.name}</p>
+                        <AddFiles
+                            dropzone={dropzone}
+                            label="Choose another picture"
+                            inputId="trace-file"
+                            disabled={!ready}
+                        />
+                    </div>
                     <form
-                        className="panel grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4"
+                        className="min-w-0 space-y-5"
                         onSubmit={(event) => {
                             event.preventDefault();
                             void trace(source);
                         }}
                     >
-                        <label className="block space-y-1 text-sm font-semibold text-ink">
+                        <label className="block space-y-1 font-medium text-ink">
                             Mode
                             <select
                                 className="field h-11 w-full px-3 font-normal"
@@ -206,19 +217,11 @@ export function ImageToSvg() {
                         {settings.mode === 'bw'
                             ? slider('threshold', 'Black threshold', 1, 254)
                             : slider('colours', 'Colours', 2, 64)}
-                        <div className="flex flex-wrap gap-3 sm:col-span-2 lg:col-span-4">
-                            <button type="submit" className="btn-primary text-sm" disabled={busy || !ready}>
-                                {busy ? 'Tracing…' : 'Trace again'}
-                            </button>
-                            {busy && (
-                                <button type="button" className="btn-secondary text-sm" onClick={cancel}>
-                                    Cancel
-                                </button>
-                            )}
+                        <div className="flex flex-wrap gap-3 border-t border-dashed border-gray-300 pt-5">
                             {result && (
                                 <button
                                     type="button"
-                                    className="btn-secondary text-sm"
+                                    className="btn-primary"
                                     disabled={busy}
                                     onClick={() => {
                                         const name = `${source.name.replace(/\.[^.]+$/, '')}.svg`;
@@ -229,21 +232,17 @@ export function ImageToSvg() {
                                     Download SVG
                                 </button>
                             )}
+                            <button type="submit" className="btn-secondary" disabled={busy || !ready}>
+                                {busy ? 'Tracing…' : 'Trace again'}
+                            </button>
+                            {busy && (
+                                <button type="button" className="btn-secondary" onClick={cancel}>
+                                    Cancel
+                                </button>
+                            )}
                         </div>
                     </form>
-                    <div className="grid gap-5 md:grid-cols-2" aria-live="polite">
-                        {figure(
-                            'Source',
-                            source.url,
-                            `${source.image.width} × ${source.image.height} · ${size(source.bytes)}`,
-                        )}
-                        {figure(
-                            'SVG',
-                            result?.url,
-                            result ? `${size(result.blob.size)} · ${result.paths.toLocaleString('en-US')} paths` : '',
-                        )}
-                    </div>
-                </>
+                </div>
             )}
         </div>
     );

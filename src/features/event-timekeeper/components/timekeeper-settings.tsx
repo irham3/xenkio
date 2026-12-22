@@ -1,7 +1,6 @@
 'use client';
 
 import { TimekeeperConfig } from '../types';
-import { Gear } from '@phosphor-icons/react/dist/ssr';
 import { CommitNumberInput } from '@/features/timer/components/commit-number-input';
 
 interface TimekeeperSettingsProps {
@@ -15,65 +14,30 @@ export function TimekeeperSettings({ config, onChange, totalDuration, estimatedE
     const totalH = Math.floor(totalDuration / 60);
     const totalM = totalDuration % 60;
 
+    const check = 'size-[1.125rem] accent-primary';
+
     return (
-        <div className="space-y-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                <Gear className="w-4 h-4" weight="bold" />
-                Settings
-            </div>
-
-            {/* Start Time */}
-            <div className="space-y-1.5">
-                <label htmlFor="event-start" className="text-xs font-medium text-gray-600">
-                    Event start time
+        <section className="space-y-3">
+            <h2 className="text-xl font-semibold text-ink">Settings</h2>
+            <p className="text-ink">
+                Total{' '}
+                <strong>
+                    {totalH}h {totalM}m
+                </strong>
+                , estimated end <strong>{estimatedEnd}</strong>
+            </p>
+            <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+                <label className="block">
+                    <span className="block font-medium text-ink">Event start time</span>
+                    <input
+                        type="time"
+                        value={config.eventStartTime}
+                        onChange={(e) => onChange({ eventStartTime: e.target.value })}
+                        className="field mt-1 w-40 font-mono"
+                    />
                 </label>
-                <input
-                    id="event-start"
-                    type="time"
-                    value={config.eventStartTime}
-                    onChange={(e) => onChange({ eventStartTime: e.target.value })}
-                    className="field w-full px-3 text-sm font-mono"
-                />
-            </div>
-
-            {/* Summary */}
-            <div className="flex gap-4 text-xs text-gray-600">
-                <span>
-                    Total:{' '}
-                    <strong className="text-gray-700">
-                        {totalH}h {totalM}m
-                    </strong>
-                </span>
-                <span>
-                    Est. end: <strong className="text-gray-700">{estimatedEnd}</strong>
-                </span>
-            </div>
-
-            {/* Auto Advance */}
-            <label className="flex items-center gap-3 cursor-pointer">
-                <input
-                    type="checkbox"
-                    checked={config.autoAdvance}
-                    onChange={(e) => onChange({ autoAdvance: e.target.checked })}
-                    className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
-                />
-                <span className="text-sm text-gray-600">Auto-advance to next session</span>
-            </label>
-
-            <label className="flex items-center gap-3 cursor-pointer">
-                <input
-                    type="checkbox"
-                    checked={config.soundEnabled}
-                    onChange={(e) => onChange({ soundEnabled: e.target.checked })}
-                    className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
-                />
-                <span className="text-sm text-gray-600">Chime when a session runs out of time</span>
-            </label>
-
-            {/* Warning Thresholds */}
-            <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                    <label htmlFor="warning-minutes" className="text-xs font-medium text-amber-600">
+                <div>
+                    <label htmlFor="warning-minutes" className="block font-medium text-ink">
                         Warning (min)
                     </label>
                     <CommitNumberInput
@@ -82,11 +46,11 @@ export function TimekeeperSettings({ config, onChange, totalDuration, estimatedE
                         max={30}
                         value={config.warningThresholdMinutes}
                         onCommit={(warningThresholdMinutes) => onChange({ warningThresholdMinutes })}
-                        className="bg-gray-50 border-gray-200 text-center focus-visible:ring-amber-500"
+                        className="mt-1 w-28"
                     />
                 </div>
-                <div className="space-y-1">
-                    <label htmlFor="critical-minutes" className="text-xs font-medium text-error-600">
+                <div>
+                    <label htmlFor="critical-minutes" className="block font-medium text-ink">
                         Critical (min)
                     </label>
                     <CommitNumberInput
@@ -95,10 +59,30 @@ export function TimekeeperSettings({ config, onChange, totalDuration, estimatedE
                         max={10}
                         value={config.criticalThresholdMinutes}
                         onCommit={(criticalThresholdMinutes) => onChange({ criticalThresholdMinutes })}
-                        className="bg-gray-50 border-gray-200 text-center focus-visible:ring-error-500"
+                        className="mt-1 w-28"
                     />
                 </div>
             </div>
-        </div>
+            <div>
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ink">
+                    <input
+                        type="checkbox"
+                        checked={config.autoAdvance}
+                        onChange={(e) => onChange({ autoAdvance: e.target.checked })}
+                        className={check}
+                    />
+                    Auto-advance to next session
+                </label>
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ink">
+                    <input
+                        type="checkbox"
+                        checked={config.soundEnabled}
+                        onChange={(e) => onChange({ soundEnabled: e.target.checked })}
+                        className={check}
+                    />
+                    Chime when a session runs out of time
+                </label>
+            </div>
+        </section>
     );
 }

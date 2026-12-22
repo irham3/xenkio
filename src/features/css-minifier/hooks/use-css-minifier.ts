@@ -83,12 +83,6 @@ export function useCssMinifier() {
         setOptions((prev) => ({ ...prev, [key]: value }));
     };
 
-    const reset = useCallback(() => {
-        setOptions(DEFAULT_OPTIONS);
-        setResult(null);
-        setStats(null);
-    }, []);
-
     const loadSample = useCallback((sample: string) => {
         setOptions((prev) => ({ ...prev, css: sample }));
     }, []);
@@ -101,7 +95,6 @@ export function useCssMinifier() {
         updateOption,
         minify,
         beautify,
-        reset,
         loadSample,
     };
 }

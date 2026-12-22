@@ -56,9 +56,6 @@ export function Footer() {
                         <p className="text-[1.0625rem] leading-relaxed">
                             File tools run in this tab. The few tools that need a network service say so on their page.
                         </p>
-                        <p className="text-[1.0625rem] leading-relaxed">
-                            Xenkio is open source. If it helps you, give the repository a star
-                        </p>
                         <div className="flex flex-wrap gap-3">
                             <a
                                 href={REPO_URL}
@@ -82,16 +79,16 @@ export function Footer() {
                         </div>
                     </div>
                 </div>
-                <div className="grid gap-8 border-t border-dashed border-primary-100/35 pt-10 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-8 border-t border-dashed border-primary-100/35 pt-10 sm:grid-cols-3">
                     {columns.map((column) => (
                         <nav key={column.title} data-reveal="" aria-label={column.title}>
-                            <h2 className="mb-3 text-sm font-semibold text-white">{column.title}</h2>
+                            <h2 className="mb-2 text-lg font-semibold text-white">{column.title}</h2>
                             <ul>
                                 {column.links.map((link) => (
                                     <li key={link.href}>
                                         <Link
                                             href={link.href}
-                                            className="inline-block py-1.5 text-[0.9375rem] transition-colors hover:text-white"
+                                            className="inline-flex min-h-9 items-center py-1 text-base max-sm:min-h-11 transition-colors hover:text-white"
                                         >
                                             {link.label}
                                         </Link>
@@ -101,8 +98,8 @@ export function Footer() {
                         </nav>
                     ))}
                 </div>
-                <p className="text-sm">{TRADEMARK_NOTE}</p>
-                <p className="flex items-center gap-2.5 text-sm">
+                <p className="text-[0.9375rem]">{TRADEMARK_NOTE}</p>
+                <p className="flex items-center gap-2.5 text-[0.9375rem]">
                     <XenkioLogo className="size-5 text-primary-300" />© {new Date().getFullYear()} Xenkio. Open source
                     under AGPL-3.0
                 </p>

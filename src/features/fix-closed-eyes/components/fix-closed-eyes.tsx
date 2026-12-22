@@ -1,13 +1,13 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { FixClosedEyesScene } from './fix-closed-eyes-scene';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { DownloadSimple, Plus, UploadSimple, X } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, X } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Choice as ChoiceField, DriveLinkImport } from '@/components/shared';
+import { Choices } from '@/components/tools/spread';
 import { CompareView } from '@/components/tools/compare-view';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { StepHeading } from '@/components/tools/step-heading';
-import { Button } from '@/components/ui/button';
 import { useWindowDrop } from '@/hooks/use-window-drop';
 import { save } from '@/lib/batch-download';
 import { context2d, createCanvas, exportCanvas, isMemoryError, TOO_LARGE, type OutputFormat } from '@/lib/canvas-image';
@@ -126,7 +126,7 @@ function Thumb({
             >
                 <FaceImage src={src} className="size-full object-cover" />
             </span>
-            {note && <span className="text-center text-[11px] leading-tight text-gray-700">{note}</span>}
+            {note && <span className="text-center text-[0.875rem] leading-tight text-gray-700">{note}</span>}
         </button>
     );
 }
@@ -301,264 +301,272 @@ export function FixClosedEyes() {
 
     return (
         <div className="w-full space-y-6">
-            <section className="space-y-4" aria-label="Main photo">
-                {main && <StepHeading step={1}>The photo to fix</StepHeading>}
-                <div
-                    {...mainDrop.getRootProps({ 'aria-label': 'Choose the photo to fix' })}
-                    className={cn(
-                        'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 text-center',
-                        main ? 'p-4' : 'px-6 py-14 sm:py-20',
-                        dragging && !main && 'border-primary bg-primary-50',
+            {!main ? (
+                <section className="space-y-4" aria-label="Main photo">
+                    <StartSheet
+                        dropzone={{ ...mainDrop, isDragActive: dragging }}
+                        title="Drop the photo where someone blinked"
+                        hint="Then add another shot of the same people. Nothing leaves this device"
+                        action="Choose a photo"
+                        scene={<FixClosedEyesScene />}
+                        onFiles={openMain}
+                    />
+                    {!ready && (
+                        <div className="panel p-4">
+                            <DownloadRows ids={[FACE_MESH_DOWNLOAD]} />
+                        </div>
                     )}
-                >
-                    <input {...mainDrop.getInputProps()} />
-                    {!main && <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden />}
-                    <p className="text-base font-medium text-ink">
-                        {main
-                            ? 'Choose another photo to fix'
-                            : 'Drop the photo where someone blinked, or click to choose'}
-                    </p>
-                    {!main && (
-                        <p className="text-sm text-gray-600">
-                            Then add another shot of the same people. Nothing leaves this device
+                    {error && (
+                        <p role="alert" className="text-[0.9375rem] text-error-600">
+                            {error}
                         </p>
                     )}
-                </div>
-                {!main && <DriveLinkImport onFile={(file) => openMain([file])} />}
-                {!ready && (
-                    <div className="panel p-4">
-                        <DownloadRows ids={[FACE_MESH_DOWNLOAD]} />
-                    </div>
-                )}
-                {error && (
-                    <p role="alert" className="text-sm text-red-700">
-                        {error}
-                    </p>
-                )}
-            </section>
-
-            {main && (
-                <section className="panel min-w-0 space-y-4 p-4 sm:p-6" aria-label="Other shots">
-                    <StepHeading step={2}>Other shots of the same people</StepHeading>
-                    <p className="text-sm text-gray-700">
-                        Add a burst shot or a photo taken a moment before or after. Any photo of the same person works;
-                        the face is lined up on its points. Add several to get more eyes to choose from: the ones
-                        looking straight at the camera are picked first.
-                    </p>
-                    <div className="flex flex-wrap items-center gap-3">
-                        {shots.map(({ photo }, index) => (
-                            <div key={photo.url} className="relative">
-                                <canvas
-                                    ref={(canvas) => {
-                                        if (!canvas || canvas.width === photo.preview.width) return;
-                                        drawPixels(canvas, photo.preview);
-                                    }}
-                                    aria-label={`Shot ${index + 1}`}
-                                    className="h-20 w-auto rounded-lg"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => removeShot(index)}
-                                    aria-label={`Remove shot ${index + 1}`}
-                                    className="absolute -top-2 -right-2 grid size-6 place-items-center rounded-full bg-ink text-white"
-                                >
-                                    <X className="size-3.5" weight="bold" aria-hidden />
-                                </button>
-                            </div>
-                        ))}
-                        {shots.length < MAX_SHOTS && (
-                            <div
-                                {...shotDrop.getRootProps({ 'aria-label': 'Add another shot' })}
-                                className={cn(
-                                    'dropzone flex h-20 cursor-pointer items-center gap-2 px-4',
-                                    (!ready || addingShot) && 'cursor-not-allowed opacity-60',
-                                    dragging && main && 'border-primary bg-primary-50',
-                                )}
-                            >
-                                <input {...shotDrop.getInputProps()} />
-                                <Plus className="size-4" weight="bold" aria-hidden />
-                                <span className="text-sm font-medium text-ink">
-                                    {addingShot ? 'Finding faces…' : 'Add a shot'}
-                                </span>
-                            </div>
-                        )}
-                    </div>
                 </section>
-            )}
-
-            {main && (
-                <section className="panel min-w-0 space-y-5 p-4 sm:p-6" aria-label="Fix and download">
-                    <StepHeading step={3}>Fix and download</StepHeading>
-                    <p className="text-sm text-gray-700" role="status">
-                        {search.state === 'waiting' && 'Download the face points above to start.'}
-                        {search.state === 'finding' && 'Finding faces…'}
-                        {search.state === 'failed' && search.message}
-                        {search.state === 'found' &&
-                            (faces.length === 0
-                                ? 'No face was found in this photo.'
-                                : `${faces.length} ${faces.length === 1 ? 'face' : 'faces'} found, ${closedCount} with closed eyes.`)}
-                    </p>
-                    <CompareView
-                        before={main.url}
-                        after={<canvas ref={previewRef} className="block size-full" />}
-                        width={main.full.width}
-                        height={main.full.height}
-                        zoom="fit"
-                        beforeAlt="Before: the photo as taken"
-                        afterAlt="After: the photo with the swapped parts"
-                    />
-                    {faces.length > 0 && shots.length === 0 && (
-                        <div className="space-y-4">
-                            <p className="text-sm text-gray-700">
-                                Add another shot above to pick open eyes or a smile from. No other shot? Open the eyes
-                                from this photo alone: a model draws them, so the eye colour is its guess. Check the
-                                result before you share it.
+            ) : (
+                <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                    <section className="min-w-0 space-y-4" aria-label="Main photo">
+                        <p className="text-[0.9375rem] text-gray-700" role="status">
+                            {search.state === 'waiting' && 'Download the face points above to start.'}
+                            {search.state === 'finding' && 'Finding faces…'}
+                            {search.state === 'failed' && search.message}
+                            {search.state === 'found' &&
+                                (faces.length === 0
+                                    ? 'No face was found in this photo.'
+                                    : `${faces.length} ${faces.length === 1 ? 'face' : 'faces'} found, ${closedCount} with closed eyes.`)}
+                        </p>
+                        <CompareView
+                            before={main.url}
+                            after={<canvas ref={previewRef} className="block size-full" />}
+                            width={main.full.width}
+                            height={main.full.height}
+                            zoom="fit"
+                            beforeAlt="Before: the photo as taken"
+                            afterAlt="After: the photo with the swapped parts"
+                        />
+                        <AddFiles dropzone={mainDrop} label="Choose another photo to fix" />
+                    </section>
+                    <div className="min-w-0 space-y-6">
+                        <section className="space-y-3" aria-label="Other shots">
+                            <h2 className="text-xl font-semibold text-ink">Other shots of the same people</h2>
+                            {!ready && <DownloadRows ids={[FACE_MESH_DOWNLOAD]} />}
+                            {error && (
+                                <p role="alert" className="text-[0.9375rem] text-error-600">
+                                    {error}
+                                </p>
+                            )}
+                            <p className="text-[0.9375rem] text-gray-700">
+                                Add a burst shot or a photo taken a moment before or after. Any photo of the same person
+                                works; the face is lined up on its points. Add several to get more eyes to choose from:
+                                the ones looking straight at the camera are picked first.
                             </p>
-                            {!openReady && (
-                                <div className="panel p-4">
-                                    <DownloadRows ids={[OPEN_EYES_DOWNLOAD]} />
+                            <div className="flex flex-wrap items-center gap-3">
+                                {shots.map(({ photo }, index) => (
+                                    <div key={photo.url} className="relative">
+                                        <canvas
+                                            ref={(canvas) => {
+                                                if (!canvas || canvas.width === photo.preview.width) return;
+                                                drawPixels(canvas, photo.preview);
+                                            }}
+                                            aria-label={`Shot ${index + 1}`}
+                                            className="h-20 w-auto rounded-lg"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => removeShot(index)}
+                                            aria-label={`Remove shot ${index + 1}`}
+                                            className="absolute -top-2 -right-2 grid size-6 place-items-center rounded-full bg-ink text-white"
+                                        >
+                                            <X className="size-3.5" weight="bold" aria-hidden />
+                                        </button>
+                                    </div>
+                                ))}
+                                {shots.length < MAX_SHOTS && (
+                                    <AddFiles
+                                        dropzone={{ ...shotDrop, isDragActive: dragging }}
+                                        label={addingShot ? 'Finding faces' : 'Add a shot'}
+                                        disabled={!ready || addingShot}
+                                    />
+                                )}
+                            </div>
+                        </section>
+                        <section
+                            className="space-y-5 border-t border-dashed border-gray-300 pt-5"
+                            aria-label="Fix and download"
+                        >
+                            <h2 className="text-xl font-semibold text-ink">Fix and download</h2>
+                            {faces.length > 0 && shots.length === 0 && (
+                                <div className="space-y-4">
+                                    <p className="text-[0.9375rem] text-gray-700">
+                                        Add another shot above to pick open eyes or a smile from. No other shot? Open
+                                        the eyes from this photo alone: a model draws them, so the eye colour is its
+                                        guess. Check the result before you share it.
+                                    </p>
+                                    {!openReady && (
+                                        <div className="panel p-4">
+                                            <DownloadRows ids={[OPEN_EYES_DOWNLOAD]} />
+                                        </div>
+                                    )}
+                                    {openReady && closedCount === 0 && (
+                                        <p className="text-[0.9375rem] text-gray-700">No face here has closed eyes.</p>
+                                    )}
+                                    {openReady && closedCount > 0 && (
+                                        <>
+                                            {lowMemory && (
+                                                <p className="text-warning-700">
+                                                    This device has 4 GB of memory or less. Opening the eyes needs about
+                                                    800 MB, so the browser may close the tab partway. If you have
+                                                    another shot of the same person, add it above instead.
+                                                </p>
+                                            )}
+                                            <ul className="flex flex-wrap gap-4" aria-label="Just this photo">
+                                                {faces.map((face, faceIndex) => {
+                                                    if (!eyesClosed(face.points)) return null;
+                                                    const state = openings[faceIndex];
+                                                    return (
+                                                        <li key={faceIndex} className="flex items-center gap-3">
+                                                            <FaceImage
+                                                                src={mainThumbs[faceIndex]}
+                                                                className="size-16 rounded-lg object-cover"
+                                                            />
+                                                            <div className="space-y-1">
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn-secondary"
+                                                                    aria-pressed={Boolean(state)}
+                                                                    onClick={() => toggleOpening(faceIndex)}
+                                                                >
+                                                                    {state?.state === 'done'
+                                                                        ? 'Eyes opened'
+                                                                        : state?.state === 'working'
+                                                                          ? 'Cancel'
+                                                                          : 'Open eyes'}
+                                                                </button>
+                                                                <p
+                                                                    className="text-[0.9375rem] text-gray-600"
+                                                                    role="status"
+                                                                >
+                                                                    {state?.state === 'working' && 'Opening the eyes…'}
+                                                                    {state?.state === 'failed' && state.message}
+                                                                    {!state && `Face ${faceIndex + 1}, just this photo`}
+                                                                </p>
+                                                            </div>
+                                                        </li>
+                                                    );
+                                                })}
+                                            </ul>
+                                            {Object.keys(openings).length > 0 && (
+                                                <Choices
+                                                    showLegend
+                                                    legend="How open"
+                                                    name="open-eyes-openness"
+                                                    options={OPENNESS_OPTIONS.map(([value, label]) => ({
+                                                        value,
+                                                        label,
+                                                    }))}
+                                                    value={openness}
+                                                    onChange={changeOpenness}
+                                                />
+                                            )}
+                                            {openNote && <p className="text-[0.9375rem] text-gray-600">{openNote}</p>}
+                                        </>
+                                    )}
                                 </div>
                             )}
-                            {openReady && closedCount === 0 && (
-                                <p className="text-sm text-gray-700">No face here has closed eyes.</p>
-                            )}
-                            {openReady && closedCount > 0 && (
-                                <>
-                                    {lowMemory && (
-                                        <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                                            This device has 4 GB of memory or less. Opening the eyes needs about 800 MB,
-                                            so the browser may close the tab partway. If you have another shot of the
-                                            same person, add it above instead.
-                                        </p>
-                                    )}
-                                    <ul className="flex flex-wrap gap-4" aria-label="Just this photo">
-                                        {faces.map((face, faceIndex) => {
-                                            if (!eyesClosed(face.points)) return null;
-                                            const state = openings[faceIndex];
-                                            return (
-                                                <li key={faceIndex} className="flex items-center gap-3">
+                            {faces.length > 0 && shots.length > 0 && (
+                                <ul className="space-y-4">
+                                    {faces.map((face, faceIndex) => {
+                                        const choice = choices[faceIndex];
+                                        return (
+                                            <li
+                                                key={faceIndex}
+                                                className="space-y-2 border-t border-dashed border-gray-300 pt-4"
+                                            >
+                                                <div className="flex flex-wrap items-center gap-3">
                                                     <FaceImage
                                                         src={mainThumbs[faceIndex]}
                                                         className="size-16 rounded-lg object-cover"
                                                     />
-                                                    <div className="space-y-1">
-                                                        <Button
-                                                            variant={state ? 'default' : 'outline'}
-                                                            aria-pressed={Boolean(state)}
-                                                            onClick={() => toggleOpening(faceIndex)}
-                                                        >
-                                                            {state?.state === 'done'
-                                                                ? 'Eyes opened'
-                                                                : state?.state === 'working'
-                                                                  ? 'Cancel'
-                                                                  : 'Open eyes'}
-                                                        </Button>
-                                                        <p className="text-xs text-gray-600" role="status">
-                                                            {state?.state === 'working' && 'Opening the eyes…'}
-                                                            {state?.state === 'failed' && state.message}
-                                                            {!state && `Face ${faceIndex + 1}, just this photo`}
+                                                    <div>
+                                                        <p className="text-[0.9375rem] font-medium text-ink">
+                                                            Face {faceIndex + 1}
+                                                        </p>
+                                                        <p className="text-[0.9375rem] text-gray-600">
+                                                            {eyesClosed(face.points) ? 'Eyes closed' : 'Eyes open'}
                                                         </p>
                                                     </div>
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
-                                    {Object.keys(openings).length > 0 && (
-                                        <ChoiceField
-                                            legend="How open"
-                                            name="open-eyes-openness"
-                                            options={OPENNESS_OPTIONS}
-                                            value={openness}
-                                            onChange={changeOpenness}
-                                        />
-                                    )}
-                                    {openNote && <p className="text-xs text-gray-600">{openNote}</p>}
-                                </>
-                            )}
-                        </div>
-                    )}
-                    {faces.length > 0 && shots.length > 0 && (
-                        <ul className="space-y-4">
-                            {faces.map((face, faceIndex) => {
-                                const choice = choices[faceIndex];
-                                return (
-                                    <li key={faceIndex} className="space-y-2 border-t border-gray-200 pt-4">
-                                        <div className="flex flex-wrap items-center gap-3">
-                                            <FaceImage
-                                                src={mainThumbs[faceIndex]}
-                                                className="size-16 rounded-lg object-cover"
-                                            />
-                                            <div>
-                                                <p className="text-sm font-medium text-ink">Face {faceIndex + 1}</p>
-                                                <p className="text-xs text-gray-600">
-                                                    {eyesClosed(face.points) ? 'Eyes closed' : 'Eyes open'}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div className="flex gap-2 overflow-x-auto pb-1">
-                                            <button
-                                                type="button"
-                                                aria-pressed={!choice}
-                                                onClick={() => choose(faceIndex, null)}
-                                                className={cn(
-                                                    'size-20 shrink-0 rounded-lg border-2 text-xs font-medium text-ink',
-                                                    !choice
-                                                        ? 'border-primary'
-                                                        : 'border-gray-200 hover:border-primary-600/50',
-                                                )}
-                                            >
-                                                Keep
-                                            </button>
-                                            {candidatesFor(face, main, shots).map(
-                                                ({ shot, face: index, ...variant }) => (
-                                                    <Thumb
-                                                        key={`${shot}-${index}`}
-                                                        src={shotThumbs[shot][index]}
-                                                        label={`Face ${index + 1} of shot ${shot + 1}`}
-                                                        note={variantNote(variant)}
-                                                        active={choice?.shot === shot && choice.face === index}
-                                                        onClick={() =>
-                                                            choose(faceIndex, {
-                                                                shot,
-                                                                face: index,
-                                                                part: choice?.part ?? 'eyes',
-                                                            })
-                                                        }
+                                                </div>
+                                                <div className="flex gap-2 overflow-x-auto pb-1">
+                                                    <button
+                                                        type="button"
+                                                        aria-pressed={!choice}
+                                                        onClick={() => choose(faceIndex, null)}
+                                                        className={cn(
+                                                            'size-20 shrink-0 rounded-lg border-2 font-medium text-ink',
+                                                            !choice
+                                                                ? 'border-primary'
+                                                                : 'border-gray-200 hover:border-primary-600/50',
+                                                        )}
+                                                    >
+                                                        Keep
+                                                    </button>
+                                                    {candidatesFor(face, main, shots).map(
+                                                        ({ shot, face: index, ...variant }) => (
+                                                            <Thumb
+                                                                key={`${shot}-${index}`}
+                                                                src={shotThumbs[shot][index]}
+                                                                label={`Face ${index + 1} of shot ${shot + 1}`}
+                                                                note={variantNote(variant)}
+                                                                active={choice?.shot === shot && choice.face === index}
+                                                                onClick={() =>
+                                                                    choose(faceIndex, {
+                                                                        shot,
+                                                                        face: index,
+                                                                        part: choice?.part ?? 'eyes',
+                                                                    })
+                                                                }
+                                                            />
+                                                        ),
+                                                    )}
+                                                </div>
+                                                {choice && (
+                                                    <Choices
+                                                        showLegend
+                                                        legend={`Part to take for face ${faceIndex + 1}`}
+                                                        name={`part-${faceIndex}`}
+                                                        options={PART_OPTIONS.map(([value, label]) => ({
+                                                            value,
+                                                            label,
+                                                        }))}
+                                                        value={choice.part}
+                                                        onChange={(part) => choose(faceIndex, { ...choice, part })}
                                                     />
-                                                ),
-                                            )}
-                                        </div>
-                                        {choice && (
-                                            <ChoiceField
-                                                legend={`Part to take for face ${faceIndex + 1}`}
-                                                name={`part-${faceIndex}`}
-                                                options={PART_OPTIONS}
-                                                value={choice.part}
-                                                onChange={(part) => choose(faceIndex, { ...choice, part })}
-                                            />
-                                        )}
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    )}
-                    <ChoiceField
-                        legend="Format"
-                        name="fix-eyes-format"
-                        options={FORMAT_OPTIONS}
-                        value={format}
-                        onChange={setFormat}
-                    />
-                    {format === 'image/jpeg' && <DownloadRows ids={['mozjpeg']} compact />}
-                    <Button
-                        className="h-12 px-8"
-                        disabled={saving || opening || changes === 0}
-                        onClick={() => void download()}
-                    >
-                        <DownloadSimple weight="bold" aria-hidden />
-                        {saving ? 'Saving' : 'Download'}
-                    </Button>
-                </section>
+                                                )}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
+                            <Choices
+                                showLegend
+                                legend="Format"
+                                name="fix-eyes-format"
+                                options={FORMAT_OPTIONS.map(([value, label]) => ({ value, label }))}
+                                value={format}
+                                onChange={setFormat}
+                            />
+                            {format === 'image/jpeg' && <DownloadRows ids={['mozjpeg']} compact />}
+                            <button
+                                type="button"
+                                className="btn-primary"
+                                disabled={saving || opening || changes === 0}
+                                onClick={() => void download()}
+                            >
+                                <DownloadSimple weight="bold" aria-hidden />
+                                {saving ? 'Saving' : 'Download'}
+                            </button>
+                        </section>
+                    </div>
+                </div>
             )}
         </div>
     );

@@ -1,32 +1,50 @@
 # Tool page design
 
 Design direction "paper sky": calm washi surface, ink text, sky for what you can act on, one pigment per category.
-The homepage (`src/components/home/`) and `src/components/tools/tool-shell.tsx` are the reference.
+The homepage (`src/components/home/`) and `src/components/tools/tool-frame.tsx` are the reference.
 
-## What the shared shell already renders
+## What the shared frame already renders
 
-For every tool route: breadcrumb, tool icon, the only `h1` (registry title), the registry description,
-the local/network readout, and related tools. A tool must **not** render its own page title, subtitle,
-hero band, breadcrumb, "100% private" badge or back link. Delete them. Keep SEO text blocks (how-to, FAQ)
-that sit below the tool, starting at `h2`.
+`ToolPage` gives every tool route a sky header with the tool icon, the only `h1` (registry title), the registry
+description, Start over (once there is work to lose), Save, Full screen and the local/network readout. Below it come
+the sheet of paper, the models strip, related tools and the feedback line. A tool must **not** render its own page
+title, subtitle, hero band, "100% private" badge, back link or a button that clears everything.
+
+Text under the tool goes in `GuideSection` or `ToolGuide` (`tool-guide.tsx`), starting at `h2`.
+
+Start over mounts a fresh copy of the tool and keeps the old one for eight seconds, so Undo brings back everything. A
+tool that stores a draft in the browser adds its path to `src/lib/tool-drafts.ts`. Put `data-idle` on a control that
+does not count as work, such as a help link.
 
 ## Layout
 
-- Container: `mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8`. Narrower tools may use `max-w-3xl`.
+- The sheet has its own padding and width. No `max-w-[74rem] mx-auto px-4 py-8` wrapper inside a tool. Pass
+  `toolClassName="max-w-..."` to `ToolPage` for a narrower sheet.
 - The working area comes first: the user should be able to start without scrolling.
-- Group controls in `panel`. Input and output sit side by side from `lg` up, stacked below.
-- No nested panels inside panels without a reason; separate with space or a hairline.
+- Inside the sheet, group with space, plain headings and dashed lines. `panel` is a tinted area of the paper, for at
+  most one group that means something. Never a box in a box.
 
-## Building blocks (globals.css and components/ui)
+## How a tool begins
+
+| The tool takes | Use |
+|---|---|
+| A file | `StartSheet` (`start-sheet.tsx`): what to drop, one button, a sample, Drive, and a scene that shows what this one tool does, built from `start-scene.tsx`. Once a file is there: `AddFiles` |
+| Text or code | `Spread` with two `Leaf`s (`spread.tsx`): `ruled` page to write on, result opposite. An empty result shows an `Example` with real input and output |
+| Settings that make code | `Spread`: settings left, code right |
+| Numbers | `Worksheet` (`worksheet.tsx`): a `Sentence` with `Blank`s where it reads well, and the answer on a `Receipt` |
+| Something to look at | That picture is large and first, its controls sit beside or under it |
+
+Samples live in `src/lib/samples.ts` and `public/samples`. Add one only when an existing one cannot show the tool.
+
+## Building blocks
 
 | Need | Use |
 |---|---|
-| Surface | `panel` |
 | The one main action | `btn-primary` or `<Button>` |
-| Other actions | `btn-secondary` or `<Button variant="outline">` |
-| Text input, select, textarea | `field` |
-| File drop area | `dropzone` |
-| Segmented choice | `Tabs`, or buttons with `aria-pressed` styled `rounded-full bg-washi-deep aria-pressed:bg-ink aria-pressed:text-white` |
+| Other actions | `btn-secondary`, `<Button variant="outline">`, or `link-action` for a quiet one |
+| Text input, select, textarea | `field`, or `ruled` for a page of text |
+| One of a few options | `Choices` |
+| An error | `ErrorSlip` |
 
 ## Colour
 
@@ -55,10 +73,11 @@ italic emphasis, emoji as icons, looping decorative animation, `hover:scale`, `t
 ## Type and spacing
 
 Gabarito is global; JetBrains Mono (`font-mono`) only for code, data and file sizes.
-4px spacing grid. Radii: panels from `panel`, controls `rounded-xl` or full pills. Touch targets at least 44px.
+4px spacing grid. Controls have soft corners or are full pills; paper objects have square corners. Touch targets at least 44px.
 Sentence case. No trailing periods on labels and buttons.
 
 ## Behaviour
 
-Do not change what a tool does. Keep every feature, label meaning, keyboard path and ARIA name.
+Do not change what a tool does. Keep every feature, keyboard path and import. Fast text work runs while typing, with no
+Convert button.
 Motion: `motion/react` for enter and exit of results only; reduced motion is handled globally.

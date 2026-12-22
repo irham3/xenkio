@@ -9,7 +9,6 @@ import {
     TimekeeperSettings,
 } from '@/features/event-timekeeper';
 import { useShortcuts } from '@/features/timer/lib/shortcuts';
-import { ArrowsOut } from '@phosphor-icons/react/dist/ssr';
 
 export function EventTimekeeperClient() {
     const {
@@ -74,80 +73,59 @@ export function EventTimekeeperClient() {
     }
 
     return (
-        <div className="space-y-6">
-            {/* Active Display */}
-            <ActiveDisplay
-                activeEvent={activeEvent}
-                nextEvent={nextEvent}
-                remainingSeconds={remainingSeconds}
-                isRunning={state.isRunning}
-                isPaused={state.isPaused}
-                isFinished={state.isFinished}
-                warningThreshold={config.warningThresholdMinutes}
-                criticalThreshold={config.criticalThresholdMinutes}
-                onStart={startSchedule}
-                onPause={pause}
-                onResume={resume}
-                onStop={stop}
-                onNext={advanceNext}
-                onPrevious={goToPrevious}
-            />
-
-            {/* Focus Mode Button */}
-            {state.isRunning && (
-                <div className="flex justify-center">
-                    <button
-                        onClick={toggleFocusMode}
-                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:text-primary-600 hover:border-primary-300 transition-colors bg-surface"
-                    >
-                        <ArrowsOut className="w-4 h-4" weight="bold" />
+        <div className="space-y-10">
+            <div>
+                <ActiveDisplay
+                    activeEvent={activeEvent}
+                    nextEvent={nextEvent}
+                    remainingSeconds={remainingSeconds}
+                    isRunning={state.isRunning}
+                    isPaused={state.isPaused}
+                    isFinished={state.isFinished}
+                    warningThreshold={config.warningThresholdMinutes}
+                    criticalThreshold={config.criticalThresholdMinutes}
+                    onStart={startSchedule}
+                    onPause={pause}
+                    onResume={resume}
+                    onStop={stop}
+                    onNext={advanceNext}
+                    onPrevious={goToPrevious}
+                />
+                {state.isRunning && (
+                    <button type="button" onClick={toggleFocusMode} className="link-action">
                         Presenter focus mode
                     </button>
-                </div>
-            )}
-
-            {/* Two Column Layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                {/* Schedule */}
-                <div className="lg:col-span-8">
-                    <div className="panel p-5">
-                        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                            <h2 className="text-base font-semibold text-ink flex items-center gap-2">Schedule</h2>
-                            <ImportExport items={items} onImport={importEvents} />
-                        </div>
-
-                        <EventList
-                            schedule={state.events}
-                            items={items}
-                            activeIndex={state.activeIndex}
-                            isRunning={state.isRunning}
-                            onReorder={reorderEvents}
-                            onAddEvent={addEvent}
-                            onRemoveEvent={removeEvent}
-                            onUpdateEvent={updateEvent}
-                            onAdjustDuration={adjustDuration}
-                            onJumpTo={jumpTo}
-                        />
-                    </div>
-                </div>
-
-                {/* Settings */}
-                <div className="lg:col-span-4">
-                    <div className="panel p-5">
-                        <TimekeeperSettings
-                            config={config}
-                            onChange={updateConfig}
-                            totalDuration={totalDurationMinutes}
-                            estimatedEnd={estimatedEndTime}
-                        />
-                    </div>
-
-                    <div className="mt-4 space-y-1 px-1 text-xs text-gray-600">
-                        <p>Double-click a session to edit it</p>
-                        <p>Keys: Space pause, N next, P previous, F focus</p>
-                    </div>
-                </div>
+                )}
             </div>
+
+            <section>
+                <div className="flex flex-wrap items-center justify-between gap-x-6">
+                    <h2 className="text-xl font-semibold text-ink">Running order</h2>
+                    <ImportExport items={items} onImport={importEvents} />
+                </div>
+                <EventList
+                    schedule={state.events}
+                    items={items}
+                    activeIndex={state.activeIndex}
+                    isRunning={state.isRunning}
+                    onReorder={reorderEvents}
+                    onAddEvent={addEvent}
+                    onRemoveEvent={removeEvent}
+                    onUpdateEvent={updateEvent}
+                    onAdjustDuration={adjustDuration}
+                    onJumpTo={jumpTo}
+                />
+                <p className="mt-3 text-gray-600">
+                    Double-click a session to edit it. Keys: Space pause, N next, P previous, F focus
+                </p>
+            </section>
+
+            <TimekeeperSettings
+                config={config}
+                onChange={updateConfig}
+                totalDuration={totalDurationMinutes}
+                estimatedEnd={estimatedEndTime}
+            />
         </div>
     );
 }

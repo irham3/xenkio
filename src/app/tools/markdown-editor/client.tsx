@@ -16,9 +16,7 @@ import { useHandedText } from '@/components/tools/use-handed-text';
 export function MarkdownEditorClient({
     initialValue,
     hideSampleButton,
-    heightClass = 'lg:h-[70vh]',
-    wrapperClass = 'w-full pt-4 pb-4',
-}: { initialValue?: string; hideSampleButton?: boolean; heightClass?: string; wrapperClass?: string } = {}) {
+}: { initialValue?: string; hideSampleButton?: boolean } = {}) {
     const {
         markdown,
         html,
@@ -41,7 +39,6 @@ export function MarkdownEditorClient({
     }, isMounted);
 
     const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const fsTextareaRef = useRef<HTMLTextAreaElement>(null);
 
     const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -107,7 +104,7 @@ export function MarkdownEditorClient({
 
     const applyFormatting = useCallback(
         (prefix: string, suffix: string = '', defaultValue: string = '') => {
-            const textarea = isFullscreen ? fsTextareaRef.current : textareaRef.current;
+            const textarea = textareaRef.current;
             if (!textarea) return;
 
             const { selectionStart, selectionEnd, value } = textarea;
@@ -131,7 +128,7 @@ export function MarkdownEditorClient({
                 }
             }, 0);
         },
-        [isFullscreen, updateMarkdown],
+        [updateMarkdown],
     );
 
     const applyEdit = useCallback(
@@ -147,16 +144,16 @@ export function MarkdownEditorClient({
 
     const insertLinePrefix = useCallback(
         (prefix: string) => {
-            const textarea = isFullscreen ? fsTextareaRef.current : textareaRef.current;
+            const textarea = textareaRef.current;
             if (!textarea) return;
             applyEdit(textarea, prefixLines(textarea.value, textarea.selectionStart, textarea.selectionEnd, prefix));
         },
-        [isFullscreen, applyEdit],
+        [applyEdit],
     );
 
     const transformText = useCallback(
         (fn: (text: string) => string) => {
-            const textarea = isFullscreen ? fsTextareaRef.current : textareaRef.current;
+            const textarea = textareaRef.current;
             if (!textarea) return;
 
             const { selectionStart, selectionEnd, value } = textarea;
@@ -177,7 +174,7 @@ export function MarkdownEditorClient({
                 updateMarkdown(fn(value));
             }
         },
-        [isFullscreen, updateMarkdown],
+        [updateMarkdown],
     );
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -235,117 +232,56 @@ export function MarkdownEditorClient({
         }
     };
 
-    return (
-        <>
-            {isFullscreen && (
-                <div className="fixed inset-0 z-50 bg-surface flex flex-col">
-                    <MarkdownHeader
-                        viewMode={viewMode}
-                        setViewMode={setViewMode}
-                        formattedWords={formattedWords}
-                        formattedChars={formattedChars}
-                        formattedLines={formattedLines}
-                        onLoadSample={resetToSample}
-                        isFullscreen={true}
-                        setIsFullscreen={setIsFullscreen}
-                        hideSampleButton={hideSampleButton}
-                    />
-                    {(viewMode === 'editor' || viewMode === 'split') && (
-                        <Toolbar
-                            undo={undo}
-                            redo={redo}
-                            canUndo={canUndo}
-                            canRedo={canRedo}
-                            applyFormatting={applyFormatting}
-                            insertLinePrefix={insertLinePrefix}
-                            clearAll={clearMarkdown}
-                            transformText={transformText}
-                        />
-                    )}
-                    <div
-                        className={cn(
-                            'grid gap-0 flex-1 overflow-hidden',
-                            viewMode === 'split' ? 'lg:grid-cols-2' : 'grid-cols-1',
-                        )}
-                    >
-                        {(viewMode === 'editor' || viewMode === 'split') && (
-                            <EditorPanel
-                                id="markdown-input-fs"
-                                markdown={markdown}
-                                onUpdate={updateMarkdown}
-                                onKeyDown={handleKeyDown}
-                                formattedChars={formattedChars}
-                                onDownload={handleDownloadMarkdown}
-                                heightClass="h-full"
-                                textareaRef={fsTextareaRef}
-                            />
-                        )}
-                        {(viewMode === 'preview' || viewMode === 'split') && (
-                            <PreviewPanel
-                                html={html}
-                                markdown={markdown}
-                                onDownload={handleDownloadHtml}
-                                heightClass="h-full"
-                            />
-                        )}
-                    </div>
-                </div>
-            )}
+    const showsEditor = viewMode !== 'preview';
+    const showsPreview = viewMode !== 'editor';
+    const paneHeight = isFullscreen ? 'max-h-none' : 'max-h-[60vh]';
 
-            <div className={cn(wrapperClass, isFullscreen && 'invisible')}>
-                <div className={cn('panel overflow-hidden flex flex-col', heightClass)}>
-                    <MarkdownHeader
-                        viewMode={viewMode}
-                        setViewMode={setViewMode}
-                        formattedWords={formattedWords}
-                        formattedChars={formattedChars}
-                        formattedLines={formattedLines}
-                        onLoadSample={resetToSample}
-                        isFullscreen={false}
-                        setIsFullscreen={setIsFullscreen}
-                        hideSampleButton={hideSampleButton}
+    return (
+        <div className={cn(isFullscreen ? 'fixed inset-0 z-50 flex flex-col overflow-auto bg-surface' : 'spread')}>
+            <MarkdownHeader
+                viewMode={viewMode}
+                setViewMode={setViewMode}
+                formattedWords={formattedWords}
+                formattedChars={formattedChars}
+                formattedLines={formattedLines}
+                onLoadSample={resetToSample}
+                isFullscreen={isFullscreen}
+                setIsFullscreen={setIsFullscreen}
+                hideSampleButton={hideSampleButton}
+            />
+            {showsEditor && (
+                <Toolbar
+                    undo={undo}
+                    redo={redo}
+                    canUndo={canUndo}
+                    canRedo={canRedo}
+                    applyFormatting={applyFormatting}
+                    insertLinePrefix={insertLinePrefix}
+                    clearAll={clearMarkdown}
+                    transformText={transformText}
+                />
+            )}
+            <div className={cn(viewMode === 'split' && 'spread-pages', isFullscreen && 'flex-1')}>
+                {showsEditor && (
+                    <EditorPanel
+                        id="markdown-input"
+                        markdown={markdown}
+                        onUpdate={updateMarkdown}
+                        onKeyDown={handleKeyDown}
+                        onDownload={handleDownloadMarkdown}
+                        heightClass={cn('min-h-96', paneHeight)}
+                        textareaRef={textareaRef}
                     />
-                    {(viewMode === 'editor' || viewMode === 'split') && (
-                        <Toolbar
-                            undo={undo}
-                            redo={redo}
-                            canUndo={canUndo}
-                            canRedo={canRedo}
-                            applyFormatting={applyFormatting}
-                            insertLinePrefix={insertLinePrefix}
-                            clearAll={clearMarkdown}
-                            transformText={transformText}
-                        />
-                    )}
-                    <div
-                        className={cn(
-                            'grid gap-0 flex-1 overflow-hidden',
-                            viewMode === 'split' ? 'lg:grid-cols-2' : 'grid-cols-1',
-                        )}
-                    >
-                        {(viewMode === 'editor' || viewMode === 'split') && (
-                            <EditorPanel
-                                id="markdown-input"
-                                markdown={markdown}
-                                onUpdate={updateMarkdown}
-                                onKeyDown={handleKeyDown}
-                                formattedChars={formattedChars}
-                                onDownload={handleDownloadMarkdown}
-                                heightClass="h-full min-h-[250px]"
-                                textareaRef={textareaRef}
-                            />
-                        )}
-                        {(viewMode === 'preview' || viewMode === 'split') && (
-                            <PreviewPanel
-                                html={html}
-                                markdown={markdown}
-                                onDownload={handleDownloadHtml}
-                                heightClass="h-full min-h-[250px] max-h-[60vh] lg:max-h-none"
-                            />
-                        )}
-                    </div>
-                </div>
+                )}
+                {showsPreview && (
+                    <PreviewPanel
+                        html={html}
+                        markdown={markdown}
+                        onDownload={handleDownloadHtml}
+                        heightClass={cn('min-h-96', paneHeight)}
+                    />
+                )}
             </div>
-        </>
+        </div>
     );
 }

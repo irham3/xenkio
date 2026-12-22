@@ -1,488 +1,113 @@
 'use client';
 
-import { motion, AnimatePresence } from 'motion/react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { EmptyState } from '@/components/shared';
+import { Choices, ErrorSlip } from '@/components/tools/spread';
+import { Blank, Receipt, Sentence, Worksheet } from '@/components/tools/worksheet';
 import { useBmiCalculator } from '../hooks/use-bmi-calculator';
 import { kgToLbs } from '../lib/bmi-utils';
-import { cn } from '@/lib/utils';
-import type { BmiUnit } from '../types';
+import { BmiRuler } from './bmi-ruler';
 
-const GAUGE_SEGMENTS = [
-    { label: 'Underweight', color: 'bg-primary-400', widthPct: 46.25 },
-    { label: 'Normal', color: 'bg-success-500', widthPct: 16.25 },
-    { label: 'Overweight', color: 'bg-amber-400', widthPct: 12.5 },
-    { label: 'Obese', color: 'bg-error-500', widthPct: 25 },
-];
+const UNITS = [
+    { value: 'metric', label: 'Metric (kg and cm)' },
+    { value: 'imperial', label: 'Imperial (lbs and feet)' },
+] as const;
 
-function BmiGauge({ bmi }: { bmi: number }) {
-    const clamped = Math.min(Math.max(bmi, 0), 40);
-    const markerPct = (clamped / 40) * 100;
-
-    return (
-        <div role="img" aria-label={`BMI ${bmi.toFixed(1)} on a scale from 0 to 40 and above`} className="space-y-2">
-            <div className="relative h-5 rounded-full overflow-visible">
-                <div className="flex h-full rounded-full overflow-hidden">
-                    {GAUGE_SEGMENTS.map((seg) => (
-                        <div
-                            key={seg.label}
-                            className={cn('h-full', seg.color)}
-                            style={{ width: `${seg.widthPct}%` }}
-                        />
-                    ))}
-                </div>
-                {/* Marker */}
-                <motion.div
-                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2"
-                    style={{ left: `${markerPct}%` }}
-                    initial={{ opacity: 0, scale: 0 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                >
-                    <div className="w-5 h-5 rounded-full bg-surface border-2 border-gray-800" />
-                </motion.div>
-            </div>
-            {/* Labels */}
-            <div className="relative h-4 text-xs text-gray-600 font-medium">
-                <span className="absolute left-0">0</span>
-                {[18.5, 25, 30].map((tick) => (
-                    <span key={tick} className="absolute -translate-x-1/2" style={{ left: `${(tick / 40) * 100}%` }}>
-                        {tick}
-                    </span>
-                ))}
-                <span className="absolute right-0">40+</span>
-            </div>
-            <div className="flex gap-1 flex-wrap mt-1">
-                {[
-                    { label: 'Underweight', color: 'bg-primary-400' },
-                    { label: 'Normal', color: 'bg-success-500' },
-                    { label: 'Overweight', color: 'bg-amber-400' },
-                    { label: 'Obese', color: 'bg-error-500' },
-                ].map((item) => (
-                    <div key={item.label} className="flex items-center gap-1">
-                        <div className={cn('w-2.5 h-2.5 rounded-full', item.color)} />
-                        <span className="text-xs text-gray-600">{item.label}</span>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-}
-
-interface StatCardProps {
-    label: string;
-    value: string;
-    sublabel?: string;
-}
-
-function StatCard({ label, value, sublabel }: StatCardProps) {
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={cn(
-                'relative overflow-hidden rounded-xl border border-gray-200 bg-surface p-4',
-                'transition-shadow duration-200 hover:shadow-soft',
-            )}
-        >
-            <div className="space-y-1">
-                <p className="text-xs font-medium text-gray-600">{label}</p>
-                <p className="text-2xl font-semibold text-ink tracking-tight">{value}</p>
-                {sublabel && <p className="text-xs text-gray-600">{sublabel}</p>}
-            </div>
-        </motion.div>
-    );
-}
-
-const UNITS: BmiUnit[] = ['metric', 'imperial'];
-
-function UnitToggle({ unit, onChange }: { unit: BmiUnit; onChange: (u: BmiUnit) => void }) {
-    return (
-        <div className="flex items-center gap-1 bg-washi-deep rounded-full p-1 w-fit [&_button]:min-h-11 [&_button]:rounded-full">
-            {UNITS.map((u) => (
-                <button
-                    key={u}
-                    type="button"
-                    aria-pressed={unit === u}
-                    onClick={() => onChange(u)}
-                    className={cn(
-                        'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors capitalize',
-                        unit === u ? 'bg-solid text-white' : 'text-gray-600 hover:text-gray-700',
-                    )}
-                >
-                    {u === 'metric' ? 'Metric (kg / cm)' : 'Imperial (lbs / ft)'}
-                </button>
-            ))}
-        </div>
-    );
-}
+const keepNumeric = (raw: string) => raw.replace(/,/g, '.').replace(/[^0-9.]/g, '');
 
 export function BmiCalculator() {
-    const {
-        unit,
-        setUnit,
-        heightCm,
-        setHeightCm,
-        heightFt,
-        setHeightFt,
-        heightIn,
-        setHeightIn,
-        weight,
-        setWeight,
-        result,
-        healthyWeightRange,
-        weightGoal,
-        error,
-        reset,
-    } = useBmiCalculator();
-
-    const isCalculated = result !== null;
-
+    const bmi = useBmiCalculator();
+    const { unit, result, healthyWeightRange, weightGoal, error } = bmi;
     const unitLabel = unit === 'metric' ? 'kg' : 'lbs';
     const inUnit = (kg: number) => (unit === 'metric' ? kg : kgToLbs(kg)).toFixed(1);
-    const weightToGoal = weightGoal
-        ? { direction: weightGoal.direction, amount: inUnit(weightGoal.kg), unit: unitLabel }
-        : null;
-    const fieldA11y = {
-        'aria-invalid': error !== null,
-        'aria-describedby': error ? 'bmi-error' : undefined,
-        inputMode: 'decimal',
-        step: 'any',
-    } satisfies React.InputHTMLAttributes<HTMLInputElement>;
+    const invalid = error !== null;
 
     return (
-        <div className="w-full space-y-6">
-            {/* Unit Toggle */}
-            <UnitToggle unit={unit} onChange={setUnit} />
-
-            {/* Main Card */}
-            <div className="panel overflow-hidden">
-                <div className="grid lg:grid-cols-5 gap-0">
-                    {/* Left Panel: Inputs */}
-                    <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100">
-                        <div className="space-y-5">
-                            {/* Height */}
-                            <div className="space-y-2">
-                                <Label
-                                    htmlFor={unit === 'metric' ? 'height-cm' : 'height-ft'}
-                                    className="text-sm font-semibold text-ink"
-                                >
-                                    Height
-                                </Label>
-                                {unit === 'metric' ? (
-                                    <div className="relative">
-                                        <Input
-                                            id="height-cm"
-                                            {...fieldA11y}
-                                            type="number"
-                                            min={1}
-                                            max={300}
-                                            placeholder="e.g. 175"
-                                            value={heightCm}
-                                            onChange={(e) => setHeightCm(e.target.value)}
-                                            className="h-14 text-lg font-semibold bg-gray-50 focus:bg-surface border-gray-200 pr-12"
-                                        />
-                                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
-                                            cm
-                                        </span>
-                                    </div>
-                                ) : (
-                                    <div className="flex gap-2">
-                                        <div className="relative flex-1">
-                                            <Input
-                                                id="height-ft"
-                                                aria-label="Height, feet"
-                                                {...fieldA11y}
-                                                type="number"
-                                                min={0}
-                                                max={9}
-                                                placeholder="5"
-                                                value={heightFt}
-                                                onChange={(e) => setHeightFt(e.target.value)}
-                                                className="h-14 text-lg font-semibold bg-gray-50 focus:bg-surface border-gray-200 pr-10"
-                                            />
-                                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
-                                                ft
-                                            </span>
-                                        </div>
-                                        <div className="relative flex-1">
-                                            <Input
-                                                id="height-in"
-                                                aria-label="Height, inches"
-                                                {...fieldA11y}
-                                                type="number"
-                                                min={0}
-                                                max={11}
-                                                placeholder="11"
-                                                value={heightIn}
-                                                onChange={(e) => setHeightIn(e.target.value)}
-                                                className="h-14 text-lg font-semibold bg-gray-50 focus:bg-surface border-gray-200 pr-10"
-                                            />
-                                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
-                                                in
-                                            </span>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Weight */}
-                            <div className="space-y-2">
-                                <Label htmlFor="weight" className="text-sm font-semibold text-ink">
-                                    Weight
-                                </Label>
-                                <div className="relative">
-                                    <Input
-                                        id="weight"
-                                        {...fieldA11y}
-                                        type="number"
-                                        min={1}
-                                        max={unit === 'metric' ? 500 : 1100}
-                                        placeholder={unit === 'metric' ? 'e.g. 70' : 'e.g. 154'}
-                                        value={weight}
-                                        onChange={(e) => setWeight(e.target.value)}
-                                        className="h-14 text-lg font-semibold bg-gray-50 focus:bg-surface border-gray-200 pr-12"
-                                    />
-                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
-                                        {unit === 'metric' ? 'kg' : 'lbs'}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {error && (
-                                <p id="bmi-error" role="alert" className="text-xs font-medium text-error-600">
-                                    {error}
-                                </p>
-                            )}
-
-                            <p className="text-xs text-gray-600">
-                                For adults 20 and over, not during pregnancy; it can overstate fat in muscular people
-                            </p>
-
-                            {/* Healthy range hint */}
-                            {isCalculated && healthyWeightRange && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: 4 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    className="pt-4 border-t border-gray-100"
-                                >
-                                    <div className="p-3 bg-primary-50 rounded-lg border border-primary-100">
-                                        <p className="text-xs font-semibold text-primary-700 mb-0.5">
-                                            Healthy weight for your height
-                                        </p>
-                                        <p className="text-sm font-semibold text-primary-800">
-                                            {inUnit(healthyWeightRange.min)} – {inUnit(healthyWeightRange.max)}{' '}
-                                            {unitLabel}
-                                        </p>
-                                    </div>
-                                </motion.div>
-                            )}
-
-                            {(heightCm || heightFt || heightIn || weight) && (
-                                <div className="pt-2">
-                                    <button
-                                        type="button"
-                                        onClick={reset}
-                                        className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors"
-                                    >
-                                        Clear
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Right Panel: Result */}
-                    <div
-                        aria-live="polite"
-                        className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col"
-                        style={{ minHeight: '300px' }}
+        <Worksheet
+            aside={
+                result && healthyWeightRange ? (
+                    <Receipt
+                        label="Body mass index"
+                        value={result.bmi.toFixed(1)}
+                        rows={[
+                            { label: 'Category', value: result.label },
+                            { label: 'BMI of this group', value: result.range },
+                            {
+                                label: 'Healthy for your height',
+                                value: `${inUnit(healthyWeightRange.min)} to ${inUnit(healthyWeightRange.max)} ${unitLabel}`,
+                            },
+                            ...(weightGoal
+                                ? [
+                                      {
+                                          label: weightGoal.direction === 'lose' ? 'To lose' : 'To gain',
+                                          value: `${inUnit(weightGoal.kg)} ${unitLabel}`,
+                                      },
+                                  ]
+                                : []),
+                        ]}
                     >
-                        <AnimatePresence mode="wait">
-                            {!isCalculated ? (
-                                <motion.div
-                                    key="empty"
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    exit={{ opacity: 0 }}
-                                    className="flex h-full"
-                                >
-                                    <EmptyState>Enter height and weight to see your BMI</EmptyState>
-                                </motion.div>
-                            ) : (
-                                <motion.div
-                                    key="result"
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    exit={{ opacity: 0 }}
-                                    className="h-full space-y-4"
-                                >
-                                    {result && (
-                                        <>
-                                            <h3 className="text-sm font-semibold text-ink">Your BMI result</h3>
-
-                                            {/* BMI Score */}
-                                            <div className="p-6 panel">
-                                                <div className="flex items-center justify-between mb-4">
-                                                    <div>
-                                                        <p className="text-xs text-gray-600 font-medium mb-1">
-                                                            Body mass index
-                                                        </p>
-                                                        <p className="text-5xl font-semibold text-ink tracking-tight">
-                                                            {result.bmi.toFixed(1)}
-                                                        </p>
-                                                    </div>
-                                                    <div className={cn('px-4 py-2 rounded-xl', result.bgColor)}>
-                                                        <p className={cn('text-sm font-semibold', result.color)}>
-                                                            {result.label}
-                                                        </p>
-                                                        <p className={cn('text-xs', result.color)}>
-                                                            BMI {result.range}
-                                                        </p>
-                                                    </div>
-                                                </div>
-
-                                                {/* Gauge */}
-                                                <BmiGauge bmi={result.bmi} />
-                                            </div>
-
-                                            {/* Health Risk */}
-                                            <div
-                                                className={cn(
-                                                    'p-3 rounded-lg border',
-                                                    result.bgColor,
-                                                    'border-opacity-50',
-                                                )}
-                                            >
-                                                <p className="text-xs text-gray-700 leading-relaxed">
-                                                    {result.healthRisk}
-                                                </p>
-                                            </div>
-
-                                            {/* Weight to goal */}
-                                            {weightToGoal && (
-                                                <motion.div
-                                                    initial={{ opacity: 0, y: 4 }}
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    className="p-3 bg-surface rounded-lg border border-gray-200"
-                                                >
-                                                    <div>
-                                                        <p className="text-xs text-gray-600">To reach healthy weight</p>
-                                                        <p className="text-sm font-semibold text-ink">
-                                                            {weightToGoal.direction === 'lose' ? 'Lose' : 'Gain'}{' '}
-                                                            {weightToGoal.amount} {weightToGoal.unit}
-                                                        </p>
-                                                    </div>
-                                                </motion.div>
-                                            )}
-                                        </>
-                                    )}
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    </div>
-                </div>
-            </div>
-
-            {/* Stats Grid */}
-            {isCalculated && result && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <StatCard label="BMI value" value={result.bmi.toFixed(1)} sublabel="kg/m²" />
-                    <StatCard label="Category" value={result.label} sublabel={`BMI ${result.range}`} />
-                    <StatCard
-                        label={
-                            result.category === 'normal'
-                                ? 'Status'
-                                : result.category === 'underweight'
-                                  ? 'Need to gain'
-                                  : 'To lose'
-                        }
-                        value={
-                            result.category === 'normal'
-                                ? 'Healthy'
-                                : weightToGoal
-                                  ? `${weightToGoal.amount} ${weightToGoal.unit}`
-                                  : '—'
-                        }
-                        sublabel={result.category === 'normal' ? 'You are in range' : 'to reach healthy BMI'}
-                    />
-                </div>
-            )}
-
-            {/* BMI Reference Table */}
-            {isCalculated && (
-                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="panel p-5">
-                    <h3 className="text-sm font-semibold text-ink mb-3 flex items-center gap-2">BMI reference chart</h3>
-                    <div className="overflow-hidden rounded-lg border border-gray-100">
-                        {[
-                            {
-                                label: 'Underweight',
-                                range: '< 18.5',
-                                color: 'text-primary-600',
-                                bg: 'bg-primary-50',
-                                active: result?.category === 'underweight',
-                            },
-                            {
-                                label: 'Normal weight',
-                                range: '18.5 – 24.9',
-                                color: 'text-success-700',
-                                bg: 'bg-success-50',
-                                active: result?.category === 'normal',
-                            },
-                            {
-                                label: 'Overweight',
-                                range: '25 – 29.9',
-                                color: 'text-amber-700',
-                                bg: 'bg-amber-50',
-                                active: result?.category === 'overweight',
-                            },
-                            {
-                                label: 'Obese',
-                                range: '30 – 39.9',
-                                color: 'text-error-600',
-                                bg: 'bg-error-50',
-                                active: result?.category === 'obese',
-                            },
-                            {
-                                label: 'Severely obese',
-                                range: '≥ 40',
-                                color: 'text-red-700',
-                                bg: 'bg-red-100',
-                                active: result?.category === 'severely-obese',
-                            },
-                        ].map((row) => (
-                            <div
-                                key={row.label}
-                                aria-current={row.active ? 'true' : undefined}
-                                className={cn(
-                                    'flex items-center justify-between px-4 py-2.5 border-b border-gray-100 last:border-0 text-sm transition-colors',
-                                    row.active ? row.bg : 'hover:bg-gray-50/70',
-                                )}
-                            >
-                                <div className="flex items-center gap-2">
-                                    {row.active && (
-                                        <span aria-hidden="true" className={cn('text-xs font-semibold', row.color)}>
-                                            ▶
-                                        </span>
-                                    )}
-                                    <span className={cn('font-medium', row.active ? row.color : 'text-gray-700')}>
-                                        {row.label}
-                                    </span>
-                                </div>
-                                <span
-                                    className={cn(
-                                        'font-semibold tabular-nums',
-                                        row.active ? row.color : 'text-gray-600',
-                                    )}
-                                >
-                                    {row.range}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-                </motion.div>
-            )}
-        </div>
+                        <p className="text-pretty">{result.healthRisk}</p>
+                    </Receipt>
+                ) : (
+                    <Receipt label="Body mass index" value="?">
+                        <p>Enter your height and weight and the mark lands on the ruler</p>
+                    </Receipt>
+                )
+            }
+        >
+            <Choices legend="Units" name="bmi-unit" value={unit} options={UNITS} onChange={bmi.setUnit} />
+            <Sentence>
+                I am{' '}
+                {unit === 'metric' ? (
+                    <span className="whitespace-nowrap">
+                        <Blank
+                            id="height-cm"
+                            aria-label="Height in centimetres"
+                            aria-invalid={invalid}
+                            placeholder="?"
+                            value={bmi.heightCm}
+                            onChange={(value) => bmi.setHeightCm(keepNumeric(value))}
+                        />{' '}
+                        cm
+                    </span>
+                ) : (
+                    <span className="whitespace-nowrap">
+                        <Blank
+                            id="height-ft"
+                            aria-label="Height, feet"
+                            aria-invalid={invalid}
+                            placeholder="?"
+                            value={bmi.heightFt}
+                            onChange={(value) => bmi.setHeightFt(keepNumeric(value))}
+                        />{' '}
+                        ft{' '}
+                        <Blank
+                            id="height-in"
+                            aria-label="Height, inches"
+                            aria-invalid={invalid}
+                            placeholder="?"
+                            value={bmi.heightIn}
+                            onChange={(value) => bmi.setHeightIn(keepNumeric(value))}
+                        />{' '}
+                        in
+                    </span>
+                )}{' '}
+                tall and weigh{' '}
+                <span className="whitespace-nowrap">
+                    <Blank
+                        id="weight"
+                        aria-label={`Weight in ${unitLabel}`}
+                        aria-invalid={invalid}
+                        placeholder="?"
+                        value={bmi.weight}
+                        onChange={(value) => bmi.setWeight(keepNumeric(value))}
+                    />{' '}
+                    {unitLabel}
+                </span>
+            </Sentence>
+            {error && <ErrorSlip>{error}</ErrorSlip>}
+            <BmiRuler bmi={result?.bmi ?? null} category={result?.category ?? null} />
+            <p className="mt-4 text-gray-600">
+                For adults 20 and over, not during pregnancy; it can overstate fat in muscular people
+            </p>
+        </Worksheet>
     );
 }

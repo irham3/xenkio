@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Check, Copy, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { ErrorSlip } from '@/components/tools/spread';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { save } from '@/lib/batch-download';
 import { redactText, type Span } from '../lib/detect';
@@ -40,16 +41,12 @@ export function TextScrubber({ look }: { look: Look }) {
                 aria-label="Text to scrub"
                 placeholder="Paste the text here"
                 rows={8}
-                className="field w-full text-sm"
+                className="field w-full"
             />
             <button type="button" onClick={find} disabled={busy || text.trim() === ''} className="btn-primary">
                 {busy ? 'Looking…' : 'Find personal data'}
             </button>
-            {error && (
-                <p role="alert" className="text-sm text-error-600">
-                    {error}
-                </p>
-            )}
+            {error && <ErrorSlip>{error}</ErrorSlip>}
             {currentResults && spans && (
                 <FindingList
                     items={spans}
@@ -60,12 +57,16 @@ export function TextScrubber({ look }: { look: Look }) {
             )}
             {currentResults && result !== null && (
                 <>
-                    <pre className="max-h-72 overflow-auto rounded-xl border border-gray-200 bg-gray-50 p-4 font-sans text-sm whitespace-pre-wrap text-ink">
+                    <pre className="panel max-h-72 overflow-auto p-4 font-sans whitespace-pre-wrap text-ink">
                         {result}
                     </pre>
                     <div className="flex flex-wrap gap-3">
                         <button type="button" onClick={() => void copy(result)} className="btn-primary">
-                            {isCopied ? <Check weight="bold" /> : <Copy weight="bold" />}
+                            {isCopied ? (
+                                <Check className="size-4" weight="bold" />
+                            ) : (
+                                <Copy className="size-4" weight="bold" />
+                            )}
                             {isCopied ? 'Copied' : 'Copy'}
                         </button>
                         <button
@@ -73,7 +74,7 @@ export function TextScrubber({ look }: { look: Look }) {
                             onClick={() => save(new Blob([result], { type: 'text/plain' }), 'scrubbed.txt')}
                             className="btn-secondary"
                         >
-                            <DownloadSimple weight="bold" /> Download
+                            <DownloadSimple className="size-4" weight="bold" /> Download
                         </button>
                     </div>
                 </>

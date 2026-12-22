@@ -1,211 +1,108 @@
 'use client';
 
-import { useState } from 'react';
-import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
-import { WarningCircle, FileCode, FileText } from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'motion/react';
-import { CopyButton, ClearButton, EmptyState } from '@/components/shared';
+import { useDeferredValue, useMemo, useState } from 'react';
+import { CopyButton } from '@/components/shared';
+import { Choices, ErrorSlip, Example, Leaf, Spread } from '@/components/tools/spread';
 
-const URL_MODES = [
-    { id: 'encode', name: 'Encoder' },
-    { id: 'decode', name: 'Decoder' },
+type Mode = 'encode' | 'decode';
+
+const MODES = [
+    { value: 'encode', label: 'Encode' },
+    { value: 'decode', label: 'Decode' },
 ] as const;
 
-export default function UrlEncoderClient() {
-    const [input, setInput] = useState('');
-    const [output, setOutput] = useState('');
-    const [mode, setMode] = useState<'encode' | 'decode'>('encode');
-    const [error, setError] = useState<string | null>(null);
-    const [isFullUrl, setIsFullUrl] = useState(false);
-    const [plusAsSpace, setPlusAsSpace] = useState(false);
+const EXAMPLES = {
+    encode: { from: 'café & crème?', to: 'caf%C3%A9%20%26%20cr%C3%A8me%3F' },
+    decode: { from: 'caf%C3%A9%20%26%20cr%C3%A8me%3F', to: 'café & crème?' },
+} as const;
 
-    const processConversion = () => {
-        if (!input) {
-            setOutput('');
-            setError(null);
-            return;
-        }
-
-        try {
-            setError(null);
-            if (mode === 'encode') {
-                setOutput(isFullUrl ? encodeURI(input) : encodeURIComponent(input));
-            } else {
-                const source = plusAsSpace ? input.replace(/\+/g, ' ') : input;
-                setOutput(isFullUrl ? decodeURI(source) : decodeURIComponent(source));
-            }
-        } catch {
-            setError(
+function convert(input: string, mode: Mode, fullUrl: boolean, plusAsSpace: boolean) {
+    if (!input) return { output: '', error: '' };
+    try {
+        if (mode === 'encode') return { output: (fullUrl ? encodeURI : encodeURIComponent)(input), error: '' };
+        const source = plusAsSpace ? input.replace(/\+/g, ' ') : input;
+        return { output: (fullUrl ? decodeURI : decodeURIComponent)(source), error: '' };
+    } catch {
+        return {
+            output: '',
+            error:
                 mode === 'encode'
                     ? 'The text contains a broken character (an unpaired surrogate).'
                     : 'Invalid escape sequence: every % must be followed by two hex digits forming valid UTF-8.',
-            );
-            setOutput('');
-        }
-    };
+        };
+    }
+}
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        const value = e.target.value;
-        setInput(value);
-        setOutput('');
-        setError(null);
-    };
-
-    const handleClear = () => {
-        setInput('');
-        setOutput('');
-        setError(null);
-    };
-
-    const setModeAndProcess = (newMode: 'encode' | 'decode') => {
-        setMode(newMode);
-        setOutput('');
-        setError(null);
-    };
-
-    const toggleOption = (update: (checked: boolean) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
-        update(e.target.checked);
-        setOutput('');
-        setError(null);
-    };
+export default function UrlEncoderClient() {
+    const [input, setInput] = useState('');
+    const [mode, setMode] = useState<Mode>('encode');
+    const [fullUrl, setFullUrl] = useState(false);
+    const [plusAsSpace, setPlusAsSpace] = useState(false);
+    const settled = useDeferredValue(input);
+    const { output, error } = useMemo(
+        () => convert(settled, mode, fullUrl, plusAsSpace),
+        [settled, mode, fullUrl, plusAsSpace],
+    );
+    const encoding = mode === 'encode';
+    const example = EXAMPLES[mode];
 
     return (
-        <div className="w-full">
-            <div className="mb-6 flex w-full items-center gap-1 rounded-full bg-washi-deep p-1" role="tablist">
-                {URL_MODES.map((m) => (
-                    <button
-                        key={m.id}
-                        role="tab"
-                        aria-selected={mode === m.id}
-                        onClick={() => setModeAndProcess(m.id)}
-                        className={cn(
-                            'flex-1 flex items-center justify-center gap-2 min-h-11 px-4 py-2 text-sm font-medium rounded-full transition-colors duration-200 cursor-pointer',
-                            mode === m.id ? 'bg-solid text-white' : 'text-gray-700 hover:text-ink',
-                        )}
-                    >
-                        {m.id === 'encode' ? (
-                            <FileCode className="w-4 h-4" weight="bold" />
-                        ) : (
-                            <FileText className="w-4 h-4" weight="bold" />
-                        )}
-                        {m.name}
-                    </button>
-                ))}
-            </div>
-
-            <div className="panel overflow-hidden">
-                <div className="grid lg:grid-cols-2 gap-0">
-                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
-                        <div className="space-y-4">
-                            <div className="flex items-baseline justify-between">
-                                <Label htmlFor="input-text" className="text-sm font-semibold text-ink">
-                                    {mode === 'encode' ? 'Text to encode' : 'URL to decode'}
-                                </Label>
-                                <span className="text-xs text-gray-600 font-medium tabular-nums">
-                                    {input.length} chars
-                                </span>
-                            </div>
-
-                            <textarea
-                                id="input-text"
-                                value={input}
-                                onChange={handleInputChange}
-                                placeholder={
-                                    mode === 'encode'
-                                        ? 'Type or paste text to encode...'
-                                        : 'Paste URL encoded text to decode...'
-                                }
-                                className="field w-full min-h-75 text-[14px] leading-relaxed resize-none font-mono"
+        <Spread
+            toolbar={
+                <>
+                    <Choices legend="What to do" name="url-mode" value={mode} options={MODES} onChange={setMode} />
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ink">
+                        <input
+                            type="checkbox"
+                            checked={fullUrl}
+                            onChange={(event) => setFullUrl(event.target.checked)}
+                            className="size-[1.125rem] shrink-0 accent-primary"
+                        />
+                        Treat as a full URL (keep : / ? &amp; = #)
+                    </label>
+                    {!encoding && (
+                        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ink">
+                            <input
+                                type="checkbox"
+                                checked={plusAsSpace}
+                                onChange={(event) => setPlusAsSpace(event.target.checked)}
+                                className="size-[1.125rem] shrink-0 accent-primary"
                             />
-
-                            <div className="flex flex-col gap-2 text-sm text-gray-600">
-                                <label className="flex items-center gap-2 cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        checked={isFullUrl}
-                                        onChange={toggleOption(setIsFullUrl)}
-                                        className="w-4 h-4 rounded border-gray-300"
-                                    />
-                                    Treat as a full URL (keep : / ? &amp; = #)
-                                </label>
-                                {mode === 'decode' && (
-                                    <label className="flex items-center gap-2 cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            checked={plusAsSpace}
-                                            onChange={toggleOption(setPlusAsSpace)}
-                                            className="w-4 h-4 rounded border-gray-300"
-                                        />
-                                        Read + as a space (form and query strings)
-                                    </label>
-                                )}
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                                <Button onClick={processConversion} disabled={!input} className="flex-1">
-                                    {mode === 'encode' ? 'Encode' : 'Decode'}
-                                </Button>
-                                <ClearButton onClick={handleClear} disabled={!input} className="flex-1" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="p-5 lg:p-6 bg-gray-50/50 flex flex-col min-h-75">
-                        <div className="flex flex-col h-full">
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-sm font-semibold text-ink">
-                                    {mode === 'encode' ? 'Encoded output' : 'Decoded text'}
-                                </h3>
-                                {output && !error && (
-                                    <span className="text-xs text-gray-600 font-medium tabular-nums">
-                                        {output.length} chars
-                                    </span>
-                                )}
-                            </div>
-
-                            <div className="flex-1 relative group h-full">
-                                <AnimatePresence mode="wait">
-                                    <motion.div
-                                        key={error ? 'error' : output ? 'output' : 'empty'}
-                                        initial={{ opacity: 0, y: 5 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, y: -5 }}
-                                        transition={{ duration: 0.2 }}
-                                        className={cn(
-                                            'w-full h-full min-h-75 max-h-150 overflow-auto whitespace-pre-wrap p-4 rounded-xl border font-mono text-[13px] leading-relaxed break-all transition-colors duration-300',
-                                            error
-                                                ? 'bg-error-50 border-error-500/40 text-error-600'
-                                                : output
-                                                  ? 'bg-surface border-gray-200 text-gray-700 font-mono'
-                                                  : 'bg-surface/50 border-dashed border-gray-200 text-gray-600 is-empty',
-                                        )}
-                                    >
-                                        {error ? (
-                                            <div className="flex flex-col items-center justify-center h-full gap-3 py-8">
-                                                <WarningCircle className="w-10 h-10 text-error-600" weight="bold" />
-                                                <p className="font-semibold text-sm">Decoding error</p>
-                                                <p className="text-xs text-center max-w-62.5">{error}</p>
-                                            </div>
-                                        ) : output ? (
-                                            output
-                                        ) : (
-                                            <EmptyState className="h-full font-sans">Output appears here</EmptyState>
-                                        )}
-                                    </motion.div>
-                                </AnimatePresence>
-
-                                {output && !error && (
-                                    <div className="absolute top-3 right-3">
-                                        <CopyButton value={output} />
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                            Read + as a space (forms and query strings)
+                        </label>
+                    )}
+                </>
+            }
+        >
+            <Leaf
+                title={encoding ? 'Text to encode' : 'URL to decode'}
+                htmlFor="input-text"
+                foot={`${input.length.toLocaleString()} characters`}
+            >
+                <textarea
+                    id="input-text"
+                    value={input}
+                    onChange={(event) => setInput(event.target.value)}
+                    placeholder={encoding ? 'Type or paste text' : 'Paste URL encoded text'}
+                    spellCheck={false}
+                    className="ruled break-all"
+                />
+            </Leaf>
+            <Leaf
+                title={encoding ? 'Encoded' : 'Decoded'}
+                actions={output && <CopyButton value={output} variant="default" />}
+                foot={output && `${output.length.toLocaleString()} characters`}
+            >
+                {error ? (
+                    <ErrorSlip>{error}</ErrorSlip>
+                ) : output ? (
+                    <pre tabIndex={0} aria-label="Result" className="ruled break-all whitespace-pre-wrap">
+                        {output}
+                    </pre>
+                ) : (
+                    <Example from={example.from} to={example.to} onTry={() => setInput(example.from)} />
+                )}
+            </Leaf>
+        </Spread>
     );
 }

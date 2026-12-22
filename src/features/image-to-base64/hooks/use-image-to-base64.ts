@@ -49,17 +49,10 @@ export function useImageToBase64() {
         [releasePreview],
     );
 
-    const clear = useCallback(() => {
-        releasePreview();
-        setResult(null);
-        setError(null);
-    }, [releasePreview]);
-
     return {
         result,
         isProcessing,
         error,
         convertImage,
-        clear,
     };
 }

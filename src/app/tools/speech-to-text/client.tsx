@@ -2,13 +2,14 @@
 
 import { useCallback, useState } from 'react';
 import { DownloadRows } from '@/components/tools/download-rows';
+import { Leaf, Spread } from '@/components/tools/spread';
 import { TranscriptEditor } from '@/features/speech-to-text/components/transcript-editor';
 import { LanguageSelector } from '@/features/speech-to-text/components/language-selector';
 import { ModelSelector } from '@/features/speech-to-text/components/model-selector';
 import { WhisperPanel } from '@/features/speech-to-text/components/whisper-panel';
 import { useWhisper } from '@/features/speech-to-text/hooks/use-whisper';
 import { useWhisperModel } from '@/features/speech-to-text/hooks/use-whisper-model';
-import { DEFAULT_LANGUAGE, DEFAULT_WHISPER_MODEL } from '@/features/speech-to-text/constants';
+import { DEFAULT_LANGUAGE, DEFAULT_WHISPER_MODEL, WHISPER_MODELS } from '@/features/speech-to-text/constants';
 import type { TranscriptChunk } from '@/features/speech-to-text/types';
 
 export default function SpeechToTextClient() {
@@ -29,44 +30,37 @@ export default function SpeechToTextClient() {
     const busy = whisper.phase !== 'idle' || whisper.queue !== null;
 
     return (
-        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-            <div className="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
-                <div className="space-y-6">
-                    <div className="panel divide-y divide-gray-200">
-                        <div className="space-y-4 p-5">
-                            <p className="text-sm text-gray-600">Choose the language spoken in the recording.</p>
-                            <LanguageSelector value={language} onChange={setLanguage} disabled={busy} />
-                            <ModelSelector value={model} onChange={chooseModel} disabled={busy} />
-                            <DownloadRows ids={[`whisper-${model ?? DEFAULT_WHISPER_MODEL}`]} compact />
-                        </div>
+        <Spread>
+            <Leaf title="Record or open a file">
+                <WhisperPanel
+                    phase={whisper.phase}
+                    queue={whisper.queue}
+                    progress={whisper.progress}
+                    transcribeProgress={whisper.transcribeProgress}
+                    device={whisper.device}
+                    isPreloading={whisper.isPreloading}
+                    modelSaved={whisper.modelSaved}
+                    onStartRecording={whisper.startRecording}
+                    onStopRecording={whisper.stopRecording}
+                    onFiles={whisper.transcribeFiles}
+                    onStopQueue={whisper.stopQueue}
+                />
+                <LanguageSelector value={language} onChange={setLanguage} disabled={busy} />
+                <details open={!whisper.modelSaved}>
+                    <summary className="flex min-h-11 cursor-pointer items-center text-ink underline underline-offset-4">
+                        Model: {WHISPER_MODELS[model ?? DEFAULT_WHISPER_MODEL].label}
+                    </summary>
+                    <ModelSelector value={model} onChange={chooseModel} disabled={busy} />
+                </details>
+                <DownloadRows ids={[`whisper-${model ?? DEFAULT_WHISPER_MODEL}`]} compact />
+            </Leaf>
 
-                        <div className="p-5">
-                            <WhisperPanel
-                                phase={whisper.phase}
-                                queue={whisper.queue}
-                                progress={whisper.progress}
-                                transcribeProgress={whisper.transcribeProgress}
-                                device={whisper.device}
-                                isPreloading={whisper.isPreloading}
-                                modelSaved={whisper.modelSaved}
-                                onStartRecording={whisper.startRecording}
-                                onStopRecording={whisper.stopRecording}
-                                onFiles={whisper.transcribeFiles}
-                                onStopQueue={whisper.stopQueue}
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                <div className="min-w-0">
-                    <TranscriptEditor
-                        transcript={doc.transcript}
-                        onChange={(transcript) => setDoc((current) => ({ ...current, transcript }))}
-                        onClear={() => setDoc({ transcript: '', chunks: [] })}
-                        chunks={doc.chunks}
-                    />
-                </div>
-            </div>
-        </div>
+            <TranscriptEditor
+                transcript={doc.transcript}
+                onChange={(transcript) => setDoc((current) => ({ ...current, transcript }))}
+                onClear={() => setDoc({ transcript: '', chunks: [] })}
+                chunks={doc.chunks}
+            />
+        </Spread>
     );
 }

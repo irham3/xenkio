@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { ImageToBase64 } from '@/features/image-to-base64/components/image-to-base64';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -32,20 +33,13 @@ export default function ImageToBase64Page() {
             ]}
             tool={<ImageToBase64 />}
         >
-            <section className="border-t border-gray-200 py-12">
-                <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8">
-                    <div className="max-w-2xl space-y-3">
-                        <h2 className="text-xl font-semibold tracking-tight text-ink">When to inline an image</h2>
-                        <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
-                            <li>A data URL saves one HTTP request, which suits small icons and logos.</li>
-                            <li>Base64 text is about a third larger than the original file.</li>
-                            <li>
-                                Keep large images as separate files so they can be cached and do not bloat HTML or CSS.
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="When to inline an image">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>A data URL saves one HTTP request, which suits small icons and logos.</li>
+                    <li>Base64 text is about a third larger than the original file.</li>
+                    <li>Keep large images as separate files so they can be cached and do not bloat HTML or CSS.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

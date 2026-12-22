@@ -46,10 +46,6 @@ export function useSchemaGenerator() {
         [],
     );
 
-    const resetConfig = useCallback(() => {
-        setConfig(getDefaultConfig());
-    }, []);
-
     const downloadFile = useCallback(() => {
         const blob = new Blob([output], { type: 'text/html' });
         const url = URL.createObjectURL(blob);
@@ -70,7 +66,6 @@ export function useSchemaGenerator() {
         addFaq,
         removeFaq,
         updateFaq,
-        resetConfig,
         downloadFile,
     };
 }

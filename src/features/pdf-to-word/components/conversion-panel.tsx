@@ -1,20 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import {
-    FileText,
-    DownloadSimple,
-    SpinnerGap,
-    CheckCircle,
-    WarningCircle,
-    ArrowsClockwise,
-    FileArrowDown,
-} from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { Button } from '@/components/ui/button';
+import { ErrorSlip, Choices } from '@/components/tools/spread';
+import { AddFiles } from '@/components/tools/start-sheet';
+import { Progress } from '@/components/ui/progress';
+import { FirstPage } from '@/components/tools/first-page';
 import { ocrDownloadId } from '@/lib/downloads';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
-import { Choice } from '@/components/shared';
+import type { useDropzone } from '@/lib/file-drop';
 import { PdfFile, ConversionResult, ConversionStatus, ConversionMode } from '../types';
 import { OCR_LANGUAGES } from '../utils/ocr';
 
@@ -28,7 +23,7 @@ interface ConversionPanelProps {
     onModeChange: (mode: ConversionMode) => void;
     onConvert: (ocrLanguages: string | null) => void;
     onDownload: () => void;
-    onReset: () => void;
+    dropzone: ReturnType<typeof useDropzone>;
 }
 
 function formatFileSize(bytes: number): string {
@@ -49,7 +44,7 @@ export function ConversionPanel({
     onModeChange,
     onConvert,
     onDownload,
-    onReset,
+    dropzone,
 }: ConversionPanelProps) {
     const isReady = status === 'ready';
     const isInitializing = status === 'loading';
@@ -65,195 +60,144 @@ export function ConversionPanel({
     const convert = () => onConvert(mode === 'flow' && useOcr && ocrSaved ? ocrLanguage : null);
 
     return (
-        <div className="mx-auto w-full max-w-3xl space-y-4">
-            {/* File Info Card */}
-            <div className="panel p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                        <FileText className="size-8 shrink-0 text-brand" weight="bold" />
-                        <div className="min-w-0">
-                            <h2 className="max-w-xs truncate text-lg font-semibold text-ink">{file.name}</h2>
-                            <p className="font-mono text-sm text-gray-600">
-                                {formatFileSize(file.size)} / {file.pageCount} {file.pageCount === 1 ? 'page' : 'pages'}
-                            </p>
-                        </div>
-                    </div>
+        <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_22rem]">
+            <FirstPage file={file.file} className="mx-auto" />
 
-                    {!isProcessing && (
-                        <Button variant="ghost" onClick={onReset}>
-                            Change file
-                        </Button>
-                    )}
+            <div className="space-y-5">
+                <div>
+                    <h2 className="text-xl font-semibold break-words text-ink">{file.name}</h2>
+                    <p className="text-gray-600 tabular-nums">
+                        {formatFileSize(file.size)}, {file.pageCount} {file.pageCount === 1 ? 'page' : 'pages'}
+                    </p>
                 </div>
-            </div>
 
-            {/* Main Action Area */}
-            <div className="panel p-5 sm:p-8">
                 {isInitializing && (
-                    <div className="text-center py-8" role="status">
-                        <SpinnerGap weight="bold" className="mx-auto mb-4 size-10 animate-spin text-brand" />
-                        <h3 className="text-lg font-semibold text-ink mb-2">Starting the converter...</h3>
-                        <p className="text-gray-600 text-sm">Loading the saved Python runtime and PDF libraries</p>
+                    <div role="status" className="flex items-start gap-3">
+                        <SpinnerGap weight="bold" className="mt-1 size-5 shrink-0 animate-spin text-brand" />
+                        <p className="text-ink">
+                            Starting the converter
+                            <span className="block text-gray-600">
+                                Loading the saved Python runtime and PDF libraries
+                            </span>
+                        </p>
                     </div>
                 )}
 
                 {isReady && (
-                    <div className="text-center">
-                        <div className="max-w-md mx-auto mb-8">
-                            <h3 className="text-lg font-semibold text-ink mb-2">Ready to convert</h3>
-                            <div className="mb-4 flex justify-center">
-                                <Choice
-                                    legend="Output"
-                                    name="pdf-to-word-mode"
-                                    options={[
-                                        ['layout', 'Exact layout'],
-                                        ['flow', 'Editable text flow'],
-                                    ]}
-                                    value={mode}
-                                    onChange={onModeChange}
-                                />
-                            </div>
-                            <p className="text-gray-600 text-sm mb-6">
-                                {mode === 'layout'
-                                    ? 'Lines, boxes, colors and pictures stay where they are. Each line of text is its own text box. Works fully offline.'
-                                    : 'Paragraphs and tables you can reflow. Colors, columns and vector graphics are not recreated.'}
-                            </p>
+                    <>
+                        <Choices<ConversionMode>
+                            legend="Output"
+                            showLegend
+                            name="pdf-to-word-mode"
+                            options={[
+                                { value: 'layout', label: 'Exact layout' },
+                                { value: 'flow', label: 'Editable text flow' },
+                            ]}
+                            value={mode}
+                            onChange={onModeChange}
+                        />
+                        <p className="text-gray-600">
+                            {mode === 'layout'
+                                ? 'Lines, boxes, colors and pictures stay where they are. Each line of text is its own text box. Works fully offline.'
+                                : 'Paragraphs and tables you can reflow. Colors, columns and vector graphics are not recreated.'}
+                        </p>
 
-                            {mode === 'flow' && (
-                                <>
-                                    <label className="flex min-h-11 cursor-pointer items-center justify-center gap-3 mb-2">
-                                        <input
-                                            type="checkbox"
-                                            className="size-5 cursor-pointer accent-primary"
-                                            checked={useOcr}
-                                            onChange={(e) => setUseOcr(e.target.checked)}
-                                        />
-                                        <span className="text-sm font-medium text-gray-700 select-none">
-                                            Use OCR for scanned pages (slower)
-                                        </span>
-                                    </label>
-                                    {useOcr && (
-                                        <label className="flex flex-wrap items-center justify-center gap-2 text-sm text-gray-600">
-                                            Document language
-                                            <select
-                                                value={ocrLanguage}
-                                                onChange={(e) => setOcrLanguage(e.target.value)}
-                                                className="field w-auto text-sm"
-                                            >
-                                                {OCR_LANGUAGES.map((language) => (
-                                                    <option key={language.value} value={language.value}>
-                                                        {language.label}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </label>
-                                    )}
-                                    <DownloadRows
-                                        ids={['python-pdf', ...(useOcr ? [ocrDownloadId(ocrLanguage)] : [])]}
-                                        className="mt-4 border-t border-dashed border-gray-200 pt-4 text-left"
+                        {mode === 'flow' && (
+                            <div className="space-y-3 border-t border-dashed border-gray-300 pt-4">
+                                <label className="flex min-h-11 cursor-pointer items-center gap-3">
+                                    <input
+                                        type="checkbox"
+                                        className="size-[1.125rem] shrink-0 cursor-pointer accent-primary"
+                                        checked={useOcr}
+                                        onChange={(e) => setUseOcr(e.target.checked)}
                                     />
-                                    {useOcr && !ocrSaved && (
-                                        <p className="mt-2 text-xs text-gray-600">
-                                            Scanned pages are read only after the language is downloaded.
-                                        </p>
-                                    )}
-                                </>
-                            )}
-                        </div>
+                                    <span className="text-ink select-none">Use OCR for scanned pages (slower)</span>
+                                </label>
+                                {useOcr && (
+                                    <label className="flex flex-wrap items-center gap-3 text-ink">
+                                        Document language
+                                        <select
+                                            value={ocrLanguage}
+                                            onChange={(e) => setOcrLanguage(e.target.value)}
+                                            className="field w-auto"
+                                        >
+                                            {OCR_LANGUAGES.map((language) => (
+                                                <option key={language.value} value={language.value}>
+                                                    {language.label}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                )}
+                                <DownloadRows ids={['python-pdf', ...(useOcr ? [ocrDownloadId(ocrLanguage)] : [])]} />
+                                {useOcr && !ocrSaved && (
+                                    <p className="text-[0.9375rem] text-gray-600">
+                                        Scanned pages are read only after the language is downloaded.
+                                    </p>
+                                )}
+                            </div>
+                        )}
 
-                        <Button size="lg" onClick={convert} disabled={mode === 'flow' && !engineSaved}>
-                            <FileArrowDown weight="bold" className="w-5 h-5 mr-3" />
+                        <button
+                            type="button"
+                            className="btn-primary min-h-12 w-full"
+                            onClick={convert}
+                            disabled={mode === 'flow' && !engineSaved}
+                        >
                             Convert to Word
-                        </Button>
-                    </div>
+                        </button>
+                    </>
                 )}
 
                 {isProcessing && (
-                    <div className="text-center py-8" role="status">
-                        <div className="w-16 h-16 mx-auto mb-6 relative">
-                            <div className="absolute inset-0 rounded-full border-4 border-gray-200"></div>
-                            <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
-                                <circle
-                                    cx="32"
-                                    cy="32"
-                                    r="28"
-                                    stroke="currentColor"
-                                    strokeWidth="4"
-                                    fill="none"
-                                    className="text-brand"
-                                    strokeDasharray={175.93}
-                                    strokeDashoffset={175.93 * (1 - progress / 100)}
-                                    strokeLinecap="round"
-                                />
-                            </svg>
-                            <div className="absolute inset-0 flex items-center justify-center">
-                                <span className="text-sm font-semibold text-ink">{progress}%</span>
-                            </div>
-                        </div>
-
-                        <h3 className="text-lg font-semibold text-ink mb-2">Converting your PDF...</h3>
-                        <p className="text-gray-600 text-sm flex items-center justify-center gap-2">
-                            <SpinnerGap weight="bold" className="w-4 h-4 animate-spin" />
-                            The page may pause briefly
+                    <div className="space-y-2" role="status">
+                        <p className="flex justify-between text-ink">
+                            <span>Converting your PDF</span>
+                            <span className="tabular-nums">{progress}%</span>
                         </p>
+                        <Progress value={progress} className="h-2" aria-label="Conversion progress" />
+                        <p className="text-gray-600">The page may pause briefly</p>
                     </div>
                 )}
 
                 {isCompleted && result && (
-                    <div className="text-center py-4">
-                        <CheckCircle className="mx-auto mb-4 size-12 text-success-600" weight="bold" />
-
-                        <h3 className="text-lg font-semibold text-ink mb-2">Conversion complete</h3>
-                        <p className="text-gray-600 text-sm mb-6">
-                            Converted {result.pageCount} {result.pageCount === 1 ? 'page' : 'pages'}.
+                    <>
+                        <p className="text-ink">
+                            Converted {result.pageCount} {result.pageCount === 1 ? 'page' : 'pages'}
                         </p>
                         {result.unreadScannedPages > 0 && (
-                            <p role="alert" className="text-sm text-error-600 mb-6 max-w-md mx-auto">
+                            <p role="alert" className="text-error-600">
                                 Pages without selectable text (likely scans): {result.unreadScannedPages}. Their text is
                                 missing from this file. Choose the file again and turn on OCR to include it.
                             </p>
                         )}
-
                         {result.picturePages > 0 && (
-                            <p role="status" className="text-sm text-gray-600 mb-6 max-w-md mx-auto">
+                            <p role="status" className="text-gray-600">
                                 Pages that are only a picture (likely scans): {result.picturePages}. They look right but
                                 have no editable text. Use Editable text flow with OCR for those.
                             </p>
                         )}
-
-                        <div className="flex flex-wrap items-center justify-center gap-3">
-                            <Button size="lg" onClick={onDownload} className="px-8">
-                                <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
-                                Download Word file
-                            </Button>
-                            <Button variant="outline" size="lg" onClick={onReset}>
-                                <ArrowsClockwise className="w-4 h-4 mr-2" weight="bold" />
-                                Convert another
-                            </Button>
-                        </div>
-                    </div>
+                        <button type="button" className="btn-primary min-h-12 w-full" onClick={onDownload}>
+                            <DownloadSimple className="size-5" weight="bold" aria-hidden="true" />
+                            Download Word file
+                        </button>
+                    </>
                 )}
 
                 {isError && (
-                    <div className="text-center py-4" role="alert">
-                        <WarningCircle className="mx-auto mb-4 size-12 text-error-600" weight="bold" />
-
-                        <h3 className="text-lg font-semibold text-ink mb-2">Conversion failed</h3>
-                        <p className="text-gray-600 text-sm mb-6 max-w-md mx-auto">
-                            {error || 'Something went wrong. Try again or use another PDF.'}
-                        </p>
-
-                        <div className="flex flex-wrap items-center justify-center gap-3">
-                            <Button size="lg" onClick={convert}>
-                                <ArrowsClockwise className="w-4 h-4 mr-2" weight="bold" />
-                                Try again
-                            </Button>
-                            <Button variant="outline" size="lg" onClick={onReset}>
-                                Choose different file
-                            </Button>
-                        </div>
-                    </div>
+                    <>
+                        <ErrorSlip>
+                            Conversion failed. {error || 'Something went wrong. Try again or use another PDF.'}
+                        </ErrorSlip>
+                        <button type="button" className="btn-primary min-h-12 w-full" onClick={convert}>
+                            Try again
+                        </button>
+                    </>
                 )}
+
+                <div className="border-t border-dashed border-gray-300 pt-4">
+                    <AddFiles dropzone={dropzone} label="Choose another PDF" disabled={isProcessing} />
+                </div>
             </div>
         </div>
     );

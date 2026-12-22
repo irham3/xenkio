@@ -1,15 +1,15 @@
 'use client';
-import { CloudArrowUp } from '@phosphor-icons/react/dist/ssr';
 
 import { useState, useCallback, useSyncExternalStore } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import { DocumentUploader } from '@/features/doc-to-md/components/document-uploader';
+import { DocToMdScene } from '@/features/doc-to-md/components/doc-to-md-scene';
 import { ConversionPanel } from '@/features/doc-to-md/components/conversion-panel';
 import { ConverterChoice } from '@/features/doc-to-md/components/converter-choice';
 import { useDocToMd } from '@/features/doc-to-md/hooks/use-doc-to-md';
 import { DocFileState, LoadingStrategy } from '@/features/doc-to-md/types';
-import { DriveLinkImport } from '@/components/shared';
+import { StartSheet } from '@/components/tools/start-sheet';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
 import { v4 as uuidv4 } from 'uuid';
 
 const STRATEGY_KEY = 'docToMdStrategy';
@@ -21,6 +21,35 @@ function readStoredStrategy(): LoadingStrategy {
         return 'preload';
     }
 }
+
+const ACCEPT = {
+    // PDF
+    'application/pdf': ['.pdf'],
+    // Microsoft Office (modern)
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx'],
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+    // Microsoft Office (legacy)
+    'application/msword': ['.doc'],
+    'application/vnd.ms-excel': ['.xls'],
+    'application/vnd.ms-powerpoint': ['.ppt'],
+    // Web / text formats
+    'text/html': ['.html', '.htm'],
+    'text/csv': ['.csv'],
+    'text/plain': ['.txt', '.rst', '.log', '.md'],
+    'text/markdown': ['.md'],
+    'application/json': ['.json'],
+    'application/xml': ['.xml'],
+    'text/xml': ['.xml'],
+    // Rich text
+    'application/rtf': ['.rtf'],
+    // E-book
+    'application/epub+zip': ['.epub'],
+    // Archive
+    'application/zip': ['.zip'],
+    // Outlook
+    'application/vnd.ms-outlook': ['.msg'],
+};
 
 const subscribeToNothing = () => () => {};
 
@@ -64,11 +93,7 @@ export function DocToMdClient() {
         }
     }, []);
 
-    const handleReset = useCallback(() => {
-        setFiles([]);
-    }, []);
-
-    const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         noClick: true,
         noKeyboard: true,
@@ -77,54 +102,31 @@ export function DocToMdClient() {
                 `Could not add ${rejections.length} unsupported ${rejections.length === 1 ? 'file' : 'files'}.`,
             );
         },
-        accept: {
-            // PDF
-            'application/pdf': ['.pdf'],
-            // Microsoft Office (modern)
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
-            'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx'],
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
-            // Microsoft Office (legacy)
-            'application/msword': ['.doc'],
-            'application/vnd.ms-excel': ['.xls'],
-            'application/vnd.ms-powerpoint': ['.ppt'],
-            // Web / text formats
-            'text/html': ['.html', '.htm'],
-            'text/csv': ['.csv'],
-            'text/plain': ['.txt', '.rst', '.log', '.md'],
-            'text/markdown': ['.md'],
-            'application/json': ['.json'],
-            'application/xml': ['.xml'],
-            'text/xml': ['.xml'],
-            // Rich text
-            'application/rtf': ['.rtf'],
-            // E-book
-            'application/epub+zip': ['.epub'],
-            // Archive
-            'application/zip': ['.zip'],
-            // Outlook
-            'application/vnd.ms-outlook': ['.msg'],
-        },
+        accept: ACCEPT,
     });
 
-    return (
-        <div {...getRootProps()} className="relative w-full space-y-4 outline-none sm:space-y-6">
-            <input {...getInputProps()} />
+    const { getRootProps, getInputProps, isDragActive } = dropzone;
+    const adder = useDropzone({ onDrop, accept: ACCEPT });
+    const shell = cn(
+        'w-full space-y-6 outline-none',
+        isDragActive && files.length > 0 && 'ring-2 ring-primary ring-offset-4',
+    );
 
-            {isDragActive && files.length > 0 && (
-                <div className="absolute inset-0 z-50 rounded-3xl border-2 border-dashed border-primary bg-primary-50/90 flex items-center justify-center">
-                    <div className="panel px-6 py-4 flex items-center space-x-3">
-                        <CloudArrowUp className="size-8 text-brand" weight="bold" aria-hidden="true" />
-                        <span className="text-lg font-semibold text-ink">Drop files to add them</span>
-                    </div>
-                </div>
-            )}
+    return (
+        // With no files the start sheet is the drop area; with files the whole tool is.
+        <div {...(files.length > 0 ? getRootProps({ className: shell }) : { className: shell })}>
+            {files.length > 0 && <input {...getInputProps()} />}
 
             {files.length === 0 ? (
-                <>
-                    <DocumentUploader isDragActive={isDragActive} openDialog={open} />
-                    <DriveLinkImport onFile={(file) => onDrop([file])} />
-                </>
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a document here"
+                    hint="PDF, DOCX, XLSX, PPTX, HTML, CSV and more"
+                    action="Choose a file"
+                    onFiles={onDrop}
+                    sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                    scene={<DocToMdScene />}
+                />
             ) : (
                 <ConversionPanel
                     files={files}
@@ -132,14 +134,14 @@ export function DocToMdClient() {
                     engineStatus={engineStatus}
                     engineError={engineError}
                     convertFile={convertFile}
-                    onReset={handleReset}
-                    onAddFiles={open}
+                    adder={adder}
+                    onAddFromDrive={onDrop}
                 />
             )}
 
             <ConverterChoice strategy={strategy} onStrategyChange={handleStrategyChange} />
 
-            <p className="text-center text-sm text-gray-600">
+            <p className="text-gray-600">
                 Powered by{' '}
                 <a
                     href="https://github.com/microsoft/markitdown"

@@ -40,38 +40,8 @@ interface WaveformProps {
     describedBy?: string;
 }
 
-interface Palette {
-    wave: string;
-    dim: string;
-    axis: string;
-    label: string;
-}
-
-function readPalette(element: HTMLElement): Palette {
-    const style = getComputedStyle(element);
-    const value = (name: string) => style.getPropertyValue(name).trim();
-    return {
-        wave: value('--color-ink'),
-        dim: value('--color-gray-400'),
-        axis: value('--color-gray-200'),
-        label: value('--color-gray-600'),
-    };
-}
-
-/** Re-reads the theme colours whenever the page switches between light and dark. */
-function usePalette(ref: React.RefObject<HTMLElement | null>): Palette | null {
-    const [palette, setPalette] = useState<Palette | null>(null);
-    useEffect(() => {
-        const element = ref.current;
-        if (!element) return;
-        const update = () => setPalette(readPalette(element));
-        update();
-        const observer = new MutationObserver(update);
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
-        return () => observer.disconnect();
-    }, [ref]);
-    return palette;
-}
+/** The sound is drawn on a tape, which keeps its colours in both themes. */
+const TAPE = { wave: '#f3ead8', dim: '#8d8477', axis: '#5a534b', label: '#d6cdbd' };
 
 /**
  * Zoomable waveform. The canvas is only as wide as the view and redraws the visible part on scroll, so long audio
@@ -98,7 +68,6 @@ export function Waveform({
     const headRef = useRef<HTMLDivElement>(null);
     const dragRef = useRef<{ anchor: number; moved: boolean } | null>(null);
     const [view, setView] = useState({ left: 0, width: 0 });
-    const palette = usePalette(scrollRef);
     const totalWidth = Math.max(view.width, Math.ceil(duration * pxPerSecond));
 
     useLayoutEffect(() => {
@@ -117,7 +86,7 @@ export function Waveform({
     // Draw the visible stretch of the waveform and the time ruler
     useEffect(() => {
         const canvas = canvasRef.current;
-        if (!canvas || !palette || view.width === 0) return;
+        if (!canvas || view.width === 0) return;
         const ratio = window.devicePixelRatio || 1;
         canvas.width = Math.round(view.width * ratio);
         canvas.height = Math.round(height * ratio);
@@ -129,7 +98,7 @@ export function Waveform({
         const waveTop = RULER;
         const waveHeight = height - RULER;
         const middle = waveTop + waveHeight / 2;
-        ctx.fillStyle = palette.axis;
+        ctx.fillStyle = TAPE.axis;
         ctx.fillRect(0, RULER - 1, view.width, 1);
         ctx.fillRect(0, Math.round(middle), view.width, 1);
 
@@ -140,9 +109,9 @@ export function Waveform({
         ctx.textBaseline = 'middle';
         for (let t = firstTick; t <= (view.left + view.width) / pxPerSecond && t <= duration; t += step) {
             const x = Math.round(t * pxPerSecond - view.left) + 0.5;
-            ctx.fillStyle = palette.axis;
+            ctx.fillStyle = TAPE.axis;
             ctx.fillRect(x, RULER - 6, 1, 5);
-            ctx.fillStyle = palette.label;
+            ctx.fillStyle = TAPE.label;
             ctx.fillText(formatTime(t, step < 1 ? 2 : 0), x + 4, RULER / 2 - 1);
         }
 
@@ -155,10 +124,10 @@ export function Waveform({
             const [min, max] = peakRange(peaks, first, first + peaksPerPixel);
             const top = middle - Math.min(1, max) * (waveHeight / 2 - 2);
             const bottom = middle - Math.max(-1, min) * (waveHeight / 2 - 2);
-            ctx.fillStyle = inSelection((view.left + x) / pxPerSecond) ? palette.wave : palette.dim;
+            ctx.fillStyle = inSelection((view.left + x) / pxPerSecond) ? TAPE.wave : TAPE.dim;
             ctx.fillRect(x, top, 1, Math.max(1, bottom - top));
         }
-    }, [peaks, palette, view, height, pxPerSecond, sampleRate, duration, selection]);
+    }, [peaks, view, height, pxPerSecond, sampleRate, duration, selection]);
 
     // While playing, move the playhead every frame without re-rendering React, and keep it in view
     useEffect(() => {
@@ -232,8 +201,8 @@ export function Waveform({
                 const left = event.currentTarget.scrollLeft;
                 setView((prev) => (prev.left === left ? prev : { ...prev, left }));
             }}
-            className="relative overflow-x-auto overflow-y-hidden rounded-lg border border-gray-200 bg-washi focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            style={{ height: height + 2 }}
+            className="relative overflow-x-auto overflow-y-hidden rounded-sm bg-[#2b2723] shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            style={{ height }}
             tabIndex={0}
             role="slider"
             data-waveform=""
@@ -262,7 +231,7 @@ export function Waveform({
                 {selection && (
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute bottom-0 border-x-2 border-primary-600 bg-primary-500/20"
+                        className="pointer-events-none absolute bottom-0 border-x-2 border-[#ffe08a] bg-[#ffe08a]/25"
                         style={{
                             top: RULER,
                             left: selection.start * pxPerSecond,
@@ -273,9 +242,9 @@ export function Waveform({
                 <div
                     ref={headRef}
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-0 top-0 h-full w-0.5 -translate-x-px bg-ink"
+                    className="pointer-events-none absolute left-0 top-0 h-full w-0.5 -translate-x-px bg-[#ff6b57]"
                 >
-                    <span className="absolute -left-1 top-0 size-2.5 rounded-full bg-ink" />
+                    <span className="absolute -left-1 top-0 size-2.5 rounded-full bg-[#ff6b57]" />
                 </div>
                 {/* Touch: the wave selects and only scrolls the page; the ruler above it pans sideways */}
                 <div aria-hidden="true" className="absolute inset-x-0 bottom-0 touch-pan-y" style={{ top: RULER }} />

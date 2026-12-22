@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { DocumentScanner } from '@/features/document-scanner/components/document-scanner';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -25,19 +26,14 @@ export default function DocumentScannerPage() {
             ]}
             tool={<DocumentScanner />}
         >
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] space-y-3 px-4 py-12 text-sm leading-relaxed text-gray-600 sm:px-8">
-                    <h2 className="text-xl font-semibold text-ink">For a good scan</h2>
-                    <ul className="max-w-[65ch] list-disc space-y-2 pl-5">
-                        <li>Put the page on a surface clearly darker than the paper, with all four corners in view.</li>
-                        <li>On a light or busy surface the corners may need dragging into place.</li>
-                        <li>
-                            Curled and folded pages are not straightened; only the angle of the camera is corrected.
-                        </li>
-                        <li>The PDF holds pictures of the pages. It has no selectable text.</li>
-                    </ul>
-                </div>
-            </section>
+            <GuideSection title="For a good scan">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>Put the page on a surface clearly darker than the paper, with all four corners in view.</li>
+                    <li>On a light or busy surface the corners may need dragging into place.</li>
+                    <li>Curled and folded pages are not straightened; only the angle of the camera is corrected.</li>
+                    <li>The PDF holds pictures of the pages. It has no selectable text.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type CSSProperties, type RefObject } from 'react';
 import { Pause, Play } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
 import { formatTime } from '@/features/audio-editor/lib/time';
 import { cueAt, type Cue } from '../lib/cues';
 import {
@@ -111,7 +110,7 @@ export function CaptionPreview({ videoRef, url, size, onSize, cues, style, langu
     return (
         <div className="space-y-3">
             <div
-                className="relative mx-auto overflow-hidden rounded-lg bg-black"
+                className="theme-fixed relative mx-auto overflow-hidden bg-black shadow-md"
                 style={{ aspectRatio: ratio, width: `min(100%, calc(70vh * ${ratio}))`, containerType: 'size' }}
             >
                 <video
@@ -143,14 +142,14 @@ export function CaptionPreview({ videoRef, url, size, onSize, cues, style, langu
                 )}
             </div>
             <div className="flex items-center gap-3">
-                <Button type="button" variant="outline" className="min-w-24 gap-2" onClick={toggle}>
+                <button type="button" className="btn-secondary min-w-28" onClick={toggle}>
                     {playing ? (
                         <Pause className="size-4" weight="bold" aria-hidden="true" />
                     ) : (
                         <Play className="size-4" weight="bold" aria-hidden="true" />
                     )}
                     {playing ? 'Pause' : 'Play'}
-                </Button>
+                </button>
                 <input
                     type="range"
                     min={0}
@@ -165,7 +164,7 @@ export function CaptionPreview({ videoRef, url, size, onSize, cues, style, langu
                     aria-valuetext={`${formatTime(time)} of ${formatTime(duration)}`}
                     className="min-w-0 flex-1 accent-[var(--color-solid)]"
                 />
-                <span className="shrink-0 font-mono text-xs tabular-nums text-gray-600">
+                <span className="shrink-0 tabular-nums text-gray-600">
                     {formatTime(time)} / {formatTime(duration)}
                 </span>
             </div>

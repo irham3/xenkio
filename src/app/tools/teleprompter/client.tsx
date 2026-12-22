@@ -70,13 +70,11 @@ export default function TeleprompterClient() {
     }
 
     return (
-        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-            <TeleprompterSetup
-                config={config}
-                updateConfig={updateConfig}
-                onStartTeleprompter={startTeleprompter}
-                onStartReading={startReading}
-            />
-        </div>
+        <TeleprompterSetup
+            config={config}
+            updateConfig={updateConfig}
+            onStartTeleprompter={startTeleprompter}
+            onStartReading={startReading}
+        />
     );
 }

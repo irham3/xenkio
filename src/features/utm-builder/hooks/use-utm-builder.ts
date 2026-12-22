@@ -41,13 +41,6 @@ export function useUtmBuilder() {
         }));
     }, []);
 
-    const reset = useCallback(() => {
-        setState({
-            baseUrl: '',
-            params: getDefaultParams(),
-        });
-    }, []);
-
     const download = useCallback(() => {
         if (!fullUrl) return;
 
@@ -77,7 +70,6 @@ export function useUtmBuilder() {
         updateBaseUrl,
         updateParam,
         applyPreset,
-        reset,
         download,
     };
 }

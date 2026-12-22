@@ -1,10 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { toast } from 'sonner';
-import { ToolIcon } from '@/components/icons/ki';
+import { ToolLink } from '@/components/shared/tool-link';
 import { useSavedTools } from '@/hooks/use-saved-tools';
-import { toolSlug, toolsBySlug } from '@/lib/tool-slug';
+import { toolsBySlug } from '@/lib/tool-slug';
 
 /** The last tools opened, with the switch that stops them being recorded. */
 export function RecentTools() {
@@ -19,36 +18,26 @@ export function RecentTools() {
     return (
         <section aria-labelledby="recent-title" className="flex flex-col gap-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
-                <h2 id="recent-title" className="tape-rule text-xl text-ink">
-                    Recent
+                <h2 id="recent-title" className="text-2xl font-semibold tracking-tight text-ink">
+                    Opened recently
                 </h2>
                 {recent.length > 0 && (
-                    <button
-                        type="button"
-                        onClick={clear}
-                        className="min-h-11 rounded-full border border-gray-500 px-4 text-sm font-semibold text-ink hover:bg-washi-deep"
-                    >
+                    <button type="button" onClick={clear} className="btn-secondary">
                         Clear
                     </button>
                 )}
             </div>
 
             {recent.length > 0 ? (
-                <ul className="grid gap-x-6 sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-x-3 sm:grid-cols-2 lg:grid-cols-3">
                     {toolsBySlug(recent).map((tool) => (
-                        <li key={tool.slug} className="border-b border-dashed border-gray-200">
-                            <Link
-                                href={tool.href}
-                                className="flex min-h-14 items-center gap-3 font-medium text-ink underline-offset-4 hover:underline"
-                            >
-                                <ToolIcon slug={toolSlug(tool)} categoryId={tool.categoryId} size={32} />
-                                {tool.title}
-                            </Link>
+                        <li key={tool.slug}>
+                            <ToolLink tool={tool} />
                         </li>
                     ))}
                 </ul>
             ) : (
-                <p className="text-gray-600">{remember ? 'Tools you open show up here.' : 'Not being recorded.'}</p>
+                <p className="text-gray-600">{remember ? 'Tools you open show up here' : 'Not being recorded'}</p>
             )}
 
             <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3 text-ink">
@@ -60,7 +49,7 @@ export function RecentTools() {
                 />
                 <span>
                     <span className="block font-semibold">Remember what I open</span>
-                    <span className="block text-sm text-gray-600">Turning this off also clears the list.</span>
+                    <span className="block text-[0.9375rem] text-gray-600">Turning this off also clears the list</span>
                 </span>
             </label>
         </section>

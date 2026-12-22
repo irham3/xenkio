@@ -2,14 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowCounterClockwise, ArrowsOutCardinal, Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { ArrowCounterClockwise, ArrowsOutCardinal, Trash } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { DriveLinkImport } from '@/components/shared';
 import { CompareView } from '@/components/tools/compare-view';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { ImageSave } from '@/components/tools/image-save';
-import { StepHeading } from '@/components/tools/step-heading';
-import { Button } from '@/components/ui/button';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
 import { CUT_MODELS, CUT_MODEL_IDS, type CutModelId } from '@/features/click-to-cut/lib/models';
@@ -23,6 +21,7 @@ import { handOff } from '@/lib/file-handoff';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { cn } from '@/lib/utils';
 import { START, useMoveObject, type Activity } from '../hooks/use-move-object';
+import { MoveObjectScene } from './move-object-scene';
 
 type Mode = 'add' | 'remove' | 'move';
 const FILL_IDS: EraseModelId[] = ['best', 'quick'];
@@ -40,18 +39,18 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
     const loading = download && download.loaded < download.total;
     const percent = loading ? (download.loaded / download.total) * 100 : done * 100;
     return (
-        <div className="space-y-2 rounded-lg border border-gray-200 bg-surface p-4" role="status" aria-live="polite">
+        <div className="space-y-2" role="status" aria-live="polite">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <p className="min-w-0 flex-1 text-sm text-ink">
+                <p className="min-w-0 flex-1 text-[0.9375rem] text-ink">
                     {loading
                         ? `Loading the model, ${Math.round(download.loaded / MB)} of ${Math.round(download.total / MB)} MB`
                         : done === 0
                           ? 'Starting the model'
                           : `Filling where the object was, ${Math.round(done * 100)}%`}
                 </p>
-                <Button size="sm" variant="outline" className="h-11" onClick={onCancel}>
+                <button type="button" className="btn-secondary" onClick={onCancel}>
                     Cancel
-                </Button>
+                </button>
             </div>
             <Progress value={percent} className="h-2" aria-label="Progress" />
         </div>
@@ -91,7 +90,7 @@ export function MoveObject() {
         [tool],
     );
     const dragging = useWindowDrop(addFiles, true);
-    const { getRootProps, getInputProps } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files, rejected) => addFiles([...files, ...rejected.map(({ file }) => file)]),
         noDrag: true,
         multiple: false,
@@ -238,245 +237,250 @@ export function MoveObject() {
 
     return (
         <div className="w-full space-y-6">
-            <section className="space-y-4" aria-label="Photo">
-                {photo && <StepHeading step={1}>Photo</StepHeading>}
-                <div
-                    {...getRootProps({ 'aria-label': 'Choose a photo' })}
-                    className={cn(
-                        'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 text-center',
-                        photo ? 'p-4' : 'px-6 py-14 sm:py-20',
-                        dragging && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    {!photo && <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden />}
-                    <p className="text-base font-medium text-ink">
-                        {dragging
-                            ? 'Drop to open the photo'
-                            : photo
-                              ? 'Choose another photo'
-                              : 'Drop a photo anywhere on this page, or click to choose'}
-                    </p>
-                    {!photo && (
-                        <p className="text-sm text-gray-600">
-                            PNG, JPEG, WebP or AVIF. Use photos you have the right to edit; they stay on this device
-                        </p>
-                    )}
-                </div>
-                <DriveLinkImport onFile={(file) => addFiles([file])} />
-                {tool.error && !photo && (
-                    <p role="alert" className="text-sm text-red-700">
-                        {tool.error}
-                    </p>
-                )}
-            </section>
-
-            {photo && !result && (
-                <section className="panel min-w-0 space-y-5 p-4 sm:p-6">
-                    <StepHeading step={2}>Select the object, then move it</StepHeading>
-                    <ModelPicker
-                        legend="Selection model"
-                        hint="Segment Anything finds the object you click. Downloaded once."
-                        name="move-cut-model"
-                        value={tool.cutModel}
-                        disabled={busy}
-                        onChange={(id) => tool.chooseCutModel(id as CutModelId)}
-                        options={CUT_MODEL_IDS.map((id) => ({ ...CUT_MODELS[id], id, supported: true }))}
+            {!photo && (
+                <section className="space-y-4" aria-label="Photo">
+                    <StartSheet
+                        dropzone={{ ...dropzone, isDragActive: dragging }}
+                        title="Drop a photo here"
+                        hint="PNG, JPEG, WebP or AVIF. Use photos you have the right to edit; they stay on this device"
+                        action="Choose a photo"
+                        scene={<MoveObjectScene />}
+                        onFiles={addFiles}
+                        sample={{ label: 'Try a NASA photo', files: ['photo'] }}
                     />
-                    <DownloadRows ids={[CUT_MODELS[tool.cutModel].downloadId]} compact />
-
-                    <div className="flex flex-wrap items-center gap-3">
-                        <div role="radiogroup" aria-label="What the pointer does" className="inline-flex gap-1">
-                            {modes.map(([value, label]) => (
-                                <button
-                                    key={value}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={mode === value}
-                                    disabled={busy || (value === 'move' && !object)}
-                                    className={cn('text-sm', mode === value ? 'btn-primary' : 'btn-secondary')}
-                                    onClick={() => setMode(value)}
-                                >
-                                    {value === 'move' && (
-                                        <ArrowsOutCardinal className="size-4" weight="bold" aria-hidden />
-                                    )}
-                                    {label}
-                                </button>
-                            ))}
-                        </div>
-                        <button
-                            type="button"
-                            className="btn-secondary text-sm"
-                            disabled={busy || !points.length}
-                            onClick={() => {
-                                setMode('add');
-                                tool.select(points.slice(0, -1));
-                            }}
-                        >
-                            <ArrowCounterClockwise className="size-4" weight="bold" aria-hidden />
-                            Undo
-                        </button>
-                        <button
-                            type="button"
-                            className="btn-secondary text-sm"
-                            disabled={busy || !points.length}
-                            onClick={() => {
-                                setMode('add');
-                                tool.select([]);
-                            }}
-                        >
-                            <Trash className="size-4" weight="bold" aria-hidden />
-                            Clear
-                        </button>
-                    </div>
-                    <p className="text-sm text-gray-600" role="status" aria-live="polite">
-                        {!tool.cutReady
-                            ? 'Download the selection model above to start.'
-                            : tool.thinking
-                              ? `${tool.thinking}…`
-                              : mode === 'move'
-                                ? 'Drag the object, or use the arrow keys, to place it.'
-                                : object
-                                  ? 'Click more of the object to add it, or use Leave out for parts that should stay. Then choose Move.'
-                                  : 'Click the object you want to move.'}
-                    </p>
-
-                    <div className="grid place-items-center rounded-lg bg-washi-deep/40 p-2 sm:p-4">
-                        <canvas
-                            ref={view}
-                            tabIndex={0}
-                            role="application"
-                            aria-label="Photo. Arrow keys move a marker or the object; Enter selects at the marker."
-                            className={cn(
-                                'h-auto max-h-[70vh] max-w-full touch-none rounded-md',
-                                mode === 'move' ? 'cursor-move' : tool.encoded && 'cursor-crosshair',
-                            )}
-                            onPointerDown={onPointerDown}
-                            onPointerMove={onPointerMove}
-                            onPointerUp={onPointerUp}
-                            onKeyDown={onKeyDown}
-                        />
-                    </div>
-
-                    {object && (
-                        <div className="space-y-5 border-t border-dashed border-gray-200 pt-5">
-                            <div className="space-y-2">
-                                <div className="flex items-baseline justify-between">
-                                    <span id="move-size" className="text-sm font-medium text-ink">
-                                        Size
-                                    </span>
-                                    <span className="font-mono text-xs text-gray-600 tabular-nums">
-                                        {Math.round(placement.size * 100)}%
-                                    </span>
-                                </div>
-                                <Slider
-                                    aria-labelledby="move-size"
-                                    className="py-3"
-                                    min={0.5}
-                                    max={2}
-                                    step={0.05}
-                                    disabled={busy}
-                                    value={[placement.size]}
-                                    onValueChange={([size]) => {
-                                        setMode('move');
-                                        tool.setPlacement({ ...placement, size });
-                                    }}
-                                />
-                            </div>
-                            <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
-                                <input
-                                    type="checkbox"
-                                    checked={placement.keep}
-                                    disabled={busy}
-                                    onChange={(event) =>
-                                        tool.setPlacement({ ...placement, keep: event.target.checked })
-                                    }
-                                />
-                                Keep the original too, and add a copy
-                            </label>
-                            {!placement.keep && (
-                                <>
-                                    <ModelPicker
-                                        legend="Filling where it was"
-                                        hint="The same models as the Object Eraser, so one download serves both."
-                                        name="move-fill-model"
-                                        value={tool.fillModel}
-                                        disabled={busy}
-                                        onChange={(id) => tool.setFillModel(id as EraseModelId)}
-                                        options={FILL_IDS.map((id) => ({
-                                            id,
-                                            label: ERASE_MODELS[id].label,
-                                            detail: ERASE_MODELS[id].hint,
-                                            downloadId: `erase-${id}`,
-                                            supported: true,
-                                        }))}
-                                    />
-                                    <DownloadRows ids={[`erase-${tool.fillModel}`]} compact />
-                                </>
-                            )}
-                            {activity && <ActivityLine activity={activity} onCancel={tool.cancel} />}
-                            {tool.error && (
-                                <p role="alert" className="text-sm text-red-700">
-                                    {tool.error}
-                                </p>
-                            )}
-                            <div className="flex flex-wrap items-center gap-3">
-                                <Button className="h-12 px-8" disabled={!canApply} onClick={() => void tool.apply()}>
-                                    <ArrowsOutCardinal weight="bold" aria-hidden />
-                                    {placement.keep ? 'Add the copy' : 'Move'}
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    className="h-11"
-                                    disabled={busy || !moved}
-                                    onClick={() => tool.setPlacement({ ...START, keep: placement.keep })}
-                                >
-                                    Put it back
-                                </Button>
-                                {!moved && !placement.keep && (
-                                    <p className="text-sm text-gray-600">Drag the object somewhere new first.</p>
-                                )}
-                            </div>
-                        </div>
+                    {tool.error && !photo && (
+                        <p role="alert" className="text-[0.9375rem] text-error-600">
+                            {tool.error}
+                        </p>
                     )}
                 </section>
             )}
 
+            {photo && !result && (
+                <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                    <section className="min-w-0 space-y-3" aria-label="Photo">
+                        <div className="flex flex-wrap items-center gap-3">
+                            <div role="radiogroup" aria-label="What the pointer does" className="inline-flex gap-1">
+                                {modes.map(([value, label]) => (
+                                    <button
+                                        key={value}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={mode === value}
+                                        disabled={busy || (value === 'move' && !object)}
+                                        className={cn(
+                                            'inline-flex min-h-11 items-center gap-2 rounded-md px-3 font-medium',
+                                            mode === value
+                                                ? 'bg-marker text-[#0a1a2a]'
+                                                : 'text-ink hover:bg-washi-deep disabled:opacity-40',
+                                        )}
+                                        onClick={() => setMode(value)}
+                                    >
+                                        {value === 'move' && (
+                                            <ArrowsOutCardinal className="size-4" weight="bold" aria-hidden />
+                                        )}
+                                        {label}
+                                    </button>
+                                ))}
+                            </div>
+                            <button
+                                type="button"
+                                className="link-action disabled:opacity-40"
+                                disabled={busy || !points.length}
+                                onClick={() => {
+                                    setMode('add');
+                                    tool.select(points.slice(0, -1));
+                                }}
+                            >
+                                <ArrowCounterClockwise className="size-4" weight="bold" aria-hidden />
+                                Undo
+                            </button>
+                            <button
+                                type="button"
+                                className="link-action disabled:opacity-40"
+                                disabled={busy || !points.length}
+                                onClick={() => {
+                                    setMode('add');
+                                    tool.select([]);
+                                }}
+                            >
+                                <Trash className="size-4" weight="bold" aria-hidden />
+                                Clear selection
+                            </button>
+                        </div>
+                        <p className="text-[0.9375rem] text-gray-600" role="status" aria-live="polite">
+                            {!tool.cutReady
+                                ? 'Download the selection model above to start.'
+                                : tool.thinking
+                                  ? `${tool.thinking}…`
+                                  : mode === 'move'
+                                    ? 'Drag the object, or use the arrow keys, to place it.'
+                                    : object
+                                      ? 'Click more of the object to add it, or use Leave out for parts that should stay. Then choose Move.'
+                                      : 'Click the object you want to move.'}
+                        </p>
+                        <div className="grid place-items-center">
+                            <canvas
+                                ref={view}
+                                tabIndex={0}
+                                role="application"
+                                aria-label="Photo. Arrow keys move a marker or the object; Enter selects at the marker."
+                                className={cn(
+                                    'h-auto max-h-[70vh] max-w-full touch-none rounded-md',
+                                    mode === 'move' ? 'cursor-move' : tool.encoded && 'cursor-crosshair',
+                                )}
+                                onPointerDown={onPointerDown}
+                                onPointerMove={onPointerMove}
+                                onPointerUp={onPointerUp}
+                                onKeyDown={onKeyDown}
+                            />
+                        </div>
+                        <AddFiles dropzone={{ ...dropzone, isDragActive: dragging }} label="Choose another photo" />
+                    </section>
+                    <div className="min-w-0 space-y-5">
+                        <h2 className="text-xl font-semibold text-ink">Select the object, then move it</h2>
+                        <ModelPicker
+                            legend="Selection model"
+                            hint="Segment Anything finds the object you click. Downloaded once."
+                            name="move-cut-model"
+                            value={tool.cutModel}
+                            disabled={busy}
+                            onChange={(id) => tool.chooseCutModel(id as CutModelId)}
+                            options={CUT_MODEL_IDS.map((id) => ({ ...CUT_MODELS[id], id, supported: true }))}
+                        />
+                        <DownloadRows ids={[CUT_MODELS[tool.cutModel].downloadId]} compact />
+                        {object && (
+                            <div className="space-y-5 border-t border-dashed border-gray-300 pt-5">
+                                <div className="space-y-2">
+                                    <div className="flex items-baseline justify-between">
+                                        <span id="move-size" className="text-[0.9375rem] font-medium text-ink">
+                                            Size
+                                        </span>
+                                        <span className="text-gray-600 tabular-nums">
+                                            {Math.round(placement.size * 100)}%
+                                        </span>
+                                    </div>
+                                    <Slider
+                                        aria-labelledby="move-size"
+                                        className="py-3"
+                                        min={0.5}
+                                        max={2}
+                                        step={0.05}
+                                        disabled={busy}
+                                        value={[placement.size]}
+                                        onValueChange={([size]) => {
+                                            setMode('move');
+                                            tool.setPlacement({ ...placement, size });
+                                        }}
+                                    />
+                                </div>
+                                <label className="flex min-h-11 items-center gap-3 text-[0.9375rem] text-ink">
+                                    <input
+                                        type="checkbox"
+                                        checked={placement.keep}
+                                        disabled={busy}
+                                        onChange={(event) =>
+                                            tool.setPlacement({ ...placement, keep: event.target.checked })
+                                        }
+                                    />
+                                    Keep the original too, and add a copy
+                                </label>
+                                {!placement.keep && (
+                                    <>
+                                        <ModelPicker
+                                            legend="Filling where it was"
+                                            hint="The same models as the Object Eraser, so one download serves both."
+                                            name="move-fill-model"
+                                            value={tool.fillModel}
+                                            disabled={busy}
+                                            onChange={(id) => tool.setFillModel(id as EraseModelId)}
+                                            options={FILL_IDS.map((id) => ({
+                                                id,
+                                                label: ERASE_MODELS[id].label,
+                                                detail: ERASE_MODELS[id].hint,
+                                                downloadId: `erase-${id}`,
+                                                supported: true,
+                                            }))}
+                                        />
+                                        <DownloadRows ids={[`erase-${tool.fillModel}`]} compact />
+                                    </>
+                                )}
+                                {activity && <ActivityLine activity={activity} onCancel={tool.cancel} />}
+                                {tool.error && (
+                                    <p role="alert" className="text-[0.9375rem] text-error-600">
+                                        {tool.error}
+                                    </p>
+                                )}
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <button
+                                        type="button"
+                                        className="btn-primary"
+                                        disabled={!canApply}
+                                        onClick={() => void tool.apply()}
+                                    >
+                                        <ArrowsOutCardinal weight="bold" aria-hidden />
+                                        {placement.keep ? 'Add the copy' : 'Move'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn-secondary"
+                                        disabled={busy || !moved}
+                                        onClick={() => tool.setPlacement({ ...START, keep: placement.keep })}
+                                    >
+                                        Put it back
+                                    </button>
+                                    {!moved && !placement.keep && (
+                                        <p className="text-[0.9375rem] text-gray-600">
+                                            Drag the object somewhere new first.
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
             {photo && result && (
-                <section className="panel space-y-5 p-4 sm:p-6">
-                    <StepHeading step={3}>Check and download</StepHeading>
-                    <CompareView
-                        before={result.beforeUrl}
-                        after={result.afterUrl}
-                        width={result.canvas.width}
-                        height={result.canvas.height}
-                        zoom="fit"
-                        beforeAlt="Before: the photo as it was"
-                        afterAlt="After: the object in its new place"
-                    />
-                    <p className="text-sm text-gray-600">
-                        Where the object was is made up by the model, and its shadow or reflection stays behind. Check
-                        the edges, and say the photo was edited where that matters.
-                    </p>
-                    <ImageSave name="move" exportImage={tool.exportImage} onSaved={tool.markSaved}>
-                        <Button
-                            variant="outline"
-                            className="h-11"
-                            onClick={() => {
-                                setMode('add');
-                                tool.continueFromResult();
-                            }}
-                        >
-                            Move another object
-                        </Button>
-                        <Button variant="outline" className="h-11" onClick={() => void cleanUp()}>
-                            Clean up leftovers in Object Eraser
-                        </Button>
-                        <Button variant="ghost" className="h-11" onClick={tool.clearResult}>
-                            Back to editing
-                        </Button>
-                    </ImageSave>
-                </section>
+                <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                    <section className="min-w-0 space-y-4" aria-label="Photo">
+                        <CompareView
+                            before={result.beforeUrl}
+                            after={result.afterUrl}
+                            width={result.canvas.width}
+                            height={result.canvas.height}
+                            zoom="fit"
+                            beforeAlt="Before: the photo as it was"
+                            afterAlt="After: the object in its new place"
+                        />
+                        <AddFiles dropzone={{ ...dropzone, isDragActive: dragging }} label="Choose another photo" />
+                    </section>
+                    <div className="min-w-0 space-y-5">
+                        <h2 className="text-xl font-semibold text-ink">Check and download</h2>
+                        <p className="text-[0.9375rem] text-gray-600">
+                            Where the object was is made up by the model, and its shadow or reflection stays behind.
+                            Check the edges, and say the photo was edited where that matters.
+                        </p>
+                        <ImageSave name="move" exportImage={tool.exportImage} onSaved={tool.markSaved}>
+                            <button
+                                type="button"
+                                className="btn-secondary"
+                                onClick={() => {
+                                    setMode('add');
+                                    tool.continueFromResult();
+                                }}
+                            >
+                                Move another object
+                            </button>
+                            <button type="button" className="btn-secondary" onClick={() => void cleanUp()}>
+                                Clean up leftovers in Object Eraser
+                            </button>
+                            <button type="button" className="btn-secondary" onClick={tool.clearResult}>
+                                Back to editing
+                            </button>
+                        </ImageSave>
+                    </div>
+                </div>
             )}
         </div>
     );

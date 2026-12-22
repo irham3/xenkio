@@ -1,8 +1,6 @@
 'use client';
 
 import { useMemo, useState, type KeyboardEvent } from 'react';
-import { Play, Trash } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
 import { markdownToSafeHtml } from '@/lib/safe-html';
 import { inlineAttachments, newLineAt, type Cell } from '../lib/notebook';
 import { CellOutput, RICH_TEXT } from './cell-output';
@@ -47,56 +45,57 @@ export function NotebookCell({ cell, label, running, canRun, onChange, onRun, on
     };
 
     return (
-        <li className="panel space-y-3 p-3 sm:p-4">
-            <div className="flex items-center gap-2">
-                <span className="mr-auto font-mono text-xs text-gray-600">
-                    {isCode ? `In [${running ? '*' : (cell.executionCount ?? ' ')}]` : label}
-                </span>
-                {isCode ? (
-                    <Button type="button" variant="outline" className="min-h-11" disabled={!canRun} onClick={onRun}>
-                        <Play className="mr-2 size-4" weight="fill" />
-                        Run
-                    </Button>
+        <li className="grid gap-x-4 gap-y-2 py-4 sm:grid-cols-[5rem_minmax(0,1fr)]">
+            <span className="font-mono text-[0.9375rem] leading-6 text-gray-600">
+                {isCode ? `In [${running ? '*' : (cell.executionCount ?? ' ')}]` : label}
+            </span>
+            <div className="min-w-0 space-y-2">
+                {rendered ? (
+                    <div className={RICH_TEXT} dangerouslySetInnerHTML={{ __html: html }} />
                 ) : (
-                    cell.type === 'markdown' && (
-                        <Button type="button" variant="ghost" className="min-h-11" onClick={() => setEditing(!editing)}>
-                            {editing ? 'Show' : 'Edit'}
-                        </Button>
-                    )
+                    <textarea
+                        aria-label={label}
+                        value={cell.source}
+                        rows={Math.max(cell.source.split('\n').length, 2)}
+                        spellCheck={!isCode}
+                        autoCapitalize="off"
+                        autoComplete="off"
+                        onChange={(event) => onChange(event.target.value)}
+                        onKeyDown={onKeyDown}
+                        style={{ minHeight: '3rem' }}
+                        className={`ruled ${isCode ? 'whitespace-pre' : ''}`}
+                    />
                 )}
-                <Button
-                    type="button"
-                    variant="ghost"
-                    className="size-11 p-0"
-                    aria-label={`Delete ${label}`}
-                    disabled={running}
-                    onClick={onRemove}
-                >
-                    <Trash className="size-4" />
-                </Button>
-            </div>
-            {rendered ? (
-                <div className={RICH_TEXT} dangerouslySetInnerHTML={{ __html: html }} />
-            ) : (
-                <textarea
-                    aria-label={label}
-                    value={cell.source}
-                    rows={Math.max(cell.source.split('\n').length, 2)}
-                    spellCheck={!isCode}
-                    autoCapitalize="off"
-                    autoComplete="off"
-                    onChange={(event) => onChange(event.target.value)}
-                    onKeyDown={onKeyDown}
-                    className={`field w-full resize-y p-3 text-sm ${isCode ? 'font-mono whitespace-pre' : ''}`}
-                />
-            )}
-            {cell.outputs.length > 0 && (
-                <div className="max-h-[36rem] space-y-2 overflow-auto border-t border-gray-200 pt-3">
-                    {cell.outputs.map((output, index) => (
-                        <CellOutput key={index} output={output} />
-                    ))}
+                <div className="flex flex-wrap items-center gap-x-5">
+                    {isCode ? (
+                        <button type="button" className="link-action" disabled={!canRun} onClick={onRun}>
+                            Run
+                        </button>
+                    ) : (
+                        cell.type === 'markdown' && (
+                            <button type="button" className="link-action" onClick={() => setEditing(!editing)}>
+                                {editing ? 'Show' : 'Edit'}
+                            </button>
+                        )
+                    )}
+                    <button
+                        type="button"
+                        className="link-action"
+                        aria-label={`Delete ${label}`}
+                        disabled={running}
+                        onClick={onRemove}
+                    >
+                        Delete
+                    </button>
                 </div>
-            )}
+                {cell.outputs.length > 0 && (
+                    <div className="max-h-[36rem] space-y-2 overflow-auto border-l-2 border-dashed border-gray-300 pl-3">
+                        {cell.outputs.map((output, index) => (
+                            <CellOutput key={index} output={output} />
+                        ))}
+                    </div>
+                )}
+            </div>
         </li>
     );
 }

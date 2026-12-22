@@ -1,15 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import {
-    ArrowsClockwise,
-    CaretDown,
-    DownloadSimple,
-    Key as KeyIcon,
-    UploadSimple,
-} from '@phosphor-icons/react/dist/ssr';
 import { CopyButton } from '@/components/shared';
-import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { calculatePasswordStrength } from '@/features/password-strength/lib/password-utils';
@@ -59,7 +51,7 @@ function Strength({ passphrase }: { passphrase: string }) {
                     <span key={bar} className={cn('h-1.5 rounded-full', score >= bar ? color : 'bg-gray-200')} />
                 ))}
             </div>
-            <p className="text-sm text-gray-700" aria-live="polite">
+            <p className="text-gray-600" aria-live="polite">
                 {STRENGTH[score]}
                 {score < 3 && feedback.warning ? `. ${feedback.warning}` : ''}
             </p>
@@ -85,10 +77,9 @@ export function LockSettings({ form, onChange }: LockSettingsProps) {
                 type="button"
                 aria-expanded={advanced}
                 onClick={() => onChange({ method: advanced ? 'passphrase' : 'recipients' })}
-                className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg text-sm font-medium text-primary-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="link-action"
             >
                 {advanced ? 'Use a passphrase instead' : 'Advanced: use public keys instead'}
-                <CaretDown className={cn('size-4', advanced && 'rotate-180')} weight="bold" aria-hidden />
             </button>
         </div>
     );
@@ -126,13 +117,12 @@ function PassphraseLock({ form, onChange }: LockSettingsProps) {
                 />
             )}
             <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" onClick={generate}>
-                    <ArrowsClockwise className="mr-2 size-4" weight="bold" aria-hidden />
+                <button type="button" className="btn-secondary" onClick={generate}>
                     Generate one for me
-                </Button>
+                </button>
                 {visible && <CopyButton value={form.passphrase} label="Copy" className="h-11" />}
             </div>
-            <p className="text-sm text-gray-600">Keep it somewhere safe. It cannot be reset.</p>
+            <p className="text-gray-600">Keep it somewhere safe. It cannot be reset.</p>
         </div>
     );
 }
@@ -177,7 +167,7 @@ function KeyLock({ form, onChange }: LockSettingsProps) {
                     className="font-mono"
                     aria-describedby="recipients-note"
                 />
-                <p id="recipients-note" className="text-sm text-gray-600" aria-live="polite">
+                <p id="recipients-note" className="text-gray-600" aria-live="polite">
                     {error ??
                         (recipients.length
                             ? `${recipients.length} ${recipients.length === 1 ? 'key' : 'keys'}. Any one of them can open the files.`
@@ -194,35 +184,32 @@ function KeyLock({ form, onChange }: LockSettingsProps) {
                     event.target.value = '';
                 }}
             />
-            <Button type="button" variant="outline" onClick={() => picker.current?.click()}>
-                <UploadSimple className="mr-2 size-4" weight="bold" aria-hidden />
+            <button type="button" className="btn-secondary" onClick={() => picker.current?.click()}>
                 Add keys from a file
-            </Button>
+            </button>
             {fileError && (
-                <p role="alert" className="text-sm text-error-600">
+                <p role="alert" className="text-error-600">
                     {fileError}
                 </p>
             )}
             {form.pair ? (
-                <div className="space-y-3 rounded-lg bg-washi-deep p-4">
-                    <p className="text-sm text-ink">
+                <div className="space-y-3 panel p-4">
+                    <p className="text-ink">
                         Your key pair is ready and your public key is in the list. The secret key opens the files:
                         download it and keep it private. This page does not keep a copy.
                     </p>
-                    <p className="break-all font-mono text-xs text-gray-700">{form.pair.recipient}</p>
+                    <p className="break-all font-mono text-sm text-gray-700">{form.pair.recipient}</p>
                     <div className="flex flex-wrap gap-2">
-                        <Button type="button" variant="outline" onClick={download}>
-                            <DownloadSimple className="mr-2 size-4" weight="bold" aria-hidden />
+                        <button type="button" className="btn-secondary" onClick={download}>
                             {form.pair.saved ? 'Download secret key again' : 'Download secret key'}
-                        </Button>
+                        </button>
                         <CopyButton value={form.pair.recipient} label="Copy public key" className="h-11" />
                     </div>
                 </div>
             ) : (
-                <Button type="button" variant="outline" onClick={() => void createKey()}>
-                    <KeyIcon className="mr-2 size-4" weight="bold" aria-hidden />
+                <button type="button" className="btn-secondary" onClick={() => void createKey()}>
                     Create my key pair
-                </Button>
+                </button>
             )}
         </div>
     );

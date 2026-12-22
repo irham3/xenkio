@@ -1,30 +1,24 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import {
-    ArrowCounterClockwise,
-    Check,
-    Copy,
-    DownloadSimple,
-    ShieldCheck,
-    UploadSimple,
-    Warning,
-} from '@phosphor-icons/react/dist/ssr';
+import { Check, Copy, DownloadSimple, Warning } from '@phosphor-icons/react/dist/ssr';
 import type { Worker } from 'tesseract.js';
 import { toast } from 'sonner';
 import { DownloadRows } from '@/components/tools/download-rows';
+import { ErrorSlip } from '@/components/tools/spread';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { downloadAll } from '@/lib/batch-download';
 import { ocrDownloadId } from '@/lib/downloads';
 import { MRZ_LANGUAGE } from '@/lib/downloads/catalog';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { CornerEditor } from '@/features/document-scanner/components/corner-editor';
 import type { ScanPage } from '@/features/document-scanner/lib/scan';
 import { toCsv } from '../lib/export';
 import { recheck, type MrzCheck, type MrzResult } from '../lib/mrz';
 import { createMrzWorker, openPassport, readPassport } from '../lib/read-passport';
+import { PassportScene } from './passport-scene';
 
 type FieldKey = Exclude<keyof MrzResult, 'checks' | 'digits'>;
 
@@ -44,12 +38,12 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 
 function CheckNote({ ok }: { ok: boolean }) {
     return ok ? (
-        <span className="inline-flex items-center gap-1 text-xs text-success-700">
+        <span className="inline-flex items-center gap-1 text-[0.9375rem] font-normal text-success-700">
             <Check className="size-3.5" weight="bold" aria-hidden="true" />
             Check digit OK
         </span>
     ) : (
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-error-600">
+        <span className="inline-flex items-center gap-1 text-[0.9375rem] font-medium text-error-600">
             <Warning className="size-3.5" weight="bold" aria-hidden="true" />
             Check digit failed: compare with the passport
         </span>
@@ -111,12 +105,6 @@ export function IdDocumentReader() {
         setBusy(null);
     };
 
-    const startOver = () => {
-        setPage(null);
-        setResult(null);
-        setError(null);
-    };
-
     const edit = (key: FieldKey, value: string) => {
         if (!result) return;
         const next = { ...result, [key]: value };
@@ -137,7 +125,7 @@ export function IdDocumentReader() {
         }
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files: File[]) => {
             if (files[0]) void open(files[0]);
         },
@@ -147,84 +135,69 @@ export function IdDocumentReader() {
 
     return (
         <div className="w-full space-y-5">
-            <p className="flex items-start gap-2 text-sm text-gray-700">
-                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" weight="bold" aria-hidden="true" />
+            {!page && (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a passport photo here"
+                    hint="The data page with the two code lines, flat, sharp and without glare"
+                    action="Choose a photo"
+                    inputLabel="Choose a photo of the passport data page"
+                    onFiles={([file]) => file && void open(file)}
+                    scene={<PassportScene />}
+                />
+            )}
+
+            <p className="max-w-[70ch] text-gray-600">
                 The photo and what is read from it stay on this device. Nothing is uploaded or saved, and closing the
                 tab clears it.
             </p>
-
-            {!page && (
-                <div
-                    {...getRootProps()}
-                    className={cn(
-                        'dropzone cursor-pointer p-8 text-center sm:p-16',
-                        isDragActive && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} aria-label="Choose a photo of the passport data page" />
-                    <UploadSimple className="mx-auto mb-3 size-8 text-brand" weight="bold" aria-hidden="true" />
-                    <p className="text-base font-semibold text-gray-700">
-                        Drop a photo of the passport data page or click to choose
-                    </p>
-                    <p className="text-sm text-gray-600">
-                        The page with the photo and the two code lines at the bottom. Flat, sharp and without glare.
-                    </p>
-                </div>
-            )}
 
             <DownloadRows ids={[ocrDownloadId(MRZ_LANGUAGE)]} compact />
 
             <p role="status" className="sr-only">
                 {busy}
             </p>
-            {error && (
-                <p role="alert" className="panel p-4 text-sm font-medium text-error-600">
-                    {error}
-                </p>
-            )}
+            {error && <ErrorSlip>{error}</ErrorSlip>}
 
             {page && (
-                <div className="grid items-start gap-5 lg:grid-cols-2">
-                    <figure className="panel space-y-3 p-4">
-                        <figcaption className="text-sm">
-                            <span className="font-semibold text-ink">Corners of the data page</span>{' '}
+                <div className="grid items-start gap-5 min-[54rem]:grid-cols-2">
+                    <figure className="min-w-0 space-y-3">
+                        <figcaption>
+                            <span className="text-xl font-semibold text-ink">Corners of the data page</span>{' '}
                             <span className="text-gray-600">Drag them onto the page edges if they are off.</span>
                         </figcaption>
                         <CornerEditor page={page} onChange={(corners) => setPage({ ...page, corners })} />
-                        <div className="flex flex-wrap gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
                             <button
                                 type="button"
-                                className="btn-primary text-sm"
+                                className={result ? 'btn-secondary' : 'btn-primary'}
                                 disabled={Boolean(busy) || !ready}
                                 onClick={() => void read()}
                             >
                                 {busy ?? (result ? 'Read again' : 'Read passport')}
                             </button>
-                            <button type="button" className="btn-secondary text-sm" onClick={startOver}>
-                                <ArrowCounterClockwise className="size-4" weight="bold" aria-hidden="true" />
-                                Start over
-                            </button>
+                            <AddFiles dropzone={dropzone} label="Choose another photo" disabled={Boolean(busy)} />
                         </div>
-                        {!ready && <p className="text-xs text-gray-600">Download Passport MRZ reading above first.</p>}
+                        {!ready && <p className="text-gray-600">Download Passport MRZ reading above first.</p>}
                     </figure>
 
                     {result && (
-                        <section className="panel space-y-4 p-4" aria-labelledby="passport-fields">
+                        <section className="min-w-0 space-y-4" aria-labelledby="passport-fields">
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                <h2 id="passport-fields" className="text-sm font-semibold text-ink">
+                                <h2 id="passport-fields" className="text-xl font-semibold text-ink">
                                     Passport data
                                 </h2>
                                 <CheckNote ok={result.checks.composite} />
                             </div>
                             {Object.values(result.checks).filter((ok) => !ok).length >= 3 && (
-                                <p role="alert" className="text-sm font-medium text-error-600">
+                                <p role="alert" className="font-medium text-error-600">
                                     Most checks failed, so this read is not reliable. Try a sharper photo with the code
                                     lines large and free of glare.
                                 </p>
                             )}
                             <div className="grid gap-3 sm:grid-cols-2">
                                 {FIELDS.map((field) => (
-                                    <label key={field.key} className="block space-y-1 text-sm font-semibold text-ink">
+                                    <label key={field.key} className="block space-y-1 font-medium text-ink">
                                         {field.label}
                                         <input
                                             className="field h-11 w-full px-3 font-normal"
@@ -239,7 +212,7 @@ export function IdDocumentReader() {
                                 ))}
                             </div>
                             <div className="flex flex-wrap gap-3">
-                                <button type="button" className="btn-primary text-sm" onClick={() => void copy()}>
+                                <button type="button" className="btn-primary" onClick={() => void copy()}>
                                     {copied ? (
                                         <Check className="size-4" weight="bold" aria-hidden="true" />
                                     ) : (
@@ -249,7 +222,7 @@ export function IdDocumentReader() {
                                 </button>
                                 <button
                                     type="button"
-                                    className="btn-secondary text-sm"
+                                    className="btn-secondary"
                                     onClick={() =>
                                         void downloadAll(
                                             [
@@ -267,7 +240,7 @@ export function IdDocumentReader() {
                                 </button>
                                 <button
                                     type="button"
-                                    className="btn-secondary text-sm"
+                                    className="btn-secondary"
                                     onClick={() =>
                                         void downloadAll(
                                             [

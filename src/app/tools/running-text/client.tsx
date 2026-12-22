@@ -8,25 +8,20 @@ export default function RunningTextClient() {
     const { config, playback, updateConfig, resetConfig, getShareUrl } = useRunningText();
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Preview + Display */}
-            <div className="min-w-0 space-y-3 lg:col-span-2 lg:sticky lg:top-24 lg:self-start">
-                <div className="overflow-hidden rounded-[1.25rem] theme-fixed bg-ink">
+        <div className="space-y-6">
+            {/* The sign stays in view while the controls under it are changed. */}
+            <div className="-m-4 mb-0 sm:-m-7 sm:mb-0">
+                <div className="theme-fixed overflow-hidden bg-ink">
                     <RunningTextDisplay config={config} playback={playback} />
                 </div>
-                <p className="text-sm text-gray-600 text-center">Space pauses, F toggles fullscreen, Esc exits</p>
             </div>
-
-            {/* Controls */}
-            <div className="panel p-5 sm:p-6 h-fit">
-                <h2 className="text-lg font-semibold text-ink mb-5">Customize</h2>
-                <RunningTextControls
-                    config={config}
-                    updateConfig={updateConfig}
-                    onReset={resetConfig}
-                    getShareUrl={getShareUrl}
-                />
-            </div>
+            <p className="text-gray-600">Space pauses, F toggles fullscreen, Esc exits</p>
+            <RunningTextControls
+                config={config}
+                updateConfig={updateConfig}
+                onReset={resetConfig}
+                getShareUrl={getShareUrl}
+            />
         </div>
     );
 }

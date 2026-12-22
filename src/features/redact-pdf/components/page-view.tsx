@@ -10,16 +10,13 @@ import {
     MagnifyingGlassPlus,
     Plus,
 } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
+import { Choices } from '@/components/tools/spread';
 import { PdfCanvas } from '@/features/crop-pdf/components/pdf-canvas';
 import type { RedactPdfApi } from '../hooks/use-redact-pdf';
 import type { BoxColor } from '../types';
 import { BoxLayer } from './box-layer';
 
 const ZOOMS = [1, 1.5, 2, 3];
-
-const segment =
-    'min-h-11 rounded-full px-4 text-sm font-medium text-gray-700 transition-colors aria-pressed:bg-solid aria-pressed:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 
 const tool =
     'grid size-11 place-items-center rounded-full text-gray-700 transition-colors hover:bg-washi-deep hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-40';
@@ -78,7 +75,7 @@ export function PageView({
 
     return (
         <section className="panel overflow-hidden" aria-label={`Page ${pageIndex + 1} of ${count}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-2 py-1 sm:px-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-1 sm:px-3">
                 <div className="flex items-center gap-1">
                     <button
                         type="button"
@@ -89,12 +86,12 @@ export function PageView({
                     >
                         <CaretLeft className="size-5" weight="bold" aria-hidden="true" />
                     </button>
-                    <label className="flex items-center gap-1.5 whitespace-nowrap text-sm text-gray-700">
+                    <label className="flex items-center gap-1.5 whitespace-nowrap text-ink">
                         <span className="sr-only">Go to page</span>
                         <select
                             value={pageIndex}
                             onChange={(event) => go(Number(event.target.value))}
-                            className="field min-h-11 py-1 font-mono text-sm"
+                            className="field min-h-11 py-1 tabular-nums"
                         >
                             {doc.pages.map((_, index) => (
                                 <option key={index} value={index}>
@@ -102,7 +99,7 @@ export function PageView({
                                 </option>
                             ))}
                         </select>
-                        <span className="font-mono">/ {count}</span>
+                        <span>/ {count}</span>
                     </label>
                     <button
                         type="button"
@@ -124,7 +121,7 @@ export function PageView({
                     >
                         <MagnifyingGlassMinus className="size-5" weight="bold" aria-hidden="true" />
                     </button>
-                    <span className="w-12 text-center font-mono text-sm text-gray-700" aria-live="polite">
+                    <span className="w-14 text-center text-ink tabular-nums" aria-live="polite">
                         {Math.round(ZOOMS[zoom] * 100)}%
                     </span>
                     <button
@@ -139,32 +136,21 @@ export function PageView({
                 </div>
                 <div className="flex flex-wrap items-center gap-1">
                     {/* Touch either draws or scrolls; a mouse can do both, so only touch screens get the switch. */}
-                    <div
-                        role="group"
-                        aria-label="What touching the page does"
-                        className="hidden items-center gap-1 rounded-full bg-washi-deep p-1 pointer-coarse:flex"
-                    >
-                        <button
-                            type="button"
-                            className={segment}
-                            aria-pressed={drawing}
-                            onClick={() => setDrawing(true)}
-                        >
-                            Draw
-                        </button>
-                        <button
-                            type="button"
-                            className={segment}
-                            aria-pressed={!drawing}
-                            onClick={() => setDrawing(false)}
-                        >
-                            Scroll
-                        </button>
-                    </div>
-                    <Button variant="outline" size="sm" className="min-h-11" onClick={addCentred}>
-                        <Plus className="mr-1 size-4" weight="bold" aria-hidden="true" />
+                    <Choices
+                        legend="What touching the page does"
+                        name={`${helpId}-touch`}
+                        value={drawing ? 'draw' : 'scroll'}
+                        options={[
+                            { value: 'draw', label: 'Draw' },
+                            { value: 'scroll', label: 'Scroll' },
+                        ]}
+                        onChange={(value) => setDrawing(value === 'draw')}
+                        className="hidden pointer-coarse:block"
+                    />
+                    <button type="button" className="btn-secondary" onClick={addCentred}>
+                        <Plus className="size-4" weight="bold" aria-hidden="true" />
                         Add box
-                    </Button>
+                    </button>
                     {/* One group, so Redo never wraps away from Undo on a narrow screen. */}
                     <div className="flex gap-1">
                         <button
@@ -193,7 +179,7 @@ export function PageView({
 
             <div
                 ref={frameRef}
-                className="overflow-auto overscroll-contain bg-washi-deep p-3 sm:p-4"
+                className="overflow-auto overscroll-contain p-3 sm:p-4"
                 style={zoom > 0 ? { maxHeight: maxHeight + 32 } : undefined}
             >
                 {scale > 0 && (
@@ -234,7 +220,7 @@ export function PageView({
                 )}
             </div>
 
-            <p id={helpId} className="border-t border-gray-200 px-4 py-3 text-xs text-gray-600">
+            <p id={helpId} className="px-4 py-3 text-[0.9375rem] text-gray-600">
                 <span className="pointer-coarse:hidden">
                     Drag on the page to draw a box, or use Add box. A selected box moves with the arrow keys (Shift for
                     bigger steps), resizes with Alt and the arrow keys, and goes with Delete. Ctrl+Z undoes.

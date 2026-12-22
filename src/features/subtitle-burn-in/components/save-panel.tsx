@@ -3,8 +3,6 @@
 import { useState } from 'react';
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { StepHeading } from '@/components/tools/step-heading';
-import { Button } from '@/components/ui/button';
 import { BusyBar } from '@/features/audio-editor/components/busy-bar';
 import { ChoiceCard } from '@/features/audio-editor/components/choice-card';
 import type { BusyState } from '@/features/audio-editor/hooks/use-engine-job';
@@ -14,7 +12,6 @@ import { useDownloaded } from '@/lib/downloads/use-downloads';
 import type { SavedResult, SaveKind } from '../hooks/use-captions';
 
 interface SavePanelProps {
-    step: number;
     /** The captions' language uses a script the burn-in font draws. */
     canBurn: boolean;
     hasCaptions: boolean;
@@ -35,7 +32,7 @@ const KINDS: Array<{ id: SaveKind; title: string; detail: string; video: boolean
 const download = (result: SavedResult) => void downloadAll([{ name: result.name, blob: result.blob }], result.name);
 
 /** Where the captions go, and the one main action of the page. */
-export function SavePanel({ step, canBurn, hasCaptions, busy, onCancel, onSave, version }: SavePanelProps) {
+export function SavePanel({ canBurn, hasCaptions, busy, onCancel, onSave, version }: SavePanelProps) {
     const [chosen, setChosen] = useState<SaveKind>('burn');
     const [saved, setSaved] = useState<(SavedResult & { version: unknown }) | null>(null);
     const engine = useDownloaded('ffmpeg');
@@ -51,14 +48,14 @@ export function SavePanel({ step, canBurn, hasCaptions, busy, onCancel, onSave, 
     };
 
     return (
-        <section aria-labelledby="captions-save-heading" className="panel space-y-5 p-5">
-            <StepHeading step={step}>
-                <span id="captions-save-heading">Save</span>
-            </StepHeading>
+        <section aria-labelledby="captions-save-heading" className="space-y-5">
+            <h2 id="captions-save-heading" className="text-xl font-semibold text-ink">
+                Save
+            </h2>
 
             <fieldset className="space-y-2">
-                <legend className="mb-2 text-sm font-semibold text-ink">Captions as</legend>
-                <div className="grid grid-cols-2 gap-2">
+                <legend className="mb-1 text-ink">Captions as</legend>
+                <div>
                     {KINDS.map((option) => (
                         <ChoiceCard
                             key={option.id}
@@ -73,13 +70,13 @@ export function SavePanel({ step, canBurn, hasCaptions, busy, onCancel, onSave, 
                     ))}
                 </div>
                 {!canBurn && (
-                    <p className="text-xs text-gray-600">
+                    <p className="text-[0.9375rem] text-gray-600">
                         Burned-in text works for languages written in the Latin alphabet for now. A subtitle track shows
                         this language with the viewer&apos;s own fonts.
                     </p>
                 )}
                 {kind === 'burn' && (
-                    <p className="text-xs text-gray-600">
+                    <p className="text-[0.9375rem] text-gray-600">
                         The picture is re-encoded with the captions in it. A minute of HD video can take a few minutes
                         on a phone.
                     </p>
@@ -88,31 +85,27 @@ export function SavePanel({ step, canBurn, hasCaptions, busy, onCancel, onSave, 
 
             <div className="space-y-3">
                 {busy?.task === 'export' && <BusyBar busy={busy} onCancel={onCancel} />}
-                <Button
+                <button
                     type="button"
-                    className="w-full gap-2 font-semibold"
+                    className="btn-primary min-h-12 w-full"
                     onClick={() => void run()}
                     disabled={busy !== null || !hasCaptions || (video && !engine)}
                 >
                     <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
                     {video ? 'Save video' : `Save ${kind.toUpperCase()}`}
-                </Button>
+                </button>
                 {/* Mounted before it has text, so screen readers announce the save */}
-                <p className="text-center text-xs text-gray-600 empty:hidden" role="status">
+                <p className="text-center text-gray-600 empty:hidden" role="status">
                     {fresh && (
                         <>
                             Saved {fresh.name} ({formatBytes(fresh.blob.size)}).{' '}
-                            <button
-                                type="button"
-                                onClick={() => download(fresh)}
-                                className="inline-flex min-h-11 items-center rounded font-medium text-primary-800 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                            >
+                            <button type="button" onClick={() => download(fresh)} className="link-action">
                                 Download again
                             </button>
                         </>
                     )}
                 </p>
-                {!hasCaptions && <p className="text-xs text-gray-600">Get the captions first.</p>}
+                {!hasCaptions && <p className="text-[0.9375rem] text-gray-600">Get the captions first.</p>}
                 {video && <DownloadRows ids={['ffmpeg']} />}
             </div>
         </section>

@@ -1,10 +1,11 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import { DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { Button } from '@/components/ui/button';
+import { ErrorSlip } from '@/components/tools/spread';
+import { FirstPage } from '@/components/tools/first-page';
 import { Progress } from '@/components/ui/progress';
 import { describeLoadError, downloadBlob, pdfBlob } from '@/features/merge-pdf/lib/pdf-utils';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr-languages';
@@ -15,6 +16,7 @@ import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { cn } from '@/lib/utils';
 import { addTextLayer, type SearchableResult } from '../lib/add-text-layer';
+import { SearchableScene } from './searchable-scene';
 
 const LANGUAGE_IDS = OCR_LANGUAGES.map((language) => ocrDownloadId(language.value));
 
@@ -51,7 +53,7 @@ export function SearchablePdf() {
         setState({ status: 'idle' });
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files: File[]) => files[0] && open(files[0]),
         accept: { 'application/pdf': ['.pdf'] },
         multiple: false,
@@ -78,109 +80,111 @@ export function SearchablePdf() {
         }
     };
 
-    return (
-        <div className="w-full space-y-5">
-            <div
-                {...getRootProps()}
-                className={cn(
-                    'dropzone cursor-pointer text-center',
-                    file ? 'p-6' : 'p-8 sm:p-16',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
+    const settings = (
+        <div className="space-y-3">
+            <label htmlFor={languageId} className="block text-xl font-semibold text-ink">
+                Language of the scan
+            </label>
+            <select
+                id={languageId}
+                value={language}
+                disabled={running}
+                onChange={(event) => {
+                    setLanguage(event.target.value);
+                    setState({ status: 'idle' });
+                }}
+                className="field min-h-11 w-full"
             >
-                <input {...getInputProps()} aria-label="Choose a scanned PDF" />
-                {!file && <UploadSimple className="mx-auto mb-3 size-8 text-brand" weight="bold" />}
-                <p className="text-base font-semibold break-all text-gray-700">
-                    {file ? `${file.name} · open another` : 'Drop a scanned PDF or click to choose'}
-                </p>
-                <p className="text-sm text-gray-600">The file is read on this device and never uploaded.</p>
-                {!running && <DriveLinkImport onFile={open} />}
+                {OCR_LANGUAGES.map((option) => {
+                    const size = items[ocrDownloadId(option.value)]?.size;
+                    return (
+                        <option key={option.value} value={option.value}>
+                            {size ? `${option.label} (${formatDownloadSize(size)})` : option.label}
+                        </option>
+                    );
+                })}
+            </select>
+            <DownloadRows ids={[ocrDownloadId(language)]} compact />
+        </div>
+    );
+
+    if (!file) {
+        return (
+            <div className="w-full space-y-6">
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a scanned PDF here"
+                    hint="Adds a text layer, so you can search and copy. Read on this device"
+                    action="Choose a PDF"
+                    inputLabel="Choose a scanned PDF"
+                    onFiles={([next]) => next && open(next)}
+                    scene={<SearchableScene />}
+                />
+                {settings}
+            </div>
+        );
+    }
+
+    return (
+        <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="min-w-0 space-y-4">
+                <FirstPage file={file} className="mx-auto" />
+                <p className="text-center break-all text-ink">{file.name}</p>
             </div>
 
-            <div className="panel space-y-3 p-4 sm:p-5">
-                <label htmlFor={languageId} className="block text-sm font-semibold text-ink">
-                    Language of the scan
-                </label>
-                <select
-                    id={languageId}
-                    value={language}
-                    disabled={running}
-                    onChange={(event) => {
-                        setLanguage(event.target.value);
-                        setState({ status: 'idle' });
-                    }}
-                    className="field min-h-11 w-full text-sm"
-                >
-                    {OCR_LANGUAGES.map((option) => {
-                        const size = items[ocrDownloadId(option.value)]?.size;
-                        return (
-                            <option key={option.value} value={option.value}>
-                                {size ? `${option.label} (${formatDownloadSize(size)})` : option.label}
-                            </option>
-                        );
-                    })}
-                </select>
-                <DownloadRows ids={[ocrDownloadId(language)]} compact />
-            </div>
+            <div className="space-y-5">
+                {settings}
 
-            <div className="flex flex-wrap items-center gap-3">
-                <Button
+                <button
                     type="button"
-                    className="min-h-11"
-                    disabled={!file || !ready || running}
-                    onClick={() => file && void start(file)}
+                    className={cn(state.status === 'done' ? 'btn-secondary' : 'btn-primary', 'min-h-12 w-full')}
+                    disabled={!ready || running}
+                    onClick={() => void start(file)}
                 >
                     Make searchable
-                </Button>
-                {running && (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        className="min-h-11"
-                        onClick={() => controller.current?.abort()}
-                    >
-                        Cancel
-                    </Button>
+                </button>
+
+                {state.status === 'running' && (
+                    <div className="space-y-2" role="status">
+                        <Progress value={state.total ? (state.done / state.total) * 100 : 0} />
+                        <p className="text-gray-600">
+                            {state.total ? `Reading page ${state.done + 1} of ${state.total}…` : 'Starting…'}
+                        </p>
+                        <button type="button" className="btn-secondary" onClick={() => controller.current?.abort()}>
+                            Cancel
+                        </button>
+                    </div>
                 )}
+
+                {state.status === 'error' && <ErrorSlip>{state.message}</ErrorSlip>}
+
+                {state.status === 'done' && (
+                    <div className="space-y-3">
+                        <p role="status" className="text-ink">
+                            {summary(state.result)}
+                        </p>
+                        {state.result.read > 0 && (
+                            <button
+                                type="button"
+                                className="btn-primary min-h-12 w-full"
+                                onClick={() =>
+                                    downloadBlob(
+                                        pdfBlob(state.result.bytes),
+                                        `${file.name.replace(/\.pdf$/i, '')}-searchable.pdf`,
+                                    )
+                                }
+                            >
+                                <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
+                                Download PDF
+                            </button>
+                        )}
+                    </div>
+                )}
+
+                <div className="border-t border-dashed border-gray-300 pt-4">
+                    <AddFiles dropzone={dropzone} label="Choose another PDF" disabled={running} />
+                </div>
             </div>
-
-            {state.status === 'running' && (
-                <div className="space-y-2" role="status">
-                    <Progress value={state.total ? (state.done / state.total) * 100 : 0} />
-                    <p className="text-sm text-gray-600">
-                        {state.total ? `Reading page ${state.done + 1} of ${state.total}…` : 'Starting…'}
-                    </p>
-                </div>
-            )}
-
-            {state.status === 'error' && (
-                <p role="alert" className="panel p-4 text-sm font-medium text-error-600">
-                    {state.message}
-                </p>
-            )}
-
-            {state.status === 'done' && file && (
-                <div className="panel flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
-                    <p role="status" className="text-sm text-ink">
-                        {summary(state.result)}
-                    </p>
-                    {state.result.read > 0 && (
-                        <Button
-                            type="button"
-                            className="min-h-11"
-                            onClick={() =>
-                                downloadBlob(
-                                    pdfBlob(state.result.bytes),
-                                    `${file.name.replace(/\.pdf$/i, '')}-searchable.pdf`,
-                                )
-                            }
-                        >
-                            <DownloadSimple className="mr-2 size-4" weight="bold" />
-                            Download PDF
-                        </Button>
-                    )}
-                </div>
-            )}
         </div>
     );
 }

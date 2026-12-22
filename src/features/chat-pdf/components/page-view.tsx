@@ -27,11 +27,11 @@ export function PageView({ document, page }: { document: PDFDocumentProxy; page:
 
     return (
         <figure className="space-y-2">
-            <figcaption className="text-sm text-gray-600">
+            <figcaption className="text-gray-600">
                 Page {page} of {document.numPages}
                 {failed && ' could not be drawn.'}
             </figcaption>
-            <div ref={holder} className="min-h-40 overflow-hidden rounded-xl border border-gray-200 bg-white" />
+            <div ref={holder} className="theme-fixed min-h-40 overflow-hidden bg-white shadow-lift" />
         </figure>
     );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { DownloadSimple, Trash } from '@phosphor-icons/react/dist/ssr';
+import { Fold } from '@/components/shared/fold';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { HttpsNotice } from '@/components/tools/https-notice';
 import { DOWNLOADS_SECTION_ID } from '@/components/tools/models-context';
@@ -59,18 +60,18 @@ export function DownloadManager() {
         <section
             id={DOWNLOADS_SECTION_ID}
             aria-labelledby="downloads-title"
-            className="panel flex scroll-mt-24 flex-col gap-6 p-5 sm:p-6"
+            className="flex scroll-mt-28 flex-col gap-5"
         >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="max-w-xl">
-                    <h2 id="downloads-title" className="text-lg font-semibold text-ink">
+                    <h2 id="downloads-title" className="text-2xl font-semibold tracking-tight text-ink">
                         Models and engines
                     </h2>
-                    <p className="mt-1 text-sm text-gray-600">
+                    <p className="mt-1 text-gray-600">
                         Some tools need a model or engine. Nothing downloads until you ask for it, and what you save
                         keeps working with the connection off. Files only come down to this browser.
                     </p>
-                    <p className="mt-2 text-sm font-medium text-ink" role="status">
+                    <p className="mt-2 font-medium text-ink" role="status">
                         {used + others.bytes === 0 ? 'Nothing' : formatDownloadSize(used + others.bytes)} saved in this
                         browser
                         {free !== null && (
@@ -105,12 +106,29 @@ export function DownloadManager() {
                 reload, and nothing works offline. Put this site behind HTTPS to save them.
             </HttpsNotice>
 
-            {DOWNLOAD_GROUPS.map((group) => (
-                <div key={group} className="flex flex-col gap-3 border-t border-dashed border-gray-200 pt-4">
-                    <h3 className="font-semibold text-ink">{group}</h3>
-                    <DownloadRows ids={DOWNLOADS.filter((item) => item.group === group).map((item) => item.id)} />
-                </div>
-            ))}
+            <div>
+                {DOWNLOAD_GROUPS.map((group) => {
+                    const ids = DOWNLOADS.filter((item) => item.group === group).map((item) => item.id);
+                    const kept = ids.filter((id) => items[id]?.status === 'saved').length;
+                    return (
+                        <Fold
+                            key={group}
+                            label={
+                                <span className="flex items-baseline justify-between gap-3">
+                                    {group}
+                                    <span className="text-[0.9375rem] font-normal text-gray-600">
+                                        {kept > 0 ? `${kept} of ${ids.length} saved` : ids.length}
+                                    </span>
+                                </span>
+                            }
+                        >
+                            <div className="pb-5">
+                                <DownloadRows ids={ids} />
+                            </div>
+                        </Fold>
+                    );
+                })}
+            </div>
 
             {others.count > 0 && (
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-gray-200 pt-4 text-sm">

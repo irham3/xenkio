@@ -235,7 +235,7 @@ export function measureUploadSpeed(signal: AbortSignal, onProgress: ProgressHand
 
 /** Human-readable Mbps label */
 export function formatSpeed(mbps: number | null): string {
-    if (mbps === null) return '—';
+    if (mbps === null) return 'Not yet';
     if (mbps >= 1000) return `${(mbps / 1000).toFixed(2)} Gbps`;
     if (mbps >= 100) return `${Math.round(mbps)} Mbps`;
     return `${mbps.toFixed(1)} Mbps`;

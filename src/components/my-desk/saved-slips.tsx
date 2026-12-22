@@ -1,7 +1,7 @@
 'use client';
 
 import { useGSAP } from '@gsap/react';
-import { ArrowLeft, ArrowRight, X } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, Plus, X } from '@phosphor-icons/react';
 import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
 import Link from 'next/link';
@@ -14,9 +14,16 @@ import { toolSlug, toolsBySlug } from '@/lib/tool-slug';
 
 gsap.registerPlugin(useGSAP, Flip);
 
+const SUGGESTED = toolsBySlug([
+    'merge-pdf',
+    'image-compressor',
+    'background-remover',
+    'json-formatter',
+    'password-generator',
+]);
 const FILTER_FROM = 7;
 const CONTROL =
-    'flex size-11 items-center justify-center rounded-full text-ink hover:bg-washi-deep aria-disabled:cursor-default aria-disabled:text-gray-400 aria-disabled:hover:bg-transparent';
+    'flex size-11 items-center justify-center rounded-full text-ink hover:bg-[#f0e2bb] aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent';
 
 /** The saved tools as taped slips that can be reordered and removed. */
 export function SavedSlips() {
@@ -65,10 +72,18 @@ export function SavedSlips() {
     }
 
     return (
-        <section aria-labelledby="saved-title" className="flex flex-col gap-5">
+        <section
+            aria-labelledby="saved-title"
+            className="paper-grid -m-5 flex flex-col gap-5 p-5 sm:-m-8 sm:p-8 md:-m-10 md:p-10"
+        >
             <div className="flex flex-wrap items-end justify-between gap-3">
-                <h2 id="saved-title" ref={heading} tabIndex={-1} className="tape-rule text-xl text-ink">
-                    Saved
+                <h2
+                    id="saved-title"
+                    ref={heading}
+                    tabIndex={-1}
+                    className="text-2xl font-semibold tracking-tight text-ink"
+                >
+                    Saved tools
                 </h2>
                 {filterable && (
                     <input
@@ -77,19 +92,36 @@ export function SavedSlips() {
                         onChange={(event) => setFilter(event.target.value)}
                         aria-label="Filter saved tools"
                         placeholder="Filter saved tools"
-                        className="min-h-11 rounded-full border border-gray-500 bg-surface px-4 text-ink placeholder:text-gray-600"
+                        className="field w-auto"
                     />
                 )}
             </div>
 
             {favorites.length === 0 ? (
-                <p className="rounded-2xl border-2 border-dashed border-gray-300 px-5 py-8 text-gray-600">
-                    Nothing saved yet. Press Save on a tool page or in search, or{' '}
-                    <Link href="/tools" className="font-semibold text-brand underline underline-offset-4">
-                        pick one from all tools
+                <div className="flex flex-col gap-4">
+                    <p className="max-w-prose text-lg text-gray-700">
+                        Nothing here yet. Save a tool you use often and it waits on this page
+                    </p>
+                    <ul className="flex flex-wrap gap-2">
+                        {SUGGESTED.map((tool) => (
+                            <li key={tool.slug}>
+                                <button
+                                    type="button"
+                                    onClick={() => toggleFavorite(toolSlug(tool))}
+                                    aria-label={`Save ${tool.title}`}
+                                    className="btn-secondary pl-2.5"
+                                >
+                                    <ToolIcon slug={toolSlug(tool)} categoryId={tool.categoryId} size={28} />
+                                    {tool.title}
+                                    <Plus aria-hidden="true" weight="bold" className="size-4" />
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                    <Link href="/tools" className="link-action self-start">
+                        Choose from all tools
                     </Link>
-                    .
-                </p>
+                </div>
             ) : tools.length === 0 ? (
                 <p className="text-gray-600">No saved tool matches &quot;{filter}&quot;.</p>
             ) : (
@@ -98,12 +130,12 @@ export function SavedSlips() {
                         const slug = toolSlug(tool);
                         return (
                             <li key={slug} data-slip data-flip-id={slug}>
-                                <div className="slip flex h-full flex-col gap-2 border border-gray-200 bg-surface p-3 pt-5 shadow-soft">
+                                <div className="slip theme-fixed flex h-full flex-col gap-2 bg-[#fff8e6] p-4 pt-6 shadow-[0_6px_14px_rgb(10_40_70/0.2)]">
                                     <Link
                                         href={tool.href}
                                         className="flex flex-1 items-center gap-3 font-semibold text-ink underline-offset-4 hover:underline"
                                     >
-                                        <ToolIcon slug={slug} categoryId={tool.categoryId} size={40} />
+                                        <ToolIcon slug={slug} categoryId={tool.categoryId} size={44} />
                                         {tool.title}
                                     </Link>
                                     <div className="flex justify-end">

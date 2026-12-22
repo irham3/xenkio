@@ -3,8 +3,8 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import { toast } from 'sonner';
-import { DriveLinkImport } from '@/components/shared';
-import { PdfUploader } from '@/features/split-pdf/components/pdf-uploader';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { SplitScene } from '@/features/split-pdf/components/split-scene';
 import { SplitSettings } from '@/features/split-pdf/components/split-settings';
 import { useSplitPdf } from '@/features/split-pdf/hooks/use-split-pdf';
 import { PdfFile, SplitOptions } from '@/features/split-pdf/types';
@@ -30,6 +30,7 @@ export function SplitPdfClient() {
         async (acceptedFiles: File[]) => {
             const file = acceptedFiles[0];
             if (!file) return;
+            setOutputs([]);
 
             setIsLoading(true);
             try {
@@ -44,17 +45,13 @@ export function SplitPdfClient() {
         [loadPdf],
     );
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         onDropRejected: () => toast.error('Drop a single PDF file.'),
         accept: { 'application/pdf': ['.pdf'] },
         multiple: false,
         disabled: isLoading,
     });
-
-    const handleReset = () => {
-        setPdfFile(null);
-    };
 
     const handleSplit = async (options: SplitOptions) => {
         if (!pdfFile) return;
@@ -96,32 +93,33 @@ export function SplitPdfClient() {
     if (!pdfFile) {
         return (
             <div>
-                <PdfUploader
-                    isDragActive={isDragActive}
-                    isLoading={isLoading}
-                    getRootProps={getRootProps}
-                    getInputProps={getInputProps}
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a PDF here"
+                    hint="Cut it by page ranges, every few pages or by size"
+                    action={isLoading ? 'Opening the PDF' : 'Choose a PDF'}
+                    disabled={isLoading}
+                    onFiles={(files) => void onDrop(files)}
+                    sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                    scene={<SplitScene />}
                 />
-                <DriveLinkImport onFile={(file) => void onDrop([file])} disabled={isLoading} />
 
                 <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
                     <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">Page ranges</h2>
-                        <p className="text-sm leading-relaxed">
+                        <h2 className="text-xl font-semibold text-ink">Page ranges</h2>
+                        <p className="text-gray-700">
                             Write ranges like 1-5, 8, 11-, where an open end runs to the last page.
                         </p>
-                        <p className="text-sm leading-relaxed">
+                        <p className="text-gray-700">
                             A reversed range such as 5-3 outputs those pages in reverse order.
                         </p>
                     </section>
                     <section className="space-y-2">
-                        <h2 className="text-lg font-semibold tracking-tight text-ink">Files</h2>
-                        <p className="text-sm leading-relaxed">
+                        <h2 className="text-xl font-semibold text-ink">Files</h2>
+                        <p className="text-gray-700">
                             More than one output file is listed so you can download each one, or all as a ZIP.
                         </p>
-                        <p className="text-sm leading-relaxed">
-                            Password-protected or restricted PDFs must be unlocked first.
-                        </p>
+                        <p className="text-gray-700">Password-protected or restricted PDFs must be unlocked first.</p>
                     </section>
                 </div>
             </div>
@@ -138,10 +136,9 @@ export function SplitPdfClient() {
             <SplitSettings
                 key={pdfFile.id}
                 pdf={pdfFile}
-                onReset={() => {
-                    setOutputs([]);
-                    handleReset();
-                }}
+                chooseAnother={
+                    <AddFiles dropzone={dropzone} label="Choose another PDF" disabled={isProcessing || isLoading} />
+                }
                 onSplit={handleSplit}
                 isProcessing={isProcessing}
                 progress={progress}

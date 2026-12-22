@@ -131,9 +131,9 @@ export const Preview = forwardRef<PreviewHandle, PreviewProps>(function Preview(
 
     return (
         <div className="space-y-3">
-            <div ref={boxRef} className="w-full">
+            <div ref={boxRef} className="theme-fixed w-full bg-[#141414] shadow-md">
                 <div
-                    className="relative mx-auto overflow-hidden rounded-md bg-black"
+                    className="relative mx-auto overflow-hidden bg-black"
                     style={{ width: display.width, height: display.height }}
                 >
                     <video
@@ -192,7 +192,7 @@ export const Preview = forwardRef<PreviewHandle, PreviewProps>(function Preview(
                 >
                     <CaretRight weight="bold" className="size-4" />
                 </button>
-                <p className="ml-1 font-mono text-sm tabular-nums text-ink" aria-live="off">
+                <p className="ml-1 font-mono text-[0.9375rem] tabular-nums text-ink" aria-live="off">
                     {formatTime(current, 2)}
                     <span className="text-gray-600"> / {formatTime(info.duration, 2)}</span>
                 </p>

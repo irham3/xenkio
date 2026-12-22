@@ -4,6 +4,7 @@ import { CaretDown } from '@phosphor-icons/react/dist/ssr';
 import { useState } from 'react';
 import { CarouselConfig, INSTAGRAM_SIZES, CarouselLayout, CarouselSize } from '../types';
 import { MAX_SLIDES } from '../lib/carousel-utils';
+import { Choices } from '@/components/tools/spread';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -24,45 +25,29 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
     const isGrid = config.layout === 'grid';
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-6">
             <div className="space-y-6">
-                {/* Size Selection */}
-                <div className="space-y-3">
-                    <Label className="text-xs font-semibold text-gray-600">Canvas format</Label>
-                    <div className="grid grid-cols-3 gap-2">
-                        {SIZES.map((key) => (
-                            <button
-                                key={key}
-                                type="button"
-                                aria-pressed={config.size === key}
-                                onClick={() => onChange({ size: key })}
-                                className={`
-                    flex flex-col items-center justify-center p-3 rounded-xl border transition-colors
-                    ${
-                        config.size === key
-                            ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-soft ring-1 ring-primary-200'
-                            : 'border-gray-200 bg-surface hover:border-primary-300 hover:bg-gray-50 text-gray-600'
-                    }
-                `}
-                            >
-                                <span className="font-semibold text-sm">
-                                    {INSTAGRAM_SIZES[key].label.split(' ')[0]}
-                                </span>
-                                <span className="text-xs opacity-80 mt-1 font-medium">{key}</span>
-                            </button>
-                        ))}
-                    </div>
-                </div>
+                <Choices
+                    showLegend
+                    legend="Canvas format"
+                    name="carousel-size"
+                    value={config.size}
+                    options={SIZES.map((key) => ({
+                        value: key,
+                        label: `${INSTAGRAM_SIZES[key].label.split(' ')[0]} ${key}`,
+                    }))}
+                    onChange={(size) => onChange({ size })}
+                />
 
                 {/* Layout Mode */}
                 <div className="space-y-3">
-                    <Label htmlFor="layout-mode-select" className="text-xs font-semibold text-gray-600">
+                    <Label htmlFor="layout-mode-select" className="text-base font-medium text-ink">
                         Layout style
                     </Label>
                     <div className="relative">
                         <select
                             id="layout-mode-select"
-                            className="field appearance-none cursor-pointer pr-9 text-sm"
+                            className="field min-h-11 cursor-pointer appearance-none pr-9"
                             value={config.layout}
                             onChange={(e) => {
                                 const layout = LAYOUTS.find((l) => l === e.target.value);
@@ -79,7 +64,7 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
                         </div>
                     </div>
                     {(config.layout === 'grid' || config.layout === 'split') && (
-                        <p className="text-xs text-gray-600 leading-relaxed px-1">
+                        <p className="leading-relaxed text-gray-600">
                             {config.layout === 'grid'
                                 ? 'One image per slide, fitted and centered'
                                 : 'The first image stretches across all slides'}
@@ -89,10 +74,10 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
 
                 {/* Background Color */}
                 <div className="space-y-3">
-                    <Label htmlFor="bg-color-hex" className="text-xs font-semibold text-gray-600">
+                    <Label htmlFor="bg-color-hex" className="text-base font-medium text-ink">
                         Background
                     </Label>
-                    <div className="flex gap-2 items-center p-2 rounded-xl border border-gray-200 bg-gray-50/50">
+                    <div className="flex items-center gap-2">
                         <div className="relative group shrink-0">
                             <input
                                 id="bg-color"
@@ -123,25 +108,27 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
                 </div>
 
                 {/* Slide Count control */}
-                <div className="space-y-4 pt-2 border-t border-gray-200">
+                <div className="space-y-4 border-t border-dashed border-gray-300 pt-4">
                     <div className="flex justify-between items-center">
-                        <Label className="text-xs font-semibold text-gray-600">Canvas length</Label>
-                        <div className="flex items-center gap-1 bg-surface border border-gray-200 p-1 rounded-lg shadow-soft">
+                        <Label className="text-base font-medium text-ink">Canvas length</Label>
+                        <div className="flex items-center gap-1">
                             <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-9 w-9 p-0 text-gray-700"
+                                className="size-11 p-0 text-lg text-ink"
                                 aria-label="Remove a slide"
                                 disabled={isGrid}
                                 onClick={() => onChange({ slideCount: Math.max(1, config.slideCount - 1) })}
                             >
                                 -
                             </Button>
-                            <span className="text-sm font-semibold w-10 text-center text-ink">{config.slideCount}</span>
+                            <span className="w-10 text-center font-semibold text-ink tabular-nums">
+                                {config.slideCount}
+                            </span>
                             <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-9 w-9 p-0 text-gray-700"
+                                className="size-11 p-0 text-lg text-ink"
                                 aria-label="Add a slide"
                                 disabled={isGrid}
                                 onClick={() => onChange({ slideCount: Math.min(MAX_SLIDES, config.slideCount + 1) })}
@@ -154,12 +141,10 @@ export function CarouselGeneratorForm({ config, onChange }: CarouselGeneratorFor
                     {isGrid && (
                         <>
                             <div className="flex justify-between items-center">
-                                <Label id="slide-gap-input-label" className="text-xs font-semibold text-gray-600">
+                                <Label id="slide-gap-input-label" className="text-base font-medium text-ink">
                                     Image padding
                                 </Label>
-                                <span className="text-xs font-semibold px-2 py-1 rounded bg-gray-100 text-gray-600 border border-gray-200">
-                                    {config.gap}px
-                                </span>
+                                <span className="text-ink tabular-nums">{config.gap}px</span>
                             </div>
                             <Slider
                                 aria-labelledby="slide-gap-input-label"

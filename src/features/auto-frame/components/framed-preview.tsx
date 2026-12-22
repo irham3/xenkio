@@ -71,7 +71,7 @@ export function FramedPreview({ url, frame, timestamps, crops, size }: FramedPre
     return (
         <div className="grid items-start gap-4 sm:grid-cols-[3fr_2fr]">
             <figure className="space-y-1.5">
-                <div className="relative overflow-hidden rounded-lg bg-black">
+                <div className="theme-fixed relative overflow-hidden bg-black shadow-md">
                     <video
                         ref={videoRef}
                         src={url}
@@ -87,7 +87,9 @@ export function FramedPreview({ url, frame, timestamps, crops, size }: FramedPre
                         className="pointer-events-none absolute rounded-sm border-2 border-white shadow-[0_0_0_9999px_rgb(0_0_0/0.45)]"
                     />
                 </div>
-                <figcaption className="text-xs text-gray-600">Original, with the part the camera keeps</figcaption>
+                <figcaption className="text-[0.9375rem] text-gray-600">
+                    Original, with the part the camera keeps
+                </figcaption>
             </figure>
             <figure className="space-y-1.5">
                 <canvas
@@ -95,9 +97,9 @@ export function FramedPreview({ url, frame, timestamps, crops, size }: FramedPre
                     width={size.width}
                     height={size.height}
                     aria-label="Framed preview"
-                    className="mx-auto block max-h-[60vh] w-auto max-w-full rounded-lg bg-black"
+                    className="mx-auto block max-h-[60vh] w-auto max-w-full bg-black shadow-md"
                 />
-                <figcaption className="text-center text-xs text-gray-600">
+                <figcaption className="text-center text-[0.9375rem] text-gray-600">
                     Framed, {size.width} × {size.height}
                 </figcaption>
             </figure>

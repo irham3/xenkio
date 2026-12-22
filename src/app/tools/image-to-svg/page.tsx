@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { ImageToSvg } from '@/features/image-to-svg/components/image-to-svg';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -25,16 +26,13 @@ export default function ImageToSvgPage() {
             ]}
             tool={<ImageToSvg />}
         >
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] space-y-3 px-4 py-12 text-sm leading-relaxed text-gray-600 sm:px-8">
-                    <h2 className="text-xl font-semibold text-ink">What traces well</h2>
-                    <p className="max-w-[65ch]">
-                        Logos, icons, line drawings and flat illustrations give small, clean files. A photograph becomes
-                        a posterised drawing with thousands of shapes, often larger than the original JPG. Pictures over
-                        2048 pixels on their longer side are scaled down first.
-                    </p>
-                </div>
-            </section>
+            <GuideSection title="What traces well">
+                <p className="max-w-[65ch]">
+                    Logos, icons, line drawings and flat illustrations give small, clean files. A photograph becomes a
+                    posterised drawing with thousands of shapes, often larger than the original JPG. Pictures over 2048
+                    pixels on their longer side are scaled down first.
+                </p>
+            </GuideSection>
         </ToolPage>
     );
 }

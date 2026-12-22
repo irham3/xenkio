@@ -1,5 +1,4 @@
-import { Clock, Calendar, Hash } from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils';
+import { Choices } from '@/components/tools/spread';
 import { MAX_DURATION_SECONDS } from '../lib/storage';
 import type { TimerConfig } from '../types';
 
@@ -35,85 +34,71 @@ export function TimerSettings({ config, onChange }: TimerSettingsProps) {
         });
     };
 
-    const tabClass = (active: boolean) =>
-        cn(
-            'flex-1 min-h-11 flex items-center justify-center gap-2 py-2 px-4 rounded-full text-sm font-medium transition',
-            active ? 'bg-solid text-white' : 'text-gray-700 hover:text-ink',
-        );
-
     return (
-        <div className="space-y-6">
-            <div className="flex p-1 bg-washi-deep rounded-full">
-                <button
-                    type="button"
-                    onClick={() => onChange({ mode: 'countdown' })}
-                    aria-pressed={config.mode === 'countdown'}
-                    className={tabClass(config.mode === 'countdown')}
-                >
-                    <Clock className="w-4 h-4" weight="bold" />
-                    Countdown
-                </button>
-                <button
-                    type="button"
-                    onClick={selectDeadlineMode}
-                    aria-pressed={config.mode === 'deadline'}
-                    className={tabClass(config.mode === 'deadline')}
-                >
-                    <Calendar className="w-4 h-4" weight="bold" />
-                    By target time
-                </button>
-            </div>
+        <div className="space-y-3">
+            <Choices
+                legend="Timer mode"
+                name="timer-mode"
+                value={config.mode}
+                options={[
+                    { value: 'countdown', label: 'Countdown' },
+                    { value: 'deadline', label: 'By target time' },
+                ]}
+                onChange={(mode) => (mode === 'deadline' ? selectDeadlineMode() : onChange({ mode }))}
+            />
 
-            {config.mode === 'countdown' ? (
-                <div className="grid grid-cols-3 gap-4">
-                    {FIELDS.map(({ label, unit, max }) => (
-                        <label key={label} className="block space-y-2">
-                            <span className="text-xs font-semibold text-gray-500 ">{label}</span>
-                            <input
-                                type="number"
-                                inputMode="numeric"
-                                min="0"
-                                max={max}
-                                value={String(parts[label]).padStart(2, '0')}
-                                onFocus={(e) => e.target.select()}
-                                onChange={(e) => {
-                                    const value = Math.min(max, Math.max(0, Math.floor(Number(e.target.value)) || 0));
-                                    const total = config.duration + (value - parts[label]) * unit;
-                                    onChange({ duration: Math.min(MAX_DURATION_SECONDS, total) });
-                                }}
-                                className="field text-center text-xl font-mono"
-                            />
-                        </label>
-                    ))}
-                </div>
-            ) : (
-                <div className="space-y-4">
-                    <label className="block space-y-2">
-                        <span className="text-xs font-semibold text-gray-500 ">Target date and time</span>
+            <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+                {config.mode === 'countdown' ? (
+                    <div className="grid grid-cols-3 gap-3">
+                        {FIELDS.map(({ label, unit, max }) => (
+                            <label key={label} className="block w-24">
+                                <span className="block font-medium text-ink">{label}</span>
+                                <input
+                                    type="number"
+                                    inputMode="numeric"
+                                    min="0"
+                                    max={max}
+                                    value={String(parts[label]).padStart(2, '0')}
+                                    onFocus={(e) => e.target.select()}
+                                    onChange={(e) => {
+                                        const value = Math.min(
+                                            max,
+                                            Math.max(0, Math.floor(Number(e.target.value)) || 0),
+                                        );
+                                        const total = config.duration + (value - parts[label]) * unit;
+                                        onChange({ duration: Math.min(MAX_DURATION_SECONDS, total) });
+                                    }}
+                                    className="field mt-1 font-mono text-xl"
+                                />
+                            </label>
+                        ))}
+                    </div>
+                ) : (
+                    <label className="block">
+                        <span className="block font-medium text-ink">Target date and time</span>
                         <input
                             type="datetime-local"
                             value={config.deadline}
                             onChange={(e) => onChange({ deadline: e.target.value })}
-                            className="field text-center text-lg font-mono"
+                            className="field mt-1 font-mono text-lg"
                         />
                     </label>
-                    <p className="text-sm text-gray-600">Uses your local time; press Start to arm the alarm</p>
-                </div>
-            )}
+                )}
 
-            <label className="block space-y-2 pt-4 border-t border-gray-100">
-                <span className="text-xs font-semibold text-gray-500 ">Timer label (optional)</span>
-                <span className="relative block">
+                <label className="block min-w-56 flex-1">
+                    <span className="block font-medium text-ink">Timer label (optional)</span>
                     <input
                         type="text"
                         placeholder="Go home, Meeting, Pizza..."
                         value={config.label}
                         onChange={(e) => onChange({ label: e.target.value })}
-                        className="field pl-10"
+                        className="field mt-1 placeholder:text-gray-600"
                     />
-                    <Hash weight="bold" className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                </span>
-            </label>
+                </label>
+            </div>
+            {config.mode === 'deadline' && (
+                <p className="text-gray-600">Uses your local time; press Start to arm the alarm</p>
+            )}
         </div>
     );
 }

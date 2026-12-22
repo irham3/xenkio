@@ -1,21 +1,21 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { AudioEraserScene } from './audio-eraser-scene';
 import { useCallback, useMemo, useState } from 'react';
-import { DownloadSimple, UploadSimple, WaveSine } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, WaveSine } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Choice, DriveLinkImport } from '@/components/shared';
+import { DriveLinkImport } from '@/components/shared';
+import { Choices } from '@/components/tools/spread';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { StepHeading } from '@/components/tools/step-heading';
-import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { ModelPicker } from '@/features/meeting-notes/components/model-picker';
-import { ACCEPTED_MEDIA_TYPES } from '@/features/music-remover/constants';
+import { FilePlayer } from '@/features/audio-editor/components/tape';
 import { formatMediaDuration } from '@/features/music-remover/lib/trim';
 import { useWindowDrop } from '@/hooks/use-window-drop';
 import { save } from '@/lib/batch-download';
 import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { CLEANER_DOWNLOAD_ID, ERASER_MODELS, LONG_FILE_SECONDS, modelDownloadId } from '../constants';
 import { useAudioEraser } from '../hooks/use-audio-eraser';
 import { exportMix } from '../lib/export';
@@ -68,9 +68,11 @@ export function AudioEraser() {
         [load],
     );
     const dragging = useWindowDrop(addFiles, !busy);
-    const { getRootProps, getInputProps } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files, rejected) => addFiles([...files, ...rejected.map(({ file: item }) => item)]),
         noDrag: true,
+        // Filters the file dialog; a rejected file still reaches `addFiles`, which says why.
+        accept: { 'video/*': ['.mkv', '.avi'], 'audio/*': ['.m4a', '.opus', '.flac'] },
         multiple: false,
         disabled: busy,
     });
@@ -100,147 +102,166 @@ export function AudioEraser() {
     const exportOptions: [ExportKind, string][] = [...videoOption, ['wav', 'WAV'], ['mp3', 'MP3']];
     const long = (tool.duration ?? 0) > LONG_FILE_SECONDS;
 
+    if (!file) {
+        return (
+            <StartSheet
+                dropzone={dropzone}
+                title={dragging ? 'Let go to add it' : 'Drop a video or audio file here'}
+                hint="MP4, MOV, MKV, WebM, MP3, WAV, M4A, FLAC or OGG. The file stays on this device"
+                action="Choose a file"
+                onFiles={addFiles}
+                disabled={busy}
+                scene={<AudioEraserScene />}
+            />
+        );
+    }
+
     return (
-        <div className="w-full space-y-6">
-            <section className="space-y-4" aria-label="File">
-                {file && <StepHeading step={1}>File</StepHeading>}
-                <div
-                    {...getRootProps({ 'aria-label': 'Choose a video or audio file' })}
-                    className={cn(
-                        'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 text-center',
-                        file ? 'p-4' : 'px-6 py-14 sm:py-20',
-                        dragging && 'border-primary bg-primary-50',
+        <div className="space-y-6">
+            <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                <div className="min-w-0 space-y-5">
+                    {separation ? (
+                        <>
+                            <MixPlayer separation={separation} video={isVideo ? file : null} gains={gains} />
+                            <section className="space-y-4 border-t border-dashed border-gray-300 pt-5">
+                                <h2 className="text-xl font-semibold text-ink">Volume of each layer</h2>
+                                <LayerMixer
+                                    layers={separation.layers}
+                                    levels={levels}
+                                    onChange={change}
+                                    onPreset={setLevels}
+                                />
+                                <p className="text-[0.9375rem] text-gray-600">
+                                    At 100% each, the layers add up to the original. Above 100% a layer gets louder. The
+                                    layers are estimated by AI, so some voice can stay in the music, and some music in
+                                    the voice.
+                                </p>
+                            </section>
+                        </>
+                    ) : (
+                        <FilePlayer file={file} video={isVideo} />
                     )}
-                >
-                    <input {...getInputProps({ accept: ACCEPTED_MEDIA_TYPES })} />
-                    {!file && <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden />}
-                    <p className="text-base font-medium text-ink">
-                        {dragging
-                            ? 'Drop to open the file'
-                            : file
-                              ? `${file.name}${tool.duration ? `, ${formatMediaDuration(tool.duration)}` : ''}. Choose another`
-                              : 'Drop a video or audio file anywhere on this page, or click to choose'}
-                    </p>
-                    {!file && (
-                        <p className="text-sm text-gray-600">
-                            MP4, MOV, MKV, WebM, MP3, WAV, M4A, FLAC or OGG. The file stays on this device
+                    <div className="space-y-2">
+                        <p className="text-[0.9375rem] break-all text-gray-600">
+                            {file.name}
+                            {tool.duration ? `, ${formatMediaDuration(tool.duration)}` : ''}
                         </p>
+                        <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
+                            <AddFiles
+                                dropzone={dropzone}
+                                label={dragging ? 'Let go to add it' : 'Choose another file'}
+                                disabled={busy}
+                            />
+                            <DriveLinkImport onFile={(next) => addFiles([next])} />
+                        </div>
+                    </div>
+                </div>
+
+                <div className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
+                    <section className="space-y-4">
+                        <h2 className="text-xl font-semibold text-ink">Split the sound</h2>
+                        <ModelPicker
+                            legend="Model"
+                            hint="Each one splits the sound into voice, background noise and music. The four-instrument models also split the music. Downloaded once, then they work offline."
+                            name="eraser-model"
+                            value={tool.model}
+                            onChange={(id) => tool.setModel(id as EraserModelId)}
+                            disabled={busy}
+                            options={ERASER_MODELS.map((option) => ({
+                                id: option.id,
+                                downloadId: modelDownloadId(option.id),
+                                label: option.label,
+                                detail: option.detail,
+                                supported: !option.requiresWebGpu || tool.device.f16,
+                            }))}
+                        />
+                        <DownloadRows
+                            ids={[modelDownloadId(tool.model), CLEANER_DOWNLOAD_ID, ...(isVideo ? ['ffmpeg'] : [])]}
+                            compact
+                        />
+                        {long && (
+                            <p className="text-[0.9375rem] text-gray-600">
+                                This file is long. The layers are held in memory, so a very long file can fail on a
+                                device with little of it. Cut it into parts if it does.
+                            </p>
+                        )}
+                        <button
+                            type="button"
+                            className={separation ? 'btn-secondary w-full' : 'btn-primary min-h-12 w-full'}
+                            disabled={busy || !tool.ready}
+                            onClick={() => void tool.split()}
+                        >
+                            <WaveSine className="size-4" weight="bold" aria-hidden />
+                            {separation ? 'Split again' : 'Split the sound'}
+                        </button>
+                        {busy && activity && (
+                            <div role="status" className="space-y-2">
+                                <p className="text-ink">
+                                    {activity.text}{' '}
+                                    <span className="tabular-nums">{Math.round(activity.percent)}%</span>
+                                </p>
+                                <Progress
+                                    value={activity.percent}
+                                    className="h-2"
+                                    role="progressbar"
+                                    aria-label="Progress"
+                                    aria-valuemin={0}
+                                    aria-valuemax={100}
+                                    aria-valuenow={Math.round(activity.percent)}
+                                />
+                                <button type="button" className="btn-secondary w-full" onClick={tool.cancel}>
+                                    Cancel
+                                </button>
+                            </div>
+                        )}
+                        {tool.error && (
+                            <p role="alert" className="text-error-600">
+                                {tool.error}
+                            </p>
+                        )}
+                    </section>
+
+                    {separation && (
+                        <section className="space-y-4 border-t border-dashed border-gray-300 pt-5">
+                            <h2 className="text-xl font-semibold text-ink">Download</h2>
+                            <Choices
+                                legend="Save as"
+                                showLegend
+                                name="eraser-export"
+                                options={exportOptions.map(([value, label]) => ({ value, label }))}
+                                value={exportKind}
+                                onChange={setKind}
+                            />
+                            {exportKind === 'video' && (
+                                <p className="text-[0.9375rem] text-gray-600">
+                                    The picture is copied as it is, without being compressed again. The sound is saved
+                                    as AAC in an MP4 file.
+                                </p>
+                            )}
+                            {needsEngine && <DownloadRows ids={['ffmpeg']} compact />}
+                            <button
+                                type="button"
+                                className="btn-primary min-h-12 w-full"
+                                disabled={busy || exporting}
+                                onClick={() => void download()}
+                            >
+                                <DownloadSimple className="size-4" weight="bold" aria-hidden />
+                                {exporting ? 'Saving' : 'Download'}
+                            </button>
+                            {lowered !== null && (
+                                <p role="status" className="text-[0.9375rem] text-gray-600">
+                                    The mix was louder than the format allows, so its volume was lowered by{' '}
+                                    {lowered.toFixed(1)} dB to keep it from distorting.
+                                </p>
+                            )}
+                            <p className="text-[0.9375rem] text-gray-600">
+                                Do not present a recording you changed here as the original, for example in news,
+                                evidence or a dispute. Say it was edited where that matters.
+                            </p>
+                        </section>
                     )}
                 </div>
-                <DriveLinkImport onFile={(next) => addFiles([next])} />
-            </section>
-
-            {file && (
-                <section className="panel min-w-0 space-y-5 p-4 sm:p-6">
-                    <StepHeading step={2}>Split the sound into layers</StepHeading>
-                    <ModelPicker
-                        legend="Model"
-                        hint="Each one splits the sound into voice, background noise and music. The four-instrument models also split the music. Downloaded once, then they work offline."
-                        name="eraser-model"
-                        value={tool.model}
-                        onChange={(id) => tool.setModel(id as EraserModelId)}
-                        disabled={busy}
-                        options={ERASER_MODELS.map((option) => ({
-                            id: option.id,
-                            downloadId: modelDownloadId(option.id),
-                            label: option.label,
-                            detail: option.detail,
-                            supported: !option.requiresWebGpu || tool.device.f16,
-                        }))}
-                    />
-                    <DownloadRows
-                        ids={[modelDownloadId(tool.model), CLEANER_DOWNLOAD_ID, ...(isVideo ? ['ffmpeg'] : [])]}
-                        compact
-                    />
-                    {long && (
-                        <p className="text-sm text-gray-600">
-                            This file is long. The layers are held in memory, so a very long file can fail on a device
-                            with little of it. Cut it into parts if it does.
-                        </p>
-                    )}
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Button className="h-12 px-8" disabled={busy || !tool.ready} onClick={() => void tool.split()}>
-                            <WaveSine weight="bold" aria-hidden />
-                            {separation ? 'Split again' : 'Split the sound'}
-                        </Button>
-                    </div>
-                    {busy && activity && (
-                        <div role="status" className="space-y-2">
-                            <div className="flex items-center justify-between gap-3">
-                                <p className="text-sm text-gray-600">
-                                    {activity.text}{' '}
-                                    <span className="font-mono text-xs">{Math.round(activity.percent)}%</span>
-                                </p>
-                                <Button size="sm" variant="outline" className="h-11" onClick={tool.cancel}>
-                                    Cancel
-                                </Button>
-                            </div>
-                            <Progress
-                                value={activity.percent}
-                                className="h-2"
-                                role="progressbar"
-                                aria-label="Progress"
-                                aria-valuemin={0}
-                                aria-valuemax={100}
-                                aria-valuenow={Math.round(activity.percent)}
-                            />
-                        </div>
-                    )}
-                    {tool.error && (
-                        <p role="alert" className="text-sm text-red-700">
-                            {tool.error}
-                        </p>
-                    )}
-                </section>
-            )}
-
-            {file && separation && (
-                <section className="panel min-w-0 space-y-6 p-4 sm:p-6">
-                    <StepHeading step={3}>Set the volume of each layer</StepHeading>
-                    <MixPlayer separation={separation} video={isVideo ? file : null} gains={gains} />
-                    <LayerMixer layers={separation.layers} levels={levels} onChange={change} onPreset={setLevels} />
-                    <p className="text-sm text-gray-600">
-                        At 100% each, the layers add up to the original. Above 100% a layer gets louder. The layers are
-                        estimated by AI, so some voice can stay in the music, and some music in the voice.
-                    </p>
-                </section>
-            )}
-
-            {file && separation && (
-                <section className="panel space-y-5 p-4 sm:p-6">
-                    <StepHeading step={4}>Download</StepHeading>
-                    <Choice
-                        legend="Save as"
-                        name="eraser-export"
-                        options={exportOptions}
-                        value={exportKind}
-                        onChange={setKind}
-                    />
-                    {exportKind === 'video' && (
-                        <p className="text-sm text-gray-600">
-                            The picture is copied as it is, without being compressed again. The sound is saved as AAC in
-                            an MP4 file.
-                        </p>
-                    )}
-                    {needsEngine && <DownloadRows ids={['ffmpeg']} compact />}
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Button className="h-12 px-8" disabled={busy || exporting} onClick={() => void download()}>
-                            <DownloadSimple weight="bold" aria-hidden />
-                            {exporting ? 'Saving' : 'Download'}
-                        </Button>
-                    </div>
-                    {lowered !== null && (
-                        <p role="status" className="text-sm text-gray-600">
-                            The mix was louder than the format allows, so its volume was lowered by {lowered.toFixed(1)}{' '}
-                            dB to keep it from distorting.
-                        </p>
-                    )}
-                    <p className="text-sm text-gray-600">
-                        Do not present a recording you changed here as the original, for example in news, evidence or a
-                        dispute. Say it was edited where that matters.
-                    </p>
-                </section>
-            )}
+            </div>
         </div>
     );
 }

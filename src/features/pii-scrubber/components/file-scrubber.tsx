@@ -1,22 +1,25 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { DownloadSimple, FileArrowUp } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { useEffect, useState, type ReactNode } from 'react';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { DownloadRows } from '@/components/tools/download-rows';
+import { ErrorSlip } from '@/components/tools/spread';
+import { FirstPage, PicturePrint } from '@/components/tools/first-page';
+import { cn } from '@/lib/utils';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr-languages';
 import { locate } from '@/features/redact-pdf/lib/text-index';
 import { coverage } from '@/features/redact-pdf/lib/geometry';
 import { save } from '@/lib/batch-download';
 import { ocrDownloadId } from '@/lib/downloads/catalog';
 import { useDropzone } from '@/lib/file-drop';
-import { cn } from '@/lib/utils';
 import { exportRedacted } from '../lib/burn';
 import { spansByLine } from '../lib/detect';
 import { findInTexts, type Look } from '../lib/find';
 import { openFile, type Opened } from '../lib/sheets';
 import { FindingList } from './finding-list';
 import { PagePreview } from './page-preview';
+import { PiiScene } from './pii-scene';
 import type { Finding } from './types';
 import { useJob } from './use-job';
 
@@ -61,7 +64,7 @@ async function findInSheets(opened: Opened, look: Look, signal: AbortSignal): Pr
     });
 }
 
-export function FileScrubber({ look }: { look: Look }) {
+export function FileScrubber({ look, options }: { look: Look; options: ReactNode }) {
     const [file, setFile] = useState<File | null>(null);
     const [languages, setLanguages] = useState<string>(OCR_LANGUAGES[0].value);
     const [ocrEveryPage, setOcrEveryPage] = useState(false);
@@ -125,112 +128,141 @@ export function FileScrubber({ look }: { look: Look }) {
             all.map((finding) => (ids.includes(finding.id) ? { ...finding, on: on ?? !finding.on } : finding)),
         );
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: ([next]) => next && choose(next),
         accept: { 'application/pdf': ['.pdf'], 'image/*': ['.png', '.jpg', '.jpeg', '.webp', '.bmp'] },
         multiple: false,
     });
 
-    return (
+    const settings = (
         <div className="space-y-4">
-            <div
-                {...getRootProps({ role: 'button', 'aria-label': 'Choose or drop a PDF or picture' })}
-                className={cn(
-                    'dropzone cursor-pointer px-6 text-center',
-                    file ? 'py-4' : 'py-12',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} />
-                {!file && <FileArrowUp className="mx-auto mb-4 size-10 text-brand" weight="bold" />}
-                <p className="font-semibold break-words text-ink">
-                    {file ? `${file.name} · choose another` : 'Drop a PDF or picture, or click to choose'}
-                </p>
-            </div>
-            {!file && <DriveLinkImport onFile={choose} disabled={busy} />}
-
-            <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
-                <label>
-                    Language for pictures and scans{' '}
-                    <select
-                        value={languages}
-                        onChange={(event) => {
-                            reset();
-                            setLanguages(event.target.value);
-                        }}
-                        className="field ml-1 text-sm"
-                    >
-                        {OCR_LANGUAGES.map((entry) => (
-                            <option key={entry.value} value={entry.value}>
-                                {entry.label}
-                            </option>
-                        ))}
-                    </select>
-                </label>
-                <label className="flex items-center gap-2">
-                    <input
-                        type="checkbox"
-                        checked={ocrEveryPage}
-                        onChange={(event) => {
-                            reset();
-                            setOcrEveryPage(event.target.checked);
-                        }}
-                    />
-                    Also read pictures inside PDF pages
-                </label>
-            </div>
+            {options}
+            <label className="block space-y-2 font-medium text-ink">
+                <span className="block">Language for pictures and scans</span>
+                <select
+                    value={languages}
+                    onChange={(event) => {
+                        reset();
+                        setLanguages(event.target.value);
+                    }}
+                    className="field w-full font-normal"
+                >
+                    {OCR_LANGUAGES.map((entry) => (
+                        <option key={entry.value} value={entry.value}>
+                            {entry.label}
+                        </option>
+                    ))}
+                </select>
+            </label>
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-ink">
+                <input
+                    type="checkbox"
+                    className="size-[1.125rem] shrink-0 accent-primary"
+                    checked={ocrEveryPage}
+                    onChange={(event) => {
+                        reset();
+                        setOcrEveryPage(event.target.checked);
+                    }}
+                />
+                Also read pictures inside PDF pages
+            </label>
             <DownloadRows ids={[ocrDownloadId(languages)]} compact />
+        </div>
+    );
 
-            <div className="flex flex-wrap gap-3">
-                <button type="button" onClick={find} disabled={!file || busy} className="btn-primary">
-                    Find personal data
-                </button>
-                {busy && (
-                    <button type="button" onClick={cancel} className="btn-secondary">
-                        Stop
-                    </button>
-                )}
+    if (!file) {
+        return (
+            <div className="space-y-6">
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a PDF or picture here"
+                    hint="Finds emails, phone and card numbers, then paints over them"
+                    action="Choose a file"
+                    onFiles={([next]) => next && choose(next)}
+                    sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                    scene={<PiiScene />}
+                />
+                {settings}
             </div>
-            {busy && (
-                <p role="status" className="text-sm text-gray-600">
-                    {status}
-                </p>
-            )}
-            {error && (
-                <p role="alert" className="text-sm text-error-600">
-                    {error}
-                </p>
-            )}
+        );
+    }
 
-            {opened && currentResults && (
-                <div className="space-y-4">
-                    <FindingList items={findings} onChange={toggle} />
-                    {opened.sheets.length > 1 && (
-                        <label className="block text-sm text-gray-600">
-                            Show page{' '}
-                            <select
-                                value={page}
-                                onChange={(event) => setPage(Number(event.target.value))}
-                                className="field ml-1 text-sm"
-                            >
-                                {opened.sheets.map((_, index) => (
-                                    <option key={index} value={index}>
-                                        {index + 1} of {opened.sheets.length}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                    )}
+    const shown = opened && currentResults ? opened : null;
+
+    return (
+        <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_22rem]">
+            <div className="min-w-0 space-y-4">
+                <p className="text-xl font-semibold break-all text-ink">{file.name}</p>
+                {shown ? (
                     <PagePreview
-                        sheet={opened.sheets[page]}
+                        sheet={shown.sheets[page]}
                         findings={findings.filter((finding) => finding.page === page)}
                         onToggle={(id) => toggle([id])}
                     />
-                    <button type="button" onClick={download} disabled={busy} className="btn-primary">
-                        <DownloadSimple weight="bold" /> Download redacted {opened.isPdf ? 'PDF' : 'picture'}
+                ) : file.type === 'application/pdf' ? (
+                    <FirstPage file={file} className="mx-auto" />
+                ) : (
+                    <PicturePrint file={file} />
+                )}
+                {shown && shown.sheets.length > 1 && (
+                    <label className="flex flex-wrap items-center gap-3 text-ink">
+                        Show page
+                        <select
+                            value={page}
+                            onChange={(event) => setPage(Number(event.target.value))}
+                            className="field w-auto"
+                        >
+                            {shown.sheets.map((_, index) => (
+                                <option key={index} value={index}>
+                                    {index + 1} of {shown.sheets.length}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                )}
+                <AddFiles dropzone={dropzone} label="Choose another file" />
+            </div>
+
+            <div className="min-w-0 space-y-5">
+                {shown && (
+                    <>
+                        <FindingList items={findings} onChange={toggle} />
+                        <button
+                            type="button"
+                            onClick={download}
+                            disabled={busy}
+                            className="btn-primary min-h-12 w-full"
+                        >
+                            <DownloadSimple className="size-5" weight="bold" aria-hidden="true" />
+                            Download redacted {shown.isPdf ? 'PDF' : 'picture'}
+                        </button>
+                    </>
+                )}
+
+                {settings}
+
+                <div className="flex flex-wrap gap-3">
+                    <button
+                        type="button"
+                        onClick={find}
+                        disabled={busy}
+                        className={cn(shown ? 'btn-secondary' : 'btn-primary', 'min-h-12 w-full')}
+                    >
+                        Find personal data
                     </button>
+                    {busy && (
+                        <button type="button" onClick={cancel} className="btn-secondary">
+                            Stop
+                        </button>
+                    )}
                 </div>
-            )}
+                {busy && (
+                    <p role="status" className="text-gray-600">
+                        {status}
+                    </p>
+                )}
+                {error && <ErrorSlip>{error}</ErrorSlip>}
+            </div>
         </div>
     );
 }

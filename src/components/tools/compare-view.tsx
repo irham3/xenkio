@@ -189,10 +189,10 @@ export function CompareView({
                     </div>
                 </div>
             )}
-            <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-surface/90 px-2.5 py-1 text-xs font-medium text-ink">
+            <span className="pointer-events-none absolute top-3 left-3 bg-surface px-3 py-1 font-semibold text-ink shadow-sm -rotate-2">
                 {beforeLabel}
             </span>
-            <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-surface/90 px-2.5 py-1 text-xs font-medium text-ink">
+            <span className="pointer-events-none absolute theme-fixed top-3 right-3 rotate-2 bg-marker px-3 py-1 font-semibold text-ink shadow-sm">
                 {afterLabel}
             </span>
             <div

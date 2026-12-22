@@ -71,13 +71,6 @@ export function useSvgOptimizer() {
         invalidate();
     };
 
-    const reset = () => {
-        setSvg('');
-        setMultipass(true);
-        setPlugins(DEFAULT_PLUGINS);
-        invalidate();
-    };
-
     return {
         svg,
         multipass,
@@ -89,6 +82,5 @@ export function useSvgOptimizer() {
         togglePlugin,
         setAllPlugins,
         toggleMultipass,
-        reset,
     };
 }

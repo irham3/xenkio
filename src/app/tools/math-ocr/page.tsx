@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { MathOcr } from '@/features/math-ocr/components/math-ocr';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -20,15 +21,12 @@ export default function MathOcrPage() {
             features={['Crop to one formula', 'Rendered preview', 'Copy LaTeX or MathML']}
             tool={<MathOcr />}
         >
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] space-y-3 px-4 py-12 text-sm leading-relaxed text-gray-600 sm:px-8">
-                    <h2 className="text-xl font-semibold text-ink">What it reads well</h2>
-                    <p className="max-w-[65ch]">
-                        One printed formula at a time, cropped close. Handwriting, whole paragraphs and faint or steeply
-                        angled photos often come out wrong, so compare the preview with your picture before using it.
-                    </p>
-                </div>
-            </section>
+            <GuideSection title="What it reads well">
+                <p className="max-w-[65ch]">
+                    One printed formula at a time, cropped close. Handwriting, whole paragraphs and faint or steeply
+                    angled photos often come out wrong, so compare the preview with your picture before using it.
+                </p>
+            </GuideSection>
         </ToolPage>
     );
 }

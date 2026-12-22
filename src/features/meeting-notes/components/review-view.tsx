@@ -2,12 +2,10 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowCounterClockwise, Copy, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Textarea } from '@/components/ui/textarea';
+import { Choices } from '@/components/tools/spread';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useDownloads } from '@/lib/downloads/use-downloads';
 import { toSrt, toVtt } from '@/features/speech-to-text/lib/subtitles';
@@ -34,6 +32,12 @@ interface ReviewViewProps {
     onNew: () => void;
 }
 
+const VIEWS = [
+    { value: 'transcript', label: 'Transcript' },
+    { value: 'notes', label: 'Notes' },
+    { value: 'map', label: 'Mind map' },
+] as const;
+
 export function ReviewView({
     meeting,
     settings,
@@ -44,7 +48,7 @@ export function ReviewView({
     onNew,
 }: ReviewViewProps) {
     const { segments, names, notes, writing, task, audioUrl } = meeting;
-    const [tab, setTab] = useState('transcript');
+    const [tab, setTab] = useState<(typeof VIEWS)[number]['value']>('transcript');
     const [activeId, setActiveId] = useState<number | null>(null);
     const audio = useRef<HTMLAudioElement>(null);
     const tree = useMemo(() => parseOutline(notes, 'Meeting'), [notes]);
@@ -129,7 +133,7 @@ export function ReviewView({
 
     return (
         <motion.div className="space-y-4" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="panel flex flex-wrap items-center gap-3 p-4">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-gray-200 pb-4">
                 {audioUrl && (
                     <audio
                         ref={audio}
@@ -145,41 +149,34 @@ export function ReviewView({
                     />
                 )}
                 {audioUrl && (
-                    <Button variant="outline" asChild>
-                        <a href={audioUrl} download="meeting-recording.wav">
-                            <DownloadSimple className="mr-2 size-4" weight="bold" />
-                            Audio (WAV)
-                        </a>
-                    </Button>
+                    <a href={audioUrl} download="meeting-recording.wav" className="link-action">
+                        Audio (WAV)
+                    </a>
                 )}
-                <Button variant="outline" onClick={onNew}>
-                    <ArrowCounterClockwise className="mr-2 size-4" weight="bold" />
+                <button type="button" onClick={onNew} className="link-action">
                     New meeting
-                </Button>
-                <p className="w-full text-sm text-gray-600">
+                </button>
+                <p className="w-full text-gray-600">
                     Closing this tab erases the meeting. Download the audio, transcript and notes you want to keep.
                 </p>
             </div>
 
-            <Tabs value={tab} onValueChange={setTab} className="panel p-5">
-                <TabsList>
-                    <TabsTrigger value="transcript">Transcript</TabsTrigger>
-                    <TabsTrigger value="notes">Notes</TabsTrigger>
-                    <TabsTrigger value="map">Mind map</TabsTrigger>
-                </TabsList>
-                <TabsContent value="transcript" className="space-y-4 pt-3">
+            <Choices legend="Show" name="meeting-view" value={tab} options={VIEWS} onChange={setTab} />
+
+            {tab === 'transcript' && (
+                <div className="space-y-4">
                     {segments.length > 0 && !hasText && (
-                        <p role="status" className="rounded-xl bg-washi-deep p-3 text-sm text-ink">
+                        <p role="status" className="bg-washi-deep p-3 text-ink">
                             No text yet. Your recording is safe: choose a model below and press Transcribe again.
                         </p>
                     )}
                     {hasText && (
-                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-washi-deep p-3">
-                            <p className="min-w-0 flex-1 basis-64 text-sm text-ink">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <p className="min-w-0 flex-1 basis-64 text-gray-600">
                                 Select any line to correct it. The notes are written from this text, so fix wrong words
                                 first.
                             </p>
-                            <Button size="sm" onClick={() => setTab('notes')}>
+                            <Button variant="outline" onClick={() => setTab('notes')}>
                                 Go to notes
                             </Button>
                         </div>
@@ -187,12 +184,12 @@ export function ReviewView({
                     <TranscriptView meeting={meeting} activeId={activeId} onPlay={play} />
                     {speechModels && (
                         <div className="flex flex-wrap items-center gap-2 border-t border-gray-200 pt-4">
-                            <p className="text-sm text-gray-600">
+                            <p className="text-gray-600">
                                 {hasText && strongest ? `Many words wrong? Try ${strongest.label}.` : 'Speech model'}
                             </p>
                             <Select value={again} onValueChange={setAgain}>
                                 <SelectTrigger
-                                    className="h-9 w-48 rounded-full border-gray-300 bg-surface text-sm text-ink"
+                                    className="h-11 w-48 border-gray-300 bg-surface text-ink"
                                     aria-label="Speech model for a new transcript"
                                 >
                                     <SelectValue placeholder="Choose a model" />
@@ -209,7 +206,6 @@ export function ReviewView({
                             </Select>
                             <Button
                                 variant="outline"
-                                size="sm"
                                 disabled={!next || writing || !againIds.every(saved)}
                                 onClick={transcribeAgain}
                             >
@@ -220,26 +216,26 @@ export function ReviewView({
                             )}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-2 border-t border-gray-200 pt-4">
-                        <Button
-                            variant="outline"
-                            size="sm"
+                    <div className="flex flex-wrap gap-x-5 border-t border-gray-200 pt-4">
+                        <button
+                            type="button"
                             disabled={!hasText}
                             onClick={() => copy(transcriptText(segments, names))}
+                            className="link-action"
                         >
-                            <Copy className="mr-2 size-4" weight="bold" />
                             Copy
-                        </Button>
+                        </button>
                         {exports.map(([label, run]) => (
-                            <Button key={label} variant="outline" size="sm" disabled={!hasText} onClick={run}>
-                                <DownloadSimple className="mr-2 size-4" weight="bold" />
+                            <button key={label} type="button" disabled={!hasText} onClick={run} className="link-action">
                                 {label}
-                            </Button>
+                            </button>
                         ))}
                     </div>
-                </TabsContent>
+                </div>
+            )}
 
-                <TabsContent value="notes" className="space-y-4 pt-3">
+            {tab === 'notes' && (
+                <div className="space-y-4">
                     <div className="grid items-start gap-6 md:grid-cols-[18rem_minmax(0,1fr)]">
                         <div className="space-y-3">
                             {notesModels && (
@@ -269,7 +265,7 @@ export function ReviewView({
                                 {writing ? 'Writing…' : notes ? 'Write again' : 'Write notes'}
                             </Button>
                             {!writing && blocked && (!model || model.supported || ollama) && (
-                                <p className="text-sm text-gray-600">{blocked}</p>
+                                <p className="text-gray-600">{blocked}</p>
                             )}
                             {writing && (
                                 <Button variant="outline" className="w-full" onClick={meeting.stopNotes}>
@@ -277,61 +273,64 @@ export function ReviewView({
                                 </Button>
                             )}
                             {writing && task && (
-                                <p role="status" className="text-sm text-gray-600">
+                                <p role="status" className="text-gray-600">
                                     {task.label}
                                     {task.percent !== null && `: ${task.percent}%`}
                                 </p>
                             )}
                             {!ollama && !chrome && !model?.supported && (
-                                <p className="text-sm text-gray-600">
+                                <p className="text-gray-600">
                                     This model cannot run on this device. Choose another, use Ollama, or type your own
                                     notes.
                                 </p>
                             )}
                         </div>
                         <div className="space-y-3">
-                            <Textarea
+                            <textarea
                                 value={notes}
                                 onChange={(event) => meeting.setNotes(event.target.value)}
                                 readOnly={writing}
                                 aria-label="Meeting notes in Markdown"
                                 placeholder="Notes appear here after you press Write notes. You can also type your own."
-                                className="min-h-96 text-sm leading-relaxed"
+                                className="ruled w-full"
                             />
-                            <div className="flex flex-wrap gap-2">
-                                <Button variant="outline" size="sm" disabled={!notes} onClick={() => copy(notes)}>
-                                    <Copy className="mr-2 size-4" weight="bold" />
+                            <div className="flex flex-wrap gap-x-5">
+                                <button
+                                    type="button"
+                                    disabled={!notes}
+                                    onClick={() => copy(notes)}
+                                    className="link-action"
+                                >
                                     Copy
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
+                                </button>
+                                <button
+                                    type="button"
                                     disabled={!notes}
                                     onClick={() => download(notes, 'meeting-notes.md')}
+                                    className="link-action"
                                 >
-                                    <DownloadSimple className="mr-2 size-4" weight="bold" />
                                     Markdown
-                                </Button>
+                                </button>
                             </div>
                         </div>
                     </div>
-                </TabsContent>
+                </div>
+            )}
 
-                <TabsContent value="map" className="pt-3">
+            {tab === 'map' && (
+                <>
                     {tree.children.length > 0 ? (
                         <MindMap tree={tree} onSelect={showSource} />
                     ) : (
-                        <div className="space-y-3 py-8 text-center">
-                            <p className="text-sm text-gray-600">
-                                The mind map is drawn from your notes. Write them first.
-                            </p>
+                        <div className="flex flex-col items-start gap-3 py-4">
+                            <p className="text-gray-600">The mind map is drawn from your notes. Write them first.</p>
                             <Button variant="outline" onClick={() => setTab('notes')}>
                                 Go to notes
                             </Button>
                         </div>
                     )}
-                </TabsContent>
-            </Tabs>
+                </>
+            )}
         </motion.div>
     );
 }

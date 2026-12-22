@@ -2,21 +2,9 @@
 
 import { Fragment, useState, useRef, useEffect, useCallback } from 'react';
 import { cn } from '@/lib/utils';
-import { EmptyState } from '@/components/shared';
 import { formatWarning } from '../lib/review';
 import type { DataRow, DataCheckerStats } from '../types';
-import {
-    CheckCircle,
-    XCircle,
-    CaretLeft,
-    CaretRight,
-    SkipForward,
-    Pencil,
-    FloppyDisk,
-    ArrowCounterClockwise,
-    Warning,
-    Clock,
-} from '@phosphor-icons/react/dist/ssr';
+import { CheckCircle, XCircle, CaretLeft, CaretRight, Pencil } from '@phosphor-icons/react/dist/ssr';
 
 interface ReviewCardProps {
     currentRow: DataRow | null;
@@ -196,331 +184,206 @@ export function ReviewCard({
     const patternWarning = currentRow ? formatWarning(currentRow.value) : null;
 
     if (!currentRow) {
-        return <EmptyState>All items reviewed</EmptyState>;
+        return <p className="py-6 text-gray-600">All items reviewed</p>;
     }
 
     const isFirst = currentIndex === 0;
     const isLast = currentIndex === stats.total - 1;
-    const alreadyChecked = currentRow.status !== 'unchecked';
+    const slow = (currentRow.timeSpentMs || 0) > 15000;
 
     return (
-        <div ref={cardRef} tabIndex={0} onKeyDown={handleKeyDown} className="outline-none">
-            {/* Counter + Navigation */}
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1 mb-4">
-                <div className="flex items-center gap-2">
-                    <button
-                        onClick={onGoToPrev}
-                        disabled={isFirst}
-                        aria-label="Previous item"
-                        className="flex h-11 w-11 items-center justify-center rounded-full text-gray-500 hover:text-ink hover:bg-washi-deep transition disabled:opacity-30 disabled:cursor-not-allowed"
-                    >
-                        <CaretLeft className="w-5 h-5" weight="bold" />
-                    </button>
-                    <span className="whitespace-nowrap text-sm font-semibold text-gray-600 tabular-nums">
-                        {currentIndex + 1} <span className="text-gray-300 font-normal">of</span> {stats.total}
-                    </span>
-                    <button
-                        onClick={onGoToNext}
-                        disabled={isLast}
-                        aria-label="Next item"
-                        className="flex h-11 w-11 items-center justify-center rounded-full text-gray-500 hover:text-ink hover:bg-washi-deep transition disabled:opacity-30 disabled:cursor-not-allowed"
-                    >
-                        <CaretRight className="w-5 h-5" weight="bold" />
-                    </button>
-                    <div
-                        className={cn(
-                            'ml-2 flex items-center gap-1.5 px-2 py-1 rounded-xl text-xs font-semibold tabular-nums transition-colors',
-                            (currentRow.timeSpentMs || 0) > 15000
-                                ? 'bg-error-50 text-error-600'
-                                : 'bg-gray-100/80 text-gray-500',
-                        )}
-                        title="Time spent on this item"
-                    >
-                        <Clock className="w-3.5 h-3.5" weight="bold" />
-                        {(Math.floor((currentRow.timeSpentMs || 0) / 100) / 10).toFixed(1)}s
-                    </div>
-                </div>
-
+        <div ref={cardRef} tabIndex={0} onKeyDown={handleKeyDown} className="space-y-5 outline-none">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <button
+                    type="button"
+                    onClick={onGoToPrev}
+                    disabled={isFirst}
+                    aria-label="Previous item"
+                    className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-washi-deep disabled:opacity-30"
+                >
+                    <CaretLeft className="size-5" weight="bold" />
+                </button>
+                <span className="font-semibold whitespace-nowrap text-ink tabular-nums">
+                    {currentIndex + 1} of {stats.total}
+                </span>
+                <button
+                    type="button"
+                    onClick={onGoToNext}
+                    disabled={isLast}
+                    aria-label="Next item"
+                    className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-washi-deep disabled:opacity-30"
+                >
+                    <CaretRight className="size-5" weight="bold" />
+                </button>
+                <span className={cn('tabular-nums', slow ? 'font-semibold text-error-600' : 'text-gray-600')}>
+                    {(Math.floor((currentRow.timeSpentMs || 0) / 100) / 10).toFixed(1)}s on this item
+                </span>
                 {stats.unchecked > 0 && (
-                    <button
-                        onClick={onGoToNextUnchecked}
-                        className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-primary-600 hover:text-primary-700 hover:bg-primary-50 rounded-full transition"
-                    >
-                        <SkipForward className="w-3.5 h-3.5" weight="bold" />
+                    <button type="button" onClick={onGoToNextUnchecked} className="link-action">
                         Next unchecked
                     </button>
                 )}
-
                 {canUndo && (
-                    <button
-                        onClick={onUndo}
-                        className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-700 hover:text-ink hover:bg-gray-100 rounded-full transition"
-                        title="Undo (Ctrl+Z)"
-                    >
-                        <ArrowCounterClockwise className="w-3.5 h-3.5" weight="bold" />
+                    <button type="button" onClick={onUndo} className="link-action" title="Undo (Ctrl+Z)">
                         Undo
                     </button>
                 )}
             </div>
 
-            {/* The Big Card */}
-            <div
-                className={cn(
-                    'relative rounded-2xl border-2 transition duration-300 overflow-hidden',
-                    currentRow.status === 'valid' && 'border-success-500/50 bg-success-50/30',
-                    currentRow.status === 'invalid' && 'border-error-500/50 bg-error-50/30',
-                    currentRow.status === 'unchecked' && 'border-gray-200 bg-surface',
-                )}
-            >
-                {/* Status badge (if already checked) */}
-                {alreadyChecked && (
-                    <div
+            {/* The record on its slip, stamped once it has been judged. */}
+            <div className="theme-fixed relative max-w-2xl bg-[#fffdf6] px-5 pt-14 pb-7 text-[#0a1a2a] shadow-lg sm:px-8">
+                {currentRow.status !== 'unchecked' && (
+                    <p
                         className={cn(
-                            'absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold',
-                            currentRow.status === 'valid' && 'bg-success-100 text-success-700',
-                            currentRow.status === 'invalid' && 'bg-error-50 text-error-600',
+                            'absolute top-3 left-4 -rotate-6 rounded-lg border-[3px] border-double border-current px-3 py-0.5 text-xl font-bold',
+                            currentRow.status === 'valid' ? 'text-[#17663a]' : 'text-[#a8261b]',
                         )}
                     >
-                        {currentRow.status === 'valid' ? (
-                            <>
-                                <CheckCircle className="w-3.5 h-3.5" weight="bold" /> Valid
-                            </>
-                        ) : (
-                            <>
-                                <XCircle className="w-3.5 h-3.5" weight="bold" /> Invalid
-                            </>
-                        )}
-                    </div>
+                        {currentRow.status === 'valid' ? 'Valid' : 'Invalid'}
+                    </p>
                 )}
-
-                {/* Data Content */}
-                <div className="px-4 pt-12 pb-6 sm:px-8">
-                    {isEditingValue ? (
-                        <div className="flex flex-col gap-3 animate-in fade-in duration-200">
-                            {draft.map((cell, i) => (
-                                <label key={i} className="flex flex-col gap-1">
-                                    <span
-                                        className={cn(
-                                            'text-xs font-semibold text-gray-500',
-                                            !currentRow.cells && 'sr-only',
-                                        )}
-                                    >
-                                        {currentRow.cells ? headers?.[i] : 'Item value'}
-                                    </span>
-                                    <input
-                                        ref={i === 0 ? editInputRef : undefined}
-                                        type="text"
-                                        value={cell}
-                                        onChange={(e) =>
-                                            setDraft(draft.map((old, j) => (j === i ? e.target.value : old)))
-                                        }
-                                        onKeyDown={handleEditKeyDown}
-                                        className={cn(
-                                            'font-semibold text-ink leading-relaxed bg-surface border-2 border-primary-300 rounded-xl px-4 py-2 outline-none focus:ring-4 focus:ring-primary-100 transition w-full',
-                                            currentRow.cells ? 'text-base' : 'text-2xl md:text-3xl',
-                                        )}
-                                    />
-                                </label>
-                            ))}
-                            <div className="flex gap-2">
-                                <button onClick={handleSaveEdit} className="btn-primary text-sm">
-                                    <FloppyDisk className="w-4 h-4" weight="bold" /> Save changes
-                                </button>
-                                <button onClick={() => setIsEditingValue(false)} className="btn-secondary text-sm">
-                                    Cancel
-                                </button>
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="group relative">
-                            {currentRow.cells ? (
-                                <dl className="grid sm:grid-cols-[minmax(0,12rem)_1fr] gap-x-4 gap-y-2 pr-12">
-                                    {currentRow.cells.map((cell, i) => (
-                                        <Fragment key={i}>
-                                            <dt className="text-sm text-gray-500 wrap-break-word">{headers?.[i]}</dt>
-                                            <dd className="text-lg font-semibold text-ink whitespace-pre-wrap wrap-break-word">
-                                                {cell || <span className="font-normal text-gray-400">Empty</span>}
-                                            </dd>
-                                        </Fragment>
-                                    ))}
-                                </dl>
-                            ) : (
-                                <p className="text-2xl md:text-3xl font-semibold text-ink leading-relaxed wrap-break-word pr-12">
-                                    {currentRow.value}
-                                </p>
-                            )}
-                            <button
-                                onClick={handleStartEditing}
-                                className="absolute top-0 right-0 flex h-11 w-11 items-center justify-center text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-full transition md:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                                title="Edit value"
-                                aria-label="Edit value"
-                            >
-                                <Pencil className="w-5 h-5" weight="bold" />
-                            </button>
-                        </div>
-                    )}
-
-                    {patternWarning && !isEditingValue && (
-                        <div className="mt-4 flex items-center gap-2 px-3 py-2 bg-amber-50 border border-amber-200/50 rounded-lg">
-                            <Warning className="w-4 h-4 text-amber-700 shrink-0" weight="bold" />
-                            <p className="text-xs font-medium text-amber-700">{patternWarning}</p>
-                        </div>
-                    )}
-
-                    {currentRow.comment && !isEditingValue && (
-                        <div className="mt-4 flex items-start gap-2 px-3 py-2 bg-error-50 border border-error-500/30 rounded-lg">
-                            <XCircle className="w-4 h-4 text-error-600 mt-0.5 shrink-0" weight="bold" />
-                            <p className="text-sm text-error-600">{currentRow.comment}</p>
-                        </div>
-                    )}
-                </div>
-
-                {/* Action Area */}
-                <div className="px-4 pb-6 sm:px-8 sm:pb-8">
-                    {!isCommentMode ? (
-                        <div className="flex flex-col gap-3">
-                            {/* BIG Valid Button */}
-                            <button
-                                onClick={handleMarkValid}
-                                className={cn(
-                                    'w-full flex items-center justify-center gap-3 py-5 rounded-full text-lg font-semibold transition duration-200 active:scale-[0.98]',
-                                    'bg-affirm hover:bg-affirm/90 text-white shadow-soft hover:shadow-soft',
-                                    'focus-visible:ring-4 focus-visible:ring-success-500/50',
-                                )}
-                            >
-                                <CheckCircle className="w-6 h-6" weight="bold" />
-                                Valid
-                                <kbd className="ml-2 px-2 py-0.5 bg-affirm/50 rounded text-xs font-mono opacity-70">
-                                    Enter / Space
-                                </kbd>
-                            </button>
-
-                            {/* Invalid Button */}
-                            <button
-                                onClick={() => setIsCommentMode(true)}
-                                className={cn(
-                                    'w-full flex items-center justify-center gap-3 py-4 rounded-full text-base font-semibold transition duration-200 active:scale-[0.98]',
-                                    'bg-surface hover:bg-error-50 text-error-600 border-2 border-error-500/30 hover:border-error-500/50',
-                                    'focus-visible:ring-4 focus-visible:ring-error-500/30',
-                                )}
-                            >
-                                <XCircle className="w-5 h-5" weight="bold" />
-                                Invalid: add comment
-                                <kbd className="ml-1 px-2 py-0.5 bg-error-50 rounded text-xs font-mono">X</kbd>
-                            </button>
-                        </div>
-                    ) : (
-                        /* Comment Mode */
-                        <div className="space-y-3 animate-in slide-in-from-bottom-2 duration-200">
-                            <div className="relative">
-                                <textarea
-                                    ref={commentInputRef}
-                                    value={commentText}
-                                    onChange={(e) => setCommentText(e.target.value)}
-                                    onKeyDown={handleCommentKeyDown}
-                                    aria-label="Comment"
-                                    placeholder="What's wrong with this data? (optional)"
-                                    rows={2}
-                                    className="w-full px-4 py-3 text-sm bg-surface border-2 border-error-500/30 rounded-xl outline-none focus:ring-2 focus:ring-error-500/50 focus:border-error-500/50 transition resize-none placeholder:text-gray-400"
+                {isEditingValue ? (
+                    <div className="flex flex-col gap-3">
+                        {draft.map((cell, i) => (
+                            <label key={i} className="flex flex-col gap-1">
+                                <span className={cn('font-medium', !currentRow.cells && 'sr-only')}>
+                                    {currentRow.cells ? headers?.[i] : 'Item value'}
+                                </span>
+                                <input
+                                    ref={i === 0 ? editInputRef : undefined}
+                                    type="text"
+                                    value={cell}
+                                    onChange={(e) => setDraft(draft.map((old, j) => (j === i ? e.target.value : old)))}
+                                    onKeyDown={handleEditKeyDown}
+                                    className="min-h-11 w-full border-b-[3px] border-[#0a1a2a] bg-[#ffe08a] px-2 text-lg font-semibold"
                                 />
-                            </div>
-
-                            {/* Quick Tags */}
-                            <div className="flex flex-wrap gap-1.5 py-1">
-                                {QUICK_TAGS.map((tag) => (
-                                    <button
-                                        key={tag}
-                                        onClick={() => {
-                                            playErrorSound();
-                                            onMarkInvalid(commentText.trim() ? `${tag}: ${commentText.trim()}` : tag);
-                                        }}
-                                        className="min-h-11 px-3 py-1 text-xs font-semibold bg-surface border border-error-50 text-error-600 hover:bg-danger hover:text-white rounded-full transition"
-                                    >
-                                        + {tag}
-                                    </button>
-                                ))}
-                            </div>
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={handleInvalidSubmit}
-                                    className="flex-1 flex items-center justify-center gap-2 py-4 rounded-full text-base font-semibold bg-danger hover:bg-danger/90 text-white transition duration-200 active:scale-[0.98] shadow-soft"
-                                >
-                                    <XCircle className="w-5 h-5" weight="bold" />
-                                    Mark invalid
-                                    <kbd className="ml-1 px-2 py-0.5 bg-danger/50 rounded text-xs font-mono opacity-70">
-                                        Enter
-                                    </kbd>
-                                </button>
-                                <button
-                                    onClick={() => {
-                                        setIsCommentMode(false);
-                                        setCommentText('');
-                                    }}
-                                    className="btn-secondary text-sm"
-                                >
-                                    Cancel
-                                </button>
-                            </div>
+                            </label>
+                        ))}
+                        <div className="flex gap-4">
+                            <button
+                                type="button"
+                                onClick={handleSaveEdit}
+                                className="min-h-11 rounded-full bg-[#0a1a2a] px-5 font-semibold text-white"
+                            >
+                                Save changes
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setIsEditingValue(false)}
+                                className="min-h-11 font-semibold underline underline-offset-4"
+                            >
+                                Cancel
+                            </button>
                         </div>
-                    )}
-                </div>
+                    </div>
+                ) : (
+                    <>
+                        {currentRow.cells ? (
+                            <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,12rem)_1fr]">
+                                {currentRow.cells.map((cell, i) => (
+                                    <Fragment key={i}>
+                                        <dt className="wrap-break-word text-[#3f4650]">{headers?.[i]}</dt>
+                                        <dd className="text-lg font-semibold wrap-break-word whitespace-pre-wrap">
+                                            {cell || <span className="font-normal text-[#4b5563]">Empty</span>}
+                                        </dd>
+                                    </Fragment>
+                                ))}
+                            </dl>
+                        ) : (
+                            <p className="text-2xl leading-relaxed font-semibold wrap-break-word md:text-3xl">
+                                {currentRow.value}
+                            </p>
+                        )}
+                        <button
+                            type="button"
+                            onClick={handleStartEditing}
+                            className="absolute top-2 right-2 flex size-11 items-center justify-center rounded-full hover:bg-[#f0ead8]"
+                            title="Edit value"
+                            aria-label="Edit value"
+                        >
+                            <Pencil className="size-5" weight="bold" />
+                        </button>
+                    </>
+                )}
+                {patternWarning && !isEditingValue && (
+                    <p className="mt-4 bg-[#ffe08a] px-3 py-2 font-medium">{patternWarning}</p>
+                )}
+                {currentRow.comment && !isEditingValue && (
+                    <p className="mt-4 font-medium text-[#a8261b]">{currentRow.comment}</p>
+                )}
             </div>
 
-            {/* Keyboard shortcuts hint */}
-            {!isCommentMode && (
-                <div className="flex items-center justify-center gap-4 mt-4">
-                    <p className="text-xs text-gray-400 text-center flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-                        <span>
-                            <kbd className="px-1.5 py-0.5 bg-surface border border-gray-200 rounded text-xs font-mono">
-                                Enter/Space/V
-                            </kbd>{' '}
-                            Valid
-                        </span>
-                        <span>
-                            <kbd className="px-1.5 py-0.5 bg-surface border border-gray-200 rounded text-xs font-mono">
-                                X
-                            </kbd>{' '}
-                            Invalid
-                        </span>
-                        <span>
-                            <kbd className="px-1.5 py-0.5 bg-surface border border-gray-200 rounded text-xs font-mono">
-                                Ctrl+Shift+Enter
-                            </kbd>{' '}
-                            Valid all
-                        </span>
-                        <span>
-                            <kbd className="px-1.5 py-0.5 bg-surface border border-gray-200 rounded text-xs font-mono">
-                                E
-                            </kbd>{' '}
-                            Edit
-                        </span>
-                        <span>
-                            <kbd className="px-1.5 py-0.5 bg-surface border border-gray-200 rounded text-xs font-mono">
-                                Ctrl+Z
-                            </kbd>{' '}
-                            Undo
-                        </span>
-                        <span>
-                            <kbd className="px-1.5 py-0.5 bg-surface border border-gray-200 rounded text-xs font-mono">
-                                ←→
-                            </kbd>{' '}
-                            Navigate
-                        </span>
-                    </p>
+            {!isCommentMode ? (
+                <div className="flex max-w-2xl flex-wrap gap-3">
+                    <button type="button" onClick={handleMarkValid} className="btn-primary flex-1 text-lg">
+                        <CheckCircle aria-hidden="true" className="size-5" weight="bold" />
+                        Valid
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setIsCommentMode(true)}
+                        className="btn-secondary flex-1 text-lg text-error-600"
+                    >
+                        <XCircle aria-hidden="true" className="size-5" weight="bold" />
+                        Invalid: add comment
+                    </button>
+                </div>
+            ) : (
+                <div className="max-w-2xl space-y-3">
+                    <textarea
+                        ref={commentInputRef}
+                        value={commentText}
+                        onChange={(e) => setCommentText(e.target.value)}
+                        onKeyDown={handleCommentKeyDown}
+                        aria-label="Comment"
+                        placeholder="What's wrong with this data? (optional)"
+                        rows={2}
+                        className="field w-full resize-none"
+                    />
+                    <div className="flex flex-wrap gap-x-5">
+                        {QUICK_TAGS.map((tag) => (
+                            <button
+                                key={tag}
+                                type="button"
+                                onClick={() => {
+                                    playErrorSound();
+                                    onMarkInvalid(commentText.trim() ? `${tag}: ${commentText.trim()}` : tag);
+                                }}
+                                className="link-action"
+                            >
+                                + {tag}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <button type="button" onClick={handleInvalidSubmit} className="btn-primary">
+                            Mark invalid
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setIsCommentMode(false);
+                                setCommentText('');
+                            }}
+                            className="btn-secondary"
+                        >
+                            Cancel
+                        </button>
+                    </div>
                 </div>
             )}
 
-            {/* Next Up Preview */}
+            {!isCommentMode && (
+                <p className="text-[0.9375rem] text-pretty text-gray-600">
+                    Keys: Enter, Space or V valid · X invalid · Ctrl+Shift+Enter valid all · E edit · Ctrl+Z undo · ← →
+                    move
+                </p>
+            )}
+
             {!isCommentMode && nextRow && (
-                <div className="mt-8 pt-6 border-t border-gray-100 flex flex-col items-center animate-in fade-in slide-in-from-bottom-2 duration-500">
-                    <div className="flex items-center gap-2 mb-2 text-xs font-semibold text-gray-400 ">
-                        <SkipForward className="w-3.5 h-3.5" weight="bold" />
-                        Next up
-                    </div>
-                    <div className="w-full max-w-md px-4 py-3 bg-gray-50/50 border border-gray-200/50 rounded-xl text-center shadow-soft">
-                        <p className="text-sm font-medium text-gray-600 truncate">{nextRow.value}</p>
-                    </div>
-                </div>
+                <p className="truncate text-gray-600">
+                    Next up: <span className="font-medium text-ink">{nextRow.value}</span>
+                </p>
             )}
         </div>
     );

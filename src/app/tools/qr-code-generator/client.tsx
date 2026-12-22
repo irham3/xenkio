@@ -11,48 +11,19 @@ export function QrGeneratorClient() {
     const { config, updateConfig, downloadQr } = useQrGenerator();
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Controls Column */}
-            <div className="min-w-0 space-y-6 lg:col-span-7">
-                <div className="panel p-5 sm:p-6">
-                    <h2 className="text-lg font-semibold mb-6 flex items-center gap-2">
-                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-solid text-white text-sm">
-                            1
-                        </span>
-                        Content
-                    </h2>
-                    <QrGeneratorForm config={config} onChange={updateConfig} />
-                </div>
-
-                <div className="panel p-5 sm:p-6">
-                    <h2 className="text-lg font-semibold mb-6 flex items-center gap-2">
-                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-solid text-white text-sm">
-                            2
-                        </span>
-                        Customization
-                    </h2>
-                    <QrCustomizer config={config} onChange={updateConfig} />
-                </div>
-
-                <div className="panel p-5 sm:p-6">
-                    <h2 className="text-lg font-semibold mb-6 flex items-center gap-2">
-                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-solid text-white text-sm">
-                            3
-                        </span>
-                        Logo (optional)
-                    </h2>
-                    <QrLogoUploader config={config} onChange={updateConfig} />
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+            <div className="min-w-0 min-[54rem]:order-last">
+                <div className="min-[54rem]:sticky min-[54rem]:top-24">
+                    <QrPreview config={config} onDownload={downloadQr} />
                 </div>
             </div>
-
-            {/* Preview Column (Sticky) */}
-            <div className="min-w-0 lg:col-span-5">
-                <div className="lg:sticky lg:top-24">
-                    <div className="panel p-5 sm:p-6">
-                        <h2 className="text-lg font-semibold mb-6">Preview</h2>
-                        <QrPreview config={config} onDownload={downloadQr} />
-                    </div>
-                </div>
+            <div className="min-w-0 space-y-8">
+                <QrGeneratorForm config={config} onChange={updateConfig} />
+                <QrCustomizer config={config} onChange={updateConfig} />
+                <section className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                    <h2 className="text-lg font-semibold text-ink">Logo (optional)</h2>
+                    <QrLogoUploader config={config} onChange={updateConfig} />
+                </section>
             </div>
         </div>
     );

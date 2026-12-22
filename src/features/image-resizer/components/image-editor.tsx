@@ -1,11 +1,11 @@
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { ImageResizerScene } from './image-resizer-scene';
 import Image from 'next/image';
 import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop';
 import { useDropzone } from '@/lib/file-drop';
 import { toast } from 'sonner';
 import 'react-image-crop/dist/ReactCrop.css';
-import { DriveLinkImport } from '@/components/shared';
-import { Button } from '@/components/ui/button';
-import { UploadSimple, X, Crop as CropIcon } from '@phosphor-icons/react/dist/ssr';
+import { Crop as CropIcon } from '@phosphor-icons/react/dist/ssr';
 import { ImageState } from '../types';
 
 interface ImageEditorProps {
@@ -14,7 +14,6 @@ interface ImageEditorProps {
     setCrop: (crop: Crop) => void;
     setCompletedCrop: (crop: PixelCrop) => void;
     onFileSelect: (file: File) => void;
-    onClear: () => void;
     imgRef: React.RefObject<HTMLImageElement | null>;
     isCropping: boolean;
     setIsCropping: (v: boolean) => void;
@@ -27,13 +26,12 @@ export function ImageEditor({
     setCrop,
     setCompletedCrop,
     onFileSelect,
-    onClear,
     imgRef,
     isCropping,
     setIsCropping,
     previewUrl,
 }: ImageEditorProps) {
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (accepted) => {
             if (accepted[0]) onFileSelect(accepted[0]);
             else toast.error('Please choose a JPG, PNG or WebP image');
@@ -45,6 +43,18 @@ export function ImageEditor({
         },
         multiple: false,
         disabled: !!imageState.src,
+    });
+    const replace = useDropzone({
+        onDrop: (accepted) => {
+            if (accepted[0]) onFileSelect(accepted[0]);
+            else toast.error('Please choose a JPG, PNG or WebP image');
+        },
+        accept: {
+            'image/jpeg': ['.jpg', '.jpeg'],
+            'image/png': ['.png'],
+            'image/webp': ['.webp'],
+        },
+        multiple: false,
     });
 
     // ReactCrop reports display pixels; store the crop in the image's natural pixels
@@ -58,58 +68,23 @@ export function ImageEditor({
 
     if (!imageState.src) {
         return (
-            <div className="space-y-4">
-                <div
-                    {...getRootProps()}
-                    className={`dropzone flex min-h-80 cursor-pointer flex-col items-center justify-center p-8 text-center ${isDragActive ? 'border-primary bg-primary-50' : ''}`}
-                >
-                    <UploadSimple className="mb-4 h-8 w-8 text-brand" weight="bold" />
-                    <p className="text-lg font-semibold text-ink mb-1">
-                        {isDragActive ? 'Drop the image here' : 'Upload or drop an image'}
-                    </p>
-                    <p className="text-sm text-gray-600 mb-4">JPG, PNG or WebP</p>
-                    <Button variant="outline" className="pointer-events-none">
-                        Select file
-                    </Button>
-                    <input {...getInputProps()} aria-label="Upload image" />
-                </div>
-                <DriveLinkImport onFile={onFileSelect} />
-            </div>
+            <StartSheet
+                dropzone={dropzone}
+                title="Drop an image to resize"
+                hint="JPG, PNG or WebP. Set the size in pixels, crop first if you like"
+                action="Choose an image"
+                inputLabel="Upload image"
+                scene={<ImageResizerScene />}
+                onFiles={([file]) => onFileSelect(file)}
+                sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+            />
         );
     }
 
     return (
         <div className="space-y-4">
-            {/* Toolbar */}
-            <div className="flex items-center justify-between gap-2">
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={onClear}
-                    className="h-11 text-error-600 hover:text-error-600 hover:bg-error-50"
-                >
-                    <X className="w-4 h-4 mr-2" weight="bold" />
-                    Clear
-                </Button>
-
-                <Button
-                    variant={isCropping ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => {
-                        if (!isCropping && !crop) {
-                            setCrop({ unit: '%', x: 0, y: 0, width: 100, height: 100 });
-                        }
-                        setIsCropping(!isCropping);
-                    }}
-                    className="h-11 gap-2"
-                >
-                    <CropIcon weight="bold" className="w-4 h-4" />
-                    {isCropping ? 'Done' : 'Crop image'}
-                </Button>
-            </div>
-
             {/* Editor Area */}
-            <div className="relative bg-washi-deep rounded-xl overflow-hidden min-h-80 lg:min-h-100 flex items-center justify-center p-4">
+            <div className="relative flex min-h-80 items-center justify-center overflow-hidden">
                 {isCropping ? (
                     <ReactCrop
                         crop={crop}
@@ -160,9 +135,25 @@ export function ImageEditor({
                 )}
             </div>
 
-            <p className="text-center text-xs text-gray-600">
-                Original: {imageState.originalWidth} x {imageState.originalHeight}px
-            </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <button
+                    type="button"
+                    onClick={() => {
+                        if (!isCropping && !crop) {
+                            setCrop({ unit: '%', x: 0, y: 0, width: 100, height: 100 });
+                        }
+                        setIsCropping(!isCropping);
+                    }}
+                    className="btn-secondary"
+                >
+                    <CropIcon weight="bold" className="size-4" aria-hidden="true" />
+                    {isCropping ? 'Done' : 'Crop image'}
+                </button>
+                <AddFiles dropzone={replace} label="Choose another image" />
+                <p className="text-gray-600 tabular-nums">
+                    Original: {imageState.originalWidth} × {imageState.originalHeight} px
+                </p>
+            </div>
         </div>
     );
 }

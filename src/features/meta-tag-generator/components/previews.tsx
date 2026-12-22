@@ -15,7 +15,7 @@ function RemoteImage({ src, alt, isPlayer = false }: { src: string; alt: string;
         return (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-gray-600">
                 <Placeholder className="h-8 w-8" weight="bold" />
-                {failed && <span className="text-xs px-2 text-center">Image could not be loaded</span>}
+                {failed && <span className="px-2 text-center text-[0.9375rem]">Image could not be loaded</span>}
             </div>
         );
     }
@@ -36,9 +36,9 @@ function RemoteImage({ src, alt, isPlayer = false }: { src: string; alt: string;
 function CardText({ domain, title, description }: { domain: string; title: string; description: string }) {
     return (
         <div className="p-3 min-w-0">
-            <p className="text-xs text-gray-600 truncate">{domain}</p>
-            <p className="text-sm font-semibold text-ink truncate mt-0.5">{title}</p>
-            <p className="text-xs text-gray-600 mt-0.5 line-clamp-2 wrap-anywhere">{description}</p>
+            <p className="text-[0.9375rem] text-gray-600 truncate">{domain}</p>
+            <p className="mt-0.5 truncate font-semibold text-ink">{title}</p>
+            <p className="mt-0.5 line-clamp-2 text-[0.9375rem] wrap-anywhere text-gray-600">{description}</p>
         </div>
     );
 }
@@ -50,7 +50,7 @@ function TwitterPreview({ config, domain }: { config: MetaTagConfig; domain: str
 
     if (config.twitterCard === 'app') {
         return (
-            <div className="rounded-xl border border-gray-200 overflow-hidden theme-fixed bg-white flex items-center gap-3 p-3">
+            <div className="theme-fixed flex items-center gap-3 bg-white p-3 shadow-[0_6px_16px_var(--color-shade)]">
                 <div className="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
                     <DeviceMobile className="h-7 w-7 text-gray-600" weight="bold" />
                 </div>
@@ -64,7 +64,7 @@ function TwitterPreview({ config, domain }: { config: MetaTagConfig; domain: str
     return (
         <div
             className={cn(
-                'rounded-xl border border-gray-200 overflow-hidden theme-fixed bg-white',
+                'theme-fixed overflow-hidden bg-white shadow-[0_6px_16px_var(--color-shade)]',
                 isSummary && 'flex items-center',
             )}
         >
@@ -87,20 +87,20 @@ export function Previews({ config }: { config: MetaTagConfig }) {
     const social = resolveSocial(config);
     const pageUrl = social.ogUrl || toAbsoluteUrl(config.canonical);
     const domain = pageUrl ? new URL(pageUrl).hostname : 'example.com';
-    const headingClass = 'text-xs font-semibold text-gray-600 mb-3';
+    const headingClass = 'mb-2 text-ink';
 
     return (
-        <div className="panel p-6 md:p-8 space-y-6">
+        <div className="space-y-5">
             <div>
                 <h3 className={headingClass}>Google Search preview</h3>
-                <div className="p-4 rounded-xl theme-fixed bg-white border border-gray-200">
+                <div className="theme-fixed bg-white p-4 shadow-[0_6px_16px_var(--color-shade)]">
                     <p className="text-blue-700 text-lg font-medium leading-snug truncate">
                         {config.title || 'Page title'}
                     </p>
-                    <p className="text-success-700 text-xs font-mono mt-1 truncate">
+                    <p className="mt-1 truncate font-mono text-[0.9375rem] text-success-700">
                         {toAbsoluteUrl(config.canonical) || 'https://example.com/page'}
                     </p>
-                    <p className="text-gray-600 text-sm mt-1 line-clamp-2 leading-relaxed wrap-anywhere">
+                    <p className="mt-1 line-clamp-2 text-[0.9375rem] leading-relaxed wrap-anywhere text-gray-600">
                         {config.description || 'Page description appears here'}
                     </p>
                 </div>
@@ -108,7 +108,7 @@ export function Previews({ config }: { config: MetaTagConfig }) {
 
             <div>
                 <h3 className={headingClass}>Facebook / LinkedIn preview</h3>
-                <div className="rounded-xl border border-gray-200 overflow-hidden theme-fixed bg-white">
+                <div className="theme-fixed overflow-hidden bg-white shadow-[0_6px_16px_var(--color-shade)]">
                     <div className="relative aspect-[1.91/1] bg-gray-100">
                         <RemoteImage
                             key={social.ogImage}
@@ -129,8 +129,8 @@ export function Previews({ config }: { config: MetaTagConfig }) {
                 <TwitterPreview config={config} domain={domain} />
             </div>
 
-            <p className="text-xs text-gray-600">
-                Previews are approximate. Images load directly from the URL you enter.
+            <p className="text-[0.9375rem] text-gray-600">
+                Previews are approximate. Images load directly from the URL you enter
             </p>
         </div>
     );

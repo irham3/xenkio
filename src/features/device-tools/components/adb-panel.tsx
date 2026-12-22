@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import type { Adb } from '@yume-chan/adb';
-import { Button } from '@/components/ui/button';
+import { Leaf } from '@/components/tools/spread';
 import { save } from '@/lib/batch-download';
 import { connectAdb, deviceInfo, installApk, pullFile, pushFile, runCommand, screenshot } from '../lib/adb';
 import { baseName, connectionError, remoteTarget } from '../lib/parse';
+import { DevicePicture } from './device-picture';
 import { Field, FilePick, inputClass, Status, type Message } from './fields';
 
 /** Old output is dropped past this, so a chatty command cannot fill the page's memory. */
@@ -78,31 +79,47 @@ export function AdbPanel() {
 
     if (!adb) {
         return (
-            <div className="panel space-y-3 p-5 text-sm text-gray-600">
-                <p>
-                    On the device, turn on <strong className="text-ink">USB debugging</strong> in Developer options,
-                    then plug it in with a data cable.
-                </p>
-                <Button type="button" size="lg" disabled={busy !== null} onClick={() => void connect()}>
-                    Connect over ADB
-                </Button>
-                <Status busy={busy} message={message} />
-            </div>
+            <>
+                <Leaf title="Plug in and connect">
+                    <ol className="list-decimal space-y-2 pl-6 text-lg text-ink">
+                        <li>
+                            On the device, turn on <strong>USB debugging</strong> in Developer options
+                        </li>
+                        <li>Plug it in with a data cable, then connect here</li>
+                        <li>Accept the debugging prompt on the device screen</li>
+                    </ol>
+                    <button
+                        type="button"
+                        disabled={busy !== null}
+                        onClick={() => void connect()}
+                        className="btn-primary self-start"
+                    >
+                        Connect over ADB
+                    </button>
+                    <Status busy={busy} message={message} />
+                </Leaf>
+                <Leaf title="What you can do then">
+                    <p className="text-gray-600">
+                        Read device information, run shell commands, install APKs, copy files and take screenshots
+                    </p>
+                    <DevicePicture bootloader={false} />
+                </Leaf>
+            </>
         );
     }
 
     return (
-        <div className="space-y-5">
-            <div className="panel space-y-4 p-5">
-                <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+        <>
+            <Leaf title="Device">
+                <dl className="divide-y divide-dashed divide-gray-300">
                     {info.map(([label, value]) => (
-                        <div key={label} className="flex justify-between gap-3 border-b border-gray-100 pb-1">
+                        <div key={label} className="flex justify-between gap-3 py-2">
                             <dt className="text-gray-600">{label}</dt>
-                            <dd className="break-all text-right font-medium text-ink">{value}</dd>
+                            <dd className="text-right font-medium break-all text-ink">{value}</dd>
                         </div>
                     ))}
                 </dl>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
                     {(
                         [
                             ['Restart', ''],
@@ -110,66 +127,30 @@ export function AdbPanel() {
                             ['Restart to recovery', 'recovery'],
                         ] as const
                     ).map(([label, mode]) => (
-                        <Button
+                        <button
                             key={label}
                             type="button"
-                            variant="outline"
                             disabled={busy !== null}
                             onClick={() => void run('Restarting…', async () => void (await adb.power.reboot(mode)))}
+                            className="link-action"
                         >
                             {label}
-                        </Button>
+                        </button>
                     ))}
-                    <Button
+                    <button
                         type="button"
-                        variant="ghost"
                         onClick={() => {
                             void adb.close();
                             forget();
                         }}
+                        className="link-action"
                     >
                         Disconnect
-                    </Button>
+                    </button>
                 </div>
                 <Status busy={busy} message={message} />
-            </div>
 
-            <form onSubmit={(event) => void submitCommand(event)} className="panel space-y-3 p-5">
-                <Field label="Shell command" hint="Commands run on the device and can delete data there.">
-                    {(id) => (
-                        <input
-                            id={id}
-                            value={command}
-                            onChange={(event) => setCommand(event.target.value)}
-                            placeholder="pm list packages -3"
-                            autoCapitalize="off"
-                            spellCheck={false}
-                            className={`${inputClass} font-mono`}
-                        />
-                    )}
-                </Field>
-                <div className="flex gap-2">
-                    <Button type="submit" disabled={!command.trim() || stop !== null}>
-                        Run
-                    </Button>
-                    {stop && (
-                        <Button type="button" variant="outline" onClick={stop}>
-                            Stop
-                        </Button>
-                    )}
-                </div>
-                {output && (
-                    <pre
-                        aria-label="Command output"
-                        tabIndex={0}
-                        className="max-h-80 overflow-auto rounded-xl border border-gray-200 p-3 font-mono text-xs whitespace-pre-wrap text-ink"
-                    >
-                        {output}
-                    </pre>
-                )}
-            </form>
-
-            <div className="panel space-y-4 p-5">
+                <h3 className="mt-4 text-xl font-semibold text-ink">Files and apps</h3>
                 <FilePick
                     label="Install an APK"
                     accept=".apk"
@@ -181,14 +162,14 @@ export function AdbPanel() {
                         })
                     }
                 />
-                <Field label="Copy to this path on the device" hint="End with a slash to keep the file's name.">
+                <Field label="Copy to this path on the device" hint="End with a slash to keep the file's name">
                     {(id) => (
                         <input
                             id={id}
                             value={pushTo}
                             onChange={(event) => setPushTo(event.target.value)}
                             spellCheck={false}
-                            className={inputClass}
+                            className={`${inputClass} font-mono`}
                         />
                     )}
                 </Field>
@@ -211,26 +192,54 @@ export function AdbPanel() {
                             onChange={(event) => setPullFrom(event.target.value)}
                             placeholder="/sdcard/Download/notes.txt"
                             spellCheck={false}
-                            className={inputClass}
+                            className={`${inputClass} font-mono`}
                         />
                     )}
                 </Field>
-                <Button
+                <button
                     type="button"
-                    variant="outline"
                     disabled={busy !== null || !pullFrom.startsWith('/')}
                     onClick={() =>
                         void run(`Copying ${baseName(pullFrom)}…`, async () => {
                             save(await pullFile(adb, pullFrom), baseName(pullFrom));
                         })
                     }
+                    className="btn-secondary self-start"
                 >
                     Save to this computer
-                </Button>
-            </div>
+                </button>
+            </Leaf>
 
-            <div className="panel space-y-3 p-5">
-                <Button
+            <Leaf title="Shell">
+                <form onSubmit={(event) => void submitCommand(event)} className="space-y-3">
+                    <Field label="Shell command" hint="Commands run on the device and can delete data there">
+                        {(id) => (
+                            <input
+                                id={id}
+                                value={command}
+                                onChange={(event) => setCommand(event.target.value)}
+                                placeholder="pm list packages -3"
+                                autoCapitalize="off"
+                                spellCheck={false}
+                                className={`${inputClass} font-mono`}
+                            />
+                        )}
+                    </Field>
+                    <div className="flex gap-3">
+                        <button type="submit" disabled={!command.trim() || stop !== null} className="btn-primary">
+                            Run
+                        </button>
+                        {stop && (
+                            <button type="button" onClick={stop} className="btn-secondary">
+                                Stop
+                            </button>
+                        )}
+                    </div>
+                </form>
+                <pre aria-label="Command output" tabIndex={0} className="ruled whitespace-pre-wrap">
+                    {output}
+                </pre>
+                <button
                     type="button"
                     disabled={busy !== null}
                     onClick={() =>
@@ -242,9 +251,10 @@ export function AdbPanel() {
                             setShot({ blob, url: URL.createObjectURL(blob), width, height });
                         })
                     }
+                    className="btn-secondary self-start"
                 >
                     Take a screenshot
-                </Button>
+                </button>
                 {shot && (
                     <div className="space-y-2">
                         <Image
@@ -253,14 +263,14 @@ export function AdbPanel() {
                             height={shot.height}
                             unoptimized
                             alt="Screenshot of the connected device"
-                            className="h-auto max-h-[32rem] w-auto"
+                            className="h-auto max-h-[32rem] w-auto shadow-md"
                         />
-                        <Button type="button" variant="outline" onClick={() => save(shot.blob, 'screenshot.png')}>
+                        <button type="button" onClick={() => save(shot.blob, 'screenshot.png')} className="link-action">
                             Save PNG
-                        </Button>
+                        </button>
                     </div>
                 )}
-            </div>
-        </div>
+            </Leaf>
+        </>
     );
 }

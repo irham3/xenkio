@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, DownloadSimple, FileArrowUp } from '@phosphor-icons/react/dist/ssr';
+import { Check, Copy, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
+import { ErrorSlip, Leaf, Spread } from '@/components/tools/spread';
 import { toSrt, toVtt } from '@/features/speech-to-text/lib/subtitles';
 import { parseSubtitles, type Cue } from '@/features/subtitle-burn-in/lib/cues';
 import { useClipboard } from '@/hooks/use-clipboard';
@@ -33,9 +34,9 @@ function LanguageSelect({
     onChange: (language: Language) => void;
 }) {
     return (
-        <label className="text-sm text-gray-600">
-            {label}{' '}
-            <select value={value} onChange={(e) => onChange(e.target.value as Language)} className="field ml-1 text-sm">
+        <label className="flex min-h-11 items-center gap-2 text-ink">
+            {label}
+            <select value={value} onChange={(e) => onChange(e.target.value as Language)} className="field w-auto">
                 {languages.map(([code, name]) => (
                     <option key={code} value={code}>
                         {name}
@@ -127,110 +128,53 @@ export function Translator() {
     };
 
     const extension = source.subtitles?.format ?? 'txt';
+    const empty = text.trim() === '';
 
     return (
-        <div className="w-full space-y-4">
-            <div className="flex flex-wrap items-center gap-4">
-                <LanguageSelect
-                    label="From"
-                    value={from}
-                    onChange={(language) => {
-                        reset();
-                        if (language === to) setTo(from);
-                        setFrom(language);
-                    }}
-                />
-                <LanguageSelect
-                    label="To"
-                    value={to}
-                    onChange={(language) => {
-                        reset();
-                        if (language === from) setFrom(to);
-                        setTo(language);
-                    }}
-                />
-                <button
-                    type="button"
-                    onClick={() => {
-                        reset();
-                        setFrom(to);
-                        setTo(from);
-                    }}
-                    className="btn-secondary"
-                >
-                    Swap
-                </button>
-            </div>
-
-            {model && (
+        <Spread
+            toolbar={
                 <>
-                    <label className="block text-sm text-gray-600">
-                        Model{' '}
-                        <select
-                            value={model.downloadId}
-                            onChange={(e) => {
-                                reset();
-                                setModelId(e.target.value);
-                            }}
-                            className="field ml-1 text-sm"
-                        >
-                            {models.map((entry) => (
-                                <option key={entry.downloadId} value={entry.downloadId}>
-                                    {entry.label} ({Math.round(modelSize(entry) / 1e6)} MB)
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <p className="text-sm text-gray-600">
-                        By {model.author}, licence {model.licence}:{' '}
-                        <a href={model.source} target="_blank" rel="noreferrer" className="text-brand underline">
-                            model and licence
-                        </a>
-                        . Converted to ONNX by Xenova.
-                    </p>
-                    <DownloadRows ids={[model.downloadId]} compact />
-                </>
-            )}
-
-            <textarea
-                value={text}
-                // Captions are edited in their own file: a typed change would lose which line is which.
-                readOnly={source.subtitles !== null}
-                onChange={(e) => {
-                    reset();
-                    setText(e.target.value);
-                }}
-                aria-label="Text to translate"
-                placeholder="Type or paste, or open a .txt, .docx, .srt or .vtt file"
-                rows={8}
-                className="field w-full text-sm"
-            />
-
-            <div className="flex flex-wrap gap-3">
-                <button type="button" onClick={run} disabled={busy || text.trim() === ''} className="btn-primary">
-                    Translate
-                </button>
-                {busy && (
-                    <button type="button" onClick={reset} className="btn-secondary">
-                        Stop
-                    </button>
-                )}
-                <button type="button" onClick={() => input.current?.click()} className="btn-secondary">
-                    <FileArrowUp weight="bold" /> Open a file
-                </button>
-                {text && (
+                    <LanguageSelect
+                        label="From"
+                        value={from}
+                        onChange={(language) => {
+                            reset();
+                            if (language === to) setTo(from);
+                            setFrom(language);
+                        }}
+                    />
                     <button
                         type="button"
                         onClick={() => {
                             reset();
-                            setSource(TYPED);
-                            setText('');
+                            setFrom(to);
+                            setTo(from);
                         }}
-                        className="btn-secondary"
+                        className="link-action"
                     >
-                        Clear
+                        Swap
                     </button>
-                )}
+                    <LanguageSelect
+                        label="To"
+                        value={to}
+                        onChange={(language) => {
+                            reset();
+                            if (language === from) setFrom(to);
+                            setTo(language);
+                        }}
+                    />
+                </>
+            }
+        >
+            <Leaf
+                title={LANGUAGES[from]}
+                htmlFor="translator-text"
+                actions={
+                    <button type="button" onClick={() => input.current?.click()} className="link-action">
+                        Open a file
+                    </button>
+                }
+            >
                 <input
                     ref={input}
                     type="file"
@@ -243,46 +187,110 @@ export function Translator() {
                         e.target.value = '';
                     }}
                 />
-            </div>
-
-            {progress && (
-                <p role="status" className="text-sm text-gray-600">
-                    {progress.done === 0
-                        ? 'Loading the model…'
-                        : `Translated ${progress.done} of ${progress.total} text segments…`}
-                </p>
-            )}
-            {error && (
-                <p role="alert" className="text-sm text-error-600">
-                    {error}
-                </p>
-            )}
-
-            {result !== null && (
-                <>
+                <textarea
+                    id="translator-text"
+                    value={text}
+                    // Captions are edited in their own file: a typed change would lose which line is which.
+                    readOnly={source.subtitles !== null}
+                    onChange={(e) => {
+                        reset();
+                        setText(e.target.value);
+                    }}
+                    aria-label="Text to translate"
+                    placeholder="Type or paste, or open a .txt, .docx, .srt or .vtt file"
+                    className="ruled font-sans! text-lg!"
+                />
+                <div className="flex flex-wrap items-center gap-3">
+                    <button type="button" onClick={run} disabled={busy || empty || !model} className="btn-primary">
+                        Translate
+                    </button>
+                    {busy && (
+                        <button type="button" onClick={reset} className="btn-secondary">
+                            Stop
+                        </button>
+                    )}
+                </div>
+                {model && (
+                    <>
+                        <label className="flex flex-col gap-1 font-medium text-ink">
+                            Model
+                            <select
+                                value={model.downloadId}
+                                onChange={(e) => {
+                                    reset();
+                                    setModelId(e.target.value);
+                                }}
+                                className="field w-full"
+                            >
+                                {models.map((entry) => (
+                                    <option key={entry.downloadId} value={entry.downloadId}>
+                                        {entry.label} ({Math.round(modelSize(entry) / 1e6)} MB)
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <DownloadRows ids={[model.downloadId]} compact />
+                        <p className="text-[0.9375rem] text-gray-600">
+                            By {model.author}, licence {model.licence}:{' '}
+                            <a href={model.source} target="_blank" rel="noreferrer" className="link-action">
+                                model and licence
+                            </a>
+                            . Converted to ONNX by Xenova.
+                        </p>
+                    </>
+                )}
+            </Leaf>
+            <Leaf
+                title={LANGUAGES[to]}
+                actions={
+                    result !== null && (
+                        <>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    save(
+                                        new Blob([result], { type: 'text/plain' }),
+                                        `${source.name}.${to}.${extension}`,
+                                    )
+                                }
+                                className="btn-secondary px-4"
+                            >
+                                <DownloadSimple aria-hidden="true" weight="bold" className="size-4" />
+                                Download .{extension}
+                            </button>
+                            <button type="button" onClick={() => void copy(result)} className="btn-primary px-4">
+                                {isCopied ? <Check weight="bold" /> : <Copy weight="bold" />}
+                                {isCopied ? 'Copied' : 'Copy'}
+                            </button>
+                        </>
+                    )
+                }
+            >
+                {progress && (
+                    <p role="status" className="text-gray-600">
+                        {progress.done === 0
+                            ? 'Loading the model…'
+                            : `Translated ${progress.done} of ${progress.total} text segments…`}
+                    </p>
+                )}
+                {error && <ErrorSlip>{error}</ErrorSlip>}
+                {result !== null ? (
                     <pre
                         aria-label="Translation"
-                        className="max-h-96 overflow-auto rounded-xl border border-gray-200 bg-gray-50 p-4 font-sans text-sm whitespace-pre-wrap text-ink"
+                        tabIndex={0}
+                        className="ruled font-sans! text-lg! whitespace-pre-wrap"
                     >
                         {result}
                     </pre>
-                    <div className="flex flex-wrap gap-3">
-                        <button type="button" onClick={() => void copy(result)} className="btn-primary">
-                            {isCopied ? <Check weight="bold" /> : <Copy weight="bold" />}
-                            {isCopied ? 'Copied' : 'Copy'}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() =>
-                                save(new Blob([result], { type: 'text/plain' }), `${source.name}.${to}.${extension}`)
-                            }
-                            className="btn-secondary"
-                        >
-                            <DownloadSimple weight="bold" /> Download .{extension}
-                        </button>
-                    </div>
-                </>
-            )}
-        </div>
+                ) : (
+                    !progress &&
+                    !error && (
+                        <p className="text-gray-600">
+                            The translation appears here. It is made on this device, after the model is downloaded once
+                        </p>
+                    )
+                )}
+            </Leaf>
+        </Spread>
     );
 }

@@ -4,9 +4,6 @@ import { useInvoiceGenerator } from '../hooks/use-invoice-generator';
 import { InvoiceForm } from './invoice-form';
 import { InvoicePreview } from './invoice-preview';
 import { generateInvoicePDF } from '../lib/pdf-generator';
-import { Button } from '@/components/ui/button';
-import { DownloadSimple, ArrowCounterClockwise, Eye, CaretDown } from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useLeaveGuard } from '@/lib/leave-guard';
@@ -54,54 +51,30 @@ export function InvoiceGenerator() {
     };
 
     return (
-        <div className="w-full">
-            {/* Action Bar - Sticky */}
-            <div className="panel z-30 mb-4 p-4 sm:sticky sm:top-20">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 className="text-lg font-semibold text-ink">Create your invoice</h2>
-                        <p className="text-sm text-gray-600">Your draft is saved in this browser</p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        {/* Mobile Preview Toggle */}
-                        <button
-                            onClick={() => setShowMobilePreview(!showMobilePreview)}
-                            aria-expanded={showMobilePreview}
-                            className="btn-secondary cursor-pointer text-sm lg:hidden"
-                        >
-                            <Eye className="w-4 h-4" weight="bold" />
-                            Preview
-                            <CaretDown
-                                className={cn('w-4 h-4 transition-transform', showMobilePreview && 'rotate-180')}
-                                weight="bold"
-                            />
-                        </button>
-                        <Button onClick={handleDownloadPDF} disabled={isGenerating}>
-                            <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
-                            {isGenerating ? 'Generating...' : 'Download PDF'}
-                        </Button>
-                        <Button onClick={handleReset} variant="outline">
-                            <ArrowCounterClockwise className="w-4 h-4 mr-2" weight="bold" />
-                            Reset
-                        </Button>
-                    </div>
+        <div className="-m-4 sm:-m-7">
+            <div className="spread-bar justify-between">
+                <p className="text-gray-600">Changes are saved in this browser</p>
+                <div className="flex flex-wrap items-center gap-x-4">
+                    <button
+                        type="button"
+                        data-idle=""
+                        onClick={() => setShowMobilePreview(!showMobilePreview)}
+                        aria-expanded={showMobilePreview}
+                        className="link-action min-[54rem]:hidden"
+                    >
+                        {showMobilePreview ? 'Hide preview' : 'Show preview'}
+                    </button>
+                    <button type="button" onClick={handleReset} className="link-action">
+                        Reset
+                    </button>
+                    <button type="button" onClick={handleDownloadPDF} disabled={isGenerating} className="btn-primary">
+                        {isGenerating ? 'Generating...' : 'Download PDF'}
+                    </button>
                 </div>
             </div>
 
-            {/* Mobile Preview - Collapsible */}
-            {showMobilePreview && (
-                <div className="mb-4 rounded-2xl border border-gray-200 bg-washi-deep p-3 lg:hidden">
-                    <h2 className="mb-3 font-semibold text-ink">Live preview</h2>
-                    <div className="overflow-auto max-h-[60vh]">
-                        <InvoicePreview invoiceData={invoiceData} totals={totals} activeColors={activeColors} />
-                    </div>
-                </div>
-            )}
-
-            {/* Main Layout */}
-            <div className="grid gap-4 lg:grid-cols-5">
-                {/* Form Section - 3 columns */}
-                <div className="min-w-0 space-y-4 lg:col-span-3">
+            <div className="grid min-[54rem]:grid-cols-2">
+                <div className="min-w-0 px-4 py-5 sm:px-7">
                     <InvoiceForm
                         invoiceData={invoiceData}
                         setInvoiceNumber={setInvoiceNumber}
@@ -119,40 +92,24 @@ export function InvoiceGenerator() {
                     />
                 </div>
 
-                {/* Preview Section - 2 columns - Desktop only */}
-                <div className="hidden lg:block lg:col-span-2">
-                    <div className="sticky top-40">
-                        <div className="panel overflow-hidden">
-                            <div className="border-b border-gray-200 p-4">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <h2 className="font-semibold text-ink">Live preview</h2>
-                                        <p className="text-xs text-gray-600 mt-0.5">
-                                            The PDF uses a simpler layout with the same details
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="overflow-auto bg-washi-deep p-4 max-h-[calc(100vh-220px)]">
-                                <div className="transform scale-[0.85] origin-top">
-                                    <InvoicePreview
-                                        invoiceData={invoiceData}
-                                        totals={totals}
-                                        activeColors={activeColors}
-                                    />
-                                </div>
-                            </div>
+                <div
+                    className={
+                        showMobilePreview
+                            ? 'paper-grid order-first min-w-0 p-3 min-[54rem]:order-none min-[54rem]:p-5'
+                            : 'paper-grid hidden min-w-0 p-5 min-[54rem]:block'
+                    }
+                >
+                    <div className="space-y-3 min-[54rem]:sticky min-[54rem]:top-24">
+                        <div className="max-h-[70vh] overflow-auto shadow-[0_10px_28px_var(--color-shade)] min-[54rem]:max-h-[calc(100vh-10rem)]">
+                            <InvoicePreview invoiceData={invoiceData} totals={totals} activeColors={activeColors} />
                         </div>
+                        <p className="text-gray-600">
+                            The PDF uses a simpler layout with the same details. Latin text stays searchable, while
+                            other scripts are added as images
+                        </p>
                     </div>
                 </div>
             </div>
-
-            <section className="mt-12 space-y-3 border-t border-dashed border-gray-300 pt-8">
-                <h2 className="text-xl font-semibold tracking-tight text-ink">Text in the PDF</h2>
-                <p className="text-sm text-gray-600">
-                    Latin text stays searchable, while other scripts are added as images.
-                </p>
-            </section>
         </div>
     );
 }

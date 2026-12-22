@@ -102,7 +102,9 @@ export function useHtmlViewer() {
     useEffect(() => {
         if (!loaded) return;
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            // The untouched sample is not the visitor's work, so it is not kept as a draft.
+            if (state === DEFAULT_STATE) localStorage.removeItem(STORAGE_KEY);
+            else localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch {
             // Storage full or blocked: editing keeps working without persistence.
         }

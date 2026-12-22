@@ -1,10 +1,15 @@
 'use client';
 
+import { Choices } from '@/components/tools/spread';
 import { DataTableEditor } from './data-table-editor';
-import { InputModeToggle } from './input-mode-toggle';
 import { PasteInput } from './paste-input';
 import type { HypothesisTestState } from '../hooks/use-hypothesis-test';
 import type { SetField, useTestForm } from '../hooks/use-test-form';
+
+const MODES = [
+    { value: 'form', label: 'Type in a table' },
+    { value: 'paste', label: 'Paste text' },
+] as const;
 
 interface DataInputPanelProps {
     state: HypothesisTestState;
@@ -17,10 +22,16 @@ export function DataInputPanel({ state, setField, form }: DataInputPanelProps) {
         form;
 
     return (
-        <div className="panel p-5 space-y-4">
-            <div className="flex items-center justify-between">
-                <h2 className="font-semibold text-ink">Input data</h2>
-                <InputModeToggle mode={inputMode} onModeChange={handleModeSwitch} />
+        <section className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-6">
+                <h2 className="text-xl font-semibold text-ink">Input data</h2>
+                <Choices
+                    legend="How to enter data"
+                    name="data-mode"
+                    value={inputMode}
+                    options={MODES}
+                    onChange={handleModeSwitch}
+                />
             </div>
 
             {inputMode === 'form' ? (
@@ -35,6 +46,6 @@ export function DataInputPanel({ state, setField, form }: DataInputPanelProps) {
             ) : (
                 <PasteInput state={state} setField={setField} />
             )}
-        </div>
+        </section>
     );
 }

@@ -25,7 +25,7 @@ export const DiffHighlight = ({ sVal, tVal }: { sVal: string; tVal: string }) =>
         <span className="inline-flex flex-wrap">
             <span>{prefix}</span>
             {middle && (
-                <span className="bg-error-500/30 text-red-900 border-b-2 border-error-500 rounded-sm">{middle}</span>
+                <span className="bg-error-500/30 text-ink border-b-2 border-error-500 rounded-sm">{middle}</span>
             )}
             <span>{suffix}</span>
         </span>

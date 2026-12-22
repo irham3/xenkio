@@ -1,111 +1,120 @@
 'use client';
 
 import { useState } from 'react';
-import { ChartBar, X, Check } from '@phosphor-icons/react/dist/ssr';
+import { Leaf, Spread } from '@/components/tools/spread';
 import { FileImport, useFileImport } from '@/features/data-verifier/components/file-import';
+import { cn } from '@/lib/utils';
 import type { NumberFormat } from '../types';
 
-// ─── Paste Zone ────────────────────────────────────────────
-export function PasteZone({
-    text,
-    onTextChange,
-    numberFormat,
-    onNumberFormatChange,
-    onSubmit,
-}: {
+interface PasteZoneProps {
     text: string;
     onTextChange: (text: string) => void;
     numberFormat: NumberFormat;
     onNumberFormatChange: (format: NumberFormat) => void;
     onSubmit: () => void;
-}): React.ReactElement {
+}
+
+const EXAMPLE = [
+    { month: 'January', visits: 420 },
+    { month: 'February', visits: 610 },
+    { month: 'March', visits: 540 },
+    { month: 'April', visits: 880 },
+];
+const EXAMPLE_TEXT = ['Month\tVisits', ...EXAMPLE.map((row) => `${row.month}\t${row.visits}`)].join('\n');
+const TALLEST = Math.max(...EXAMPLE.map((row) => row.visits));
+
+export function PasteZone({ text, onTextChange, numberFormat, onNumberFormatChange, onSubmit }: PasteZoneProps) {
     const [dragOver, setDragOver] = useState(false);
     const fileImport = useFileImport(onTextChange);
-
-    const handleDrop = (e: React.DragEvent) => {
-        e.preventDefault();
-        setDragOver(false);
-        const file = e.dataTransfer.files[0];
-        if (file) void fileImport.importFile(file);
-    };
+    const lines = text.split(/\r\n|\r|\n/).filter((line) => line.trim()).length;
 
     return (
         <div
-            className={`dropzone relative ${dragOver ? 'border-primary bg-primary-50' : ''}`}
-            onDragOver={(e) => {
-                e.preventDefault();
+            onDragOver={(event) => {
+                event.preventDefault();
                 setDragOver(true);
             }}
             onDragLeave={() => setDragOver(false)}
-            onDrop={handleDrop}
+            onDrop={(event) => {
+                event.preventDefault();
+                setDragOver(false);
+                const file = event.dataTransfer.files[0];
+                if (file) void fileImport.importFile(file);
+            }}
         >
-            <div className="flex flex-col items-center justify-center py-12 px-6">
-                <h2 className="text-lg font-semibold text-ink mb-1">Paste or upload your data</h2>
-                <p className="text-sm text-gray-600 mb-6 text-center max-w-md">
-                    Paste from Excel or Google Sheets, or upload a CSV or Excel file
-                </p>
-
-                <div className="w-full max-w-3xl space-y-4">
-                    <div className="relative group">
-                        <textarea
-                            aria-label="Table data"
-                            value={text}
-                            onChange={(e) => onTextChange(e.target.value)}
-                            placeholder="Columns separated by tabs or commas"
-                            className="field h-48 p-4 text-sm placeholder:text-gray-400 resize-none font-mono"
-                            spellCheck={false}
-                        />
-                        {text && (
-                            <button
-                                onClick={() => onTextChange('')}
-                                aria-label="Clear all"
-                                className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center text-gray-500 hover:text-error-600 hover:bg-error-50 rounded-xl transition-colors"
-                                title="Clear all"
+            <Spread>
+                <Leaf
+                    title="Paste your table"
+                    htmlFor="table-data"
+                    className={cn('transition-colors', dragOver && 'bg-primary-50')}
+                    foot={lines > 0 ? `${lines.toLocaleString()} ${lines === 1 ? 'line' : 'lines'}` : null}
+                >
+                    <textarea
+                        id="table-data"
+                        value={text}
+                        onChange={(event) => onTextChange(event.target.value)}
+                        placeholder="Copy cells from Excel or Google Sheets, or drop a CSV or Excel file here"
+                        spellCheck={false}
+                        className="ruled"
+                    />
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                        <FileImport controller={fileImport} />
+                        <label className="flex items-center gap-2 text-ink">
+                            Numbers look like
+                            <select
+                                value={numberFormat}
+                                onChange={(event) =>
+                                    onNumberFormatChange(
+                                        event.target.value === '.' ? '.' : event.target.value === ',' ? ',' : 'auto',
+                                    )
+                                }
+                                className="field w-auto"
                             >
-                                <X className="w-4 h-4" weight="bold" />
-                            </button>
-                        )}
+                                <option value="auto">Detect</option>
+                                <option value=".">1,234.56</option>
+                                <option value=",">1.234,56</option>
+                            </select>
+                        </label>
                     </div>
+                    <button
+                        type="button"
+                        onClick={onSubmit}
+                        disabled={!text.trim()}
+                        className="btn-primary self-start max-sm:w-full"
+                    >
+                        Draw the charts
+                    </button>
+                </Leaf>
 
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div className="flex flex-wrap items-center gap-3">
-                            <FileImport controller={fileImport} />
-                            <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600">
-                                Number format
-                                <select
-                                    value={numberFormat}
-                                    onChange={(e) =>
-                                        onNumberFormatChange(
-                                            e.target.value === '.' ? '.' : e.target.value === ',' ? ',' : 'auto',
-                                        )
-                                    }
-                                    className="field w-auto py-1 text-xs"
-                                >
-                                    <option value="auto">Detect automatically</option>
-                                    <option value=".">1,234.56</option>
-                                    <option value=",">1.234,56</option>
-                                </select>
-                            </label>
-                        </div>
-
-                        <button
-                            onClick={onSubmit}
-                            disabled={!text.trim()}
-                            className="w-full sm:w-auto flex min-h-11 items-center justify-center gap-2 btn-primary text-sm"
+                <Leaf title="Charts and totals">
+                    <div className="flex flex-1 flex-col items-start justify-center gap-4 py-4">
+                        <p className="text-gray-600">For example, four rows become this</p>
+                        <div
+                            aria-hidden="true"
+                            className="theme-fixed w-full max-w-md rotate-[0.6deg] bg-white p-5 text-[#0a1a2a] shadow-[0_8px_18px_var(--color-shade)]"
                         >
-                            <ChartBar className="w-4 h-4" weight="bold" />
-                            Analyze and visualize data
+                            <p className="font-semibold">Visits by month</p>
+                            <div className="mt-3 flex h-40 items-end gap-3">
+                                {EXAMPLE.map((row) => (
+                                    <div key={row.month} className="flex h-full min-w-0 flex-1 flex-col justify-end">
+                                        <span className="text-center font-mono text-[0.9375rem]">{row.visits}</span>
+                                        <span
+                                            className="bg-[#0272ad]"
+                                            style={{ height: `${(row.visits / TALLEST) * 72}%` }}
+                                        />
+                                        <span className="mt-1.5 text-center text-[0.9375rem]">
+                                            {row.month.slice(0, 3)}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <button type="button" onClick={() => onTextChange(EXAMPLE_TEXT)} className="link-action">
+                            Try this example
                         </button>
                     </div>
-                </div>
-
-                {text.length > 0 && (
-                    <p className="mt-4 text-xs text-gray-400 flex items-center gap-1">
-                        <Check className="w-3 h-3 text-success-600" weight="bold" />
-                        {text.split(/\r\n|\r|\n/).filter((l) => l.trim()).length} lines in editor
-                    </p>
-                )}
-            </div>
+                </Leaf>
+            </Spread>
         </div>
     );
 }

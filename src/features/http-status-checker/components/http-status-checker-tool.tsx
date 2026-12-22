@@ -1,62 +1,18 @@
 'use client';
 
 import { useMemo, useRef, useState, KeyboardEvent } from 'react';
-import {
-    MagnifyingGlass,
-    Warning,
-    Clock,
-    Globe,
-    FileText,
-    ArrowsClockwise,
-    ArrowSquareOut,
-    Copy,
-    Check,
-} from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Choices, ErrorSlip } from '@/components/tools/spread';
 import { useHttpStatusChecker } from '../hooks/use-http-status-checker';
 import type { CheckMethod, StatusCheckResult } from '../types';
 
-const STATUS_CLASS_STYLES: Record<
-    StatusCheckResult['statusClass'],
-    { bg: string; border: string; text: string; badge: string; label: string }
-> = {
-    '1xx': {
-        bg: 'bg-primary-50',
-        border: 'border-primary-200',
-        text: 'text-primary-800',
-        badge: 'bg-primary-100 text-primary-800',
-        label: 'Informational',
-    },
-    '2xx': {
-        bg: 'bg-success-50',
-        border: 'border-success-100',
-        text: 'text-success-700',
-        badge: 'bg-success-100 text-success-700',
-        label: 'Success',
-    },
-    '3xx': {
-        bg: 'bg-amber-50',
-        border: 'border-amber-200',
-        text: 'text-amber-700',
-        badge: 'bg-amber-100 text-amber-700',
-        label: 'Redirection',
-    },
-    '4xx': {
-        bg: 'bg-error-50',
-        border: 'border-red-200',
-        text: 'text-error-600',
-        badge: 'bg-red-100 text-error-600',
-        label: 'Client error',
-    },
-    '5xx': {
-        bg: 'bg-washi-deep',
-        border: 'border-gray-300',
-        text: 'text-ink',
-        badge: 'bg-gray-200 text-ink',
-        label: 'Server error',
-    },
+/** The ink each family of status codes is stamped in. */
+const STATUS_CLASSES: Record<StatusCheckResult['statusClass'], { ink: string; label: string; meaning: string }> = {
+    '1xx': { ink: 'text-[#0b4a6f]', label: 'Informational', meaning: 'Wait, the server is still working' },
+    '2xx': { ink: 'text-[#17663a]', label: 'Success', meaning: 'The page was returned' },
+    '3xx': { ink: 'text-[#8a4b08]', label: 'Redirection', meaning: 'It moved, follow the new address' },
+    '4xx': { ink: 'text-[#a8261b]', label: 'Client error', meaning: 'The request was wrong or not allowed' },
+    '5xx': { ink: 'text-[#5b2333]', label: 'Server error', meaning: 'The server failed to answer' },
 };
 
 const QUICK_EXAMPLES = ['https://example.com', 'http://github.com', 'https://example.com/missing-page'];
@@ -86,7 +42,7 @@ export function HttpStatusCheckerTool() {
     const inputRef = useRef<HTMLInputElement>(null);
 
     const result = state.result;
-    const styles = result ? STATUS_CLASS_STYLES[result.statusClass] : null;
+    const status = result ? STATUS_CLASSES[result.statusClass] : null;
     const headersText = useMemo(() => formatHeaders(result?.headers ?? []), [result?.headers]);
 
     const handleCheck = () => {
@@ -129,317 +85,203 @@ export function HttpStatusCheckerTool() {
     const hasError = state.status === 'error';
 
     return (
-        <div className="space-y-6">
-            <div className="panel overflow-hidden">
-                <div className="p-6 md:p-8 space-y-5">
-                    <div className="space-y-2">
-                        <label htmlFor="status-url" className="text-sm font-semibold text-gray-700">
-                            URL to check
-                        </label>
-                        <div className="relative flex flex-col sm:flex-row gap-3">
-                            <div className="relative flex-1">
-                                <Globe
-                                    className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"
-                                    weight="bold"
-                                />
-                                <input
-                                    id="status-url"
-                                    ref={inputRef}
-                                    type="text"
-                                    value={inputValue}
-                                    onChange={(e) => setInputValue(e.target.value)}
-                                    onKeyDown={handleKeyDown}
-                                    placeholder="e.g. https://example.com"
-                                    autoComplete="off"
-                                    spellCheck={false}
-                                    className="field w-full pl-10 pr-4 text-sm font-mono"
-                                />
-                            </div>
-                            <Button
-                                onClick={handleCheck}
-                                disabled={isLoading || !inputValue.trim()}
-                                className="gap-2 px-6 bg-solid hover:bg-solid-hover text-white shrink-0"
-                            >
-                                {isLoading ? (
-                                    <span className="flex items-center gap-2">
-                                        <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                                        Checking...
-                                    </span>
-                                ) : (
-                                    <>
-                                        <MagnifyingGlass className="w-4 h-4" weight="bold" />
-                                        Check
-                                    </>
-                                )}
-                            </Button>
-                        </div>
-                    </div>
-
-                    <fieldset className="space-y-2">
-                        <legend className="text-sm font-semibold text-gray-700 mb-2">Check method</legend>
-                        <div className="flex flex-wrap gap-2">
-                            {(['server', 'browser'] as const).map((option) => (
-                                <button
-                                    key={option}
-                                    type="button"
-                                    onClick={() => setMethod(option)}
-                                    aria-pressed={method === option}
-                                    className={cn(
-                                        'px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors',
-                                        method === option
-                                            ? 'bg-solid text-white border-ink'
-                                            : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink',
-                                    )}
-                                >
-                                    {METHODS[option].label}
-                                </button>
-                            ))}
-                        </div>
-                        <p className="text-xs text-gray-600">{METHODS[method].disclosure}</p>
-                    </fieldset>
-
-                    <div className="space-y-2">
-                        <p className="text-xs font-semibold text-gray-600">Quick examples</p>
-                        <div className="flex flex-wrap gap-2">
-                            {QUICK_EXAMPLES.map((url) => (
-                                <button
-                                    key={url}
-                                    type="button"
-                                    onClick={() => handleQuickExample(url)}
-                                    disabled={isLoading}
-                                    className="px-3 py-1.5 text-xs font-mono rounded-lg border border-gray-200 bg-surface text-gray-600 hover:border-primary-400 hover:text-brand transition-colors disabled:opacity-50"
-                                >
-                                    {url}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+        <div className="space-y-7">
+            <div className="space-y-3">
+                <label htmlFor="status-url" className="block text-xl font-semibold text-ink">
+                    URL to check
+                </label>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                    <input
+                        id="status-url"
+                        ref={inputRef}
+                        type="text"
+                        value={inputValue}
+                        onChange={(e) => setInputValue(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                        placeholder="e.g. https://example.com"
+                        autoComplete="off"
+                        spellCheck={false}
+                        className="field min-w-0 flex-1 font-mono text-lg"
+                    />
+                    <button
+                        type="button"
+                        onClick={handleCheck}
+                        disabled={isLoading || !inputValue.trim()}
+                        className="btn-primary px-8"
+                    >
+                        {isLoading ? 'Checking...' : 'Check'}
+                    </button>
                 </div>
+                <Choices
+                    legend="Check method"
+                    name="status-method"
+                    value={method}
+                    options={(['server', 'browser'] as const).map((value) => ({ value, label: METHODS[value].label }))}
+                    onChange={setMethod}
+                />
+                <p className="max-w-3xl text-[0.9375rem] text-pretty text-gray-600">{METHODS[method].disclosure}</p>
+                <p className="flex flex-wrap items-center gap-x-4 text-gray-600">
+                    Try
+                    {QUICK_EXAMPLES.map((url) => (
+                        <button
+                            key={url}
+                            type="button"
+                            onClick={() => handleQuickExample(url)}
+                            disabled={isLoading}
+                            className="link-action break-all"
+                        >
+                            {url}
+                        </button>
+                    ))}
+                </p>
             </div>
 
-            {isLoading && (
-                <div className="panel p-6 md:p-8 space-y-6 animate-pulse">
-                    <div className="flex items-center gap-6">
-                        <div className="w-24 h-24 rounded-2xl bg-gray-100" />
-                        <div className="space-y-3 flex-1">
-                            <div className="h-5 bg-gray-100 rounded w-1/3" />
-                            <div className="h-4 bg-gray-100 rounded w-1/2" />
+            {state.status === 'idle' && (
+                <dl className="divide-y divide-dashed divide-gray-300 border-t border-dashed border-gray-300">
+                    {Object.entries(STATUS_CLASSES).map(([code, entry]) => (
+                        <div
+                            key={code}
+                            className="grid grid-cols-[4rem_1fr] gap-x-4 py-2.5 sm:grid-cols-[4rem_10rem_1fr]"
+                        >
+                            <dt className="font-mono text-lg font-semibold text-ink">{code}</dt>
+                            <dd className="font-semibold text-ink">{entry.label}</dd>
+                            <dd className="col-start-2 text-gray-600 sm:col-start-3">{entry.meaning}</dd>
                         </div>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        {[1, 2, 3].map((i) => (
-                            <div key={i} className="h-20 bg-gray-100 rounded-xl" />
-                        ))}
-                    </div>
-                </div>
+                    ))}
+                </dl>
             )}
 
             {hasError && !isLoading && (
-                <div role="alert" className="panel border-red-200 p-6 md:p-8">
-                    <div className="flex flex-col items-center gap-4 text-center py-4">
-                        <Warning className="w-10 h-10 text-error-600" weight="bold" />
-                        <div className="space-y-1">
-                            <p className="text-sm font-semibold text-error-600">Check failed</p>
-                            <p className="text-sm text-gray-600 max-w-md">{state.error}</p>
-                        </div>
-                        <Button
-                            onClick={handleReset}
-                            variant="outline"
-                            className="gap-2 border-gray-200 hover:bg-gray-50"
-                        >
-                            <ArrowsClockwise className="w-3.5 h-3.5" weight="bold" />
-                            Try again
-                        </Button>
-                    </div>
+                <div className="space-y-3">
+                    <ErrorSlip>Check failed. {state.error}</ErrorSlip>
+                    <button type="button" onClick={handleReset} className="btn-secondary">
+                        Try again
+                    </button>
                 </div>
             )}
 
-            {hasResult && result && styles && (
-                <div className="space-y-4">
-                    <div className={cn('panel overflow-hidden', styles.border)}>
-                        <div className={cn('p-6 md:p-8', styles.bg)}>
-                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-                                <div
-                                    className={cn(
-                                        'flex-shrink-0 w-24 h-24 rounded-2xl flex items-center justify-center font-semibold text-3xl font-mono border',
-                                        styles.bg,
-                                        styles.text,
-                                        styles.border,
-                                    )}
-                                >
-                                    {result.statusCode}
-                                </div>
-
-                                <div className="space-y-2 min-w-0">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                        <span
-                                            className={cn(
-                                                'text-xs font-semibold px-2.5 py-1 rounded-full',
-                                                styles.badge,
-                                            )}
-                                        >
-                                            {result.statusClass} - {styles.label}
-                                        </span>
-                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface/80 text-gray-600 border border-gray-200">
-                                            {METHODS[result.checkedVia].label}
-                                        </span>
-                                    </div>
-                                    <h2 className={cn('text-2xl font-semibold', styles.text)}>
-                                        {result.statusCode} {result.statusText}
-                                    </h2>
-                                    <p className="text-sm text-gray-600 font-mono break-all">{result.url}</p>
-                                </div>
-                            </div>
+            {hasResult && result && status && (
+                <div className="space-y-7">
+                    <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
+                        {/* The answer, rubber-stamped. */}
+                        <div
+                            className={`theme-fixed w-fit -rotate-3 rounded-2xl border-[6px] border-double border-current bg-[#fffdf6] px-6 py-3 text-center ${status.ink}`}
+                        >
+                            <p className="font-mono text-6xl font-bold">{result.statusCode}</p>
+                            <p className="text-lg font-semibold">{result.statusText}</p>
+                        </div>
+                        <div className="min-w-0 space-y-1">
+                            <h2 className="text-2xl font-semibold text-ink">
+                                {result.statusCode} {result.statusText}
+                            </h2>
+                            <p className="text-gray-600">
+                                {result.statusClass} {status.label}, checked by {METHODS[result.checkedVia].label}
+                            </p>
+                            <p className="font-mono break-all text-ink">{result.url}</p>
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div className="panel p-5 space-y-2">
-                            <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                                <FileText className="w-3.5 h-3.5 text-brand" weight="bold" />
-                                Content-Type
-                            </div>
-                            <p className="font-semibold text-ink text-sm leading-snug font-mono break-all">
-                                {result.contentType ?? '-'}
-                            </p>
+                    <dl className="divide-y divide-dashed divide-gray-300">
+                        <div className="grid gap-x-4 py-2.5 sm:grid-cols-[12rem_1fr]">
+                            <dt className="text-gray-600">Content-Type</dt>
+                            <dd className="font-mono break-all text-ink">{result.contentType ?? '-'}</dd>
                         </div>
-
-                        <div className="panel p-5 space-y-2">
-                            <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                                <Clock className="w-3.5 h-3.5 text-brand" weight="bold" />
-                                Response time
-                            </div>
-                            <p className="font-semibold text-ink text-sm leading-snug font-mono">
-                                {result.responseTime !== null ? `${result.responseTime} ms` : '-'}
-                            </p>
-                            <p className="text-xs text-gray-600">
-                                {result.checkedVia === 'browser'
-                                    ? 'Measured in your browser'
-                                    : 'Total of each hop, measured by the Xenkio checker'}
-                            </p>
+                        <div className="grid gap-x-4 py-2.5 sm:grid-cols-[12rem_1fr]">
+                            <dt className="text-gray-600">Response time</dt>
+                            <dd className="text-ink">
+                                <span className="font-mono">
+                                    {result.responseTime !== null ? `${result.responseTime} ms` : '-'}
+                                </span>
+                                <span className="block text-[0.9375rem] text-gray-600">
+                                    {result.checkedVia === 'browser'
+                                        ? 'Measured in your browser'
+                                        : 'Total of each hop, measured by the Xenkio checker'}
+                                </span>
+                            </dd>
                         </div>
-
-                        <div className="panel p-5 space-y-2">
-                            <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                                <ArrowSquareOut className="w-3.5 h-3.5 text-brand" weight="bold" />
-                                Final URL
-                            </div>
-                            <p className="font-semibold text-ink text-sm leading-snug font-mono break-all">
-                                {result.finalUrl !== result.url ? (
-                                    <span title="URL after redirects">{result.finalUrl}</span>
-                                ) : (
-                                    <span className="text-gray-600">No redirect</span>
-                                )}
-                            </p>
+                        <div className="grid gap-x-4 py-2.5 sm:grid-cols-[12rem_1fr]">
+                            <dt className="text-gray-600">Final URL</dt>
+                            <dd className="font-mono break-all text-ink">
+                                {result.finalUrl !== result.url ? result.finalUrl : 'No redirect'}
+                            </dd>
                         </div>
-                    </div>
+                    </dl>
 
                     {result.redirects.length > 0 && (
-                        <div className="panel overflow-hidden">
-                            <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100">
-                                <h3 className="text-sm font-semibold text-ink">Redirect chain</h3>
-                            </div>
-                            <div className="divide-y divide-gray-100">
+                        <section className="space-y-2">
+                            <h3 className="text-xl font-semibold text-ink">Redirect chain</h3>
+                            <ol className="space-y-3">
                                 {result.redirects.map((redirect, index) => (
-                                    <div key={`${redirect.from}-${index}`} className="p-5 space-y-2">
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <span className="text-xs font-semibold px-2 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200">
-                                                {redirect.statusCode ?? '-'}
-                                            </span>
+                                    <li
+                                        key={`${redirect.from}-${index}`}
+                                        className="grid grid-cols-[3.5rem_1fr] gap-x-3 font-mono text-[0.9375rem] break-all"
+                                    >
+                                        <span className="text-lg font-semibold text-ink">
+                                            {redirect.statusCode ?? '-'}
+                                        </span>
+                                        <span className="min-w-0">
+                                            <span className="block text-gray-600">{redirect.from}</span>
+                                            {redirect.to && <span className="block text-ink">→ {redirect.to}</span>}
                                             {redirect.duration !== null && (
-                                                <span className="text-xs text-gray-600 font-mono">
-                                                    {redirect.duration} ms
-                                                </span>
+                                                <span className="block text-gray-600">{redirect.duration} ms</span>
                                             )}
-                                        </div>
-                                        <p className="text-xs text-gray-600 font-mono break-all">{redirect.from}</p>
-                                        {redirect.to && (
-                                            <p className="text-xs text-ink font-mono break-all">{redirect.to}</p>
-                                        )}
-                                    </div>
+                                        </span>
+                                    </li>
                                 ))}
-                            </div>
-                        </div>
+                            </ol>
+                        </section>
                     )}
 
-                    <div className="panel overflow-hidden">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 border-b border-gray-100">
-                            <div>
-                                <h3 className="text-sm font-semibold text-ink">Response headers</h3>
-                                <p className="text-xs text-gray-600 mt-1">
-                                    {result.headers.length} header
-                                    {result.headers.length === 1 ? '' : 's'}
-                                </p>
-                            </div>
-                            <Button
+                    <section className="space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-x-4">
+                            <h3 className="text-xl font-semibold text-ink">Response headers</h3>
+                            <button
+                                type="button"
                                 onClick={handleCopyHeaders}
                                 disabled={!headersText}
-                                variant="outline"
-                                className="gap-2 border-gray-200 hover:bg-gray-50"
+                                className="btn-secondary"
                             >
-                                {copiedHeaders ? (
-                                    <Check className="w-3.5 h-3.5" weight="bold" />
-                                ) : (
-                                    <Copy className="w-3.5 h-3.5" weight="bold" />
-                                )}
                                 {copiedHeaders ? 'Copied' : 'Copy'}
-                            </Button>
+                            </button>
                         </div>
-
-                        {result.headerNote && (
-                            <div className="px-5 py-3 bg-amber-50 border-b border-amber-100 text-xs text-amber-800">
-                                {result.headerNote}
-                            </div>
-                        )}
-
+                        <p className="text-gray-600">
+                            {result.headers.length} header{result.headers.length === 1 ? '' : 's'}
+                            {result.headerNote && `. ${result.headerNote}`}
+                        </p>
                         {result.headers.length > 0 ? (
                             <div className="max-h-96 overflow-auto">
-                                <table className="w-full text-sm">
-                                    <tbody className="divide-y divide-gray-100">
+                                <table className="w-full text-left font-mono text-[0.9375rem]">
+                                    <tbody>
                                         {result.headers.map((header, index) => (
-                                            <tr key={`${header.name}-${index}`} className="align-top">
-                                                <th className="w-44 px-5 py-3 text-left font-mono text-xs font-semibold text-gray-600 bg-gray-50">
+                                            <tr
+                                                key={`${header.name}-${index}`}
+                                                className="border-b border-gray-200 align-top max-sm:block"
+                                            >
+                                                <th className="py-2 pr-4 font-semibold text-gray-600 max-sm:block sm:w-56">
                                                     {header.name}
                                                 </th>
-                                                <td className="px-5 py-3 font-mono text-xs text-ink break-all">
-                                                    {header.value}
-                                                </td>
+                                                <td className="py-2 break-all text-ink max-sm:block">{header.value}</td>
                                             </tr>
                                         ))}
                                     </tbody>
                                 </table>
                             </div>
                         ) : (
-                            <div className="px-5 py-8 text-center text-sm text-gray-600">
-                                No response headers exposed
-                            </div>
+                            <p className="text-gray-600">No response headers exposed</p>
                         )}
-                    </div>
+                    </section>
 
                     {result.warnings.length > 0 && (
-                        <div className="bg-amber-50 rounded-xl border border-amber-200 p-4 space-y-2">
+                        <ul className="space-y-1 bg-amber-50 px-4 py-3 text-amber-800">
                             {result.warnings.map((warning, index) => (
-                                <div
-                                    key={`${warning}-${index}`}
-                                    className="flex items-start gap-2 text-sm text-amber-800"
-                                >
-                                    <Warning className="w-4 h-4 mt-0.5 shrink-0" weight="bold" />
-                                    <span>{warning}</span>
-                                </div>
+                                <li key={`${warning}-${index}`}>{warning}</li>
                             ))}
-                        </div>
+                        </ul>
                     )}
 
-                    <div className="flex justify-end">
-                        <Button
-                            onClick={handleReset}
-                            variant="outline"
-                            className="gap-2 border-gray-200 hover:bg-gray-50"
-                        >
-                            <ArrowsClockwise className="w-3.5 h-3.5" weight="bold" />
-                            Check another URL
-                        </Button>
-                    </div>
+                    <button type="button" onClick={handleReset} className="link-action">
+                        Check another URL
+                    </button>
                 </div>
             )}
         </div>

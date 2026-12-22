@@ -56,10 +56,10 @@ export function FocusMode({
     }, []);
 
     const getColor = (): string => {
-        if (isOvertime || remainingSeconds <= 0) return 'text-error-600';
-        if (remainingSeconds <= criticalThreshold * 60) return 'text-error-600';
-        if (remainingSeconds <= warningThreshold * 60) return 'text-amber-400';
-        return 'text-success-600';
+        if (isOvertime || remainingSeconds <= 0) return 'text-[#ff9b8a]';
+        if (remainingSeconds <= criticalThreshold * 60) return 'text-[#ff9b8a]';
+        if (remainingSeconds <= warningThreshold * 60) return 'text-[#ffe08a]';
+        return 'text-white';
     };
 
     return (
@@ -69,14 +69,14 @@ export function FocusMode({
             className="fixed inset-0 z-[100] overflow-y-auto theme-fixed bg-ink flex flex-col items-center justify-center select-none px-4 py-24"
         >
             {/* Wall Clock Top Left */}
-            <div className="absolute top-6 left-6 text-gray-600 font-mono text-xl">{wallClock}</div>
+            <div className="absolute top-6 left-6 text-gray-300 font-mono text-xl">{wallClock}</div>
 
             <div className="absolute top-6 right-6 flex gap-1">
                 {fullscreen.isSupported && (
                     <button
                         type="button"
                         onClick={fullscreen.toggle}
-                        className="p-3 text-gray-500 hover:text-white rounded-full hover:bg-white/10 transition-colors"
+                        className="p-3 text-gray-300 hover:text-white rounded-full hover:bg-white/10 transition-colors"
                         title="Fullscreen"
                         aria-label={fullscreen.isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
                     >
@@ -90,7 +90,7 @@ export function FocusMode({
                 <button
                     type="button"
                     onClick={onToggleFocus}
-                    className="p-3 text-gray-500 hover:text-white rounded-full hover:bg-white/10 transition-colors"
+                    className="p-3 text-gray-300 hover:text-white rounded-full hover:bg-white/10 transition-colors"
                     title="Exit focus mode (Esc)"
                     aria-label="Exit focus mode"
                 >
@@ -103,8 +103,8 @@ export function FocusMode({
                 <div className="absolute top-20 left-6">
                     <span
                         className={cn(
-                            'text-xs font-semibold',
-                            activeEvent.delayMinutes > 0 ? 'text-error-600' : 'text-success-600',
+                            'text-lg font-semibold',
+                            activeEvent.delayMinutes > 0 ? 'text-[#ff9b8a]' : 'text-[#8fe0a6]',
                         )}
                     >
                         Schedule:{' '}
@@ -118,10 +118,10 @@ export function FocusMode({
             {/* Event Title */}
             {activeEvent && (
                 <div className="text-center mb-6">
-                    <p className="text-sm font-medium text-gray-500 mb-2">Now</p>
+                    <p className="text-lg font-medium text-gray-300 mb-2">Now</p>
                     <h2 className="text-3xl md:text-5xl font-semibold text-white mb-2">{activeEvent.title}</h2>
                     {activeEvent.presenter && activeEvent.presenter !== '-' && (
-                        <p className="text-lg text-gray-400">{activeEvent.presenter}</p>
+                        <p className="text-2xl text-gray-300">{activeEvent.presenter}</p>
                     )}
                 </div>
             )}
@@ -174,9 +174,9 @@ export function FocusMode({
 
             {/* Next Up */}
             {nextEvent && (
-                <div className="mt-10 text-center text-gray-500">
-                    <p className="text-xs mb-1">Up next</p>
-                    <p className="text-lg text-gray-400">
+                <div className="mt-10 text-center text-gray-300">
+                    <p className="mb-1">Up next</p>
+                    <p className="text-2xl text-white">
                         {nextEvent.title} ({nextEvent.durationMinutes}m)
                     </p>
                 </div>

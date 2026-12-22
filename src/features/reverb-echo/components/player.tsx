@@ -2,15 +2,16 @@
 
 import { useEffect, useRef } from 'react';
 import { Pause, Play } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
+import { Choices } from '@/components/tools/spread';
+import { Tape } from '@/features/audio-editor/components/tape';
 import { formatTime } from '@/features/audio-editor/lib/time';
-import { cn } from '@/lib/utils';
 import type { usePreview } from '../hooks/use-preview';
 
 type Preview = ReturnType<typeof usePreview>;
 
 interface PlayerProps {
     preview: Preview;
+    channels: Float32Array[];
     bypass: boolean;
     onBypass: (bypass: boolean) => void;
     loop: boolean;
@@ -23,10 +24,12 @@ interface PlayerProps {
 function useFollowPlayback(preview: Preview) {
     const timeRef = useRef<HTMLSpanElement>(null);
     const rangeRef = useRef<HTMLInputElement>(null);
-    const { playing, offset, position } = preview;
+    const headRef = useRef<HTMLDivElement>(null);
+    const { playing, offset, position, duration } = preview;
     useEffect(() => {
         const show = (time: number) => {
             if (timeRef.current) timeRef.current.textContent = formatTime(time);
+            if (headRef.current) headRef.current.style.left = `${duration > 0 ? (time / duration) * 100 : 0}%`;
             if (rangeRef.current && document.activeElement !== rangeRef.current) rangeRef.current.value = String(time);
         };
         show(offset);
@@ -36,16 +39,13 @@ function useFollowPlayback(preview: Preview) {
             frame = requestAnimationFrame(tick);
         });
         return () => cancelAnimationFrame(frame);
-    }, [playing, offset, position]);
-    return { timeRef, rangeRef };
+    }, [playing, offset, position, duration]);
+    return { timeRef, rangeRef, headRef };
 }
 
-const SEGMENT =
-    'min-h-11 flex-1 rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
-
-export function Player({ preview, bypass, onBypass, loop, onLoop, videoUrl }: PlayerProps) {
+export function Player({ preview, channels, bypass, onBypass, loop, onLoop, videoUrl }: PlayerProps) {
     const videoRef = useRef<HTMLVideoElement>(null);
-    const { timeRef, rangeRef } = useFollowPlayback(preview);
+    const { timeRef, rangeRef, headRef } = useFollowPlayback(preview);
     const { playing, offset, duration, position } = preview;
 
     // The picture follows the sound: it starts, stops and jumps with it
@@ -67,38 +67,11 @@ export function Player({ preview, bypass, onBypass, loop, onLoop, videoUrl }: Pl
                     playsInline
                     loop={loop}
                     preload="metadata"
-                    className="aspect-video w-full rounded-lg bg-ink object-contain"
+                    className="theme-fixed aspect-video w-full bg-[#141414] object-contain shadow-md"
                     aria-label="Video preview, silent; the sound plays with the effect"
                 />
             )}
-            <div className="flex flex-wrap items-center gap-3">
-                <Button
-                    type="button"
-                    variant="outline"
-                    className="w-28 gap-2"
-                    onClick={() => (playing ? preview.pause() : preview.play(offset >= duration - 0.01 ? 0 : offset))}
-                >
-                    {playing ? (
-                        <Pause className="size-4" weight="bold" aria-hidden="true" />
-                    ) : (
-                        <Play className="size-4" weight="bold" aria-hidden="true" />
-                    )}
-                    {playing ? 'Pause' : 'Play'}
-                </Button>
-                <p className="font-mono text-sm tabular-nums text-ink">
-                    <span ref={timeRef}>{formatTime(offset)}</span>
-                    <span className="text-gray-600"> / {formatTime(duration)}</span>
-                </p>
-                <label className="ml-auto flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
-                    <input
-                        type="checkbox"
-                        className="size-4 accent-primary"
-                        checked={loop}
-                        onChange={(event) => onLoop(event.target.checked)}
-                    />
-                    Loop
-                </label>
-            </div>
+            <Tape channels={channels} headRef={headRef} />
             <input
                 ref={rangeRef}
                 type="range"
@@ -107,29 +80,47 @@ export function Player({ preview, bypass, onBypass, loop, onLoop, videoUrl }: Pl
                 step={0.01}
                 defaultValue={offset}
                 aria-label="Playback position"
-                className="w-full accent-primary"
+                className="h-8 w-full accent-primary"
                 onChange={(event) => preview.seek(Number(event.target.value))}
             />
-            <div role="radiogroup" aria-label="Compare" className="flex gap-1 rounded-lg border border-gray-300 p-1">
-                {[
-                    { value: true, label: 'Original' },
-                    { value: false, label: 'With effect' },
-                ].map((option) => (
-                    <button
-                        key={option.label}
-                        type="button"
-                        role="radio"
-                        aria-checked={bypass === option.value}
-                        onClick={() => onBypass(option.value)}
-                        className={cn(
-                            SEGMENT,
-                            bypass === option.value ? 'bg-solid text-white' : 'text-ink hover:bg-washi-deep',
-                        )}
-                    >
-                        {option.label}
-                    </button>
-                ))}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <button
+                    type="button"
+                    className="btn-secondary w-28"
+                    onClick={() => (playing ? preview.pause() : preview.play(offset >= duration - 0.01 ? 0 : offset))}
+                >
+                    {playing ? (
+                        <Pause className="size-4" weight="bold" aria-hidden="true" />
+                    ) : (
+                        <Play className="size-4" weight="bold" aria-hidden="true" />
+                    )}
+                    {playing ? 'Pause' : 'Play'}
+                </button>
+                <p className="text-ink tabular-nums">
+                    <span ref={timeRef}>{formatTime(offset)}</span>
+                    <span className="text-gray-600"> / {formatTime(duration)}</span>
+                </p>
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ink">
+                    <input
+                        type="checkbox"
+                        className="size-[1.125rem] accent-primary"
+                        checked={loop}
+                        onChange={(event) => onLoop(event.target.checked)}
+                    />
+                    Loop
+                </label>
             </div>
+            <Choices
+                legend="Listen to"
+                showLegend
+                name="reverb-compare"
+                value={bypass ? 'original' : 'effect'}
+                onChange={(value) => onBypass(value === 'original')}
+                options={[
+                    { value: 'original', label: 'Original' },
+                    { value: 'effect', label: 'With effect' },
+                ]}
+            />
         </div>
     );
 }

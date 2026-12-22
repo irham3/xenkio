@@ -25,14 +25,14 @@ const Row = memo(function Row({ segment, text, speaker, names, used, active, onP
         <li
             id={`segment-${segment.id}`}
             className={cn(
-                'flex flex-wrap items-start gap-2 rounded-xl border border-transparent p-2 sm:flex-nowrap',
-                active && 'border-brand bg-primary-50',
+                'flex flex-wrap items-start gap-2 border-b border-dashed border-gray-300 py-1 sm:flex-nowrap',
+                active && 'bg-primary-50',
             )}
         >
             <button
                 type="button"
                 onClick={() => onPlay(segment.start)}
-                className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm tabular-nums text-gray-700 hover:bg-washi-deep"
+                className="flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm tabular-nums text-gray-700 hover:bg-washi-deep"
                 aria-label={`Play from ${clock(segment.start)}`}
             >
                 <Play className="size-3.5" weight="bold" aria-hidden="true" />
@@ -42,7 +42,7 @@ const Row = memo(function Row({ segment, text, speaker, names, used, active, onP
                 value={speaker}
                 onChange={(event) => onEdit(segment.id, { speaker: event.target.value })}
                 aria-label={`Speaker at ${clock(segment.start)}`}
-                className="h-9 w-32 shrink-0 rounded-lg border border-gray-300 bg-surface px-2 text-sm font-medium text-ink"
+                className="h-11 w-32 shrink-0 border border-transparent bg-transparent px-1 font-medium text-ink hover:border-gray-300"
             >
                 {Object.entries(names)
                     .filter(([key]) => used.split(',').includes(key) || key.startsWith('voice-'))
@@ -53,7 +53,7 @@ const Row = memo(function Row({ segment, text, speaker, names, used, active, onP
                     ))}
             </select>
             {/* The hidden copy sizes the box, as not every browser can grow a textarea itself. */}
-            <div className="grid w-full min-w-0 text-sm leading-relaxed">
+            <div className="grid w-full min-w-0 self-center leading-relaxed">
                 <span
                     aria-hidden="true"
                     className="invisible col-start-1 row-start-1 border px-2 py-1.5 break-words whitespace-pre-wrap"
@@ -85,7 +85,7 @@ export function TranscriptView({ meeting, activeId, onPlay }: TranscriptViewProp
     return (
         <div className="space-y-5">
             <fieldset>
-                <legend className="mb-2 text-sm font-semibold text-ink">Speaker names</legend>
+                <legend className="mb-2 font-semibold text-ink">Speaker names</legend>
                 <div className="flex flex-wrap gap-2">
                     {used.map((key) => (
                         <Input

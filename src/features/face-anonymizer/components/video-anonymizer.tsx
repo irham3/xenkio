@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { ArrowCounterClockwise, DownloadSimple, UserFocus } from '@phosphor-icons/react/dist/ssr';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { DownloadSimple, UserFocus } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
@@ -21,7 +20,7 @@ import { EffectControls } from './effect-controls';
 
 const message = (err: unknown) => (err instanceof Error ? err.message : 'The video could not be processed.');
 
-export function VideoAnonymizer({ file, onReset }: { file: File; onReset: () => void }) {
+export function VideoAnonymizer({ file, another }: { file: File; another: ReactNode }) {
     const modelSaved = useDownloaded('face');
     const [info, setInfo] = useState<VideoInfo | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -101,37 +100,31 @@ export function VideoAnonymizer({ file, onReset }: { file: File; onReset: () => 
 
     return (
         <div className="w-full space-y-6">
-            <div className="panel flex flex-wrap items-center justify-between gap-4 px-4 py-2">
-                <p className="min-w-0 truncate text-sm font-medium text-gray-700">
-                    {file.name}
-                    {info && ` · ${info.width}×${info.height} · ${formatDuration(Math.round(info.duration))}`}
-                </p>
-                <Button variant="ghost" size="sm" className="text-gray-600" onClick={onReset}>
-                    <ArrowCounterClockwise className="w-4 h-4 mr-1.5" weight="bold" />
-                    New file
-                </Button>
-            </div>
+            <p className="truncate text-xl font-semibold text-ink">
+                {file.name}
+                {info && ` · ${info.width}×${info.height} · ${formatDuration(Math.round(info.duration))}`}
+            </p>
 
             {!modelSaved && (
                 <div className="panel p-4">
                     <DownloadRows ids={['face']} />
-                    <p className="mt-2 text-xs text-gray-600">
+                    <p className="mt-2 text-[0.9375rem] text-gray-600">
                         Videos need face detection. Download it under Models and engines above to continue.
                     </p>
                 </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="panel min-w-0 lg:col-span-8 lg:self-start">
-                    <div className="p-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm font-medium text-gray-600">{result ? 'Result' : 'Preview'}</span>
+            <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                <div className="min-w-0 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-medium text-ink">{result ? 'Result' : 'Preview'}</span>
                         {!result && faceCount !== null && (
-                            <span className="text-xs text-gray-600" role="status">
+                            <span className="text-[0.9375rem] text-gray-600" role="status">
                                 {faceCount} face{faceCount === 1 ? '' : 's'} in this frame
                             </span>
                         )}
                     </div>
-                    <div className="space-y-4 bg-washi p-4">
+                    <div className="space-y-4">
                         {result ? (
                             <video src={result} controls playsInline className="mx-auto max-h-[60vh] rounded-lg" />
                         ) : (
@@ -155,10 +148,11 @@ export function VideoAnonymizer({ file, onReset }: { file: File; onReset: () => 
                             />
                         )}
                     </div>
+                    {another}
                 </div>
 
-                <div className="lg:col-span-4 space-y-4">
-                    <div className="panel p-4 space-y-3">
+                <div className="min-w-0 space-y-5">
+                    <div className="space-y-5">
                         <EffectControls
                             mode={mode}
                             intensity={intensity}
@@ -173,10 +167,10 @@ export function VideoAnonymizer({ file, onReset }: { file: File; onReset: () => 
                                 setResult(null);
                             }}
                         />
-                        <div className="space-y-2 pt-1">
-                            <div className="flex items-center justify-between">
-                                <p className="text-sm font-medium text-gray-600">Box padding</p>
-                                <span className="text-sm font-semibold text-ink">{padding}%</span>
+                        <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-3 text-ink">
+                                <p className="font-medium">Box padding</p>
+                                <span className="tabular-nums">{padding}%</span>
                             </div>
                             <Slider
                                 aria-label="Box padding"
@@ -194,36 +188,34 @@ export function VideoAnonymizer({ file, onReset }: { file: File; onReset: () => 
                     </div>
 
                     {error && (
-                        <div role="alert" className="bg-error-50 rounded-xl p-3 text-sm text-error-600">
+                        <div role="alert" className="bg-error-50 p-3 font-medium text-error-600">
                             {error}
                         </div>
                     )}
 
                     {progress ? (
-                        <div className="panel p-4 space-y-3">
-                            <p className="text-sm text-gray-700">
+                        <div className="space-y-3">
+                            <p className="text-ink">
                                 {progress.step}, {progress.percent}%
                             </p>
                             <Progress value={progress.percent} role="progressbar" aria-label={progress.step} />
-                            <Button variant="outline" className="w-full" onClick={() => abortRef.current?.abort()}>
+                            <button type="button" className="btn-secondary" onClick={() => abortRef.current?.abort()}>
                                 Cancel
-                            </Button>
+                            </button>
                         </div>
                     ) : result ? (
-                        <Button asChild className="w-full" size="lg">
-                            <a href={result} download={outputName}>
-                                <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
-                                Download MP4
-                            </a>
-                        </Button>
+                        <a href={result} download={outputName} className="btn-primary">
+                            <DownloadSimple className="size-4" weight="bold" />
+                            Download MP4
+                        </a>
                     ) : (
-                        <Button className="w-full" size="lg" disabled={!modelSaved || !info} onClick={start}>
-                            <UserFocus className="w-4 h-4 mr-2" weight="bold" />
+                        <button type="button" className="btn-primary" disabled={!modelSaved || !info} onClick={start}>
+                            <UserFocus className="size-4" weight="bold" />
                             Anonymize video
-                        </Button>
+                        </button>
                     )}
                     {result && (
-                        <p className="text-xs text-gray-600 text-center">
+                        <p className="text-[0.9375rem] text-gray-600 ">
                             Watch the entire video before sharing. The detector can miss faces.
                         </p>
                     )}

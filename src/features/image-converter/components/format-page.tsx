@@ -1,8 +1,12 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { JsonLd } from '@/components/shared/json-ld';
-import { ToolGuide } from '@/components/tools/tool-guide';
+import { RelatedTools } from '@/components/tools/related-tools';
+import { ToolFrame } from '@/components/tools/tool-frame';
+import { GuideSection, ToolGuide } from '@/components/tools/tool-guide';
+import { ToolSurface } from '@/components/tools/tool-surface';
 import { ImageConverterClient } from '@/app/tools/image-converter/client';
+import { getTool } from '@/data/tools';
 import { getFormatPage, type FormatPageData } from '../format-pages';
 import { FormatLinks } from './format-links';
 
@@ -30,32 +34,23 @@ export function FormatPage({ slug }: { slug: string }) {
     const page = getFormatPage(slug);
 
     return (
-        <div>
-            <FormatJsonLd page={page} />
-            <header className="border-b border-gray-200 bg-surface">
-                <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                    <h1 className="text-balance text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-                        {page.heading}
-                    </h1>
-                    <p className="mt-2 max-w-2xl text-pretty text-gray-700">
-                        Free, and your files stay on your device.
-                    </p>
-                </div>
-            </header>
-            <section className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <ImageConverterClient initialFormat={page.format} />
-            </section>
-            <section className="border-t border-gray-200">
-                <div className="mx-auto flex w-full max-w-[74rem] flex-col gap-4 px-4 py-12 sm:px-8">
-                    <h2 className="text-xl font-semibold text-ink">
-                        Converting {page.from} to {page.to}
-                    </h2>
+        <ToolFrame
+            slug="image-converter"
+            categoryId={getTool('image-converter').categoryId}
+            title={page.heading}
+            description="Free, and your files stay on your device"
+            path={`/tools/${slug}`}
+        >
+            <div className="pb-16">
+                <FormatJsonLd page={page} />
+                <ToolSurface>
+                    <ImageConverterClient initialFormat={page.format} pair={{ from: page.from, to: page.to }} />
+                </ToolSurface>
+                <GuideSection title={`Converting ${page.from} to ${page.to}`}>
                     {page.intro.map((paragraph) => (
-                        <p key={paragraph} className="max-w-[65ch] text-sm leading-relaxed text-gray-600">
-                            {paragraph}
-                        </p>
+                        <p key={paragraph}>{paragraph}</p>
                     ))}
-                    <p className="text-sm text-gray-600">
+                    <p>
                         Need another format?{' '}
                         <Link
                             href="/tools/image-converter"
@@ -66,13 +61,14 @@ export function FormatPage({ slug }: { slug: string }) {
                         , or pick a pair:
                     </p>
                     <FormatLinks current={slug} />
-                </div>
-            </section>
-            <ToolGuide
-                title={`Questions about ${page.from} to ${page.to}`}
-                summary={page.description}
-                questions={page.faqs}
-            />
-        </div>
+                </GuideSection>
+                <ToolGuide
+                    title={`Questions about ${page.from} to ${page.to}`}
+                    summary={page.description}
+                    questions={page.faqs}
+                />
+                <RelatedTools slug="image-converter" />
+            </div>
+        </ToolFrame>
     );
 }

@@ -1,12 +1,8 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { ArrowsLeftRight, Copy, Check, Warning, CheckCircle } from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { Receipt, Worksheet } from '@/components/tools/worksheet';
 import {
     compositeOver,
     contrastRatio,
@@ -73,30 +69,23 @@ function ColorField({ id, label, value, allowAlpha = false, onChange }: ColorFie
     const [draft, setDraft] = useState<string | null>(null);
 
     return (
-        <div className="space-y-2">
-            <Label htmlFor={id} className="text-sm font-semibold text-ink">
+        <div className="space-y-1">
+            <label htmlFor={id} className="block text-ink">
                 {label}
-            </Label>
-            <div className="flex gap-3 items-center">
-                <div className="relative shrink-0">
-                    <div
-                        className="w-12 h-12 rounded-lg border-2 border-gray-200 overflow-hidden cursor-pointer focus-within:ring-2 focus-within:ring-gray-800"
-                        style={{ backgroundColor: value }}
-                    >
-                        <input
-                            type="color"
-                            value={value.slice(0, 7)}
-                            // The native picker has no alpha, so keep the current one.
-                            onChange={(e) => {
-                                setDraft(null);
-                                onChange(e.target.value.toUpperCase() + value.slice(7));
-                            }}
-                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                            aria-label={`Pick ${label.toLowerCase()}`}
-                        />
-                    </div>
-                </div>
-                <Input
+            </label>
+            <div className="flex items-center gap-2">
+                <input
+                    type="color"
+                    value={value.slice(0, 7)}
+                    // The native picker has no alpha, so keep the current one.
+                    onChange={(e) => {
+                        setDraft(null);
+                        onChange(e.target.value.toUpperCase() + value.slice(7));
+                    }}
+                    aria-label={`Pick ${label.toLowerCase()}`}
+                    className="size-11 shrink-0 cursor-pointer border border-gray-300 bg-surface p-1"
+                />
+                <input
                     id={id}
                     value={draft ?? value}
                     onChange={(e) => {
@@ -107,10 +96,31 @@ function ColorField({ id, label, value, allowAlpha = false, onChange }: ColorFie
                     onBlur={() => setDraft(null)}
                     placeholder="#000000"
                     spellCheck={false}
-                    className="font-mono text-sm uppercase bg-gray-50 focus:bg-surface"
+                    className="field font-mono uppercase"
                     maxLength={allowAlpha ? 9 : 7}
                 />
             </div>
+        </div>
+    );
+}
+
+/** Where the ratio falls between 1:1 and 21:1, with the lines WCAG draws. */
+function RatioScale({ ratio }: { ratio: number }) {
+    // Logarithmic, so the three pass lines are not crowded into the first tenth.
+    const at = (value: number) => `${((Math.log(value) / Math.log(21)) * 100).toFixed(2)}%`;
+    return (
+        <div aria-hidden="true" className="relative h-10 text-[0.9375rem]">
+            <div className="absolute inset-x-0 top-2 h-0.5 bg-[#0a1a2a]" />
+            {[3, 4.5, 7].map((line) => (
+                <div key={line} className="absolute top-0 -translate-x-1/2 text-center" style={{ left: at(line) }}>
+                    <span className="mx-auto block h-4 w-px bg-[#0a1a2a]" />
+                    {line}
+                </div>
+            ))}
+            <span
+                className="absolute top-2 size-4 -translate-x-1/2 -translate-y-1/2 rotate-45 border-2 border-[#0a1a2a] bg-[#ffe08a]"
+                style={{ left: at(ratio) }}
+            />
         </div>
     );
 }
@@ -157,198 +167,90 @@ export function ContrastCheckerTool() {
     };
 
     return (
-        <div className="w-full">
-            <div className="panel overflow-hidden">
-                <div className="grid lg:grid-cols-2 gap-0">
-                    {/* Left Panel: Color Inputs */}
-                    <div className="p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
-                        <div className="space-y-6">
-                            <div className="space-y-1">
-                                <ColorField
-                                    id="contrast-foreground"
-                                    label="Foreground (text) color"
-                                    value={foreground}
-                                    allowAlpha
-                                    onChange={setForeground}
-                                />
-                                <p className="text-xs text-gray-600">
-                                    8-digit HEX adds transparency, blended onto the background
-                                </p>
-                            </div>
-
-                            {/* Swap Button */}
-                            <div className="flex justify-center">
-                                <Button
-                                    variant="outline"
-                                    onClick={swapColors}
-                                    className="gap-2 text-gray-600 hover:text-ink"
-                                >
-                                    <ArrowsLeftRight className="w-4 h-4" weight="bold" />
-                                    Swap colors
-                                </Button>
-                            </div>
-
-                            <ColorField
-                                id="contrast-background"
-                                label="Background color"
-                                value={background}
-                                onChange={setBackground}
-                            />
-
-                            {/* Contrast Ratio */}
-                            <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 text-center space-y-2">
-                                <p className="text-sm font-medium text-gray-600">Contrast ratio</p>
-                                <p
-                                    aria-live="polite"
-                                    className={cn(
-                                        'text-4xl font-semibold tracking-tight',
-                                        ratio >= 7
-                                            ? 'text-success-600'
-                                            : ratio >= 4.5
-                                              ? 'text-amber-600'
-                                              : 'text-error-600',
-                                    )}
-                                >
-                                    {formatRatio(ratio)}:1
-                                </p>
-                            </div>
-
-                            {/* WCAG Results */}
-                            <div className="space-y-2">
-                                <Label className="text-sm font-semibold text-ink">WCAG 2.1 compliance</Label>
-                                <div className="grid grid-cols-2 gap-2">
-                                    {wcagResults.map((result) => (
-                                        <div
-                                            key={result.label}
-                                            className={cn(
-                                                'flex items-center gap-2 p-2.5 rounded-lg border text-sm',
-                                                result.pass
-                                                    ? 'bg-success-50 border-success-500/30 text-success-700'
-                                                    : 'bg-error-50 border-error-500/30 text-red-700',
-                                            )}
-                                        >
-                                            {result.pass ? (
-                                                <CheckCircle className="w-4 h-4 shrink-0" weight="bold" />
-                                            ) : (
-                                                <Warning className="w-4 h-4 shrink-0" weight="bold" />
-                                            )}
-                                            <div className="min-w-0">
-                                                <p className="font-medium text-xs leading-tight">{result.label}</p>
-                                                <p className="text-xs">
-                                                    {result.threshold}:1 · {result.pass ? 'Pass' : 'Fail'}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Copy Report */}
-                            <Button variant="outline" className="w-full gap-2" onClick={copyReport}>
-                                {copied ? (
-                                    <Check className="w-4 h-4" weight="bold" />
-                                ) : (
-                                    <Copy className="w-4 h-4" weight="bold" />
-                                )}
-                                {copied ? 'Copied' : 'Copy contrast report'}
-                            </Button>
-                        </div>
+        <Worksheet
+            aside={
+                <Receipt
+                    label="Contrast ratio"
+                    value={`${formatRatio(ratio)}:1`}
+                    rows={wcagResults.map((r) => ({
+                        label: `${r.label}, ${r.threshold}:1`,
+                        value: r.pass ? 'Pass' : 'Fail',
+                    }))}
+                >
+                    <div className="space-y-3">
+                        <RatioScale ratio={ratio} />
+                        <button type="button" className="link-action" onClick={copyReport}>
+                            {copied ? 'Copied' : 'Copy contrast report'}
+                        </button>
                     </div>
-
-                    {/* Right Panel: Preview & Suggestions */}
-                    <div className="p-5 lg:p-6 bg-gray-50/50 flex flex-col">
-                        <div className="space-y-6">
-                            {/* Preview Area */}
-                            <div className="space-y-2">
-                                <Label className="text-sm font-semibold text-ink">Preview</Label>
-                                <div
-                                    className="rounded-xl border border-gray-200 p-6 space-y-4 min-h-50"
-                                    style={{ backgroundColor: background }}
-                                >
-                                    <p
-                                        style={{
-                                            color: foreground,
-                                            fontSize: '28px',
-                                            fontWeight: 700,
-                                            lineHeight: 1.3,
-                                        }}
-                                    >
-                                        Large heading text
-                                    </p>
-                                    <p
-                                        style={{
-                                            color: foreground,
-                                            fontSize: '20px',
-                                            fontWeight: 600,
-                                            lineHeight: 1.4,
-                                        }}
-                                    >
-                                        Medium heading text
-                                    </p>
-                                    <p
-                                        style={{
-                                            color: foreground,
-                                            fontSize: '16px',
-                                            fontWeight: 400,
-                                            lineHeight: 1.6,
-                                        }}
-                                    >
-                                        Normal body text. The quick brown fox jumps over the lazy dog. This paragraph
-                                        demonstrates how your text will appear at regular size.
-                                    </p>
-                                    <p
-                                        style={{
-                                            color: foreground,
-                                            fontSize: '12px',
-                                            fontWeight: 400,
-                                            lineHeight: 1.5,
-                                        }}
-                                    >
-                                        Small text: captions, footnotes, and fine print appear at this size.
-                                    </p>
-                                </div>
-                            </div>
-
-                            {/* Suggested Colors */}
-                            {suggestions.length > 0 && (
-                                <div className="space-y-3">
-                                    <Label className="text-sm font-semibold text-ink">Suggested improvements</Label>
-                                    <div className="space-y-2">
-                                        {suggestions.map((suggestion) => {
-                                            const sugRatio = paintedRatio(suggestion.fg, suggestion.bg);
-                                            return (
-                                                <button
-                                                    key={suggestion.label}
-                                                    onClick={() => applySuggestion(suggestion.fg, suggestion.bg)}
-                                                    className="w-full text-left p-3 rounded-lg border border-gray-200 bg-surface hover:border-gray-300 transition-colors group"
-                                                >
-                                                    <div className="flex items-center justify-between mb-2">
-                                                        <span className="text-xs font-medium text-gray-600">
-                                                            {suggestion.label}
-                                                        </span>
-                                                        <span className="text-xs font-mono text-success-600">
-                                                            {formatRatio(sugRatio)}:1
-                                                        </span>
-                                                    </div>
-                                                    <div
-                                                        className="rounded-md px-3 py-2 text-sm font-medium"
-                                                        style={{ backgroundColor: suggestion.bg, color: suggestion.fg }}
-                                                    >
-                                                        Sample text preview
-                                                    </div>
-                                                    <p className="text-xs text-gray-600 mt-1.5 group-hover:text-gray-600 transition-colors">
-                                                        FG {suggestion.fg} / BG {suggestion.bg}
-                                                    </p>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
+                </Receipt>
+            }
+        >
+            <div className="space-y-6">
+                {/* The pair as it would be printed. */}
+                <div
+                    className="theme-fixed space-y-3 p-6 shadow-[0_8px_18px_var(--color-shade)] sm:p-8"
+                    style={{ backgroundColor: background, color: foreground }}
+                >
+                    <p className="text-[1.75rem] leading-snug font-bold">Large heading text</p>
+                    <p className="text-xl leading-snug font-semibold">Medium heading text</p>
+                    <p className="text-base leading-relaxed">
+                        Normal body text. The quick brown fox jumps over the lazy dog. This paragraph demonstrates how
+                        your text will appear at regular size.
+                    </p>
+                    <p className="text-xs leading-normal">
+                        Small text: captions, footnotes, and fine print appear at this size.
+                    </p>
                 </div>
+
+                <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+                    <ColorField
+                        id="contrast-foreground"
+                        label="Foreground (text) color"
+                        value={foreground}
+                        allowAlpha
+                        onChange={setForeground}
+                    />
+                    <ColorField
+                        id="contrast-background"
+                        label="Background color"
+                        value={background}
+                        onChange={setBackground}
+                    />
+                    <button type="button" onClick={swapColors} className="link-action">
+                        Swap colors
+                    </button>
+                </div>
+                <p className="text-gray-600">8-digit HEX adds transparency, blended onto the background</p>
+
+                {suggestions.length > 0 && (
+                    <section className="space-y-3">
+                        <h2 className="text-lg font-semibold text-ink">Suggested improvements</h2>
+                        <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                            {suggestions.map((suggestion) => (
+                                <button
+                                    key={suggestion.label}
+                                    type="button"
+                                    onClick={() => applySuggestion(suggestion.fg, suggestion.bg)}
+                                    className="cursor-pointer text-left"
+                                >
+                                    <span
+                                        className="theme-fixed block px-4 py-3 font-medium shadow-[0_4px_10px_var(--color-shade)]"
+                                        style={{ backgroundColor: suggestion.bg, color: suggestion.fg }}
+                                    >
+                                        Sample text preview
+                                    </span>
+                                    <span className="link-action">{suggestion.label}</span>
+                                    <span className="block font-mono text-[0.9375rem] text-gray-600">
+                                        {suggestion.fg} on {suggestion.bg},{' '}
+                                        {formatRatio(paintedRatio(suggestion.fg, suggestion.bg))}:1
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
+                    </section>
+                )}
             </div>
-        </div>
+        </Worksheet>
     );
 }

@@ -56,18 +56,6 @@ export function useDiffChecker() {
         discardResult();
     };
 
-    const clearAll = useCallback(() => {
-        setOptions({
-            originalText: '',
-            modifiedText: '',
-            diffType: DEFAULT_OPTIONS.diffType,
-            ignoreCase: DEFAULT_OPTIONS.ignoreCase,
-            ignoreWhitespace: DEFAULT_OPTIONS.ignoreWhitespace,
-        });
-        setResult(null);
-        setError(null);
-    }, []);
-
     const swapTexts = useCallback(() => {
         setOptions((prev) => ({
             ...prev,
@@ -88,7 +76,6 @@ export function useDiffChecker() {
         updateDiffType,
         setViewMode,
         compare,
-        clearAll,
         swapTexts,
     };
 }

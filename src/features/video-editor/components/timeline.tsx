@@ -120,7 +120,7 @@ export function Timeline({
 
     return (
         <div className="space-y-2">
-            <div className="px-3.5">
+            <div className="px-5">
                 <div
                     ref={trackRef}
                     onPointerDown={seekOnTrack}
@@ -173,7 +173,7 @@ export function Timeline({
                 </div>
             </div>
             <div
-                className="flex justify-between px-3.5 font-mono text-xs tabular-nums text-gray-600"
+                className="flex justify-between px-5 font-mono text-[0.9375rem] tabular-nums text-gray-600"
                 aria-hidden="true"
             >
                 {[0, 0.25, 0.5, 0.75, 1].map((at) => (

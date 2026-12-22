@@ -12,7 +12,7 @@ export default async function flow({ page, context, origin, check }) {
         .locator('input[type=file]')
         .first()
         .setInputFiles(upload('three.pdf', await makePdf(3), 'application/pdf'));
-    await page.getByRole('button', { name: 'png', exact: true }).click();
+    await page.getByRole('radio', { name: 'PNG' }).check();
     await page.getByRole('button', { name: 'Convert 1 file' }).click();
     const [download] = await Promise.all([
         page.waitForEvent('download', { timeout: 30000 }),

@@ -101,7 +101,7 @@ export function ComparisonView({ viewMode, opacity, currentPage, diffPage, getRe
         return (
             <div className="flex flex-col items-center gap-4">
                 <div
-                    className="panel relative w-full overflow-hidden"
+                    className="theme-fixed relative w-full overflow-hidden bg-white shadow-lift"
                     style={{ maxWidth: frameWidth, aspectRatio: `${frameWidth} / ${frameHeight}` }}
                 >
                     {pageA && (
@@ -123,7 +123,7 @@ export function ComparisonView({ viewMode, opacity, currentPage, diffPage, getRe
                         />
                     )}
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-gray-600">
+                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[0.9375rem] text-gray-600">
                     <div className="flex items-center gap-1.5">
                         <span className="w-3 h-3 rounded-sm bg-primary-200 border border-primary-300 inline-block" />
                         Version A (base)
@@ -140,7 +140,7 @@ export function ComparisonView({ viewMode, opacity, currentPage, diffPage, getRe
     if (viewMode === 'diff' && diffPage) {
         return (
             <div className="flex flex-col items-center gap-4">
-                <div className="relative inline-block rounded-xl overflow-hidden border border-gray-200">
+                <div className="theme-fixed relative inline-block overflow-hidden bg-white shadow-lift">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src={diffPage.diffUrl}
@@ -148,7 +148,7 @@ export function ComparisonView({ viewMode, opacity, currentPage, diffPage, getRe
                         className="block max-w-full"
                     />
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-gray-600">
+                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[0.9375rem] text-gray-600">
                     <div className="flex items-center gap-1.5">
                         <span className="w-3 h-3 rounded-sm bg-red-600 inline-block" />
                         Changed pixels
@@ -168,10 +168,8 @@ export function ComparisonView({ viewMode, opacity, currentPage, diffPage, getRe
                 <div className={cn('grid gap-4 w-full', pageA && pageB ? 'grid-cols-2' : 'grid-cols-1')}>
                     {pageA && (
                         <div className="space-y-2">
-                            <p className="text-xs font-semibold text-center text-primary-700 bg-primary-50 py-1 rounded-xl">
-                                Version A
-                            </p>
-                            <div className="overflow-hidden rounded-xl border border-primary-200">
+                            <p className="text-center font-medium text-ink">Version A</p>
+                            <div className="theme-fixed bg-white shadow-lift">
                                 <canvas
                                     ref={canvasARef}
                                     role="img"
@@ -183,10 +181,8 @@ export function ComparisonView({ viewMode, opacity, currentPage, diffPage, getRe
                     )}
                     {pageB && (
                         <div className="space-y-2">
-                            <p className="text-xs font-semibold text-center text-gray-700 bg-gray-100 py-1 rounded-xl">
-                                Version B
-                            </p>
-                            <div className="overflow-hidden rounded-xl border border-gray-300">
+                            <p className="text-center font-medium text-ink">Version B</p>
+                            <div className="theme-fixed bg-white shadow-lift">
                                 <canvas
                                     ref={canvasBRef}
                                     role="img"

@@ -5,13 +5,16 @@ export default async ({ page, context, origin, check }) => {
     await page.goto(`${origin}/tools/text-reverser`);
     await goOffline(context, page);
 
-    const input = page.getByLabel('Input', { exact: true });
-    const output = page.getByLabel('Output', { exact: true });
-    const reverse = page.getByRole('button', { name: 'Reverse', exact: true });
+    const input = page.getByLabel('Your text', { exact: true });
+    const output = page.getByLabel('Result', { exact: true });
 
     await input.fill('ab👨‍👩‍👧🇮🇩é');
-    await reverse.click();
-    check('graphemes kept whole', (await output.inputValue()) === 'é🇮🇩👨‍👩‍👧ba', JSON.stringify(await output.inputValue()));
+    await page.waitForFunction(() => document.querySelector('pre[aria-label="Result"]'));
+    check(
+        'graphemes kept whole',
+        (await output.textContent()) === 'é🇮🇩👨‍👩‍👧ba',
+        JSON.stringify(await output.textContent()),
+    );
 
     const big = 'héllo wörld 😀 עולם\n'.repeat(50_000);
     await input.evaluate((el, value) => {
@@ -19,9 +22,8 @@ export default async ({ page, context, origin, check }) => {
         el.dispatchEvent(new Event('input', { bubbles: true }));
     }, big);
     const started = Date.now();
-    await reverse.click();
     await page.waitForFunction(
-        (n) => document.querySelector('textarea[aria-label="Output"]')?.value.length === n,
+        (n) => document.querySelector('pre[aria-label="Result"]')?.textContent.length === n,
         big.length,
         { timeout: 20_000 },
     );

@@ -17,15 +17,15 @@ export function VoiceSelector({ voices, selectedVoice, onChange, language, disab
     if (displayVoices.length === 0) {
         return (
             <div className="w-full">
-                <label className="mb-1.5 block text-sm font-medium text-ink">Voice</label>
-                <p className="text-sm text-gray-600">No voices available, so the browser default is used</p>
+                <label className="mb-1.5 block font-medium text-ink">Voice</label>
+                <p className="text-gray-600">No voices available, so the browser default is used</p>
             </div>
         );
     }
 
     return (
         <div className="w-full">
-            <label id="tts-voice-label" className="mb-1.5 block text-sm font-medium text-ink">
+            <label id="tts-voice-label" className="mb-1.5 block font-medium text-ink">
                 Voice
             </label>
             <Select

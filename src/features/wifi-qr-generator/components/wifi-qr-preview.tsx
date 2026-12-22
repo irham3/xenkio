@@ -3,9 +3,6 @@
 import { useRef } from 'react';
 import { WifiQRConfig } from '../types';
 import { generateWifiString } from '../lib/wifi-qr-utils';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/shared';
-import { FileImage, FileCode, CheckCircle, XCircle, CircleNotch } from '@phosphor-icons/react/dist/ssr';
 import { QRCodeSVG } from 'qrcode.react';
 import { useQrMatrix, useScannability } from '@/features/qr-generator/hooks/use-qr-render';
 
@@ -94,82 +91,75 @@ export function WifiQrPreview({ config, onDownload }: WifiQrPreviewProps) {
         return corners;
     };
 
-    // Empty state
-    if (!hasSSID) {
-        return <EmptyState className="min-h-80 rounded-xl bg-washi">The QR code appears here</EmptyState>;
-    }
-
     return (
-        <div className="flex flex-col items-center justify-center gap-6">
-            {/* Hidden source SVG; its module matrix drives the styled render below */}
-            <QRCodeSVG
-                ref={sourceRef}
-                value={wifiString}
-                level={config.level}
-                marginSize={0}
-                className="hidden"
-                aria-hidden="true"
-            />
+        <div className="flex flex-col items-center gap-5">
+            {hasSSID && (
+                // Hidden source SVG; its module matrix drives the styled render below
+                <QRCodeSVG
+                    ref={sourceRef}
+                    value={wifiString}
+                    level={config.level}
+                    marginSize={0}
+                    className="hidden"
+                    aria-hidden="true"
+                />
+            )}
 
-            <div className="theme-fixed relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-washi p-4 pt-10 [&>svg]:h-auto [&>svg]:max-w-full">
-                {/* Scannability Badge */}
-                <div className="absolute top-2 right-2 z-10" aria-live="polite">
-                    {scanStatus === 'checking' ? (
-                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold">
-                            <CircleNotch className="w-3 h-3 animate-spin" weight="bold" />
-                            Validating...
-                        </div>
-                    ) : scanStatus === 'ok' ? (
-                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-success-50 text-success-700 text-xs font-semibold border border-success-100">
-                            <CheckCircle className="w-3 h-3" weight="bold" />
-                            Safe to scan
-                        </div>
-                    ) : scanStatus === 'fail' ? (
-                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-error-50 text-error-600 text-xs font-semibold">
-                            <XCircle className="w-3 h-3" weight="bold" />
-                            Unscannable
-                        </div>
-                    ) : null}
+            {/* A card to stand on a table. */}
+            <div className="paper-grid flex w-full justify-center px-2 pt-8">
+                <div className="theme-fixed w-full max-w-sm rounded-t-xl bg-white px-6 pt-6 pb-5 text-center text-[#0a1a2a] shadow-[0_14px_26px_var(--color-shade)]">
+                    <p className="text-3xl font-semibold tracking-tight">Wi-Fi</p>
+                    <p className="text-gray-600">Scan to join</p>
+                    <div className="my-3 flex aspect-square w-full items-center justify-center [&>svg]:h-auto [&>svg]:max-w-full">
+                        {hasSSID ? (
+                            <svg
+                                ref={svgRef}
+                                id={svgId}
+                                role="img"
+                                aria-label={`WiFi QR code for ${config.wifi.ssid}`}
+                                width={SIZE}
+                                height={SIZE}
+                                viewBox={`0 0 ${SIZE} ${SIZE}`}
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <rect x="0" y="0" width={SIZE} height={SIZE} fill={config.bgColor} rx="12" />
+                                <g transform={`translate(${OFFSET}, ${OFFSET})`} fill={config.fgColor}>
+                                    {renderDots()}
+                                    {renderCorners()}
+                                </g>
+                            </svg>
+                        ) : (
+                            <p className="text-gray-600">The QR code appears here</p>
+                        )}
+                    </div>
+                    <p className="text-xl font-semibold break-words">
+                        {hasSSID ? config.wifi.ssid : 'Your network name'}
+                    </p>
+                    <p className="text-gray-600">
+                        {config.wifi.encryption === 'nopass' ? 'Open network' : config.wifi.encryption}
+                        {config.wifi.hidden ? ', hidden' : ''}
+                    </p>
                 </div>
-
-                <svg
-                    ref={svgRef}
-                    id={svgId}
-                    role="img"
-                    aria-label={`WiFi QR code for ${config.wifi.ssid}`}
-                    width={SIZE}
-                    height={SIZE}
-                    viewBox={`0 0 ${SIZE} ${SIZE}`}
-                    xmlns="http://www.w3.org/2000/svg"
-                >
-                    <rect x="0" y="0" width={SIZE} height={SIZE} fill={config.bgColor} rx="12" />
-                    <g transform={`translate(${OFFSET}, ${OFFSET})`} fill={config.fgColor}>
-                        {renderDots()}
-                        {renderCorners()}
-                    </g>
-                </svg>
             </div>
+            {/* The foot the card stands on. */}
+            <div aria-hidden="true" className="-mt-5 h-3 w-full max-w-md bg-[#e4ddc8]" />
 
-            {/* WiFi Info Summary */}
-            <div className="w-full max-w-xs space-y-1 text-center">
-                <p className="text-sm font-medium text-gray-700 truncate">{config.wifi.ssid}</p>
-                <p className="text-xs text-gray-500">
-                    {config.wifi.encryption === 'nopass' ? 'Open network' : config.wifi.encryption}
-                    {config.wifi.hidden ? ' · Hidden' : ''}
-                </p>
-            </div>
+            <p aria-live="polite" className="min-h-6 font-medium text-ink">
+                {hasSSID && scanStatus === 'checking' && 'Checking that it scans'}
+                {hasSSID && scanStatus === 'ok' && 'Safe to scan'}
+                {hasSSID && scanStatus === 'fail' && <span className="text-error-600">Unscannable</span>}
+            </p>
 
-            {/* Download Buttons */}
-            <div className="grid w-full grid-cols-2 gap-3 max-w-xs">
-                <Button onClick={() => onDownload('png', svgId)} className="w-full">
-                    <FileImage weight="bold" className="mr-2 h-4 w-4" />
-                    PNG
-                </Button>
-                <Button onClick={() => onDownload('svg', svgId)} variant="outline" className="w-full">
-                    <FileCode className="mr-2 h-4 w-4" weight="bold" />
-                    SVG
-                </Button>
-            </div>
+            {hasSSID && (
+                <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+                    <button type="button" onClick={() => onDownload('png', svgId)} className="btn-primary">
+                        Download PNG
+                    </button>
+                    <button type="button" onClick={() => onDownload('svg', svgId)} className="link-action">
+                        Download SVG
+                    </button>
+                </div>
+            )}
         </div>
     );
 }

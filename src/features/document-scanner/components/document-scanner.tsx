@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, DownloadSimple, Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { ErrorSlip, Choices } from '@/components/tools/spread';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { downloadAll } from '@/lib/batch-download';
 import { useDropzone } from '@/lib/file-drop';
 import { handOff } from '@/lib/file-handoff';
@@ -11,6 +12,7 @@ import { cn } from '@/lib/utils';
 import type { Mode } from '../lib/enhance';
 import { openPage, renderPage, toPdf, type ScanPage } from '../lib/scan';
 import { CornerEditor } from './corner-editor';
+import { ScannerScene } from './scanner-scene';
 
 const MODES: { value: Mode; label: string }[] = [
     { value: 'colour', label: 'Colour' },
@@ -114,148 +116,143 @@ export function DocumentScanner() {
         setPages(next);
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files: File[]) => void add(files),
         accept: { 'image/*': ['.png', '.jpg', '.jpeg', '.webp', '.avif', '.heic', '.bmp'] },
     });
 
-    return (
-        <div className="w-full space-y-5">
-            <div
-                {...getRootProps()}
-                className={cn(
-                    'dropzone cursor-pointer text-center',
-                    page ? 'p-6' : 'p-8 sm:p-16',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} id="scan-files" aria-label="Choose photos of pages" />
-                {!page && <UploadSimple className="mx-auto mb-3 size-8 text-brand" weight="bold" />}
-                <p className="text-base font-semibold text-gray-700">
-                    {page ? 'Add more pages' : 'Drop photos of your pages or click to choose'}
+    if (!page) {
+        return (
+            <div className="w-full space-y-5">
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop photos of pages here"
+                    hint="A page on a darker surface is found by itself"
+                    action="Choose photos"
+                    inputId="scan-files"
+                    inputLabel="Choose photos of pages"
+                    onFiles={(files) => void add(files)}
+                    scene={<ScannerScene />}
+                />
+                <p role="status" className="sr-only">
+                    {busy}
                 </p>
-                <p className="text-sm text-gray-600">A page on a darker surface is found by itself.</p>
-                <DriveLinkImport onFile={(file) => void add([file])} />
+                {error && <ErrorSlip>{error}</ErrorSlip>}
             </div>
+        );
+    }
 
+    return (
+        <div className="w-full space-y-6">
             <p role="status" className="sr-only">
                 {busy}
             </p>
-            {error && (
-                <p role="alert" className="panel p-4 text-sm font-medium text-error-600">
-                    {error}
-                </p>
-            )}
+            {error && <ErrorSlip>{error}</ErrorSlip>}
 
-            {page && (
-                <>
-                    <div className="panel space-y-4 p-4 sm:p-5">
-                        <ol className="flex gap-2 overflow-x-auto pb-1" aria-label="Pages">
-                            {pages.map((item, i) => (
-                                <li key={item.id} className="shrink-0">
-                                    <button
-                                        type="button"
-                                        aria-current={item.id === page.id}
-                                        aria-label={`Page ${i + 1}`}
-                                        className={cn(
-                                            'rounded-lg border-2 p-1',
-                                            item.id === page.id ? 'border-primary' : 'border-gray-200',
-                                        )}
-                                        onClick={() => setSelected(item.id)}
-                                    >
-                                        {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL */}
-                                        <img src={item.url} alt="" className="size-16 object-cover" />
-                                    </button>
-                                </li>
-                            ))}
-                        </ol>
-                        <div className="flex flex-wrap items-end gap-3">
-                            <label className="mr-auto block space-y-1 text-sm font-semibold text-ink">
-                                Look
-                                <select
-                                    className="field h-11 px-3 font-normal"
-                                    value={mode}
-                                    onChange={(event) => setMode(event.target.value as Mode)}
-                                >
-                                    {MODES.map((item) => (
-                                        <option key={item.value} value={item.value}>
-                                            {item.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
-                            <button
-                                type="button"
-                                className="btn-secondary text-sm"
-                                aria-label="Move page earlier"
-                                disabled={index === 0}
-                                onClick={() => shift(-1)}
-                            >
-                                <ArrowLeft className="size-4" weight="bold" aria-hidden="true" />
-                            </button>
-                            <button
-                                type="button"
-                                className="btn-secondary text-sm"
-                                aria-label="Move page later"
-                                disabled={index === pages.length - 1}
-                                onClick={() => shift(1)}
-                            >
-                                <ArrowRight className="size-4" weight="bold" aria-hidden="true" />
-                            </button>
-                            <button type="button" className="btn-secondary text-sm" onClick={remove}>
-                                <Trash className="size-4" weight="bold" aria-hidden="true" />
-                                Remove page
-                            </button>
-                            <button
-                                type="button"
-                                className="btn-secondary text-sm"
-                                disabled={Boolean(busy)}
-                                onClick={() => void readText()}
-                            >
-                                Read this page’s text
-                            </button>
-                            <button
-                                type="button"
-                                className="btn-primary text-sm"
-                                disabled={Boolean(busy)}
-                                onClick={() => void createPdf()}
-                            >
-                                <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
-                                {busy ?? `Download PDF (${pages.length} ${pages.length === 1 ? 'page' : 'pages'})`}
-                            </button>
-                        </div>
-                    </div>
-                    <div className="grid items-start gap-5 lg:grid-cols-2">
-                        <figure className="panel space-y-3 p-4">
-                            <figcaption className="text-sm">
-                                <span className="font-semibold text-ink">Corners</span>{' '}
-                                <span className="text-gray-600">
-                                    {page.found ? 'Drag them if they are off.' : 'No page found: drag them into place.'}
-                                </span>
-                            </figcaption>
-                            <CornerEditor
-                                page={page}
-                                onChange={(corners) =>
-                                    setPages((all) =>
-                                        all.map((item) => (item.id === page.id ? { ...item, corners } : item)),
-                                    )
-                                }
-                            />
-                        </figure>
-                        <figure className="panel space-y-3 p-4">
-                            <figcaption className="text-sm font-semibold text-ink">Result</figcaption>
-                            {preview && (
-                                // eslint-disable-next-line @next/next/no-img-element -- a local object URL
-                                <img
-                                    src={preview}
-                                    alt="The flattened page"
-                                    className="mx-auto max-h-[70vh] max-w-full border border-gray-200"
-                                />
+            <div className="grid items-start gap-8 min-[54rem]:grid-cols-2">
+                <figure className="min-w-0 space-y-3">
+                    <figcaption>
+                        <span className="text-xl font-semibold text-ink">Corners</span>{' '}
+                        <span className="text-gray-600">
+                            {page.found ? 'Drag them if they are off.' : 'No page found: drag them into place.'}
+                        </span>
+                    </figcaption>
+                    <CornerEditor
+                        page={page}
+                        onChange={(corners) =>
+                            setPages((all) => all.map((item) => (item.id === page.id ? { ...item, corners } : item)))
+                        }
+                    />
+                </figure>
+                <figure className="min-w-0 space-y-3">
+                    <figcaption className="text-xl font-semibold text-ink">Result</figcaption>
+                    {preview && (
+                        // eslint-disable-next-line @next/next/no-img-element -- a local object URL
+                        <img
+                            src={preview}
+                            alt="The flattened page"
+                            className="mx-auto max-h-[70vh] max-w-full shadow-lift"
+                        />
+                    )}
+                </figure>
+            </div>
+
+            <ol className="flex gap-3 overflow-x-auto p-1" aria-label="Pages">
+                {pages.map((item, i) => (
+                    <li key={item.id} className="shrink-0">
+                        <button
+                            type="button"
+                            aria-current={item.id === page.id}
+                            aria-label={`Page ${i + 1}`}
+                            className={cn(
+                                'theme-fixed block bg-white p-1 shadow-soft',
+                                item.id === page.id && 'outline-4 outline-primary',
                             )}
-                        </figure>
-                    </div>
-                </>
-            )}
+                            onClick={() => setSelected(item.id)}
+                        >
+                            {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL */}
+                            <img src={item.url} alt="" className="size-16 object-cover" />
+                        </button>
+                    </li>
+                ))}
+            </ol>
+
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                <AddFiles dropzone={dropzone} label="Add more pages" inputId="scan-files" drive={{ onFiles: add }} />
+                <div className="flex flex-wrap gap-x-5">
+                    <button
+                        type="button"
+                        className="link-action"
+                        aria-label="Move page earlier"
+                        disabled={index === 0}
+                        onClick={() => shift(-1)}
+                    >
+                        Move earlier
+                    </button>
+                    <button
+                        type="button"
+                        className="link-action"
+                        aria-label="Move page later"
+                        disabled={index === pages.length - 1}
+                        onClick={() => shift(1)}
+                    >
+                        Move later
+                    </button>
+                    <button type="button" className="link-action" onClick={remove}>
+                        Remove page
+                    </button>
+                </div>
+            </div>
+
+            <div className="flex flex-wrap items-end justify-between gap-5 border-t border-dashed border-gray-300 pt-5">
+                <Choices<Mode>
+                    legend="Look"
+                    showLegend
+                    name="scan-look"
+                    options={MODES}
+                    value={mode}
+                    onChange={setMode}
+                />
+                <div className="flex flex-wrap gap-3">
+                    <button
+                        type="button"
+                        className="btn-secondary"
+                        disabled={Boolean(busy)}
+                        onClick={() => void readText()}
+                    >
+                        Read this page’s text
+                    </button>
+                    <button
+                        type="button"
+                        className="btn-primary min-h-12"
+                        disabled={Boolean(busy)}
+                        onClick={() => void createPdf()}
+                    >
+                        <DownloadSimple className="size-5" weight="bold" aria-hidden="true" />
+                        {busy ?? `Download PDF (${pages.length} ${pages.length === 1 ? 'page' : 'pages'})`}
+                    </button>
+                </div>
+            </div>
         </div>
     );
 }

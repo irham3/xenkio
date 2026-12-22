@@ -1,120 +1,90 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useJsonFormatter } from '@/features/json-formatter/hooks/use-json-formatter';
-import { BracketsCurly, CornersIn, Graph, CodeSimple } from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils';
+import { useState } from 'react';
+import { Choices, Spread } from '@/components/tools/spread';
+import { useHandedText } from '@/components/tools/use-handed-text';
 import { JsonInputPanel } from '@/features/json-formatter/components/json-input-panel';
 import { JsonOutputPanel } from '@/features/json-formatter/components/json-output-panel';
-import { useHandedText } from '@/components/tools/use-handed-text';
+import { INDENT_SIZES } from '@/features/json-formatter/constants';
+import { useJsonFormatter } from '@/features/json-formatter/hooks/use-json-formatter';
+import type { JsonView } from '@/features/json-formatter/types';
+
+const VIEWS: readonly { value: JsonView; label: string }[] = [
+    { value: 'format', label: 'Readable' },
+    { value: 'minify', label: 'One line' },
+    { value: 'graph', label: 'Tree' },
+    { value: 'typescript', label: 'TypeScript' },
+];
 
 export default function JsonFormatterClient() {
-    const { options, result, stats, isFormatting, validationError, updateOption, format, minify, reset, loadSample } =
-        useJsonFormatter();
-    useHandedText((text) => updateOption('json', text));
+    const [view, setView] = useState<JsonView>('format');
+    const { options, result, stats, updateOption } = useJsonFormatter(view);
+    const setJson = (json: string) => updateOption('json', json);
+    useHandedText(setJson);
 
-    const [activeTab, setActiveTab] = useState<'format' | 'minify' | 'graph' | 'typescript'>('format');
-
-    // Instant gratification: Auto-format on option change if not empty
-    useEffect(() => {
-        if (options.json.trim()) {
-            const timer = setTimeout(() => {
-                if (activeTab === 'format') {
-                    format();
-                } else if (activeTab === 'minify') {
-                    minify();
-                }
-            }, 300);
-            return () => clearTimeout(timer);
-        }
-    }, [options.json, options.indentSize, options.indentType, options.sortKeys, activeTab, format, minify]);
-
-    const handleDownload = () => {
+    const download = () => {
         if (!result?.formatted) return;
-
-        const blob = new Blob([result.formatted], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'formatted.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        const url = URL.createObjectURL(new Blob([result.formatted], { type: 'application/json' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'formatted.json';
+        link.click();
         URL.revokeObjectURL(url);
     };
 
-    return (
-        <div className="w-full">
-            {/* Tab Switcher */}
-            <div className="grid grid-cols-2 gap-1 p-1 bg-washi-deep rounded-3xl mb-6 w-full sm:flex sm:rounded-full">
-                <button
-                    aria-pressed={activeTab === 'format'}
-                    onClick={() => setActiveTab('format')}
-                    className={cn(
-                        'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer',
-                        activeTab === 'format' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
-                    )}
-                >
-                    <BracketsCurly className="w-4 h-4" weight="bold" />
-                    Format & beautify
-                </button>
-                <button
-                    aria-pressed={activeTab === 'minify'}
-                    onClick={() => setActiveTab('minify')}
-                    className={cn(
-                        'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer',
-                        activeTab === 'minify' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
-                    )}
-                >
-                    <CornersIn weight="bold" className="w-4 h-4" />
-                    Minify / compact
-                </button>
-                <button
-                    aria-pressed={activeTab === 'graph'}
-                    onClick={() => setActiveTab('graph')}
-                    className={cn(
-                        'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer',
-                        activeTab === 'graph' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
-                    )}
-                >
-                    <Graph className="w-4 h-4" weight="bold" />
-                    Tree view
-                </button>
-                <button
-                    aria-pressed={activeTab === 'typescript'}
-                    onClick={() => setActiveTab('typescript')}
-                    className={cn(
-                        'flex-1 min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition duration-200 cursor-pointer',
-                        activeTab === 'typescript' ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
-                    )}
-                >
-                    <CodeSimple weight="bold" className="w-4 h-4" />
-                    TypeScript
-                </button>
-            </div>
+    const indent = options.indentType === 'TAB' ? 'TAB' : String(options.indentSize);
+    const setIndent = (value: string) => {
+        const size = INDENT_SIZES.find(({ id }) => String(id) === value);
+        updateOption('indentType', size ? 'SPACE' : 'TAB');
+        if (size) updateOption('indentSize', size.id);
+    };
 
-            <div className="panel overflow-hidden">
-                <div className="grid lg:grid-cols-2 gap-0">
-                    <JsonInputPanel
-                        options={options}
-                        updateOption={updateOption}
-                        validationError={validationError}
-                        activeTab={activeTab}
-                        onFormat={format}
-                        onMinify={minify}
-                        onReset={reset}
-                        onLoadSample={loadSample}
-                    />
-                    <JsonOutputPanel
-                        options={options}
-                        result={result}
-                        stats={stats}
-                        isFormatting={isFormatting}
-                        activeTab={activeTab}
-                        onDownload={handleDownload}
-                    />
-                </div>
-            </div>
-        </div>
+    return (
+        <Spread
+            toolbar={
+                <>
+                    <Choices legend="Output" name="json-view" value={view} options={VIEWS} onChange={setView} />
+                    {view === 'format' && (
+                        <label className="flex items-center gap-2 text-ink">
+                            Indent
+                            <select
+                                value={indent}
+                                onChange={(event) => setIndent(event.target.value)}
+                                className="field w-auto"
+                            >
+                                {INDENT_SIZES.map((size) => (
+                                    <option key={size.id} value={size.id}>
+                                        {size.label}
+                                    </option>
+                                ))}
+                                <option value="TAB">Tabs</option>
+                            </select>
+                        </label>
+                    )}
+                    {(view === 'format' || view === 'minify') && (
+                        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ink">
+                            <input
+                                type="checkbox"
+                                checked={options.sortKeys}
+                                onChange={(event) => updateOption('sortKeys', event.target.checked)}
+                                className="size-[1.125rem] accent-primary"
+                            />
+                            Sort keys A to Z
+                        </label>
+                    )}
+                </>
+            }
+        >
+            <JsonInputPanel json={options.json} onChange={setJson} />
+            <JsonOutputPanel
+                json={options.json}
+                view={view}
+                result={result}
+                stats={stats}
+                error={result?.error ?? null}
+                onDownload={download}
+                onTry={setJson}
+            />
+        </Spread>
     );
 }

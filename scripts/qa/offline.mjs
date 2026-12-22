@@ -147,7 +147,7 @@ async function speechToText(context, origin) {
                         .querySelector('[aria-label="Transcription progress"] div')
                         ?.getAttribute('style');
                     if (progress) values.add(progress);
-                    if (document.querySelector('textarea[aria-label="Transcript"]')?.value) {
+                    if (document.querySelector('#transcript-text')?.value) {
                         observer.disconnect();
                         clearTimeout(timeout);
                         resolve(values.size);

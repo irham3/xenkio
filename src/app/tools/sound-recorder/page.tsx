@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { SoundRecorderClient } from './client';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -38,20 +39,12 @@ export default function SoundRecorderPage() {
             tool={<SoundRecorderClient />}
         >
             {/* SEO Content */}
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
-                    <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
-                        <h2 className="text-xl font-semibold tracking-tight text-ink">Before you record</h2>
-                        <p>Your browser asks for microphone permission when you start.</p>
-                        <p>If the browser cannot record the format you pick, it saves the other one.</p>
-                        <p>MP4 audio downloads as an .m4a file.</p>
-                        <p>
-                            Download the file before you close the page, because the recording is not saved anywhere
-                            else.
-                        </p>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="Before you record">
+                <p>Your browser asks for microphone permission when you start.</p>
+                <p>If the browser cannot record the format you pick, it saves the other one.</p>
+                <p>MP4 audio downloads as an .m4a file.</p>
+                <p>Download the file before you close the page, because the recording is not saved anywhere else.</p>
+            </GuideSection>
         </ToolPage>
     );
 }

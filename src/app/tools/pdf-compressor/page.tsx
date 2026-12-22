@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { PDFCompressorClient } from './client';
-import { ToolJsonLd } from '@/components/tools/tool-page';
+import { GuideSection } from '@/components/tools/tool-guide';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'PDF Compressor - Reduce File Size Online',
@@ -11,26 +12,23 @@ export const metadata: Metadata = {
 
 export default function PDFCompressorPage() {
     return (
-        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-            <ToolJsonLd
-                slug="pdf-compressor"
-                name={'PDF Compressor'}
-                category="UtilitiesApplication"
-                features={[
-                    'Three compression levels plus image quality and size controls',
-                    'Optional target size ("Get under" some MB)',
-                    'Text and vector graphics stay selectable',
-                    'Browser-based processing for privacy',
-                    'Metadata removal option',
-                    'Progress tracking',
-                    'Instant download',
-                ]}
-            />
-            <PDFCompressorClient />
-
-            <section className="mt-12 space-y-4 border-t border-gray-200 pt-12">
-                <h2 className="text-xl font-semibold tracking-tight text-ink">How PDF compression works</h2>
-                <ul className="max-w-2xl list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
+        <ToolPage
+            slug="pdf-compressor"
+            name={'PDF Compressor'}
+            category="UtilitiesApplication"
+            features={[
+                'Three compression levels plus image quality and size controls',
+                'Optional target size ("Get under" some MB)',
+                'Text and vector graphics stay selectable',
+                'Browser-based processing for privacy',
+                'Metadata removal option',
+                'Progress tracking',
+                'Instant download',
+            ]}
+            tool={<PDFCompressorClient />}
+        >
+            <GuideSection title="How PDF compression works">
+                <ul className="list-disc space-y-2 pl-5">
                     <li>
                         JPEG images inside the document are re-encoded at the quality and resolution of the level you
                         pick, or at the quality and longest side you set under Advanced.
@@ -46,7 +44,7 @@ export default function PDFCompressorPage() {
                         smallest size.
                     </li>
                 </ul>
-            </section>
-        </div>
+            </GuideSection>
+        </ToolPage>
     );
 }

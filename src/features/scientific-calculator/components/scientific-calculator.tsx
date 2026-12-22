@@ -1,21 +1,15 @@
 'use client';
 
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { Copy, Check, ClockCounterClockwise, Trash, X } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
+import { Choices } from '@/components/tools/spread';
 import { cn } from '@/lib/utils';
-import { EmptyState } from '@/components/shared';
 import { CalcError, FUNCTION_NAMES, evaluate, formatNumber } from '../lib/evaluate';
 import type { AngleUnit } from '../lib/evaluate';
+import { Tape, type HistoryEntry } from './tape';
 
 // ─── Types ───
 type CalcMode = 'basic' | 'scientific';
-
-interface HistoryEntry {
-    id: number;
-    expression: string;
-    result: string;
-}
 
 // ─── Constants ───
 const MAX_HISTORY = 20;
@@ -128,6 +122,16 @@ const SCIENTIFIC_BUTTONS: CalcButton[][] = [
     ],
 ];
 
+const MODES = [
+    { value: 'basic', label: 'Basic' },
+    { value: 'scientific', label: 'Scientific' },
+] as const;
+
+const ANGLES = [
+    { value: 'deg', label: 'Degrees' },
+    { value: 'rad', label: 'Radians' },
+] as const;
+
 // ─── Main Component ───
 export function ScientificCalculator() {
     const [display, setDisplay] = useState('0');
@@ -136,7 +140,6 @@ export function ScientificCalculator() {
     const [angleUnit, setAngleUnit] = useState<AngleUnit>('deg');
     const [mode, setMode] = useState<CalcMode>('scientific');
     const [history, setHistory] = useState<HistoryEntry[]>([]);
-    const [showHistory, setShowHistory] = useState(false);
     const [copiedField, setCopiedField] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [answer, setAnswer] = useState(0);
@@ -274,7 +277,8 @@ export function ScientificCalculator() {
             if (!action || event.ctrlKey || event.metaKey || event.altKey) return;
             const target = event.target;
             if (target instanceof Element) {
-                if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
+                // The mode radios must not swallow the digits typed after picking one.
+                if (target.closest('input:not([type="radio"]), textarea, select, [contenteditable="true"]')) return;
                 // Enter on a focused control must activate that control.
                 if (event.key === 'Enter' && target.closest('button, a, [role="button"]')) return;
             }
@@ -294,311 +298,104 @@ export function ScientificCalculator() {
     }, []);
 
     return (
-        <div className="w-full max-w-4xl mx-auto">
-            <div className="flex items-start justify-center gap-5">
-                {/* Calculator Body */}
-                <div className="w-full max-w-xl space-y-3">
-                    <div className="panel overflow-hidden">
-                        {/* Mode & Angle Toggle */}
-                        <div className="flex items-center justify-between px-4 py-2.5 border-b border-gray-100 bg-gray-50/80">
-                            <div className="flex items-center gap-1.5">
-                                {(['basic', 'scientific'] as CalcMode[]).map((m) => (
-                                    <button
-                                        key={m}
-                                        onClick={() => setMode(m)}
-                                        className={cn(
-                                            'px-3 py-1.5 text-xs font-medium rounded-lg transition-colors',
-                                            mode === m ? 'bg-solid text-white' : 'text-gray-400 hover:text-gray-600',
-                                        )}
-                                    >
-                                        {m === 'basic' ? 'Basic' : 'Scientific'}
-                                    </button>
-                                ))}
-                            </div>
-                            <div className="flex items-center gap-2">
-                                {mode === 'scientific' && (
-                                    <div className="flex items-center gap-1.5">
-                                        {(['deg', 'rad'] as AngleUnit[]).map((u) => (
-                                            <button
-                                                key={u}
-                                                onClick={() => setAngleUnit(u)}
-                                                className={cn(
-                                                    'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors',
-                                                    angleUnit === u
-                                                        ? 'bg-primary-50 text-primary-700 border border-primary-200'
-                                                        : 'text-gray-400 hover:text-gray-600',
-                                                )}
-                                            >
-                                                {u}
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
-                                {/* History Toggle | always visible */}
-                                <button
-                                    onClick={() => setShowHistory(!showHistory)}
-                                    className={cn(
-                                        'relative p-1.5 rounded-lg transition-colors',
-                                        showHistory
-                                            ? 'bg-primary-50 text-primary-600'
-                                            : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100',
-                                    )}
-                                    title="Toggle history"
-                                    aria-label="Toggle history"
-                                >
-                                    <ClockCounterClockwise className="w-4 h-4" weight="bold" />
-                                    {history.length > 0 && (
-                                        <span className="absolute -top-1 -right-1 h-5 min-w-5 px-1 bg-solid text-white text-xs font-semibold rounded-full flex items-center justify-center">
-                                            {history.length > 9 ? '9+' : history.length}
-                                        </span>
-                                    )}
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* Display */}
-                        <div className="px-5 pt-5 pb-4">
-                            <div className="flex justify-between gap-3 text-sm mb-1 font-mono min-h-5">
-                                <span className="text-gray-600 shrink-0">
-                                    {memory !== null && `M = ${formatNumber(memory)}`}
-                                </span>
-                                {error ? (
-                                    <span role="alert" className="text-right text-error-600">
-                                        {error}
-                                    </span>
-                                ) : (
-                                    <span className="text-right text-gray-400 truncate">
-                                        {expression && `${expression} =`}
-                                    </span>
-                                )}
-                            </div>
-                            <div className="flex items-end justify-between gap-3">
-                                <div
-                                    ref={displayRef}
-                                    aria-live="polite"
-                                    className={cn(
-                                        'flex-1 min-w-0 text-right font-semibold tracking-tight overflow-x-auto whitespace-nowrap scrollbar-none font-mono',
-                                        display.length > 14
-                                            ? 'text-2xl'
-                                            : display.length > 10
-                                              ? 'text-3xl'
-                                              : 'text-4xl',
-                                        error ? 'text-error-600' : 'text-ink',
-                                    )}
-                                >
-                                    {display}
-                                </div>
-                                <button
-                                    onClick={() => handleCopy(display, 'display')}
-                                    className={cn(
-                                        'p-1.5 rounded-lg transition-colors shrink-0 mb-1',
-                                        copiedField === 'display'
-                                            ? 'text-success-600 bg-success-50'
-                                            : 'text-gray-300 hover:text-gray-600 hover:bg-gray-50',
-                                    )}
-                                    title="Copy result"
-                                    aria-label="Copy result"
-                                >
-                                    {copiedField === 'display' ? (
-                                        <Check className="w-4 h-4" weight="bold" />
-                                    ) : (
-                                        <Copy className="w-4 h-4" weight="bold" />
-                                    )}
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* Scientific Buttons */}
-                        {mode === 'scientific' && (
-                            <div className="px-3 pb-2 space-y-1.5">
-                                {SCIENTIFIC_BUTTONS.map((row, ri) => (
-                                    <div key={ri} className="grid grid-cols-5 gap-1.5">
-                                        {row.map((btn) => (
-                                            <CalcBtn key={btn.label} btn={btn} onAction={handleAction} />
-                                        ))}
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {/* Divider */}
-                        <div className="mx-3 border-t border-gray-100" />
-
-                        {/* Basic Buttons */}
-                        <div className="p-3 space-y-1.5">
-                            {BASIC_BUTTONS.map((row, ri) => (
-                                <div key={ri} className="grid grid-cols-4 gap-1.5">
-                                    {row.map((btn) => (
-                                        <CalcBtn key={btn.label} btn={btn} onAction={handleAction} />
-                                    ))}
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+        <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_17rem]">
+            <div className="min-w-0 space-y-4">
+                <div className="flex flex-wrap gap-x-10">
+                    <Choices legend="Keypad" name="calc-mode" value={mode} options={MODES} onChange={setMode} />
+                    {mode === 'scientific' && (
+                        <Choices
+                            legend="Angle unit"
+                            name="angle-unit"
+                            value={angleUnit}
+                            options={ANGLES}
+                            onChange={setAngleUnit}
+                        />
+                    )}
                 </div>
 
-                {/* History Sidebar | Desktop */}
-                <div
-                    className={cn(
-                        'hidden lg:block transition-colors duration-300 ease-in-out overflow-hidden shrink-0',
-                        showHistory ? 'w-72 opacity-100' : 'w-0 opacity-0',
+                {/* The screen */}
+                <div className="theme-fixed rounded-lg bg-[#dbe6cf] px-5 pt-4 pb-3 font-mono text-[#0a1a2a] shadow-[inset_0_3px_8px_rgb(10_26_42/0.25)]">
+                    <div className="flex min-h-6 justify-between gap-3">
+                        <span className="shrink-0">{memory !== null && `M = ${formatNumber(memory)}`}</span>
+                        {error ? (
+                            <span role="alert" className="text-right font-semibold text-[#8c1d18]">
+                                {error}
+                            </span>
+                        ) : (
+                            <span className="truncate text-right">{expression && `${expression} =`}</span>
+                        )}
+                    </div>
+                    <div
+                        ref={displayRef}
+                        aria-live="polite"
+                        className={cn(
+                            'scrollbar-none overflow-x-auto text-right font-semibold whitespace-nowrap',
+                            display.length > 14 ? 'text-2xl' : display.length > 10 ? 'text-4xl' : 'text-5xl',
+                            error && 'text-[#8c1d18]',
+                        )}
+                    >
+                        {display}
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => handleCopy(display, 'display')}
+                        aria-label="Copy result"
+                        className="link-action font-sans"
+                    >
+                        {copiedField === 'display' ? 'Copied' : 'Copy'}
+                    </button>
+                </div>
+
+                <div className={cn('grid gap-4', mode === 'scientific' ? 'xl:grid-cols-[5fr_4fr]' : 'max-w-md')}>
+                    {mode === 'scientific' && (
+                        <div className="grid grid-cols-5 content-between gap-1.5">
+                            {SCIENTIFIC_BUTTONS.flat().map((btn) => (
+                                <CalcBtn key={btn.label} btn={btn} onAction={handleAction} />
+                            ))}
+                        </div>
                     )}
-                >
-                    <div className="w-72 sticky top-24 max-h-[calc(100vh-8rem)]">
-                        <HistorySidebar
-                            history={history}
-                            copiedField={copiedField}
-                            onHistoryClick={onHistoryClick}
-                            onCopy={handleCopy}
-                            onClear={() => setHistory([])}
-                            onClose={() => setShowHistory(false)}
-                        />
+                    <div className="grid grid-cols-4 gap-1.5">
+                        {BASIC_BUTTONS.flat().map((btn) => (
+                            <CalcBtn key={btn.label} btn={btn} onAction={handleAction} />
+                        ))}
                     </div>
                 </div>
             </div>
 
-            {/* History Sidebar | Mobile overlay */}
-            {showHistory && (
-                <div className="lg:hidden fixed inset-0 z-50">
-                    <div className="absolute inset-0 bg-black/20" onClick={() => setShowHistory(false)} />
-                    <div className="absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-surface animate-in slide-in-from-right duration-200">
-                        <HistorySidebar
-                            history={history}
-                            copiedField={copiedField}
-                            onHistoryClick={(entry) => {
-                                onHistoryClick(entry);
-                                setShowHistory(false);
-                            }}
-                            onCopy={handleCopy}
-                            onClear={() => setHistory([])}
-                            onClose={() => setShowHistory(false)}
-                        />
-                    </div>
-                </div>
-            )}
+            <Tape
+                history={history}
+                copiedField={copiedField}
+                onPick={onHistoryClick}
+                onCopy={handleCopy}
+                onClear={() => setHistory([])}
+            />
         </div>
     );
 }
 
 // ─── Button Component ───
+const KEY_STYLES = {
+    default: 'bg-surface text-ink text-xl',
+    op: 'bg-washi-deep text-ink text-xl font-semibold',
+    func: 'bg-washi-deep text-ink',
+    equal: 'bg-solid hover:bg-solid-hover! text-white text-xl font-semibold',
+    clear: 'bg-washi-deep text-ink text-xl',
+    danger: 'bg-surface text-error-600 text-xl font-semibold',
+};
+
 function CalcBtn({ btn, onAction }: { btn: CalcButton; onAction: (action: string) => void }) {
-    const baseStyles = 'flex items-center justify-center rounded-xl font-medium transition-colors select-none';
-
-    const variantStyles = {
-        default: 'bg-gray-50 hover:bg-gray-100 text-ink text-lg h-14',
-        op: 'bg-primary-50 hover:bg-primary-100 text-primary-700 text-lg font-semibold h-14',
-        func: 'bg-gray-50 hover:bg-gray-100 text-gray-600 text-xs font-semibold h-11',
-        equal: 'bg-solid hover:bg-solid-hover text-white text-lg font-semibold h-14 shadow-soft',
-        clear: 'bg-gray-100 hover:bg-gray-200 text-gray-600 text-lg h-14',
-        danger: 'bg-error-50 hover:bg-error-500/20 text-error-600 text-sm font-semibold h-14',
-    };
-
     return (
         <button
+            type="button"
             // Mouse clicks keep focus off the key, so Enter still means "=".
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onAction(btn.action)}
-            className={cn(baseStyles, variantStyles[btn.variant || 'default'])}
+            className={cn(
+                'flex min-h-12 items-center justify-center rounded-lg border border-b-[3px] border-gray-300 font-medium select-none hover:bg-gray-100 active:translate-y-px active:border-b',
+                KEY_STYLES[btn.variant ?? 'default'],
+            )}
         >
             {btn.label}
         </button>
-    );
-}
-
-// ─── History Sidebar ───
-function HistorySidebar({
-    history,
-    copiedField,
-    onHistoryClick,
-    onCopy,
-    onClear,
-    onClose,
-}: {
-    history: HistoryEntry[];
-    copiedField: string | null;
-    onHistoryClick: (entry: HistoryEntry) => void;
-    onCopy: (text: string, field: string) => void;
-    onClear: () => void;
-    onClose: () => void;
-}) {
-    return (
-        <div className="h-full flex flex-col bg-surface rounded-2xl lg:border lg:border-gray-200 lg:shadow-soft overflow-hidden">
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50/80 shrink-0">
-                <div className="flex items-center gap-2">
-                    <ClockCounterClockwise className="w-4 h-4 text-gray-600" weight="bold" />
-                    <span className="text-sm font-semibold text-ink">History</span>
-                    {history.length > 0 && (
-                        <span className="text-xs text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded-full">
-                            {history.length}
-                        </span>
-                    )}
-                </div>
-                <button
-                    onClick={onClose}
-                    aria-label="Close history"
-                    className="p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-                >
-                    <X className="w-4 h-4" weight="bold" />
-                </button>
-            </div>
-
-            {/* Entries */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-1.5">
-                {history.length === 0 ? (
-                    <EmptyState>No calculations yet</EmptyState>
-                ) : (
-                    history.map((entry) => (
-                        <div
-                            key={entry.id}
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => onHistoryClick(entry)}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === ' ') onHistoryClick(entry);
-                            }}
-                            className="flex items-center justify-between p-2.5 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors text-left group cursor-pointer"
-                        >
-                            <div className="min-w-0 flex-1">
-                                <p className="text-xs text-gray-400 truncate font-mono">{entry.expression}</p>
-                                <p className="text-sm font-semibold text-ink font-mono">= {entry.result}</p>
-                            </div>
-                            <button
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onCopy(entry.result, 'h-' + entry.id);
-                                }}
-                                aria-label={`Copy ${entry.result}`}
-                                className={cn(
-                                    'p-1 rounded-md transition-colors shrink-0 ml-1.5',
-                                    copiedField === 'h-' + entry.id
-                                        ? 'text-success-600 bg-success-50'
-                                        : 'text-gray-300 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-gray-600',
-                                )}
-                            >
-                                {copiedField === 'h-' + entry.id ? (
-                                    <Check className="w-3 h-3" weight="bold" />
-                                ) : (
-                                    <Copy className="w-3 h-3" weight="bold" />
-                                )}
-                            </button>
-                        </div>
-                    ))
-                )}
-            </div>
-
-            {/* Footer */}
-            {history.length > 0 && (
-                <div className="px-3 py-2.5 border-t border-gray-100 shrink-0">
-                    <button
-                        onClick={onClear}
-                        className="w-full flex items-center justify-center gap-1.5 p-2 text-xs font-medium text-gray-400 hover:text-error-600 hover:bg-error-50 rounded-lg transition-colors"
-                    >
-                        <Trash className="w-3 h-3" weight="bold" />
-                        Clear history
-                    </button>
-                </div>
-            )}
-        </div>
     );
 }

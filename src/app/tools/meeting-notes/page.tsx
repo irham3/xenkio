@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import MeetingNotesClient from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
-import { ToolJsonLd } from '@/components/tools/tool-page';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'AI Meeting Notes, Recorded on Your Device',
@@ -12,22 +12,21 @@ export const metadata: Metadata = {
 
 export default function MeetingNotesPage() {
     return (
-        <>
-            <ToolJsonLd
-                slug="meeting-notes"
-                name="Meeting Notes"
-                category="BusinessApplication"
-                description={metadata.description ?? undefined}
-                features={[
-                    'Live transcript while recording',
-                    'Transcribes audio and video files',
-                    'Speakers told apart by voice',
-                    'Summary, decisions and action items',
-                    'Mind map with PNG and SVG export',
-                    'Runs on your device, no upload',
-                ]}
-            />
-            <MeetingNotesClient />
+        <ToolPage
+            slug="meeting-notes"
+            name="Meeting Notes"
+            category="BusinessApplication"
+            description={metadata.description ?? undefined}
+            features={[
+                'Live transcript while recording',
+                'Transcribes audio and video files',
+                'Speakers told apart by voice',
+                'Summary, decisions and action items',
+                'Mind map with PNG and SVG export',
+                'Runs on your device, no upload',
+            ]}
+            tool={<MeetingNotesClient />}
+        >
             <ToolGuide
                 title="What does Meeting Notes do?"
                 summary="Meeting Notes records your microphone and, on Chrome or Edge, the audio of a call in a browser tab. It writes a transcript, labels who is speaking and turns it into notes and a mind map, all in your browser."
@@ -54,6 +53,6 @@ export default function MeetingNotesPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

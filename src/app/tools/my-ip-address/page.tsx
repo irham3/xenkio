@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { MyIpAddress } from '@/features/my-ip-address/components/my-ip-address';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -38,18 +39,13 @@ export default function MyIpAddressPage() {
             tool={<MyIpAddress />}
         >
             {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
-                    <div className="space-y-4">
-                        <h2 className="text-xl font-semibold tracking-tight text-ink">Public and private addresses</h2>
-                        <p className="max-w-2xl text-sm leading-relaxed text-gray-600">
-                            Websites see your public IP, assigned by your internet provider. Addresses such as{' '}
-                            <code>192.168.1.1</code> are private and only work inside your local network. Behind a VPN
-                            or proxy, lookups show that service&apos;s address instead of your own.
-                        </p>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="Public and private addresses">
+                <p>
+                    Websites see your public IP, assigned by your internet provider. Addresses such as{' '}
+                    <code>192.168.1.1</code> are private and only work inside your local network. Behind a VPN or proxy,
+                    lookups show that service&apos;s address instead of your own.
+                </p>
+            </GuideSection>
         </ToolPage>
     );
 }

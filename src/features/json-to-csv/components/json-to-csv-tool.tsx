@@ -1,28 +1,13 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { toast } from 'sonner';
+import { CopyButton } from '@/components/shared';
+import { Choices, ErrorSlip, Example, Leaf, Spread } from '@/components/tools/spread';
 import { Switch } from '@/components/ui/switch';
-import {
-    Copy,
-    DownloadSimple,
-    Trash,
-    FileJs,
-    FileXls,
-    CaretRight,
-    BracketsCurly,
-    UploadSimple,
-    Table as Table,
-    FileText,
-    WarningCircle,
-} from '@phosphor-icons/react/dist/ssr';
-import { EmptyState } from '@/components/shared';
 import { generateCsvData, toCsv, type ConvertOptions, type CsvTable, type Delimiter } from '../lib/converter';
 import { JsonSyntaxError, parseJson, stringifyJson } from '../../json-formatter/lib/json-parse';
-import { toast } from 'sonner';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { JsonEditor } from './json-editor';
 import { CsvViewer } from './csv-viewer';
 
@@ -59,6 +44,11 @@ const DELIMITERS: { id: string; value: Delimiter; label: string }[] = [
 // The preview renders this many rows; the CSV itself always contains every row.
 const PREVIEW_ROW_LIMIT = 500;
 
+const VIEWS = [
+    { value: 'csv', label: 'CSV text' },
+    { value: 'table', label: 'Table preview' },
+] as const;
+
 interface ConversionError {
     message: string;
     position: number | null;
@@ -82,7 +72,7 @@ export function JsonToCsvTool() {
         escapeFormulas: true,
     });
     const [addBom, setAddBom] = useState(true);
-    const [activeTab, setActiveTab] = useState<'csv' | 'table'>('csv');
+    const [view, setView] = useState<'csv' | 'table'>('csv');
     const [isDragging, setIsDragging] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -116,16 +106,6 @@ export function JsonToCsvTool() {
         return () => clearTimeout(timer);
     }, [handleConvert]);
 
-    const handleCopy = async (text: string) => {
-        if (!text) return;
-        try {
-            await navigator.clipboard.writeText(text);
-            toast.success('Copied to clipboard');
-        } catch {
-            toast.error('Failed to copy');
-        }
-    };
-
     const handleDownload = () => {
         if (!output) return;
         // The byte order mark makes Excel read the file as UTF-8.
@@ -155,14 +135,6 @@ export function JsonToCsvTool() {
             toast.error('Invalid JSON content');
             setError(toConversionError(err));
         }
-    };
-
-    const clearAll = () => {
-        setInput('');
-        setOutput('');
-        setTableData(null);
-        setError(null);
-        if (fileInputRef.current) fileInputRef.current.value = '';
     };
 
     // File Upload Handling
@@ -206,299 +178,185 @@ export function JsonToCsvTool() {
         if (file) readFile(file);
     };
 
-    return (
-        <div className="flex flex-col gap-6 lg:h-[calc(100vh-140px)] lg:min-h-[600px]">
-            <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleFileUpload}
-                accept=".json,application/json"
-                className="hidden"
-            />
+    const example = '[{"name":"Tea","price":3}]';
+    const rowCount = tableData?.rows.length ?? 0;
 
-            {/* Toolbar */}
-            <div className="panel p-4 flex flex-col md:flex-row md:flex-wrap items-center justify-between gap-4 shrink-0">
-                <div className="flex flex-wrap items-center gap-6 w-full md:w-auto justify-between md:justify-start">
-                    <div className="flex items-center gap-3">
-                        <Label htmlFor="delimiter" className="text-sm font-medium text-gray-700 whitespace-nowrap">
-                            Delimiter
-                        </Label>
-                        <Select
+    return (
+        <Spread
+            toolbar={
+                <>
+                    <label className="flex min-h-11 items-center gap-2 text-ink">
+                        Delimiter
+                        <select
+                            id="delimiter"
                             value={DELIMITERS.find((d) => d.value === options.delimiter)?.id}
-                            onValueChange={(id) => {
-                                const delimiter = DELIMITERS.find((d) => d.id === id)?.value;
+                            onChange={(event) => {
+                                const delimiter = DELIMITERS.find((d) => d.id === event.target.value)?.value;
                                 if (delimiter) setOptions((prev) => ({ ...prev, delimiter }));
                             }}
+                            className="field w-auto"
                         >
-                            <SelectTrigger id="delimiter" className="w-[130px] h-11 text-sm bg-surface border-gray-300">
-                                <SelectValue placeholder="Select" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {DELIMITERS.map((d) => (
-                                    <SelectItem key={d.id} value={d.id}>
-                                        {d.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    <div className="h-6 w-px bg-gray-200 hidden md:block"></div>
-
-                    <div className="flex items-center gap-3">
-                        <Label
-                            htmlFor="flatten"
-                            className="text-sm font-medium text-gray-700 cursor-pointer select-none"
-                        >
-                            Flatten object
-                        </Label>
+                            {DELIMITERS.map((d) => (
+                                <option key={d.id} value={d.id}>
+                                    {d.label}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ink">
                         <Switch
-                            id="flatten"
                             checked={options.flatten}
-                            onCheckedChange={(val) => setOptions((prev) => ({ ...prev, flatten: val }))}
+                            onCheckedChange={(flatten) => setOptions((prev) => ({ ...prev, flatten }))}
                         />
-                    </div>
-
-                    <div
-                        className="flex items-center gap-3"
+                        Flatten object
+                    </label>
+                    <label
+                        className="flex min-h-11 cursor-pointer items-center gap-2 text-ink"
                         title="Prefix text starting with =, +, - or @ with an apostrophe so spreadsheets do not run it as a formula"
                     >
-                        <Label
-                            htmlFor="escape-formulas"
-                            className="text-sm font-medium text-gray-700 cursor-pointer select-none"
-                        >
-                            Escape formulas
-                        </Label>
                         <Switch
-                            id="escape-formulas"
                             checked={options.escapeFormulas}
-                            onCheckedChange={(val) => setOptions((prev) => ({ ...prev, escapeFormulas: val }))}
+                            onCheckedChange={(escapeFormulas) => setOptions((prev) => ({ ...prev, escapeFormulas }))}
                         />
-                    </div>
-
-                    <div
-                        className="flex items-center gap-3"
+                        Escape formulas
+                    </label>
+                    <label
+                        className="flex min-h-11 cursor-pointer items-center gap-2 text-ink"
                         title="Add a UTF-8 byte order mark to the downloaded file so Excel shows accents correctly"
                     >
-                        <Label
-                            htmlFor="excel-bom"
-                            className="text-sm font-medium text-gray-700 cursor-pointer select-none"
-                        >
-                            Excel BOM
-                        </Label>
-                        <Switch id="excel-bom" checked={addBom} onCheckedChange={setAddBom} />
-                    </div>
+                        <Switch checked={addBom} onCheckedChange={setAddBom} />
+                        Excel BOM
+                    </label>
+                </>
+            }
+        >
+            <Leaf
+                title="JSON"
+                htmlFor="json-input"
+                actions={
+                    <>
+                        <button type="button" onClick={loadSample} className="link-action">
+                            Use the sample
+                        </button>
+                        <button type="button" onClick={() => fileInputRef.current?.click()} className="link-action">
+                            Open file
+                        </button>
+                        <button type="button" onClick={formatJson} disabled={!input.trim()} className="link-action">
+                            Format JSON
+                        </button>
+                    </>
+                }
+                foot={`${input.length.toLocaleString()} characters`}
+            >
+                <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileUpload}
+                    accept=".json,application/json"
+                    className="hidden"
+                />
+                {error && <ErrorSlip>{error.message}</ErrorSlip>}
+                <div
+                    className="relative h-96 border-y border-gray-200"
+                    onDragOver={onDragOver}
+                    onDragLeave={onDragLeave}
+                    onDrop={onDrop}
+                >
+                    {isDragging && (
+                        <p className="absolute inset-0 z-20 flex items-center justify-center bg-[#ffe08a] text-lg font-semibold text-[#0a1a2a]">
+                            Drop JSON file here
+                        </p>
+                    )}
+                    <JsonEditor
+                        id="json-input"
+                        value={input}
+                        onChange={setInput}
+                        errorPosition={error?.position ?? null}
+                        placeholder="Paste JSON or drop a file"
+                    />
                 </div>
-
-                <div className="flex items-center gap-2 self-end md:self-auto w-full md:w-auto justify-end">
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={loadSample}
-                        className="text-sm h-11 text-primary-600 hover:bg-primary-50 px-3 font-medium"
-                    >
-                        Load sample
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={clearAll}
-                        className="text-sm h-11 text-error-600 hover:text-red-700 hover:bg-error-50 px-3 font-medium"
-                    >
-                        <Trash className="w-4 h-4 mr-1.5" weight="bold" />
-                        Clear all
-                    </Button>
-                </div>
-            </div>
-
-            {/* Main Area */}
-            <div className="flex-1 flex flex-col lg:flex-row gap-6 min-h-0">
-                {/* JSON Input Panel */}
-                <div className="panel flex-1 flex flex-col min-h-96 lg:min-h-0 overflow-hidden relative group">
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
-                        <div className="flex items-center gap-2">
-                            <FileJs weight="bold" className="w-4 h-4 text-gray-500" />
-                            <span className="font-semibold text-gray-700 text-sm">JSON input</span>
-                            {error && (
-                                <div
-                                    role="alert"
-                                    title={error.message}
-                                    className="flex items-center gap-1.5 ml-3 px-2 py-0.5 bg-error-50 text-error-600 rounded text-xs font-medium"
-                                >
-                                    <WarningCircle className="w-3 h-3 shrink-0" weight="bold" />
-                                    <span className="line-clamp-2">{error.message}</span>
-                                </div>
-                            )}
-                        </div>
-                        <div className="flex gap-1">
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-11 w-11 hover:bg-washi-deep"
-                                onClick={() => fileInputRef.current?.click()}
-                                title="Upload JSON file"
+                {input && <CopyButton value={input} label="Copy JSON" className="self-start" />}
+            </Leaf>
+            <Leaf
+                title="CSV"
+                actions={
+                    output && (
+                        <>
+                            <CopyButton value={output} />
+                            <button type="button" onClick={handleDownload} className="btn-primary px-4">
+                                <DownloadSimple aria-hidden="true" weight="bold" className="size-4" />
+                                Download
+                            </button>
+                        </>
+                    )
+                }
+                foot={
+                    tableData &&
+                    `${rowCount.toLocaleString()} ${rowCount === 1 ? 'row' : 'rows'}, ${tableData.headers.length} ${tableData.headers.length === 1 ? 'column' : 'columns'}`
+                }
+            >
+                {output && tableData ? (
+                    <>
+                        <Choices legend="View" name="csv-view" value={view} options={VIEWS} onChange={setView} />
+                        {view === 'csv' ? (
+                            <div className="h-96 border-y border-gray-200">
+                                <CsvViewer value={output} delimiter={options.delimiter} />
+                            </div>
+                        ) : (
+                            <div
+                                tabIndex={0}
+                                role="region"
+                                aria-label="Table preview"
+                                className="max-h-96 overflow-auto"
                             >
-                                <UploadSimple className="w-4 h-4 text-gray-500" weight="bold" />
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-11 w-11 hover:bg-washi-deep"
-                                onClick={() => handleCopy(input)}
-                                title="Copy JSON"
-                            >
-                                <Copy className="w-4 h-4 text-gray-500" weight="bold" />
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-11 w-11 hover:bg-washi-deep"
-                                onClick={formatJson}
-                                title="Format JSON"
-                            >
-                                <BracketsCurly className="w-4 h-4 text-gray-500" weight="bold" />
-                            </Button>
-                        </div>
-                    </div>
-
-                    <div className="flex-1 relative" onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
-                        {isDragging && (
-                            <div className="absolute inset-0 z-20 bg-primary-50/90 flex flex-col items-center justify-center border-2 border-dashed border-primary-300 m-2 rounded-lg animate-in fade-in zoom-in duration-200">
-                                <UploadSimple className="w-12 h-12 text-primary-700 mb-2" weight="bold" />
-                                <p className="text-lg font-semibold text-primary-700">Drop JSON file here</p>
+                                <table className="w-full min-w-max text-left text-sm">
+                                    <thead className="sticky top-0 bg-surface">
+                                        <tr className="border-b-2 border-gray-300">
+                                            {tableData.headers.map((header, i) => (
+                                                <th
+                                                    key={i}
+                                                    className="px-3 py-2 font-semibold whitespace-nowrap text-ink"
+                                                >
+                                                    {header}
+                                                </th>
+                                            ))}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {tableData.rows.slice(0, PREVIEW_ROW_LIMIT).map((row, i) => (
+                                            <tr key={i} className="border-b border-gray-200">
+                                                {row.map((cell, j) => (
+                                                    <td
+                                                        key={j}
+                                                        title={cell}
+                                                        className="max-w-xs truncate px-3 py-2 whitespace-pre text-ink"
+                                                    >
+                                                        {cell || <span className="text-gray-600">empty</span>}
+                                                    </td>
+                                                ))}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                                {rowCount > PREVIEW_ROW_LIMIT && (
+                                    <p className="py-3 text-gray-600">
+                                        Preview shows the first {PREVIEW_ROW_LIMIT} of {rowCount.toLocaleString()} rows.
+                                        Copy and Download include all of them.
+                                    </p>
+                                )}
                             </div>
                         )}
-                        <JsonEditor
-                            value={input}
-                            onChange={setInput}
-                            errorPosition={error?.position ?? null}
-                            placeholder="Paste JSON or drop a file"
-                            className="absolute inset-0 border-0"
+                    </>
+                ) : (
+                    !error && (
+                        <Example
+                            from={example}
+                            to={toCsv(generateCsvData(example, options), options.delimiter)}
+                            onTry={() => setInput(example)}
                         />
-                    </div>
-                </div>
-
-                {/* Conversion Arrow (Visible on Desktop) */}
-                <div className="hidden lg:flex flex-col items-center justify-center text-gray-300 gap-2">
-                    <CaretRight className="w-8 h-8 text-gray-300" weight="bold" />
-                </div>
-
-                {/* Output Panel (CSV / Table) */}
-                <div className="panel flex-1 flex flex-col min-h-96 lg:min-h-0 overflow-hidden">
-                    <Tabs
-                        value={activeTab}
-                        onValueChange={(v) => setActiveTab(v === 'table' ? 'table' : 'csv')}
-                        className="flex flex-1 flex-col"
-                    >
-                        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-gray-100 bg-gray-50 shrink-0">
-                            <div className="flex flex-wrap items-center gap-3">
-                                <div className="flex items-center gap-2">
-                                    <FileXls className="w-4 h-4 text-gray-500" weight="bold" />
-                                    <span className="font-semibold text-gray-700 text-sm">Output</span>
-                                </div>
-
-                                <TabsList>
-                                    <TabsTrigger value="csv" className="h-10 text-xs px-3">
-                                        <FileText className="w-3.5 h-3.5 mr-1.5" weight="bold" />
-                                        CSV text
-                                    </TabsTrigger>
-                                    <TabsTrigger value="table" className="h-10 text-xs px-3">
-                                        <Table className="w-3.5 h-3.5 mr-1.5" weight="bold" />
-                                        Table preview
-                                    </TabsTrigger>
-                                </TabsList>
-                            </div>
-
-                            <div className="flex gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="h-11 text-xs"
-                                    onClick={() => handleCopy(output)}
-                                    disabled={!output}
-                                    title="Copy CSV"
-                                >
-                                    <Copy className="w-3.5 h-3.5 mr-1.5" weight="bold" />
-                                    Copy
-                                </Button>
-                                <Button
-                                    variant="default"
-                                    size="sm"
-                                    className="h-11 text-xs"
-                                    onClick={handleDownload}
-                                    disabled={!output}
-                                >
-                                    <DownloadSimple className="w-3.5 h-3.5 mr-1.5" weight="bold" />
-                                    Download
-                                </Button>
-                            </div>
-                        </div>
-
-                        <div className="flex-1 relative bg-surface overflow-hidden">
-                            <TabsContent
-                                value="csv"
-                                className="absolute inset-0 m-0 p-0 h-full w-full data-[state=inactive]:hidden"
-                            >
-                                <CsvViewer
-                                    value={output}
-                                    delimiter={options.delimiter}
-                                    placeholder="CSV output appears here"
-                                />
-                            </TabsContent>
-
-                            <TabsContent
-                                value="table"
-                                className="absolute inset-0 m-0 p-0 h-full w-full overflow-auto data-[state=inactive]:hidden bg-surface"
-                            >
-                                {tableData && tableData.headers.length > 0 ? (
-                                    <div className="w-full h-full overflow-auto">
-                                        <table className="w-full text-sm text-left border-collapse min-w-max">
-                                            <thead className="bg-gray-50 sticky top-0 z-10 shadow-soft">
-                                                <tr>
-                                                    {tableData.headers.map((header, i) => (
-                                                        <th
-                                                            key={i}
-                                                            className="px-4 py-3 font-semibold text-gray-700 border-b border-r border-gray-200 last:border-r-0 whitespace-nowrap bg-gray-50"
-                                                        >
-                                                            {header}
-                                                        </th>
-                                                    ))}
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-gray-100">
-                                                {tableData.rows.slice(0, PREVIEW_ROW_LIMIT).map((row, i) => (
-                                                    <tr key={i} className="hover:bg-gray-50/50 transition-colors">
-                                                        {row.map((cell, j) => (
-                                                            <td
-                                                                key={j}
-                                                                className="px-4 py-2 text-gray-600 border-r border-gray-100 last:border-r-0 whitespace-pre max-w-xs truncate"
-                                                                title={cell}
-                                                            >
-                                                                {cell || <span className="text-gray-300 ">empty</span>}
-                                                            </td>
-                                                        ))}
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                        {tableData.rows.length > PREVIEW_ROW_LIMIT && (
-                                            <p className="px-4 py-3 text-xs text-gray-500">
-                                                Preview shows the first {PREVIEW_ROW_LIMIT} of{' '}
-                                                {tableData.rows.length.toLocaleString()} rows. Copy and Download include
-                                                all of them.
-                                            </p>
-                                        )}
-                                    </div>
-                                ) : (
-                                    <EmptyState className="h-full">
-                                        Enter valid JSON to see the table preview
-                                    </EmptyState>
-                                )}
-                            </TabsContent>
-                        </div>
-                    </Tabs>
-                </div>
-            </div>
-        </div>
+                    )
+                )}
+            </Leaf>
+        </Spread>
     );
 }

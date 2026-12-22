@@ -10,17 +10,17 @@ interface ModelSelectorProps {
 
 export function ModelSelector({ value, onChange, disabled }: ModelSelectorProps) {
     return (
-        <fieldset className="space-y-2" disabled={disabled}>
-            <legend className="mb-1.5 text-sm font-medium text-ink">Accuracy</legend>
+        <fieldset disabled={disabled}>
+            <legend className="mb-1 font-medium text-ink">Accuracy</legend>
             {(Object.keys(WHISPER_MODELS) as WhisperModelId[]).map((id) => (
                 <label
                     key={id}
-                    className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-gray-300 bg-surface p-3 text-sm has-[:checked]:border-ink has-[:disabled]:opacity-50"
+                    className="flex min-h-11 cursor-pointer items-start gap-3 border-b border-dashed border-gray-300 py-2 has-[:disabled]:opacity-50"
                 >
                     <input
                         type="radio"
                         name="whisper-model"
-                        className="mt-0.5"
+                        className="mt-1 size-[1.125rem] shrink-0 accent-primary"
                         checked={value === id}
                         onChange={() => onChange(id)}
                     />

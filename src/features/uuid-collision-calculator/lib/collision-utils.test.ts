@@ -26,10 +26,10 @@ describe('uuid-collision-calculator', () => {
         assert.equal(safeCountForProbability(0.000001, 8), 2);
         close(safeCountForProbability(0.5, 122), 2.7149e18, 1e-4);
 
-        assert.equal(formatProbability(1e-25), '1.00 × 10^-23%');
+        assert.equal(formatProbability(1e-25), '1.00 × 10⁻²³%');
         assert.equal(formatProbability(0.5), '50.00%');
         assert.equal(formatProbability(0.9999999), '>99.99%');
-        assert.equal(formatScientific(9.9999e36), '1.00 × 10^37');
+        assert.equal(formatScientific(9.9999e36), '1.00 × 10³⁷');
         assert.equal(computeCollisionResult(1e100, 256).probabilityPct, '100%');
 
         assert.equal(parseIdCount('1,000,000'), 1e6);

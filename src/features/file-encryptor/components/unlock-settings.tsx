@@ -1,8 +1,6 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { UploadSimple } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { lockKindOf, parseIdentities, unarmor, type Key, type LockKind } from '../lib/age';
@@ -86,7 +84,7 @@ export function UnlockSettings({ form, kinds, onChange }: UnlockSettingsProps) {
 
     return (
         <div className="space-y-3">
-            <p className="text-sm text-gray-700">These files were encrypted to a public key. Add its secret key.</p>
+            <p className="text-ink">These files were encrypted to a public key. Add its secret key.</p>
             <input
                 ref={picker}
                 type="file"
@@ -98,17 +96,16 @@ export function UnlockSettings({ form, kinds, onChange }: UnlockSettingsProps) {
                 }}
             />
             <div className="flex flex-wrap items-center gap-3">
-                <Button type="button" variant="outline" onClick={() => picker.current?.click()}>
-                    <UploadSimple className="mr-2 size-4" weight="bold" aria-hidden />
+                <button type="button" className="btn-secondary" onClick={() => picker.current?.click()}>
                     Load key file
-                </Button>
-                <p className="text-sm text-gray-700" aria-live="polite">
+                </button>
+                <p className="text-ink" aria-live="polite">
                     {form.fileKeys.length > 0 &&
                         `${form.fileKeys.length} secret ${form.fileKeys.length === 1 ? 'key' : 'keys'} loaded.`}
                 </p>
             </div>
             {fileError && (
-                <p role="alert" className="text-sm text-error-600">
+                <p role="alert" className="text-error-600">
                     {fileError}
                 </p>
             )}

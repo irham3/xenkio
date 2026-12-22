@@ -1,25 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-import { detectAlgorithm, verifyHash as verifyHashUtil } from '../lib/hash-utils';
-import { HASH_ALGORITHMS } from '../constants';
-import { HashAlgorithm } from '../types';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-    CaretDown,
-    ShieldCheck,
-    ShieldSlash,
-    CircleNotch,
-    ArrowCounterClockwise,
-} from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils';
-import { EmptyState } from '@/components/shared';
+import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { motion } from 'motion/react';
+import { Leaf, Spread } from '@/components/tools/spread';
+import { HASH_ALGORITHMS } from '../constants';
+import { detectAlgorithm, verifyHash as verifyHashUtil } from '../lib/hash-utils';
+import type { HashAlgorithm } from '../types';
 
-export function HashVerify() {
+export function HashVerify({ modes }: { modes: ReactNode }) {
     const [verifyText, setVerifyText] = useState('');
     const [verifyHash, setVerifyHash] = useState('');
     const [verifyAlgorithm, setVerifyAlgorithm] = useState<HashAlgorithm>('SHA256');
@@ -44,172 +32,85 @@ export function HashVerify() {
         }
     };
 
-    const handleReset = () => {
-        setVerifyText('');
-        setVerifyHash('');
-        setVerifyAlgorithm('SHA256');
-        setIsMatch(null);
-        setIsVerifying(false);
-    };
-
     return (
-        <div className="panel overflow-hidden">
-            <div className="grid lg:grid-cols-5 gap-0">
-                {/* LEFT PANEL: Inputs */}
-                <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
-                    <div className="space-y-5">
-                        {/* Verify Text Input */}
-                        <div className="space-y-2">
-                            <Label htmlFor="verify-text" className="text-sm font-semibold text-ink">
-                                Original text
-                            </Label>
-                            <textarea
-                                id="verify-text"
-                                value={verifyText}
-                                onChange={(e) => {
-                                    setVerifyText(e.target.value);
-                                    setIsMatch(null);
-                                }}
-                                placeholder="Enter the original text..."
-                                className="field w-full min-h-25 text-[14px] leading-relaxed resize-none"
-                            />
-                        </div>
-
-                        {/* Verify Algorithm Select */}
-                        <div className="space-y-2">
-                            <Label className="text-sm font-semibold text-ink">Algorithm</Label>
-                            <div className="relative">
-                                <select
-                                    value={verifyAlgorithm}
-                                    onChange={(e) => {
-                                        const algorithm = HASH_ALGORITHMS.find((a) => a.id === e.target.value);
-                                        if (algorithm) setVerifyAlgorithm(algorithm.id);
-                                        setIsMatch(null);
-                                    }}
-                                    className="field w-full appearance-none text-sm pr-10 cursor-pointer"
-                                >
-                                    {HASH_ALGORITHMS.map((algo) => (
-                                        <option key={algo.id} value={algo.id}>
-                                            {algo.name}
-                                        </option>
-                                    ))}
-                                </select>
-                                <CaretDown
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"
-                                    weight="bold"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Hash to Verify Input */}
-                        <div className="space-y-2">
-                            <Label htmlFor="verify-hash" className="text-sm font-semibold text-ink">
-                                Target hash
-                            </Label>
-                            <Input
-                                id="verify-hash"
-                                value={verifyHash}
-                                onChange={(e) => {
-                                    setVerifyHash(e.target.value);
-                                    const detected = detectAlgorithm(e.target.value);
-                                    if (detected) setVerifyAlgorithm(detected);
-                                    setIsMatch(null);
-                                }}
-                                placeholder="Paste hash here..."
-                                className={cn(
-                                    'bg-gray-50 focus:bg-surface font-mono text-sm',
-                                    verifyHash &&
-                                        isMatch !== null &&
-                                        (isMatch
-                                            ? 'border-success-500 focus:ring-success-500/20'
-                                            : 'border-error-500 focus:ring-error-500/20'),
-                                )}
-                            />
-                        </div>
-
-                        <div className="pt-2 flex gap-2">
-                            <Button
-                                onClick={handleVerify}
-                                disabled={isVerifying || !verifyText || !verifyHash}
-                                className="flex-1 bg-solid hover:bg-solid-hover text-white shadow-soft transition-colors"
+        <Spread toolbar={modes}>
+            <Leaf title="Text and hash">
+                <label className="flex flex-col gap-1 font-medium text-ink">
+                    Original text
+                    <textarea
+                        id="verify-text"
+                        value={verifyText}
+                        onChange={(event) => {
+                            setVerifyText(event.target.value);
+                            setIsMatch(null);
+                        }}
+                        placeholder="Enter the original text"
+                        className="ruled min-h-24! font-normal"
+                    />
+                </label>
+                <label className="flex flex-col gap-1 font-medium text-ink">
+                    Algorithm
+                    <select
+                        value={verifyAlgorithm}
+                        onChange={(event) => {
+                            const next = HASH_ALGORITHMS.find((entry) => entry.id === event.target.value);
+                            if (next) setVerifyAlgorithm(next.id);
+                            setIsMatch(null);
+                        }}
+                        className="field w-full"
+                    >
+                        {HASH_ALGORITHMS.map((entry) => (
+                            <option key={entry.id} value={entry.id}>
+                                {entry.name}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                <label className="flex flex-col gap-1 font-medium text-ink">
+                    Target hash
+                    <input
+                        id="verify-hash"
+                        value={verifyHash}
+                        onChange={(event) => {
+                            setVerifyHash(event.target.value);
+                            const detected = detectAlgorithm(event.target.value);
+                            if (detected) setVerifyAlgorithm(detected);
+                            setIsMatch(null);
+                        }}
+                        placeholder="Paste the hash"
+                        spellCheck={false}
+                        className="field w-full font-mono"
+                    />
+                </label>
+                <button
+                    type="button"
+                    onClick={handleVerify}
+                    disabled={isVerifying || !verifyText || !verifyHash}
+                    className="btn-primary self-start"
+                >
+                    {isVerifying ? 'Verifying' : 'Verify hash'}
+                </button>
+            </Leaf>
+            <Leaf title="Verdict">
+                <div role="status" className="flex flex-1 flex-col items-center justify-center gap-4 py-8 text-center">
+                    {isMatch === null ? (
+                        <p className="text-gray-600">Enter the text and a hash, then verify</p>
+                    ) : (
+                        <>
+                            <p
+                                className={`-rotate-6 border-4 border-double px-6 py-2 text-4xl font-semibold ${
+                                    isMatch ? 'border-success-600 text-success-700' : 'border-error-600 text-error-600'
+                                }`}
                             >
-                                {isVerifying ? (
-                                    <>
-                                        <CircleNotch className="w-4 h-4 mr-2 animate-spin" weight="bold" />
-                                        Verifying...
-                                    </>
-                                ) : (
-                                    <>Verify hash</>
-                                )}
-                            </Button>
-                            <Button
-                                onClick={handleReset}
-                                variant="outline"
-                                className="px-3 border-gray-200 hover:bg-gray-100"
-                                title="Reset"
-                            >
-                                <ArrowCounterClockwise className="w-4 h-4" weight="bold" />
-                            </Button>
-                        </div>
-                    </div>
+                                {isMatch ? 'Match' : 'No match'}
+                            </p>
+                            <p className="text-ink">
+                                {isMatch ? 'The hash matches the text' : 'The hash does not match the text'}
+                            </p>
+                        </>
+                    )}
                 </div>
-
-                {/* RIGHT PANEL: Results */}
-                <div className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col min-h-75 border-l border-gray-100">
-                    <div className="flex flex-col h-full justify-center">
-                        {isVerifying ? (
-                            <div className="flex flex-col items-center justify-center p-8 opacity-60">
-                                <CircleNotch className="mb-4 h-8 w-8 animate-spin text-brand" weight="bold" />
-                                <h3 className="text-sm font-semibold text-ink">Verifying...</h3>
-                            </div>
-                        ) : isMatch !== null ? (
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.95 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                className={cn(
-                                    'p-8 rounded-2xl border-2 text-center transition-colors duration-300 bg-surface shadow-soft mx-auto w-full max-w-sm',
-                                    isMatch
-                                        ? 'border-success-500 ring-4 ring-success-50'
-                                        : 'border-red-200 ring-4 ring-error-50',
-                                )}
-                            >
-                                <div
-                                    className={cn(
-                                        'w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-6 shadow-soft',
-                                        isMatch ? 'bg-success-100 text-success-600' : 'bg-error-50 text-error-600',
-                                    )}
-                                >
-                                    {isMatch ? (
-                                        <ShieldCheck className="w-10 h-10" weight="bold" />
-                                    ) : (
-                                        <ShieldSlash weight="bold" className="w-10 h-10" />
-                                    )}
-                                </div>
-
-                                <h4
-                                    className={cn(
-                                        'text-xl font-semibold mb-2 tracking-tight',
-                                        isMatch ? 'text-success-700' : 'text-error-600',
-                                    )}
-                                >
-                                    {isMatch ? 'Match confirmed' : 'Match failed'}
-                                </h4>
-
-                                <p
-                                    className={cn(
-                                        'text-sm font-medium leading-relaxed',
-                                        isMatch ? 'text-success-700' : 'text-error-600',
-                                    )}
-                                >
-                                    {isMatch ? 'The hash matches the text' : 'The hash does not match the text'}
-                                </p>
-                            </motion.div>
-                        ) : (
-                            <EmptyState>Enter the text and a hash to compare them</EmptyState>
-                        )}
-                    </div>
-                </div>
-            </div>
-        </div>
+            </Leaf>
+        </Spread>
     );
 }

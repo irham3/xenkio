@@ -12,16 +12,13 @@ const flow = async ({ page, context, origin, check }) => {
     await goOffline(context, page);
 
     await page.locator('textarea').first().fill('héllo 👋');
-    await page.getByRole('button', { name: 'Encode to Base64' }).click();
     check('encodes UTF-8', await shown(page.getByText('aMOpbGxvIPCfkYs=', { exact: true })));
 
-    await page.getByRole('tab', { name: 'Decode', exact: true }).click();
+    await page.getByRole('radio', { name: 'Decode', exact: true }).check();
     await page.locator('textarea').first().fill('aMOpbGxvIPCfkYs');
-    await page.getByRole('button', { name: 'Decode from Base64' }).click();
     check('decodes unpadded input', await shown(page.getByText('héllo 👋', { exact: true })));
 
     await page.locator('textarea').first().fill('@@@');
-    await page.getByRole('button', { name: 'Decode from Base64' }).click();
     check('rejects invalid Base64', await shown(page.getByText('Invalid Base64 string')));
 };
 

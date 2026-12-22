@@ -30,7 +30,6 @@ interface UseTimeCalculatorReturn {
     addSubtractError: string | null;
     isAddSubtractCalculated: boolean;
 
-    resetAll: () => void;
     setNow: (target: 'start' | 'end' | 'base') => void;
 }
 
@@ -48,8 +47,8 @@ export function useTimeCalculator(): UseTimeCalculatorReturn {
     const [mode, setMode] = useState<TimeCalculatorMode>('difference');
 
     // Difference mode
-    const [startTimeStr, setStartTimeStr] = useState<string>('');
-    const [endTimeStr, setEndTimeStr] = useState<string>('');
+    const [startTimeStr, setStartTimeStr] = useState<string>('09:00');
+    const [endTimeStr, setEndTimeStr] = useState<string>('17:30');
 
     // Add/Subtract mode
     const [baseTimeStr, setBaseTimeStr] = useState<string>(DEFAULT_BASE_TIME);
@@ -101,15 +100,6 @@ export function useTimeCalculator(): UseTimeCalculatorReturn {
     const isDifferenceCalculated = timeDifference !== null;
     const isAddSubtractCalculated = addSubtractResult !== null;
 
-    const resetAll = useCallback(() => {
-        setStartTimeStr('');
-        setEndTimeStr('');
-        setBaseTimeStr(DEFAULT_BASE_TIME);
-        setAmount(DEFAULT_AMOUNT);
-        setUnit('minutes');
-        setOperation('add');
-    }, []);
-
     const setNow = useCallback((target: 'start' | 'end' | 'base') => {
         const now = getNowStr();
         if (target === 'start') setStartTimeStr(now);
@@ -138,7 +128,6 @@ export function useTimeCalculator(): UseTimeCalculatorReturn {
         addSubtractResult,
         addSubtractError,
         isAddSubtractCalculated,
-        resetAll,
         setNow,
     };
 }

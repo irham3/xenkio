@@ -1,15 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { DownloadSimple, FileArchive, LockSimple } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { DriveLinkImport } from '@/components/shared';
+import { ErrorSlip } from '@/components/tools/spread';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { displayName, downloadNames, formatSize } from '@/features/zip-extractor/lib/zip-utils';
 import { save } from '@/lib/batch-download';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
-import { cn } from '@/lib/utils';
 import { createArchive, type Archive, type ArchiveFile, type Listing } from '../lib/client';
+import { ArchiveScene } from './archive-scene';
 
 /** The archive is held in memory while it is open. */
 const MAX_ARCHIVE_BYTES = 1024 ** 3;
@@ -90,7 +91,7 @@ export function ArchiveExtractor() {
         );
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: ([file]) => file && open(file),
         multiple: false,
         disabled: !ready,
@@ -103,81 +104,66 @@ export function ArchiveExtractor() {
         <div className="w-full space-y-4">
             <DownloadRows ids={['libarchive']} />
 
-            {error && (
-                <p
-                    role="alert"
-                    className="rounded-2xl border border-error-500/40 bg-error-50 p-4 text-sm text-error-600"
-                >
-                    {error}
-                </p>
-            )}
+            {error && <ErrorSlip>{error}</ErrorSlip>}
 
             {!name ? (
-                <>
-                    <div
-                        {...getRootProps({ role: 'button', 'aria-label': 'Choose or drop an archive' })}
-                        className={cn(
-                            'dropzone cursor-pointer px-6 py-12 text-center',
-                            isDragActive && 'border-primary bg-primary-50',
-                            !ready && 'cursor-not-allowed opacity-60',
-                        )}
-                    >
-                        <input {...getInputProps()} />
-                        <FileArchive className="mx-auto size-10 text-brand" weight="bold" />
-                        <h2 className="mt-4 text-lg font-semibold text-ink">
-                            {ready ? 'Drop an archive or click to browse' : 'Download the reader above first'}
-                        </h2>
-                        <p className="mt-2 text-sm text-gray-600">RAR, 7z, ZIP, TAR, tar.gz, tar.xz, tar.zst, ISO</p>
-                    </div>
-                    {ready && <DriveLinkImport onFile={open} />}
-                </>
+                <StartSheet
+                    dropzone={dropzone}
+                    title={ready ? 'Drop an archive here' : 'Download the reader first'}
+                    hint="RAR, 7z, ZIP, TAR, tar.gz, tar.xz, tar.zst or ISO, up to 1 GB"
+                    action="Choose an archive"
+                    disabled={!ready}
+                    drive={ready ? {} : false}
+                    onFiles={([file]) => file && open(file)}
+                    sample={ready ? { label: 'Try a sample ZIP', files: ['archive'] } : undefined}
+                    scene={<ArchiveScene />}
+                />
             ) : (
-                <div className="space-y-4 rounded-2xl border border-gray-200 bg-surface p-4 sm:p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="min-w-0">
-                            <h2 className="truncate font-semibold text-ink">{name}</h2>
-                            {listing && (
-                                <p className="text-sm text-gray-600">
-                                    {listing.files.length} {listing.files.length === 1 ? 'file' : 'files'},{' '}
-                                    {formatSize(total)} unpacked
-                                    {listing.skipped > 0 && `, ${listing.skipped} links left out`}
-                                </p>
-                            )}
-                        </div>
-                        <button type="button" onClick={reset} className="btn-secondary">
-                            {busy ? 'Stop' : 'Open another'}
-                        </button>
+                <div className="space-y-5">
+                    <div>
+                        <h2 className="text-xl font-semibold break-all text-ink">{name}</h2>
+                        {listing && (
+                            <p className="text-gray-600">
+                                {listing.files.length} {listing.files.length === 1 ? 'file' : 'files'},{' '}
+                                {formatSize(total)} unpacked
+                                {listing.skipped > 0 && `, ${listing.skipped} links left out`}
+                            </p>
+                        )}
                     </div>
 
                     {busy && (
-                        <p role="status" className="text-sm text-gray-600">
-                            {busy}…
-                        </p>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <p role="status" className="text-gray-600">
+                                {busy}…
+                            </p>
+                            <button type="button" onClick={reset} className="btn-secondary">
+                                Stop
+                            </button>
+                        </div>
                     )}
 
                     {listing && listing.files.length === 0 && (
-                        <p className="text-sm text-gray-600">There are no files in this archive.</p>
+                        <p className="text-gray-600">There are no files in this archive.</p>
                     )}
 
                     {listing && listing.files.length > 0 && (
                         <>
                             <form onSubmit={downloadZip} className="flex flex-wrap items-end gap-3">
                                 {listing.locked && (
-                                    <label className="space-y-1 text-sm text-gray-600">
-                                        <span className="flex items-center gap-1">
-                                            <LockSimple weight="bold" /> Password
-                                        </span>
+                                    <label className="block space-y-1 font-medium text-ink">
+                                        <span className="block">Password</span>
                                         <input
                                             type="password"
                                             autoComplete="off"
                                             value={password}
                                             onChange={(event) => setPassword(event.target.value)}
-                                            className="field text-sm"
+                                            className="field font-normal"
                                         />
                                     </label>
                                 )}
-                                <button type="submit" disabled={!!busy} className="btn-primary">
-                                    <DownloadSimple weight="bold" /> Download all as ZIP
+                                <button type="submit" disabled={!!busy} className="btn-primary min-h-12">
+                                    <DownloadSimple className="size-5" weight="bold" aria-hidden="true" />
+                                    Download all as ZIP
                                 </button>
                                 <input
                                     type="search"
@@ -185,16 +171,16 @@ export function ArchiveExtractor() {
                                     placeholder="Filter files"
                                     value={query}
                                     onChange={(event) => setQuery(event.target.value)}
-                                    className="field ml-auto text-sm"
+                                    className="field ml-auto"
                                 />
                             </form>
-                            <ul className="max-h-[28rem] divide-y divide-gray-200 overflow-auto">
+                            <ul className="max-h-[28rem] divide-y divide-dashed divide-gray-300 overflow-auto">
                                 {matches.slice(0, ROW_LIMIT).map((file) => (
-                                    <li key={file.index} className="flex items-center gap-3 py-2 text-sm">
+                                    <li key={file.index} className="flex items-center gap-4 py-1">
                                         <span className="min-w-0 flex-1 break-all text-ink">
                                             {displayName(file.path)}
                                         </span>
-                                        <span className="shrink-0 tabular-nums text-gray-600">
+                                        <span className="shrink-0 text-gray-600 tabular-nums">
                                             {formatSize(file.size)}
                                         </span>
                                         <button
@@ -202,20 +188,26 @@ export function ArchiveExtractor() {
                                             aria-label={`Download ${displayName(file.path)}`}
                                             disabled={!!busy}
                                             onClick={() => download(file)}
-                                            className="shrink-0 rounded-lg p-2 text-brand hover:bg-primary-50 disabled:opacity-40"
+                                            className="link-action shrink-0"
                                         >
-                                            <DownloadSimple className="size-4" weight="bold" />
+                                            Download
                                         </button>
                                     </li>
                                 ))}
                             </ul>
                             {matches.length > ROW_LIMIT && (
-                                <p className="text-sm text-gray-600">
+                                <p className="text-gray-600">
                                     Showing {ROW_LIMIT} of {matches.length}. Filter to find the rest.
                                 </p>
                             )}
                         </>
                     )}
+
+                    <AddFiles
+                        dropzone={dropzone}
+                        label="Choose another archive"
+                        drive={{ onFiles: ([file]) => open(file) }}
+                    />
                 </div>
             )}
         </div>

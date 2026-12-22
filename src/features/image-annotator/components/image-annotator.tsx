@@ -2,11 +2,10 @@
 
 import { Switch } from '@/components/ui/switch';
 import React from 'react';
-import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Label } from '@/components/ui/label';
-import { Minus, Plus, DownloadSimple, Trash } from '@phosphor-icons/react/dist/ssr';
+import { Minus, Plus, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
+import { AddFiles } from '@/components/tools/start-sheet';
 import { TextInputOverlay } from './text-input-overlay';
 import { AnnotatorToolbar } from './annotator-toolbar';
 import { AnnotatorUpload } from './annotator-upload';
@@ -48,27 +47,17 @@ export default function ImageAnnotator() {
         handlePointerUp,
         handlePointerCancel,
         clearAll,
-        resetImage,
         handleDownload,
-        getRootProps,
-        getInputProps,
-        isDragActive,
+        dropzone,
         handleFile,
     } = useAnnotator();
 
     if (!imageSrc) {
-        return (
-            <AnnotatorUpload
-                rootProps={getRootProps()}
-                inputProps={getInputProps()}
-                isDragActive={isDragActive}
-                onFile={handleFile}
-            />
-        );
+        return <AnnotatorUpload dropzone={dropzone} onFile={handleFile} />;
     }
 
     return (
-        <div className="flex w-full flex-col lg:flex-row lg:items-start gap-4">
+        <div className="flex w-full flex-col min-[54rem]:flex-row min-[54rem]:items-start gap-4">
             <AnnotatorToolbar
                 activeTool={activeTool}
                 onSelectTool={selectTool}
@@ -83,7 +72,7 @@ export default function ImageAnnotator() {
             {/* ── Canvas area ───────────────────────────────────────────────── */}
             <div
                 ref={containerRef}
-                className="min-w-0 flex-1 self-stretch lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] bg-[url('/transparent-grid.svg')] rounded-2xl border border-gray-300 overflow-auto flex items-start justify-start p-4"
+                className="flex min-w-0 flex-1 items-start justify-start self-stretch overflow-auto bg-[url('/transparent-grid.svg')] p-4 min-[54rem]:sticky min-[54rem]:top-24 min-[54rem]:max-h-[calc(100vh-7rem)] min-[54rem]:self-start"
                 style={{ minHeight: '500px' }}
             >
                 <div style={{ transform: `scale(${zoom})`, transformOrigin: 'top left', position: 'relative' }}>
@@ -111,23 +100,12 @@ export default function ImageAnnotator() {
             </div>
 
             {/* ── Settings panel ────────────────────────────────────────────── */}
-            <div className="panel w-full lg:w-64 p-5 space-y-5 h-fit lg:sticky lg:top-24">
-                <div className="flex items-center gap-2 pb-4 border-b border-gray-200">
-                    <h2 className="font-semibold text-sm text-ink">Settings</h2>
-                    <button
-                        type="button"
-                        title="New image"
-                        aria-label="Remove image and start over"
-                        onClick={resetImage}
-                        className="ml-auto flex h-11 w-11 items-center justify-center rounded-full text-error-600 hover:bg-error-50 cursor-pointer transition-colors"
-                    >
-                        <Trash className="w-3.5 h-3.5" weight="bold" />
-                    </button>
-                </div>
+            <div className="h-fit w-full space-y-5 min-[54rem]:sticky min-[54rem]:top-24 min-[54rem]:w-60">
+                <h2 className="text-xl font-semibold text-ink">Settings</h2>
 
                 {/* Colour presets */}
                 <div className="space-y-2">
-                    <Label className="text-xs font-semibold text-gray-600">Color</Label>
+                    <p className="font-medium text-ink">Color</p>
                     <div className="flex flex-wrap gap-2">
                         {COLOR_PRESETS.map((c) => (
                             <button
@@ -161,10 +139,8 @@ export default function ImageAnnotator() {
                 {/* Stroke width */}
                 <div className="space-y-3">
                     <div className="flex justify-between items-center">
-                        <Label className="text-xs font-semibold text-gray-600">Stroke</Label>
-                        <span className="text-xs text-gray-700 font-mono bg-washi-deep px-1.5 py-0.5 rounded">
-                            {strokeWidth}px
-                        </span>
+                        <p className="font-medium text-ink">Stroke</p>
+                        <span className="text-ink tabular-nums">{strokeWidth}px</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <Minus className="w-3 h-3 text-gray-500" weight="bold" />
@@ -184,10 +160,8 @@ export default function ImageAnnotator() {
                 {activeTool === 'text' && (
                     <div className="space-y-3">
                         <div className="flex justify-between items-center">
-                            <Label className="text-xs font-semibold text-gray-600">Font size</Label>
-                            <span className="text-xs text-gray-700 font-mono bg-washi-deep px-1.5 py-0.5 rounded">
-                                {fontSize}px
-                            </span>
+                            <p className="font-medium text-ink">Font size</p>
+                            <span className="text-ink tabular-nums">{fontSize}px</span>
                         </div>
                         <div className="flex items-center gap-2">
                             <Minus className="w-3 h-3 text-gray-500" weight="bold" />
@@ -208,9 +182,9 @@ export default function ImageAnnotator() {
                 {(activeTool === 'rectangle' || activeTool === 'ellipse') && (
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                            <Label id="annotator-fill-label" className="text-xs font-semibold text-gray-600">
+                            <span id="annotator-fill-label" className="font-medium text-ink">
                                 Fill shape
-                            </Label>
+                            </span>
                             <Switch
                                 aria-labelledby="annotator-fill-label"
                                 checked={fillShape}
@@ -220,10 +194,8 @@ export default function ImageAnnotator() {
                         {fillShape && (
                             <div className="space-y-2">
                                 <div className="flex justify-between items-center">
-                                    <Label className="text-xs font-semibold text-gray-600">Fill opacity</Label>
-                                    <span className="text-xs text-gray-700 font-mono bg-washi-deep px-1.5 py-0.5 rounded">
-                                        {Math.round(fillOpacity * 100)}%
-                                    </span>
+                                    <p className="font-medium text-ink">Fill opacity</p>
+                                    <span className="text-ink tabular-nums">{Math.round(fillOpacity * 100)}%</span>
                                 </div>
                                 <Slider
                                     value={[fillOpacity]}
@@ -238,35 +210,29 @@ export default function ImageAnnotator() {
                     </div>
                 )}
 
-                {/* Zoom display */}
-                <div className="flex justify-between items-center text-xs text-gray-600">
-                    <span className="font-semibold">Zoom</span>
-                    <span className="font-mono bg-gray-100 px-1.5 py-0.5 rounded">{Math.round(zoom * 100)}%</span>
+                <div className="space-y-1 border-t border-dashed border-gray-300 pt-4 text-gray-600">
+                    <p className="flex justify-between">
+                        Zoom <span className="tabular-nums">{Math.round(zoom * 100)}%</span>
+                    </p>
+                    <p className="flex justify-between">
+                        Annotations <span className="tabular-nums">{annotations.length}</span>
+                    </p>
+                    <button
+                        type="button"
+                        onClick={clearAll}
+                        disabled={annotations.length === 0}
+                        className="link-action disabled:opacity-50"
+                    >
+                        Clear all
+                    </button>
                 </div>
-
-                {/* Annotation count */}
-                <div className="flex justify-between items-center text-xs text-gray-600 pt-1 border-t border-gray-200">
-                    <span>Annotations</span>
-                    <span className="font-mono">{annotations.length}</span>
-                </div>
-
-                {/* Clear button */}
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={clearAll}
-                    disabled={annotations.length === 0}
-                    className="w-full cursor-pointer disabled:opacity-50"
-                >
-                    <Trash className="w-3.5 h-3.5 mr-2" weight="bold" />
-                    Clear all
-                </Button>
 
                 {/* Download */}
-                <Button onClick={handleDownload} size="lg" className="w-full cursor-pointer">
-                    <DownloadSimple className="w-5 h-5 mr-2" weight="bold" />
+                <button type="button" onClick={handleDownload} className="btn-primary">
+                    <DownloadSimple className="size-4" weight="bold" />
                     Download
-                </Button>
+                </button>
+                <AddFiles dropzone={dropzone} label="Choose another image" />
             </div>
         </div>
     );

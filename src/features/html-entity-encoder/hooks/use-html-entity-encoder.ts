@@ -23,9 +23,5 @@ export function useHtmlEntityEncoder() {
         setOptions((prev) => ({ ...prev, [key]: value }));
     }, []);
 
-    const reset = useCallback(() => {
-        setOptions((prev) => ({ ...DEFAULT_OPTIONS, mode: prev.mode }));
-    }, []);
-
-    return { options, output, stats, updateOption, reset };
+    return { options, output, stats, updateOption };
 }

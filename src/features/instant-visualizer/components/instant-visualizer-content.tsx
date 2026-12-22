@@ -263,7 +263,7 @@ export function InstantVisualizerContent(): React.ReactElement {
             </dialog>
 
             {/* KPI Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 min-[54rem]:grid-cols-5 gap-3">
                 {kpiCards.map((card, i) => (
                     <KpiCard key={card.label} index={i} {...card} />
                 ))}
@@ -291,7 +291,7 @@ export function InstantVisualizerContent(): React.ReactElement {
                         className={`grid gap-4 ${
                             chartViews.length === 1
                                 ? 'grid-cols-1 md:grid-cols-2' // ensure it does not stretch too wide if there's only 1
-                                : 'grid-cols-1 lg:grid-cols-2'
+                                : 'grid-cols-1 min-[54rem]:grid-cols-2'
                         }`}
                     >
                         {chartViews.map(({ spec, config }, i) => (

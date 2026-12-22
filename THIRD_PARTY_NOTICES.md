@@ -262,6 +262,10 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [YuNet post-processing, ported from OpenCV FaceDetectorYN](https://github.com/opencv/opencv): Apache-2.0. Modified: rewritten in TypeScript. Copyright OpenCV authors.
 - [Video Telemetry Map by Tio Haidar](https://github.com/atiohaidar/video-telemetry-map): Used with permission
 
+## Photos
+
+- [Bruce McCandless Floating Free, NASA](https://www.nasa.gov/image-article/astronaut-bruce-mccandless-floating-free/): Public domain. The sample photo. The cutout and the photo without the astronaut were made with Xenkio.
+
 ## Apache NOTICE: Apache Arrow
 
 ```text

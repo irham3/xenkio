@@ -4,9 +4,7 @@ import { useEffect, useId, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { StepHeading } from '@/components/tools/step-heading';
 import { save } from '@/lib/batch-download';
 import { formatSize } from '../lib/messages';
 import { activeCrop, editFrame, hasChanges, outputDimensions, outputDuration, planLossless } from '../lib/plan';
@@ -52,14 +50,18 @@ export function ExportPanel({ info, edit, state, onUpdate, onExport, onCancel, o
     }, [state.status]);
 
     return (
-        <section ref={panelRef} className="panel space-y-5 p-4 sm:p-6" aria-labelledby="step-export">
-            <StepHeading step={4}>
-                <span id="step-export">Export</span>
-            </StepHeading>
+        <section
+            ref={panelRef}
+            className="space-y-5 border-t border-dashed border-gray-300 pt-5"
+            aria-labelledby="step-export"
+        >
+            <h2 id="step-export" className="text-xl font-semibold text-ink">
+                Export
+            </h2>
             <fieldset disabled={running} className="space-y-4">
                 <legend className="sr-only">Output</legend>
                 <div className="space-y-2" role="group" aria-labelledby={formatId}>
-                    <p id={formatId} className="text-sm font-medium text-ink">
+                    <p id={formatId} className="font-medium text-ink">
                         Format
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -75,7 +77,7 @@ export function ExportPanel({ info, edit, state, onUpdate, onExport, onCancel, o
                     </div>
                 </div>
                 <div className="space-y-2" role="group" aria-labelledby={sizeId}>
-                    <p id={sizeId} className="text-sm font-medium text-ink">
+                    <p id={sizeId} className="font-medium text-ink">
                         Size
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -98,7 +100,7 @@ export function ExportPanel({ info, edit, state, onUpdate, onExport, onCancel, o
                         </Chip>
                     </div>
                     {short <= 1080 && (
-                        <p className="text-xs text-gray-600">
+                        <p className="text-[0.9375rem] text-gray-600">
                             {short <= 720
                                 ? 'The frame is already 720p or smaller, so it keeps its size.'
                                 : 'The frame is already 1080p or smaller, so only 720p shrinks it.'}
@@ -107,24 +109,24 @@ export function ExportPanel({ info, edit, state, onUpdate, onExport, onCancel, o
                 </div>
             </fieldset>
 
-            <dl className="text-sm">
+            <dl className="text-[0.9375rem]">
                 {[
                     ['Output', `${size.width}×${size.height} · ${edit.format.toUpperCase()}`],
                     ['Length', `${formatTime(info.duration)} → ${formatTime(duration)}`],
                 ].map(([label, value]) => (
                     <div
                         key={label}
-                        className="flex justify-between gap-3 border-b border-dashed border-gray-200 py-2 last:border-0"
+                        className="flex justify-between gap-3 border-b border-dashed border-gray-300 py-2 last:border-0"
                     >
                         <dt className="text-gray-600">{label}</dt>
-                        <dd className="font-mono tabular-nums text-ink">{value}</dd>
+                        <dd className="text-right tabular-nums text-ink">{value}</dd>
                     </div>
                 ))}
             </dl>
 
             {state.status === 'running' ? (
                 <div className="space-y-3">
-                    <div className="flex justify-between text-sm">
+                    <div className="flex justify-between text-[0.9375rem]">
                         <span className="text-ink" role="status">
                             Exporting
                         </span>
@@ -140,17 +142,19 @@ export function ExportPanel({ info, edit, state, onUpdate, onExport, onCancel, o
                         aria-valuemax={100}
                         aria-valuenow={Math.round(state.progress * 100)}
                     />
-                    <Button ref={cancelRef} variant="outline" className="w-full" onClick={onCancel}>
+                    <button ref={cancelRef} type="button" className="btn-secondary w-full" onClick={onCancel}>
                         Cancel
-                    </Button>
+                    </button>
                 </div>
             ) : state.status === 'done' ? null : (
-                <Button size="lg" className="w-full font-semibold" onClick={onExport} disabled={!changed}>
+                <button type="button" className="btn-primary min-h-12 w-full" onClick={onExport} disabled={!changed}>
                     {plan.start !== null ? 'Export, lossless' : 'Export'}
-                </Button>
+                </button>
             )}
             {!changed && state.status === 'idle' && (
-                <p className="text-xs text-gray-600">Make a change first: cut, crop, rotate, speed, sound or format.</p>
+                <p className="text-[0.9375rem] text-gray-600">
+                    Make a change first: cut, crop, rotate, speed, sound or format.
+                </p>
             )}
 
             {/* Only browsers without their own video encoder fall back to the engine. */}
@@ -159,13 +163,9 @@ export function ExportPanel({ info, edit, state, onUpdate, onExport, onCancel, o
             )}
 
             {state.status === 'error' && (
-                <div role="alert" className="space-y-2 rounded-lg border border-red-200 p-3 text-sm text-red-700">
+                <div role="alert" className="space-y-2 text-red-700">
                     <p>{state.message}</p>
-                    <button
-                        type="button"
-                        onClick={onRetry}
-                        className="min-h-11 font-medium text-primary-800 underline-offset-4 hover:underline"
-                    >
+                    <button type="button" onClick={onRetry} className="link-action">
                         Try again
                     </button>
                 </div>
@@ -185,12 +185,15 @@ export function ExportPanel({ info, edit, state, onUpdate, onExport, onCancel, o
                             src={state.url}
                             controls
                             playsInline
-                            className="w-full rounded-md bg-black"
+                            className="w-full bg-black"
                             aria-label="Exported video"
                         />
-                        <dl className="text-sm">
+                        <p className="text-ink">
+                            {formatSize(info.size)} became{' '}
+                            <strong className="font-semibold">{formatSize(state.result.blob.size)}</strong>
+                        </p>
+                        <dl className="text-[0.9375rem]">
                             {[
-                                ['Size', `${formatSize(info.size)} → ${formatSize(state.result.blob.size)}`],
                                 ['Length', `${formatTime(info.duration)} → ${formatTime(state.result.duration)}`],
                                 [
                                     'Frame',
@@ -199,14 +202,14 @@ export function ExportPanel({ info, edit, state, onUpdate, onExport, onCancel, o
                             ].map(([label, value]) => (
                                 <div
                                     key={label}
-                                    className="flex justify-between gap-3 border-b border-dashed border-gray-200 py-2 last:border-0"
+                                    className="flex justify-between gap-3 border-b border-dashed border-gray-300 py-2 last:border-0"
                                 >
                                     <dt className="text-gray-600">{label}</dt>
-                                    <dd className="font-mono tabular-nums text-ink">{value}</dd>
+                                    <dd className="text-right tabular-nums text-ink">{value}</dd>
                                 </div>
                             ))}
                         </dl>
-                        <p className="text-xs text-gray-600">
+                        <p className="text-[0.9375rem] text-gray-600">
                             {state.result.lossless
                                 ? `Lossless copy, original quality, in ${formatTaken(state.result.timeTaken)}.`
                                 : state.result.engine === 'webcodecs'
@@ -214,15 +217,15 @@ export function ExportPanel({ info, edit, state, onUpdate, onExport, onCancel, o
                                   : `Re-encoded with ffmpeg.wasm in ${formatTaken(state.result.timeTaken)}.`}
                             {state.result.note && ` ${state.result.note}`}
                         </p>
-                        <Button
+                        <button
                             ref={downloadRef}
-                            size="lg"
-                            className="w-full font-semibold"
+                            type="button"
+                            className="btn-primary min-h-12 w-full"
                             onClick={() => save(state.result.blob, state.result.fileName)}
                         >
-                            <DownloadSimple weight="bold" className="mr-2 size-4" />
-                            Download {state.result.fileName}
-                        </Button>
+                            <DownloadSimple aria-hidden="true" weight="bold" className="size-4" />
+                            <span className="min-w-0 break-all">Download {state.result.fileName}</span>
+                        </button>
                     </motion.div>
                 )}
             </AnimatePresence>
@@ -231,7 +234,7 @@ export function ExportPanel({ info, edit, state, onUpdate, onExport, onCancel, o
                 {state.status === 'done' ? `Export finished, ${formatSize(state.result.blob.size)}` : ''}
             </p>
 
-            <p className="text-xs text-gray-600">
+            <p className="text-[0.9375rem] text-gray-600">
                 Uses your browser&apos;s video encoder. A browser without one downloads ffmpeg.wasm (about 32 MB) once.
             </p>
         </section>

@@ -1,7 +1,6 @@
 'use client';
 
 import { EventItem } from '../types';
-import { UploadSimple, DownloadSimple, FileXls } from '@phosphor-icons/react/dist/ssr';
 import { useCallback, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { isRecord } from '@/features/timer/lib/parse';
@@ -79,7 +78,7 @@ export function ImportExport({ items, onImport }: ImportExportProps) {
     }, [items]);
 
     return (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-5">
             <input
                 ref={fileInputRef}
                 type="file"
@@ -87,32 +86,16 @@ export function ImportExport({ items, onImport }: ImportExportProps) {
                 onChange={handleFileChange}
                 className="hidden"
             />
-            <button
-                onClick={() => fileInputRef.current?.click()}
-                className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-surface border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
-            >
-                <UploadSimple className="w-3.5 h-3.5" weight="bold" />
+            <button type="button" onClick={() => fileInputRef.current?.click()} className="link-action">
                 Import file
             </button>
-            <button
-                onClick={() => setIsPasteModalOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-surface border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
-            >
-                <UploadSimple className="w-3.5 h-3.5" weight="bold" />
+            <button type="button" onClick={() => setIsPasteModalOpen(true)} className="link-action">
                 Paste
             </button>
-            <button
-                onClick={handleExport}
-                className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-surface border border-gray-200 rounded-lg hover:border-primary-300 hover:text-primary-600 transition-colors"
-                title="Export as CSV"
-            >
-                <DownloadSimple className="w-3.5 h-3.5" weight="bold" />
+            <button type="button" onClick={handleExport} className="link-action" title="Export as CSV">
                 Export
             </button>
-            <div className="flex items-center gap-1 text-xs text-gray-600">
-                <FileXls className="w-3 h-3" weight="bold" />
-                CSV, Excel, JSON
-            </div>
+            <span className="text-gray-600">CSV, Excel, JSON</span>
 
             <PasteImportModal
                 isOpen={isPasteModalOpen}

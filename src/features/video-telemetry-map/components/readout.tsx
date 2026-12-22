@@ -9,12 +9,12 @@ const show = (value: number | undefined, digits: number, unit = '') =>
 
 function Rows({ title, rows }: { title: string; rows: Row[] }) {
     return (
-        <section className="rounded-2xl border border-gray-200 bg-surface p-4">
-            <h2 className="mb-3 text-base font-semibold text-ink">{title}</h2>
+        <section>
+            <h2 className="mb-3 text-xl font-semibold text-ink">{title}</h2>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
                 {rows.map(([label, value]) => (
                     <div key={label} className="min-w-0">
-                        <dt className="text-sm text-gray-600">{label}</dt>
+                        <dt className="text-gray-600">{label}</dt>
                         <dd className="break-words font-mono text-base text-ink tabular-nums">{value ?? '-'}</dd>
                     </div>
                 ))}
@@ -63,7 +63,7 @@ export function LiveReadout({ track, now, showHeading }: { track: Track; now: Sa
     return (
         <>
             <Rows title="At this moment" rows={rows} />
-            {camera.length > 0 && <p className="font-mono text-sm text-gray-700">{camera.join('  ·  ')}</p>}
+            {camera.length > 0 && <p className="font-mono text-[0.9375rem] text-gray-700">{camera.join('  ·  ')}</p>}
         </>
     );
 }

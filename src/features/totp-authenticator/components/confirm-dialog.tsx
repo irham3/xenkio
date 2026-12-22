@@ -18,11 +18,11 @@ export function ConfirmDialog({ title, confirmLabel, onConfirm, onClose, childre
                 if (!open) onClose();
             }}
         >
-            <DialogContent className="max-w-sm bg-surface rounded-2xl">
-                <DialogTitle className="text-base font-semibold text-ink">{title}</DialogTitle>
-                <DialogDescription className="text-sm text-gray-600 break-words">{children}</DialogDescription>
+            <DialogContent className="max-w-sm bg-surface">
+                <DialogTitle className="text-lg font-semibold text-ink">{title}</DialogTitle>
+                <DialogDescription className="break-words text-gray-600">{children}</DialogDescription>
                 <div className="flex items-center gap-3">
-                    <button type="button" onClick={onClose} className="btn-secondary flex-1 text-sm cursor-pointer">
+                    <button type="button" onClick={onClose} className="btn-secondary flex-1 cursor-pointer">
                         Cancel
                     </button>
                     <button
@@ -31,7 +31,7 @@ export function ConfirmDialog({ title, confirmLabel, onConfirm, onClose, childre
                             onConfirm();
                             onClose();
                         }}
-                        className="flex-1 px-4 py-2.5 text-sm font-semibold rounded-full transition-colors cursor-pointer bg-error-500 text-white hover:bg-danger"
+                        className="btn-primary flex-1 cursor-pointer bg-danger hover:bg-danger/90"
                     >
                         {confirmLabel}
                     </button>

@@ -17,11 +17,11 @@ export function RecordView({ meeting, live }: { meeting: Meeting; live: boolean 
     }, [segments.length, partial]);
 
     return (
-        <section className="panel mx-auto max-w-3xl" aria-label="Recording">
-            <div className="flex flex-wrap items-center gap-4 border-b border-gray-200 p-5">
+        <section aria-label="Recording">
+            <div className="flex flex-wrap items-center gap-4 border-b border-gray-200 pb-5">
                 <p className="text-3xl font-semibold tabular-nums text-ink">{clock(elapsed)}</p>
                 <div className="min-w-32 flex-1">
-                    <p className="text-sm font-medium text-ink" role="status">
+                    <p className="text-base font-medium text-ink" role="status">
                         {phase === 'starting' ? 'Waiting for permission…' : paused ? 'Paused' : 'Recording'}
                     </p>
                     <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-washi-deep" aria-hidden="true">
@@ -45,14 +45,14 @@ export function RecordView({ meeting, live }: { meeting: Meeting; live: boolean 
                 </Button>
             </div>
 
-            <div className="max-h-[26rem] min-h-64 overflow-y-auto p-5">
+            <div className="max-h-[26rem] min-h-64 overflow-y-auto pt-4">
                 {liveStatus && (
-                    <p role="status" className="mb-3 text-sm text-gray-600">
+                    <p role="status" className="mb-3 text-base text-gray-600">
                         {liveStatus}
                     </p>
                 )}
                 {segments.length === 0 && !partial && !liveStatus && (
-                    <p className="text-sm text-gray-600">
+                    <p className="text-base text-gray-600">
                         {live
                             ? 'Text appears here after each sentence. Start talking.'
                             : 'Live text is off. The transcript is written after you stop.'}
@@ -60,7 +60,7 @@ export function RecordView({ meeting, live }: { meeting: Meeting; live: boolean 
                 )}
                 <ol className="space-y-2" aria-live="polite">
                     {segments.map((segment) => (
-                        <li key={segment.id} className="flex gap-3 text-sm">
+                        <li key={segment.id} className="flex gap-3 text-base">
                             <span className="w-12 shrink-0 tabular-nums text-gray-600">{clock(segment.start)}</span>
                             <p className="min-w-0 text-ink">
                                 <span className="font-semibold">{names[segment.speaker]}: </span>
@@ -68,7 +68,7 @@ export function RecordView({ meeting, live }: { meeting: Meeting; live: boolean 
                             </p>
                         </li>
                     ))}
-                    {partial && <li className="pl-15 text-sm text-gray-600">{partial}</li>}
+                    {partial && <li className="pl-15 text-base text-gray-600">{partial}</li>}
                     <li ref={end} aria-hidden="true" />
                 </ol>
             </div>

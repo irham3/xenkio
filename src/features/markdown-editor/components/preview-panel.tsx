@@ -1,10 +1,10 @@
 'use client';
 
-import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { Leaf } from '@/components/tools/spread';
 import { cn } from '@/lib/utils';
 import { MarkdownPreview } from './markdown-preview';
-import { CopyButton } from '@/components/shared';
 
 interface PreviewPanelProps {
     html: string;
@@ -14,32 +14,36 @@ interface PreviewPanelProps {
 }
 
 export function PreviewPanel({ html, markdown, onDownload, heightClass }: PreviewPanelProps) {
+    const [copied, setCopied] = useState(false);
+    const isEmpty = !markdown.trim();
+
+    const copyHtml = async () => {
+        try {
+            await navigator.clipboard.writeText(html);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch {
+            toast.error('Could not copy the HTML');
+        }
+    };
+
     return (
-        <div className="bg-gray-50/50 flex flex-col h-full overflow-hidden">
-            <div className="p-5 flex-1 flex flex-col overflow-hidden">
-                <div className="flex items-baseline justify-between mb-3 shrink-0">
-                    <h3 className="text-sm font-semibold text-ink">Preview</h3>
-                </div>
-                <MarkdownPreview html={html} isEmpty={!markdown.trim()} className={cn('flex-1', heightClass)} />
-                <div className="flex gap-2 mt-3 shrink-0">
-                    <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={onDownload}
-                        disabled={!markdown.trim()}
-                        className="h-11 gap-1.5 text-xs font-medium border-gray-200 hover:bg-gray-100 cursor-pointer"
-                    >
-                        <DownloadSimple className="w-3.5 h-3.5" weight="bold" />
-                        Download HTML
-                    </Button>
-                    <CopyButton
-                        value={html}
-                        size="sm"
-                        variant="outline"
-                        className="h-11 gap-1.5 text-xs font-medium border-gray-200"
-                    />
-                </div>
-            </div>
-        </div>
+        <Leaf
+            title="Preview"
+            actions={
+                !isEmpty && (
+                    <>
+                        <button type="button" onClick={onDownload} className="link-action">
+                            Download HTML
+                        </button>
+                        <button type="button" onClick={copyHtml} className="link-action">
+                            {copied ? 'Copied' : 'Copy HTML'}
+                        </button>
+                    </>
+                )
+            }
+        >
+            <MarkdownPreview html={html} isEmpty={isEmpty} className={cn('flex-1', heightClass)} />
+        </Leaf>
     );
 }

@@ -33,7 +33,6 @@ export default function LinkShortenerPage() {
                 'One-click copy for shortened links',
             ]}
             tool={<LinkShortenerTool />}
-            toolClassName="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8"
         >
             <ToolGuide
                 title="How does the Link Shortener work?"

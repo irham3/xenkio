@@ -1,44 +1,39 @@
 'use client';
 
-import { FileArchive } from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils';
-import { useDropzone } from '@/lib/file-drop';
 import { toast } from 'sonner';
+import { StartSheet } from '@/components/tools/start-sheet';
+import { useDropzone } from '@/lib/file-drop';
+import { ZipScene } from './zip-scene';
+
+export const ZIP_ACCEPT = {
+    'application/zip': ['.zip'],
+    'application/x-zip-compressed': ['.zip'],
+};
 
 interface ZipUploaderProps {
     onUpload: (file: File) => void;
 }
 
 export function ZipUploader({ onUpload }: ZipUploaderProps) {
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
-        onDrop: (acceptedFiles) => {
-            if (acceptedFiles.length > 0) {
-                onUpload(acceptedFiles[0]);
-            }
-        },
+    const upload = ([file]: File[]) => {
+        if (file) onUpload(file);
+    };
+    const dropzone = useDropzone({
+        onDrop: upload,
         onDropRejected: () => toast.error('Choose a single .zip file.'),
-        accept: {
-            'application/zip': ['.zip'],
-            'application/x-zip-compressed': ['.zip'],
-        },
+        accept: ZIP_ACCEPT,
         multiple: false,
     });
 
     return (
-        <div
-            {...getRootProps({ role: 'button', 'aria-label': 'Choose or drop a ZIP file' })}
-            className={cn('dropzone cursor-pointer px-6 py-12', isDragActive && 'border-primary bg-primary-50')}
-        >
-            <input {...getInputProps()} />
-            <div className="flex flex-col items-center justify-center text-center gap-4">
-                <FileArchive className="size-10 text-brand" weight="bold" />
-                <div className="space-y-2">
-                    <h2 className="text-lg font-semibold text-ink">
-                        {isDragActive ? 'Drop ZIP file here' : 'Drop a ZIP file or click to browse'}
-                    </h2>
-                    <p className="text-sm text-gray-600">.zip files without password protection</p>
-                </div>
-            </div>
-        </div>
+        <StartSheet
+            dropzone={dropzone}
+            title="Drop a ZIP file here"
+            hint=".zip files without password protection"
+            action="Choose a ZIP file"
+            onFiles={upload}
+            sample={{ label: 'Try a sample ZIP', files: ['archive'] }}
+            scene={<ZipScene />}
+        />
     );
 }

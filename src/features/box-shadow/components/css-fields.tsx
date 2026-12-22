@@ -22,22 +22,17 @@ interface ColorFieldProps {
     label: string;
     value: string;
     onChange: (hex: string) => void;
-    size?: 'sm' | 'md';
     inputClassName?: string;
 }
 
 /** Swatch picker plus hex input. Only ever reports a complete `#rrggbb`, so CSS built from it stays valid. */
-export function ColorField({ label, value, onChange, size = 'md', inputClassName }: ColorFieldProps) {
+export function ColorField({ label, value, onChange, inputClassName }: ColorFieldProps) {
     const [draft, setDraft] = useState<string | null>(null);
-    const swatchSize = size === 'sm' ? 'w-8 h-8' : 'w-9 h-9';
 
     return (
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex min-w-0 items-center gap-2">
             <div className="relative shrink-0 rounded-md focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-1">
-                <div
-                    className={cn('rounded-md border border-gray-200', swatchSize)}
-                    style={{ backgroundColor: value }}
-                />
+                <div className="size-11 rounded-md border border-gray-300" style={{ backgroundColor: value }} />
                 <input
                     type="color"
                     value={value}
@@ -63,11 +58,7 @@ export function ColorField({ label, value, onChange, size = 'md', inputClassName
                 onKeyDown={(e) => {
                     if (e.key === 'Enter') e.currentTarget.blur();
                 }}
-                className={cn(
-                    'min-w-0 font-mono text-xs uppercase bg-gray-50',
-                    size === 'sm' ? 'h-8' : 'h-9',
-                    inputClassName,
-                )}
+                className={cn('min-w-0 font-mono text-[0.9375rem] uppercase', inputClassName)}
                 maxLength={7}
                 spellCheck={false}
                 aria-label={`${label} hex value`}

@@ -3,8 +3,6 @@
 import { useId } from 'react';
 import { Check, Trash, X } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { StepHeading } from '@/components/tools/step-heading';
 import { cn } from '@/lib/utils';
 import type { RedactPdfApi } from '../hooks/use-redact-pdf';
 import type { RedactBox } from '../types';
@@ -25,33 +23,33 @@ export function ReviewPanel({ api, onGoTo }: { api: RedactPdfApi; onGoTo: (page:
     const { candidates, boxes, selectedId } = api;
 
     return (
-        <section className="panel space-y-4 p-4 sm:p-5" aria-labelledby={headingId}>
-            <StepHeading step={2}>
-                <span id={headingId}>Check the boxes</span>
-            </StepHeading>
+        <section className="space-y-4 border-b border-dashed border-gray-300 pb-5" aria-labelledby={headingId}>
+            <h2 className="text-xl font-semibold text-ink" id={headingId}>
+                Check the boxes
+            </h2>
 
             {candidates.length > 0 && (
                 <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-sm font-medium text-ink">
-                            Found, waiting for you <span className="font-mono text-gray-600">{candidates.length}</span>
+                        <h3 className="font-medium text-ink">
+                            Found, waiting for you{' '}
+                            <span className="text-gray-600 tabular-nums">{candidates.length}</span>
                         </h3>
                         <div className="flex gap-2">
-                            <Button
-                                size="sm"
-                                className="min-h-11"
+                            <button
+                                type="button"
+                                className="btn-secondary"
                                 onClick={() => api.accept(candidates.map((c) => c.id))}
                             >
                                 Redact all
-                            </Button>
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                className="min-h-11"
+                            </button>
+                            <button
+                                type="button"
+                                className="btn-secondary"
                                 onClick={() => api.reject(candidates.map((c) => c.id))}
                             >
                                 Skip all
-                            </Button>
+                            </button>
                         </div>
                     </div>
                     <ul className="max-h-72 overflow-y-auto overscroll-contain">
@@ -61,17 +59,19 @@ export function ReviewPanel({ api, onGoTo }: { api: RedactPdfApi; onGoTo: (page:
                                 <li
                                     key={candidate.id}
                                     className={cn(
-                                        'flex items-center gap-1 border-b border-dashed border-gray-200 py-1',
+                                        'flex items-center gap-1 border-b border-dashed border-gray-300 py-1',
                                         candidate.id === selectedId && 'bg-washi-deep',
                                     )}
                                 >
                                     <button
                                         type="button"
                                         onClick={() => onGoTo(candidate.page, candidate.id)}
-                                        className="min-h-11 min-w-0 flex-1 rounded-lg px-2 text-left text-sm hover:bg-washi-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                        className="min-h-11 min-w-0 flex-1 rounded-lg px-2 text-left hover:bg-washi-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                     >
                                         <span className="block truncate font-mono text-ink">{candidate.text}</span>
-                                        <span className="text-xs text-gray-600">Page {candidate.page + 1}</span>
+                                        <span className="text-[0.9375rem] text-gray-600">
+                                            Page {candidate.page + 1}
+                                        </span>
                                     </button>
                                     <button
                                         type="button"
@@ -97,20 +97,19 @@ export function ReviewPanel({ api, onGoTo }: { api: RedactPdfApi; onGoTo: (page:
 
             {boxes.length === 0 ? (
                 candidates.length === 0 && (
-                    <p className="text-sm text-gray-700">
+                    <p className="text-gray-700">
                         No boxes yet. Drag on the page to cover something, or find text above.
                     </p>
                 )
             ) : (
                 <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-sm font-medium text-ink">
-                            Will be redacted <span className="font-mono text-gray-600">{boxes.length}</span>
+                        <h3 className="font-medium text-ink">
+                            Will be redacted <span className="text-gray-600 tabular-nums">{boxes.length}</span>
                         </h3>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="min-h-11"
+                        <button
+                            type="button"
+                            className="link-action"
                             onClick={() => {
                                 const count = boxes.length;
                                 api.clearBoxes();
@@ -120,18 +119,18 @@ export function ReviewPanel({ api, onGoTo }: { api: RedactPdfApi; onGoTo: (page:
                             }}
                         >
                             Remove all
-                        </Button>
+                        </button>
                     </div>
                     <ul className="max-h-80 overflow-y-auto overscroll-contain">
                         {byPage(boxes).map(([page, group]) => (
-                            <li key={page} className="border-b border-dashed border-gray-200 py-1">
+                            <li key={page} className="border-b border-dashed border-gray-300 py-1">
                                 <button
                                     type="button"
                                     onClick={() => onGoTo(page)}
-                                    className="min-h-11 w-full rounded-lg px-2 text-left text-sm font-medium text-ink hover:bg-washi-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    className="min-h-11 w-full rounded-lg px-2 text-left font-medium text-ink hover:bg-washi-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 >
                                     Page {page + 1}{' '}
-                                    <span className="font-mono font-normal text-gray-600">
+                                    <span className="font-normal text-gray-600">
                                         {group.length} {group.length === 1 ? 'box' : 'boxes'}
                                     </span>
                                 </button>
@@ -147,7 +146,7 @@ export function ReviewPanel({ api, onGoTo }: { api: RedactPdfApi; onGoTo: (page:
                                             <button
                                                 type="button"
                                                 onClick={() => onGoTo(page, box.id)}
-                                                className="min-h-11 min-w-0 flex-1 truncate rounded-lg px-2 text-left text-sm text-gray-700 hover:bg-washi-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                                className="min-h-11 min-w-0 flex-1 truncate rounded-lg px-2 text-left text-gray-700 hover:bg-washi-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                             >
                                                 {box.text ? <span className="font-mono">{box.text}</span> : 'Drawn box'}
                                             </button>

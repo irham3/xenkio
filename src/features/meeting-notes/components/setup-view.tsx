@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import { Microphone } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { StepHeading } from '@/components/tools/step-heading';
-import { Button } from '@/components/ui/button';
+import { Leaf, Spread } from '@/components/tools/spread';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { LanguageSelector } from '@/features/speech-to-text/components/language-selector';
@@ -51,9 +50,9 @@ function Toggle({
 }) {
     return (
         <div className="flex items-start justify-between gap-4">
-            <label htmlFor={id} className="text-sm">
+            <label htmlFor={id}>
                 <span className="block font-medium text-ink">{label}</span>
-                <span className="block text-gray-600">{hint}</span>
+                <span className="block text-[0.9375rem] text-gray-600">{hint}</span>
             </label>
             <Switch id={id} checked={checked} onCheckedChange={onChange} disabled={disabled} />
         </div>
@@ -82,10 +81,29 @@ export function SetupView(props: SetupViewProps) {
     const ready = speech !== null && (settings.mic || call);
 
     return (
-        <div className="grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
-            <section className="panel space-y-5 p-5">
-                <StepHeading step={1}>Record or open a file</StepHeading>
-                <LanguageSelector value={settings.language} onChange={(language) => onChange({ language })} />
+        <Spread>
+            <Leaf title="Record or open a file">
+                <div className="flex items-center gap-4">
+                    <button
+                        type="button"
+                        onClick={onRecord}
+                        disabled={!ready || !canRecord}
+                        aria-label="Start recording"
+                        className="flex size-20 shrink-0 cursor-pointer items-center justify-center rounded-full bg-solid text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        <Microphone className="size-8" weight="fill" aria-hidden="true" />
+                    </button>
+                    <div>
+                        <p className="text-lg font-semibold text-ink">Start recording</p>
+                        <p className="text-gray-600">Tell everyone that you are recording before you start.</p>
+                    </div>
+                </div>
+                {!settings.mic && !call && (
+                    <p role="status" className="text-error-600">
+                        Turn on the microphone or call audio to record.
+                    </p>
+                )}
+                {required.length > 0 && <DownloadRows ids={required} compact />}
                 <Toggle
                     id="meeting-mic"
                     label="My microphone"
@@ -105,38 +123,20 @@ export function SetupView(props: SetupViewProps) {
                     onChange={(value) => onChange({ call: value })}
                     disabled={!callSupported}
                 />
-                <p className="rounded-xl bg-washi-deep p-3 text-sm text-gray-700">
-                    Tell everyone that you are recording before you start.
-                </p>
-                {!settings.mic && !call && (
-                    <p role="status" className="text-sm text-danger">
-                        Turn on the microphone or call audio to record.
-                    </p>
-                )}
-                {required.length > 0 && <DownloadRows ids={required} compact />}
-                <Button
-                    size="lg"
-                    className="w-full"
-                    variant={file ? 'outline' : 'default'}
-                    onClick={onRecord}
-                    disabled={!ready || !canRecord}
-                >
-                    <Microphone className="mr-2 size-4" weight="bold" />
-                    Start recording
-                </Button>
+                <LanguageSelector value={settings.language} onChange={(language) => onChange({ language })} />
                 <FileUpload file={file} onChoose={setFile} ready={canOpen} onTranscribe={onFile} />
-            </section>
+            </Leaf>
 
-            <section className="panel space-y-6 p-5">
-                <div>
-                    <StepHeading step={2}>Choose the models</StepHeading>
-                    <p className="mt-2 max-w-[65ch] text-sm text-gray-600">
-                        Download each model once, then it works offline. Your audio and text stay on this device.
-                    </p>
-                </div>
+            <Leaf title="Models">
+                <p className="max-w-[65ch] text-gray-600">
+                    Download each model once, then it works offline. Your audio and text stay on this device.
+                </p>
                 {speech && notes ? (
-                    <>
-                        <div className="grid items-start gap-6 xl:grid-cols-3">
+                    <details open={!canRecord}>
+                        <summary className="flex min-h-11 cursor-pointer items-center font-medium text-ink underline underline-offset-4">
+                            {canRecord ? 'Ready. Change models' : 'Choose the models'}
+                        </summary>
+                        <div className="space-y-6 pt-3">
                             <ModelPicker
                                 legend="Live text"
                                 hint="Shown while you record."
@@ -175,40 +175,42 @@ export function SetupView(props: SetupViewProps) {
                                 )}
                             </div>
                         </div>
-                        <div className="space-y-3 border-t border-gray-200 pt-5">
-                            <Toggle
-                                id="meeting-speakers"
-                                label="Tell speakers apart"
-                                hint="Labels each sentence by voice after you stop. You can rename and correct them."
-                                checked={settings.separateSpeakers}
-                                onChange={(separateSpeakers) => onChange({ separateSpeakers })}
-                            />
-                            {settings.separateSpeakers && (
-                                <Select value={settings.speakers} onValueChange={(speakers) => onChange({ speakers })}>
-                                    <SelectTrigger
-                                        className="h-11 w-56 rounded-xl border-gray-300 bg-surface text-ink"
-                                        aria-label="Number of voices"
-                                    >
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent className="z-[100] border bg-surface text-ink shadow-medium">
-                                        <SelectItem value="auto">Count voices for me</SelectItem>
-                                        {[2, 3, 4, 5, 6, 7, 8].map((n) => (
-                                            <SelectItem key={n} value={String(n)}>
-                                                {n} voices
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            )}
-                        </div>
-                    </>
+                    </details>
                 ) : (
-                    <p role="status" className="text-sm text-gray-600">
+                    <p role="status" className="text-gray-600">
                         Checking what this device can run…
                     </p>
                 )}
-            </section>
-        </div>
+                {speech && notes && (
+                    <div className="space-y-3">
+                        <Toggle
+                            id="meeting-speakers"
+                            label="Tell speakers apart"
+                            hint="Labels each sentence by voice after you stop. You can rename and correct them."
+                            checked={settings.separateSpeakers}
+                            onChange={(separateSpeakers) => onChange({ separateSpeakers })}
+                        />
+                        {settings.separateSpeakers && (
+                            <Select value={settings.speakers} onValueChange={(speakers) => onChange({ speakers })}>
+                                <SelectTrigger
+                                    className="h-11 w-56 rounded-xl border-gray-300 bg-surface text-ink"
+                                    aria-label="Number of voices"
+                                >
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent className="z-[100] border bg-surface text-ink shadow-medium">
+                                    <SelectItem value="auto">Count voices for me</SelectItem>
+                                    {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+                                        <SelectItem key={n} value={String(n)}>
+                                            {n} voices
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        )}
+                    </div>
+                )}
+            </Leaf>
+        </Spread>
     );
 }

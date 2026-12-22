@@ -1,5 +1,7 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { ScreenshotBeautifierScene } from './screenshot-beautifier-scene';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import { motion, useReducedMotion } from 'motion/react';
@@ -9,15 +11,10 @@ import {
     ClipboardText,
     CopySimple,
     DownloadSimple,
-    UploadSimple,
 } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { DriveLinkImport } from '@/components/shared';
-import { StepHeading } from '@/components/tools/step-heading';
-import { Button } from '@/components/ui/button';
 import { useWindowDrop } from '@/hooks/use-window-drop';
 import { downloadAll, save } from '@/lib/batch-download';
-import { cn } from '@/lib/utils';
 import { DEFAULT_SETTINGS, SIZES } from '../constants';
 import { useScreenshots } from '../hooks/use-screenshots';
 import { applyBoxes } from '../lib/apply';
@@ -59,7 +56,7 @@ export function ScreenshotBeautifier() {
     );
 
     const dragging = useWindowDrop(add, true);
-    const { getRootProps, getInputProps } = useDropzone({
+    const dropzone = useDropzone({
         // Rejected files are passed on too, so a wrong file gets the same message as a dropped one.
         onDrop: (files, rejected) => add([...files, ...rejected.map(({ file }) => file)]),
         noDrag: true,
@@ -200,203 +197,174 @@ export function ScreenshotBeautifier() {
     const scale = settings.double ? 2 : 1;
     const sizeName = SIZES.find((size) => size.id === settings.size)?.label;
 
-    return (
-        <div className="w-full space-y-6">
-            <section className="space-y-4" aria-labelledby="beautifier-add">
-                {selected && (
-                    <StepHeading step={1} className="scroll-mt-24">
-                        <span id="beautifier-add">{many ? 'Screenshots' : 'Screenshot'}</span>
-                    </StepHeading>
-                )}
-                <div
-                    {...getRootProps({ 'aria-label': 'Choose a screenshot' })}
-                    className={cn(
-                        'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 text-center',
-                        selected ? 'p-5' : 'px-6 py-14 sm:py-20',
-                        dragging && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    {!selected && <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden />}
-                    <p className="text-base font-medium text-ink">
-                        {dragging
-                            ? 'Drop to use this picture'
-                            : selected
-                              ? 'Add more: paste, drop or click'
-                              : 'Paste a screenshot with Ctrl+V or ⌘V, drop it, or click to choose'}
-                    </p>
-                    {!selected && (
-                        <p className="text-sm text-gray-600">
-                            PNG, JPEG or WebP. It is read and edited on this device, never uploaded
-                        </p>
-                    )}
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="outline" size="sm" className="h-11" onClick={() => void pasteFromClipboard()}>
-                        <ClipboardText className="mr-1.5 size-4" weight="bold" aria-hidden />
-                        Paste from clipboard
-                    </Button>
-                    {selected && (
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-11"
-                            onClick={() => {
-                                setDrawing(false);
-                                screenshots.clear();
-                            }}
-                        >
-                            {many ? 'Remove all' : 'Remove'}
-                        </Button>
-                    )}
-                </div>
-                {many && selected && (
-                    <ShotList
-                        items={items}
-                        selectedId={selected.id}
-                        onSelect={screenshots.select}
-                        onRemove={screenshots.remove}
-                    />
-                )}
-                <DriveLinkImport onFile={(file) => add([file])} />
-            </section>
+    const dragProps = { ...dropzone, isDragActive: dragging };
 
-            {selected && !scene && (
-                <p role="alert" className="panel p-5 text-sm text-ink">
+    if (!selected) {
+        return (
+            <StartSheet
+                dropzone={dragProps}
+                title="Drop a screenshot here"
+                hint="Or paste it with Ctrl+V or ⌘V. PNG, JPEG or WebP, never uploaded"
+                action="Choose a screenshot"
+                scene={<ScreenshotBeautifierScene />}
+                onFiles={add}
+            >
+                <button type="button" className="link-action" onClick={() => void pasteFromClipboard()}>
+                    Paste from clipboard
+                </button>
+            </StartSheet>
+        );
+    }
+
+    const more = (
+        <div className="space-y-4">
+            {many && (
+                <ShotList
+                    items={items}
+                    selectedId={selected.id}
+                    onSelect={screenshots.select}
+                    onRemove={screenshots.remove}
+                />
+            )}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <AddFiles dropzone={dragProps} label="Add more screenshots" />
+                <button type="button" className="link-action" onClick={() => void pasteFromClipboard()}>
+                    <ClipboardText className="size-4" weight="bold" aria-hidden />
+                    Paste from clipboard
+                </button>
+            </div>
+        </div>
+    );
+
+    if (!scene) {
+        return (
+            <div className="space-y-5">
+                <p role="alert" className="text-ink">
                     This browser does not have the memory to hide details in a picture this large. Remove it and use a
                     smaller one, or open it in a desktop browser.
                 </p>
-            )}
+                {more}
+            </div>
+        );
+    }
 
-            {selected && scene && (
-                <motion.div
-                    initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.2, ease: 'easeOut' }}
-                    className="grid grid-cols-1 gap-6 lg:grid-cols-3"
-                >
-                    <section
-                        className="h-fit space-y-4 lg:sticky lg:top-24 lg:col-span-2"
-                        aria-labelledby="beautifier-preview"
+    return (
+        <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]"
+        >
+            <section className="min-w-0 space-y-4" aria-label="Preview and download">
+                <Preview
+                    scene={scene}
+                    boxes={boxes}
+                    drawing={drawing}
+                    onDraw={addBox}
+                    onChange={screenshots.updateBox}
+                    onRemove={screenshots.removeBox}
+                    onDragStart={screenshots.beginDrag}
+                    onDrag={screenshots.dragBox}
+                    active={activeBox}
+                    onActive={setActiveBox}
+                />
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                    <button
+                        type="button"
+                        className="link-action"
+                        onClick={screenshots.undo}
+                        disabled={selected.history.past.length === 0}
                     >
-                        <StepHeading step={2}>
-                            <span id="beautifier-preview">Preview and download</span>
-                        </StepHeading>
-                        <div className="panel space-y-4 p-4 sm:p-5">
-                            <Preview
-                                scene={scene}
-                                boxes={boxes}
-                                drawing={drawing}
-                                onDraw={addBox}
-                                onChange={screenshots.updateBox}
-                                onRemove={screenshots.removeBox}
-                                onDragStart={screenshots.beginDrag}
-                                onDrag={screenshots.dragBox}
-                                active={activeBox}
-                                onActive={setActiveBox}
-                            />
-                            <div className="flex flex-wrap gap-2">
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="h-11"
-                                    onClick={screenshots.undo}
-                                    disabled={selected.history.past.length === 0}
-                                >
-                                    <ArrowCounterClockwise className="mr-1.5 size-4" weight="bold" aria-hidden />
-                                    Undo
-                                </Button>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="h-11"
-                                    onClick={screenshots.redo}
-                                    disabled={selected.history.future.length === 0}
-                                >
-                                    <ArrowClockwise className="mr-1.5 size-4" weight="bold" aria-hidden />
-                                    Redo
-                                </Button>
-                            </div>
-                            {(visible > 0 || scanning) && (
-                                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-gray-200 pt-3">
-                                    <p className="text-sm text-ink" role="status">
-                                        {visible > 0
-                                            ? `${visible} found ${visible === 1 ? 'item is' : 'items are'} still visible${many ? ' across your screenshots' : ''}.`
-                                            : 'Still checking for private text. Wait before you share it.'}
-                                    </p>
-                                    {visible > 0 && (
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="h-11"
-                                            onClick={screenshots.hideAll}
-                                        >
-                                            Hide all
-                                        </Button>
-                                    )}
-                                </div>
-                            )}
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                <p className="font-mono text-xs text-gray-600">
-                                    {Math.round(scene.layout.width * scale)} × {Math.round(scene.layout.height * scale)}{' '}
-                                    px<span className="sr-only">, {sizeName}</span>
-                                </p>
-                                <div className="flex flex-wrap gap-2">
-                                    <Button variant="outline" onClick={() => void copy()}>
-                                        <CopySimple className="mr-1.5 size-4" weight="bold" aria-hidden />
-                                        Copy
-                                    </Button>
-                                    <Button
-                                        variant={many ? 'outline' : 'default'}
-                                        onClick={() => void download()}
-                                        disabled={busy}
-                                    >
-                                        <DownloadSimple className="mr-1.5 size-4" weight="bold" aria-hidden />
-                                        {busy && !many ? 'Saving…' : 'Download'}
-                                    </Button>
-                                    {many && (
-                                        <Button onClick={() => void downloadEvery()} disabled={busy}>
-                                            <DownloadSimple className="mr-1.5 size-4" weight="bold" aria-hidden />
-                                            {busy ? 'Saving…' : `Download all ${items.length} (ZIP)`}
-                                        </Button>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    <div className="space-y-6">
-                        <section className="panel space-y-4 p-5 sm:p-6">
-                            <StepHeading step={3}>Hide private details</StepHeading>
-                            <RedactPanel
-                                boxes={boxes}
-                                scan={selected.scan}
-                                style={screenshots.style}
-                                drawing={drawing}
-                                onStyle={screenshots.setStyle}
-                                onDrawing={setDrawing}
-                                onAdd={addCentredBox}
-                                onChange={screenshots.updateBox}
-                                onRemove={screenshots.removeBox}
-                                onCancel={screenshots.cancelScans}
-                                onRescan={screenshots.rescan}
-                                active={activeBox}
-                                onActive={setActiveBox}
-                            />
-                        </section>
-                        <section className="panel space-y-4 p-5 sm:p-6">
-                            <StepHeading step={4}>Style</StepHeading>
-                            <StylePanel
-                                settings={settings}
-                                hasBackgroundImage={backgroundImage !== null}
-                                onChange={(change) => setSettings((current) => ({ ...current, ...change }))}
-                                onBackgroundImage={(file) => void chooseBackground(file)}
-                                onReset={() => setSettings(DEFAULT_SETTINGS)}
-                            />
-                        </section>
+                        <ArrowCounterClockwise className="size-4" weight="bold" aria-hidden />
+                        Undo
+                    </button>
+                    <button
+                        type="button"
+                        className="link-action"
+                        onClick={screenshots.redo}
+                        disabled={selected.history.future.length === 0}
+                    >
+                        <ArrowClockwise className="size-4" weight="bold" aria-hidden />
+                        Redo
+                    </button>
+                    <p className="ml-auto text-gray-600 tabular-nums">
+                        {Math.round(scene.layout.width * scale)} × {Math.round(scene.layout.height * scale)} px
+                        <span className="sr-only">, {sizeName}</span>
+                    </p>
+                </div>
+                {(visible > 0 || scanning) && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-gray-300 pt-3">
+                        <p className="font-medium text-ink" role="status">
+                            {visible > 0
+                                ? `${visible} found ${visible === 1 ? 'item is' : 'items are'} still visible${many ? ' across your screenshots' : ''}.`
+                                : 'Still checking for private text. Wait before you share it.'}
+                        </p>
+                        {visible > 0 && (
+                            <button type="button" className="btn-secondary" onClick={screenshots.hideAll}>
+                                Hide all
+                            </button>
+                        )}
                     </div>
-                </motion.div>
-            )}
-        </div>
+                )}
+                <div className="flex flex-wrap items-center gap-3">
+                    {many && (
+                        <button
+                            type="button"
+                            className="btn-primary"
+                            onClick={() => void downloadEvery()}
+                            disabled={busy}
+                        >
+                            <DownloadSimple className="size-4" weight="bold" aria-hidden />
+                            {busy ? 'Saving…' : `Download all ${items.length} (ZIP)`}
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        className={many ? 'btn-secondary' : 'btn-primary'}
+                        onClick={() => void download()}
+                        disabled={busy}
+                    >
+                        <DownloadSimple className="size-4" weight="bold" aria-hidden />
+                        {busy && !many ? 'Saving…' : 'Download'}
+                    </button>
+                    <button type="button" className="btn-secondary" onClick={() => void copy()}>
+                        <CopySimple className="size-4" weight="bold" aria-hidden />
+                        Copy
+                    </button>
+                </div>
+                <div className="border-t border-dashed border-gray-300 pt-4">{more}</div>
+            </section>
+
+            <div className="min-w-0 space-y-6">
+                <section className="space-y-4">
+                    <h2 className="text-xl font-semibold text-ink">Hide private details</h2>
+                    <RedactPanel
+                        boxes={boxes}
+                        scan={selected.scan}
+                        style={screenshots.style}
+                        drawing={drawing}
+                        onStyle={screenshots.setStyle}
+                        onDrawing={setDrawing}
+                        onAdd={addCentredBox}
+                        onChange={screenshots.updateBox}
+                        onRemove={screenshots.removeBox}
+                        onCancel={screenshots.cancelScans}
+                        onRescan={screenshots.rescan}
+                        active={activeBox}
+                        onActive={setActiveBox}
+                    />
+                </section>
+                <section className="space-y-4 border-t border-dashed border-gray-300 pt-5">
+                    <h2 className="text-xl font-semibold text-ink">Style</h2>
+                    <StylePanel
+                        settings={settings}
+                        hasBackgroundImage={backgroundImage !== null}
+                        onChange={(change) => setSettings((current) => ({ ...current, ...change }))}
+                        onBackgroundImage={(file) => void chooseBackground(file)}
+                        onReset={() => setSettings(DEFAULT_SETTINGS)}
+                    />
+                </section>
+            </div>
+        </motion.div>
     );
 }

@@ -7,7 +7,7 @@ export default async ({ page, context, origin, check }) => {
     await page.getByPlaceholder('Enter text or URL').fill('https://example.com/halo?x=1');
     const [download] = await Promise.all([
         page.waitForEvent('download', { timeout: 15_000 }),
-        page.getByRole('button', { name: 'PNG', exact: true }).click(),
+        page.getByRole('button', { name: 'Download PNG' }).click(),
     ]);
     const bytes = Buffer.concat(await (await download.createReadStream()).toArray());
     check('downloads a PNG', bytes.subarray(1, 4).toString() === 'PNG');

@@ -3,7 +3,8 @@
 import { DownloadRows } from '@/components/tools/download-rows';
 import { useId, useRef } from 'react';
 import { ArrowCounterClockwise, Checkerboard, ImageSquare } from '@phosphor-icons/react/dist/ssr';
-import { Choice } from '@/components/shared';
+import { Fold } from '@/components/shared/fold';
+import { Choices } from '@/components/tools/spread';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -43,10 +44,10 @@ function RangeRow({
     return (
         <div className="space-y-1">
             <div className="flex items-baseline justify-between">
-                <span id={id} className="text-sm font-medium text-ink">
+                <span id={id} className="font-medium text-ink">
                     {label}
                 </span>
-                <span className="font-mono text-xs text-gray-600">
+                <span className="font-mono text-[0.9375rem] text-gray-600">
                     {value}
                     {unit}
                 </span>
@@ -91,7 +92,7 @@ export function StylePanel({ settings, hasBackgroundImage, onChange, onBackgroun
     return (
         <div className="space-y-5">
             <fieldset className="space-y-2">
-                <legend className="mb-2 text-sm font-medium text-ink">Background</legend>
+                <legend className="mb-2 font-medium text-ink">Background</legend>
                 <div className="flex flex-wrap gap-2.5">
                     {PRESETS.map((preset) =>
                         option(
@@ -139,17 +140,18 @@ export function StylePanel({ settings, hasBackgroundImage, onChange, onBackgroun
                 </div>
             </fieldset>
 
-            <div className="space-y-4 border-t border-dashed border-gray-200 pt-5">
-                <Choice
+            <div className="space-y-4 border-t border-dashed border-gray-300 pt-5">
+                <Choices
+                    showLegend
                     legend="Frame"
                     name="frame"
-                    options={FRAMES}
+                    options={FRAMES.map(([value, label]) => ({ value, label }))}
                     value={frame}
                     onChange={(next) => onChange({ frame: next })}
                 />
                 {frame === 'browser' && (
                     <div className="space-y-1">
-                        <label htmlFor={urlId} className="text-sm font-medium text-ink">
+                        <label htmlFor={urlId} className="font-medium text-ink">
                             Address in the bar
                         </label>
                         <Input
@@ -163,9 +165,9 @@ export function StylePanel({ settings, hasBackgroundImage, onChange, onBackgroun
                 )}
             </div>
 
-            <div className="space-y-4 border-t border-dashed border-gray-200 pt-5">
+            <div className="space-y-4 border-t border-dashed border-gray-300 pt-5">
                 <div className="space-y-1">
-                    <span id={sizeId} className="text-sm font-medium text-ink">
+                    <span id={sizeId} className="font-medium text-ink">
                         Size
                     </span>
                     <Select value={settings.size} onValueChange={(size) => onChange({ size: size as SizeId })}>
@@ -184,13 +186,10 @@ export function StylePanel({ settings, hasBackgroundImage, onChange, onBackgroun
                 </div>
             </div>
 
-            <details className="border-t border-dashed border-gray-200 pt-2">
-                <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink focus-visible:ring-2 focus-visible:ring-primary">
-                    More options
-                </summary>
-                <div className="space-y-4 pt-2">
+            <Fold label="More options">
+                <div className="space-y-4 pb-4">
                     <fieldset className="space-y-2">
-                        <legend className="mb-2 text-sm font-medium text-ink">Plain colour</legend>
+                        <legend className="mb-2 font-medium text-ink">Plain colour</legend>
                         <div className="flex flex-wrap gap-2.5">
                             {SOLIDS.map((solid) =>
                                 option(
@@ -201,7 +200,7 @@ export function StylePanel({ settings, hasBackgroundImage, onChange, onBackgroun
                                 ),
                             )}
                         </div>
-                        <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+                        <label className="flex min-h-11 items-center gap-2 text-ink">
                             <input
                                 type="color"
                                 className="size-11 cursor-pointer rounded-lg border border-gray-300 bg-surface p-1 focus-visible:ring-2 focus-visible:ring-primary"
@@ -214,12 +213,13 @@ export function StylePanel({ settings, hasBackgroundImage, onChange, onBackgroun
                         </label>
                     </fieldset>
                     {frame !== 'none' && (
-                        <Choice
+                        <Choices
+                            showLegend
                             legend="Frame colour"
                             name="frame-theme"
                             options={[
-                                ['light', 'Light'],
-                                ['dark', 'Dark'],
+                                { value: 'light', label: 'Light' },
+                                { value: 'dark', label: 'Dark' },
                             ]}
                             value={settings.frameTheme}
                             onChange={(frameTheme) => onChange({ frameTheme })}
@@ -247,10 +247,11 @@ export function StylePanel({ settings, hasBackgroundImage, onChange, onBackgroun
                         unit="%"
                         onChange={(shadow) => onChange({ shadow })}
                     />
-                    <Choice
+                    <Choices
+                        showLegend
                         legend="Save as"
                         name="format"
-                        options={FORMATS}
+                        options={FORMATS.map(([value, label]) => ({ value, label }))}
                         value={settings.format}
                         onChange={(format) => onChange({ format })}
                     />
@@ -268,7 +269,7 @@ export function StylePanel({ settings, hasBackgroundImage, onChange, onBackgroun
                         htmlFor={doubleId}
                         className="flex min-h-11 cursor-pointer items-center justify-between gap-3"
                     >
-                        <span className="text-sm font-medium text-ink">2× size, for sharp screens</span>
+                        <span className="font-medium text-ink">2× size, for sharp screens</span>
                         <Switch
                             id={doubleId}
                             checked={settings.double}
@@ -276,7 +277,7 @@ export function StylePanel({ settings, hasBackgroundImage, onChange, onBackgroun
                         />
                     </label>
                 </div>
-            </details>
+            </Fold>
 
             {!isDefault && (
                 <Button variant="ghost" size="sm" className="h-11" onClick={onReset}>

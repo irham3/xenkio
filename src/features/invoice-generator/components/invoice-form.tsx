@@ -42,7 +42,7 @@ export function InvoiceForm({
     const id = useId();
 
     return (
-        <div className="space-y-5">
+        <div className="space-y-6">
             {/* Template Selection */}
             <TemplateSection
                 invoiceData={invoiceData}

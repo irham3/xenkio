@@ -44,12 +44,12 @@ export function FileImport({
     return (
         <div className="flex flex-wrap items-center gap-2">
             {sheets.length > 1 && (
-                <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600">
+                <label className="flex items-center gap-2 font-medium text-ink">
                     Sheet
                     <select
                         value={sheetName}
                         onChange={(event) => selectSheet(event.target.value)}
-                        className="field max-w-40 py-1 text-xs"
+                        className="field max-w-40"
                     >
                         {sheets.map((sheet) => (
                             <option key={sheet.name} value={sheet.name}>
@@ -59,15 +59,8 @@ export function FileImport({
                     </select>
                 </label>
             )}
-            <button
-                type="button"
-                onClick={() => inputRef.current?.click()}
-                className={cn(
-                    'flex min-h-11 items-center gap-1.5 px-3 py-1 text-xs font-medium text-gray-600 hover:text-ink rounded-full hover:bg-washi-deep transition-colors',
-                    className,
-                )}
-            >
-                <UploadSimple className="w-3.5 h-3.5" weight="bold" />
+            <button type="button" onClick={() => inputRef.current?.click()} className={cn('btn-secondary', className)}>
+                <UploadSimple aria-hidden="true" className="size-4" weight="bold" />
                 Upload CSV or Excel
             </button>
             <input

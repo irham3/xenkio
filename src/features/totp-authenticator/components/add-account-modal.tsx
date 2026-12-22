@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useCallback, useRef, useEffect } from 'react';
-import { UploadSimple, Key } from '@phosphor-icons/react';
+import { AddFiles } from '@/components/tools/start-sheet';
+import { useDropzone } from '@/lib/file-drop';
+import { useState, useCallback, useEffect } from 'react';
+import { Choices } from '@/components/tools/spread';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
@@ -23,16 +25,18 @@ const DEFAULT_FORM: AccountForm = {
     period: 30,
 };
 
-const INPUT_CLASS = 'field w-full px-3 text-sm';
-const LABEL_CLASS = 'block space-y-1.5 text-xs font-semibold text-gray-600';
+const INPUT_CLASS = 'field w-full px-3';
+const LABEL_CLASS = 'block space-y-1.5 font-medium text-ink';
+const TABS = [
+    { value: 'manual', label: 'Manual entry' },
+    { value: 'qr', label: 'QR code' },
+] as const;
 
 export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
     const [form, setForm] = useState<AccountForm>(DEFAULT_FORM);
     const [tab, setTab] = useState<'manual' | 'qr'>('manual');
-    const [isDragging, setIsDragging] = useState(false);
     const [qrError, setQrError] = useState<string | null>(null);
     const [isScanning, setIsScanning] = useState(false);
-    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const processQrFile = useCallback(async (file: File) => {
         setIsScanning(true);
@@ -49,6 +53,16 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
             setIsScanning(false);
         }
     }, []);
+
+    const dropzone = useDropzone({
+        onDrop: (accepted, rejected) => {
+            const file = accepted[0] ?? rejected[0]?.file;
+            if (file) void processQrFile(file);
+        },
+        accept: { 'image/*': [] },
+        multiple: false,
+        disabled: isScanning,
+    });
 
     useEffect(() => {
         const handlePaste = (event: ClipboardEvent) => {
@@ -69,11 +83,6 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
         if (isValid && onAdd(form)) onClose();
     };
 
-    const tabs = [
-        { id: 'manual', label: 'Manual entry', Icon: Key },
-        { id: 'qr', label: 'QR code', Icon: UploadSimple },
-    ] as const;
-
     return (
         <Dialog
             open
@@ -81,73 +90,24 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                 if (!open) onClose();
             }}
         >
-            <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto bg-surface rounded-2xl">
-                <DialogTitle className="text-base font-semibold text-ink">Add account</DialogTitle>
+            <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto bg-surface">
+                <DialogTitle className="text-lg font-semibold text-ink">Add account</DialogTitle>
                 <DialogDescription className="sr-only">
                     Enter a secret key or scan a setup QR code image.
                 </DialogDescription>
 
-                <div className="flex items-center gap-1 p-1.5 bg-washi-deep rounded-full [&_button]:min-h-11 [&_button]:rounded-full">
-                    {tabs.map(({ id, label, Icon }) => (
-                        <button
-                            key={id}
-                            type="button"
-                            aria-pressed={tab === id}
-                            onClick={() => setTab(id)}
-                            className={cn(
-                                'flex-1 flex items-center justify-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg transition-colors cursor-pointer',
-                                tab === id
-                                    ? 'bg-solid text-white'
-                                    : 'text-gray-600 hover:text-gray-700 hover:bg-surface',
-                            )}
-                        >
-                            <Icon weight="bold" className="w-3.5 h-3.5" aria-hidden />
-                            {label}
-                        </button>
-                    ))}
-                </div>
+                <Choices legend="How to add it" name="totp-add" value={tab} options={TABS} onChange={setTab} />
 
                 {tab === 'qr' ? (
                     <div className="space-y-3">
-                        <button
-                            type="button"
-                            onDragOver={(event) => {
-                                event.preventDefault();
-                                setIsDragging(true);
-                            }}
-                            onDragLeave={() => setIsDragging(false)}
-                            onDrop={(event) => {
-                                event.preventDefault();
-                                setIsDragging(false);
-                                const file = event.dataTransfer.files[0];
-                                if (file) void processQrFile(file);
-                            }}
-                            onClick={() => fileInputRef.current?.click()}
+                        <AddFiles
+                            dropzone={dropzone}
+                            label={isScanning ? 'Scanning' : 'Choose a QR image'}
                             disabled={isScanning}
-                            className={cn(
-                                'dropzone w-full p-8 text-center cursor-pointer',
-                                isDragging && 'border-primary bg-primary-100',
-                            )}
-                        >
-                            <UploadSimple weight="bold" className="w-8 h-8 text-gray-400 mx-auto mb-3" aria-hidden />
-                            <span className="block text-sm font-medium text-gray-700">
-                                {isScanning ? 'Scanning...' : 'Drop a QR image or click to browse'}
-                            </span>
-                            <span className="block text-xs text-gray-600 mt-1">Any image file; pasting also works</span>
-                        </button>
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={(event) => {
-                                const file = event.target.files?.[0];
-                                if (file) void processQrFile(file);
-                                event.target.value = '';
-                            }}
                         />
+                        <p className="text-gray-600">Any image file. Pasting also works</p>
                         {qrError && (
-                            <p role="alert" className="text-sm text-error-600 bg-error-50 rounded-lg px-3 py-2">
+                            <p role="alert" className="bg-error-50 px-3 py-2 text-error-600">
                                 {qrError}
                             </p>
                         )}
@@ -204,7 +164,7 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                             />
                         </label>
                         {secretError && (
-                            <p role="alert" className="text-xs text-error-600">
+                            <p role="alert" className="text-error-600">
                                 {secretError}
                             </p>
                         )}
@@ -256,18 +216,10 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
                         </div>
 
                         <div className="flex items-center gap-3 pt-2">
-                            <button
-                                type="button"
-                                onClick={onClose}
-                                className="btn-secondary flex-1 text-sm cursor-pointer"
-                            >
+                            <button type="button" onClick={onClose} className="btn-secondary flex-1 cursor-pointer">
                                 Cancel
                             </button>
-                            <button
-                                type="submit"
-                                disabled={!isValid}
-                                className="flex-1 px-4 py-2.5 text-sm font-semibold rounded-full transition-colors cursor-pointer bg-solid text-white hover:bg-solid disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
-                            >
+                            <button type="submit" disabled={!isValid} className="btn-primary flex-1 cursor-pointer">
                                 Add account
                             </button>
                         </div>

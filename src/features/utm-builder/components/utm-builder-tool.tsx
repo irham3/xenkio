@@ -1,10 +1,8 @@
 'use client';
 
 import { useId } from 'react';
-import { ArrowCounterClockwise, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
-import { CopyButton } from '@/components/shared';
-import { cn } from '@/lib/utils';
+import { NoteSlip, Leaf, Spread } from '@/components/tools/spread';
+import { CopyAction, PresetRow } from '@/features/box-shadow/components/css-sheet';
 import { UTMParams } from '../types';
 import { UTM_PRESETS, parseBaseUrl } from '../lib/utm-utils';
 import { useUtmBuilder } from '../hooks/use-utm-builder';
@@ -46,7 +44,7 @@ const FIELD_CONFIG: Array<{ key: keyof UTMParams; label: string; placeholder: st
 ];
 
 export function UTMBuilderTool() {
-    const { state, fullUrl, queryString, updateBaseUrl, updateParam, applyPreset, reset, download } = useUtmBuilder();
+    const { state, fullUrl, queryString, updateBaseUrl, updateParam, applyPreset, download } = useUtmBuilder();
 
     const fieldId = useId();
     const isBaseValid = parseBaseUrl(state.baseUrl) !== null;
@@ -56,112 +54,77 @@ export function UTMBuilderTool() {
     ];
 
     return (
-        <div className="space-y-8">
-            <div className="panel p-6 md:p-8">
-                <h2 className="text-lg font-semibold text-ink mb-4">Quick presets</h2>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    {UTM_PRESETS.map((preset) => (
-                        <button
-                            key={preset.label}
-                            onClick={() => applyPreset(preset.params)}
-                            className="p-3 rounded-xl border-2 border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-colors cursor-pointer text-left group"
-                        >
-                            <span className="text-sm font-semibold text-ink block group-hover:text-brand transition-colors">
-                                {preset.label}
-                            </span>
-                        </button>
-                    ))}
+        <Spread
+            toolbar={
+                <div className="flex flex-wrap items-center gap-x-5">
+                    <span className="text-ink">Quick presets</span>
+                    <PresetRow
+                        names={UTM_PRESETS.map((preset) => preset.label)}
+                        onPick={(index) => applyPreset(UTM_PRESETS[index].params)}
+                    />
                 </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div className="panel p-6 md:p-8 space-y-5 min-w-0">
-                    <h2 className="text-lg font-semibold text-ink flex items-center gap-2">UTM configuration</h2>
-
-                    <div className="space-y-2">
-                        <label htmlFor={`${fieldId}-base`} className="text-xs font-semibold text-gray-600">
-                            Base URL
-                        </label>
-                        <input
-                            id={`${fieldId}-base`}
-                            type="text"
-                            inputMode="url"
-                            aria-invalid={Boolean(state.baseUrl.trim()) && !isBaseValid}
-                            value={state.baseUrl}
-                            onChange={(event) => updateBaseUrl(event.target.value)}
-                            className="field w-full text-sm font-mono"
-                            placeholder="https://example.com/landing-page"
-                        />
-                    </div>
-
+            }
+        >
+            <Leaf title="Your link">
+                <label htmlFor={`${fieldId}-base`} className="block space-y-1">
+                    <span className="text-ink">Base URL</span>
+                    <input
+                        id={`${fieldId}-base`}
+                        type="text"
+                        inputMode="url"
+                        aria-invalid={Boolean(state.baseUrl.trim()) && !isBaseValid}
+                        value={state.baseUrl}
+                        onChange={(event) => updateBaseUrl(event.target.value)}
+                        className="field font-mono"
+                        placeholder="https://example.com/landing-page"
+                    />
+                    <span className="text-gray-600">utm_ parameters already in it are replaced</span>
+                </label>
+                <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
                     {FIELD_CONFIG.map((field) => (
-                        <div key={field.key} className="space-y-2">
-                            <label htmlFor={`${fieldId}-${field.key}`} className="text-xs font-semibold text-gray-600">
+                        <label key={field.key} htmlFor={`${fieldId}-${field.key}`} className="block space-y-1">
+                            <span className="text-ink">
                                 {field.label}
-                                {field.required ? <span className="text-error-600 ml-1">*</span> : null}
-                            </label>
+                                {field.required ? <span className="text-error-600"> *</span> : null}
+                            </span>
                             <input
                                 id={`${fieldId}-${field.key}`}
                                 type="text"
                                 required={field.required}
                                 value={state.params[field.key]}
                                 onChange={(event) => updateParam(field.key, event.target.value)}
-                                className="field w-full text-sm"
+                                className="field"
                                 placeholder={field.placeholder}
                             />
-                        </div>
+                        </label>
                     ))}
                 </div>
+            </Leaf>
 
-                <div className="space-y-5 min-w-0 lg:sticky lg:top-24 lg:self-start">
-                    <div className="panel p-6 md:p-8">
-                        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                            <h2 className="text-lg font-semibold text-ink">Generated URL</h2>
-                            <div className="flex items-center gap-2">
-                                <Button onClick={reset} variant="outline">
-                                    <ArrowCounterClockwise className="h-3.5 w-3.5 mr-1" weight="bold" />
-                                    Reset
-                                </Button>
-                                <CopyButton value={fullUrl} label="Copy" className="min-h-11 rounded-full" />
-                            </div>
-                        </div>
-
-                        <div className="theme-fixed bg-ink rounded-xl p-4 overflow-auto min-h-[140px]">
-                            <pre className="font-mono text-sm text-gray-100 whitespace-pre-wrap break-all leading-relaxed select-all">
-                                {fullUrl || 'The tagged URL appears here'}
-                            </pre>
-                        </div>
-
-                        <Button
-                            onClick={download}
-                            disabled={!fullUrl}
-                            className={cn(
-                                'w-full mt-4 h-11 rounded-xl font-semibold text-sm cursor-pointer',
-                                'bg-solid hover:bg-solid-hover text-white transition-colors',
-                            )}
-                        >
-                            <DownloadSimple className="h-4 w-4 mr-2" weight="bold" />
-                            Download URL (.txt)
-                        </Button>
-                    </div>
-
-                    <div className="panel p-6 md:p-8 space-y-3">
-                        <h3 className="text-sm font-semibold text-ink">Preview query string</h3>
-                        <div className="p-3 rounded-xl border border-gray-200 bg-gray-50 font-mono text-xs text-gray-700 break-all min-h-12">
-                            {queryString || 'utm_source=&utm_medium=&utm_campaign='}
-                        </div>
-
-                        {missingFields.length > 0 && (
-                            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
-                                <p>
-                                    Still needed: {missingFields.join(', ')}. Existing utm_ parameters in the base URL
-                                    are replaced.
-                                </p>
-                            </div>
+            <Leaf
+                title="Generated URL"
+                actions={
+                    <>
+                        {fullUrl && (
+                            <button type="button" onClick={download} className="link-action">
+                                Download URL (.txt)
+                            </button>
                         )}
-                    </div>
+                        <CopyAction text={fullUrl} what="URL" />
+                    </>
+                }
+            >
+                <pre className="ruled break-all whitespace-pre-wrap select-all">
+                    {fullUrl || <span className="text-gray-600">The tagged URL appears here</span>}
+                </pre>
+                {missingFields.length > 0 && <NoteSlip>Still needed: {missingFields.join(', ')}</NoteSlip>}
+                <div className="space-y-1">
+                    <h3 className="font-semibold text-ink">Preview query string</h3>
+                    <p className="font-mono text-[0.9375rem] break-all text-gray-600">
+                        {queryString || 'utm_source=&utm_medium=&utm_campaign='}
+                    </p>
                 </div>
-            </div>
-        </div>
+            </Leaf>
+        </Spread>
     );
 }

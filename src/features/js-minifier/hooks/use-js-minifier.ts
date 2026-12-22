@@ -87,14 +87,6 @@ export function useJsMinifier() {
         setOptions((prev) => ({ ...prev, [key]: value }));
     };
 
-    const reset = useCallback(() => {
-        terminateWorker();
-        setIsProcessing(false);
-        setOptions(DEFAULT_OPTIONS);
-        setResult(null);
-        setStats(null);
-    }, []);
-
     const loadSample = useCallback((sample: string) => {
         setOptions((prev) => ({ ...prev, js: sample }));
     }, []);
@@ -112,7 +104,6 @@ export function useJsMinifier() {
         updateOption,
         minify,
         beautify,
-        reset,
         loadSample,
     };
 }

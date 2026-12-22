@@ -1,6 +1,7 @@
-import type { ComponentProps, ReactNode } from 'react';
-import { DriveLinkImport } from '@/components/shared';
-import { PdfUploader } from '@/features/merge-pdf/components/pdf-uploader';
+import type { ReactNode } from 'react';
+import type { DropzoneState } from 'react-dropzone';
+import { StartSheet } from '@/components/tools/start-sheet';
+import { OrganizeScene } from './organize-scene';
 
 export function DropOverlay({ hasFiles }: { hasFiles: boolean }) {
     return (
@@ -15,29 +16,28 @@ export function DropOverlay({ hasFiles }: { hasFiles: boolean }) {
     );
 }
 
-/** What shows before any file is open. */
-export function OpenScreen({
-    isDragActive,
-    getRootProps,
-    getInputProps,
-    onFile,
-    pendingLoads,
-    error,
-    dropOverlay,
-}: ComponentProps<typeof PdfUploader> & {
-    onFile: (file: File) => void;
+interface OpenScreenProps {
+    dropzone: DropzoneState;
+    onFiles: (files: File[]) => void;
     pendingLoads: number;
     error: string | null;
     dropOverlay: ReactNode;
-}) {
+}
+
+/** What shows before any file is open. */
+export function OpenScreen({ dropzone, onFiles, pendingLoads, error, dropOverlay }: OpenScreenProps) {
     return (
         <div className="space-y-3">
-            <p className="text-center text-gray-600">
-                Open one or more PDFs to see every page side by side. Drag them into order, rotate, delete or add pages,
-                then download one file with its bookmarks and links still working.
-            </p>
-            <PdfUploader isDragActive={isDragActive} getRootProps={getRootProps} getInputProps={getInputProps} />
-            <DriveLinkImport onFile={onFile} disabled={pendingLoads > 0} />
+            <StartSheet
+                dropzone={dropzone}
+                title="Drop PDF files here"
+                hint="See every page side by side, then drag, rotate, delete or add pages. Bookmarks and links keep working"
+                action="Choose PDF files"
+                disabled={pendingLoads > 0}
+                onFiles={onFiles}
+                sample={{ label: 'Try two sample files', files: ['contract', 'invoice'] }}
+                scene={<OrganizeScene />}
+            />
             <p role="status" className="text-center text-sm text-gray-600">
                 {pendingLoads > 0 ? 'Reading files…' : ''}
             </p>

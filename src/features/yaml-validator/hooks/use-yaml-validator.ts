@@ -45,11 +45,6 @@ export function useYamlValidator() {
         setResult(res);
     }, [state.input, state.mode]);
 
-    const reset = useCallback(() => {
-        setState({ input: '', mode: state.mode });
-        setResult(null);
-    }, [state.mode]);
-
     const loadSample = useCallback(() => {
         const sample = state.mode === 'json-to-yaml' ? SAMPLE_JSON_FOR_YAML : SAMPLE_YAML;
         setState((prev) => ({ ...prev, input: sample }));
@@ -62,7 +57,6 @@ export function useYamlValidator() {
         setInput,
         setMode,
         process,
-        reset,
         loadSample,
     };
 }

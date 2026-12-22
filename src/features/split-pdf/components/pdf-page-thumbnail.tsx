@@ -121,7 +121,7 @@ function PdfCanvas({ pdfDocument, pageNumber, width }: PdfCanvasProps) {
                 role="img"
                 aria-label={`Page ${pageNumber}`}
                 className={cn(
-                    'w-full h-full object-contain rounded-xl theme-fixed bg-white shadow-soft transition-opacity duration-300',
+                    'theme-fixed h-full w-full bg-white object-contain transition-opacity duration-300',
                     isLoading ? 'opacity-0' : 'opacity-100',
                 )}
             />

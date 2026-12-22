@@ -17,7 +17,9 @@ function readDraft(): string | null {
 
 function writeDraft(value: string): void {
     try {
-        localStorage.setItem(DRAFT_KEY, value);
+        // The untouched sample is not the visitor's work, so it is not kept as a draft.
+        if (value === SAMPLE_MARKDOWN) localStorage.removeItem(DRAFT_KEY);
+        else localStorage.setItem(DRAFT_KEY, value);
     } catch {
         // Ignore: autosave is a convenience.
     }

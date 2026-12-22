@@ -1,8 +1,9 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { JumpCutScene } from './jump-cut-scene';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DownloadSimple, FilmStrip } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { decodeFile } from '@/features/audio-editor/lib/decode';
 import type { Pcm } from '@/features/audio-editor/lib/pcm';
@@ -12,7 +13,6 @@ import { save } from '@/lib/batch-download';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { formatClock } from '../lib/clock';
 import { DEFAULT_SETTINGS, findSilences, type SilenceSettings } from '../lib/cuts';
 import { renderCuts } from '../lib/render';
@@ -118,61 +118,61 @@ export function JumpCut() {
         if (inside) player.currentTime = inside.end;
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: ([file]) => file && open(file),
         accept: { 'video/*': ['.mp4', '.mov', '.webm', '.mkv', '.m4v'] },
         multiple: false,
         disabled: busy !== null,
     });
 
-    return (
-        <div className="w-full space-y-4">
-            <DownloadRows ids={['ffmpeg']} />
+    const problem = error && (
+        <p role="alert" className="font-medium text-error-600">
+            {error}
+        </p>
+    );
 
-            {error && (
-                <p
-                    role="alert"
-                    className="rounded-2xl border border-error-500/40 bg-error-50 p-4 text-sm text-error-600"
-                >
-                    {error}
-                </p>
-            )}
-
-            <div
-                {...getRootProps({ role: 'button', 'aria-label': 'Choose or drop a video' })}
-                className={cn(
-                    'dropzone cursor-pointer px-6 text-center',
-                    source ? 'py-4' : 'py-12',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} />
-                {!source && <FilmStrip className="mx-auto mb-4 size-10 text-brand" weight="bold" />}
-                <p className="font-semibold text-ink">
-                    {busy === 'reading'
-                        ? 'Listening to the video…'
-                        : source
-                          ? `${source.file.name} · open another`
-                          : 'Drop a video or click to choose'}
-                </p>
+    if (!source) {
+        return (
+            <div className="space-y-5">
+                {problem}
+                <StartSheet
+                    dropzone={dropzone}
+                    title={busy === 'reading' ? 'Listening to the video' : 'Drop a video here'}
+                    hint="A video with someone talking: MP4, MOV, WebM, MKV or M4V. It stays on this device"
+                    action="Choose a video"
+                    onFiles={([file]) => file && open(file)}
+                    disabled={busy !== null}
+                    scene={<JumpCutScene />}
+                />
+                <DownloadRows ids={['ffmpeg']} />
             </div>
-            {!source && <DriveLinkImport onFile={open} disabled={busy !== null} />}
+        );
+    }
 
-            {source && (
-                <div className="space-y-5 rounded-2xl border border-gray-200 bg-surface p-4 sm:p-6">
+    return (
+        <div className="space-y-6">
+            {problem}
+            <DownloadRows ids={['ffmpeg']} />
+            <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                <div className="min-w-0 space-y-4">
                     <video
                         ref={video}
                         src={source.url}
                         controls
                         playsInline
                         onTimeUpdate={jumpCuts}
-                        className="mx-auto max-h-[22rem] w-full rounded-xl bg-black"
+                        aria-label={source.file.name}
+                        className="theme-fixed max-h-[28rem] w-full bg-[#141414] shadow-md"
                     />
-                    <label className="flex items-center gap-2 text-sm text-gray-600">
-                        <input type="checkbox" checked={skip} onChange={(event) => setSkip(event.target.checked)} />
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ink">
+                        <input
+                            type="checkbox"
+                            checked={skip}
+                            onChange={(event) => setSkip(event.target.checked)}
+                            className="size-[1.125rem] accent-primary"
+                        />
                         Skip the cuts while playing
                     </label>
-
                     <Waveform
                         channels={source.pcm.channels}
                         duration={source.info.duration}
@@ -180,18 +180,25 @@ export function JumpCut() {
                         kept={kept}
                         onToggle={toggle}
                     />
-                    <p role="status" className="text-sm text-gray-600">
+                    <p role="status" className="text-ink">
                         {active.length === 0
                             ? 'No cuts with these settings.'
-                            : `${active.length} ${active.length === 1 ? 'cut' : 'cuts'}: ${formatClock(source.info.duration)} becomes ${formatClock(source.info.duration - removed)}.`}
+                            : `${active.length} ${active.length === 1 ? 'cut' : 'cuts'}: ${formatClock(source.info.duration)} becomes ${formatClock(source.info.duration - removed)}. Striped parts go; press one to keep it.`}
                     </p>
+                    <div className="space-y-2">
+                        <p className="text-[0.9375rem] break-all text-gray-600">{source.file.name}</p>
+                        <AddFiles dropzone={dropzone} label="Choose another video" disabled={busy !== null} />
+                    </div>
+                </div>
 
-                    <div className="grid gap-4 sm:grid-cols-3">
+                <div className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
+                    <section className="space-y-4">
+                        <h2 className="text-xl font-semibold text-ink">What counts as a pause</h2>
                         {SLIDERS.map(({ key, label, min, max, step, unit }) => (
-                            <label key={key} className="space-y-1 text-sm text-gray-600">
-                                <span className="flex justify-between gap-2">
+                            <label key={key} className="block space-y-1">
+                                <span className="flex justify-between gap-2 text-ink">
                                     {label}
-                                    <span className="tabular-nums text-ink">
+                                    <span className="text-gray-600 tabular-nums">
                                         {settings[key]} {unit}
                                     </span>
                                 </span>
@@ -203,52 +210,60 @@ export function JumpCut() {
                                     value={settings[key]}
                                     disabled={busy !== null}
                                     onChange={(event) => change(key, Number(event.target.value))}
-                                    className="w-full accent-primary"
+                                    className="h-11 w-full accent-primary"
                                 />
                             </label>
                         ))}
-                    </div>
+                    </section>
 
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
                         {busy === 'rendering' ? (
                             <>
+                                <p role="status" className="text-ink tabular-nums">
+                                    Rendering {Math.round(progress * 100)}%
+                                </p>
                                 <button
                                     type="button"
                                     onClick={() => {
                                         stop();
                                         setBusy(null);
                                     }}
-                                    className="btn-secondary"
+                                    className="btn-secondary w-full"
                                 >
                                     Stop
                                 </button>
-                                <p role="status" className="text-sm tabular-nums text-gray-600">
-                                    Rendering {Math.round(progress * 100)}%
-                                </p>
                             </>
                         ) : (
                             <button
                                 type="button"
                                 onClick={render}
                                 disabled={!ready || active.length === 0 || busy !== null}
-                                className="btn-primary"
+                                className={result ? 'btn-secondary w-full' : 'btn-primary min-h-12 w-full'}
                             >
                                 Cut the video
                             </button>
                         )}
-                        {result && (
-                            <button
-                                type="button"
-                                onClick={() => save(result, `${source.file.name.replace(/\.[^.]+$/, '')}-cut.mp4`)}
-                                className="btn-secondary"
-                            >
-                                <DownloadSimple weight="bold" /> Download MP4
-                            </button>
+                        {!ready && (
+                            <p className="text-[0.9375rem] text-gray-600">Download the video engine above first.</p>
                         )}
-                        {!ready && <p className="text-sm text-gray-600">Download the video engine above first.</p>}
+                        {result && (
+                            <>
+                                <p className="text-ink">
+                                    {formatClock(source.info.duration)} became{' '}
+                                    {formatClock(source.info.duration - removed)}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => save(result, `${source.file.name.replace(/\.[^.]+$/, '')}-cut.mp4`)}
+                                    className="btn-primary min-h-12 w-full"
+                                >
+                                    <DownloadSimple weight="bold" aria-hidden="true" className="size-4" /> Download MP4
+                                </button>
+                            </>
+                        )}
                     </div>
                 </div>
-            )}
+            </div>
         </div>
     );
 }

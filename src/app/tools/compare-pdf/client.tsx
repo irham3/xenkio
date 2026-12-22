@@ -2,7 +2,12 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { CircleNotch, WarningCircle } from '@phosphor-icons/react/dist/ssr';
+import { FoldBody } from '@/components/shared/fold';
+import { ErrorSlip } from '@/components/tools/spread';
+import { AddFiles } from '@/components/tools/start-sheet';
+import { Progress } from '@/components/ui/progress';
+import { useDropzone } from '@/lib/file-drop';
+import { cn } from '@/lib/utils';
 import { CompareViewMode } from '@/features/compare-pdf/types';
 import { usePdfCompare } from '@/features/compare-pdf/hooks/use-pdf-compare';
 import { PdfUploadPair } from '@/features/compare-pdf/components/pdf-upload-pair';
@@ -26,8 +31,12 @@ export default function ComparePdfClient() {
         clearPdf,
         compare,
         getRenderedPage,
-        reset,
     } = usePdfCompare();
+
+    // Either side can be swapped from the result; the other one stays.
+    const single = { accept: { 'application/pdf': ['.pdf'] }, multiple: false } as const;
+    const dropzoneA = useDropzone({ ...single, onDrop: ([file]: File[]) => file && loadPdf(file, 'a') });
+    const dropzoneB = useDropzone({ ...single, onDrop: ([file]: File[]) => file && loadPdf(file, 'b') });
 
     const isComparing = status === 'comparing';
     const isLoading = status === 'loading-a' || status === 'loading-b';
@@ -47,103 +56,57 @@ export default function ComparePdfClient() {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
-                        className="mx-auto max-w-3xl"
                     >
-                        {/* Upload + Compare trigger */}
-                        <div className="panel p-5">
-                            <PdfUploadPair
-                                pdfA={pdfA}
-                                pdfB={pdfB}
-                                onSelectA={(f) => loadPdf(f, 'a')}
-                                onSelectB={(f) => loadPdf(f, 'b')}
-                                onClearA={() => clearPdf('a')}
-                                onClearB={() => clearPdf('b')}
-                                disabled={isLoading || isComparing}
-                                onCompare={compare}
-                                isComparing={isComparing}
-                            />
-                        </div>
+                        <PdfUploadPair
+                            pdfA={pdfA}
+                            pdfB={pdfB}
+                            onSelectA={(f) => loadPdf(f, 'a')}
+                            onSelectB={(f) => loadPdf(f, 'b')}
+                            onClearA={() => clearPdf('a')}
+                            onClearB={() => clearPdf('b')}
+                            disabled={isLoading || isComparing}
+                            onCompare={compare}
+                            isComparing={isComparing}
+                        />
 
-                        {/* Progress */}
-                        <AnimatePresence>
-                            {isComparing && (
-                                <motion.div
-                                    initial={{ opacity: 0, height: 0 }}
-                                    animate={{ opacity: 1, height: 'auto' }}
-                                    exit={{ opacity: 0, height: 0 }}
-                                    className="panel mt-4 p-5 flex flex-col items-center gap-3"
-                                >
-                                    <CircleNotch className="w-8 h-8 text-brand animate-spin" weight="bold" />
-                                    <p className="text-sm font-medium text-gray-700">Comparing PDFs: {progress}%</p>
-                                    <div
-                                        role="progressbar"
-                                        aria-label="Comparison progress"
-                                        aria-valuemin={0}
-                                        aria-valuemax={100}
-                                        aria-valuenow={progress}
-                                        className="w-full h-2 bg-washi-deep rounded-full overflow-hidden"
-                                    >
-                                        <motion.div
-                                            className="h-full rounded-full bg-primary"
-                                            style={{ width: `${progress}%` }}
-                                            transition={{ duration: 0.2 }}
-                                        />
-                                    </div>
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
+                        <FoldBody open={isComparing}>
+                            <div className="max-w-3xl space-y-2 pt-4">
+                                <p className="font-medium text-ink">Comparing PDFs: {progress}%</p>
+                                <Progress value={progress} aria-label="Comparison progress" aria-valuenow={progress} />
+                            </div>
+                        </FoldBody>
 
-                        {/* Error */}
-                        <AnimatePresence>
-                            {error && (
-                                <motion.div
-                                    initial={{ opacity: 0, height: 0 }}
-                                    animate={{ opacity: 1, height: 'auto' }}
-                                    exit={{ opacity: 0, height: 0 }}
-                                    role="alert"
-                                    className="mt-4 flex items-center gap-3 p-4 bg-error-50 text-error-600 rounded-xl border border-error-500/30 text-sm"
-                                >
-                                    <WarningCircle className="w-5 h-5 shrink-0" weight="bold" />
-                                    {error}
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
+                        {error && (
+                            <div className="mt-4 max-w-3xl">
+                                <ErrorSlip>{error}</ErrorSlip>
+                            </div>
+                        )}
                     </motion.div>
                 ) : (
                     <motion.div
                         key="results"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="flex flex-col items-start gap-4 lg:flex-row"
+                        className="grid gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_17rem]"
                     >
-                        {/* Main comparison canvas */}
-                        <div className="panel w-full min-w-0 flex-1 overflow-auto p-4 sm:p-5">
-                            {/* Summary banner */}
+                        <div className="min-w-0 space-y-4">
                             {currentDiffPage && (
-                                <div className="mb-4 border-b border-gray-200 pb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-                                    <span className="font-medium text-gray-700">
-                                        Page {currentPage} of {maxPages}
-                                        <span className="font-normal text-gray-600">
-                                            {' '}
-                                            ({changedPages} with differences)
-                                        </span>
-                                    </span>
+                                <p className="text-lg text-ink">
+                                    Page {currentPage} of {maxPages} ({changedPages} with differences):{' '}
                                     <span
                                         className={
-                                            currentDiffPage.onlyIn !== null || currentDiffPage.diffPercentage > 5
-                                                ? 'text-error-600 font-semibold'
-                                                : currentDiffPage.diffPercentage > 0
-                                                  ? 'text-amber-700 font-semibold'
-                                                  : 'text-success-600 font-semibold'
+                                            currentDiffPage.onlyIn !== null || currentDiffPage.diffPercentage > 0
+                                                ? 'font-semibold text-error-600'
+                                                : 'font-semibold text-success-700'
                                         }
                                     >
                                         {currentDiffPage.onlyIn !== null
-                                            ? `Only in version ${currentDiffPage.onlyIn.toUpperCase()}`
+                                            ? `only in version ${currentDiffPage.onlyIn.toUpperCase()}`
                                             : currentDiffPage.diffPercentage === 0
-                                              ? 'No visible differences'
+                                              ? 'no visible differences'
                                               : `${currentDiffPage.diffPercentage.toFixed(2)}% changed`}
                                     </span>
-                                </div>
+                                </p>
                             )}
 
                             <ComparisonView
@@ -155,9 +118,7 @@ export default function ComparePdfClient() {
                             />
                         </div>
 
-                        {/* Sidebar controls */}
-                        <div className="panel w-full shrink-0 p-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:w-70">
-                            <h2 className="mb-4 font-semibold text-ink">Comparison settings</h2>
+                        <div className="space-y-4">
                             <CompareControls
                                 viewMode={viewMode}
                                 onViewModeChange={setViewMode}
@@ -166,47 +127,44 @@ export default function ComparePdfClient() {
                                 currentPage={currentPage}
                                 maxPages={maxPages}
                                 onPageChange={setCurrentPage}
-                                diffPercentage={currentDiffPage?.diffPercentage}
-                                onReset={reset}
                             />
 
-                            {/* Pages overview */}
                             {result && result.pages.length > 1 && (
-                                <div className="mt-5 pt-5 border-t border-gray-200">
-                                    <p className="text-xs font-semibold text-gray-600 mb-3">All pages</p>
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {result.pages.map((p) => (
-                                            <button
-                                                key={p.pageNumber}
-                                                type="button"
-                                                onClick={() => setCurrentPage(p.pageNumber)}
-                                                title={
-                                                    p.onlyIn
-                                                        ? `Page ${p.pageNumber}: only in version ${p.onlyIn.toUpperCase()}`
-                                                        : `Page ${p.pageNumber}: ${p.diffPercentage.toFixed(2)}% changed`
-                                                }
-                                                aria-label={
-                                                    p.onlyIn
-                                                        ? `Page ${p.pageNumber}, only in version ${p.onlyIn.toUpperCase()}`
-                                                        : `Page ${p.pageNumber}, ${p.diffPercentage.toFixed(2)}% changed`
-                                                }
-                                                aria-current={p.pageNumber === currentPage ? 'page' : undefined}
-                                                className={`size-11 rounded-xl font-mono text-xs font-semibold transition-colors ${
-                                                    p.pageNumber === currentPage
-                                                        ? 'bg-solid text-white'
-                                                        : p.onlyIn !== null || p.diffPercentage > 5
-                                                          ? 'bg-error-50 text-error-600 hover:bg-error-50'
-                                                          : p.diffPercentage > 0
-                                                            ? 'bg-amber-100 text-amber-800 hover:bg-amber-200'
-                                                            : 'bg-success-100 text-success-700 hover:bg-success-100'
-                                                }`}
-                                            >
-                                                {p.pageNumber}
-                                            </button>
-                                        ))}
+                                <div className="space-y-2 border-t border-dashed border-gray-300 pt-4">
+                                    <p className="font-medium text-ink">All pages. Red ones differ</p>
+                                    <div className="flex flex-wrap gap-2">
+                                        {result.pages.map((p) => {
+                                            const label = p.onlyIn
+                                                ? `Page ${p.pageNumber}, only in version ${p.onlyIn.toUpperCase()}`
+                                                : `Page ${p.pageNumber}, ${p.diffPercentage.toFixed(2)}% changed`;
+                                            return (
+                                                <button
+                                                    key={p.pageNumber}
+                                                    type="button"
+                                                    onClick={() => setCurrentPage(p.pageNumber)}
+                                                    title={label}
+                                                    aria-label={label}
+                                                    aria-current={p.pageNumber === currentPage ? 'page' : undefined}
+                                                    className={cn(
+                                                        'size-11 font-semibold tabular-nums',
+                                                        p.onlyIn !== null || p.diffPercentage > 0
+                                                            ? 'text-error-600'
+                                                            : 'text-ink',
+                                                        p.pageNumber === currentPage && 'border-b-4 border-current',
+                                                    )}
+                                                >
+                                                    {p.pageNumber}
+                                                </button>
+                                            );
+                                        })}
                                     </div>
                                 </div>
                             )}
+
+                            <div className="space-y-2 border-t border-dashed border-gray-300 pt-4">
+                                <AddFiles dropzone={dropzoneA} label="Choose another original" />
+                                <AddFiles dropzone={dropzoneB} label="Choose another changed PDF" />
+                            </div>
                         </div>
                     </motion.div>
                 )}

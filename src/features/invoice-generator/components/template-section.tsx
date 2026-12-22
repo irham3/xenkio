@@ -2,9 +2,8 @@
 
 import { InvoiceData, InvoiceSettings, InvoiceColors, TEMPLATE_OPTIONS, COLOR_PRESETS } from '../types';
 import { Switch } from '@/components/ui/switch';
-import { Palette, Check } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
-import { SectionCard, ColorPicker } from './form-fields';
+import { Section, ColorPicker } from './form-fields';
 
 interface TemplateSectionProps {
     invoiceData: InvoiceData;
@@ -14,8 +13,8 @@ interface TemplateSectionProps {
 
 export function TemplateSection({ invoiceData, updateSettings, updateCustomColors }: TemplateSectionProps) {
     return (
-        <SectionCard title="Choose template" icon={Palette}>
-            <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Section title="Template">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {TEMPLATE_OPTIONS.map((template) => (
                     <button
                         key={template.value}
@@ -24,16 +23,16 @@ export function TemplateSection({ invoiceData, updateSettings, updateCustomColor
                             invoiceData.settings.template === template.value && !invoiceData.settings.useCustomColors
                         }
                         onClick={() => updateSettings({ template: template.value, useCustomColors: false })}
-                        className={cn(
-                            'relative p-3 rounded-xl border-2 transition-colors text-left group cursor-pointer',
-                            invoiceData.settings.template === template.value && !invoiceData.settings.useCustomColors
-                                ? 'border-primary bg-primary-50'
-                                : 'border-gray-200 bg-surface hover:border-gray-300',
-                        )}
+                        className="cursor-pointer text-left"
                     >
                         {/* Mini Preview */}
                         <div
-                            className="w-full h-14 rounded-xl mb-2 overflow-hidden flex"
+                            className={cn(
+                                'flex h-14 w-full overflow-hidden shadow-[0_4px_10px_var(--color-shade)]',
+                                invoiceData.settings.template === template.value &&
+                                    !invoiceData.settings.useCustomColors &&
+                                    'outline-2 outline-offset-2 outline-ink',
+                            )}
                             style={{
                                 background:
                                     template.preview.headerStyle === 'gradient'
@@ -67,21 +66,25 @@ export function TemplateSection({ invoiceData, updateSettings, updateCustomColor
                                 </div>
                             </div>
                         </div>
-                        <p className="text-xs font-semibold text-ink truncate">{template.label}</p>
-                        {invoiceData.settings.template === template.value && !invoiceData.settings.useCustomColors && (
-                            <div className="absolute top-1.5 right-1.5 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
-                                <Check className="w-2.5 h-2.5 text-white" weight="bold" />
-                            </div>
-                        )}
+                        <p
+                            className={cn(
+                                'mt-2 leading-tight text-[0.9375rem] text-ink',
+                                invoiceData.settings.template === template.value &&
+                                    !invoiceData.settings.useCustomColors &&
+                                    'font-semibold',
+                            )}
+                        >
+                            {template.label}
+                        </p>
                     </button>
                 ))}
             </div>
 
             {/* Custom colors Section */}
-            <div className="border-t border-gray-200 pt-4">
+            <div>
                 <div className="flex items-center justify-between mb-4">
                     <div>
-                        <p className="font-medium text-ink">Custom colors</p>
+                        <p className="text-ink">Custom colors</p>
                     </div>
                     <Switch
                         aria-label="Use custom colors"
@@ -94,7 +97,7 @@ export function TemplateSection({ invoiceData, updateSettings, updateCustomColor
                     <>
                         {/* Color Presets */}
                         <div className="mb-4">
-                            <p className="text-xs font-medium text-gray-600 mb-2">Quick presets</p>
+                            <p className="mb-1 text-gray-600">Quick presets</p>
                             <div className="flex flex-wrap gap-2">
                                 {COLOR_PRESETS.map((preset) => (
                                     <button
@@ -110,7 +113,7 @@ export function TemplateSection({ invoiceData, updateSettings, updateCustomColor
                                         aria-label={`${preset.name} preset`}
                                     >
                                         <div
-                                            className="size-8 rounded-full border-2 border-white shadow-medium"
+                                            className="size-8 rounded-full border border-gray-300"
                                             style={{
                                                 background: `linear-gradient(135deg, ${preset.primary} 50%, ${preset.secondary} 50%)`,
                                             }}
@@ -146,6 +149,6 @@ export function TemplateSection({ invoiceData, updateSettings, updateCustomColor
                     </>
                 )}
             </div>
-        </SectionCard>
+        </Section>
     );
 }

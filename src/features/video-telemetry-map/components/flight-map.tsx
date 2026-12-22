@@ -236,7 +236,7 @@ export default function FlightMap({
             data-lenis-prevent
             role="region"
             aria-label="Route map"
-            className="isolate h-[26rem] w-full overflow-hidden rounded-2xl border border-gray-200 bg-washi-deep sm:h-[32rem]"
+            className="isolate h-[26rem] w-full overflow-hidden bg-washi-deep shadow-md sm:h-[32rem]"
         />
     );
 }

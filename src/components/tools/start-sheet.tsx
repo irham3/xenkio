@@ -114,21 +114,33 @@ interface AddFilesProps {
     label: string;
     disabled?: boolean;
     inputId?: string;
+    /** Takes files from Drive too, for tools that hold several files. */
+    drive?: { onFiles: (files: File[]) => void; maxBytes?: number };
 }
 
 /** The slim way back to the file dialog once a tool has files. It takes a drop too. */
-export function AddFiles({ dropzone, label, disabled = false, inputId }: AddFilesProps) {
+export function AddFiles({ dropzone, label, disabled = false, inputId, drive }: AddFilesProps) {
     const { getRootProps, getInputProps, isDragActive, open } = dropzone;
     return (
         <div
             {...getRootProps({ onClick: (event) => event.stopPropagation(), tabIndex: -1 })}
-            className={cn('start-sheet w-fit', isDragActive && 'start-sheet-over')}
+            className={cn(
+                'start-sheet flex w-fit max-w-full flex-wrap items-center gap-x-5',
+                isDragActive && 'start-sheet-over',
+            )}
         >
             <input {...getInputProps({ id: inputId, 'aria-label': label })} />
             <button type="button" onClick={open} disabled={disabled} className="btn-secondary">
                 <Plus aria-hidden="true" weight="bold" className="size-4" />
                 {isDragActive ? 'Let go to add it' : label}
             </button>
+            {drive && (
+                <DriveLinkImport
+                    maxBytes={drive.maxBytes}
+                    disabled={disabled}
+                    onFile={(file) => drive.onFiles([file])}
+                />
+            )}
         </div>
     );
 }

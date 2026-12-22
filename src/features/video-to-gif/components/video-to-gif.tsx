@@ -1,10 +1,11 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { GifScene } from './gif-scene';
 import { StepHeading } from '@/components/tools/step-heading';
 import { useCallback, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import { UploadSimple, DownloadSimple, Image as ImageIcon, WarningCircle } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { DownloadSimple, Image as ImageIcon, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { BatchList } from '@/components/tools/batch-list';
@@ -92,7 +93,7 @@ export function VideoToGif() {
     const ready = loaded && (!quality || gifskiSaved);
 
     const onDrop = useCallback((files: File[]) => add(files), [add]);
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         accept: { 'video/*': ['.mp4', '.webm', '.mov', '.avi', '.mkv', '.m4v'] },
         multiple: true,
@@ -129,34 +130,20 @@ export function VideoToGif() {
                     </p>
                 )}
             </div>
-            <div
-                {...getRootProps()}
-                className={cn(
-                    'dropzone cursor-pointer',
-                    items.length > 0 ? 'p-6' : 'p-8 sm:p-16',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} id="video-upload" />
-                <div className="flex flex-col items-center justify-center gap-4 text-center">
-                    {items.length === 0 && <UploadSimple className="w-8 h-8 text-brand" weight="bold" />}
-                    <div className="space-y-1.5">
-                        <p className="text-base font-semibold text-gray-700">
-                            {isDragActive
-                                ? 'Drop your videos here'
-                                : items.length > 0
-                                  ? 'Add more videos'
-                                  : 'Drop videos or click to browse'}
-                        </p>
-                        {items.length === 0 && (
-                            <p className="text-sm text-gray-600">
-                                MP4, WebM, MOV, AVI or MKV. Any number of files, any size
-                            </p>
-                        )}
-                    </div>
-                </div>
-                <DriveLinkImport onFile={(file) => onDrop([file])} />
-            </div>
+            {items.length === 0 ? (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop videos here"
+                    hint="MP4, WebM, MOV, AVI or MKV. Any number of files, any size"
+                    action="Choose videos"
+                    onFiles={onDrop}
+                    sample={{ label: 'Try a short sample video', files: ['video'] }}
+                    inputId="video-upload"
+                    scene={<GifScene />}
+                />
+            ) : (
+                <AddFiles dropzone={dropzone} label="Add more videos" inputId="video-upload" />
+            )}
 
             {items.length > 0 && (
                 <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 lg:items-start">

@@ -20,8 +20,8 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy } from '@dnd-kit/sortable';
 import { PageSizeMode, PdfFile, StandardPageSize } from '@/features/merge-pdf/types';
-import { DriveLinkImport } from '@/components/shared';
-import { PdfUploader } from '@/features/merge-pdf/components/pdf-uploader';
+import { StartSheet } from '@/components/tools/start-sheet';
+import { MergeScene } from '@/features/merge-pdf/components/merge-scene';
 import { PdfCard } from '@/features/merge-pdf/components/pdf-card';
 import { SortablePdfCard } from '@/features/merge-pdf/components/sortable-pdf-card';
 import { MergeSettings } from '@/features/merge-pdf/components/merge-settings';
@@ -117,7 +117,7 @@ export function MergePdfClient() {
         if (loaded.length > 0) setPdfFiles((prev) => [...prev, ...loaded]);
     }, []);
 
-    const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         accept: {
             'application/pdf': ['.pdf'],
@@ -125,6 +125,7 @@ export function MergePdfClient() {
         noClick: pdfFiles.length > 0,
         noKeyboard: pdfFiles.length > 0,
     });
+    const { getRootProps, getInputProps, isDragActive, open } = dropzone;
 
     const removePdf = (id: string) => {
         setPdfFiles((prev) => prev.filter((pdf) => pdf.id !== id));
@@ -183,8 +184,16 @@ export function MergePdfClient() {
     if (pdfFiles.length === 0) {
         return (
             <div className="space-y-3">
-                <PdfUploader isDragActive={isDragActive} getRootProps={getRootProps} getInputProps={getInputProps} />
-                <DriveLinkImport onFile={(file) => void onDrop([file], [])} disabled={pendingLoads > 0} />
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop PDF files here"
+                    hint="Two or more, then drag them into order"
+                    action="Choose PDF files"
+                    disabled={pendingLoads > 0}
+                    onFiles={(files) => void onDrop(files, [])}
+                    sample={{ label: 'Try two sample files', files: ['contract', 'invoice'] }}
+                    scene={<MergeScene />}
+                />
                 <p role="status" className="text-center text-sm text-gray-600">
                     {pendingLoads > 0 ? 'Reading files...' : ''}
                 </p>

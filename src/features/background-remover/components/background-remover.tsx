@@ -1,23 +1,15 @@
 'use client';
 
+import { StartSheet } from '@/components/tools/start-sheet';
+import { CutoutScene } from './cutout-scene';
 import Link from 'next/link';
 
 import Image from 'next/image';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useDropzone, type FileRejection } from '@/lib/file-drop';
 import { toast } from 'sonner';
-import { DriveLinkImport } from '@/components/shared';
 import { AnimatePresence, motion } from 'motion/react';
-import {
-    UploadSimple,
-    X,
-    DownloadSimple,
-    Stack,
-    CheckCircle,
-    Pencil,
-    Trash,
-    Plus,
-} from '@phosphor-icons/react/dist/ssr';
+import { X, DownloadSimple, Stack, CheckCircle, Pencil, Trash, Plus } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
@@ -63,7 +55,7 @@ export function BackgroundRemover() {
     }, []);
 
     const hasImages = images.length > 0;
-    const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         onDropRejected,
         // In the workspace the whole panel accepts drops; clicks must not open the picker.
@@ -73,6 +65,7 @@ export function BackgroundRemover() {
             'image/*': ['.png', '.jpg', '.jpeg', '.webp'],
         },
     });
+    const { getRootProps, getInputProps, isDragActive, open } = dropzone;
 
     const modelSaved = useDownloaded(`bg-${modelStatus.modelId}`);
 
@@ -143,6 +136,16 @@ export function BackgroundRemover() {
     if (images.length === 0) {
         return (
             <div className="mx-auto w-full max-w-3xl space-y-6">
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a photo here"
+                    hint="JPG, PNG or WebP. Photos over 4096 px on the long side are processed at reduced size"
+                    action="Choose a photo"
+                    onFiles={onDrop}
+                    sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+                    scene={<CutoutScene />}
+                />
+
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     {modelPicker}
                     <p className="text-sm text-gray-600" role="status">
@@ -153,32 +156,6 @@ export function BackgroundRemover() {
                 </div>
                 <DownloadRows ids={[`bg-${modelStatus.modelId}`]} />
 
-                <div
-                    {...getRootProps()}
-                    className={cn(
-                        'dropzone cursor-pointer p-8 sm:p-12',
-                        isDragActive && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UploadSimple weight="bold" className="h-8 w-8 text-brand" />
-                        <div className="space-y-2">
-                            <p className="text-xl font-semibold text-ink">
-                                {isDragActive ? 'Drop image here' : 'Select an image'}
-                            </p>
-                            <p className="text-gray-600">JPG, PNG or WebP</p>
-                            <p className="text-xs text-gray-500">
-                                Photos over 4096 px on the long side are processed at reduced size.
-                            </p>
-                        </div>
-                        <Button size="lg" className="mt-4 pointer-events-none">
-                            <Plus weight="bold" className="w-4 h-4 mr-2" />
-                            Select image
-                        </Button>
-                    </div>
-                </div>
-                <DriveLinkImport onFile={(file) => onDrop([file])} />
                 <p className="text-center text-sm text-gray-600">
                     Only want one object?{' '}
                     <Link href="/tools/click-to-cut" className="font-semibold text-brand underline">

@@ -1,5 +1,7 @@
 'use client';
 
+import { StartSheet } from '@/components/tools/start-sheet';
+import { VoiceScene } from './voice-scene';
 import {
     CheckCircle,
     DownloadSimple,
@@ -9,7 +11,6 @@ import {
     Scissors,
     Waveform,
     Trash,
-    UploadSimple,
     X,
 } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
@@ -73,45 +74,33 @@ export function MusicRemover() {
         [addFiles, queue.length],
     );
 
-    const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         disabled: isProcessing,
         multiple: true,
         noClick: queue.length > 0,
     });
+    const { getRootProps, getInputProps, isDragActive, open } = dropzone;
 
     const selectedModel = MODEL_SPECS[modelId];
     const doneCount = queue.filter((item) => item.status === 'done' && item.result !== null).length;
 
     return (
-        <div className="mx-auto w-full max-w-4xl space-y-6">
+        <div className="w-full space-y-6">
             {/* Upload / Dropzone */}
-            <div
-                {...getRootProps()}
-                onClick={queue.length === 0 ? open : undefined}
-                className={cn(
-                    'dropzone p-8 sm:p-10 transition',
-                    queue.length === 0 && 'cursor-pointer',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps({ accept: ACCEPTED_MEDIA_TYPES })} />
-                {queue.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center gap-3 text-center">
-                        <UploadSimple weight="bold" className="size-8 text-primary" />
-                        <div className="space-y-1">
-                            <p className="text-lg font-semibold text-ink">
-                                {isDragActive ? 'Drop audio or video files here' : 'Select audio or video files'}
-                            </p>
-                            <p className="text-sm text-gray-600">
-                                MP3, WAV, M4A, OGG, FLAC, MP4, MOV, MKV, WebM · Batch supported
-                            </p>
-                        </div>
-                        <Button type="button" size="lg" className="mt-2 pointer-events-none">
-                            Choose Files
-                        </Button>
-                    </div>
-                ) : (
+            {queue.length === 0 ? (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop songs or videos here"
+                    hint="MP3, WAV, M4A, OGG, FLAC, MP4, MOV, MKV or WebM, as many as you like"
+                    action="Choose files"
+                    onFiles={onDrop}
+                    scene={<VoiceScene />}
+                />
+            ) : (
+                <div {...getRootProps()} className={cn('start-sheet', isDragActive && 'start-sheet-over')}>
+                    <input {...getInputProps({ accept: ACCEPTED_MEDIA_TYPES })} />
+
                     <div className="space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-sm font-semibold text-ink">
@@ -208,8 +197,8 @@ export function MusicRemover() {
                             })}
                         </ul>
                     </div>
-                )}
-            </div>
+                </div>
+            )}
 
             <p className="text-center text-sm text-gray-600">
                 Need vocals, drums and bass as separate files?{' '}

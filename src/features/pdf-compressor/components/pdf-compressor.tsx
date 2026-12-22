@@ -1,8 +1,10 @@
 'use client';
 
+import { StartSheet } from '@/components/tools/start-sheet';
+import { SqueezeScene } from './squeeze-scene';
 import { useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import { UploadSimple, DownloadSimple, ArrowRight, ArrowCounterClockwise, Plus } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, ArrowRight, ArrowCounterClockwise, Plus } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { DriveLinkImport } from '@/components/shared';
 import { Label } from '@/components/ui/label';
@@ -56,18 +58,14 @@ export function PDFCompressor() {
         (key) => settings[key] !== DEFAULT_SETTINGS[key],
     );
 
-    const {
-        getRootProps,
-        getInputProps,
-        isDragActive,
-        open: openFilePicker,
-    } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: add,
         accept: { 'application/pdf': ['.pdf'] },
         multiple: true,
         noClick: items.length > 0,
         noKeyboard: items.length > 0,
     });
+    const { getRootProps, getInputProps, isDragActive, open: openFilePicker } = dropzone;
 
     const renderDone = ({ file, result }: BatchItem<CompressionResult>) => {
         if (!result) return null;
@@ -108,6 +106,20 @@ export function PDFCompressor() {
             'compressed-pdfs.zip',
         );
 
+    if (items.length === 0) {
+        return (
+            <StartSheet
+                dropzone={dropzone}
+                title="Drop PDF files here"
+                hint="As many as you like. Pick a level or a target size after that"
+                action="Choose PDF files"
+                onFiles={add}
+                sample={{ label: 'Try a sample file', files: ['contract'] }}
+                scene={<SqueezeScene />}
+            />
+        );
+    }
+
     return (
         <div className="w-full">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -116,72 +128,52 @@ export function PDFCompressor() {
                     <StepHeading step={1}>Files</StepHeading>
                     <div
                         {...getRootProps()}
-                        className={cn(
-                            items.length === 0 ? 'dropzone cursor-pointer px-6 py-12' : 'space-y-4',
-                            isDragActive && 'border-primary bg-primary-50',
-                        )}
+                        className={cn('start-sheet space-y-4', isDragActive && 'start-sheet-over')}
                     >
                         <input {...getInputProps()} />
-                        {items.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center text-center gap-4">
-                                <UploadSimple className="size-10 text-brand" weight="bold" />
-                                <div className="space-y-2">
-                                    <p className="text-lg font-semibold text-ink">
-                                        {isDragActive ? 'Drop your PDFs here' : 'Select PDF files'}
-                                    </p>
-                                    <p className="text-gray-600">or drag and drop as many PDFs as you like</p>
-                                </div>
-                                <Button size="lg" type="button">
+
+                        <>
+                            <BatchList
+                                items={items}
+                                renderDone={renderDone}
+                                onRemove={remove}
+                                onRetry={retry}
+                                onCancel={cancelOne}
+                                onClear={clear}
+                                onDownloadAll={handleDownloadAll}
+                            />
+                            <div className="flex flex-wrap gap-3">
+                                {(idleCount > 0 || isProcessing) && (
+                                    <Button
+                                        onClick={start}
+                                        disabled={isProcessing}
+                                        size="lg"
+                                        className="h-12 flex-1 disabled:opacity-70"
+                                    >
+                                        {isProcessing ? (
+                                            <>
+                                                <div className="mr-2 h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                                Compressing...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <ArrowRight className="mr-2 h-5 w-5" weight="bold" />
+                                                {idleCount === 1 ? 'Compress 1 file' : `Compress ${idleCount} files`}
+                                            </>
+                                        )}
+                                    </Button>
+                                )}
+                                {isProcessing && (
+                                    <Button size="lg" variant="outline" className="h-12" onClick={cancelAll}>
+                                        Cancel all
+                                    </Button>
+                                )}
+                                <Button size="lg" variant="outline" className="h-12" onClick={openFilePicker}>
                                     <Plus className="w-4 h-4 mr-2" weight="bold" />
-                                    Select PDF files
+                                    Add more files
                                 </Button>
                             </div>
-                        ) : (
-                            <>
-                                <BatchList
-                                    items={items}
-                                    renderDone={renderDone}
-                                    onRemove={remove}
-                                    onRetry={retry}
-                                    onCancel={cancelOne}
-                                    onClear={clear}
-                                    onDownloadAll={handleDownloadAll}
-                                />
-                                <div className="flex flex-wrap gap-3">
-                                    {(idleCount > 0 || isProcessing) && (
-                                        <Button
-                                            onClick={start}
-                                            disabled={isProcessing}
-                                            size="lg"
-                                            className="h-12 flex-1 disabled:opacity-70"
-                                        >
-                                            {isProcessing ? (
-                                                <>
-                                                    <div className="mr-2 h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                                    Compressing...
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <ArrowRight className="mr-2 h-5 w-5" weight="bold" />
-                                                    {idleCount === 1
-                                                        ? 'Compress 1 file'
-                                                        : `Compress ${idleCount} files`}
-                                                </>
-                                            )}
-                                        </Button>
-                                    )}
-                                    {isProcessing && (
-                                        <Button size="lg" variant="outline" className="h-12" onClick={cancelAll}>
-                                            Cancel all
-                                        </Button>
-                                    )}
-                                    <Button size="lg" variant="outline" className="h-12" onClick={openFilePicker}>
-                                        <Plus className="w-4 h-4 mr-2" weight="bold" />
-                                        Add more files
-                                    </Button>
-                                </div>
-                            </>
-                        )}
+                        </>
                     </div>
                     <DriveLinkImport onFile={(file) => add([file])} disabled={isProcessing} />
                 </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { StartSheet } from '@/components/tools/start-sheet';
+import { CompressorScene } from './compressor-scene';
 import { StepHeading } from '@/components/tools/step-heading';
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useDropzone, type FileRejection } from '@/lib/file-drop';
@@ -17,10 +19,8 @@ import JSZip from 'jszip';
 import { toast } from 'sonner';
 import { FilePreview } from '@/components/tools/file-preview';
 import { Button } from '@/components/ui/button';
-import { DriveLinkImport } from '@/components/shared';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { cn } from '@/lib/utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { CompareView } from '@/components/tools/compare-view';
 import { encodeMozjpeg } from '../lib/mozjpeg';
@@ -103,7 +103,7 @@ export function ImageCompressor() {
         setImages((prev) => [...prev, ...newImages]);
     }, []);
 
-    const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         accept: {
             'image/jpeg': ['.jpg', '.jpeg'],
@@ -112,6 +112,7 @@ export function ImageCompressor() {
         },
         noClick: true, // We handle clicks manually to allow specific buttons
     });
+    const { getRootProps, getInputProps, open } = dropzone;
 
     // Revoke previews only on unmount; removal revokes its own preview.
     useEffect(() => {
@@ -285,26 +286,15 @@ export function ImageCompressor() {
 
             {images.length === 0 ? (
                 /* Empty State - Dropzone */
-                <div className="space-y-4">
-                    <div
-                        onClick={open}
-                        className={cn(
-                            'dropzone cursor-pointer p-8 sm:p-16',
-                            isDragActive && 'border-primary bg-primary-50',
-                        )}
-                    >
-                        <div className="flex flex-col items-center justify-center gap-4 text-center">
-                            <UploadSimple className="h-8 w-8 text-brand" weight="bold" />
-                            <div className="space-y-2">
-                                <p className="text-xl font-semibold text-ink">
-                                    {isDragActive ? 'Drop images now' : 'Click to upload or drag and drop'}
-                                </p>
-                                <p className="text-gray-600">JPG, PNG or WebP</p>
-                            </div>
-                        </div>
-                    </div>
-                    <DriveLinkImport onFile={(file) => onDrop([file], [])} />
-                </div>
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop photos here"
+                    hint="JPG, PNG or WebP, as many as you like"
+                    action="Choose photos"
+                    onFiles={(files) => onDrop(files, [])}
+                    sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+                    scene={<CompressorScene />}
+                />
             ) : (
                 /* Active State - File List */
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

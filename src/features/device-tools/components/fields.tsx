@@ -2,7 +2,11 @@
 
 import { useId } from 'react';
 
-export const inputClass = 'h-11 w-full rounded-lg border border-gray-300 bg-surface px-3 text-sm text-ink';
+export const inputClass = 'field w-full';
+
+const FILE_CLASS =
+    'block w-full text-gray-600 file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-full file:border file:border-gray-300 file:bg-surface file:px-4 file:font-semibold file:text-ink';
+export { FILE_CLASS as fileClass };
 
 export interface Message {
     text: string;
@@ -12,7 +16,7 @@ export interface Message {
 export function Status({ busy, message }: { busy: string | null; message: Message | null }) {
     const failed = !busy && message?.failed;
     return (
-        <p role="status" className={failed ? 'text-sm font-medium text-red-600' : 'text-sm text-gray-600'}>
+        <p role="status" className={failed ? 'font-medium text-error-600' : 'text-gray-600'}>
             {busy ?? message?.text}
         </p>
     );
@@ -30,11 +34,11 @@ export function Field({
     const id = useId();
     return (
         <div className="space-y-1">
-            <label htmlFor={id} className="block text-sm font-semibold text-ink">
+            <label htmlFor={id} className="block font-medium text-ink">
                 {label}
             </label>
             {children(id)}
-            {hint && <p className="text-xs text-gray-600">{hint}</p>}
+            {hint && <p className="text-[0.9375rem] text-gray-600">{hint}</p>}
         </div>
     );
 }
@@ -58,7 +62,7 @@ export function FilePick({
                     type="file"
                     accept={accept}
                     disabled={disabled}
-                    className="block w-full text-sm text-gray-600"
+                    className={FILE_CLASS}
                     onChange={(event) => {
                         const file = event.target.files?.[0];
                         event.target.value = '';

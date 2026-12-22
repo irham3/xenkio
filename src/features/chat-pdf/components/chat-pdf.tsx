@@ -1,8 +1,11 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { useDropzone } from '@/lib/file-drop';
+import { toast } from 'sonner';
+import { ChatPdfScene } from './chat-pdf-scene';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { FileArrowUp } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { BUILTIN_AI_POLICY } from '@/data/credits';
 import { useBuiltinAI } from '@/features/meeting-notes/hooks/use-builtin-ai';
@@ -72,24 +75,35 @@ export function ChatPdf() {
     const writer = chosen === 'builtin' ? 'builtin' : model;
     const ready = file !== null && !scanned && status === null;
 
+    const openPicked = (files: File[]) => {
+        if (!files[0]) return;
+        setPage(null);
+        void open(files[0]);
+    };
+    const dropzone = useDropzone({
+        onDrop: openPicked,
+        accept: { 'application/pdf': ['.pdf'] },
+        multiple: false,
+        onDropRejected: () => toast.error('Please choose one PDF file.'),
+    });
+
     return (
         <div className="w-full space-y-4">
-            <label className="btn-secondary inline-flex cursor-pointer">
-                <FileArrowUp weight="bold" /> {file ? 'Open another PDF' : 'Open a PDF'}
-                <input
-                    type="file"
-                    accept="application/pdf,.pdf"
-                    className="sr-only"
-                    aria-label="PDF to ask about"
-                    onChange={(e) => {
-                        const picked = e.target.files?.[0];
-                        e.target.value = '';
-                        if (!picked) return;
-                        setPage(null);
-                        void open(picked);
-                    }}
+            {!file ? (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a PDF to ask about"
+                    hint="One PDF with real text in it. It stays on this device"
+                    action="Open a PDF"
+                    inputLabel="PDF to ask about"
+                    onFiles={openPicked}
+                    sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                    drive={false}
+                    scene={<ChatPdfScene />}
                 />
-            </label>
+            ) : (
+                <AddFiles dropzone={dropzone} label="Open another PDF" />
+            )}
             {file && (
                 <p className="text-sm text-gray-600">
                     {file.name}, {file.pdf.document.numPages} {file.pdf.document.numPages === 1 ? 'page' : 'pages'}
@@ -160,29 +174,31 @@ export function ChatPdf() {
             )}
             <DownloadRows ids={[embedder.downloadId, ...(model ? [model.downloadId] : [])]} compact />
 
-            <form
-                className="flex flex-wrap gap-3"
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    if (ready && question.trim()) void ask(question.trim(), embedder, writer);
-                }}
-            >
-                <input
-                    value={question}
-                    onChange={(e) => setQuestion(e.target.value)}
-                    aria-label="Question"
-                    placeholder="Ask a question about the PDF"
-                    className="field min-w-0 flex-1 text-sm"
-                />
-                <button type="submit" disabled={!ready || !question.trim()} className="btn-primary">
-                    Ask
-                </button>
-                {status !== null && (
-                    <button type="button" onClick={stop} className="btn-secondary">
-                        Stop
+            {file && (
+                <form
+                    className="flex flex-wrap gap-3"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        if (ready && question.trim()) void ask(question.trim(), embedder, writer);
+                    }}
+                >
+                    <input
+                        value={question}
+                        onChange={(e) => setQuestion(e.target.value)}
+                        aria-label="Question"
+                        placeholder="Ask a question about the PDF"
+                        className="field min-w-0 flex-1 text-sm"
+                    />
+                    <button type="submit" disabled={!ready || !question.trim()} className="btn-primary">
+                        Ask
                     </button>
-                )}
-            </form>
+                    {status !== null && (
+                        <button type="button" onClick={stop} className="btn-secondary">
+                            Stop
+                        </button>
+                    )}
+                </form>
+            )}
             {status && (
                 <p role="status" className="text-sm text-gray-600">
                     {status}

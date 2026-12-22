@@ -1,13 +1,14 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { FontSubsetterScene } from './font-subsetter-scene';
 import { useEffect, useState } from 'react';
-import { DownloadSimple, UploadSimple, Warning } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, Warning } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { DriveLinkImport } from '@/components/shared';
 import { downloadAll } from '@/lib/batch-download';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
-import { cn } from '@/lib/utils';
 import { runFontJob } from '../lib/client';
 import { codepoints, embedding, fontNames } from '../lib/info';
 import { PRESETS, wanted, type Preset } from '../lib/ranges';
@@ -108,7 +109,7 @@ export function FontSubsetter() {
         }
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files: File[]) => files[0] && void open(files[0]),
         multiple: false,
         disabled: !ready,
@@ -120,24 +121,34 @@ export function FontSubsetter() {
 
     return (
         <div className="w-full space-y-5">
+            {!source ? (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a font here"
+                    hint={ready ? 'TTF, OTF or WOFF' : 'TTF, OTF or WOFF. Download the engine below first'}
+                    action="Choose a font"
+                    inputId="font-file"
+                    inputLabel="Choose a font file"
+                    onFiles={([file]) => file && void open(file)}
+                    disabled={!ready}
+                    scene={<FontSubsetterScene />}
+                />
+            ) : (
+                <div className="space-y-2">
+                    <p className="text-sm break-all text-gray-700">{source.file.name}</p>
+                    <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
+                        <AddFiles
+                            dropzone={dropzone}
+                            label="Choose another font"
+                            disabled={!ready}
+                            inputId="font-file"
+                        />
+                        <DriveLinkImport disabled={!ready} onFile={(file) => void open(file)} />
+                    </div>
+                </div>
+            )}
             <div className="panel p-4 sm:p-5">
                 <DownloadRows ids={['font']} />
-            </div>
-            <div
-                {...getRootProps()}
-                className={cn(
-                    'dropzone cursor-pointer text-center',
-                    source ? 'p-6' : 'p-8 sm:p-16',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} id="font-file" aria-label="Choose a font file" />
-                {!source && <UploadSimple className="mx-auto mb-3 size-8 text-brand" weight="bold" />}
-                <p className="text-base font-semibold text-gray-700">
-                    {source ? `${source.file.name} · open another` : 'Drop a font or click to choose'}
-                </p>
-                <p className="text-sm text-gray-600">{ready ? 'TTF, OTF or WOFF.' : 'Download the engine first.'}</p>
-                <DriveLinkImport onFile={(file) => void open(file)} />
             </div>
 
             {error && (

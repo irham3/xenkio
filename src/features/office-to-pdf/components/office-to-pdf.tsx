@@ -1,7 +1,10 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { useDropzone } from '@/lib/file-drop';
+import { OfficeScene } from './office-scene';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { DownloadSimple, FileArrowUp } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { save } from '@/lib/batch-download';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
@@ -75,6 +78,17 @@ export function OfficeToPdf() {
         if (job.current === controller) setStatus(null);
     };
 
+    // Any one file reaches `convert`, which names the accepted formats when it is not one of them.
+    const pick = (files: File[]) => {
+        if (files[0]) void convert(files[0]);
+    };
+    const dropzone = useDropzone({
+        onDrop: (accepted, rejected) => pick([...accepted, ...rejected.map(({ file }) => file)]),
+        accept: { 'application/octet-stream': EXTENSIONS.map((extension) => `.${extension}`) },
+        multiple: false,
+        disabled: status !== null,
+    });
+
     if (!isolated) {
         return (
             <p role="alert" className="text-sm text-error-600">
@@ -86,29 +100,28 @@ export function OfficeToPdf() {
 
     return (
         <div className="w-full space-y-4">
+            {status === null && !pending && !result ? (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop an Office file here"
+                    hint="Word, Excel, PowerPoint, OpenDocument or RTF"
+                    action="Choose a file"
+                    inputLabel="Office file to convert"
+                    onFiles={pick}
+                    drive={false}
+                    scene={<OfficeScene />}
+                />
+            ) : (
+                <div className="flex flex-wrap items-center gap-3">
+                    <AddFiles dropzone={dropzone} label="Choose another file" disabled={status !== null} />
+                    {status !== null && (
+                        <button type="button" onClick={stop} className="btn-secondary">
+                            Stop
+                        </button>
+                    )}
+                </div>
+            )}
             <DownloadRows ids={[DOWNLOAD_ID]} compact />
-            <div className="flex flex-wrap gap-3">
-                <label className="btn-primary inline-flex cursor-pointer">
-                    <FileArrowUp weight="bold" /> Choose a file
-                    <input
-                        type="file"
-                        accept={EXTENSIONS.map((extension) => `.${extension}`).join(',')}
-                        disabled={status !== null}
-                        className="sr-only"
-                        aria-label="Office file to convert"
-                        onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            e.target.value = '';
-                            if (file) void convert(file);
-                        }}
-                    />
-                </label>
-                {status !== null && (
-                    <button type="button" onClick={stop} className="btn-secondary">
-                        Stop
-                    </button>
-                )}
-            </div>
             {status && (
                 <p role="status" className="text-sm text-gray-600">
                     {status}

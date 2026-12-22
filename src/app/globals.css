@@ -265,6 +265,8 @@ html.dark .theme-fixed {
     --color-primary-400: #38bdf8;
     --color-primary-600: #0272ad;
     --color-primary-700: #0369a1;
+    --color-primary-800: #075985;
+    --color-primary-900: #0c4a6e;
     --color-brand: #0272ad;
     --color-success-600: #15803d;
     --color-success-700: #166534;
@@ -807,6 +809,8 @@ textarea.ruled {
 }
 select.blank {
     appearance: none;
+    padding-block: 0;
+    line-height: 2.5rem;
 }
 .blank::placeholder {
     color: #5b4a12;

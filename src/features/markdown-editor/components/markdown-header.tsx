@@ -1,7 +1,7 @@
 'use client';
 
-import { Code, Eye, Columns, ArrowsOut, X } from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils';
+import { useId } from 'react';
+import { Choices } from '@/components/tools/spread';
 import { type ViewMode } from '../types';
 
 interface MarkdownHeaderProps {
@@ -16,6 +16,12 @@ interface MarkdownHeaderProps {
     hideSampleButton?: boolean;
 }
 
+const VIEW_MODES: { value: ViewMode; label: string }[] = [
+    { value: 'editor', label: 'Editor' },
+    { value: 'split', label: 'Split' },
+    { value: 'preview', label: 'Preview' },
+];
+
 export function MarkdownHeader({
     viewMode,
     setViewMode,
@@ -27,62 +33,29 @@ export function MarkdownHeader({
     setIsFullscreen,
     hideSampleButton,
 }: MarkdownHeaderProps) {
-    const VIEW_MODES: { id: ViewMode; name: string; icon: React.ElementType }[] = [
-        { id: 'editor', name: 'Editor', icon: Code },
-        { id: 'split', name: 'Split', icon: Columns },
-        { id: 'preview', name: 'Preview', icon: Eye },
-    ];
+    const choiceName = useId();
 
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-gray-100 bg-gray-50/50 shrink-0">
-            <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1 p-1 bg-washi-deep rounded-full">
-                    {VIEW_MODES.map((mode) => (
-                        <button
-                            key={mode.id}
-                            aria-pressed={viewMode === mode.id}
-                            onClick={() => setViewMode(mode.id)}
-                            className={cn(
-                                'flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition cursor-pointer',
-                                viewMode === mode.id ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
-                            )}
-                        >
-                            <mode.icon weight="bold" className="w-3.5 h-3.5" />
-                            {mode.name}
-                        </button>
-                    ))}
-                </div>
-
-                <div className="hidden sm:flex items-center gap-3 px-3 text-xs text-gray-500 font-medium tabular-nums">
-                    <span>{formattedWords} words</span>
-                    <span className="text-gray-400">•</span>
-                    <span>{formattedChars} chars</span>
-                    <span className="text-gray-400">•</span>
-                    <span>{formattedLines} lines</span>
-                </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-                {!hideSampleButton && (
-                    <button
-                        onClick={onLoadSample}
-                        className="px-3 min-h-11 py-1.5 text-xs font-medium text-primary-600 hover:text-primary-700 rounded-full hover:bg-primary-50 transition flex items-center gap-1 cursor-pointer"
-                    >
-                        Load sample
-                    </button>
-                )}
-                <button
-                    onClick={() => setIsFullscreen(!isFullscreen)}
-                    className="flex h-11 w-11 items-center justify-center rounded-full text-gray-700 hover:text-ink hover:bg-washi-deep transition cursor-pointer"
-                    title={isFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen'}
-                >
-                    {isFullscreen ? (
-                        <X className="w-4 h-4" weight="bold" />
-                    ) : (
-                        <ArrowsOut className="w-4 h-4" weight="bold" />
-                    )}
+        <div className="spread-bar">
+            <Choices legend="View" name={choiceName} value={viewMode} options={VIEW_MODES} onChange={setViewMode} />
+            <span className="text-gray-600 tabular-nums">
+                {formattedWords} words, {formattedChars} chars, {formattedLines} lines
+            </span>
+            <span className="flex-1" />
+            {!hideSampleButton && (
+                <button type="button" onClick={onLoadSample} className="link-action">
+                    Load sample
                 </button>
-            </div>
+            )}
+            <button
+                type="button"
+                data-idle=""
+                onClick={() => setIsFullscreen(!isFullscreen)}
+                className="link-action"
+                title={isFullscreen ? 'Exit full screen (Esc)' : undefined}
+            >
+                {isFullscreen ? 'Close editor view' : 'Fill the screen'}
+            </button>
         </div>
     );
 }

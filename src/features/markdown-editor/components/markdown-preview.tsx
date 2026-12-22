@@ -12,10 +12,8 @@ export const MarkdownPreview = ({ html, isEmpty, className }: MarkdownPreviewPro
         <>
             <div
                 className={cn(
-                    'rounded-xl border overflow-y-auto min-h-0',
-                    !isEmpty
-                        ? 'theme-fixed bg-white border-gray-200 shadow-soft'
-                        : 'bg-surface/50 border-dashed border-gray-200',
+                    'min-h-0 overflow-y-auto',
+                    !isEmpty && 'theme-fixed bg-white shadow-[0_6px_16px_var(--color-shade)]',
                     className,
                 )}
             >

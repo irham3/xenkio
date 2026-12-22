@@ -6,7 +6,7 @@ export const STROBE_INTERVAL = { min: MIN_FLASH_INTERVAL_MS, max: 1000 };
 export const SWAP_INTERVAL = { min: MIN_FLASH_INTERVAL_MS, max: 2000 };
 
 export const DEFAULT_CONFIG: RunningTextConfig = {
-    text: 'Running Text — Edit me!',
+    text: 'Running text, edit me',
     textAlign: 'center',
     direction: 'left',
     speed: 5,
@@ -25,7 +25,7 @@ export const DEFAULT_CONFIG: RunningTextConfig = {
     splitSwap: false,
     splitSwapSpeed: 500,
     blinkMode: 'off',
-    separator: '   ✦   ',
+    separator: '   •   ',
     isSynced: false,
     syncStartTime: null,
     syncOffset: 0,

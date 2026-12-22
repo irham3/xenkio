@@ -3,8 +3,8 @@
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { SectionHead } from '@/components/home/section-head';
-import { ToolLink } from '@/components/home/tool-link';
+import { SectionHead } from '@/components/shared/section-head';
+import { ToolLink } from '@/components/shared/tool-link';
 import { GrowBox } from '@/components/shared/grow-box';
 import { FolderTabs } from '@/components/ui/folder-tabs';
 import { CATEGORIES } from '@/data/categories';

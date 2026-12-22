@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ToolIcon } from '@/components/icons/ki';
 import { ScrollReveal } from '@/components/motion/scroll-reveal';
-import { SectionHead } from '@/components/home/section-head';
+import { SectionHead } from '@/components/shared/section-head';
 import { PaperPage } from '@/components/shared/paper-page';
 import { TOOLS } from '@/data/tools';
 import { toolSlug, toolsBySlug } from '@/lib/tool-slug';

@@ -7,7 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useRef } from 'react';
 import { ToolIcon } from '@/components/icons/ki';
 import { getTool } from '@/data/tools';
-import { SectionHead } from '@/components/home/section-head';
+import { SectionHead } from '@/components/shared/section-head';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 

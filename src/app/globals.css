@@ -837,6 +837,7 @@ li:nth-child(even) > .slip {
 /* A fold that opens to its own height. Works in every browser, unlike `interpolate-size`. */
 .fold {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 0fr;
     visibility: hidden;
     opacity: 0;
@@ -894,16 +895,19 @@ li:nth-child(even) > .slip {
 .folder-link:hover .folder-page-over {
     translate: 0 -8%;
 }
-.folder-link[aria-selected='true'] .folder-page-over {
+.folder-link[aria-selected='true'] .folder-page-over,
+.folder-link[aria-current='true'] .folder-page-over {
     translate: 0 -24%;
     rotate: 2deg;
 }
-.folder-link[aria-selected='true'] .folder-page-under {
+.folder-link[aria-selected='true'] .folder-page-under,
+.folder-link[aria-current='true'] .folder-page-under {
     translate: 0 -16%;
     rotate: -6deg;
 }
 .folder-link:hover .folder-front,
-.folder-link[aria-selected='true'] .folder-front {
+.folder-link[aria-selected='true'] .folder-front,
+.folder-link[aria-current='true'] .folder-front {
     transform: rotateX(-30deg);
 }
 @media (prefers-reduced-motion: no-preference) {

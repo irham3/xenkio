@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { SectionHead } from '@/components/home/section-head';
-import { ToolLink } from '@/components/home/tool-link';
+import { SectionHead } from '@/components/shared/section-head';
+import { ToolLink } from '@/components/shared/tool-link';
 import { useSavedTools } from '@/hooks/use-saved-tools';
 import { toolsBySlug } from '@/lib/tool-slug';
 

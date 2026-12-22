@@ -512,16 +512,6 @@ export function useAnnotator() {
         pushHistory([]);
     }, [pushHistory]);
 
-    const resetImage = useCallback(() => {
-        setImageSrc(null);
-        setSelectedAnnotationId(null);
-        setTextInput(null);
-        setImageEl(null);
-        resetHistory();
-        setPreviewAnnotation(null);
-        setZoom(1);
-    }, [resetHistory]);
-
     const handleDownload = useCallback(() => {
         const canvas = canvasRef.current;
         if (!canvas) return;
@@ -593,7 +583,6 @@ export function useAnnotator() {
         handlePointerUp,
         handlePointerCancel,
         clearAll,
-        resetImage,
         handleDownload,
         dropzone,
         handleFile,

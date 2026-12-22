@@ -4,10 +4,8 @@ import { useState } from 'react';
 import { useImageResizer } from '@/features/image-resizer/hooks/use-image-resizer';
 import { ImageEditor } from '@/features/image-resizer/components/image-editor';
 import { ResizeControls } from '@/features/image-resizer/components/resize-controls';
-import { Button } from '@/components/ui/button';
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { StepHeading } from '@/components/tools/step-heading';
 
 export default function ImageResizerClient() {
     const {
@@ -23,15 +21,9 @@ export default function ImageResizerClient() {
         generateFinalImage,
         previewUrl,
         reset,
-        clear,
     } = useImageResizer();
 
     const [isCropping, setIsCropping] = useState(false);
-
-    const handleClear = () => {
-        setIsCropping(false);
-        clear();
-    };
 
     const handleDownload = async () => {
         try {
@@ -59,8 +51,10 @@ export default function ImageResizerClient() {
             crop={crop}
             setCrop={setCrop}
             setCompletedCrop={setCompletedCrop}
-            onFileSelect={handleFileSelect}
-            onClear={handleClear}
+            onFileSelect={(file) => {
+                setIsCropping(false);
+                handleFileSelect(file);
+            }}
             imgRef={imgRef}
             isCropping={isCropping}
             setIsCropping={setIsCropping}
@@ -71,41 +65,26 @@ export default function ImageResizerClient() {
     if (!imageState.src) return editor;
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Left Column: Editor */}
-            <div className="min-w-0 lg:col-span-2 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
-                <div className="panel p-4 sm:p-6">
-                    <StepHeading step={1} className="mb-4">
-                        Editor
-                    </StepHeading>
-                    {editor}
-                </div>
-            </div>
+        <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]">
+            <div className="min-w-0">{editor}</div>
 
-            {/* Right Column: Controls */}
-            <div className="space-y-6">
-                <div className="panel p-5 sm:p-6">
-                    <StepHeading step={2} className="mb-4">
-                        Settings
-                    </StepHeading>
+            <div className="min-w-0 space-y-6">
+                <h2 className="text-xl font-semibold text-ink">Settings</h2>
 
-                    <ResizeControls
-                        config={config}
-                        onChange={updateConfig}
-                        onReset={reset}
-                        baseWidth={completedCrop ? completedCrop.width : imageState.originalWidth}
-                        disabled={isCropping}
-                    />
+                <ResizeControls
+                    config={config}
+                    onChange={updateConfig}
+                    onReset={reset}
+                    baseWidth={completedCrop ? completedCrop.width : imageState.originalWidth}
+                    disabled={isCropping}
+                />
 
-                    <div className="pt-6 mt-6 border-t border-gray-200">
-                        <Button className="w-full text-base" onClick={handleDownload} disabled={isCropping}>
-                            <DownloadSimple className="w-5 h-5 mr-2" weight="bold" />
-                            Download image
-                        </Button>
-                        {isCropping && (
-                            <p className="text-sm text-center text-gray-600 mt-2">Finish cropping to download</p>
-                        )}
-                    </div>
+                <div className="space-y-2">
+                    <button type="button" className="btn-primary" onClick={handleDownload} disabled={isCropping}>
+                        <DownloadSimple className="size-4" weight="bold" />
+                        Download image
+                    </button>
+                    {isCropping && <p className="text-gray-600">Finish cropping to download</p>}
                 </div>
             </div>
         </div>

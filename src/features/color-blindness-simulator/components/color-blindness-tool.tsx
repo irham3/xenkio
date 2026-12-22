@@ -1,13 +1,13 @@
 'use client';
 
-import { StartSheet } from '@/components/tools/start-sheet';
+import { Choices } from '@/components/tools/spread';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { ColorBlindnessScene } from './color-blindness-scene';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import { DownloadSimple, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
 import { CompareView } from '@/components/tools/compare-view';
 import { simulatePixels, type ColorBlindnessType } from '../lib/simulate';
 
@@ -167,14 +167,6 @@ export function ColorBlindnessTool() {
         }, 'image/png');
     }, [image, selectedType]);
 
-    const handleReset = useCallback((): void => {
-        // Zero-sized canvases release their pixel memory.
-        for (const canvas of [sourceCanvasRef.current, simulatedCanvasRef.current]) {
-            if (canvas) canvas.width = canvas.height = 0;
-        }
-        setImage(null);
-    }, []);
-
     const currentSimulation = SIMULATION_TYPES.find((t) => t.id === selectedType);
 
     return (
@@ -192,80 +184,15 @@ export function ColorBlindnessTool() {
                 />
             )}
 
-            {/* Simulation Controls & Results */}
-            {image && (
-                <>
-                    {/* Type Selector */}
-                    <div className="panel p-5 lg:p-6">
-                        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                            <h3 className="text-sm font-semibold text-ink">Color blindness type</h3>
-                            <div className="flex gap-2">
-                                <Button
-                                    variant="outline"
-                                    onClick={handleDownload}
-                                    className="rounded-lg text-xs cursor-pointer"
-                                >
-                                    <DownloadSimple className="w-3.5 h-3.5 mr-1.5" weight="bold" />
-                                    Download
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    onClick={handleReset}
-                                    className="rounded-lg text-xs cursor-pointer"
-                                >
-                                    <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1.5" weight="bold" />
-                                    New image
-                                </Button>
-                            </div>
-                        </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                            {SIMULATION_TYPES.map((type) => (
-                                <button
-                                    key={type.id}
-                                    onClick={() => setSelectedType(type.id)}
-                                    aria-pressed={selectedType === type.id}
-                                    className={cn(
-                                        'min-h-11 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors text-left cursor-pointer',
-                                        selectedType === type.id
-                                            ? 'bg-solid text-white'
-                                            : 'bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200',
-                                    )}
-                                >
-                                    <span className="block font-semibold">{type.label}</span>
-                                    <span
-                                        className={cn(
-                                            'block mt-0.5',
-                                            selectedType === type.id ? 'text-primary-100' : 'text-gray-600',
-                                        )}
-                                    >
-                                        {type.prevalence}
-                                    </span>
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Info Banner */}
-                    {currentSimulation && (
-                        <div className="bg-primary-50 border border-primary-100 rounded-xl px-4 py-3">
-                            <div>
-                                <p className="text-sm font-semibold text-primary-900">{currentSimulation.label}</p>
-                                <p className="text-xs text-primary-800 mt-0.5">
-                                    {currentSimulation.description} Prevalence: {currentSimulation.prevalence}.
-                                </p>
-                            </div>
-                        </div>
-                    )}
-                </>
-            )}
-
-            {/* Image Comparison (always mounted: the upload draws straight into it) */}
-            <div className={cn('panel overflow-hidden', !image && 'hidden')}>
-                <div className="px-4 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2">
-                    <h4 className="text-sm font-semibold text-ink">Original vs {currentSimulation?.label}</h4>
-                    <span className="text-xs text-gray-600">Drag the divider to compare</span>
-                </div>
-                <div className="p-3 bg-gray-50">
+            {/* The comparison is always mounted: the upload draws straight into its canvases. */}
+            <div
+                className={cn(
+                    'grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]',
+                    !image && 'hidden',
+                )}
+            >
+                <div className="min-w-0 space-y-3">
+                    <h2 className="text-xl font-semibold text-ink">Original and {currentSimulation?.label}</h2>
                     <CompareView
                         before={<canvas ref={sourceCanvasRef} className="block size-full" />}
                         after={<canvas ref={simulatedCanvasRef} className="block size-full" />}
@@ -277,6 +204,28 @@ export function ColorBlindnessTool() {
                         beforeLabel="Original"
                         afterLabel="Simulated"
                     />
+                    <p className="text-gray-600">Drag the divider to compare</p>
+                    {image && <AddFiles dropzone={dropzone} label="Choose another picture" />}
+                </div>
+
+                <div className="min-w-0 space-y-5">
+                    <Choices
+                        showLegend
+                        legend="Color blindness type"
+                        name="blindness-type"
+                        value={selectedType}
+                        options={SIMULATION_TYPES.map(({ id, label }) => ({ value: id, label }))}
+                        onChange={setSelectedType}
+                    />
+                    {currentSimulation && (
+                        <p className="text-gray-700">
+                            {currentSimulation.description} Prevalence: {currentSimulation.prevalence}
+                        </p>
+                    )}
+                    <button type="button" className="btn-primary" onClick={handleDownload}>
+                        <DownloadSimple className="size-4" weight="bold" />
+                        Download
+                    </button>
                 </div>
             </div>
         </div>

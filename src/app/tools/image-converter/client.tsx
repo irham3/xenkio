@@ -2,12 +2,9 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useDropzone, type FileRejection } from '@/lib/file-drop';
-import { Plus } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { ConversionOptions, ImageFile, ImageFormat } from '@/features/image-converter/types';
-import { StepHeading } from '@/components/tools/step-heading';
-import { StartSheet } from '@/components/tools/start-sheet';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { ImageConverterScene, type FormatPair } from '@/features/image-converter/components/image-converter-scene';
 import { ImageGrid } from '@/features/image-converter/components/image-grid';
 import { ImageSettings } from '@/features/image-converter/components/image-settings';
@@ -17,6 +14,9 @@ import { useLeaveGuard } from '@/lib/leave-guard';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { assertDownloaded, downloads, MissingDownloadError } from '@/lib/downloads';
 import { codecFormat, decodeToPng, encodeWithCodec } from '@/features/image-converter/utils/wasm-codec';
+
+const formatBytes = (bytes: number) =>
+    bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 const MAX_CANVAS_PIXELS = 100_000_000;
 const MAX_CANVAS_SIDE = 16384;
@@ -39,6 +39,8 @@ interface ImageConverterClientProps {
 export function ImageConverterClient({ initialFormat = 'jpeg', pair }: ImageConverterClientProps) {
     const [images, setImages] = useState<ImageFile[]>([]);
     const [isProcessing, setIsProcessing] = useState(false);
+    /** "2.4 MB became 310 KB", until a setting or the files change. */
+    const [gain, setGain] = useState<string | null>(null);
     const [outputs, setOutputs] = useState<BatchEntry[]>([]);
     useLeaveGuard(isProcessing);
     // Files that need a codec wait here and open by themselves once it is saved
@@ -175,6 +177,7 @@ export function ImageConverterClient({ initialFormat = 'jpeg', pair }: ImageConv
         }
 
         if (validImages.length > 0) {
+            setGain(null);
             setImages((prev) => [...prev, ...validImages]);
         }
     }, []);
@@ -216,9 +219,10 @@ export function ImageConverterClient({ initialFormat = 'jpeg', pair }: ImageConv
         noClick: images.length > 0,
     });
 
-    const { getRootProps, getInputProps, open: openFileDialog } = dropzone;
+    const { getRootProps } = dropzone;
 
     const removeImage = (id: string) => {
+        setGain(null);
         setImages((prev) => {
             const newImages = prev.filter((img) => img.id !== id);
             const removed = prev.find((img) => img.id === id);
@@ -343,6 +347,7 @@ export function ImageConverterClient({ initialFormat = 'jpeg', pair }: ImageConv
 
             if (images.length === 1) {
                 const { blob, extension } = await convertImage(images[0]);
+                setGain(`${formatBytes(images[0].size)} became ${formatBytes(blob.size)}`);
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = url;
@@ -376,6 +381,11 @@ export function ImageConverterClient({ initialFormat = 'jpeg', pair }: ImageConv
                 if (failed.length > 0) toast.error(`Skipped ${failed.length} file(s): ${failed.join(', ')}`);
 
                 setOutputs(converted);
+                const total = (sizes: number[]) => sizes.reduce((sum, size) => sum + size, 0);
+                const sources = images.filter((image) => !failed.includes(image.name));
+                setGain(
+                    `${formatBytes(total(sources.map((i) => i.size)))} became ${formatBytes(total(converted.map((f) => f.blob.size)))}`,
+                );
             }
         } catch (err) {
             console.error('Conversion failed:', err);
@@ -392,7 +402,7 @@ export function ImageConverterClient({ initialFormat = 'jpeg', pair }: ImageConv
     const codecIds = [...new Set(unopened.flatMap((file) => codecFormat(file.name) ?? []))];
     const codecNotice = unopened.length > 0 && (
         <div className="panel space-y-2 p-4">
-            <p className="text-sm text-gray-600">
+            <p className="text-gray-700">
                 Your browser cannot open {unopened.map((file) => file.name).join(', ')} by itself. Download the codec
                 and it opens here.
             </p>
@@ -419,18 +429,14 @@ export function ImageConverterClient({ initialFormat = 'jpeg', pair }: ImageConv
     }
 
     return (
-        <div {...getRootProps({ tabIndex: -1 })} className="grid w-full grid-cols-1 gap-6 lg:grid-cols-4">
-            {/* Left: Preview Grid */}
-            <div className="space-y-4 lg:col-span-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <StepHeading step={1}>Preview & reorder</StepHeading>
-                    <div className="flex gap-2">
-                        <Button variant="outline" size="sm" onClick={openFileDialog} className="cursor-pointer">
-                            <Plus className="w-4 h-4 mr-2" weight="bold" />
-                            Add images
-                        </Button>
-                    </div>
-                </div>
+        <div
+            {...getRootProps({ tabIndex: -1 })}
+            className="grid w-full items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]"
+        >
+            <div className="min-w-0 space-y-4">
+                <p className="text-2xl font-semibold text-pretty text-ink" aria-live="polite">
+                    {gain ?? `${images.length} ${images.length === 1 ? 'image' : 'images'} to convert`}
+                </p>
 
                 {codecNotice}
 
@@ -438,17 +444,28 @@ export function ImageConverterClient({ initialFormat = 'jpeg', pair }: ImageConv
 
                 <ImageGrid images={images} onReorder={setImages} onRemove={removeImage} />
 
-                <p className="text-sm text-center text-gray-500 mt-2">
-                    Drag thumbnails to reorder, or drop more files anywhere here
-                </p>
+                {images.length > 1 && (
+                    <p className="text-[0.9375rem] text-gray-600">
+                        Drag pictures to reorder them, or drop more files anywhere here
+                    </p>
+                )}
 
-                <input {...getInputProps()} className="hidden" />
+                {/* The sheet takes drops too, so this one must not pass them on and add them twice */}
+                <div onDrop={(event) => event.stopPropagation()}>
+                    <AddFiles
+                        dropzone={dropzone}
+                        label="Add more images"
+                        drive={{ onFiles: (files) => void onDrop(files, []) }}
+                    />
+                </div>
             </div>
 
-            {/* Right: Gear Panel */}
             <ImageSettings
                 options={options}
-                onOptionsChange={setOptions}
+                onOptionsChange={(next) => {
+                    setGain(null);
+                    setOptions(next);
+                }}
                 onConvert={processConversion}
                 isProcessing={isProcessing}
                 hasImages={images.length > 0}

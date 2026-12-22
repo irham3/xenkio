@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { Trash } from '@phosphor-icons/react/dist/ssr';
+import { X } from '@phosphor-icons/react/dist/ssr';
 import { ImageFile } from '../types';
 import {
     DndContext,
@@ -21,8 +21,6 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/shared';
 
 interface ImageGridProps {
     images: ImageFile[];
@@ -53,43 +51,32 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
             {...attributes}
             {...listeners}
             className={cn(
-                'relative aspect-3/4 rounded-xl border-2 bg-surface cursor-move transition group touch-none overflow-hidden hover:shadow-medium',
-                isDragging
-                    ? 'border-primary-500 ring-2 ring-primary-200 shadow-medium scale-105'
-                    : 'border-gray-200 hover:border-primary-300',
+                'relative min-w-0 cursor-move touch-none rounded-md transition',
+                isDragging && 'z-10 scale-105 ring-2 ring-primary',
             )}
         >
-            {/* Page Number Badge */}
-            <div className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-black/60 text-white text-xs font-medium flex items-center justify-center shadow-soft">
-                {index + 1}
+            <div className="theme-fixed bg-white p-2 shadow-soft">
+                <div className="relative aspect-square">
+                    <Image src={image.preview} alt={image.name} fill unoptimized className="object-contain" />
+                </div>
             </div>
-
-            {/* Remove Button */}
-            <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-                <Button
-                    variant="destructive"
-                    size="icon"
-                    className="h-7 w-7 rounded-full shadow-soft"
+            <div className="flex items-center gap-2">
+                <p className="min-w-0 flex-1 truncate text-[0.9375rem] text-gray-700" title={image.name}>
+                    {index + 1}. {image.name}
+                </p>
+                <button
+                    type="button"
+                    className="grid size-11 shrink-0 place-items-center rounded-full text-error-600 hover:bg-error-50"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
                     onClick={(e) => {
-                        e.stopPropagation(); // Prevent drag start
+                        e.stopPropagation();
                         onRemove(image.id);
                     }}
-                    onPointerDown={(e) => e.stopPropagation()} // Prevent drag start
-                    onKeyDown={(e) => e.stopPropagation()} // Keep Enter/Space from starting a keyboard drag
                     aria-label={`Remove ${image.name}`}
                 >
-                    <Trash className="w-3 h-3" weight="bold" />
-                </Button>
-            </div>
-
-            {/* Image Preview */}
-            <div className="relative w-full h-full bg-gray-50/50">
-                <Image src={image.preview} alt={image.name} fill unoptimized className="object-contain p-3" />
-            </div>
-
-            {/* Image Info Overlay on Hover */}
-            <div className="absolute bottom-0 left-0 right-0 p-2 bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                <p className="text-xs truncate px-1 text-center font-medium">{image.name}</p>
+                    <X className="size-4" weight="bold" />
+                </button>
             </div>
         </div>
     );
@@ -125,14 +112,19 @@ export function ImageGrid({ images, onReorder, onRemove }: ImageGridProps) {
 
     return (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-4 max-h-[70vh] overflow-y-auto bg-gray-50 rounded-xl border border-gray-200 min-h-[300px]">
+            <div
+                className={cn(
+                    'grid gap-x-4 gap-y-3',
+                    images.length === 1
+                        ? 'max-w-xl grid-cols-1'
+                        : 'max-h-[75vh] grid-cols-2 overflow-y-auto p-1 sm:grid-cols-3 xl:grid-cols-4',
+                )}
+            >
                 <SortableContext items={itemIds} strategy={rectSortingStrategy}>
                     {images.map((image, index) => (
                         <SortableImageItem key={image.id} image={image} index={index} onRemove={onRemove} />
                     ))}
                 </SortableContext>
-
-                {images.length === 0 && <EmptyState className="col-span-full">No images selected</EmptyState>}
             </div>
         </DndContext>
     );

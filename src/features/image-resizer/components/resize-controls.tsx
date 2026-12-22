@@ -5,11 +5,8 @@ const FORMATS: { value: ImageFormat; label: string }[] = [
     { value: 'jpeg', label: 'JPEG' },
     { value: 'webp', label: 'WebP' },
 ];
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { Lock, LockOpen } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
 
 interface ResizeControlsProps {
     config: ResizeConfig;
@@ -24,71 +21,54 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
 
     return (
         <div className="space-y-6">
-            <div className="flex justify-between items-center mb-2">
-                <span className="text-sm font-medium text-gray-700">Dimensions</span>
-                {onReset && (
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={onReset}
-                        className="h-7 text-xs text-primary-600 hover:text-primary-700 hover:bg-primary-50"
+            <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-4">
+                    <label className="block space-y-1.5 font-medium text-ink">
+                        Width (px)
+                        <input
+                            id="resize-width"
+                            type="number"
+                            min={1}
+                            value={config.width || ''}
+                            onChange={(e) => onChange({ width: Number(e.target.value) })}
+                            disabled={disabled}
+                            className="field font-normal"
+                        />
+                    </label>
+                    <label className="block space-y-1.5 font-medium text-ink">
+                        Height (px)
+                        <input
+                            id="resize-height"
+                            type="number"
+                            min={1}
+                            value={config.height || ''}
+                            onChange={(e) => onChange({ height: Number(e.target.value) })}
+                            disabled={disabled}
+                            className="field font-normal"
+                        />
+                    </label>
+                </div>
+                <label className="flex min-h-11 items-center gap-3 text-ink">
+                    <Switch
+                        checked={config.maintainAspectRatio}
+                        onCheckedChange={(checked) => onChange({ maintainAspectRatio: checked })}
                         disabled={disabled}
-                    >
-                        Reset
-                    </Button>
+                    />
+                    Keep the aspect ratio
+                </label>
+                {onReset && (
+                    <button type="button" onClick={onReset} className="link-action" disabled={disabled}>
+                        Reset to the original size
+                    </button>
                 )}
             </div>
-            <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                    <Label htmlFor="resize-width">Width (px)</Label>
-                    <Input
-                        id="resize-width"
-                        type="number"
-                        min={1}
-                        value={config.width || ''}
-                        onChange={(e) => onChange({ width: Number(e.target.value) })}
-                        disabled={disabled}
-                    />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="resize-height">Height (px)</Label>
-                    <Input
-                        id="resize-height"
-                        type="number"
-                        min={1}
-                        value={config.height || ''}
-                        onChange={(e) => onChange({ height: Number(e.target.value) })}
-                        disabled={disabled}
-                    />
-                </div>
-            </div>
 
-            <div className="flex items-center space-x-2">
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-11 px-3"
-                    onClick={() => onChange({ maintainAspectRatio: !config.maintainAspectRatio })}
-                    disabled={disabled}
-                    aria-pressed={config.maintainAspectRatio}
-                >
-                    {config.maintainAspectRatio ? (
-                        <Lock className="w-3 h-3 mr-1 text-primary-700" weight="bold" />
-                    ) : (
-                        <LockOpen className="w-3 h-3 mr-1 text-gray-500" weight="bold" />
-                    )}
-                    {config.maintainAspectRatio ? 'Aspect ratio locked' : 'Aspect ratio unlocked'}
-                </Button>
-            </div>
-
-            <div className="space-y-3 pt-4 border-t border-gray-200">
-                <div className="flex justify-between items-center">
-                    <Label id="resize-percent-label" className="text-xs font-medium text-gray-600">
+            <div className="space-y-2 border-t border-dashed border-gray-300 pt-5">
+                <div className="flex justify-between gap-3 text-ink">
+                    <span id="resize-percent-label" className="font-medium">
                         Quick resize
-                    </Label>
-                    <span className="text-xs font-mono text-gray-700 bg-washi-deep px-2 py-0.5 rounded-md min-w-12 text-center">
-                        {percentage}%
                     </span>
+                    <span className="tabular-nums">{percentage}%</span>
                 </div>
                 <Slider
                     aria-labelledby="resize-percent-label"
@@ -102,18 +82,15 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
                     }}
                     disabled={disabled || !baseWidth || !config.maintainAspectRatio}
                 />
-                {!config.maintainAspectRatio && (
-                    <p className="text-xs text-gray-600 mt-1">Lock aspect ratio to use quick resize</p>
-                )}
-                <div className="flex justify-between text-xs text-gray-600 px-1">
-                    <span>1%</span>
-                    <span>100%</span>
-                    <span>200%</span>
-                </div>
+                <p className="text-[0.9375rem] text-gray-600">
+                    {config.maintainAspectRatio ? 'From 1% to 200%' : 'Keep the aspect ratio to use quick resize'}
+                </p>
             </div>
 
-            <div className="space-y-3 pt-4 border-t border-gray-200">
-                <Label htmlFor="resize-format">Format</Label>
+            <div className="space-y-2 border-t border-dashed border-gray-300 pt-5">
+                <label htmlFor="resize-format" className="block font-medium text-ink">
+                    Format
+                </label>
                 <select
                     id="resize-format"
                     className="field"
@@ -133,10 +110,12 @@ export function ResizeControls({ config, onChange, onReset, baseWidth, disabled 
             </div>
 
             {(config.format === 'jpeg' || config.format === 'webp') && (
-                <div className="space-y-3">
-                    <div className="flex justify-between text-sm">
-                        <Label id="resize-quality-label">Quality</Label>
-                        <span className="text-gray-600">{config.quality}%</span>
+                <div className="space-y-2">
+                    <div className="flex justify-between gap-3 text-ink">
+                        <span id="resize-quality-label" className="font-medium">
+                            Quality
+                        </span>
+                        <span className="tabular-nums">{config.quality}%</span>
                     </div>
                     <Slider
                         aria-labelledby="resize-quality-label"

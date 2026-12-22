@@ -1,25 +1,16 @@
 'use client';
 
-import { StartSheet } from '@/components/tools/start-sheet';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { Fold, FoldBody } from '@/components/shared/fold';
 import { CompressorScene } from './compressor-scene';
-import { StepHeading } from '@/components/tools/step-heading';
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useDropzone, type FileRejection } from '@/lib/file-drop';
 import imageCompression from 'browser-image-compression';
 import { motion, AnimatePresence } from 'motion/react';
-import {
-    UploadSimple,
-    X,
-    DownloadSimple,
-    ArrowCounterClockwise,
-    Archive,
-    ArrowsLeftRight,
-} from '@phosphor-icons/react/dist/ssr';
+import { X, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import JSZip from 'jszip';
 import { toast } from 'sonner';
 import { FilePreview } from '@/components/tools/file-preview';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { CompareView } from '@/components/tools/compare-view';
@@ -112,7 +103,7 @@ export function ImageCompressor() {
         },
         noClick: true, // We handle clicks manually to allow specific buttons
     });
-    const { getRootProps, getInputProps, open } = dropzone;
+    const { getRootProps } = dropzone;
 
     // Revoke previews only on unmount; removal revokes its own preview.
     useEffect(() => {
@@ -272,6 +263,12 @@ export function ImageCompressor() {
         }
     };
 
+    const [compared, setCompared] = useState<ReadonlySet<string>>(new Set());
+    const toggleCompare = (id: string) => {
+        setCompared((prev) => new Set(prev).add(id));
+        setComparingId((current) => (current === id ? null : id));
+    };
+
     const targetActive = Number(targetKb) > 0;
     const doneImages = useMemo(() => images.filter((img) => img.status === 'done'), [images]);
     const settingsChanged =
@@ -280,10 +277,20 @@ export function ImageCompressor() {
         outputChoice !== DEFAULTS.output ||
         targetKb !== DEFAULTS.targetKb;
 
-    return (
-        <div className="w-full" {...getRootProps()}>
-            <input {...getInputProps()} />
+    const single = images.length === 1 ? images[0] : null;
+    const before = doneImages.reduce((sum, img) => sum + img.originalFile.size, 0);
+    const after = doneImages.reduce((sum, img) => sum + (img.compressedFile?.size ?? 0), 0);
+    const counted = `${doneImages.length} of ${images.length} compressed`;
+    let summary = counted;
+    if (images.length > 0 && doneImages.length === images.length) {
+        summary =
+            after < before
+                ? `${formatSize(before)} became ${formatSize(after)}`
+                : `${formatSize(before)} is already as small as these settings make it`;
+    }
 
+    return (
+        <div className="w-full" {...(images.length > 0 ? getRootProps() : {})}>
             {images.length === 0 ? (
                 /* Empty State - Dropzone */
                 <StartSheet
@@ -296,280 +303,274 @@ export function ImageCompressor() {
                     scene={<CompressorScene />}
                 />
             ) : (
-                /* Active State - File List */
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    {/* Left Column: List */}
-                    <div className="col-span-1 lg:col-span-2 space-y-6">
-                        <StepHeading step={1}>Images</StepHeading>
-                        <div className="flex items-center justify-between">
-                            <Button onClick={open} variant="outline" className="gap-2">
-                                <UploadSimple className="w-4 h-4" weight="bold" />
-                                Add more images
-                            </Button>
+                <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                    <div className="min-w-0 space-y-4">
+                        <p className="text-2xl font-semibold text-pretty text-ink" aria-live="polite">
+                            {summary}
+                        </p>
 
-                            <span className="text-sm text-gray-600">
-                                {images.filter((img) => img.status === 'done').length} / {images.length} compressed
-                            </span>
-                        </div>
+                        {single && (
+                            <CompareView
+                                before={single.originalPreview}
+                                after={single.compressedPreview ?? single.originalPreview}
+                                zoom="fit"
+                                beforeAlt={single.originalFile.name}
+                                afterAlt={`${single.originalFile.name}, compressed`}
+                                beforeLabel="Original"
+                                afterLabel="Compressed"
+                            />
+                        )}
 
-                        <AnimatePresence mode="popLayout">
-                            <div className="space-y-4">
+                        <ul className="divide-y divide-dashed divide-gray-300 border-y border-dashed border-gray-300">
+                            <AnimatePresence mode="popLayout">
                                 {images.map((img) => (
-                                    <motion.div
+                                    <motion.li
                                         key={img.id}
                                         layout
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, scale: 0.95 }}
-                                        className="group relative panel p-4 flex flex-col sm:flex-row sm:flex-wrap items-center gap-4 overflow-hidden"
+                                        className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
                                     >
                                         <FilePreview
                                             file={img.originalFile}
                                             name={img.originalFile.name}
-                                            className="size-20 rounded-xl sm:size-24"
+                                            className="size-20 rounded-lg"
                                         />
 
-                                        {/* Info */}
-                                        <div className="flex-1 min-w-0 space-y-1 text-center sm:text-left">
-                                            <p className="font-medium truncate text-ink">{img.originalFile.name}</p>
-                                            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-gray-600 sm:justify-start">
-                                                <span className="font-mono">{formatSize(img.originalFile.size)}</span>
+                                        <div className="min-w-32 flex-1">
+                                            <p className="truncate font-medium text-ink">{img.originalFile.name}</p>
+                                            <p className="text-[0.9375rem] text-gray-600 tabular-nums">
+                                                {formatSize(img.originalFile.size)}
                                                 {img.compressedFile && (
                                                     <>
-                                                        <span aria-hidden="true" className="text-gray-400">
-                                                            to
-                                                        </span>
-                                                        <span className="font-mono font-medium text-ink">
+                                                        {' '}
+                                                        to{' '}
+                                                        <span className="font-semibold text-ink">
                                                             {formatSize(img.compressedFile.size)}
+                                                        </span>{' '}
+                                                        <span className="font-medium text-affirm">
+                                                            {img.compressedFile === img.originalFile
+                                                                ? 'Already optimal'
+                                                                : `-${Math.round((1 - img.compressedFile.size / img.originalFile.size) * 100)}%`}
                                                         </span>
-                                                        {img.compressedFile === img.originalFile ? (
-                                                            <span className="font-medium text-affirm">
-                                                                Already optimal
-                                                            </span>
-                                                        ) : (
-                                                            <span className="font-mono font-medium text-affirm">
-                                                                {`-${Math.round((1 - img.compressedFile.size / img.originalFile.size) * 100)}%`}
-                                                            </span>
-                                                        )}
                                                     </>
                                                 )}
-                                            </div>
-                                            <div className="pt-1">
-                                                {img.status === 'error' && (
-                                                    <span className="text-error-600 text-xs">Failed</span>
-                                                )}
-                                                {img.status === 'compressing' && (
-                                                    <span className="text-primary-700 text-xs">Compressing...</span>
-                                                )}
-                                                {img.note && <span className="text-xs text-gray-600">{img.note}</span>}
-                                            </div>
+                                            </p>
+                                            {img.status === 'error' && <p className="text-error-600">Failed</p>}
+                                            {img.status === 'compressing' && (
+                                                <p className="text-primary-800">Compressing…</p>
+                                            )}
+                                            {img.note && <p className="text-[0.9375rem] text-gray-600">{img.note}</p>}
                                         </div>
 
-                                        {/* Actions */}
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex flex-wrap items-center gap-x-4">
                                             {img.status === 'error' && (
-                                                <Button
-                                                    size="sm"
-                                                    variant="secondary"
+                                                <button
+                                                    type="button"
+                                                    className="link-action"
                                                     onClick={() => retryImage(img.id)}
                                                 >
                                                     Try again
-                                                </Button>
+                                                </button>
                                             )}
 
-                                            {img.compressedPreview && (
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    aria-pressed={comparingId === img.id}
-                                                    onClick={() =>
-                                                        setComparingId(comparingId === img.id ? null : img.id)
-                                                    }
+                                            {!single && img.compressedPreview && (
+                                                <button
+                                                    type="button"
+                                                    className="link-action"
+                                                    aria-expanded={comparingId === img.id}
+                                                    onClick={() => toggleCompare(img.id)}
                                                 >
-                                                    <ArrowsLeftRight className="mr-1 h-4 w-4" weight="bold" />
                                                     Compare
-                                                </Button>
+                                                </button>
                                             )}
 
-                                            {img.status === 'done' && (
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
+                                            {!single && img.status === 'done' && (
+                                                <button
+                                                    type="button"
+                                                    className="link-action"
                                                     onClick={() => downloadImage(img)}
                                                     aria-label={`Download ${img.originalFile.name}`}
                                                 >
-                                                    <DownloadSimple className="w-4 h-4" weight="bold" />
-                                                </Button>
+                                                    Download
+                                                </button>
                                             )}
 
-                                            <Button
-                                                variant="remove"
-                                                size="icon"
+                                            <button
+                                                type="button"
+                                                className="grid size-11 place-items-center rounded-full text-error-600 hover:bg-error-50"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     removeImage(img.id);
                                                 }}
                                                 aria-label={`Remove ${img.originalFile.name}`}
                                             >
-                                                <X className="w-4 h-4" weight="bold" />
-                                            </Button>
+                                                <X className="size-4" weight="bold" />
+                                            </button>
                                         </div>
 
-                                        {comparingId === img.id && img.compressedPreview && (
-                                            <div className="order-last w-full sm:basis-full">
-                                                <CompareView
-                                                    before={img.originalPreview}
-                                                    after={img.compressedPreview}
-                                                    zoom="fit"
-                                                    maxHeight="20rem"
-                                                    beforeAlt={img.originalFile.name}
-                                                    afterAlt={`${img.originalFile.name}, compressed`}
-                                                    beforeLabel="Original"
-                                                    afterLabel="Compressed"
-                                                />
+                                        {!single && img.compressedPreview && (
+                                            <div className="basis-full">
+                                                <FoldBody open={comparingId === img.id}>
+                                                    {compared.has(img.id) && (
+                                                        <CompareView
+                                                            before={img.originalPreview}
+                                                            after={img.compressedPreview}
+                                                            zoom="fit"
+                                                            beforeAlt={img.originalFile.name}
+                                                            afterAlt={`${img.originalFile.name}, compressed`}
+                                                            beforeLabel="Original"
+                                                            afterLabel="Compressed"
+                                                        />
+                                                    )}
+                                                </FoldBody>
                                             </div>
                                         )}
-                                    </motion.div>
+                                    </motion.li>
                                 ))}
-                            </div>
-                        </AnimatePresence>
+                            </AnimatePresence>
+                        </ul>
+
+                        {/* The sheet takes drops too, so this one must not pass them on and add them twice */}
+                        <div onDrop={(event) => event.stopPropagation()}>
+                            <AddFiles
+                                dropzone={dropzone}
+                                label="Add more images"
+                                drive={{ onFiles: (files) => onDrop(files, []) }}
+                            />
+                        </div>
                     </div>
 
-                    {/* Right Column: Sidebar */}
-                    <div className="col-span-1">
-                        <div className="panel p-6 space-y-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
-                            <StepHeading step={2}>Compression settings</StepHeading>
+                    <div className="min-w-0 space-y-6">
+                        <h2 className="text-xl font-semibold text-ink">Compression settings</h2>
 
-                            <div className="space-y-6">
-                                <div className="space-y-3">
-                                    <div className="flex justify-between">
-                                        <Label id="compress-quality-label" className="text-gray-700">
-                                            Quality
-                                        </Label>
-                                        <span className="font-mono text-sm text-ink">{Math.round(quality * 100)}%</span>
-                                    </div>
-                                    <Slider
-                                        aria-labelledby="compress-quality-label"
-                                        min={0.1}
-                                        max={1}
-                                        step={0.05}
-                                        value={[quality]}
-                                        disabled={targetActive}
-                                        onValueChange={([value]) => setQuality(value)}
-                                    />
-                                    <p className="text-xs text-gray-500">
-                                        {targetActive
-                                            ? 'Off while a target size is set'
-                                            : 'Lower quality gives smaller files; PNG reduces colours'}
-                                    </p>
-                                </div>
-
-                                <div className="space-y-3">
-                                    <div className="flex justify-between">
-                                        <Label id="compress-max-width-label" className="text-gray-700">
-                                            Max width / height
-                                        </Label>
-                                        <span className="font-mono text-sm text-ink">{maxWidth}px</span>
-                                    </div>
-                                    <Slider
-                                        aria-labelledby="compress-max-width-label"
-                                        min={500}
-                                        max={3840}
-                                        step={20}
-                                        value={[maxWidth]}
-                                        onValueChange={([value]) => setMaxWidth(value)}
-                                    />
-                                    <p className="text-xs text-gray-500">
-                                        Downscales images whose longest side is larger than this
-                                    </p>
-                                </div>
+                        <div className="space-y-2">
+                            <div className="flex justify-between gap-3 text-ink">
+                                <span id="compress-quality-label" className="font-medium">
+                                    Quality
+                                </span>
+                                <span className="tabular-nums">{Math.round(quality * 100)}%</span>
                             </div>
+                            <Slider
+                                aria-labelledby="compress-quality-label"
+                                min={0.1}
+                                max={1}
+                                step={0.05}
+                                value={[quality]}
+                                disabled={targetActive}
+                                onValueChange={([value]) => setQuality(value)}
+                            />
+                            <p className="text-[0.9375rem] text-gray-600">
+                                {targetActive
+                                    ? 'Off while a target size is set'
+                                    : 'Lower quality gives smaller files; PNG reduces colours'}
+                            </p>
+                        </div>
 
-                            <div className="space-y-3">
-                                <Label htmlFor="compress-output" className="text-gray-700">
-                                    Output format
-                                </Label>
-                                <select
-                                    id="compress-output"
-                                    value={outputChoice}
-                                    onChange={(e) => setOutputChoice(e.target.value as OutputChoice)}
-                                    className="h-11 w-full rounded-lg border border-gray-200 bg-surface px-3 text-sm text-ink"
+                        <div className="space-y-2">
+                            <div className="flex justify-between gap-3 text-ink">
+                                <span id="compress-max-width-label" className="font-medium">
+                                    Max width / height
+                                </span>
+                                <span className="tabular-nums">{maxWidth} px</span>
+                            </div>
+                            <Slider
+                                aria-labelledby="compress-max-width-label"
+                                min={500}
+                                max={3840}
+                                step={20}
+                                value={[maxWidth]}
+                                onValueChange={([value]) => setMaxWidth(value)}
+                            />
+                            <p className="text-[0.9375rem] text-gray-600">
+                                Downscales images whose longest side is larger than this
+                            </p>
+                        </div>
+
+                        <div className="space-y-2">
+                            <label htmlFor="compress-output" className="block font-medium text-ink">
+                                Output format
+                            </label>
+                            <select
+                                id="compress-output"
+                                value={outputChoice}
+                                onChange={(e) => setOutputChoice(e.target.value as OutputChoice)}
+                                className="field"
+                            >
+                                <option value="same">Same as input</option>
+                                <option value="image/jpeg">JPEG</option>
+                                <option value="image/webp">WebP</option>
+                                {avifSupported && <option value="image/avif">AVIF</option>}
+                            </select>
+                            {outputChoice === 'image/jpeg' &&
+                                images.some((i) => i.originalFile.type !== 'image/jpeg') && (
+                                    <p className="text-[0.9375rem] text-gray-600">
+                                        JPEG has no transparency: see-through areas of PNG and WebP files turn black.
+                                        Choose WebP to keep them
+                                    </p>
+                                )}
+                            {(outputChoice === 'image/jpeg' ||
+                                (outputChoice === 'same' &&
+                                    images.some((i) => i.originalFile.type === 'image/jpeg'))) && (
+                                <DownloadRows ids={['mozjpeg']} compact />
+                            )}
+                        </div>
+
+                        <Fold label="Advanced">
+                            <div className="space-y-2 pb-4">
+                                <label htmlFor="compress-target" className="block font-medium text-ink">
+                                    Target size (KB)
+                                </label>
+                                <input
+                                    id="compress-target"
+                                    type="number"
+                                    inputMode="numeric"
+                                    min="1"
+                                    placeholder="Off"
+                                    value={targetKb}
+                                    onChange={(e) => setTargetKb(e.target.value)}
+                                    className="field"
+                                />
+                                <p className="text-[0.9375rem] text-gray-600">
+                                    Finds the best quality that fits each file under this size. Not available for PNG
+                                    output, which is lossless
+                                </p>
+                            </div>
+                        </Fold>
+
+                        <div className="flex flex-col items-start gap-2">
+                            {images.length === 1 ? (
+                                <button
+                                    type="button"
+                                    className="btn-primary"
+                                    onClick={() => downloadImage(doneImages[0])}
+                                    disabled={doneImages.length === 0}
                                 >
-                                    <option value="same">Same as input</option>
-                                    <option value="image/jpeg">JPEG</option>
-                                    <option value="image/webp">WebP</option>
-                                    {avifSupported && <option value="image/avif">AVIF</option>}
-                                </select>
-                                {outputChoice === 'image/jpeg' &&
-                                    images.some((i) => i.originalFile.type !== 'image/jpeg') && (
-                                        <p className="text-xs text-gray-500">
-                                            JPEG has no transparency: see-through areas of PNG and WebP files turn
-                                            black. Choose WebP to keep them.
-                                        </p>
-                                    )}
-                                {(outputChoice === 'image/jpeg' ||
-                                    (outputChoice === 'same' &&
-                                        images.some((i) => i.originalFile.type === 'image/jpeg'))) && (
-                                    <DownloadRows ids={['mozjpeg']} compact />
-                                )}
-                            </div>
-
-                            <details className="group/adv space-y-3">
-                                <summary className="cursor-pointer text-sm font-medium text-gray-700">Advanced</summary>
-                                <div className="space-y-2 pt-3">
-                                    <Label htmlFor="compress-target" className="text-gray-700">
-                                        Target size (KB)
-                                    </Label>
-                                    <input
-                                        id="compress-target"
-                                        type="number"
-                                        inputMode="numeric"
-                                        min="1"
-                                        placeholder="Off"
-                                        value={targetKb}
-                                        onChange={(e) => setTargetKb(e.target.value)}
-                                        className="h-11 w-full rounded-lg border border-gray-200 bg-surface px-3 text-sm text-ink"
-                                    />
-                                    <p className="text-xs text-gray-500">
-                                        Finds the best quality that fits each file under this size. Not available for
-                                        PNG output, which is lossless.
-                                    </p>
-                                </div>
-                            </details>
-
-                            <div className="pt-6 border-t border-gray-200 space-y-3">
-                                {doneImages.length === 1 && images.length === 1 ? (
-                                    <Button
-                                        className="w-full text-base"
-                                        size="lg"
-                                        onClick={() => downloadImage(doneImages[0])}
-                                    >
-                                        <DownloadSimple className="mr-2 h-4 w-4" weight="bold" />
-                                        Download
-                                    </Button>
-                                ) : (
-                                    <Button
-                                        className="w-full text-base"
-                                        size="lg"
-                                        onClick={downloadAllZip}
-                                        disabled={doneImages.length === 0}
-                                    >
-                                        <Archive weight="bold" className="mr-2 h-4 w-4" />
-                                        Download all (ZIP)
-                                    </Button>
-                                )}
-                                {isCompressing && (
-                                    <p role="status" className="text-center text-xs text-gray-600">
-                                        Compressing…
-                                    </p>
-                                )}
-                                {settingsChanged && (
-                                    <Button variant="ghost" className="w-full text-gray-700" onClick={resetSettings}>
-                                        <ArrowCounterClockwise className="mr-2 h-4 w-4" weight="bold" />
-                                        Reset to defaults
-                                    </Button>
-                                )}
-                            </div>
+                                    <DownloadSimple className="size-4" weight="bold" />
+                                    Download
+                                </button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    className="btn-primary"
+                                    onClick={downloadAllZip}
+                                    disabled={doneImages.length === 0}
+                                >
+                                    <DownloadSimple className="size-4" weight="bold" />
+                                    Download all (ZIP)
+                                </button>
+                            )}
+                            {isCompressing && (
+                                <p role="status" className="text-gray-600">
+                                    Compressing…
+                                </p>
+                            )}
+                            {settingsChanged && (
+                                <button type="button" className="link-action" onClick={resetSettings}>
+                                    Reset to defaults
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>

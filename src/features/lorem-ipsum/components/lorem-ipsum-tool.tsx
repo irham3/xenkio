@@ -1,22 +1,16 @@
 'use client';
 
-import { useState, useCallback } from 'react';
-import { Copy, Check, Trash, NotePencil, ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
-import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { useState } from 'react';
+import { CopyButton } from '@/components/shared';
+import { Choices, Example, Leaf, Spread } from '@/components/tools/spread';
 import { countWords } from '@/features/word-counter/lib/text-stats';
 
 type UnitType = 'paragraphs' | 'sentences' | 'words';
 
-interface UnitOption {
-    key: UnitType;
-    label: string;
-}
-
-const UNIT_OPTIONS: UnitOption[] = [
-    { key: 'paragraphs', label: 'Paragraphs' },
-    { key: 'sentences', label: 'Sentences' },
-    { key: 'words', label: 'Words' },
+const UNIT_OPTIONS: readonly { value: UnitType; label: string }[] = [
+    { value: 'paragraphs', label: 'Paragraphs' },
+    { value: 'sentences', label: 'Sentences' },
+    { value: 'words', label: 'Words' },
 ];
 
 const MIN_COUNT = 1;
@@ -273,138 +267,90 @@ function countParagraphs(text: string): number {
 export function LoremIpsumTool() {
     const [unit, setUnit] = useState<UnitType>('paragraphs');
     // Kept as text while typing; clamping on each keystroke would fight the user.
-    const [countText, setCountText] = useState<string>('3');
-    const [startWithLorem, setStartWithLorem] = useState<boolean>(true);
-    const [output, setOutput] = useState<string>('');
-    const [copied, setCopied] = useState<boolean>(false);
+    const [countText, setCountText] = useState('3');
+    const [startWithLorem, setStartWithLorem] = useState(true);
+    const [output, setOutput] = useState('');
 
-    const handleGenerate = useCallback((): void => {
+    const generate = () => {
         const count = parseCount(countText, unit);
         setCountText(String(count));
         setOutput(generateLoremIpsum(count, unit, startWithLorem));
-    }, [countText, unit, startWithLorem]);
-
-    const handleCopy = useCallback(async (): Promise<void> => {
-        if (!output) return;
-        try {
-            await navigator.clipboard.writeText(output);
-            setCopied(true);
-            toast.success('Copied to clipboard');
-            setTimeout(() => setCopied(false), 2000);
-        } catch {
-            toast.error('Failed to copy');
-        }
-    }, [output]);
-
-    const handleClear = useCallback((): void => {
-        setOutput('');
-    }, []);
+    };
 
     return (
-        <div className="w-full">
-            <div className="panel overflow-hidden">
-                {/* Options Section */}
-                <div className="border-b border-gray-200 p-4 sm:p-5">
-                    <div className="flex items-center gap-2 mb-3">
-                        <NotePencil className="w-4 h-4 text-gray-500" weight="bold" />
-                        <span className="text-sm font-semibold text-ink">Options</span>
+        <Spread>
+            <Leaf title="What you need">
+                <label className="flex flex-wrap items-center gap-3 text-ink">
+                    How many
+                    <input
+                        id="lorem-count"
+                        type="number"
+                        min={MIN_COUNT}
+                        max={MAX_COUNT[unit]}
+                        value={countText}
+                        onChange={(event) => setCountText(event.target.value)}
+                        onBlur={() => setCountText(String(parseCount(countText, unit)))}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Enter') generate();
+                        }}
+                        className="field w-28"
+                    />
+                    <span className="text-gray-600">up to {MAX_COUNT[unit].toLocaleString()}</span>
+                </label>
+                <Choices
+                    legend="Of what"
+                    showLegend
+                    name="lorem-unit"
+                    value={unit}
+                    options={UNIT_OPTIONS}
+                    onChange={(next) => {
+                        setUnit(next);
+                        setCountText(String(parseCount(countText, next)));
+                    }}
+                />
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ink">
+                    <input
+                        type="checkbox"
+                        checked={startWithLorem}
+                        onChange={(event) => setStartWithLorem(event.target.checked)}
+                        className="size-[1.125rem] shrink-0 accent-primary"
+                    />
+                    Start with &ldquo;Lorem ipsum&rdquo;
+                </label>
+                <button type="button" onClick={generate} className="btn-primary self-start">
+                    Generate
+                </button>
+            </Leaf>
+            <Leaf
+                title="Placeholder text"
+                actions={output && <CopyButton value={output} />}
+                foot={
+                    output &&
+                    `${countParagraphs(output).toLocaleString()} ${countParagraphs(output) === 1 ? 'paragraph' : 'paragraphs'}, ${countWords(output).toLocaleString()} words, ${output.length.toLocaleString()} characters`
+                }
+            >
+                {output ? (
+                    <div
+                        id="lorem-output"
+                        tabIndex={0}
+                        aria-label="Generated text"
+                        className="max-h-[32rem] overflow-auto text-lg leading-relaxed whitespace-pre-wrap text-ink"
+                    >
+                        {output}
                     </div>
-                    <div className="flex flex-wrap items-center gap-4">
-                        {/* Count input */}
-                        <div className="flex items-center gap-2">
-                            <label htmlFor="lorem-count" className="text-sm text-ink">
-                                Generate
-                            </label>
-                            <input
-                                id="lorem-count"
-                                type="number"
-                                min={MIN_COUNT}
-                                max={MAX_COUNT[unit]}
-                                value={countText}
-                                onChange={(e) => setCountText(e.target.value)}
-                                onBlur={() => setCountText(String(parseCount(countText, unit)))}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') handleGenerate();
-                                }}
-                                className="field w-24 text-sm"
-                            />
-                        </div>
-
-                        {/* Unit selector */}
-                        <div className="flex flex-wrap gap-1.5">
-                            {UNIT_OPTIONS.map((option) => (
-                                <button
-                                    key={option.key}
-                                    onClick={() => {
-                                        setUnit(option.key);
-                                        setCountText(String(parseCount(countText, option.key)));
-                                    }}
-                                    aria-pressed={unit === option.key}
-                                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white"
-                                >
-                                    {option.label}
-                                </button>
-                            ))}
-                        </div>
-
-                        <span className="text-xs text-gray-600">Max {MAX_COUNT[unit]}</span>
-
-                        {/* Start with Lorem Ipsum toggle */}
-                        <label className="flex min-h-11 cursor-pointer select-none items-center gap-2 text-sm text-ink">
-                            <input
-                                type="checkbox"
-                                checked={startWithLorem}
-                                onChange={(e) => setStartWithLorem(e.target.checked)}
-                                className="h-5 w-5 shrink-0 accent-primary"
-                            />
-                            <span>Start with &ldquo;Lorem ipsum...&rdquo;</span>
-                        </label>
-                    </div>
-                </div>
-
-                {/* Generate Button + Output */}
-                <div className="p-4 sm:p-5">
-                    <div className="mb-4 flex flex-wrap items-center gap-2">
-                        <button onClick={handleGenerate} className="btn-primary text-sm">
-                            <ArrowsClockwise className="w-4 h-4" weight="bold" />
-                            Generate
-                        </button>
-                        <button
-                            onClick={handleCopy}
-                            disabled={!output}
-                            className={cn('btn-secondary gap-1.5 text-sm', copied && 'text-success-700')}
-                        >
-                            {copied ? (
-                                <Check className="w-4 h-4" weight="bold" />
-                            ) : (
-                                <Copy className="w-4 h-4" weight="bold" />
-                            )}
-                            {copied ? 'Copied' : 'Copy'}
-                        </button>
-                        <button onClick={handleClear} disabled={!output} className="btn-secondary gap-1.5 text-sm">
-                            <Trash className="w-3.5 h-3.5" weight="bold" />
-                            Clear
-                        </button>
-                    </div>
-
-                    {/* Output Area */}
-                    <div className="relative">
-                        <textarea
-                            id="lorem-output"
-                            aria-label="Generated text"
-                            value={output}
-                            readOnly
-                            placeholder="Generated text appears here"
-                            className="field h-72 resize-y text-sm leading-relaxed bg-washi"
-                        />
-                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
-                            <span>{countParagraphs(output)} paragraphs</span>
-                            <span>{countWords(output)} words</span>
-                            <span>{output.length} characters</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                ) : (
+                    <Example
+                        from="3 words"
+                        to={generateLoremIpsum(3, 'words', true)}
+                        onTry={() => {
+                            setUnit('words');
+                            setCountText('3');
+                            setStartWithLorem(true);
+                            setOutput(generateLoremIpsum(3, 'words', true));
+                        }}
+                    />
+                )}
+            </Leaf>
+        </Spread>
     );
 }

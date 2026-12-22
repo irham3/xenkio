@@ -1,135 +1,101 @@
 'use client';
 
-import { useState, useCallback, useMemo, useDeferredValue } from 'react';
-import { Copy, Check, Trash } from '@phosphor-icons/react/dist/ssr';
-import { toast } from 'sonner';
+import { useDeferredValue, useMemo, useState } from 'react';
+import { CopyButton } from '@/components/shared';
+import { Leaf, Spread } from '@/components/tools/spread';
 import { useHandedText } from '@/components/tools/use-handed-text';
-import { cn } from '@/lib/utils';
-import { EmptyState } from '@/components/shared';
 import { computeStats, computeTopWords } from '../lib/text-stats';
+
+const SAMPLE =
+    'The sea was calm in the morning. By noon the wind had picked up, and the small boats came back to the harbour.\n\nNobody minded. The sea would be calm again tomorrow.';
 
 export function WordCounterTool() {
     const [text, setText] = useState('');
-    const [copied, setCopied] = useState(false);
     useHandedText(setText);
     const deferredText = useDeferredValue(text);
     const stats = useMemo(() => computeStats(deferredText), [deferredText]);
     const topWords = useMemo(() => computeTopWords(deferredText, 10), [deferredText]);
+    const most = topWords[0]?.count ?? 1;
 
-    const handleCopy = useCallback(async () => {
-        if (!text) {
-            toast.error('Nothing to copy');
-            return;
-        }
-        try {
-            await navigator.clipboard.writeText(text);
-            setCopied(true);
-            toast.success('Text copied to clipboard');
-            setTimeout(() => setCopied(false), 2000);
-        } catch {
-            toast.error('Failed to copy text');
-        }
-    }, [text]);
-
-    const handleClear = useCallback(() => {
-        setText('');
-        toast.success('Text cleared');
-    }, []);
+    const counts = [
+        { label: 'Characters', value: stats.characters },
+        { label: 'No spaces', value: stats.charactersNoSpaces },
+        { label: 'Sentences', value: stats.sentences },
+        { label: 'Paragraphs', value: stats.paragraphs },
+        { label: 'Lines', value: stats.lines },
+    ];
 
     return (
-        <div className="space-y-6">
-            <div className="panel overflow-hidden">
-                <div className="space-y-3 p-4 sm:p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <label htmlFor="word-counter-input" className="text-sm font-semibold text-ink">
-                            Enter or paste your text
-                        </label>
-                        <div className="flex gap-2">
-                            <button
-                                onClick={handleCopy}
-                                className={cn('btn-secondary gap-1.5 px-4 text-sm', copied && 'text-success-700')}
-                            >
-                                {copied ? (
-                                    <Check className="h-3.5 w-3.5" weight="bold" />
-                                ) : (
-                                    <Copy className="h-3.5 w-3.5" weight="bold" />
-                                )}
-                                {copied ? 'Copied' : 'Copy'}
+        <Spread>
+            <Leaf
+                title="Your text"
+                htmlFor="word-counter-input"
+                actions={
+                    <>
+                        {!text && (
+                            <button type="button" onClick={() => setText(SAMPLE)} className="link-action">
+                                Use the sample
                             </button>
-                            <button onClick={handleClear} className="btn-secondary gap-1.5 px-4 text-sm">
-                                <Trash className="h-3.5 w-3.5" weight="bold" />
-                                Clear
-                            </button>
-                        </div>
+                        )}
+                        {text && <CopyButton value={text} />}
+                    </>
+                }
+            >
+                <textarea
+                    id="word-counter-input"
+                    value={text}
+                    onChange={(event) => setText(event.target.value)}
+                    placeholder="Type or paste your text"
+                    className="ruled font-sans! text-lg!"
+                />
+            </Leaf>
+            <Leaf title="The count" foot="Times are based on 200 words a minute reading and 130 speaking">
+                <dl>
+                    <div className="flex flex-row-reverse items-baseline justify-end gap-3">
+                        <dt className="text-2xl text-ink">Words</dt>
+                        <dd className="text-7xl leading-none font-semibold tracking-tight text-ink tabular-nums">
+                            {stats.words.toLocaleString()}
+                        </dd>
                     </div>
-                    <textarea
-                        id="word-counter-input"
-                        value={text}
-                        onChange={(e) => setText(e.target.value)}
-                        placeholder="Type or paste your text here..."
-                        className="field h-64 resize-y text-base leading-relaxed"
-                    />
-                </div>
-
-                <dl className="grid grid-cols-2 gap-px border-t border-gray-200 bg-gray-200 sm:grid-cols-3 lg:grid-cols-6">
-                    <Stat label="Words" value={stats.words} />
-                    <Stat label="Characters" value={stats.characters} />
-                    <Stat label="No spaces" value={stats.charactersNoSpaces} />
-                    <Stat label="Sentences" value={stats.sentences} />
-                    <Stat label="Paragraphs" value={stats.paragraphs} />
-                    <Stat label="Lines" value={stats.lines} />
+                    <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-x-6 gap-y-3">
+                        {counts.map((item) => (
+                            <div key={item.label} className="flex flex-col-reverse">
+                                <dt className="text-gray-600">{item.label}</dt>
+                                <dd className="text-2xl font-semibold text-ink tabular-nums">
+                                    {item.value.toLocaleString()}
+                                </dd>
+                            </div>
+                        ))}
+                    </div>
                 </dl>
-            </div>
-
-            <div className="grid items-start gap-6 lg:grid-cols-2">
-                <div className="panel space-y-4 p-4 sm:p-5">
-                    <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">Time estimates</h2>
-                    <dl className="divide-y divide-gray-200 text-sm">
-                        <div className="flex items-center justify-between py-2">
-                            <dt>Reading time</dt>
-                            <dd className="font-semibold text-ink">{stats.readingTime}</dd>
-                        </div>
-                        <div className="flex items-center justify-between py-2">
-                            <dt>Speaking time</dt>
-                            <dd className="font-semibold text-ink">{stats.speakingTime}</dd>
-                        </div>
-                    </dl>
-                    <p className="text-xs text-gray-600">Based on 200 wpm reading and 130 wpm speaking</p>
-                </div>
-
-                <div className="panel space-y-4 p-4 sm:p-5">
-                    <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">Top keywords</h2>
-                    {topWords.length === 0 ? (
-                        <EmptyState>Keyword density appears here</EmptyState>
-                    ) : (
-                        <div className="space-y-2">
+                <p className="text-ink">
+                    Reading takes <strong>{stats.readingTime}</strong>, saying it aloud{' '}
+                    <strong>{stats.speakingTime}</strong>
+                </p>
+                {topWords.length > 0 && (
+                    <>
+                        <h3 className="mt-2 font-semibold text-ink">Words used most</h3>
+                        <ul className="space-y-1">
                             {topWords.map((item) => (
-                                <div key={item.word} className="flex items-center gap-3">
-                                    <span className="w-24 truncate text-sm font-medium text-ink">{item.word}</span>
-                                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-washi-deep">
-                                        <div
-                                            className="h-2 rounded-full bg-primary"
-                                            style={{ width: `${Math.min(item.density * 3, 100)}%` }}
-                                        />
-                                    </div>
-                                    <span className="w-20 text-right text-xs text-gray-600">
+                                <li key={item.word} className="flex items-baseline justify-between gap-4">
+                                    <span className="min-w-0 flex-1">
+                                        {/* The highlighter stroke is as long as the word is frequent. */}
+                                        <span
+                                            className="theme-fixed inline-block max-w-full truncate bg-marker px-1 align-bottom font-medium text-[#0a1a2a]"
+                                            style={{ minWidth: `${(item.count / most) * 100}%` }}
+                                        >
+                                            {item.word}
+                                        </span>
+                                    </span>
+                                    <span className="w-28 shrink-0 text-right text-gray-600 tabular-nums">
                                         {item.count}× ({item.density.toFixed(1)}%)
                                     </span>
-                                </div>
+                                </li>
                             ))}
-                        </div>
-                    )}
-                </div>
-            </div>
-        </div>
-    );
-}
-
-function Stat({ label, value }: { label: string; value: number }) {
-    return (
-        <div className="flex flex-col-reverse gap-0.5 bg-surface px-4 py-3">
-            <dt className="text-xs text-gray-600">{label}</dt>
-            <dd className="text-2xl font-semibold tabular-nums text-ink">{value.toLocaleString()}</dd>
-        </div>
+                        </ul>
+                    </>
+                )}
+            </Leaf>
+        </Spread>
     );
 }

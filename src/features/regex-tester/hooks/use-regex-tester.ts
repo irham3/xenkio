@@ -81,11 +81,6 @@ export function useRegexTester() {
         }));
     }, []);
 
-    const clearAll = useCallback(() => {
-        setOptions(INITIAL_OPTIONS);
-        setOutcome(null);
-    }, []);
-
     const active = options.pattern ? outcome : null;
 
     return {
@@ -98,6 +93,5 @@ export function useRegexTester() {
         updateTestText,
         updateReplacement,
         updateFlag,
-        clearAll,
     };
 }

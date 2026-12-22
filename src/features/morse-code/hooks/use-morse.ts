@@ -25,15 +25,10 @@ export function useMorse() {
         }
     }, [result]);
 
-    const clear = useCallback(() => {
-        setOptions((prev) => ({ ...prev, input: '' }));
-    }, []);
-
     return {
         options,
         result,
         updateOption,
         swapInputOutput,
-        clear,
     };
 }

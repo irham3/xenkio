@@ -1,75 +1,34 @@
 'use client';
 
-import { DiffChange } from '../types';
-import { cn } from '@/lib/utils';
+import type { DiffChange } from '../types';
+import { DiffText } from './unified-diff-view';
 
 interface SplitDiffViewProps {
     changes: DiffChange[];
 }
 
 export function SplitDiffView({ changes }: SplitDiffViewProps) {
-    // Build left (original) and right (modified) content
-    const leftContent: { value: string; type: 'removed' | 'unchanged' }[] = [];
-    const rightContent: { value: string; type: 'added' | 'unchanged' }[] = [];
-
-    for (const change of changes) {
-        if (change.removed) {
-            leftContent.push({ value: change.value, type: 'removed' });
-        } else if (change.added) {
-            rightContent.push({ value: change.value, type: 'added' });
-        } else {
-            leftContent.push({ value: change.original ?? change.value, type: 'unchanged' });
-            rightContent.push({ value: change.value, type: 'unchanged' });
-        }
-    }
+    const sides = [
+        {
+            title: 'Original',
+            // Unchanged text can differ between the sides when an option ignores something.
+            changes: changes
+                .filter((change) => !change.added)
+                .map((change) => ({ ...change, value: change.original ?? change.value })),
+        },
+        { title: 'Modified', changes: changes.filter((change) => !change.removed) },
+    ];
 
     return (
-        <div className="grid grid-cols-2 gap-4">
-            {/* Left (Original) */}
-            <div className="space-y-2">
-                <div className="flex items-center gap-2 text-xs font-medium text-gray-500">
-                    <span className="w-2 h-2 rounded-full bg-error-500"></span>
-                    Original
-                </div>
-                <div className="font-mono text-[13px] leading-relaxed bg-gray-50 rounded-xl border border-gray-200 p-4 overflow-x-auto min-h-25">
-                    <div className="whitespace-pre-wrap wrap-break-word">
-                        {leftContent.map((item, index) => (
-                            <span
-                                key={index}
-                                className={cn(
-                                    item.type === 'removed' && 'bg-error-500/15 text-red-800 px-0.5 rounded',
-                                    item.type === 'unchanged' && 'text-gray-700',
-                                )}
-                            >
-                                {item.value}
-                            </span>
-                        ))}
+        <div className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
+            {sides.map((side) => (
+                <section key={side.title} className="min-w-0">
+                    <h3 className="mb-2 font-semibold text-ink">{side.title}</h3>
+                    <div tabIndex={0} aria-label={side.title} className="ruled wrap-break-word whitespace-pre-wrap">
+                        <DiffText changes={side.changes} />
                     </div>
-                </div>
-            </div>
-
-            {/* Right (Modified) */}
-            <div className="space-y-2">
-                <div className="flex items-center gap-2 text-xs font-medium text-gray-500">
-                    <span className="w-2 h-2 rounded-full bg-success-500"></span>
-                    Modified
-                </div>
-                <div className="font-mono text-[13px] leading-relaxed bg-gray-50 rounded-xl border border-gray-200 p-4 overflow-x-auto min-h-25">
-                    <div className="whitespace-pre-wrap wrap-break-word">
-                        {rightContent.map((item, index) => (
-                            <span
-                                key={index}
-                                className={cn(
-                                    item.type === 'added' && 'bg-success-100 text-success-700 px-0.5 rounded',
-                                    item.type === 'unchanged' && 'text-gray-700',
-                                )}
-                            >
-                                {item.value}
-                            </span>
-                        ))}
-                    </div>
-                </div>
-            </div>
+                </section>
+            ))}
         </div>
     );
 }

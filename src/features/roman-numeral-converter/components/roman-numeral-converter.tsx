@@ -1,11 +1,23 @@
 'use client';
 
 import { useState } from 'react';
-import { toast } from 'sonner';
-import { Copy } from '@phosphor-icons/react/dist/ssr';
+import { CopyButton } from '@/components/shared';
+import { ErrorSlip } from '@/components/tools/spread';
+import { Blank, Receipt, Sentence, Worksheet } from '@/components/tools/worksheet';
 import { fromRoman, toRoman } from '../lib/roman';
 
 type Side = 'number' | 'roman';
+
+const SYMBOLS = ['I', 'V', 'X', 'L', 'C', 'D', 'M'];
+
+/** 2026 is added up as 2000, 20 and 6, each with its own letters. */
+function placeValues(value: number) {
+    return [1000, 100, 10, 1].flatMap((place) => {
+        const amount = Math.floor((value % (place * 10)) / place) * place;
+        const roman = amount ? toRoman(String(amount)) : null;
+        return roman && 'value' in roman ? [{ label: roman.value, value: amount.toLocaleString('en-US') }] : [];
+    });
+}
 
 export function RomanNumeralConverter() {
     // The side typed in last is the source; the other one is worked out from it.
@@ -13,50 +25,62 @@ export function RomanNumeralConverter() {
     const result = input.text.trim() ? (input.side === 'number' ? toRoman : fromRoman)(input.text) : null;
     const converted = result && 'value' in result ? String(result.value) : '';
     const error = result && 'error' in result ? result.error : null;
+    const number = input.side === 'number' ? input.text : converted;
+    const roman = (input.side === 'roman' ? input.text : converted).toUpperCase();
+    const total = converted ? Number(number) : 0;
 
-    const copy = (text: string) =>
-        navigator.clipboard.writeText(text).then(
-            () => toast.success('Copied'),
-            () => toast.error('Could not copy. Select the value and copy it manually.'),
-        );
-
-    const field = (side: Side, label: string, placeholder: string) => {
-        const value = input.side === side ? input.text : converted;
-        return (
-            <div className="space-y-2">
-                <label htmlFor={`roman-${side}`} className="block text-sm font-semibold text-ink">
-                    {label}
-                </label>
-                <input
-                    id={`roman-${side}`}
-                    className="field h-14 w-full px-4 font-mono text-xl uppercase"
-                    inputMode={side === 'number' ? 'numeric' : 'text'}
-                    autoComplete="off"
-                    autoCapitalize="characters"
-                    spellCheck={false}
-                    placeholder={placeholder}
-                    value={value}
-                    aria-invalid={input.side === side && error !== null}
-                    aria-describedby={input.side === side && error ? 'roman-error' : undefined}
-                    onChange={(event) => setInput({ side, text: event.target.value })}
-                />
-                <button type="button" className="btn-secondary text-sm" disabled={!value} onClick={() => copy(value)}>
-                    <Copy className="size-4" weight="bold" aria-hidden="true" />
-                    Copy {side === 'number' ? 'number' : 'numeral'}
-                </button>
-            </div>
-        );
-    };
+    const blank = (side: Side, label: string, placeholder: string) => (
+        <Blank
+            id={`roman-${side}`}
+            aria-label={label}
+            inputMode={side === 'number' ? 'numeric' : 'text'}
+            autoCapitalize="characters"
+            spellCheck={false}
+            placeholder={placeholder}
+            value={input.side === side ? input.text : converted}
+            aria-invalid={input.side === side && error !== null}
+            aria-describedby={input.side === side && error ? 'roman-error' : undefined}
+            onChange={(text) => setInput({ side, text })}
+            className="uppercase"
+        />
+    );
 
     return (
-        <div className="panel space-y-4 p-5 lg:p-6">
-            <div className="grid gap-5 sm:grid-cols-2">
-                {field('number', 'Number', '1 to 3999')}
-                {field('roman', 'Roman numeral', 'MMXXVI')}
+        <Worksheet
+            aside={
+                <Receipt
+                    label={total ? `${roman} adds up to` : 'The answer'}
+                    value={total ? total.toLocaleString('en-US') : '?'}
+                    rows={total ? placeValues(total) : []}
+                />
+            }
+        >
+            <Sentence>
+                <p>
+                    {blank('number', 'Number', '1 to 3999')} in Roman numerals is{' '}
+                    {blank('roman', 'Roman numeral', 'MMXXVI')}
+                </p>
+            </Sentence>
+            {error && (
+                <div id="roman-error" className="mt-4">
+                    <ErrorSlip>{error}</ErrorSlip>
+                </div>
+            )}
+            <div className="mt-6 flex flex-wrap gap-3">
+                <CopyButton value={converted && number} label="Copy number" />
+                <CopyButton value={converted && roman} label="Copy numeral" />
             </div>
-            <p id="roman-error" role="alert" className="min-h-5 text-sm font-medium text-error-600">
-                {error}
-            </p>
-        </div>
+            <dl className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
+                {SYMBOLS.map((symbol) => {
+                    const worth = fromRoman(symbol);
+                    return (
+                        <div key={symbol} className="text-center">
+                            <dt className="font-serif text-3xl font-semibold text-ink">{symbol}</dt>
+                            <dd className="text-gray-600 tabular-nums">{'value' in worth && worth.value}</dd>
+                        </div>
+                    );
+                })}
+            </dl>
+        </Worksheet>
     );
 }

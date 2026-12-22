@@ -151,20 +151,20 @@ export function LocalDataManager() {
             <section className="flex flex-col gap-4" aria-labelledby="saved-heading">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <h2 id="saved-heading" className="text-2xl font-semibold text-gray-950">
+                        <h2 id="saved-heading" className="text-2xl font-semibold tracking-tight text-ink">
                             Saved in this browser
                         </h2>
-                        <p className="mt-1 text-sm text-gray-600">
+                        <p className="mt-1 text-gray-600">
                             {entries.length === 0
-                                ? 'Nothing saved yet.'
-                                : `${entries.length} item(s), about ${formatBytes(total)}.`}
+                                ? 'Nothing saved yet'
+                                : `${entries.length} ${entries.length === 1 ? 'item' : 'items'}, about ${formatBytes(total)}`}
                         </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                        <Button variant="outline" size="sm" onClick={handleExport} disabled={portable.length === 0}>
+                        <Button variant="outline" onClick={handleExport} disabled={portable.length === 0}>
                             Export
                         </Button>
-                        <Button variant="outline" size="sm" onClick={() => importRef.current?.click()}>
+                        <Button variant="outline" onClick={() => importRef.current?.click()}>
                             Import
                         </Button>
                         <input
@@ -183,7 +183,7 @@ export function LocalDataManager() {
                 </div>
 
                 {hasSecrets && (
-                    <label className="flex items-start gap-2 text-sm text-gray-700">
+                    <label className="flex items-start gap-2 text-gray-700">
                         <input
                             type="checkbox"
                             className="mt-1"
@@ -198,11 +198,11 @@ export function LocalDataManager() {
                 )}
 
                 {entries.length > 0 && (
-                    <ul className="divide-y divide-gray-200 rounded-xl border border-gray-200">
+                    <ul className="divide-y divide-dashed divide-gray-300 border-y border-dashed border-gray-300">
                         {entries.map((entry) => (
-                            <li key={entry.key} className="flex items-center justify-between gap-3 px-4 py-3">
+                            <li key={entry.key} className="flex items-center justify-between gap-3 py-2.5">
                                 <div className="min-w-0">
-                                    <p className="truncate text-sm font-medium text-gray-950">
+                                    <p className="truncate font-medium text-ink">
                                         {entry.tool ? (
                                             <Link href={entry.tool} className="hover:underline">
                                                 {entry.label}
@@ -211,15 +211,15 @@ export function LocalDataManager() {
                                             entry.label
                                         )}
                                     </p>
-                                    <p className="text-xs text-gray-600">
+                                    <p className="text-[0.9375rem] text-gray-600">
                                         {formatBytes(entry.bytes)}
-                                        {entry.sensitive && ' · holds secrets'}
-                                        {!entry.known && ' · not recognised, never exported'}
+                                        {entry.sensitive && ', holds secrets'}
+                                        {!entry.known && ', not recognised, never exported'}
                                     </p>
                                 </div>
                                 <Button
                                     variant="ghost"
-                                    size="sm"
+
                                     onClick={() => handleRemove(entry)}
                                     aria-label={`Delete ${entry.label}`}
                                 >
@@ -232,10 +232,10 @@ export function LocalDataManager() {
             </section>
 
             <section className="flex flex-col gap-3" aria-labelledby="offline-heading">
-                <h2 id="offline-heading" className="text-2xl font-semibold text-gray-950">
+                <h2 id="offline-heading" className="text-2xl font-semibold tracking-tight text-ink">
                     Offline files and models
                 </h2>
-                <p className="text-sm text-gray-600">
+                <p className="text-gray-600">
                     {storage === null
                         ? 'Checking browser storage.'
                         : storage.usage !== null && storage.quota !== null
@@ -247,21 +247,24 @@ export function LocalDataManager() {
                     </Link>
                 </p>
                 <div>
-                    <Button variant="outline" size="sm" onClick={() => void handleRemoveOffline()}>
+                    <Button variant="outline" onClick={() => void handleRemoveOffline()}>
                         Remove offline files
                     </Button>
                 </div>
             </section>
 
-            <section className="flex flex-col gap-3" aria-labelledby="wipe-heading">
-                <h2 id="wipe-heading" className="text-2xl font-semibold text-gray-950">
+            <section
+                className="-mx-5 -mb-5 flex flex-col gap-3 bg-washi-deep p-5 sm:-mx-8 sm:-mb-8 sm:p-8 md:-mx-10 md:-mb-10 md:px-10"
+                aria-labelledby="wipe-heading"
+            >
+                <h2 id="wipe-heading" className="text-2xl font-semibold tracking-tight text-ink">
                     Start clean
                 </h2>
-                <p className="text-sm text-gray-600">
+                <p className="text-gray-600">
                     Deletes everything above in one go. Export first if you want to keep anything.
                 </p>
                 <div>
-                    <Button variant="destructive" size="sm" onClick={() => void handleRemoveAll()}>
+                    <Button variant="destructive" onClick={() => void handleRemoveAll()}>
                         Delete all local data
                     </Button>
                 </div>

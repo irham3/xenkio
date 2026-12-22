@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { CheckCircle, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { ConfirmDownloadDialog } from '@/components/tools/confirm-download-dialog';
+import { FoldBody } from '@/components/shared/fold';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { downloads } from '@/lib/downloads';
@@ -31,16 +32,18 @@ interface RowProps {
     /** Left out where the choice above already says it. */
     purpose?: string;
     state?: ItemState;
+    /** Starts on the first press: the list around it already says where downloads come from. */
+    direct?: boolean;
 }
 
-function Row({ id, name, purpose, state }: RowProps) {
+export function DownloadRow({ id, name, purpose, state, direct = false }: RowProps) {
     const percent = state?.size ? Math.min(99, Math.round((state.loaded / state.size) * 100)) : 0;
     const [asking, setAsking] = useState(false);
     const panel = useModelsPanel();
     const action = state?.error ? 'Try again' : state?.outdated ? 'Update' : 'Download';
 
     return (
-        <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+        <li className="flex flex-col py-3 first:pt-0 last:pb-0">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <div className="min-w-0 flex-1 basis-36 text-sm [overflow-wrap:anywhere]">
                     <p className="font-medium text-ink">{name}</p>
@@ -68,7 +71,7 @@ function Row({ id, name, purpose, state }: RowProps) {
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                onClick={() => setAsking(true)}
+                                onClick={() => (direct ? void downloads.download(id) : setAsking(true))}
                                 aria-label={`${action}: ${name}`}
                             >
                                 <DownloadSimple className="mr-2 size-4" weight="bold" aria-hidden="true" />
@@ -104,7 +107,7 @@ function Row({ id, name, purpose, state }: RowProps) {
                     </div>
                 )}
             </div>
-            {state?.status === 'downloading' && (
+            <FoldBody open={state?.status === 'downloading'}>
                 <Progress
                     value={percent}
                     role="progressbar"
@@ -113,9 +116,9 @@ function Row({ id, name, purpose, state }: RowProps) {
                     aria-valuemin={0}
                     aria-valuemax={100}
                 />
-            )}
+            </FoldBody>
             {state?.error && (
-                <p role="alert" className="text-sm text-destructive">
+                <p role="alert" className="mt-2 text-sm text-error-600">
                     {state.error}
                 </p>
             )}
@@ -147,7 +150,7 @@ export function DownloadRowList({ ids, className, compact }: { ids: string[]; cl
             {ids.map((id) => {
                 const item = DOWNLOADS.find((entry) => entry.id === id);
                 const purpose = compact ? undefined : item?.purpose;
-                return item && <Row key={id} id={id} name={item.name} purpose={purpose} state={items[id]} />;
+                return item && <DownloadRow key={id} id={id} name={item.name} purpose={purpose} state={items[id]} />;
             })}
         </ul>
     );

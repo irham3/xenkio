@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
+import { Choices } from '@/components/tools/spread';
 import { CronField, CronFieldType } from '../types';
 import { CRON_FIELD_META } from '../lib/cron-utils';
 
@@ -38,46 +39,48 @@ export function CronFieldEditor({ fieldType, field, onChange }: CronFieldEditorP
     const allValues: number[] = [];
     for (let i = meta.min; i <= meta.max; i++) allValues.push(i);
 
+    const number = (label: string, value: number, min: number, commit: (next: number) => void) => (
+        <input
+            type="number"
+            min={min}
+            max={meta.max}
+            aria-label={`${meta.label} ${label}`}
+            value={value}
+            onChange={(e) => {
+                const next = parseInt(e.target.value, 10);
+                if (!isNaN(next) && next >= min && next <= meta.max) commit(next);
+            }}
+            className="field w-24 font-mono"
+        />
+    );
+
     return (
-        <div className="space-y-3">
-            <label className="text-sm font-semibold text-gray-700">{meta.label}</label>
+        <div className="border-b border-gray-300 pb-3">
+            <Choices
+                legend={meta.label}
+                showLegend
+                name={`cron-${fieldType}`}
+                value={field.type}
+                options={types.map((t) => ({ value: t, label: typeLabels[t] }))}
+                onChange={handleTypeChange}
+            />
 
-            {/* Type selector */}
-            <div className="grid grid-cols-4 gap-1 bg-washi-deep p-1 rounded-full">
-                {types.map((t) => (
-                    <button
-                        aria-pressed={field.type === t}
-                        key={t}
-                        onClick={() => handleTypeChange(t)}
-                        className={cn(
-                            'min-h-11 text-xs font-semibold rounded-full transition-colors cursor-pointer',
-                            field.type === t ? 'bg-solid text-white' : 'text-gray-700 hover:bg-surface',
-                        )}
-                    >
-                        {typeLabels[t]}
-                    </button>
-                ))}
-            </div>
-
-            {/* Specific values */}
             {field.type === 'specific' && (
-                <div
-                    className={cn(
-                        'flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 bg-gray-50/50 rounded-xl border border-gray-100',
-                        fieldType === 'minute' && 'max-h-40',
-                    )}
-                >
+                <div className="flex max-h-48 flex-wrap gap-1 overflow-y-auto">
                     {allValues.map((val) => {
                         const label = meta.displayLabels ? meta.displayLabels[val - meta.min] : val.toString();
+                        const on = field.values.includes(val);
                         return (
                             <button
                                 key={val}
+                                type="button"
+                                aria-pressed={on}
                                 onClick={() => handleToggleValue(val)}
                                 className={cn(
-                                    'min-w-11 h-11 text-xs font-semibold rounded-xl transition-colors cursor-pointer',
-                                    field.values.includes(val)
-                                        ? 'bg-solid text-white'
-                                        : 'bg-surface text-gray-500 hover:text-ink border border-gray-100 hover:border-gray-200',
+                                    'h-11 min-w-11 cursor-pointer border-b-2 px-1 font-mono',
+                                    on
+                                        ? 'theme-fixed border-[#0a1a2a] bg-[#ffe08a] font-semibold text-[#0a1a2a]'
+                                        : 'border-gray-300 text-ink',
                                 )}
                             >
                                 {label}
@@ -87,58 +90,26 @@ export function CronFieldEditor({ fieldType, field, onChange }: CronFieldEditorP
                 </div>
             )}
 
-            {/* Step value */}
             {field.type === 'step' && (
-                <div className="flex items-center gap-3">
-                    <span className="text-sm text-gray-500">Every</span>
-                    <input
-                        type="number"
-                        min={1}
-                        max={meta.max}
-                        value={field.stepValue ?? 1}
-                        onChange={(e) => {
-                            const val = parseInt(e.target.value, 10);
-                            if (!isNaN(val) && val >= 1 && val <= meta.max) {
-                                onChange(fieldType, { ...field, stepValue: val });
-                            }
-                        }}
-                        className="w-20 h-10 bg-surface rounded-xl border border-gray-200 px-3 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition"
-                    />
-                    <span className="text-sm text-gray-500">{meta.label.toLowerCase()}(s)</span>
+                <div className="flex flex-wrap items-center gap-3 text-ink">
+                    Every
+                    {number('interval', field.stepValue ?? 1, 1, (stepValue) =>
+                        onChange(fieldType, { ...field, stepValue }),
+                    )}
+                    {meta.label.toLowerCase()}(s)
                 </div>
             )}
 
-            {/* Range */}
             {field.type === 'range' && (
-                <div className="flex items-center gap-3">
-                    <span className="text-sm text-gray-500">From</span>
-                    <input
-                        type="number"
-                        min={meta.min}
-                        max={meta.max}
-                        value={field.rangeStart ?? meta.min}
-                        onChange={(e) => {
-                            const val = parseInt(e.target.value, 10);
-                            if (!isNaN(val) && val >= meta.min && val <= meta.max) {
-                                onChange(fieldType, { ...field, rangeStart: val });
-                            }
-                        }}
-                        className="w-20 h-10 bg-surface rounded-xl border border-gray-200 px-3 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition"
-                    />
-                    <span className="text-sm text-gray-500">to</span>
-                    <input
-                        type="number"
-                        min={meta.min}
-                        max={meta.max}
-                        value={field.rangeEnd ?? meta.max}
-                        onChange={(e) => {
-                            const val = parseInt(e.target.value, 10);
-                            if (!isNaN(val) && val >= meta.min && val <= meta.max) {
-                                onChange(fieldType, { ...field, rangeEnd: val });
-                            }
-                        }}
-                        className="w-20 h-10 bg-surface rounded-xl border border-gray-200 px-3 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition"
-                    />
+                <div className="flex flex-wrap items-center gap-3 text-ink">
+                    From
+                    {number('from', field.rangeStart ?? meta.min, meta.min, (rangeStart) =>
+                        onChange(fieldType, { ...field, rangeStart }),
+                    )}
+                    to
+                    {number('to', field.rangeEnd ?? meta.max, meta.min, (rangeEnd) =>
+                        onChange(fieldType, { ...field, rangeEnd }),
+                    )}
                 </div>
             )}
         </div>

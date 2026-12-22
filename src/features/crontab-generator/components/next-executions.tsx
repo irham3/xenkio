@@ -1,5 +1,4 @@
-import { EmptyState } from '@/components/shared';
-import { cn } from '@/lib/utils';
+import { Choices } from '@/components/tools/spread';
 
 interface NextExecutionsProps {
     dates: Date[];
@@ -8,66 +7,56 @@ interface NextExecutionsProps {
     emptyText: string;
 }
 
+/** The coming runs as a timetable: day on the left, the hour on the right. */
 export function NextExecutions({ dates, isUtc, onUtcChange, emptyText }: NextExecutionsProps) {
     const timeZone = isUtc ? 'UTC' : undefined;
 
     return (
-        <div className="panel p-6 md:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-                <h3 className="text-lg font-semibold text-ink flex items-center gap-2">Next executions</h3>
-                <div className="flex gap-1 p-1 bg-washi-deep rounded-full">
-                    {[false, true].map((utc) => (
-                        <button
-                            key={String(utc)}
-                            type="button"
-                            aria-pressed={isUtc === utc}
-                            onClick={() => onUtcChange(utc)}
-                            className={cn(
-                                'px-3 min-h-11 py-1.5 text-xs font-semibold rounded-full cursor-pointer',
-                                isUtc === utc ? 'bg-solid text-white' : 'text-gray-700 hover:text-ink',
-                            )}
-                        >
-                            {utc ? 'UTC' : 'Local time'}
-                        </button>
-                    ))}
-                </div>
+        <section>
+            <div className="flex flex-wrap items-center justify-between gap-x-4">
+                <h3 className="text-lg font-semibold text-ink">Next executions</h3>
+                <Choices
+                    legend="Time zone"
+                    name="cron-zone"
+                    value={isUtc ? 'utc' : 'local'}
+                    options={[
+                        { value: 'local', label: 'Local time' },
+                        { value: 'utc', label: 'UTC' },
+                    ]}
+                    onChange={(zone) => onUtcChange(zone === 'utc')}
+                />
             </div>
             {dates.length > 0 ? (
-                <ol className="space-y-3">
-                    {dates.map((date, idx) => (
+                <ol>
+                    {dates.map((date) => (
                         <li
                             key={date.getTime()}
-                            className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100"
+                            className="flex flex-wrap justify-between gap-x-4 border-b border-gray-300 py-2 text-ink"
                         >
-                            <span className="text-xs font-semibold text-primary-700 bg-primary-50 px-2.5 py-1 rounded-lg">
-                                #{idx + 1}
+                            <span>
+                                {date.toLocaleDateString('en-US', {
+                                    timeZone,
+                                    weekday: 'long',
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric',
+                                })}
                             </span>
-                            <div className="flex-1">
-                                <p className="text-sm font-semibold text-ink">
-                                    {date.toLocaleDateString('en-US', {
-                                        timeZone,
-                                        weekday: 'long',
-                                        year: 'numeric',
-                                        month: 'long',
-                                        day: 'numeric',
-                                    })}
-                                </p>
-                                <p className="text-xs text-gray-500 font-mono">
-                                    {date.toLocaleTimeString('en-US', {
-                                        timeZone,
-                                        hour: '2-digit',
-                                        minute: '2-digit',
-                                        hour12: true,
-                                        timeZoneName: 'short',
-                                    })}
-                                </p>
-                            </div>
+                            <span className="font-mono font-semibold">
+                                {date.toLocaleTimeString('en-US', {
+                                    timeZone,
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                    hour12: true,
+                                    timeZoneName: 'short',
+                                })}
+                            </span>
                         </li>
                     ))}
                 </ol>
             ) : (
-                <EmptyState>{emptyText}</EmptyState>
+                <p className="py-3 text-gray-600">{emptyText}</p>
             )}
-        </div>
+        </section>
     );
 }

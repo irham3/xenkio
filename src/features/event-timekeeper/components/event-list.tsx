@@ -19,17 +19,7 @@ import {
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import {
-    DotsSixVertical,
-    Plus,
-    Trash,
-    Minus,
-    CaretRight,
-    Check,
-    Clock,
-    Play,
-    PencilSimple,
-} from '@phosphor-icons/react/dist/ssr';
+import { DotsSixVertical, Trash, PencilSimple, Plus, Minus } from '@phosphor-icons/react/dist/ssr';
 import { useState } from 'react';
 import { MAX_DURATION_MINUTES } from '../constants';
 
@@ -55,6 +45,9 @@ interface SortableRowProps {
     onAdjust: (id: string, delta: number) => void;
     onJumpTo: (index: number) => void;
 }
+
+const iconButton =
+    'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center text-gray-600 hover:text-ink';
 
 function toDuration(value: string, fallback: number): number {
     const minutes = Math.round(Number(value));
@@ -94,46 +87,33 @@ function SortableRow({ event, index, isRunning, onRemove, onUpdate, onAdjust, on
     };
 
     return (
-        <div
+        <li
             ref={setNodeRef}
             style={style}
             className={cn(
-                'flex flex-wrap items-center gap-2 sm:flex-nowrap md:gap-3 px-3 py-2.5 rounded-xl border transition-colors group',
-                isDragging && 'opacity-50 z-50',
-                event.status === 'ongoing' && 'bg-success-50 border-success-500 shadow-soft',
-                event.status === 'completed' && 'bg-gray-50 border-gray-100 opacity-60',
-                event.status === 'upcoming' && 'bg-surface border-gray-150 hover:border-gray-200',
+                'flex flex-wrap items-center gap-x-3 border-b border-gray-300 py-2 sm:flex-nowrap',
+                isDragging && 'z-50 opacity-50',
+                event.status === 'ongoing' && 'theme-fixed bg-[#ffe08a] px-2',
             )}
         >
-            {/* Drag Handle */}
             <button
                 {...attributes}
                 {...listeners}
                 type="button"
                 aria-label={`Reorder ${event.title}`}
-                className="cursor-grab active:cursor-grabbing touch-none text-gray-300 hover:text-gray-600 shrink-0"
+                className={cn(iconButton, 'cursor-grab touch-none active:cursor-grabbing')}
             >
-                <DotsSixVertical className="w-4 h-4" weight="bold" />
+                <DotsSixVertical className="size-5" weight="bold" aria-hidden="true" />
             </button>
 
-            {/* Status Icon */}
-            <div className="shrink-0 w-6 h-6 flex items-center justify-center">
-                {event.status === 'completed' && <Check className="w-4 h-4 text-success-600" weight="bold" />}
-                {event.status === 'ongoing' && (
-                    <Play className="w-4 h-4 text-success-600 fill-success-600" weight="bold" />
-                )}
-                {event.status === 'upcoming' && <Clock className="w-4 h-4 text-gray-300" weight="bold" />}
-            </div>
-
-            {/* Time & Delay Badge */}
-            <div className="flex flex-col items-center shrink-0 w-16">
-                <span className="text-xs font-mono text-gray-400">{event.startTime}</span>
+            <div className="w-20 shrink-0">
+                <span className="block font-mono text-lg text-ink">{event.startTime}</span>
+                <span className="block text-gray-600">
+                    {event.status === 'completed' ? 'Done' : event.status === 'ongoing' ? 'Now' : ''}
+                </span>
                 {isRunning && event.delayMinutes !== 0 && (
                     <span
-                        className={cn(
-                            'text-xs font-semibold px-1 rounded-sm tracking-tight',
-                            event.delayMinutes > 0 ? 'bg-error-50 text-error-600' : 'bg-success-100 text-success-700',
-                        )}
+                        className={cn('font-semibold', event.delayMinutes > 0 ? 'text-error-600' : 'text-success-700')}
                     >
                         {event.delayMinutes > 0 ? `+${event.delayMinutes}m` : `${event.delayMinutes}m`}
                     </span>
@@ -156,7 +136,7 @@ function SortableRow({ event, index, isRunning, onRemove, onUpdate, onAdjust, on
                         type="text"
                         value={editTitle}
                         onChange={(e) => setEditTitle(e.target.value)}
-                        className="field flex-1 px-2 text-sm min-w-32"
+                        className="field min-w-32 flex-1"
                         placeholder="Session title"
                         aria-label="Session title"
                         autoFocus
@@ -165,7 +145,7 @@ function SortableRow({ event, index, isRunning, onRemove, onUpdate, onAdjust, on
                         type="text"
                         value={editPresenter}
                         onChange={(e) => setEditPresenter(e.target.value)}
-                        className="field w-24 px-2 text-sm"
+                        className="field w-32"
                         placeholder="Speaker"
                         aria-label="Speaker"
                     />
@@ -175,105 +155,96 @@ function SortableRow({ event, index, isRunning, onRemove, onUpdate, onAdjust, on
                         max={MAX_DURATION_MINUTES}
                         value={editDuration}
                         onChange={(e) => setEditDuration(e.target.value)}
-                        className="field w-16 px-2 text-sm text-center"
+                        className="field w-24"
                         aria-label="Duration in minutes"
                     />
                     <input
                         type="text"
                         value={editNotes}
                         onChange={(e) => setEditNotes(e.target.value)}
-                        className="field w-full px-2 text-sm"
+                        className="field w-full"
                         placeholder="Notes"
                         aria-label="Notes"
                     />
-                    <button
-                        type="submit"
-                        className="px-2 py-1 text-xs bg-solid text-white rounded-full hover:bg-solid-hover"
-                    >
+                    <button type="submit" className="btn-secondary">
                         Save
                     </button>
                 </form>
             ) : (
-                <div
-                    className="order-last min-w-0 basis-full cursor-pointer sm:order-none sm:flex-1 sm:basis-0"
-                    onDoubleClick={openEditor}
-                >
-                    <div className="flex items-center gap-2">
-                        <p
-                            className={cn(
-                                'text-sm font-medium truncate',
-                                event.status === 'completed' ? 'text-gray-400 line-through' : 'text-ink',
-                            )}
-                        >
-                            {event.title}
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        {event.presenter && event.presenter !== '-' && (
-                            <p className="text-xs text-gray-400 truncate">{event.presenter}</p>
+                <div className="min-w-0 flex-1 cursor-pointer" onDoubleClick={openEditor}>
+                    <p
+                        className={cn(
+                            'text-lg font-semibold break-words text-ink',
+                            event.status === 'completed' && 'line-through',
                         )}
-                        {isRunning && event.delayMinutes !== 0 && (
-                            <span className="text-xs text-gray-300 font-mono">
-                                ({event.actualStartTime}–{event.actualEndTime})
-                            </span>
-                        )}
-                    </div>
-                    {event.notes && <p className="text-xs text-gray-400 truncate">{event.notes}</p>}
+                    >
+                        {event.title}
+                    </p>
+                    <p className="truncate text-gray-600">
+                        {event.presenter && event.presenter !== '-' && event.presenter}
+                        {isRunning &&
+                            event.delayMinutes !== 0 &&
+                            ` (${event.actualStartTime} to ${event.actualEndTime})`}
+                    </p>
+                    {event.notes && <p className="truncate text-gray-600">{event.notes}</p>}
                 </div>
             )}
 
-            {/* Duration Adjust */}
-            <div className="ml-auto flex items-center gap-0.5 shrink-0 sm:ml-0">
-                <button
-                    onClick={() => onAdjust(event.id, -1)}
-                    className="p-1 text-gray-300 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
-                    title="−1 minute"
-                    aria-label="Subtract one minute"
-                >
-                    <Minus className="w-3 h-3" weight="bold" />
-                </button>
-                <span className="text-xs font-mono text-gray-600 w-8 text-center">{event.durationMinutes}m</span>
-                <button
-                    onClick={() => onAdjust(event.id, 1)}
-                    className="p-1 text-gray-300 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
-                    title="+1 minute"
-                    aria-label="Add one minute"
-                >
-                    <Plus className="w-3 h-3" weight="bold" />
-                </button>
-            </div>
-
-            {/* Jump / Remove */}
-            <div className="flex items-center gap-1 shrink-0 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 transition-opacity">
-                <button
-                    type="button"
-                    onClick={openEditor}
-                    className="p-1 text-gray-300 hover:text-primary-600 rounded transition-colors"
-                    title="Edit"
-                    aria-label={`Edit ${event.title}`}
-                >
-                    <PencilSimple className="w-3.5 h-3.5" weight="bold" />
-                </button>
-                {isRunning && event.status === 'upcoming' && (
+            <div className="flex w-full shrink-0 items-center justify-end sm:w-auto">
+                <div className="flex shrink-0 items-center">
                     <button
-                        onClick={() => onJumpTo(index)}
-                        className="p-1 text-gray-300 hover:text-brand rounded transition-colors"
-                        title="Jump to this session"
-                        aria-label={`Jump to ${event.title}`}
+                        type="button"
+                        onClick={() => onAdjust(event.id, -1)}
+                        className={iconButton}
+                        title="−1 minute"
+                        aria-label="Subtract one minute"
                     >
-                        <CaretRight className="w-4 h-4" weight="bold" />
+                        <Minus className="size-4" weight="bold" aria-hidden="true" />
                     </button>
-                )}
-                <button
-                    onClick={() => onRemove(event.id)}
-                    className="p-1 text-gray-300 hover:text-error-600 rounded transition-colors"
-                    title="Remove"
-                    aria-label={`Remove ${event.title}`}
-                >
-                    <Trash className="w-3.5 h-3.5" weight="bold" />
-                </button>
+                    <span className="w-12 text-center font-mono text-ink">{event.durationMinutes}m</span>
+                    <button
+                        type="button"
+                        onClick={() => onAdjust(event.id, 1)}
+                        className={iconButton}
+                        title="+1 minute"
+                        aria-label="Add one minute"
+                    >
+                        <Plus className="size-4" weight="bold" aria-hidden="true" />
+                    </button>
+                </div>
+
+                <div className="flex shrink-0 items-center">
+                    {isRunning && event.status === 'upcoming' && (
+                        <button
+                            type="button"
+                            onClick={() => onJumpTo(index)}
+                            className="link-action mr-2"
+                            aria-label={`Jump to ${event.title}`}
+                        >
+                            Jump
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        onClick={openEditor}
+                        className={iconButton}
+                        title="Edit"
+                        aria-label={`Edit ${event.title}`}
+                    >
+                        <PencilSimple className="size-5" weight="bold" aria-hidden="true" />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => onRemove(event.id)}
+                        className={iconButton}
+                        title="Remove"
+                        aria-label={`Remove ${event.title}`}
+                    >
+                        <Trash className="size-5" weight="bold" aria-hidden="true" />
+                    </button>
+                </div>
             </div>
-        </div>
+        </li>
     );
 }
 
@@ -324,9 +295,9 @@ export function EventList({
 
     return (
         <div>
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <DndContext id="timekeeper" sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
                 <SortableContext items={schedule.map((e) => e.id)} strategy={verticalListSortingStrategy}>
-                    <div className="space-y-1.5">
+                    <ol className="border-t border-gray-300">
                         {schedule.map((event, i) => (
                             <SortableRow
                                 key={event.id}
@@ -339,37 +310,39 @@ export function EventList({
                                 onJumpTo={onJumpTo}
                             />
                         ))}
-                    </div>
+                    </ol>
                 </SortableContext>
             </DndContext>
 
-            {/* Add Form */}
             {showAddForm ? (
                 <form
-                    className="mt-3 p-3 border border-dashed border-gray-200 rounded-xl bg-gray-50 space-y-2"
+                    className="mt-3 flex flex-wrap items-end gap-3"
                     onSubmit={(e) => {
                         e.preventDefault();
                         handleAdd();
                     }}
                 >
-                    <div className="flex flex-wrap gap-2">
+                    <label className="block min-w-48 flex-1">
+                        <span className="block font-medium text-ink">Session title</span>
                         <input
                             type="text"
                             value={newTitle}
                             onChange={(e) => setNewTitle(e.target.value)}
-                            placeholder="Session title"
-                            aria-label="Session title"
-                            className="field flex-1 min-w-32 px-3 text-sm"
+                            className="field mt-1"
                             autoFocus
                         />
+                    </label>
+                    <label className="block w-40">
+                        <span className="block font-medium text-ink">Speaker</span>
                         <input
                             type="text"
                             value={newPresenter}
                             onChange={(e) => setNewPresenter(e.target.value)}
-                            placeholder="Speaker"
-                            aria-label="Speaker"
-                            className="field w-28 px-3 text-sm"
+                            className="field mt-1"
                         />
+                    </label>
+                    <label className="block w-28">
+                        <span className="block font-medium text-ink">Minutes</span>
                         <input
                             type="number"
                             value={newDuration}
@@ -377,32 +350,18 @@ export function EventList({
                             min={1}
                             max={MAX_DURATION_MINUTES}
                             aria-label="Duration in minutes"
-                            className="field w-16 px-3 text-sm text-center"
+                            className="field mt-1"
                         />
-                    </div>
-                    <div className="flex gap-2 justify-end">
-                        <button
-                            type="button"
-                            onClick={() => setShowAddForm(false)}
-                            className="px-3 py-1.5 text-xs text-gray-600 hover:text-gray-700"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            className="px-4 py-1.5 text-xs bg-solid text-white rounded-full hover:bg-solid-hover font-medium"
-                        >
-                            Add session
-                        </button>
-                    </div>
+                    </label>
+                    <button type="submit" className="btn-secondary">
+                        Add session
+                    </button>
+                    <button type="button" onClick={() => setShowAddForm(false)} className="link-action">
+                        Cancel
+                    </button>
                 </form>
             ) : (
-                <button
-                    type="button"
-                    onClick={() => setShowAddForm(true)}
-                    className="mt-3 w-full flex items-center justify-center gap-2 py-2.5 border border-dashed border-gray-200 rounded-xl text-sm text-gray-400 hover:text-primary-600 hover:border-primary-300 transition-colors"
-                >
-                    <Plus className="w-4 h-4" weight="bold" />
+                <button type="button" onClick={() => setShowAddForm(true)} className="btn-secondary mt-3">
                     Add session
                 </button>
             )}

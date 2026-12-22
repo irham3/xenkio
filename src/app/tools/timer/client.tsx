@@ -7,7 +7,6 @@ import { useShortcuts } from '@/features/timer/lib/shortcuts';
 import { useDocumentTitle } from '@/features/timer/lib/use-document-title';
 import { useFullscreen } from '@/hooks/use-fullscreen';
 import { useWakeLock } from '@/features/timer/lib/use-wake-lock';
-import { ArrowsIn, ArrowsOut, Bell, BellSlash } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 
 export function TimerClient() {
@@ -33,110 +32,59 @@ export function TimerClient() {
     });
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mx-auto w-full">
-            {/* Left Column: Gear & Presets */}
-            <div className="lg:col-span-4 space-y-6">
-                <div className="panel p-6">
-                    <div className="flex items-center justify-between mb-6">
-                        <h2 className="text-lg font-semibold flex items-center gap-2">
-                            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-washi-deep text-ink text-sm">
-                                1
-                            </span>
-                            Configure
-                        </h2>
-                        <button
-                            type="button"
-                            aria-pressed={config.soundEnabled}
-                            aria-label="Alarm sound"
-                            onClick={() => updateConfig({ soundEnabled: !config.soundEnabled })}
-                            className="flex h-11 w-11 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-washi-deep hover:text-ink"
-                            title={config.soundEnabled ? 'Disable alarm' : 'Enable alarm'}
-                        >
-                            {config.soundEnabled ? (
-                                <Bell className="w-5 h-5" weight="bold" />
-                            ) : (
-                                <BellSlash className="w-5 h-5" weight="bold" />
-                            )}
-                        </button>
-                    </div>
+        <div className="space-y-8">
+            <div
+                ref={displayRef}
+                className={cn(
+                    'flex flex-col gap-6 py-4',
+                    isFullscreen && 'justify-center overflow-y-auto bg-surface p-8',
+                    isPseudo && 'fixed inset-0 z-[100]',
+                )}
+            >
+                {config.label && <p className="text-center text-2xl font-semibold text-ink">{config.label}</p>}
 
-                    <TimerSettings config={config} onChange={updateConfig} />
-                </div>
+                <TimerDisplay remainingMs={remainingMs} totalMs={totalMs} status={status} large={isFullscreen} />
 
-                <div className="panel p-6">
-                    <h2 className="text-lg font-semibold mb-6 flex items-center gap-2">
-                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-washi-deep text-ink text-sm">
-                            2
-                        </span>
-                        Quick presets
-                    </h2>
-                    <TimerPresets
-                        onSelect={(seconds) => updateConfig({ duration: seconds, mode: 'countdown' })}
-                        currentDuration={config.mode === 'countdown' ? config.duration : 0}
-                    />
-                </div>
+                <TimerControls
+                    status={status}
+                    canStart={canStart}
+                    canPause={canPause}
+                    onStart={start}
+                    onPause={pause}
+                    onReset={reset}
+                />
 
-                <p className="px-1 text-sm text-gray-600">
-                    Keep this tab open to hear the alarm; a running timer survives a reload
-                </p>
-            </div>
-
-            {/* Right Column: Main Timer Display */}
-            <div className="lg:col-span-8 lg:sticky lg:top-24 lg:self-start">
-                <div
-                    ref={displayRef}
-                    className={cn(
-                        'bg-surface p-8 overflow-hidden',
-                        isFullscreen ? 'flex flex-col justify-center overflow-y-auto' : 'panel relative',
-                        isPseudo && 'fixed inset-0 z-[100]',
-                    )}
-                >
+                <div className="flex flex-wrap items-center justify-center gap-x-6">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ink">
+                        <input
+                            type="checkbox"
+                            checked={config.soundEnabled}
+                            onChange={() => updateConfig({ soundEnabled: !config.soundEnabled })}
+                            className="size-[1.125rem] accent-primary"
+                        />
+                        Alarm sound
+                    </label>
                     <button
                         type="button"
                         onClick={toggleFullscreen}
-                        className="absolute top-4 right-4 z-20 p-3 rounded-xl text-gray-400 hover:text-primary-600 hover:bg-gray-100 transition-colors"
+                        className="link-action"
                         title={isFullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}
-                        aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
                     >
-                        {isFullscreen ? (
-                            <ArrowsIn className="w-5 h-5" weight="bold" />
-                        ) : (
-                            <ArrowsOut className="w-5 h-5" weight="bold" />
-                        )}
+                        {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
                     </button>
-
-                    <div className="relative z-10">
-                        {config.label && (
-                            <div className="text-center mb-4">
-                                <span className="px-4 py-1.5 bg-gray-100 text-gray-600 rounded-full text-sm font-semibold ">
-                                    {config.label}
-                                </span>
-                            </div>
-                        )}
-
-                        <TimerDisplay
-                            remainingMs={remainingMs}
-                            totalMs={totalMs}
-                            status={status}
-                            large={isFullscreen}
-                        />
-
-                        <TimerControls
-                            status={status}
-                            canStart={canStart}
-                            canPause={canPause}
-                            onStart={start}
-                            onPause={pause}
-                            onReset={reset}
-                        />
-
-                        {!isFullscreen && (
-                            <p className="hidden md:block mt-6 text-center text-xs text-gray-600">
-                                Space: start or pause · R: reset · F: fullscreen
-                            </p>
-                        )}
-                    </div>
                 </div>
+            </div>
+
+            <div className="mx-auto max-w-3xl space-y-4">
+                <TimerPresets
+                    onSelect={(seconds) => updateConfig({ duration: seconds, mode: 'countdown' })}
+                    currentDuration={config.mode === 'countdown' ? config.duration : 0}
+                />
+                <TimerSettings config={config} onChange={updateConfig} />
+                <p className="text-gray-600">
+                    Keep this tab open to hear the alarm; a running timer survives a reload
+                    <span className="hidden md:inline">. Space: start or pause, R: reset, F: fullscreen</span>
+                </p>
             </div>
         </div>
     );

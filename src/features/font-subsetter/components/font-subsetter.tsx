@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { DownloadSimple, Warning } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { DriveLinkImport } from '@/components/shared';
+import { Choices } from '@/components/tools/spread';
 import { downloadAll } from '@/lib/batch-download';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
@@ -72,6 +73,29 @@ export function FontSubsetter() {
         }
     };
 
+    // The font shown as itself, before anything is cut from it
+    const [specimen, setSpecimen] = useState<{ font: Font; family: string } | null>(null);
+    useEffect(() => {
+        if (!source) return;
+        let face: FontFace | null = null;
+        let current = true;
+        source.file
+            .arrayBuffer()
+            .then((bytes) => new FontFace(`source-${crypto.randomUUID()}`, bytes).load())
+            .then((loaded) => {
+                if (!current) return;
+                face = loaded;
+                document.fonts.add(loaded);
+                setSpecimen({ font: source.font, family: loaded.family });
+            })
+            // A font the browser will not draw can still be converted.
+            .catch(() => undefined);
+        return () => {
+            current = false;
+            if (face) document.fonts.delete(face);
+        };
+    }, [source]);
+
     const convert = async () => {
         if (!source) return;
         setBusy(true);
@@ -119,9 +143,15 @@ export function FontSubsetter() {
     const rights = source && embedding(source.font);
     const total = source ? codepoints(source.font).length : 0;
 
-    return (
-        <div className="w-full space-y-5">
-            {!source ? (
+    const problem = error && (
+        <p role="alert" className="font-medium text-error-600">
+            {error}
+        </p>
+    );
+
+    if (!source || !names || !rights) {
+        return (
+            <div className="w-full space-y-5">
                 <StartSheet
                     dropzone={dropzone}
                     title="Drop a font here"
@@ -133,173 +163,175 @@ export function FontSubsetter() {
                     disabled={!ready}
                     scene={<FontSubsetterScene />}
                 />
-            ) : (
-                <div className="space-y-2">
-                    <p className="text-sm break-all text-gray-700">{source.file.name}</p>
-                    <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
-                        <AddFiles
-                            dropzone={dropzone}
-                            label="Choose another font"
-                            disabled={!ready}
-                            inputId="font-file"
-                        />
-                        <DriveLinkImport disabled={!ready} onFile={(file) => void open(file)} />
-                    </div>
-                </div>
-            )}
-            <div className="panel p-4 sm:p-5">
                 <DownloadRows ids={['font']} />
+                {problem}
+            </div>
+        );
+    }
+
+    const face = output?.family ?? (specimen?.font === source.font ? specimen.family : undefined);
+
+    return (
+        <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+            <div className="min-w-0 space-y-6">
+                <div className="space-y-2">
+                    <h2 className="text-5xl break-words text-ink" style={{ fontFamily: face }}>
+                        {[names.family, names.subfamily].filter(Boolean).join(' ') || 'Unnamed font'}
+                    </h2>
+                    <p className="text-3xl break-words text-ink" style={{ fontFamily: face }} aria-hidden="true">
+                        Sphinx of black quartz, judge my vow 0123456789
+                    </p>
+                    <p className="break-all text-gray-600">
+                        {source.file.name}, {total.toLocaleString('en-US')} characters, {size(source.file.size)}
+                    </p>
+                </div>
+
+                {output && (
+                    <section className="space-y-4 border-t border-dashed border-gray-300 pt-5">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <p role="status" className="text-ink">
+                                {size(source.file.size)} became <strong>{size(output.blob.size)}</strong>,{' '}
+                                {output.characters.length.toLocaleString('en-US')} characters kept
+                            </p>
+                            <button
+                                type="button"
+                                className="btn-primary"
+                                onClick={() => void downloadAll([output], output.name)}
+                            >
+                                <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
+                                Download {output.name}
+                            </button>
+                        </div>
+                        <div
+                            className="flex max-h-96 flex-wrap overflow-auto text-ink"
+                            style={{ fontFamily: output.family }}
+                            tabIndex={0}
+                            role="region"
+                            aria-label="Glyph preview"
+                        >
+                            {output.characters
+                                .filter((code) => code > 32 && !/\p{C}|\p{Z}/u.test(String.fromCodePoint(code)))
+                                .slice(0, PREVIEW_LIMIT)
+                                .map((code) => (
+                                    <span
+                                        key={code}
+                                        title={`U+${code.toString(16).toUpperCase().padStart(4, '0')}`}
+                                        className="flex size-11 items-center justify-center text-2xl"
+                                    >
+                                        {String.fromCodePoint(code)}
+                                    </span>
+                                ))}
+                        </div>
+                        {output.characters.length > PREVIEW_LIMIT && (
+                            <p className="text-gray-600">The preview shows the first {PREVIEW_LIMIT} characters.</p>
+                        )}
+                    </section>
+                )}
+
+                <section className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                    <h2 className="text-xl font-semibold text-ink">What the font says about itself</h2>
+                    {rights.warnings.length > 0 && (
+                        <ul className="space-y-1 text-error-600">
+                            {rights.warnings.map((warning) => (
+                                <li key={warning} className="flex gap-2">
+                                    <Warning className="mt-1 size-4 shrink-0" weight="bold" aria-hidden="true" />
+                                    {warning}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    <dl className="divide-y divide-dashed divide-gray-300 break-words">
+                        {[
+                            ['Embedding (fsType)', rights.label],
+                            ['Copyright', names.copyright],
+                            ['Trademark', names.trademark],
+                            ['Licence', names.licence],
+                            ['Licence address', names.licenceUrl],
+                        ].map(([term, value]) => (
+                            <div key={term} className="py-2">
+                                <dt className="text-gray-600">{term}</dt>
+                                <dd className="max-h-40 overflow-auto whitespace-pre-line text-ink">
+                                    {value ?? 'Not stated in the font'}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                    <p className="text-gray-600">
+                        The font’s licence decides what you may do with it. Check it before you publish a changed copy.
+                    </p>
+                </section>
+
+                <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
+                    <AddFiles dropzone={dropzone} label="Choose another font" disabled={!ready} inputId="font-file" />
+                    <DriveLinkImport disabled={!ready} onFile={(file) => void open(file)} />
+                </div>
             </div>
 
-            {error && (
-                <p role="alert" className="panel p-4 text-sm font-medium text-error-600">
-                    {error}
-                </p>
-            )}
-
-            {source && names && rights && (
-                <div className="grid items-start gap-5 lg:grid-cols-2">
-                    <div className="panel space-y-3 p-5">
-                        <h2 className="text-lg font-semibold text-ink">
-                            {[names.family, names.subfamily].filter(Boolean).join(' ') || 'Unnamed font'}
-                        </h2>
-                        <p className="text-sm text-gray-600">
-                            {total.toLocaleString('en-US')} characters · {size(source.file.size)}
-                        </p>
-                        {rights.warnings.length > 0 && (
-                            <ul className="border-error-600 text-error-600 space-y-1 rounded-lg border p-3 text-sm">
-                                {rights.warnings.map((warning) => (
-                                    <li key={warning} className="flex gap-2">
-                                        <Warning className="mt-0.5 size-4 shrink-0" weight="bold" aria-hidden="true" />
-                                        {warning}
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                        <dl className="space-y-2 text-sm break-words">
-                            {[
-                                ['Embedding (fsType)', rights.label],
-                                ['Copyright', names.copyright],
-                                ['Trademark', names.trademark],
-                                ['Licence', names.licence],
-                                ['Licence address', names.licenceUrl],
-                            ].map(([term, value]) => (
-                                <div key={term}>
-                                    <dt className="text-gray-600">{term}</dt>
-                                    <dd className="max-h-40 overflow-auto whitespace-pre-line text-ink">
-                                        {value ?? 'Not stated in the font'}
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
-                        <p className="text-xs text-gray-600">
-                            The font’s licence decides what you may do with it. Check it before you publish a changed
-                            copy.
-                        </p>
-                    </div>
-
-                    <form
-                        className="panel space-y-4 p-5"
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            void convert();
-                        }}
+            <form
+                className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8"
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    void convert();
+                }}
+            >
+                <label className="block space-y-1.5 font-semibold text-ink">
+                    Characters to keep
+                    <select
+                        className="field h-12 w-full px-4 font-normal"
+                        value={preset}
+                        onChange={(event) => change(setPreset, event.target.value as Preset)}
                     >
-                        <label className="block space-y-1.5 text-sm font-semibold text-ink">
-                            Characters to keep
-                            <select
-                                className="field h-12 w-full px-4 font-normal"
-                                value={preset}
-                                onChange={(event) => change(setPreset, event.target.value as Preset)}
-                            >
-                                {PRESETS.map((item) => (
-                                    <option key={item.value} value={item.value}>
-                                        {item.label}
-                                    </option>
-                                ))}
-                            </select>
+                        {PRESETS.map((item) => (
+                            <option key={item.value} value={item.value}>
+                                {item.label}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                {preset === 'custom' && (
+                    <>
+                        <label className="block space-y-1.5 font-semibold text-ink">
+                            Text
+                            <textarea
+                                className="field h-24 w-full p-3 font-normal"
+                                value={text}
+                                onChange={(event) => change(setText, event.target.value)}
+                            />
                         </label>
-                        {preset === 'custom' && (
-                            <>
-                                <label className="block space-y-1.5 text-sm font-semibold text-ink">
-                                    Text
-                                    <textarea
-                                        className="field h-24 w-full p-3 font-normal"
-                                        value={text}
-                                        onChange={(event) => change(setText, event.target.value)}
-                                    />
-                                </label>
-                                <label className="block space-y-1.5 text-sm font-semibold text-ink">
-                                    Unicode ranges
-                                    <input
-                                        className="field h-12 w-full px-4 font-mono font-normal"
-                                        placeholder="U+0030-0039, U+20AC"
-                                        value={ranges}
-                                        onChange={(event) => change(setRanges, event.target.value)}
-                                    />
-                                </label>
-                            </>
-                        )}
-                        <label className="block space-y-1.5 text-sm font-semibold text-ink">
-                            Save as
-                            <select
-                                className="field h-12 w-full px-4 font-normal"
-                                value={format}
-                                onChange={(event) => change(setFormat, event.target.value as Format)}
-                            >
-                                <option value="woff2">WOFF2 (smallest, for the web)</option>
-                                <option value="woff">WOFF</option>
-                                <option value="sfnt">TTF or OTF (outlines unchanged)</option>
-                            </select>
+                        <label className="block space-y-1.5 font-semibold text-ink">
+                            Unicode ranges
+                            <input
+                                className="field h-12 w-full px-4 font-mono font-normal"
+                                placeholder="U+0030-0039, U+20AC"
+                                value={ranges}
+                                onChange={(event) => change(setRanges, event.target.value)}
+                            />
                         </label>
-                        <button type="submit" className="btn-primary" disabled={busy || !ready}>
-                            {busy ? 'Working…' : 'Create font'}
-                        </button>
-                    </form>
-                </div>
-            )}
-
-            {source && output && (
-                <div className="panel space-y-4 p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p role="status" className="text-sm text-ink">
-                            {size(source.file.size)} → <strong>{size(output.blob.size)}</strong> ·{' '}
-                            {output.characters.length.toLocaleString('en-US')} characters
-                        </p>
-                        <button
-                            type="button"
-                            className="btn-primary text-sm"
-                            onClick={() => void downloadAll([output], output.name)}
-                        >
-                            <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
-                            Download {output.name}
-                        </button>
-                    </div>
-                    <div
-                        className="flex max-h-96 flex-wrap gap-1 overflow-auto"
-                        style={{ fontFamily: output.family }}
-                        tabIndex={0}
-                        role="region"
-                        aria-label="Glyph preview"
-                    >
-                        {output.characters
-                            .filter((code) => code > 32 && !/\p{C}|\p{Z}/u.test(String.fromCodePoint(code)))
-                            .slice(0, PREVIEW_LIMIT)
-                            .map((code) => (
-                                <span
-                                    key={code}
-                                    title={`U+${code.toString(16).toUpperCase().padStart(4, '0')}`}
-                                    className="flex size-11 items-center justify-center rounded-md border border-gray-200 text-2xl text-ink"
-                                >
-                                    {String.fromCodePoint(code)}
-                                </span>
-                            ))}
-                    </div>
-                    {output.characters.length > PREVIEW_LIMIT && (
-                        <p className="text-xs text-gray-600">The preview shows the first {PREVIEW_LIMIT} characters.</p>
-                    )}
-                </div>
-            )}
+                    </>
+                )}
+                <Choices
+                    legend="Save as"
+                    showLegend
+                    name="font-format"
+                    value={format}
+                    onChange={(value) => change(setFormat, value)}
+                    options={[
+                        { value: 'woff2', label: 'WOFF2 (smallest, for the web)' },
+                        { value: 'woff', label: 'WOFF' },
+                        { value: 'sfnt', label: 'TTF or OTF (outlines unchanged)' },
+                    ]}
+                    className="[&>div]:flex-col"
+                />
+                <DownloadRows ids={['font']} />
+                <button
+                    type="submit"
+                    className={output ? 'btn-secondary w-full' : 'btn-primary min-h-12 w-full'}
+                    disabled={busy || !ready}
+                >
+                    {busy ? 'Working…' : 'Create font'}
+                </button>
+                {problem}
+            </form>
         </div>
     );
 }

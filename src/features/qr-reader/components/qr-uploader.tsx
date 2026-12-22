@@ -1,6 +1,5 @@
 'use client';
 
-import { DriveLinkImport } from '@/components/shared';
 import { Camera } from '@phosphor-icons/react/dist/ssr';
 import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { QrReaderScene } from './qr-reader-scene';
@@ -35,9 +34,8 @@ export function QrUploader({ onUpload, compact = false, onCamera }: QrUploaderPr
 
     return compact ? (
         <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
-            <AddFiles dropzone={dropzone} label="Add more images" />
+            <AddFiles dropzone={dropzone} label="Add more images" drive={{ onFiles: onUpload }} />
             {camera}
-            <DriveLinkImport onFile={(file) => onUpload([file])} />
         </div>
     ) : (
         <StartSheet

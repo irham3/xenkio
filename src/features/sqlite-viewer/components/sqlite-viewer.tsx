@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { DownloadSimple, Table } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { Fold } from '@/components/shared/fold';
+import { ErrorSlip } from '@/components/tools/spread';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { downloadAll } from '@/lib/batch-download';
@@ -104,22 +106,10 @@ export function SqliteViewer() {
     });
     const entity = entities.find((item) => item.name === selected);
 
-    return (
-        <div className="w-full space-y-5">
-            <div className="panel p-4 sm:p-5">
+    if (!file) {
+        return (
+            <div className="w-full space-y-5">
                 <DownloadRows ids={['sqlite']} />
-            </div>
-            {file ? (
-                <div className="flex flex-wrap items-center gap-3">
-                    <p className="font-semibold break-all text-ink">{file.name}</p>
-                    <AddFiles
-                        dropzone={dropzone}
-                        label="Open another database"
-                        disabled={!ready}
-                        inputId="sqlite-file"
-                    />
-                </div>
-            ) : (
                 <StartSheet
                     dropzone={dropzone}
                     title={ready ? 'Drop a SQLite database here' : 'Download the engine first'}
@@ -132,170 +122,174 @@ export function SqliteViewer() {
                     onFiles={([source]) => source && open(source)}
                     scene={<SqliteScene />}
                 />
-            )}
+            </div>
+        );
+    }
 
-            {error && (
-                <p role="alert" className="panel p-4 text-sm font-medium text-error-600">
-                    {error}
-                </p>
-            )}
+    return (
+        <div className="w-full space-y-6">
+            <DownloadRows ids={['sqlite']} />
+            <p className="text-xl font-semibold break-all text-ink">{file.name}</p>
+            {error && <ErrorSlip>{error}</ErrorSlip>}
 
-            {file && (
-                <div className="grid items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
-                    <nav aria-label="Tables and views" className="panel max-h-[32rem] space-y-1 overflow-auto p-3">
-                        {entities.length === 0 && (
-                            <p className="p-2 text-sm text-gray-600">{busy ? 'Opening…' : 'No tables'}</p>
-                        )}
-                        {entities.map((item) => (
-                            <button
-                                key={item.name}
-                                type="button"
-                                aria-current={item.name === selected}
-                                disabled={busy}
-                                className={cn(
-                                    'flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm',
-                                    item.name === selected ? 'bg-primary-50 text-primary-700' : 'text-ink',
-                                )}
-                                onClick={() => {
-                                    const query = `SELECT * FROM ${quote(item.name)}`;
-                                    setSelected(item.name);
-                                    setSql(query);
-                                    run(query);
-                                }}
-                            >
-                                <Table className="size-4 shrink-0" weight="bold" aria-hidden="true" />
-                                <span className="truncate">{item.name}</span>
-                                {item.type === 'view' && <span className="ml-auto text-xs text-gray-600">view</span>}
-                            </button>
-                        ))}
-                    </nav>
-
-                    <div className="min-w-0 space-y-4">
-                        {entity?.sql && (
-                            <details className="panel p-4">
-                                <summary className="cursor-pointer text-sm font-semibold text-ink">
-                                    Schema of {entity.name}
-                                </summary>
-                                <pre className="mt-3 overflow-auto font-mono text-xs text-gray-700">{entity.sql}</pre>
-                            </details>
-                        )}
-                        <form
-                            className="panel space-y-3 p-4"
-                            onSubmit={(event) => {
-                                event.preventDefault();
-                                run(sql);
-                            }}
-                        >
-                            <label htmlFor="sqlite-query" className="block text-sm font-semibold text-ink">
-                                Read-only query
-                            </label>
-                            <textarea
-                                id="sqlite-query"
-                                className="field h-28 w-full p-3 font-mono text-sm"
-                                spellCheck={false}
-                                value={sql}
-                                onChange={(event) => setSql(event.target.value)}
-                                onKeyDown={(event) => {
-                                    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-                                        event.preventDefault();
-                                        event.currentTarget.form?.requestSubmit();
-                                    }
-                                }}
-                            />
-                            <div className="flex flex-wrap items-center gap-3">
-                                <button type="submit" className="btn-primary text-sm" disabled={busy || !sql.trim()}>
-                                    Run
-                                </button>
-                                {busy && (
-                                    <button type="button" className="btn-secondary text-sm" onClick={stop}>
-                                        Stop
+            <div className="grid items-start gap-8 min-[54rem]:grid-cols-[16rem_minmax(0,1fr)]">
+                <div className="min-w-0 space-y-4">
+                    <nav aria-label="Tables and views" className="max-h-[32rem] overflow-auto">
+                        {entities.length === 0 && <p className="text-gray-600">{busy ? 'Opening…' : 'No tables'}</p>}
+                        <ul className="divide-y divide-dashed divide-gray-300">
+                            {entities.map((item) => (
+                                <li key={item.name}>
+                                    <button
+                                        type="button"
+                                        aria-current={item.name === selected}
+                                        disabled={busy}
+                                        className={cn(
+                                            'flex min-h-11 w-full items-center gap-2 text-left text-ink',
+                                            item.name === selected && 'font-semibold',
+                                        )}
+                                        onClick={() => {
+                                            const query = `SELECT * FROM ${quote(item.name)}`;
+                                            setSelected(item.name);
+                                            setSql(query);
+                                            run(query);
+                                        }}
+                                    >
+                                        <span className="truncate">{item.name}</span>
+                                        {item.type === 'view' && (
+                                            <span className="ml-auto font-normal text-gray-600">view</span>
+                                        )}
                                     </button>
-                                )}
-                                <span className="text-xs text-gray-600">
-                                    Ctrl or ⌘ + Enter runs it. Only the first statement runs.
-                                </span>
-                            </div>
-                        </form>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
+                    <AddFiles
+                        dropzone={dropzone}
+                        label="Choose another database"
+                        disabled={!ready}
+                        inputId="sqlite-file"
+                    />
+                </div>
 
-                        {result && (
-                            <div className="panel space-y-3 p-4">
-                                <div
-                                    className="max-h-[32rem] overflow-auto"
-                                    tabIndex={0}
-                                    role="region"
-                                    aria-label="Query result"
-                                >
-                                    <table className="w-full text-left text-sm">
-                                        <thead className="sticky top-0 bg-surface">
-                                            <tr>
-                                                {result.columns.map((column, i) => (
-                                                    <th
-                                                        key={i}
-                                                        scope="col"
-                                                        className="px-3 py-2 font-semibold text-ink"
+                <div className="min-w-0 space-y-6">
+                    {result && (
+                        <div className="space-y-3">
+                            <div
+                                className="max-h-[32rem] overflow-auto bg-surface shadow-soft"
+                                tabIndex={0}
+                                role="region"
+                                aria-label="Query result"
+                            >
+                                <table className="w-full text-left text-[0.9375rem]">
+                                    <thead className="sticky top-0 bg-surface">
+                                        <tr>
+                                            {result.columns.map((column, i) => (
+                                                <th key={i} scope="col" className="px-3 py-2 font-semibold text-ink">
+                                                    {column}
+                                                </th>
+                                            ))}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {result.rows.map((row, i) => (
+                                            <tr key={i} className="border-t border-dashed border-gray-300">
+                                                {row.map((value, j) => (
+                                                    <td
+                                                        key={j}
+                                                        title={value ?? 'NULL'}
+                                                        className={cn(
+                                                            'max-w-80 truncate px-3 py-2',
+                                                            value === null ? 'text-gray-600 italic' : 'text-ink',
+                                                        )}
                                                     >
-                                                        {column}
-                                                    </th>
+                                                        {value ?? 'NULL'}
+                                                    </td>
                                                 ))}
                                             </tr>
-                                        </thead>
-                                        <tbody>
-                                            {result.rows.map((row, i) => (
-                                                <tr key={i} className="border-t border-gray-100">
-                                                    {row.map((value, j) => (
-                                                        <td
-                                                            key={j}
-                                                            title={value ?? 'NULL'}
-                                                            className={cn(
-                                                                'max-w-80 truncate px-3 py-1.5',
-                                                                value === null ? 'text-gray-600 italic' : 'text-ink',
-                                                            )}
-                                                        >
-                                                            {value ?? 'NULL'}
-                                                        </td>
-                                                    ))}
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <p role="status" className="mr-auto text-sm text-gray-600">
-                                        {result.rows.length
-                                            ? `Rows ${result.offset + 1} to ${result.offset + result.rows.length}`
-                                            : 'No rows'}
-                                    </p>
-                                    <button
-                                        type="button"
-                                        className="btn-secondary text-sm"
-                                        disabled={busy || result.offset === 0}
-                                        onClick={() => run(result.sql, result.offset - PAGE_SIZE)}
-                                    >
-                                        Previous
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="btn-secondary text-sm"
-                                        disabled={busy || !result.more}
-                                        onClick={() => run(result.sql, result.offset + PAGE_SIZE)}
-                                    >
-                                        Next
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="btn-secondary text-sm"
-                                        disabled={busy}
-                                        onClick={() => exportCsv(result.sql)}
-                                    >
-                                        <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
-                                        Export all as CSV
-                                    </button>
-                                </div>
+                                        ))}
+                                    </tbody>
+                                </table>
                             </div>
-                        )}
-                    </div>
+                            <div className="flex flex-wrap items-center gap-3">
+                                <p role="status" className="mr-auto text-gray-600">
+                                    {result.rows.length
+                                        ? `Rows ${result.offset + 1} to ${result.offset + result.rows.length}`
+                                        : 'No rows'}
+                                </p>
+                                <button
+                                    type="button"
+                                    className="btn-secondary"
+                                    disabled={busy || result.offset === 0}
+                                    onClick={() => run(result.sql, result.offset - PAGE_SIZE)}
+                                >
+                                    Previous
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn-secondary"
+                                    disabled={busy || !result.more}
+                                    onClick={() => run(result.sql, result.offset + PAGE_SIZE)}
+                                >
+                                    Next
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn-secondary"
+                                    disabled={busy}
+                                    onClick={() => exportCsv(result.sql)}
+                                >
+                                    <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
+                                    Export all as CSV
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    <form
+                        className="space-y-3"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            run(sql);
+                        }}
+                    >
+                        <label htmlFor="sqlite-query" className="block text-xl font-semibold text-ink">
+                            Read-only query
+                        </label>
+                        <textarea
+                            id="sqlite-query"
+                            className="field h-28 w-full p-3 font-mono text-[0.9375rem]"
+                            spellCheck={false}
+                            value={sql}
+                            onChange={(event) => setSql(event.target.value)}
+                            onKeyDown={(event) => {
+                                if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+                                    event.preventDefault();
+                                    event.currentTarget.form?.requestSubmit();
+                                }
+                            }}
+                        />
+                        <div className="flex flex-wrap items-center gap-3">
+                            <button type="submit" className="btn-primary" disabled={busy || !sql.trim()}>
+                                Run
+                            </button>
+                            {busy && (
+                                <button type="button" className="btn-secondary" onClick={stop}>
+                                    Stop
+                                </button>
+                            )}
+                            <span className="text-gray-600">
+                                Ctrl or ⌘ + Enter runs it. Only the first statement runs.
+                            </span>
+                        </div>
+                    </form>
+
+                    {entity?.sql && (
+                        <Fold key={entity.name} label={`Schema of ${entity.name}`}>
+                            <pre className="overflow-auto pb-3 font-mono text-sm text-gray-700">{entity.sql}</pre>
+                        </Fold>
+                    )}
                 </div>
-            )}
+            </div>
         </div>
     );
 }

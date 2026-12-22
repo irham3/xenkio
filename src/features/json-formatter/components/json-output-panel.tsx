@@ -1,163 +1,98 @@
 'use client';
 
-import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { JsonGraphView } from './json-graph-view';
-import { jsonToTypeScript } from '../lib/json-utils';
-import { parseJson } from '../lib/json-parse';
-import { HIGHLIGHT_LIMIT } from '../constants';
 import { useMemo } from 'react';
-import { CopyButton, EmptyState } from '@/components/shared';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { CopyButton } from '@/components/shared';
 import { JsonHighlighter } from '@/components/shared/json-highlighter';
+import { ErrorSlip, Example, Leaf } from '@/components/tools/spread';
+import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
+import { HIGHLIGHT_LIMIT } from '../constants';
+import { parseJson } from '../lib/json-parse';
+import { jsonToTypeScript } from '../lib/json-utils';
+import type { JsonFormatterResult, JsonFormatterStats, JsonView } from '../types';
+import { JsonGraphView } from './json-graph-view';
 
 interface JsonOutputPanelProps {
-    options: { json: string };
-    result: { formatted: string; isValid: boolean; executionTime?: number } | null;
-    stats: { originalSize: number; formattedSize: number } | null;
-    isFormatting: boolean;
-    activeTab: 'format' | 'minify' | 'graph' | 'typescript';
+    json: string;
+    view: JsonView;
+    result: JsonFormatterResult | null;
+    stats: JsonFormatterStats | null;
+    error: string | null;
     onDownload: () => void;
+    onTry: (json: string) => void;
 }
 
-export function JsonOutputPanel({ options, result, stats, isFormatting, activeTab, onDownload }: JsonOutputPanelProps) {
+const TITLES: Record<JsonView, string> = {
+    format: 'Readable',
+    minify: 'One line',
+    graph: 'Tree',
+    typescript: 'TypeScript types',
+};
+
+const EXAMPLE = '{"order":1042,"paid":true}';
+
+export function JsonOutputPanel({ json, view, result, stats, error, onDownload, onTry }: JsonOutputPanelProps) {
+    const filled = json.trim() !== '';
+
     const tree = useMemo(() => {
-        if (activeTab !== 'graph' || !options.json.trim()) return null;
+        if (view !== 'graph' || !filled) return null;
         try {
-            return parseJson(options.json);
+            return parseJson(json);
         } catch {
             return null;
         }
-    }, [activeTab, options.json]);
+    }, [view, filled, json]);
 
     const typeScript = useMemo(
-        () => (activeTab === 'typescript' && options.json.trim() ? jsonToTypeScript(options.json) : ''),
-        [activeTab, options.json],
+        () => (view === 'typescript' && filled ? jsonToTypeScript(json) : ''),
+        [view, filled, json],
     );
 
+    const formatted = filled && result?.isValid ? result.formatted : '';
+    const isText = view === 'format' || view === 'minify';
+
     return (
-        <div className="p-6 bg-gray-50/30 flex flex-col">
-            <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-                    Output
-                    {stats && options.json.trim() && (
-                        <span className="text-xs bg-primary-100 text-primary-700 px-2 py-0.5 rounded-full font-semibold">
-                            {(stats.formattedSize / 1024).toFixed(2)} KB
-                        </span>
-                    )}
-                </h3>
-                <div className="flex items-center gap-2">
-                    {result?.executionTime !== undefined && result.isValid && result.formatted && (
-                        <span className="text-xs font-semibold text-gray-400 tabular-nums">
-                            {result.executionTime.toFixed(2)}ms
-                        </span>
-                    )}
-                </div>
-            </div>
-
-            <div className="flex-1 relative min-h-[400px]">
-                <div
-                    className={cn(
-                        'w-full h-full p-4 rounded-xl border font-mono text-[13px] leading-relaxed overflow-auto transition duration-300',
-                        result?.isValid && result?.formatted
-                            ? 'bg-surface border-gray-200 text-ink'
-                            : 'bg-gray-100/50 border-dashed border-gray-300 text-gray-400 flex flex-col items-center justify-center gap-4',
-                    )}
-                >
-                    {isFormatting ? (
-                        <div className="flex flex-col items-center justify-center h-full gap-3">
-                            <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-primary" />
-                        </div>
-                    ) : result?.isValid && result?.formatted ? (
-                        <div className="w-full whitespace-pre-wrap break-all">
-                            {result.formatted.length <= HIGHLIGHT_LIMIT ? (
-                                <JsonHighlighter json={result.formatted} />
-                            ) : (
-                                result.formatted
-                            )}
-                        </div>
+        <Leaf
+            title={TITLES[view]}
+            actions={
+                error ? null : view === 'typescript' ? (
+                    typeScript && <CopyButton value={typeScript} variant="default" />
+                ) : isText && formatted ? (
+                    <>
+                        <button type="button" onClick={onDownload} className="link-action">
+                            <DownloadSimple aria-hidden="true" weight="bold" className="size-4" />
+                            Download
+                        </button>
+                        <CopyButton value={formatted} variant="default" />
+                    </>
+                ) : null
+            }
+            foot={
+                isText && formatted && stats
+                    ? `Valid. ${formatSize(stats.originalSize)} became ${formatSize(stats.formattedSize)}`
+                    : null
+            }
+        >
+            {!filled ? (
+                <Example from={EXAMPLE} to={'{\n  "order": 1042,\n  "paid": true\n}'} onTry={() => onTry(EXAMPLE)} />
+            ) : error ? (
+                <>
+                    <ErrorSlip>{error}</ErrorSlip>
+                    <p className="text-gray-600">Fix that spot and the output comes back</p>
+                </>
+            ) : view === 'graph' ? (
+                <div className="h-[28rem] overflow-hidden">{tree !== null && <JsonGraphView data={tree} />}</div>
+            ) : (
+                <pre tabIndex={0} aria-label="Output" className="ruled max-h-[24rem] break-all whitespace-pre-wrap">
+                    {view === 'typescript' ? (
+                        typeScript
+                    ) : formatted.length <= HIGHLIGHT_LIMIT ? (
+                        <JsonHighlighter json={formatted} />
                     ) : (
-                        <EmptyState className="font-sans">Output appears here</EmptyState>
+                        formatted
                     )}
-                </div>
-
-                {activeTab === 'graph' && (
-                    <div className="absolute inset-0 bg-surface z-20 overflow-hidden rounded-xl border border-gray-200">
-                        {tree ? (
-                            <JsonGraphView data={tree} />
-                        ) : (
-                            <EmptyState className="h-full">Enter valid JSON to see the tree view</EmptyState>
-                        )}
-                    </div>
-                )}
-
-                {activeTab === 'typescript' && (
-                    <div className="absolute inset-0 bg-surface z-20 flex flex-col rounded-xl border border-gray-200">
-                        <div className="p-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
-                            <span className="text-xs font-semibold text-gray-500 ">
-                                Generated TypeScript interfaces
-                            </span>
-                            <CopyButton
-                                value={typeScript}
-                                size="sm"
-                                variant="ghost"
-                                className="h-11 px-3 text-xs font-semibold text-primary-600 hover:text-primary-700 hover:bg-primary-50"
-                                label="Copy code"
-                            />
-                        </div>
-                        <pre className="flex-1 overflow-auto p-4 font-mono text-[13px] leading-relaxed text-primary-800 bg-surface select-all">
-                            <code>{typeScript}</code>
-                        </pre>
-                    </div>
-                )}
-
-                {result?.isValid && result?.formatted && activeTab !== 'graph' && activeTab !== 'typescript' && (
-                    <div className="absolute top-3 right-3 flex gap-2">
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={onDownload}
-                            className="h-9 bg-surface/90 border-gray-200 font-semibold hover:bg-surface cursor-pointer"
-                        >
-                            <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
-                            Save
-                        </Button>
-                        <CopyButton
-                            value={result.formatted}
-                            size="sm"
-                            className="h-9 font-semibold px-4 transition"
-                            variant="default"
-                        />
-                    </div>
-                )}
-            </div>
-
-            {stats && options.json.trim() && result?.isValid && (
-                <div className="panel mt-6 p-4 grid grid-cols-3 gap-4">
-                    <div className="text-center">
-                        <p className="text-xs text-gray-400 font-semibold mb-1">Original size</p>
-                        <p className="text-sm font-semibold text-ink">{stats.originalSize.toLocaleString()} bytes</p>
-                    </div>
-                    <div className="text-center border-x border-gray-100">
-                        <p className="text-xs text-gray-400 font-semibold mb-1">New size</p>
-                        <p className="text-sm font-semibold text-gray-700">
-                            {stats.formattedSize.toLocaleString()} bytes
-                        </p>
-                    </div>
-                    <div className="text-center">
-                        <p className="text-xs text-gray-400 font-semibold mb-1">Diff</p>
-                        <p
-                            className={cn(
-                                'text-sm font-semibold',
-                                stats.formattedSize > stats.originalSize ? 'text-amber-600' : 'text-success-600',
-                            )}
-                        >
-                            {stats.formattedSize > stats.originalSize ? '+' : ''}
-                            {((stats.formattedSize / stats.originalSize - 1) * 100).toFixed(1)}%
-                        </p>
-                    </div>
-                </div>
+                </pre>
             )}
-        </div>
+        </Leaf>
     );
 }

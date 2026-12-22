@@ -197,6 +197,10 @@ export const idsOf = (tool: ToolDownloads) => [...new Set(tool.needs.flatMap((ne
 /** Slugs of the tools that use one download. */
 export const toolsUsing = (id: string) => ALL.filter((tool) => idsOf(tool).includes(id)).map((tool) => tool.slug);
 
+/** Whether a tool does nothing useful until something is downloaded. */
+export const needsDownload = (tool: ToolDownloads) =>
+    tool.needs.some(({ role }) => !(NEEDS[role] as NeedRule).optional);
+
 export type ToolReadiness =
     | { state: 'checking' | 'downloading' | 'ready' | 'unavailable' }
     /** `from` is set when the person picks one of several sizes. */

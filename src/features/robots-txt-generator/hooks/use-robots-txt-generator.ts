@@ -85,10 +85,6 @@ export function useRobotsTxtGenerator() {
         }));
     }, []);
 
-    const resetConfig = useCallback(() => {
-        setConfig(getDefaultConfig());
-    }, []);
-
     const downloadFile = useCallback(() => {
         const blob = new Blob([output], { type: 'text/plain' });
         const url = URL.createObjectURL(blob);
@@ -112,7 +108,6 @@ export function useRobotsTxtGenerator() {
         updateSitemap,
         removeSitemap,
         applyPreset,
-        resetConfig,
         downloadFile,
     };
 }

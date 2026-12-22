@@ -67,11 +67,6 @@ export function useSitemapGenerator() {
         }));
     }, []);
 
-    const resetConfig = useCallback(() => {
-        setConfig(getDefaultConfig());
-        setBulkPaths('');
-    }, []);
-
     const downloadFile = useCallback(() => {
         const blob = new Blob([output], { type: 'application/xml' });
         const url = URL.createObjectURL(blob);
@@ -97,7 +92,6 @@ export function useSitemapGenerator() {
         updateUrl,
         importPaths,
         applyPreset,
-        resetConfig,
         downloadFile,
     };
 }

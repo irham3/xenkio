@@ -162,6 +162,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 - [@phosphor-icons/react](https://www.npmjs.com/package/@phosphor-icons/react): MIT
 - [@radix-ui/react-checkbox](https://www.npmjs.com/package/@radix-ui/react-checkbox): MIT
 - [@radix-ui/react-dialog](https://www.npmjs.com/package/@radix-ui/react-dialog): MIT
+- [@radix-ui/react-dropdown-menu](https://www.npmjs.com/package/@radix-ui/react-dropdown-menu): MIT
 - [@radix-ui/react-hover-card](https://www.npmjs.com/package/@radix-ui/react-hover-card): MIT
 - [@radix-ui/react-label](https://www.npmjs.com/package/@radix-ui/react-label): MIT
 - [@radix-ui/react-select](https://www.npmjs.com/package/@radix-ui/react-select): MIT

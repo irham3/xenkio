@@ -12,7 +12,7 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import { ArrowClockwise, ArrowDown, ArrowUp, Copy, Trash } from '@phosphor-icons/react/dist/ssr';
 import { PageCanvas, type LoadedPdf, type PageInfo } from '@/features/sign-pdf/placement';
-import { Button } from '@/components/ui/button';
+import { ItemMenu } from '@/components/tools/item-menu';
 import { cn } from '@/lib/utils';
 import type { PageRef } from '../types';
 
@@ -49,6 +49,7 @@ function SortablePage({ id, scrollTarget, scrollRef, children }: SortablePagePro
                 if (scrollTarget) scrollRef.current = node;
             }}
             style={{ transform: CSS.Transform.toString(transform), transition }}
+            data-dragging={isDragging || undefined}
             className={cn('relative flex flex-col items-center gap-1', isDragging && 'z-10 opacity-80')}
         >
             {children(listeners)}
@@ -100,33 +101,11 @@ export function PageStrip({
                     {refs.map((ref, position) => {
                         const active = ref.key === currentKey;
                         const info = pages[ref.key];
-                        const act = (
-                            label: string,
-                            run: () => void,
-                            icon: typeof Trash,
-                            disabled = false,
-                            danger = false,
-                        ) => {
-                            const Icon = icon;
-                            return (
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className={cn('size-7', danger && 'hover:bg-error-50 hover:text-error-600')}
-                                    aria-label={`${label} (page ${position + 1})`}
-                                    title={label}
-                                    disabled={disabled}
-                                    onClick={run}
-                                >
-                                    <Icon className="size-3.5" weight="bold" />
-                                </Button>
-                            );
-                        };
                         return (
                             <SortablePage key={ref.key} id={ref.key} scrollTarget={active} scrollRef={current}>
                                 {(handle) => (
                                     <>
-                                        <div className="group relative w-full">
+                                        <div className="relative w-full">
                                             <button
                                                 type="button"
                                                 aria-current={active ? 'page' : undefined}
@@ -135,7 +114,7 @@ export function PageStrip({
                                                 onClick={() => onGo(ref.key)}
                                                 {...handle}
                                                 className={cn(
-                                                    'block w-full cursor-grab overflow-hidden rounded-lg border-2 bg-surface active:cursor-grabbing',
+                                                    'block w-full cursor-grab overflow-hidden rounded-lg border-2 bg-surface',
                                                     active ? 'border-primary' : 'border-gray-200 hover:border-gray-400',
                                                 )}
                                             >
@@ -153,30 +132,41 @@ export function PageStrip({
                                                     )}
                                                 </span>
                                             </button>
-                                            <div
-                                                className={cn(
-                                                    'absolute inset-x-1 bottom-1 flex flex-wrap justify-center rounded-md border border-gray-200 bg-surface/95 p-0.5 shadow-soft',
-                                                    'opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100',
-                                                    active && '[@media(hover:none)]:opacity-100',
-                                                )}
-                                            >
-                                                {act('Rotate', () => onRotate(ref.key), ArrowClockwise)}
-                                                {act('Duplicate page', () => onDuplicate(ref.key), Copy)}
-                                                {act('Move up', () => onMove(position, -1), ArrowUp, position === 0)}
-                                                {act(
-                                                    'Move down',
-                                                    () => onMove(position, 1),
-                                                    ArrowDown,
-                                                    position === refs.length - 1,
-                                                )}
-                                                {act(
-                                                    'Delete page',
-                                                    () => onRemove(ref.key),
-                                                    Trash,
-                                                    refs.length === 1,
-                                                    true,
-                                                )}
-                                            </div>
+                                            <ItemMenu
+                                                item={`page ${position + 1}`}
+                                                className="top-1.5 right-1.5"
+                                                actions={[
+                                                    {
+                                                        label: 'Rotate',
+                                                        icon: ArrowClockwise,
+                                                        onSelect: () => onRotate(ref.key),
+                                                    },
+                                                    {
+                                                        label: 'Duplicate page',
+                                                        icon: Copy,
+                                                        onSelect: () => onDuplicate(ref.key),
+                                                    },
+                                                    {
+                                                        label: 'Move up',
+                                                        icon: ArrowUp,
+                                                        onSelect: () => onMove(position, -1),
+                                                        disabled: position === 0,
+                                                    },
+                                                    {
+                                                        label: 'Move down',
+                                                        icon: ArrowDown,
+                                                        onSelect: () => onMove(position, 1),
+                                                        disabled: position === refs.length - 1,
+                                                    },
+                                                    {
+                                                        label: 'Delete page',
+                                                        icon: Trash,
+                                                        onSelect: () => onRemove(ref.key),
+                                                        disabled: refs.length === 1,
+                                                        danger: true,
+                                                    },
+                                                ]}
+                                            />
                                         </div>
                                         <span
                                             className={cn(

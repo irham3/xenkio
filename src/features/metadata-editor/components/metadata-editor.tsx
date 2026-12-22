@@ -1,10 +1,6 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { motion } from 'motion/react';
-import { CheckCircle, WarningCircle } from '@phosphor-icons/react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import { BatchList } from '@/components/tools/batch-list';
 import { useBatch } from '@/hooks/use-batch';
 import { downloadAll } from '@/lib/batch-download';
@@ -15,7 +11,9 @@ import { stripJpeg } from '../lib/jpeg';
 import { MetadataScene } from './metadata-scene';
 import { SystemCommands } from './system-commands';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { StartSheet } from '@/components/tools/start-sheet';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { ErrorSlip, NoteSlip } from '@/components/tools/spread';
+import { FirstPage, NameSheet, PicturePrint } from '@/components/tools/first-page';
 import { useDropzone } from '@/lib/file-drop';
 
 type Content =
@@ -113,13 +111,6 @@ export function MetadataEditor() {
         batch.add(files);
     };
 
-    const clear = () => {
-        latestFile.current = null;
-        setLoaded(null);
-        setResult(null);
-        setFilename('');
-    };
-
     const save = async (file: File, make: () => Promise<Uint8Array<ArrayBuffer>>) => {
         setSaving(true);
         setResult(null);
@@ -138,9 +129,10 @@ export function MetadataEditor() {
     };
 
     const dropzone = useDropzone({ onDrop: takeFiles, multiple: true, noClick: true, noKeyboard: true });
-    const { getRootProps, getInputProps, open } = dropzone;
+    const { getRootProps, getInputProps } = dropzone;
+    const adder = useDropzone({ onDrop: takeFiles, multiple: true });
     const start = !loaded && batch.items.length === 0;
-    const shell = 'grid grid-cols-1 items-start gap-6 lg:grid-cols-5';
+    const shell = 'w-full space-y-10';
 
     const content = loaded?.content;
     const initial = content?.kind === 'document' ? toDraft(content.meta) : {};
@@ -157,36 +149,42 @@ export function MetadataEditor() {
             return (await FORMATS[format]()).edit(bytes, changes);
         });
 
+    const feedback =
+        result &&
+        (result.ok ? (
+            <p role="status" className="text-ink">
+                {result.message}
+            </p>
+        ) : (
+            <ErrorSlip>{result.message}</ErrorSlip>
+        ));
+
     return (
         // Before any file the start sheet is the drop area; afterwards the whole tool is.
         <div {...(start ? { className: shell } : getRootProps({ className: shell }))}>
             {!start && <input {...getInputProps()} />}
 
-            <div className={cn('min-w-0 space-y-4', loaded ? 'lg:col-span-3' : 'lg:col-span-5')}>
+            <div className="min-w-0 space-y-5">
                 {batch.items.length > 0 ? (
-                    <div className="space-y-4">
-                        <div className="panel flex flex-wrap items-center justify-between gap-3 p-4">
-                            <p className="text-sm text-gray-600">
-                                Removing all metadata from each file. Your originals are not changed.
-                            </p>
-                            <Button variant="outline" onClick={open}>
-                                Add more files
-                            </Button>
-                        </div>
+                    <>
+                        <p className="text-ink">
+                            Removing all metadata from each file. Your originals are not changed.
+                        </p>
                         <BatchList
                             items={batch.items}
                             renderDone={(item) =>
                                 item.result && (
                                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
-                                        <p className="min-w-0 flex-1 basis-40 text-xs text-gray-600">
+                                        <p className="min-w-0 flex-1 basis-40 text-gray-600">
                                             {item.result.removed === null
                                                 ? 'All metadata removed'
                                                 : item.result.removed.length === 0
                                                   ? 'No metadata found'
                                                   : `Removed ${item.result.removed.join(', ')}`}
                                         </p>
-                                        <Button
-                                            size="sm"
+                                        <button
+                                            type="button"
+                                            className="btn-secondary"
                                             onClick={() =>
                                                 void downloadAll(
                                                     [{ name: item.file.name, blob: item.result!.blob }],
@@ -195,14 +193,13 @@ export function MetadataEditor() {
                                             }
                                         >
                                             Download copy
-                                        </Button>
+                                        </button>
                                     </div>
                                 )
                             }
                             onRemove={batch.remove}
                             onRetry={batch.retry}
                             onCancel={batch.cancelOne}
-                            onClear={batch.clear}
                             onDownloadAll={() =>
                                 void downloadAll(
                                     batch.done.flatMap((item) =>
@@ -212,7 +209,9 @@ export function MetadataEditor() {
                                 )
                             }
                         />
-                    </div>
+                        <AddFiles dropzone={adder} label="Add more files" drive={{ onFiles: takeFiles }} />
+                        {feedback}
+                    </>
                 ) : !loaded ? (
                     <StartSheet
                         dropzone={dropzone}
@@ -224,68 +223,50 @@ export function MetadataEditor() {
                         scene={<MetadataScene />}
                     />
                 ) : (
-                    <>
-                        <div className="panel flex flex-wrap items-center justify-between gap-3 p-4">
-                            <p className="min-w-0 truncate text-sm font-semibold text-ink" title={loaded.file.name}>
-                                {loaded.file.name}
-                            </p>
-                            <div className="flex gap-2">
-                                <Button variant="outline" onClick={open} disabled={saving}>
-                                    Choose another
-                                </Button>
-                                <Button variant="outline" onClick={clear} disabled={saving}>
-                                    Clear
-                                </Button>
-                            </div>
+                    <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+                        <div className="min-w-0 space-y-4">
+                            {content?.kind === 'jpeg' ? (
+                                <PicturePrint file={loaded.file} />
+                            ) : /\.pdf$/i.test(loaded.file.name) ? (
+                                <FirstPage file={loaded.file} className="mx-auto" />
+                            ) : (
+                                <NameSheet name={loaded.file.name} />
+                            )}
                         </div>
 
-                        <motion.div
-                            key={content?.kind}
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            aria-live="polite"
-                        >
-                            {content?.kind === 'reading' && (
-                                <p className="py-16 text-center text-sm text-gray-600">Reading file…</p>
-                            )}
+                        <div className="min-w-0 space-y-5" aria-live="polite">
+                            <h2 className="text-xl font-semibold break-all text-ink">{loaded.file.name}</h2>
 
-                            {content?.kind === 'failed' && (
-                                <p
-                                    role="alert"
-                                    className="flex items-center gap-3 rounded-xl border border-red-200 bg-error-50 p-4 text-sm text-error-600"
-                                >
-                                    <WarningCircle weight="bold" className="h-4 w-4 shrink-0" aria-hidden />
-                                    {content.message}
-                                </p>
-                            )}
+                            {content?.kind === 'reading' && <p className="text-gray-600">Reading file…</p>}
+
+                            {content?.kind === 'failed' && <ErrorSlip>{content.message}</ErrorSlip>}
 
                             {content?.kind === 'other' && (
-                                <p className="panel p-5 text-sm text-gray-600">
+                                <p className="text-ink">
                                     The metadata inside this type of file cannot be edited here. You can still get a
                                     command for its dates and origin.
                                 </p>
                             )}
 
                             {content?.kind === 'jpeg' && (
-                                <div className="panel space-y-4 p-5">
-                                    <h2 className="text-lg font-semibold text-ink">Photo metadata</h2>
+                                <div className="space-y-4">
                                     {content.removed.length === 0 ? (
-                                        <p className="text-sm text-gray-600">
-                                            No EXIF, XMP, IPTC or comment data found.
-                                        </p>
+                                        <p className="text-ink">No EXIF, XMP, IPTC or comment data found.</p>
                                     ) : (
                                         <>
-                                            <p className="text-sm text-gray-600">
+                                            <p className="text-ink">
                                                 Found: {content.removed.join(', ')}. Removing keeps the picture quality,
                                                 its rotation and its colour profile. Extra images such as an HDR gain
                                                 map or a motion photo are removed too.
                                             </p>
-                                            <Button
+                                            <button
+                                                type="button"
+                                                className="btn-primary min-h-12 w-full"
                                                 onClick={() => void save(loaded.file, async () => content.cleaned)}
                                                 disabled={saving}
                                             >
                                                 Remove all metadata
-                                            </Button>
+                                            </button>
                                         </>
                                     )}
                                 </div>
@@ -293,40 +274,29 @@ export function MetadataEditor() {
 
                             {content?.kind === 'document' && (
                                 <form
-                                    className="panel space-y-4 p-5"
+                                    className="space-y-4"
                                     onSubmit={(e) => {
                                         e.preventDefault();
                                         void saveChanges(loaded.file, content);
                                     }}
                                 >
-                                    <h2 className="text-lg font-semibold text-ink">Document metadata</h2>
                                     {content.meta.signed && (
-                                        <p className="flex items-start gap-3 rounded-xl border border-warning-500 p-4 text-sm text-ink">
-                                            <WarningCircle
-                                                weight="bold"
-                                                className="mt-0.5 h-4 w-4 shrink-0"
-                                                aria-hidden
-                                            />
+                                        <NoteSlip>
                                             This file is digitally signed. A saved copy will no longer pass the
                                             signature check.
-                                        </p>
+                                        </NoteSlip>
                                     )}
                                     {content.meta.fields.length === 0 && (
-                                        <p className="text-sm text-gray-600">
-                                            This file has no document properties to edit.
-                                        </p>
+                                        <p className="text-gray-600">This file has no document properties to edit.</p>
                                     )}
-                                    <div className="grid gap-4 sm:grid-cols-2">
+                                    <div className="grid gap-4">
                                         {content.meta.fields.map(({ key, label, type }) => (
-                                            <label
-                                                key={key}
-                                                className="block min-w-0 space-y-1.5 text-sm font-medium text-ink"
-                                            >
+                                            <label key={key} className="block min-w-0 space-y-1.5 font-medium text-ink">
                                                 {label}
                                                 <input
                                                     type={type === 'date' ? 'datetime-local' : 'text'}
                                                     step={type === 'date' ? 1 : undefined}
-                                                    className="field w-full"
+                                                    className="field w-full font-normal"
                                                     value={draft[key] ?? ''}
                                                     onChange={(e) =>
                                                         setDraft((current) => ({ ...current, [key]: e.target.value }))
@@ -336,18 +306,22 @@ export function MetadataEditor() {
                                             </label>
                                         ))}
                                     </div>
-                                    <p className="text-sm text-gray-600">
+                                    <p className="text-gray-600">
                                         Empty a field to delete it. {LEFT_BEHIND[content.format]}
                                         {content.format === 'pdf' &&
                                             ' Saving also removes the hidden XMP copy of these fields.'}
                                     </p>
-                                    <div className="flex flex-wrap gap-2">
-                                        <Button type="submit" disabled={saving || changedKeys.length === 0}>
+                                    <div className="flex flex-wrap gap-3">
+                                        <button
+                                            type="submit"
+                                            className="btn-primary min-h-12"
+                                            disabled={saving || changedKeys.length === 0}
+                                        >
                                             Save a copy
-                                        </Button>
-                                        <Button
+                                        </button>
+                                        <button
                                             type="button"
-                                            variant="outline"
+                                            className="btn-secondary"
                                             disabled={saving}
                                             onClick={() =>
                                                 void save(loaded.file, async () =>
@@ -356,41 +330,26 @@ export function MetadataEditor() {
                                             }
                                         >
                                             Remove all metadata
-                                        </Button>
+                                        </button>
                                     </div>
                                 </form>
                             )}
-                        </motion.div>
-                    </>
-                )}
 
-                {result && (
-                    <motion.p
-                        role={result.ok ? 'status' : 'alert'}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className={cn(
-                            'flex items-start gap-3 rounded-xl border p-4 text-sm',
-                            result.ok
-                                ? 'border-primary-200 bg-primary-50 text-primary-700'
-                                : 'border-red-200 bg-error-50 text-error-600',
-                        )}
-                    >
-                        {result.ok ? (
-                            <CheckCircle weight="bold" className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                        ) : (
-                            <WarningCircle weight="bold" className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                        )}
-                        {result.message}
-                    </motion.p>
+                            {feedback}
+                            <div className="border-t border-dashed border-gray-300 pt-4">
+                                <AddFiles
+                                    dropzone={adder}
+                                    label="Choose another"
+                                    disabled={saving}
+                                    drive={{ onFiles: takeFiles }}
+                                />
+                            </div>
+                        </div>
+                    </div>
                 )}
             </div>
 
-            {batch.items.length === 0 && (
-                <div className={cn('min-w-0', loaded ? 'lg:col-span-2' : 'lg:col-span-5')}>
-                    <SystemCommands filename={filename} onFilenameChange={setFilename} />
-                </div>
-            )}
+            {batch.items.length === 0 && <SystemCommands filename={filename} onFilenameChange={setFilename} />}
         </div>
     );
 }

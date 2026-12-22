@@ -126,7 +126,7 @@ export function ChartPanel({ engine, table, version }: { engine: Engine; table: 
               }`;
 
     return (
-        <div className="grid gap-6 lg:grid-cols-[16rem_1fr]">
+        <div className="grid gap-6 min-[54rem]:grid-cols-[16rem_1fr]">
             <div className="space-y-4">
                 <SelectField
                     label="Chart"
@@ -172,7 +172,7 @@ export function ChartPanel({ engine, table, version }: { engine: Engine; table: 
                     />
                 )}
                 {type === 'scatter' && (
-                    <p className="text-sm text-gray-600">
+                    <p className="text-gray-600">
                         Shows a random sample of <span className="font-mono">{LIMITS.scatter.toLocaleString()}</span>{' '}
                         rows.
                     </p>
@@ -291,11 +291,11 @@ export function ChartPanel({ engine, table, version }: { engine: Engine; table: 
                 )}
                 {points.length > 0 && (
                     <details>
-                        <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-medium text-primary-800">
+                        <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-primary-800">
                             Chart data
                         </summary>
                         <div className="max-h-64 overflow-auto">
-                            <table className="w-full text-sm">
+                            <table className="w-full text-[0.9375rem]">
                                 <thead>
                                     <tr className="border-b border-gray-200 text-left">
                                         <th scope="col" className="py-2 pr-4 font-medium text-ink">

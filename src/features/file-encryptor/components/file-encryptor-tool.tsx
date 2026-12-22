@@ -1,16 +1,12 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { FolderPlus, Plus, X } from '@phosphor-icons/react/dist/ssr';
-import { Choice, DriveLinkImport } from '@/components/shared';
+import { DriveLinkImport } from '@/components/shared';
+import { Choices } from '@/components/tools/spread';
 import { StartSheet } from '@/components/tools/start-sheet';
-import { StepHeading } from '@/components/tools/step-heading';
 import { FilePreview } from '@/components/tools/file-preview';
-import { Button } from '@/components/ui/button';
 import { useWindowDrop } from '@/hooks/use-window-drop';
 import { useDropzone } from '@/lib/file-drop';
-import { cn } from '@/lib/utils';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { useCryptoJob, type Plan, type PlannedOutput } from '../hooks/use-crypto-job';
@@ -76,7 +72,6 @@ export default function FileEncryptorTool() {
     const [unlockForm, setUnlockForm] = useState<UnlockForm>(EMPTY_UNLOCK);
     const [packing, setPacking] = useState<Packing>('zip');
     const [rejected, setRejected] = useState<string[]>([]);
-    const reduceMotion = useReducedMotion();
     const job = useCryptoJob();
     const { reset, run } = job;
     const running = job.status === 'running';
@@ -191,185 +186,183 @@ export default function FileEncryptorTool() {
         if (plan) void run(plan);
     };
 
-    return (
-        <div className={cn('relative w-full space-y-6', items.length > 0 && 'mx-auto max-w-3xl')}>
+    const overlay = dragging && (
+        <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-3 z-20 flex items-start justify-center bg-primary-50/80 pt-24 ring-2 ring-primary"
+        >
+            <p className="bg-surface px-4 py-2 font-medium text-ink shadow-soft">Drop to add files</p>
+        </div>
+    );
+    const inputs = (
+        <>
             <input ref={picker} type="file" multiple className="hidden" onChange={pick} />
             <input ref={folderPicker} type="file" {...{ webkitdirectory: '' }} className="hidden" onChange={pick} />
-            {dragging && (
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-3 z-20 flex items-start justify-center rounded-[1.25rem] border-2 border-dashed border-primary bg-primary-50/80 pt-24"
+        </>
+    );
+    const modeChoice = (
+        <fieldset disabled={running}>
+            <Choices<Mode>
+                legend="What do you want to do?"
+                showLegend
+                name="mode"
+                value={mode}
+                onChange={switchMode}
+                options={[
+                    { value: 'encrypt', label: 'Encrypt' },
+                    { value: 'decrypt', label: 'Decrypt' },
+                ]}
+            />
+        </fieldset>
+    );
+    const rejectedList = rejected.length > 0 && (
+        <ul role="alert" className="space-y-1 text-error-600">
+            {rejected.slice(0, 5).map((message, i) => (
+                <li key={i} className="break-all">
+                    {message}
+                </li>
+            ))}
+            {rejected.length > 5 && <li>And {rejected.length - 5} more files were skipped.</li>}
+        </ul>
+    );
+
+    if (items.length === 0) {
+        return (
+            <div className="relative w-full space-y-5">
+                {inputs}
+                {overlay}
+                {modeChoice}
+                <StartSheet
+                    dropzone={dropzone}
+                    title={mode === 'encrypt' ? 'Drop files here' : 'Drop .age files here'}
+                    hint={
+                        mode === 'encrypt'
+                            ? 'Any file or folder, locked with a password or a key'
+                            : 'Open them with the password or the key they were locked with'
+                    }
+                    action="Choose files"
+                    onFiles={addFiles}
+                    sample={mode === 'encrypt' ? { label: 'Try a sample contract', files: ['contract'] } : undefined}
+                    scene={<EncryptorScene />}
                 >
-                    <p className="rounded-full bg-surface px-4 py-2 text-sm font-medium text-ink shadow-soft">
-                        Drop to add files
-                    </p>
+                    <button type="button" onClick={openFolder} className="link-action">
+                        Choose a folder
+                    </button>
+                </StartSheet>
+                {rejectedList}
+            </div>
+        );
+    }
+
+    return (
+        <div className="relative grid w-full items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_24rem]">
+            {inputs}
+            {overlay}
+
+            <section aria-labelledby="encryptor-files" className="min-w-0 space-y-4">
+                <h2 id="encryptor-files" className="text-xl font-semibold text-ink">
+                    {items.length} {items.length === 1 ? 'file' : 'files'}
+                </h2>
+                <ul className="max-h-[28rem] divide-y divide-dashed divide-gray-300 overflow-y-auto">
+                    {items.slice(0, SHOWN).map((item) => (
+                        <li key={item.id} className="flex items-center gap-3 py-2">
+                            <FilePreview file={item.file} name={item.path} />
+                            <span className="min-w-0 flex-1 truncate text-ink" title={item.path}>
+                                {item.path}
+                            </span>
+                            <span className="text-gray-600 tabular-nums">{formatSize(item.file.size)}</span>
+                            <button
+                                type="button"
+                                className="link-action"
+                                disabled={running}
+                                aria-label={`Remove ${item.path}`}
+                                onClick={() => {
+                                    reset();
+                                    setItems((old) => old.filter((other) => other.id !== item.id));
+                                }}
+                            >
+                                Remove
+                            </button>
+                        </li>
+                    ))}
+                    {items.length > SHOWN && (
+                        <li className="py-3 text-gray-600">
+                            And {items.length - SHOWN} more, {items.length} files in all.
+                        </li>
+                    )}
+                </ul>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                    <button type="button" className="btn-secondary" onClick={open} disabled={running}>
+                        Add more files
+                    </button>
+                    <button type="button" className="btn-secondary" onClick={openFolder} disabled={running}>
+                        Add a folder
+                    </button>
+                    <DriveLinkImport onFile={(file) => addFiles([file])} disabled={running} />
+                    <button type="button" className="link-action" onClick={clear} disabled={running}>
+                        Remove all files
+                    </button>
                 </div>
-            )}
-
-            <fieldset disabled={running}>
-                <Choice
-                    legend="What do you want to do?"
-                    name="mode"
-                    value={mode}
-                    onChange={switchMode}
-                    options={[
-                        ['encrypt', 'Encrypt'],
-                        ['decrypt', 'Decrypt'],
-                    ]}
-                />
-            </fieldset>
-
-            <section aria-labelledby="encryptor-step-files" className="space-y-4">
-                <StepHeading step={1} className={items.length === 0 ? 'sr-only' : undefined}>
-                    <span id="encryptor-step-files">{mode === 'encrypt' ? 'Choose files' : 'Choose .age files'}</span>
-                </StepHeading>
-                {items.length === 0 ? (
-                    <StartSheet
-                        dropzone={dropzone}
-                        title={mode === 'encrypt' ? 'Drop files here' : 'Drop .age files here'}
-                        hint={
-                            mode === 'encrypt'
-                                ? 'Any file or folder, locked with a password or a key'
-                                : 'Open them with the password or the key they were locked with'
-                        }
-                        action="Choose files"
-                        onFiles={addFiles}
-                        sample={
-                            mode === 'encrypt' ? { label: 'Try a sample contract', files: ['contract'] } : undefined
-                        }
-                        scene={<EncryptorScene />}
-                    >
-                        <button type="button" onClick={openFolder} className="link-action">
-                            Choose a folder
-                        </button>
-                    </StartSheet>
-                ) : (
-                    <motion.div
-                        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                        className="space-y-3"
-                    >
-                        <ul className="panel max-h-80 overflow-y-auto px-4">
-                            {items.slice(0, SHOWN).map((item) => (
-                                <li
-                                    key={item.id}
-                                    className="flex items-center gap-3 border-b border-dashed border-gray-200 py-1.5 last:border-b-0"
-                                >
-                                    <FilePreview file={item.file} name={item.path} />
-                                    <span className="min-w-0 flex-1 truncate text-sm text-ink" title={item.path}>
-                                        {item.path}
-                                    </span>
-                                    <span className="font-mono text-xs tabular-nums text-gray-600">
-                                        {formatSize(item.file.size)}
-                                    </span>
-                                    <Button
-                                        type="button"
-                                        variant="remove"
-                                        size="icon"
-                                        disabled={running}
-                                        aria-label={`Remove ${item.path}`}
-                                        onClick={() => {
-                                            reset();
-                                            setItems((old) => old.filter((other) => other.id !== item.id));
-                                        }}
-                                    >
-                                        <X className="size-4" weight="bold" aria-hidden />
-                                    </Button>
-                                </li>
-                            ))}
-                            {items.length > SHOWN && (
-                                <li className="py-3 text-sm text-gray-700">
-                                    And {items.length - SHOWN} more, {items.length} files in all.
-                                </li>
-                            )}
-                        </ul>
-                        <div className="flex flex-wrap gap-2">
-                            <Button type="button" variant="outline" onClick={open} disabled={running}>
-                                <Plus className="mr-2 size-4" weight="bold" aria-hidden />
-                                Add more files
-                            </Button>
-                            <Button type="button" variant="outline" onClick={openFolder} disabled={running}>
-                                <FolderPlus className="mr-2 size-4" weight="bold" aria-hidden />
-                                Add a folder
-                            </Button>
-                            <Button type="button" variant="outline" onClick={clear} disabled={running}>
-                                Clear
-                            </Button>
-                        </div>
-                    </motion.div>
-                )}
-                {rejected.length > 0 && (
-                    <ul role="alert" className="space-y-1 text-sm text-error-600">
-                        {rejected.slice(0, 5).map((message, i) => (
-                            <li key={i} className="break-all">
-                                {message}
-                            </li>
-                        ))}
-                        {rejected.length > 5 && <li>And {rejected.length - 5} more files were skipped.</li>}
-                    </ul>
-                )}
-                {items.length > 0 && <DriveLinkImport onFile={(file) => addFiles([file])} disabled={running} />}
+                {rejectedList}
             </section>
 
-            {items.length > 0 && (
-                <>
-                    <section aria-labelledby="encryptor-step-key" className="panel space-y-4 p-5">
-                        <StepHeading step={2}>
-                            <span id="encryptor-step-key">{mode === 'encrypt' ? 'Set how to open it' : 'Unlock'}</span>
-                        </StepHeading>
-                        <fieldset disabled={running} className="space-y-4">
-                            {mode === 'encrypt' ? (
-                                <>
-                                    <LockSettings form={lockForm} onChange={changeLock} />
-                                    {packable && (
-                                        <div className="space-y-1.5 border-t border-dashed border-gray-200 pt-4">
-                                            <Choice
-                                                legend="You get"
-                                                name="packing"
-                                                value={packing}
-                                                onChange={(value) => {
-                                                    reset();
-                                                    setPacking(value);
-                                                }}
-                                                options={[
-                                                    ['zip', 'One encrypted ZIP'],
-                                                    ['each', 'One .age per file'],
-                                                ]}
-                                            />
-                                            <p className="text-sm text-gray-600">
-                                                {packing === 'zip'
-                                                    ? 'File names are hidden, and folders keep their structure.'
-                                                    : 'Each file keeps its name and folder, with .age added.'}
-                                            </p>
-                                        </div>
-                                    )}
-                                </>
-                            ) : (
-                                <UnlockSettings form={unlockForm} kinds={kinds} onChange={changeUnlock} />
-                            )}
-                        </fieldset>
-                    </section>
+            <div className="min-w-0 space-y-6">
+                {modeChoice}
+                <section
+                    aria-labelledby="encryptor-key"
+                    className="space-y-4 border-t border-dashed border-gray-300 pt-5"
+                >
+                    <h2 id="encryptor-key" className="text-xl font-semibold text-ink">
+                        {mode === 'encrypt' ? 'Set how to open it' : 'Unlock'}
+                    </h2>
+                    <fieldset disabled={running} className="space-y-4">
+                        {mode === 'encrypt' ? (
+                            <>
+                                <LockSettings form={lockForm} onChange={changeLock} />
+                                {packable && (
+                                    <div className="space-y-2">
+                                        <Choices<Packing>
+                                            legend="You get"
+                                            showLegend
+                                            name="packing"
+                                            value={packing}
+                                            onChange={(value) => {
+                                                reset();
+                                                setPacking(value);
+                                            }}
+                                            options={[
+                                                { value: 'zip', label: 'One encrypted ZIP' },
+                                                { value: 'each', label: 'One .age per file' },
+                                            ]}
+                                        />
+                                        <p className="text-gray-600">
+                                            {packing === 'zip'
+                                                ? 'File names are hidden, and folders keep their structure.'
+                                                : 'Each file keeps its name and folder, with .age added.'}
+                                        </p>
+                                    </div>
+                                )}
+                            </>
+                        ) : (
+                            <UnlockSettings form={unlockForm} kinds={kinds} onChange={changeUnlock} />
+                        )}
+                    </fieldset>
+                </section>
 
-                    <section aria-labelledby="encryptor-step-run" className="panel space-y-4 p-5">
-                        <StepHeading step={3}>
-                            <span id="encryptor-step-run">{mode === 'encrypt' ? 'Encrypt' : 'Decrypt'}</span>
-                        </StepHeading>
-                        <RunPanel
-                            action={mode === 'encrypt' ? 'Encrypt' : 'Decrypt'}
-                            job={job}
-                            problem={problem}
-                            onRun={start}
-                            onStartOver={clear}
-                            onRetry={(indexes) => {
-                                reset();
-                                const failed = new Set(indexes);
-                                setItems((old) => old.filter((_, i) => failed.has(i)));
-                            }}
-                        />
-                    </section>
-                </>
-            )}
+                <div className="border-t border-dashed border-gray-300 pt-5">
+                    <RunPanel
+                        action={mode === 'encrypt' ? 'Encrypt' : 'Decrypt'}
+                        job={job}
+                        problem={problem}
+                        onRun={start}
+                        onRetry={(indexes) => {
+                            reset();
+                            const failed = new Set(indexes);
+                            setItems((old) => old.filter((_, i) => failed.has(i)));
+                        }}
+                    />
+                </div>
+            </div>
         </div>
     );
 }

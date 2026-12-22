@@ -1,16 +1,8 @@
 'use client';
 
-import {
-    ArrowArcLeft,
-    ArrowArcRight,
-    MagnifyingGlass,
-    Plus,
-    Trash,
-    UploadSimple,
-} from '@phosphor-icons/react/dist/ssr';
+import { ArrowArcLeft, ArrowArcRight, MagnifyingGlass, Plus, Trash } from '@phosphor-icons/react/dist/ssr';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { RESULT_TABLE, useStudio } from '../hooks/use-studio';
@@ -151,11 +143,8 @@ export function CsvEditor() {
         >
             {hasTables && <input {...getInputProps()} aria-label="Choose data files" />}
             {isDragActive && hasTables && (
-                <div className="pointer-events-none absolute inset-0 z-40 grid place-items-center rounded-3xl border-2 border-dashed border-primary bg-primary-50/90">
-                    <p className="panel flex items-center gap-3 px-6 py-4 text-lg font-semibold text-ink">
-                        <UploadSimple className="size-6 text-brand" weight="bold" aria-hidden="true" />
-                        Drop to add as tables
-                    </p>
+                <div className="pointer-events-none absolute inset-0 z-40 grid place-items-center bg-primary-50/80 ring-2 ring-primary">
+                    <p className="bg-surface px-4 py-2 font-medium text-ink shadow-soft">Drop to add as tables</p>
                 </div>
             )}
 
@@ -180,8 +169,10 @@ export function CsvEditor() {
                 </>
             ) : (
                 <>
-                    <section className="panel space-y-4 p-4 sm:p-6">
-                        <StepHeading step={1}>Tables</StepHeading>
+                    <section aria-labelledby="csv-tables" className="space-y-4">
+                        <h2 id="csv-tables" className="text-xl font-semibold text-ink">
+                            Tables
+                        </h2>
                         <TableBar
                             key={studio.active ?? ''}
                             tables={studio.tables}
@@ -197,9 +188,14 @@ export function CsvEditor() {
                     </section>
 
                     {table && engine && (
-                        <section className="panel space-y-4 p-4 sm:p-6">
+                        <section
+                            aria-labelledby="csv-explore"
+                            className="space-y-4 border-t border-dashed border-gray-300 pt-6"
+                        >
                             <div className="flex flex-wrap items-center justify-between gap-3">
-                                <StepHeading step={2}>Explore and clean</StepHeading>
+                                <h2 id="csv-explore" className="text-xl font-semibold text-ink">
+                                    Explore and clean
+                                </h2>
                                 <div className="flex gap-2">
                                     <Button
                                         variant="outline"
@@ -250,20 +246,22 @@ export function CsvEditor() {
                                                 onChange={(event) => setSearch(event.target.value)}
                                                 placeholder="Search all columns"
                                                 aria-label={`Search ${table.name}`}
-                                                className="field pl-9 text-sm"
+                                                className="field pl-9"
                                             />
                                         </div>
-                                        <Button
-                                            variant="outline"
+                                        <button
+                                            type="button"
+                                            className="btn-secondary"
                                             onClick={() => void studio.applyOp(table, { kind: 'add-row' })}
                                             disabled={disabled}
                                         >
-                                            <Plus className="mr-1.5 size-4" weight="bold" aria-hidden="true" />
+                                            <Plus className="size-4" weight="bold" aria-hidden="true" />
                                             Add row
-                                        </Button>
+                                        </button>
                                         {selection.size > 0 && (
-                                            <Button
-                                                variant="outline"
+                                            <button
+                                                type="button"
+                                                className="btn-secondary"
                                                 onClick={() =>
                                                     void studio.applyOp(table, {
                                                         kind: 'delete-rows',
@@ -272,16 +270,16 @@ export function CsvEditor() {
                                                 }
                                                 disabled={disabled}
                                             >
-                                                <Trash className="mr-1.5 size-4" weight="bold" aria-hidden="true" />
+                                                <Trash className="size-4" weight="bold" aria-hidden="true" />
                                                 Delete{' '}
                                                 {selection.size === 1
                                                     ? 'row'
                                                     : `${selection.size.toLocaleString()} rows`}
-                                            </Button>
+                                            </button>
                                         )}
                                     </div>
                                     {grid(table, true)}
-                                    <p className="text-sm text-gray-600">
+                                    <p className="text-gray-600">
                                         Double-click a cell or press Enter to edit it. Arrow keys move, Shift+Space
                                         selects a row, a column name sorts. Filters take text, or
                                         <span className="font-mono"> &gt;10</span>,{' '}
@@ -303,7 +301,7 @@ export function CsvEditor() {
                                 </TabsContent>
 
                                 <TabsContent value="clean" className="mt-4">
-                                    <div className="grid gap-6 lg:grid-cols-[20rem_1fr]">
+                                    <div className="grid gap-6 min-[54rem]:grid-cols-[20rem_1fr]">
                                         <CleanPanel
                                             key={table.name}
                                             engine={engine}
@@ -337,8 +335,13 @@ export function CsvEditor() {
                     )}
 
                     {table && (
-                        <section className="panel space-y-4 p-4 sm:p-6">
-                            <StepHeading step={3}>Export</StepHeading>
+                        <section
+                            aria-labelledby="csv-export"
+                            className="space-y-4 border-t border-dashed border-gray-300 pt-6"
+                        >
+                            <h2 id="csv-export" className="text-xl font-semibold text-ink">
+                                Export
+                            </h2>
                             <ExportPanel
                                 table={table}
                                 view={view}

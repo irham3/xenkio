@@ -15,7 +15,7 @@ export function FindingList({ items, onChange }: { items: Item[]; onChange: (ids
 
     return (
         <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
+            <div className="flex flex-wrap items-center gap-3 text-ink">
                 <p role="status">
                     {items.length === 0 ? 'Nothing was found.' : `${hidden} of ${items.length} will be hidden.`}
                 </p>
@@ -28,19 +28,20 @@ export function FindingList({ items, onChange }: { items: Item[]; onChange: (ids
                                 hidden < items.length,
                             )
                         }
-                        className="font-semibold text-brand underline"
+                        className="link-action"
                     >
                         {hidden < items.length ? 'Select all' : 'Select none'}
                     </button>
                 )}
             </div>
             {items.length > 0 && (
-                <ul className="max-h-72 divide-y divide-gray-200 overflow-auto rounded-xl border border-gray-200">
+                <ul className="max-h-72 divide-y divide-dashed divide-gray-300 overflow-auto">
                     {items.map((item) => (
                         <li key={item.id}>
-                            <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm">
+                            <label className="flex min-h-11 cursor-pointer items-center gap-3 py-2">
                                 <input
                                     type="checkbox"
+                                    className="size-[1.125rem] shrink-0 accent-primary"
                                     checked={item.on}
                                     onChange={(event) => onChange([item.id], event.target.checked)}
                                 />

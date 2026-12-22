@@ -2,9 +2,9 @@
 
 import { useId, useState } from 'react';
 import type { DropzoneState } from 'react-dropzone';
+import { FoldBody } from '@/components/shared/fold';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { StartSheet } from '@/components/tools/start-sheet';
-import { Button } from '@/components/ui/button';
 import { CsvScene } from './csv-scene';
 
 interface AddDataProps {
@@ -18,7 +18,7 @@ interface AddDataProps {
     waiting: File[];
 }
 
-/** Step 1 before any data is loaded: choose, drop, paste, import from Drive, or try the sample. */
+/** Before any data is loaded: choose, drop, paste, import from Drive, or try the sample. */
 export function AddData({ dropzone, onFiles, onPaste, onSample, disabled, engineSaved, waiting }: AddDataProps) {
     const pasteId = useId();
     const [pasting, setPasting] = useState(false);
@@ -49,9 +49,9 @@ export function AddData({ dropzone, onFiles, onPaste, onSample, disabled, engine
                 </button>
             </StartSheet>
 
-            {pasting && (
-                <div className="panel space-y-3 p-4">
-                    <label htmlFor={pasteId} className="text-sm font-medium text-ink">
+            <FoldBody open={pasting}>
+                <div className="space-y-3">
+                    <label htmlFor={pasteId} className="block font-medium text-ink">
                         Paste rows copied from a spreadsheet or a CSV file
                     </label>
                     <textarea
@@ -61,30 +61,35 @@ export function AddData({ dropzone, onFiles, onPaste, onSample, disabled, engine
                         rows={6}
                         spellCheck={false}
                         placeholder={'name,city\nAna,Jakarta'}
-                        className="field font-mono text-sm"
+                        className="field font-mono"
                     />
                     <div className="flex justify-end">
-                        <Button onClick={() => onPaste(text)} disabled={disabled || !engineSaved || text.trim() === ''}>
+                        <button
+                            type="button"
+                            className="btn-primary"
+                            onClick={() => onPaste(text)}
+                            disabled={disabled || !engineSaved || text.trim() === ''}
+                        >
                             Read pasted data
-                        </Button>
+                        </button>
                     </div>
                 </div>
-            )}
+            </FoldBody>
 
-            <div className="panel space-y-2 p-4">
+            <div className="space-y-2">
                 <DownloadRows ids={['duckdb']} />
                 {waiting.length > 0 && (
-                    <p className="text-sm text-gray-700" role="status">
+                    <p className="text-ink" role="status">
                         Waiting for the engine: {waiting.map((file) => file.name).join(', ')}
                     </p>
                 )}
             </div>
 
-            <p className="text-sm text-gray-600">
-                The engine is DuckDB, <span className="font-mono">34 MB</span> once unpacked. Everything runs on this
+            <p className="text-gray-600">
+                The engine is DuckDB, <span className="tabular-nums">34 MB</span> once unpacked. Everything runs on this
                 device and nothing is uploaded. A table takes about 1.5 to 2 times its CSV size in memory, and each undo
-                step keeps one more copy, so a <span className="font-mono">200 MB</span> CSV wants about{' '}
-                <span className="font-mono">1 GB</span> free.
+                step keeps one more copy, so a <span className="tabular-nums">200 MB</span> CSV wants about{' '}
+                <span className="tabular-nums">1 GB</span> free.
             </p>
         </section>
     );

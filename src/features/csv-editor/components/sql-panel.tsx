@@ -2,7 +2,6 @@
 
 import { Play } from '@phosphor-icons/react/dist/ssr';
 import { useId, useMemo, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { SqlOutcome } from '../hooks/use-studio';
 import type { SqlProblem } from '../lib/sql-text';
@@ -100,14 +99,14 @@ export function SqlPanel({ tables, onRun, disabled }: SqlPanelProps) {
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-medium text-ink">Examples</span>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <span className="font-medium text-ink">Examples</span>
                 {examples.map((example) => (
                     <button
                         key={example.label}
                         type="button"
                         onClick={() => setSql(example.sql)}
-                        className="min-h-11 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-9"
+                        className="link-action"
                     >
                         {example.label}
                     </button>
@@ -115,7 +114,7 @@ export function SqlPanel({ tables, onRun, disabled }: SqlPanelProps) {
             </div>
 
             <div className="space-y-1.5">
-                <label htmlFor={id} className="block text-sm font-medium text-ink">
+                <label htmlFor={id} className="block font-medium text-ink">
                     Query{' '}
                     <span className="font-normal text-gray-600">
                         (tables: {tables.map((table) => table.name).join(', ')})
@@ -163,17 +162,22 @@ export function SqlPanel({ tables, onRun, disabled }: SqlPanelProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-                <Button variant="outline" onClick={() => void run()} disabled={disabled}>
-                    <Play className="mr-1.5 size-4" weight="bold" aria-hidden="true" />
+                <button type="button" className="btn-secondary" onClick={() => void run()} disabled={disabled}>
+                    <Play className="size-4" weight="bold" aria-hidden="true" />
                     Run
-                </Button>
-                <Button variant="outline" onClick={() => void format()} disabled={sql.trim() === ''}>
+                </button>
+                <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => void format()}
+                    disabled={sql.trim() === ''}
+                >
                     Format
-                </Button>
-                <p id={`${id}-keys`} className="text-sm text-gray-600">
-                    <kbd className="rounded border border-gray-300 bg-washi px-1.5 font-mono text-xs">Ctrl</kbd> or{' '}
-                    <kbd className="rounded border border-gray-300 bg-washi px-1.5 font-mono text-xs">⌘</kbd> +{' '}
-                    <kbd className="rounded border border-gray-300 bg-washi px-1.5 font-mono text-xs">Enter</kbd> runs
+                </button>
+                <p id={`${id}-keys`} className="text-gray-600">
+                    <kbd className="rounded border border-gray-300 bg-washi px-1.5 font-mono text-sm">Ctrl</kbd> or{' '}
+                    <kbd className="rounded border border-gray-300 bg-washi px-1.5 font-mono text-sm">⌘</kbd> +{' '}
+                    <kbd className="rounded border border-gray-300 bg-washi px-1.5 font-mono text-sm">Enter</kbd> runs
                     the query
                 </p>
             </div>
@@ -181,7 +185,7 @@ export function SqlPanel({ tables, onRun, disabled }: SqlPanelProps) {
             {problem && (
                 <div
                     role="alert"
-                    className="space-y-1 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
+                    className="space-y-1 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-900"
                 >
                     <p className="font-medium">
                         {problem.line ? (
@@ -200,15 +204,15 @@ export function SqlPanel({ tables, onRun, disabled }: SqlPanelProps) {
                 </div>
             )}
             {summary && (
-                <p role="status" className="text-sm text-ink">
+                <p role="status" className="text-ink">
                     {summary}
                 </p>
             )}
 
             {history.length > 0 && (
                 <details>
-                    <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-medium text-primary-800">
-                        Recent queries (<span className="font-mono">{history.length}</span>, kept in this browser)
+                    <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-primary-800">
+                        Recent queries (<span className="tabular-nums">{history.length}</span>, kept in this browser)
                     </summary>
                     <ul className="mt-1">
                         {history.map((entry) => (

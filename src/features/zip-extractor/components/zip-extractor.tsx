@@ -3,29 +3,22 @@
 import { useZipExtractor } from '../hooks/use-zip-extractor';
 import { ZipUploader } from './zip-uploader';
 import { ZipFileList } from './zip-file-list';
-import { ArrowsClockwise, WarningCircle } from '@phosphor-icons/react/dist/ssr';
+import { ErrorSlip } from '@/components/tools/spread';
+import { ArrowsClockwise } from '@phosphor-icons/react/dist/ssr';
 
 export function ZipExtractor() {
-    const { files, zipName, isExtracting, error, progress, extractZip, reset, downloadFiles } = useZipExtractor();
+    const { files, zipName, isExtracting, error, progress, extractZip, downloadFiles } = useZipExtractor();
 
     return (
         <div className="w-full space-y-4">
-            {error && (
-                <div
-                    role="alert"
-                    className="p-4 bg-error-50 border border-error-500/40 rounded-2xl flex items-center gap-3 text-error-600"
-                >
-                    <WarningCircle className="w-5 h-5 shrink-0" weight="bold" />
-                    <p className="text-sm font-medium">{error}</p>
-                </div>
-            )}
+            {error && <ErrorSlip>{error}</ErrorSlip>}
 
             {isExtracting ? (
                 <div role="status" className="flex flex-col items-center justify-center py-20 space-y-6">
                     <ArrowsClockwise className="size-10 animate-spin text-brand" weight="bold" />
                     <div className="text-center space-y-2">
-                        <h2 className="text-lg font-semibold text-ink">Extracting archive...</h2>
-                        <p className="text-sm text-gray-600 font-medium">Reading {zipName}</p>
+                        <h2 className="text-xl font-semibold text-ink">Extracting archive...</h2>
+                        <p className="text-gray-600">Reading {zipName}</p>
                     </div>
                 </div>
             ) : files.length > 0 ? (
@@ -34,7 +27,7 @@ export function ZipExtractor() {
                     zipName={zipName}
                     progress={progress}
                     onDownload={downloadFiles}
-                    onReset={reset}
+                    onOpen={extractZip}
                 />
             ) : (
                 <ZipUploader onUpload={extractZip} />

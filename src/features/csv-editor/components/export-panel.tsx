@@ -3,8 +3,7 @@
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { saveAs } from 'file-saver';
 import { useState } from 'react';
-import { Choice } from '@/components/shared';
-import { Button } from '@/components/ui/button';
+import { Choices } from '@/components/tools/spread';
 import { DELIMITERS } from '../lib/delimiter';
 import { EXPORT_FORMATS, type ExportFormat, type ExportSettings } from '../lib/export';
 import { viewClauses, type TableInfo, type ViewState } from '../lib/studio';
@@ -32,7 +31,7 @@ function Check({
     onChange: (checked: boolean) => void;
 }) {
     return (
-        <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+        <label className="flex min-h-11 items-center gap-2 text-ink">
             <input
                 type="checkbox"
                 checked={checked}
@@ -44,7 +43,7 @@ function Check({
     );
 }
 
-/** Step 3: the one main action. Exports the active table, or only the rows the grid shows. */
+/** The one main action. Exports the active table, or only the rows the grid shows. */
 export function ExportPanel({ table, view, onExport, disabled }: ExportPanelProps) {
     const [format, setFormat] = useState<ExportFormat>('csv');
     const [csv, setCsv] = useState<ExportSettings['csv']>({
@@ -74,10 +73,11 @@ export function ExportPanel({ table, view, onExport, disabled }: ExportPanelProp
 
     return (
         <div className="space-y-5">
-            <Choice
+            <Choices
                 legend="Format"
+                showLegend
                 name="csv-editor-export-format"
-                options={EXPORT_FORMATS.map((entry) => [entry.value, entry.label])}
+                options={EXPORT_FORMATS.map(({ value, label }) => ({ value, label }))}
                 value={format}
                 onChange={setFormat}
             />
@@ -149,17 +149,16 @@ export function ExportPanel({ table, view, onExport, disabled }: ExportPanelProp
                 />
             )}
 
-            <div className="flex flex-wrap items-center gap-4 border-t border-dashed border-gray-200 pt-5">
-                <Button size="lg" onClick={() => void run()} disabled={disabled}>
-                    <DownloadSimple className="mr-2 size-5" weight="bold" aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-4 border-t border-dashed border-gray-300 pt-5">
+                <button type="button" className="btn-primary min-h-12" onClick={() => void run()} disabled={disabled}>
+                    <DownloadSimple className="size-5" weight="bold" aria-hidden="true" />
                     Export {table.name}.{meta.extension}
-                </Button>
-                <p className="text-sm text-gray-600" role="status">
+                </button>
+                <p className="text-gray-600" role="status">
                     {saved || (
                         <>
-                            <span className="font-mono tabular-nums">{table.rows.toLocaleString()}</span>{' '}
-                            {plural(table.rows, 'row')} ·{' '}
-                            <span className="font-mono tabular-nums">{table.columns.length}</span>{' '}
+                            <span className="tabular-nums">{table.rows.toLocaleString()}</span>{' '}
+                            {plural(table.rows, 'row')} · <span className="tabular-nums">{table.columns.length}</span>{' '}
                             {plural(table.columns.length, 'column')}
                         </>
                     )}

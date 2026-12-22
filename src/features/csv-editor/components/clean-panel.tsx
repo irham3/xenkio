@@ -1,7 +1,6 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { Engine } from '../lib/engine';
 import { CAST_TYPES, isText, type TableOp } from '../lib/operations';
@@ -176,14 +175,14 @@ export function CleanPanel({ engine, table, onApply, disabled }: CleanPanelProps
 
     const nameField = (label: string) => (
         <div className="space-y-1.5">
-            <label htmlFor={`${id}-name`} className="block text-sm font-medium text-ink">
+            <label htmlFor={`${id}-name`} className="block font-medium text-ink">
                 {label}
             </label>
             <input
                 id={`${id}-name`}
                 value={text.name}
                 onChange={(event) => setText({ ...text, name: event.target.value })}
-                className="field text-sm"
+                className="field"
             />
         </div>
     );
@@ -205,24 +204,24 @@ export function CleanPanel({ engine, table, onApply, disabled }: CleanPanelProps
                 }}
                 options={ACTIONS}
             />
-            {HELP[action] && <p className="text-sm text-gray-600">{HELP[action]}</p>}
+            {HELP[action] && <p className="text-gray-600">{HELP[action]}</p>}
 
             {multi && (
                 <fieldset className="space-y-2">
-                    <legend className="text-sm font-medium text-ink">
+                    <legend className="font-medium text-ink">
                         {action === 'dedupe' || action === 'remove-empty'
                             ? 'Columns to compare (none picked: all)'
                             : multi === 'text'
                               ? 'Text columns (none picked: all)'
                               : 'Columns'}
                     </legend>
-                    <div className="max-h-56 space-y-0.5 overflow-y-auto rounded-lg border border-gray-200 p-1">
-                        {choices.length === 0 && <p className="p-2 text-sm text-gray-600">No text columns.</p>}
+                    <div className="max-h-56 space-y-0.5 overflow-y-auto border-y border-dashed border-gray-300 py-1">
+                        {choices.length === 0 && <p className="p-2 text-gray-600">No text columns.</p>}
                         {choices.map((entry) => (
                             <label
                                 key={entry.name}
                                 className={cn(
-                                    'flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-sm sm:min-h-9',
+                                    'flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 sm:min-h-9',
                                     picked.includes(entry.name) ? 'bg-primary-50' : 'hover:bg-washi',
                                 )}
                             >
@@ -239,7 +238,7 @@ export function CleanPanel({ engine, table, onApply, disabled }: CleanPanelProps
                                     className="size-4 accent-[var(--color-solid)]"
                                 />
                                 <span className="min-w-0 flex-1 truncate text-ink">{entry.name}</span>
-                                <span className="font-mono text-xs text-gray-600">{entry.type.toLowerCase()}</span>
+                                <span className="text-sm text-gray-600">{entry.type.toLowerCase()}</span>
                             </label>
                         ))}
                     </div>
@@ -259,32 +258,32 @@ export function CleanPanel({ engine, table, onApply, disabled }: CleanPanelProps
                 <div className="space-y-3">
                     <div className="grid gap-3 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                            <label htmlFor={`${id}-find`} className="block text-sm font-medium text-ink">
+                            <label htmlFor={`${id}-find`} className="block font-medium text-ink">
                                 Find
                             </label>
                             <input
                                 id={`${id}-find`}
                                 value={text.find}
                                 onChange={(event) => setText({ ...text, find: event.target.value })}
-                                className="field font-mono text-sm"
+                                className="field font-mono"
                                 spellCheck={false}
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label htmlFor={`${id}-replace`} className="block text-sm font-medium text-ink">
+                            <label htmlFor={`${id}-replace`} className="block font-medium text-ink">
                                 Replace with
                             </label>
                             <input
                                 id={`${id}-replace`}
                                 value={text.replacement}
                                 onChange={(event) => setText({ ...text, replacement: event.target.value })}
-                                className="field font-mono text-sm"
+                                className="field font-mono"
                                 spellCheck={false}
                             />
                         </div>
                     </div>
                     <div className="flex flex-wrap gap-x-5 gap-y-1">
-                        <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+                        <label className="flex min-h-11 items-center gap-2 text-ink">
                             <input
                                 type="checkbox"
                                 checked={flags.regex}
@@ -293,7 +292,7 @@ export function CleanPanel({ engine, table, onApply, disabled }: CleanPanelProps
                             />
                             Regular expression
                         </label>
-                        <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+                        <label className="flex min-h-11 items-center gap-2 text-ink">
                             <input
                                 type="checkbox"
                                 checked={flags.matchCase}
@@ -332,14 +331,14 @@ export function CleanPanel({ engine, table, onApply, disabled }: CleanPanelProps
                     />
                     {fill === 'value' && (
                         <div className="space-y-1.5">
-                            <label htmlFor={`${id}-value`} className="block text-sm font-medium text-ink">
+                            <label htmlFor={`${id}-value`} className="block font-medium text-ink">
                                 Value
                             </label>
                             <input
                                 id={`${id}-value`}
                                 value={text.value}
                                 onChange={(event) => setText({ ...text, value: event.target.value })}
-                                className="field text-sm"
+                                className="field"
                             />
                         </div>
                     )}
@@ -348,14 +347,14 @@ export function CleanPanel({ engine, table, onApply, disabled }: CleanPanelProps
 
             {action === 'split' && (
                 <div className="space-y-1.5">
-                    <label htmlFor={`${id}-delimiter`} className="block text-sm font-medium text-ink">
+                    <label htmlFor={`${id}-delimiter`} className="block font-medium text-ink">
                         Split on
                     </label>
                     <input
                         id={`${id}-delimiter`}
                         value={text.delimiter}
                         onChange={(event) => setText({ ...text, delimiter: event.target.value })}
-                        className="field font-mono text-sm"
+                        className="field font-mono"
                         spellCheck={false}
                     />
                 </div>
@@ -364,19 +363,19 @@ export function CleanPanel({ engine, table, onApply, disabled }: CleanPanelProps
             {action === 'merge' && (
                 <div className="grid gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                        <label htmlFor={`${id}-separator`} className="block text-sm font-medium text-ink">
+                        <label htmlFor={`${id}-separator`} className="block font-medium text-ink">
                             Separator
                         </label>
                         <input
                             id={`${id}-separator`}
                             value={text.separator}
                             onChange={(event) => setText({ ...text, separator: event.target.value })}
-                            className="field font-mono text-sm"
+                            className="field font-mono"
                             spellCheck={false}
                         />
                     </div>
                     {nameField('New column name')}
-                    <label className="flex min-h-11 items-center gap-2 text-sm text-ink sm:col-span-2">
+                    <label className="flex min-h-11 items-center gap-2 text-ink sm:col-span-2">
                         <input
                             type="checkbox"
                             checked={flags.keep}
@@ -400,13 +399,13 @@ export function CleanPanel({ engine, table, onApply, disabled }: CleanPanelProps
             {action === 'add-column' && nameField('Column name')}
 
             {problem && (
-                <p role="alert" className="text-sm font-medium text-red-700">
+                <p role="alert" className="font-medium text-red-700">
                     {problem}
                 </p>
             )}
-            <Button type="submit" variant="outline" disabled={disabled} className="w-full sm:w-auto">
+            <button type="submit" className="btn-secondary w-full sm:w-auto" disabled={disabled}>
                 Apply to {table.name}
-            </Button>
+            </button>
         </form>
     );
 }

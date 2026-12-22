@@ -3,12 +3,12 @@ import { CloudArrowUp } from '@phosphor-icons/react/dist/ssr';
 
 import { useState, useCallback, useSyncExternalStore } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import { DocumentUploader } from '@/features/doc-to-md/components/document-uploader';
+import { DocToMdScene } from '@/features/doc-to-md/components/doc-to-md-scene';
 import { ConversionPanel } from '@/features/doc-to-md/components/conversion-panel';
 import { ConverterChoice } from '@/features/doc-to-md/components/converter-choice';
 import { useDocToMd } from '@/features/doc-to-md/hooks/use-doc-to-md';
 import { DocFileState, LoadingStrategy } from '@/features/doc-to-md/types';
-import { DriveLinkImport } from '@/components/shared';
+import { StartSheet } from '@/components/tools/start-sheet';
 import { toast } from 'sonner';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -64,11 +64,7 @@ export function DocToMdClient() {
         }
     }, []);
 
-    const handleReset = useCallback(() => {
-        setFiles([]);
-    }, []);
-
-    const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         noClick: true,
         noKeyboard: true,
@@ -107,9 +103,13 @@ export function DocToMdClient() {
         },
     });
 
+    const { getRootProps, getInputProps, isDragActive, open } = dropzone;
+    const shell = 'relative w-full space-y-4 outline-none sm:space-y-6';
+
     return (
-        <div {...getRootProps()} className="relative w-full space-y-4 outline-none sm:space-y-6">
-            <input {...getInputProps()} />
+        // With no files the start sheet is the drop area; with files the whole tool is.
+        <div {...(files.length > 0 ? getRootProps({ className: shell }) : { className: shell })}>
+            {files.length > 0 && <input {...getInputProps()} />}
 
             {isDragActive && files.length > 0 && (
                 <div className="absolute inset-0 z-50 rounded-3xl border-2 border-dashed border-primary bg-primary-50/90 flex items-center justify-center">
@@ -121,10 +121,15 @@ export function DocToMdClient() {
             )}
 
             {files.length === 0 ? (
-                <>
-                    <DocumentUploader isDragActive={isDragActive} openDialog={open} />
-                    <DriveLinkImport onFile={(file) => onDrop([file])} />
-                </>
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a document here"
+                    hint="PDF, DOCX, XLSX, PPTX, HTML, CSV and more"
+                    action="Choose a file"
+                    onFiles={onDrop}
+                    sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                    scene={<DocToMdScene />}
+                />
             ) : (
                 <ConversionPanel
                     files={files}
@@ -132,7 +137,6 @@ export function DocToMdClient() {
                     engineStatus={engineStatus}
                     engineError={engineError}
                     convertFile={convertFile}
-                    onReset={handleReset}
                     onAddFiles={open}
                 />
             )}

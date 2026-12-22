@@ -7,7 +7,8 @@ import { Plus, Trash } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ConversionOptions, ImageFile } from '@/features/image-to-pdf/types';
-import { ImageUploader } from '@/features/image-to-pdf/components/image-uploader';
+import { StartSheet } from '@/components/tools/start-sheet';
+import { ImageToPdfScene } from '@/features/image-to-pdf/components/image-to-pdf-scene';
 import { ImageGrid } from '@/features/image-to-pdf/components/image-grid';
 import { ImageSettings } from '@/features/image-to-pdf/components/image-settings';
 import { createPdfFromImages } from '@/features/image-to-pdf/lib/convert';
@@ -111,12 +112,7 @@ export function ImageToPdfClient() {
         if (loaded.length > 0) setImages((prev) => [...prev, ...loaded]);
     }, []);
 
-    const {
-        getRootProps,
-        getInputProps,
-        isDragActive,
-        open: openFileDialog,
-    } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         accept: {
             'image/jpeg': ['.jpg', '.jpeg'],
@@ -128,6 +124,7 @@ export function ImageToPdfClient() {
         noClick: images.length > 0, // Disable click on container when images exist (to allow button click)
         noKeyboard: true,
     });
+    const { getRootProps, getInputProps, isDragActive, open: openFileDialog } = dropzone;
 
     const removeImage = (id: string) => {
         revokePreviews(images.filter((image) => image.id === id));
@@ -158,11 +155,14 @@ export function ImageToPdfClient() {
 
     if (images.length === 0) {
         return (
-            <ImageUploader
-                isDragActive={isDragActive}
-                getRootProps={getRootProps}
-                getInputProps={getInputProps}
-                onDriveFile={(file) => void onDrop([file], [])}
+            <StartSheet
+                dropzone={dropzone}
+                title="Drop images here"
+                hint="JPG, PNG, WebP, GIF or BMP, one page each"
+                action="Choose images"
+                onFiles={(files) => void onDrop(files, [])}
+                sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+                scene={<ImageToPdfScene />}
             />
         );
     }

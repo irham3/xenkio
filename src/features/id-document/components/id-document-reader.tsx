@@ -1,30 +1,23 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import {
-    ArrowCounterClockwise,
-    Check,
-    Copy,
-    DownloadSimple,
-    ShieldCheck,
-    UploadSimple,
-    Warning,
-} from '@phosphor-icons/react/dist/ssr';
+import { Check, Copy, DownloadSimple, ShieldCheck, Warning } from '@phosphor-icons/react/dist/ssr';
 import type { Worker } from 'tesseract.js';
 import { toast } from 'sonner';
 import { DownloadRows } from '@/components/tools/download-rows';
+import { StartSheet } from '@/components/tools/start-sheet';
 import { downloadAll } from '@/lib/batch-download';
 import { ocrDownloadId } from '@/lib/downloads';
 import { MRZ_LANGUAGE } from '@/lib/downloads/catalog';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { CornerEditor } from '@/features/document-scanner/components/corner-editor';
 import type { ScanPage } from '@/features/document-scanner/lib/scan';
 import { toCsv } from '../lib/export';
 import { recheck, type MrzCheck, type MrzResult } from '../lib/mrz';
 import { createMrzWorker, openPassport, readPassport } from '../lib/read-passport';
+import { PassportScene } from './passport-scene';
 
 type FieldKey = Exclude<keyof MrzResult, 'checks' | 'digits'>;
 
@@ -111,12 +104,6 @@ export function IdDocumentReader() {
         setBusy(null);
     };
 
-    const startOver = () => {
-        setPage(null);
-        setResult(null);
-        setError(null);
-    };
-
     const edit = (key: FieldKey, value: string) => {
         if (!result) return;
         const next = { ...result, [key]: value };
@@ -137,7 +124,7 @@ export function IdDocumentReader() {
         }
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files: File[]) => {
             if (files[0]) void open(files[0]);
         },
@@ -147,30 +134,23 @@ export function IdDocumentReader() {
 
     return (
         <div className="w-full space-y-5">
+            {!page && (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a passport photo here"
+                    hint="The data page with the two code lines, flat, sharp and without glare"
+                    action="Choose a photo"
+                    inputLabel="Choose a photo of the passport data page"
+                    onFiles={([file]) => file && void open(file)}
+                    scene={<PassportScene />}
+                />
+            )}
+
             <p className="flex items-start gap-2 text-sm text-gray-700">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" weight="bold" aria-hidden="true" />
                 The photo and what is read from it stay on this device. Nothing is uploaded or saved, and closing the
                 tab clears it.
             </p>
-
-            {!page && (
-                <div
-                    {...getRootProps()}
-                    className={cn(
-                        'dropzone cursor-pointer p-8 text-center sm:p-16',
-                        isDragActive && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} aria-label="Choose a photo of the passport data page" />
-                    <UploadSimple className="mx-auto mb-3 size-8 text-brand" weight="bold" aria-hidden="true" />
-                    <p className="text-base font-semibold text-gray-700">
-                        Drop a photo of the passport data page or click to choose
-                    </p>
-                    <p className="text-sm text-gray-600">
-                        The page with the photo and the two code lines at the bottom. Flat, sharp and without glare.
-                    </p>
-                </div>
-            )}
 
             <DownloadRows ids={[ocrDownloadId(MRZ_LANGUAGE)]} compact />
 
@@ -199,10 +179,6 @@ export function IdDocumentReader() {
                                 onClick={() => void read()}
                             >
                                 {busy ?? (result ? 'Read again' : 'Read passport')}
-                            </button>
-                            <button type="button" className="btn-secondary text-sm" onClick={startOver}>
-                                <ArrowCounterClockwise className="size-4" weight="bold" aria-hidden="true" />
-                                Start over
                             </button>
                         </div>
                         {!ready && <p className="text-xs text-gray-600">Download Passport MRZ reading above first.</p>}

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, DownloadSimple, Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { ArrowLeft, ArrowRight, DownloadSimple, Trash } from '@phosphor-icons/react/dist/ssr';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { downloadAll } from '@/lib/batch-download';
 import { useDropzone } from '@/lib/file-drop';
 import { handOff } from '@/lib/file-handoff';
@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import type { Mode } from '../lib/enhance';
 import { openPage, renderPage, toPdf, type ScanPage } from '../lib/scan';
 import { CornerEditor } from './corner-editor';
+import { ScannerScene } from './scanner-scene';
 
 const MODES: { value: Mode; label: string }[] = [
     { value: 'colour', label: 'Colour' },
@@ -114,29 +115,27 @@ export function DocumentScanner() {
         setPages(next);
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files: File[]) => void add(files),
         accept: { 'image/*': ['.png', '.jpg', '.jpeg', '.webp', '.avif', '.heic', '.bmp'] },
     });
 
     return (
         <div className="w-full space-y-5">
-            <div
-                {...getRootProps()}
-                className={cn(
-                    'dropzone cursor-pointer text-center',
-                    page ? 'p-6' : 'p-8 sm:p-16',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} id="scan-files" aria-label="Choose photos of pages" />
-                {!page && <UploadSimple className="mx-auto mb-3 size-8 text-brand" weight="bold" />}
-                <p className="text-base font-semibold text-gray-700">
-                    {page ? 'Add more pages' : 'Drop photos of your pages or click to choose'}
-                </p>
-                <p className="text-sm text-gray-600">A page on a darker surface is found by itself.</p>
-                <DriveLinkImport onFile={(file) => void add([file])} />
-            </div>
+            {page ? (
+                <AddFiles dropzone={dropzone} label="Add more pages" inputId="scan-files" />
+            ) : (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop photos of pages here"
+                    hint="A page on a darker surface is found by itself"
+                    action="Choose photos"
+                    inputId="scan-files"
+                    inputLabel="Choose photos of pages"
+                    onFiles={(files) => void add(files)}
+                    scene={<ScannerScene />}
+                />
+            )}
 
             <p role="status" className="sr-only">
                 {busy}

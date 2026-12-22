@@ -3,8 +3,8 @@
 import { useState, useCallback } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import { PDFDocument } from 'pdf-lib';
-import { DriveLinkImport } from '@/components/shared';
-import { PdfUploader } from '@/features/pdf-to-word/components/pdf-uploader';
+import { StartSheet } from '@/components/tools/start-sheet';
+import { PdfToWordScene } from '@/features/pdf-to-word/components/pdf-to-word-scene';
 import { ConversionPanel } from '@/features/pdf-to-word/components/conversion-panel';
 import { usePdfToWord } from '@/features/pdf-to-word/hooks/use-pdf-to-word';
 import { PdfFile, ConversionMode } from '@/features/pdf-to-word/types';
@@ -49,7 +49,7 @@ export function PdfToWordClient() {
         [reset],
     );
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         onDropRejected: () => setLoadError('Please upload a single PDF file'),
         accept: { 'application/pdf': ['.pdf'] },
@@ -71,8 +71,15 @@ export function PdfToWordClient() {
     if (!pdfFile) {
         return (
             <div>
-                <PdfUploader isDragActive={isDragActive} getRootProps={getRootProps} getInputProps={getInputProps} />
-                <DriveLinkImport onFile={(file) => void onDrop([file])} />
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a PDF here"
+                    hint="Get a .docx file you can edit, with exact layout or flowing text"
+                    action="Choose a PDF"
+                    onFiles={(files) => void onDrop(files)}
+                    sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                    scene={<PdfToWordScene />}
+                />
 
                 {loadError && (
                     <div role="alert" className="mt-4">

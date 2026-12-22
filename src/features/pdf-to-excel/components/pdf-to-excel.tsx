@@ -1,16 +1,16 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DownloadSimple, FilePdf, Plus, Trash } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, Plus, Trash } from '@phosphor-icons/react/dist/ssr';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import Link from 'next/link';
-import { DriveLinkImport } from '@/components/shared';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { save } from '@/lib/batch-download';
 import { useDropzone } from '@/lib/file-drop';
-import { cn } from '@/lib/utils';
 import { toCsv, toXlsx } from '../lib/export';
 import { openDocument, readPages } from '../lib/read';
 import { findTables, toGrid, type Table } from '../lib/tables';
+import { PdfToExcelScene } from './pdf-to-excel-scene';
 import { SplitEditor } from './split-editor';
 
 const PREVIEW_ROWS = 100;
@@ -88,7 +88,7 @@ export function PdfToExcel() {
 
     const setCurrent = (next: number[]) => setSplits(splits.map((value, i) => (i === selected ? next : value)));
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: ([file]) => file && void open(file),
         accept: { 'application/pdf': ['.pdf'] },
         multiple: false,
@@ -107,25 +107,27 @@ export function PdfToExcel() {
                 </p>
             )}
 
-            <div
-                {...getRootProps({ role: 'button', 'aria-label': 'Choose or drop a PDF' })}
-                className={cn(
-                    'dropzone cursor-pointer px-6 text-center',
-                    source ? 'py-4' : 'py-12',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} />
-                {!source && <FilePdf className="mx-auto mb-4 size-10 text-brand" weight="bold" />}
-                <p className="font-semibold text-ink">
-                    {reading
-                        ? `Reading ${reading}…`
-                        : source
-                          ? `${source.name}.pdf · open another`
-                          : 'Drop a PDF or click to choose'}
+            {source ? (
+                <div className="flex flex-wrap items-center gap-3">
+                    <p className="font-semibold break-all text-ink">{source.name}.pdf</p>
+                    <AddFiles dropzone={dropzone} label="Choose another PDF" />
+                </div>
+            ) : (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a PDF here"
+                    hint="Tables with selectable text become Excel or CSV"
+                    action={reading ? 'Reading the PDF' : 'Choose a PDF'}
+                    disabled={reading !== null}
+                    onFiles={([file]) => file && void open(file)}
+                    scene={<PdfToExcelScene />}
+                />
+            )}
+            {reading && (
+                <p role="status" className="text-sm break-all text-gray-600">
+                    Reading {reading}…
                 </p>
-            </div>
-            {!source && <DriveLinkImport onFile={open} disabled={reading !== null} />}
+            )}
 
             {scanned && (
                 <p role="status" className="rounded-2xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">

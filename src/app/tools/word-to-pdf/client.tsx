@@ -3,8 +3,8 @@
 import { useState, useCallback } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import { toast } from 'sonner';
-import { DriveLinkImport } from '@/components/shared';
-import { WordUploader } from '@/features/word-to-pdf/components/word-uploader';
+import { StartSheet } from '@/components/tools/start-sheet';
+import { WordToPdfScene } from '@/features/word-to-pdf/components/word-to-pdf-scene';
 import { WordProcess } from '@/features/word-to-pdf/components/word-process';
 import { useWordToPdf } from '@/features/word-to-pdf/hooks/use-word-to-pdf';
 import { WordFile } from '@/features/word-to-pdf/types';
@@ -34,7 +34,7 @@ export function WordToPdfClient() {
         });
     }, []);
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         onDropRejected: () => toast.error('Please upload a single Word document (.docx)'),
         accept: {
@@ -94,8 +94,14 @@ export function WordToPdfClient() {
 
     return (
         <div>
-            <WordUploader isDragActive={isDragActive} getRootProps={getRootProps} getInputProps={getInputProps} />
-            <DriveLinkImport onFile={(file) => onDrop([file])} />
+            <StartSheet
+                dropzone={dropzone}
+                title="Drop a Word file here"
+                hint=".docx only. Save old .doc files as .docx first"
+                action="Choose a Word file"
+                onFiles={onDrop}
+                scene={<WordToPdfScene />}
+            />
 
             <div className="mt-12 grid gap-10 border-t border-gray-200 pt-8 lg:grid-cols-2">
                 <div className="space-y-3">

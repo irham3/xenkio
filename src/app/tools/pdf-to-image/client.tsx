@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { DriveLinkImport } from '@/components/shared';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { BatchList } from '@/components/tools/batch-list';
 import type { BatchItem } from '@/hooks/use-batch';
 import { OutputFiles } from '@/components/tools/output-files';
 import { downloadAll } from '@/lib/batch-download';
-import { PdfDropper } from '@/features/pdf-to-image/components/pdf-dropper';
+import { useDropzone } from '@/lib/file-drop';
+import { PdfToImageScene } from '@/features/pdf-to-image/components/pdf-to-image-scene';
 import { ConversionControls } from '@/features/pdf-to-image/components/conversion-controls';
 import { usePdfToImage } from '@/features/pdf-to-image/hooks/use-pdf-to-image';
 import { ConversionOptions, ConversionResult } from '@/features/pdf-to-image/types';
@@ -21,6 +22,7 @@ export default function PdfToImageClient() {
     });
     const { items, add, start, reset, remove, retry, cancelOne, clear, isBusy, idleCount, done } =
         usePdfToImage(options);
+    const dropzone = useDropzone({ onDrop: add, accept: { 'application/pdf': ['.pdf'] }, multiple: true });
 
     // A result belongs to the settings that produced it.
     const changeOptions = (next: ConversionOptions) => {
@@ -52,10 +54,15 @@ export default function PdfToImageClient() {
     return (
         <div className="w-full">
             {items.length === 0 ? (
-                <div className="mx-auto max-w-3xl space-y-4">
-                    <PdfDropper onFilesSelect={add} />
-                    <DriveLinkImport onFile={(file) => add([file])} />
-                </div>
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop PDF files here"
+                    hint="Save every page as a JPG, PNG or WebP picture"
+                    action="Choose PDF files"
+                    onFiles={add}
+                    sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                    scene={<PdfToImageScene />}
+                />
             ) : (
                 <div className="flex flex-col lg:flex-row gap-6 items-start">
                     <div className="flex-1 w-full min-w-0 space-y-6 max-lg:contents">
@@ -80,9 +87,9 @@ export default function PdfToImageClient() {
                                 </div>
                             ) : null,
                         )}
-                        {/* Small screens: the add-more dropzone sits below the settings so Convert stays close to the file list. */}
+                        {/* Small screens: the add-more button sits below the settings so Convert stays close to the file list. */}
                         <div className="w-full max-lg:order-3">
-                            <PdfDropper onFilesSelect={add} />
+                            <AddFiles dropzone={dropzone} label="Add more PDFs" />
                         </div>
                     </div>
 

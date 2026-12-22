@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import {
     CheckCircle,
     DownloadSimple,
-    ArrowsClockwise,
     WarningCircle,
     CircleNotch,
     Copy,
@@ -33,7 +32,6 @@ interface ConversionPanelProps {
     engineStatus: EngineStatus;
     engineError: string | null;
     convertFile: (file: File) => Promise<string>;
-    onReset: () => void;
     onAddFiles: () => void;
 }
 
@@ -77,7 +75,6 @@ export function ConversionPanel({
     engineStatus,
     engineError,
     convertFile,
-    onReset,
     onAddFiles,
 }: ConversionPanelProps) {
     const [activeFileId, setActiveFileId] = useState<string>(files[0]?.id || '');
@@ -225,16 +222,6 @@ export function ConversionPanel({
                             )}
                         </Button>
                     )}
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={onReset}
-                        className="text-gray-600 hover:text-error-600 hover:bg-error-50 shrink-0"
-                        disabled={isConvertingAll}
-                    >
-                        <ArrowsClockwise weight="bold" className="w-4 h-4 mr-2" />
-                        Start over
-                    </Button>
                 </div>
             </div>
 

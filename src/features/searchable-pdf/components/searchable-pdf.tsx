@@ -1,8 +1,8 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import { DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -13,8 +13,8 @@ import { formatDownloadSize } from '@/lib/downloads/format';
 import { useDownloads } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { addTextLayer, type SearchableResult } from '../lib/add-text-layer';
+import { SearchableScene } from './searchable-scene';
 
 const LANGUAGE_IDS = OCR_LANGUAGES.map((language) => ocrDownloadId(language.value));
 
@@ -51,7 +51,7 @@ export function SearchablePdf() {
         setState({ status: 'idle' });
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files: File[]) => files[0] && open(files[0]),
         accept: { 'application/pdf': ['.pdf'] },
         multiple: false,
@@ -80,22 +80,22 @@ export function SearchablePdf() {
 
     return (
         <div className="w-full space-y-5">
-            <div
-                {...getRootProps()}
-                className={cn(
-                    'dropzone cursor-pointer text-center',
-                    file ? 'p-6' : 'p-8 sm:p-16',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} aria-label="Choose a scanned PDF" />
-                {!file && <UploadSimple className="mx-auto mb-3 size-8 text-brand" weight="bold" />}
-                <p className="text-base font-semibold break-all text-gray-700">
-                    {file ? `${file.name} · open another` : 'Drop a scanned PDF or click to choose'}
-                </p>
-                <p className="text-sm text-gray-600">The file is read on this device and never uploaded.</p>
-                {!running && <DriveLinkImport onFile={open} />}
-            </div>
+            {file ? (
+                <div className="flex flex-wrap items-center gap-3">
+                    <p className="font-semibold break-all text-ink">{file.name}</p>
+                    <AddFiles dropzone={dropzone} label="Choose another PDF" disabled={running} />
+                </div>
+            ) : (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a scanned PDF here"
+                    hint="Adds a text layer, so you can search and copy. Read on this device"
+                    action="Choose a PDF"
+                    inputLabel="Choose a scanned PDF"
+                    onFiles={([next]) => next && open(next)}
+                    scene={<SearchableScene />}
+                />
+            )}
 
             <div className="panel space-y-3 p-4 sm:p-5">
                 <label htmlFor={languageId} className="block text-sm font-semibold text-ink">
@@ -123,26 +123,28 @@ export function SearchablePdf() {
                 <DownloadRows ids={[ocrDownloadId(language)]} compact />
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-                <Button
-                    type="button"
-                    className="min-h-11"
-                    disabled={!file || !ready || running}
-                    onClick={() => file && void start(file)}
-                >
-                    Make searchable
-                </Button>
-                {running && (
+            {file && (
+                <div className="flex flex-wrap items-center gap-3">
                     <Button
                         type="button"
-                        variant="outline"
                         className="min-h-11"
-                        onClick={() => controller.current?.abort()}
+                        disabled={!ready || running}
+                        onClick={() => void start(file)}
                     >
-                        Cancel
+                        Make searchable
                     </Button>
-                )}
-            </div>
+                    {running && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="min-h-11"
+                            onClick={() => controller.current?.abort()}
+                        >
+                            Cancel
+                        </Button>
+                    )}
+                </div>
+            )}
 
             {state.status === 'running' && (
                 <div className="space-y-2" role="status">

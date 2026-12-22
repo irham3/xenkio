@@ -109,12 +109,12 @@ export function ManualControls({
                         step={10}
                         className="flex-1"
                     />
-                    <div className="w-8 text-right text-xs text-white/90 font-mono">{brushSize[0]}px</div>
+                    <div className="w-8 text-right text-sm text-white/90 font-mono">{brushSize[0]}px</div>
                 </div>
             ) : (
                 <div className="flex flex-wrap items-center gap-4">
                     <div className="flex items-center gap-3 w-64">
-                        <span className="text-xs text-white/80">Range</span>
+                        <span className="text-sm text-white/80">Range</span>
                         <Slider
                             value={tolerance}
                             onValueChange={(value) => {
@@ -126,9 +126,9 @@ export function ManualControls({
                             step={1}
                             className="flex-1"
                         />
-                        <div className="w-8 text-right text-xs text-white/90 font-mono">{tolerance[0]}</div>
+                        <div className="w-8 text-right text-sm text-white/90 font-mono">{tolerance[0]}</div>
                     </div>
-                    <label className="flex items-center gap-2 text-xs text-white/80">
+                    <label className="flex items-center gap-2 text-sm text-white/80">
                         <Switch
                             checked={connected}
                             onCheckedChange={(value) => {
@@ -148,9 +148,9 @@ export function ManualControls({
                         onClick={onClearSelection}
                         disabled={!hasSelection}
                     >
-                        Clear
+                        Clear selection
                     </Button>
-                    {!hasSelection && <span className="text-xs text-white/60">Click the image to select an area</span>}
+                    {!hasSelection && <span className="text-sm text-white/60">Click the image to select an area</span>}
                 </div>
             )}
         </>

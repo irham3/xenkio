@@ -273,154 +273,183 @@ export function ClickToCut() {
 
     return (
         <div className="w-full space-y-5">
-            {photo ? (
-                <AddFiles dropzone={dropzone} label="Choose another photo" inputId="cut-file" />
-            ) : (
-                <StartSheet
-                    dropzone={dropzone}
-                    title="Drop a photo here"
-                    hint="JPG, PNG, WebP or AVIF. Then click the thing you want cut out"
-                    action="Choose a photo"
-                    inputId="cut-file"
-                    scene={<ClickToCutScene />}
-                    onFiles={([file]) => void open(file)}
-                    sample={{ label: 'Try a NASA photo', files: ['photo'] }}
-                />
-            )}
+            {!photo && (
+                <>
+                    <StartSheet
+                        dropzone={dropzone}
+                        title="Drop a photo here"
+                        hint="JPG, PNG, WebP or AVIF. Then click the thing you want cut out"
+                        action="Choose a photo"
+                        inputId="cut-file"
+                        scene={<ClickToCutScene />}
+                        onFiles={([file]) => void open(file)}
+                        sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+                    />
+                    <ModelPicker
+                        legend="Model"
+                        hint="Segment Anything. Downloaded once."
+                        name="cut-model"
+                        value={model}
+                        onChange={(id) => {
+                            clear();
+                            setReady(false);
+                            setModel(id as CutModelId);
+                        }}
+                        options={CUT_MODEL_IDS.map((id) => ({ ...CUT_MODELS[id], id, supported: true }))}
+                    />
 
-            <ModelPicker
-                legend="Model"
-                hint="Segment Anything. Downloaded once."
-                name="cut-model"
-                value={model}
-                onChange={(id) => {
-                    clear();
-                    setReady(false);
-                    setModel(id as CutModelId);
-                }}
-                options={CUT_MODEL_IDS.map((id) => ({ ...CUT_MODELS[id], id, supported: true }))}
-            />
-            <div className="panel p-4">
-                <DownloadRows ids={[CUT_MODELS[model].downloadId]} />
-            </div>
-
-            <p role="status" className={busy ? 'panel p-4 text-sm text-ink' : 'sr-only'}>
-                {busy}
-            </p>
-            {error && (
-                <p role="alert" className="panel p-4 text-sm font-medium text-error-600">
-                    {error}
-                </p>
+                    <DownloadRows ids={[CUT_MODELS[model].downloadId]} />
+                    <p role="status" className={busy ? 'text-ink' : 'sr-only'}>
+                        {busy}
+                    </p>
+                    {error && (
+                        <p role="alert" className="font-medium text-error-600">
+                            {error}
+                        </p>
+                    )}
+                </>
             )}
 
             {photo && (
-                <div className="panel space-y-4 p-4">
-                    <div className="flex flex-wrap items-center gap-3">
-                        <div role="radiogroup" aria-label="What a click does" className="inline-flex gap-1">
-                            {MODES.map((item) => (
-                                <button
-                                    key={item.value}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={mode === item.value}
-                                    className={cn('text-sm', mode === item.value ? 'btn-primary' : 'btn-secondary')}
-                                    onClick={() => setMode(item.value)}
-                                >
-                                    {item.label}
-                                </button>
-                            ))}
+                <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                    <section className="min-w-0 space-y-3" aria-label="Photo">
+                        <div className="flex flex-wrap items-center gap-3">
+                            <div role="radiogroup" aria-label="What a click does" className="inline-flex gap-1">
+                                {MODES.map((item) => (
+                                    <button
+                                        key={item.value}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={mode === item.value}
+                                        className={cn(
+                                            'min-h-11 rounded-md px-3 font-medium',
+                                            mode === item.value
+                                                ? 'bg-marker text-[#0a1a2a]'
+                                                : 'text-ink hover:bg-washi-deep',
+                                        )}
+                                        onClick={() => setMode(item.value)}
+                                    >
+                                        {item.label}
+                                    </button>
+                                ))}
+                            </div>
+                            <button
+                                type="button"
+                                className="link-action disabled:opacity-40"
+                                disabled={!points.length && !box}
+                                onClick={() => (points.length ? select(points.slice(0, -1), box) : select([], null))}
+                            >
+                                <ArrowCounterClockwise className="size-4" weight="bold" aria-hidden="true" />
+                                Undo
+                            </button>
+                            <button
+                                type="button"
+                                className="link-action disabled:opacity-40"
+                                disabled={!points.length && !box}
+                                onClick={clear}
+                            >
+                                <Trash className="size-4" weight="bold" aria-hidden="true" />
+                                Clear selection
+                            </button>
+                            <p className="text-[0.9375rem] text-gray-600">
+                                {ready
+                                    ? 'Click the object. Alt-click or “Remove” leaves a part out.'
+                                    : !saved
+                                      ? 'Choose a selection model to start.'
+                                      : 'Preparing the photo…'}
+                                {timing.decode !== undefined && ` Last click: ${(timing.decode / 1000).toFixed(2)} s.`}
+                            </p>
                         </div>
-                        <button
-                            type="button"
-                            className="btn-secondary text-sm"
-                            disabled={!points.length && !box}
-                            onClick={() => (points.length ? select(points.slice(0, -1), box) : select([], null))}
-                        >
-                            <ArrowCounterClockwise className="size-4" weight="bold" aria-hidden="true" />
-                            Undo
-                        </button>
-                        <button
-                            type="button"
-                            className="btn-secondary text-sm"
-                            disabled={!points.length && !box}
-                            onClick={clear}
-                        >
-                            <Trash className="size-4" weight="bold" aria-hidden="true" />
-                            Clear
-                        </button>
-                        <p className="text-sm text-gray-600">
-                            {ready
-                                ? 'Click the object. Alt-click or “Remove” leaves a part out.'
-                                : !saved
-                                  ? 'Choose a selection model to start.'
-                                  : 'Preparing the photo…'}
-                            {timing.decode !== undefined && ` Last click: ${(timing.decode / 1000).toFixed(2)} s.`}
+                        <canvas
+                            ref={view}
+                            tabIndex={0}
+                            role="application"
+                            aria-label="Photo. Arrow keys move a marker and Enter selects there."
+                            className={cn(
+                                'mx-auto h-auto max-h-[70vh] max-w-full touch-none',
+                                ready && 'cursor-crosshair',
+                            )}
+                            onPointerDown={(event) => {
+                                event.currentTarget.setPointerCapture(event.pointerId);
+                                drag.current = at(event);
+                            }}
+                            onPointerMove={(event) => {
+                                if (drag.current && mode === 'box') setBox(boxBetween(drag.current, at(event)));
+                            }}
+                            onPointerUp={onPointerUp}
+                            onKeyDown={onKeyDown}
+                        />
+                        <AddFiles dropzone={dropzone} label="Choose another photo" inputId="cut-file" />
+                    </section>
+                    <div className="min-w-0 space-y-5">
+                        <h2 className="text-xl font-semibold text-ink">Cut it out</h2>
+                        <ModelPicker
+                            legend="Model"
+                            hint="Segment Anything. Downloaded once."
+                            name="cut-model"
+                            value={model}
+                            onChange={(id) => {
+                                clear();
+                                setReady(false);
+                                setModel(id as CutModelId);
+                            }}
+                            options={CUT_MODEL_IDS.map((id) => ({ ...CUT_MODELS[id], id, supported: true }))}
+                        />
+
+                        <DownloadRows ids={[CUT_MODELS[model].downloadId]} />
+                        <p role="status" className={busy ? 'text-ink' : 'sr-only'}>
+                            {busy}
                         </p>
-                    </div>
-                    <canvas
-                        ref={view}
-                        tabIndex={0}
-                        role="application"
-                        aria-label="Photo. Arrow keys move a marker and Enter selects there."
-                        className={cn('mx-auto h-auto max-h-[70vh] max-w-full touch-none', ready && 'cursor-crosshair')}
-                        onPointerDown={(event) => {
-                            event.currentTarget.setPointerCapture(event.pointerId);
-                            drag.current = at(event);
-                        }}
-                        onPointerMove={(event) => {
-                            if (drag.current && mode === 'box') setBox(boxBetween(drag.current, at(event)));
-                        }}
-                        onPointerUp={onPointerUp}
-                        onKeyDown={onKeyDown}
-                    />
-                    <div className="flex flex-wrap items-end gap-4">
-                        <label className="block min-w-40 flex-1 space-y-1 text-sm font-semibold text-ink">
-                            Grow or shrink
-                            <input
-                                type="range"
-                                className="block h-11 w-full"
-                                min={-10}
-                                max={10}
-                                value={grow}
-                                onChange={(event) => setGrow(Number(event.target.value))}
-                            />
-                        </label>
-                        <label className="block min-w-40 flex-1 space-y-1 text-sm font-semibold text-ink">
-                            Soften edge
-                            <input
-                                type="range"
-                                className="block h-11 w-full"
-                                min={0}
-                                max={12}
-                                value={soften}
-                                onChange={(event) => setSoften(Number(event.target.value))}
-                            />
-                        </label>
-                        <button
-                            type="button"
-                            className="btn-primary text-sm"
-                            disabled={!alpha}
-                            onClick={() => download('cutout')}
-                        >
-                            <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
-                            Transparent PNG
-                        </button>
-                        <button
-                            type="button"
-                            className="btn-secondary text-sm"
-                            disabled={!alpha}
-                            onClick={() => download('mask')}
-                        >
-                            Mask PNG
+                        {error && (
+                            <p role="alert" className="font-medium text-error-600">
+                                {error}
+                            </p>
+                        )}
+                        <div className="flex flex-wrap gap-x-5 gap-y-3">
+                            <label className="block w-full space-y-1 font-medium text-ink">
+                                Grow or shrink
+                                <input
+                                    type="range"
+                                    className="block h-11 w-full accent-primary"
+                                    min={-10}
+                                    max={10}
+                                    value={grow}
+                                    onChange={(event) => setGrow(Number(event.target.value))}
+                                />
+                            </label>
+                            <label className="block w-full space-y-1 font-medium text-ink">
+                                Soften edge
+                                <input
+                                    type="range"
+                                    className="block h-11 w-full accent-primary"
+                                    min={0}
+                                    max={12}
+                                    value={soften}
+                                    onChange={(event) => setSoften(Number(event.target.value))}
+                                />
+                            </label>
+                            <button
+                                type="button"
+                                className="btn-primary"
+                                disabled={!alpha}
+                                onClick={() => download('cutout')}
+                            >
+                                <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
+                                Transparent PNG
+                            </button>
+                            <button
+                                type="button"
+                                className="link-action disabled:opacity-40"
+                                disabled={!alpha}
+                                onClick={() => download('mask')}
+                            >
+                                Mask PNG
+                            </button>
+                        </div>
+                        <button type="button" className="link-action text-left" onClick={toBackgroundRemover}>
+                            Want the whole background gone at once? Open this photo in Background Remover
                         </button>
                     </div>
-                    <button
-                        type="button"
-                        className="text-sm font-semibold text-brand underline"
-                        onClick={toBackgroundRemover}
-                    >
-                        Want the whole background gone at once? Open this photo in Background Remover
-                    </button>
                 </div>
             )}
         </div>

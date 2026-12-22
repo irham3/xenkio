@@ -14,15 +14,14 @@ import {
     Rectangle,
 } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Choice } from '@/components/shared';
+import { Choices } from '@/components/tools/spread';
 import { CompareView } from '@/components/tools/compare-view';
 import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
-import { StepHeading } from '@/components/tools/step-heading';
 import { ObjectEraserScene } from './object-eraser-scene';
-import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
 import { useWindowDrop } from '@/hooks/use-window-drop';
+import { Fold } from '@/components/shared/fold';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { save } from '@/lib/batch-download';
 import { useLeaveGuard } from '@/lib/leave-guard';
@@ -69,8 +68,8 @@ function ToolButton({
             onClick={onClick}
             disabled={disabled}
             className={cn(
-                'grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg border border-gray-200 text-ink transition-colors hover:border-primary-600/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40',
-                pressed ? 'border-solid bg-solid text-white' : 'bg-surface',
+                'grid size-11 shrink-0 cursor-pointer place-items-center rounded-md text-ink transition-colors hover:bg-washi-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40',
+                pressed && 'bg-marker text-[#0a1a2a] hover:bg-marker',
             )}
         >
             {children}
@@ -82,13 +81,13 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
     const { download, working, area, areas } = activity;
     const percent = download ? (download.loaded / download.total) * 100 : ((area - 1) / areas) * 100;
     return (
-        <div className="space-y-2 rounded-lg border border-gray-200 bg-surface p-4" role="status" aria-live="polite">
+        <div className="space-y-2" role="status" aria-live="polite">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <p className="min-w-0 flex-1 text-sm text-ink">
+                <p className="min-w-0 flex-1 text-[0.9375rem] text-ink">
                     {download && download.loaded < download.total ? (
                         <>
                             Loading the model{' '}
-                            <span className="font-mono text-xs text-gray-600">
+                            <span className="text-gray-600">
                                 {megabytes(download.loaded)} of {megabytes(download.total)}
                             </span>
                         </>
@@ -102,9 +101,9 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
                         'Starting the model'
                     )}
                 </p>
-                <Button size="sm" variant="outline" className="h-11" onClick={onCancel}>
+                <button type="button" className="btn-secondary" onClick={onCancel}>
                     Cancel
-                </Button>
+                </button>
             </div>
             <Progress
                 value={percent}
@@ -252,19 +251,17 @@ export function ObjectEraser() {
     return (
         <div className="w-full space-y-6">
             <section className="space-y-4" aria-label="Image">
-                {image && <StepHeading step={1}>Image</StepHeading>}
-                {dropTarget}
+                {!image && dropTarget}
                 {eraser.error && !image && (
-                    <p role="alert" className="text-sm text-red-700">
+                    <p role="alert" className="text-[0.9375rem] text-error-600">
                         {eraser.error}
                     </p>
                 )}
             </section>
 
             {image && (
-                <>
-                    <section className="panel min-w-0 space-y-4 p-4 sm:p-6">
-                        <StepHeading step={2}>Mark it, then erase</StepHeading>
+                <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                    <section className="min-w-0 space-y-3" aria-label="Picture">
                         <div className="flex flex-wrap items-center gap-2">
                             {TOOLS.map(({ id, label, key, icon: Icon }) => (
                                 <ToolButton
@@ -282,15 +279,14 @@ export function ObjectEraser() {
                                 <ToolButton label="Zoom out" disabled={view.zoom <= 1} onClick={() => zoomBy(1 / 1.5)}>
                                     <MagnifyingGlassMinus weight="bold" className="size-5" />
                                 </ToolButton>
-                                <Button
-                                    size="sm"
-                                    variant="outline"
-                                    className="h-11 min-w-20 font-mono text-xs"
+                                <button
+                                    type="button"
+                                    className="btn-secondary"
                                     aria-label="Fit the picture"
                                     onClick={() => setView(fitView(image))}
                                 >
                                     {view.zoom === 1 ? 'Fit' : `${view.zoom.toFixed(1)}×`}
-                                </Button>
+                                </button>
                                 <ToolButton
                                     label="Zoom in"
                                     disabled={view.zoom >= MAX_ZOOM}
@@ -317,43 +313,6 @@ export function ObjectEraser() {
                                 </ToolButton>
                             </div>
                         </div>
-                        <fieldset className="flex flex-wrap gap-2" disabled={Boolean(compare)}>
-                            <legend className="sr-only">What a new mark does</legend>
-                            {([false, true] as const).map((value) => (
-                                <label
-                                    key={String(value)}
-                                    className="flex min-h-11 cursor-pointer items-center rounded-full bg-washi-deep px-5 text-sm font-medium text-ink has-checked:bg-solid has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
-                                >
-                                    <input
-                                        type="radio"
-                                        name="erase-mode"
-                                        className="sr-only"
-                                        checked={subtract === value}
-                                        onChange={() => setSubtract(value)}
-                                    />
-                                    {value ? 'Subtract' : 'Add'}
-                                </label>
-                            ))}
-                        </fieldset>
-                        {tool === 'brush' && (
-                            <div className="space-y-1">
-                                <div className="flex items-baseline justify-between">
-                                    <span id={brushId} className="text-sm font-medium text-ink">
-                                        Brush size
-                                    </span>
-                                    <span className="font-mono text-xs text-gray-600">{brush} px</span>
-                                </div>
-                                <Slider
-                                    aria-labelledby={brushId}
-                                    className="py-4"
-                                    min={BRUSH.min}
-                                    max={BRUSH.max}
-                                    value={[brush]}
-                                    onValueChange={([value]) => setBrush(value)}
-                                />
-                            </div>
-                        )}
-
                         {/* The editor stays mounted while comparing, so zoom and paint are as they were. */}
                         <div className={cn(compare && 'hidden')}>
                             <MaskEditor
@@ -380,40 +339,79 @@ export function ObjectEraser() {
                                 afterAlt="After: with the marked parts erased"
                             />
                         )}
+                        {dropTarget}
+                    </section>
+                    <div className="min-w-0 space-y-5">
+                        <h2 className="text-xl font-semibold text-ink">Mark it, then erase</h2>
+                        <fieldset disabled={Boolean(compare)}>
+                            <Choices
+                                legend="What a new mark does"
+                                name="erase-mode"
+                                value={subtract ? 'subtract' : 'add'}
+                                options={[
+                                    { value: 'add', label: 'Add' },
+                                    { value: 'subtract', label: 'Subtract' },
+                                ]}
+                                onChange={(value) => setSubtract(value === 'subtract')}
+                            />
+                        </fieldset>
 
+                        {tool === 'brush' && (
+                            <div className="space-y-1">
+                                <div className="flex items-baseline justify-between">
+                                    <span id={brushId} className="font-medium text-ink">
+                                        Brush size
+                                    </span>
+                                    <span className="text-gray-600">{brush} px</span>
+                                </div>
+                                <Slider
+                                    aria-labelledby={brushId}
+                                    className="py-4"
+                                    min={BRUSH.min}
+                                    max={BRUSH.max}
+                                    value={[brush]}
+                                    onValueChange={([value]) => setBrush(value)}
+                                />
+                            </div>
+                        )}
                         {activity && <ActivityLine activity={activity} onCancel={eraser.cancel} />}
                         {eraser.error && (
-                            <p role="alert" className="text-sm text-red-700">
+                            <p role="alert" className="text-[0.9375rem] text-error-600">
                                 {eraser.error}
                             </p>
                         )}
                         <div className="flex flex-wrap items-center gap-3">
-                            <Button
-                                className="h-12 px-8"
-                                variant={marked || !eraser.hasErased ? 'default' : 'outline'}
+                            <button
+                                type="button"
+                                className={marked || !eraser.hasErased ? 'btn-primary' : 'btn-secondary'}
                                 disabled={!marked || busy || Boolean(compare) || !eraser.modelReady}
                                 onClick={() => void eraser.erase()}
                             >
                                 Erase
-                            </Button>
+                            </button>
                             {pending.length > 0 && (
-                                <Button variant="outline" className="h-11" disabled={busy} onClick={eraser.clearPaint}>
+                                <button
+                                    type="button"
+                                    className="btn-secondary"
+                                    disabled={busy}
+                                    onClick={eraser.clearPaint}
+                                >
                                     Clear selection
-                                </Button>
+                                </button>
                             )}
                             {eraser.hasErased && (
-                                <Button
-                                    variant="outline"
-                                    className="h-11"
+                                <button
+                                    type="button"
+                                    className="btn-secondary"
                                     aria-pressed={Boolean(compare)}
                                     disabled={busy}
                                     onClick={toggleCompare}
                                 >
                                     {compare ? 'Back to editing' : 'Compare with original'}
-                                </Button>
+                                </button>
                             )}
                         </div>
-                        <p className="text-sm text-gray-600">
+                        <p className="text-[0.9375rem] text-gray-600">
                             {marked
                                 ? 'Cover the whole object, including its shadow.'
                                 : eraser.hasErased
@@ -421,89 +419,85 @@ export function ObjectEraser() {
                                   : 'Paint, box or lasso what you want gone.'}{' '}
                             {!eraser.modelReady && `Download the ${ERASE_MODELS[model].label} model to start.`}
                         </p>
-                        <details className="border-t border-dashed border-gray-200 pt-2">
-                            <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink">
-                                Model: {ERASE_MODELS[model].label}
-                            </summary>
-                            <fieldset className="grid gap-2 pt-2 disabled:opacity-60 sm:grid-cols-2" disabled={busy}>
+                        <Fold label={`Model: ${ERASE_MODELS[model].label}`}>
+                            <fieldset className="grid gap-2 pb-3 disabled:opacity-60" disabled={busy}>
                                 <legend className="sr-only">Model</legend>
                                 {(Object.keys(ERASE_MODELS) as EraseModelId[]).map((id) => {
                                     const option = ERASE_MODELS[id];
                                     return (
-                                        <label
-                                            key={id}
-                                            className="block cursor-pointer rounded-lg border border-gray-200 p-3 transition-colors hover:border-primary-600/50 has-checked:border-primary has-checked:bg-primary-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
-                                        >
+                                        <label key={id} className="flex min-h-11 cursor-pointer items-start gap-3 py-1">
                                             <input
                                                 type="radio"
                                                 name="erase-model"
-                                                className="sr-only"
                                                 checked={model === id}
                                                 onChange={() => eraser.setModel(id)}
+                                                className="mt-1 size-[1.125rem] shrink-0 accent-primary"
                                             />
-                                            <span className="block text-sm font-medium text-ink">{option.label}</span>
-                                            <span className="mt-0.5 block text-xs text-gray-600">{option.hint}</span>
+                                            <span className="min-w-0">
+                                                <span className="block font-medium text-ink">{option.label}</span>
+                                                <span className="block text-[0.9375rem] text-gray-600">
+                                                    {option.hint}
+                                                </span>
+                                            </span>
                                         </label>
                                     );
                                 })}
                             </fieldset>
-                        </details>
+                        </Fold>
                         <DownloadRows
                             ids={[`erase-${model}`]}
                             compact
-                            className="border-t border-dashed border-gray-200 pt-4"
+                            className="border-t border-dashed border-gray-300 pt-4"
                         />
-                    </section>
-
-                    {eraser.hasErased && (
-                        <section className="panel space-y-5 p-4 sm:p-6">
-                            <StepHeading step={3}>Download</StepHeading>
-                            <Choice
-                                legend="Format"
-                                name="erase-format"
-                                options={FORMAT_OPTIONS}
-                                value={format}
-                                onChange={setFormat}
-                            />
-                            {format === 'image/jpeg' && <DownloadRows ids={['mozjpeg']} compact />}
-                            {format !== 'image/png' && (
-                                <div className="space-y-2">
-                                    <div className="flex items-baseline justify-between">
-                                        <span id={qualityId} className="text-sm font-medium text-ink">
-                                            Quality
-                                        </span>
-                                        <span className="font-mono text-xs text-gray-600">
-                                            {Math.round(quality * 100)}
-                                        </span>
+                        {eraser.hasErased && (
+                            <div className="space-y-5 border-t border-dashed border-gray-300 pt-5">
+                                <h2 className="text-xl font-semibold text-ink">Download</h2>
+                                <Choices
+                                    showLegend
+                                    legend="Format"
+                                    name="erase-format"
+                                    options={FORMAT_OPTIONS.map(([value, label]) => ({ value, label }))}
+                                    value={format}
+                                    onChange={setFormat}
+                                />
+                                {format === 'image/jpeg' && <DownloadRows ids={['mozjpeg']} compact />}
+                                {format !== 'image/png' && (
+                                    <div className="space-y-2">
+                                        <div className="flex items-baseline justify-between">
+                                            <span id={qualityId} className="font-medium text-ink">
+                                                Quality
+                                            </span>
+                                            <span className="text-gray-600">{Math.round(quality * 100)}</span>
+                                        </div>
+                                        <Slider
+                                            aria-labelledby={qualityId}
+                                            className="py-3"
+                                            min={0.4}
+                                            max={1}
+                                            step={0.05}
+                                            value={[quality]}
+                                            onValueChange={([value]) => setQuality(value)}
+                                        />
                                     </div>
-                                    <Slider
-                                        aria-labelledby={qualityId}
-                                        className="py-3"
-                                        min={0.4}
-                                        max={1}
-                                        step={0.05}
-                                        value={[quality]}
-                                        onValueChange={([value]) => setQuality(value)}
-                                    />
+                                )}
+                                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                    <button
+                                        type="button"
+                                        className={marked ? 'btn-secondary' : 'btn-primary'}
+                                        disabled={busy || saving}
+                                        onClick={() => void download()}
+                                    >
+                                        <DownloadSimple weight="bold" aria-hidden />
+                                        {saving ? 'Saving' : 'Download'}
+                                    </button>
+                                    <span className="text-gray-600">
+                                        {image.width} × {image.height} px
+                                    </span>
                                 </div>
-                            )}
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                                <Button
-                                    className="h-12 px-8"
-                                    variant={marked ? 'outline' : 'default'}
-                                    disabled={busy || saving}
-                                    onClick={() => void download()}
-                                >
-                                    <DownloadSimple weight="bold" aria-hidden />
-                                    {saving ? 'Saving' : 'Download'}
-                                </Button>
-                                <span className="font-mono text-xs text-gray-600">
-                                    {image.width} × {image.height} px
-                                </span>
                             </div>
-                        </section>
-                    )}
-                </>
+                        )}
+                    </div>
+                </div>
             )}
         </div>
     );

@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode, useCallback } from 'react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import {
@@ -19,11 +19,10 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon } from '@phosphor-icons/react';
 import { useDropzone, type FileRejection } from '@/lib/file-drop';
-import { Choice } from '@/components/shared';
+import { Fold } from '@/components/shared/fold';
+import { Choices } from '@/components/tools/spread';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { FilePreview } from '@/components/tools/file-preview';
 import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
-import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
@@ -121,24 +120,21 @@ function ShadowDirection({
     );
     return (
         <fieldset className="space-y-2">
-            <legend className="text-sm font-medium text-ink">Shadow falls toward</legend>
+            <legend className="font-medium text-ink">Shadow falls toward</legend>
             <div className="flex items-center gap-4">
                 <div className="grid shrink-0 grid-cols-[repeat(3,2.75rem)] gap-1">
                     {DIRECTIONS.slice(0, 4).map((d) => cell(d.angle, d.label, d.Icon))}
                     <Button
                         variant="outline"
                         aria-pressed={value === null}
-                        className={cn(
-                            'size-11 px-0 text-xs',
-                            value === null && 'border-primary bg-primary-50 text-primary',
-                        )}
+                        className={cn('size-11 px-0', value === null && 'border-primary bg-primary-50 text-primary')}
                         onClick={() => onChange(null)}
                     >
                         Auto
                     </Button>
                     {DIRECTIONS.slice(4).map((d) => cell(d.angle, d.label, d.Icon))}
                 </div>
-                <p className="text-sm text-gray-600">
+                <p className="text-gray-600">
                     {value === null
                         ? 'Auto guesses from the photo’s light (dashed). Match the shadows already in the photo.'
                         : 'Pick the way the other shadows in the photo fall.'}
@@ -178,19 +174,35 @@ function PhotoSlot({
     return (
         <div className="min-w-0 space-y-3">
             <p className="text-base font-medium text-ink">{label}</p>
-            {file && <FilePreview file={file} name={file.name} />}
-            <p className="truncate text-sm text-gray-600">{file ? file.name : hint}</p>
+            {file && <Print file={file} />}
+            <p className="truncate text-gray-600">{file ? file.name : hint}</p>
             <AddFiles dropzone={dropzone} label={file ? 'Choose another photo' : 'Choose a photo'} />
             {children}
         </div>
     );
 }
 
+/** A large look at a chosen photo, before the two are put together. */
+function Print({ file }: { file: File }) {
+    const show = useCallback(
+        (node: HTMLDivElement | null) => {
+            if (!node) return;
+            const url = URL.createObjectURL(file);
+            node.style.backgroundImage = `url("${url}")`;
+            return () => URL.revokeObjectURL(url);
+        },
+        [file],
+    );
+    return (
+        <div ref={show} role="img" aria-label={file.name} className="aspect-[4/3] bg-contain bg-left bg-no-repeat" />
+    );
+}
+
 /** The one download a cut-out needs, shown where it is needed. */
 function ModelDownload({ id }: { id: BgModelId }) {
     return (
-        <div className="space-y-2 rounded-lg border border-gray-200 p-3">
-            <p className="text-sm text-ink">
+        <div className="space-y-2">
+            <p className="text-ink">
                 To cut out the person, download the model once under Models and engines above. It stays on this device.
             </p>
             <DownloadRows ids={[`bg-${id}`]} compact />
@@ -219,10 +231,10 @@ function SettingSlider({
     return (
         <div className="space-y-1">
             <div className="flex items-baseline justify-between">
-                <span id={id} className="text-sm font-medium text-ink">
+                <span id={id} className="font-medium text-ink">
                     {label}
                 </span>
-                <span className="font-mono text-xs text-gray-600 tabular-nums">{display}</span>
+                <span className="text-gray-600 tabular-nums">{display}</span>
             </div>
             <Slider
                 aria-labelledby={id}
@@ -344,16 +356,20 @@ export function PhotoCompositor() {
             const detailed = modelStatus.modelId === 'detailed';
             return (
                 <div className="space-y-2" role="alert">
-                    <p className="text-sm text-red-700">
+                    <p className="text-error-600">
                         {detailed
                             ? 'High detail could not run on this device. Standard works on phones and older computers.'
                             : `${image.error ?? modelStatus.error}. Try again.`}
                     </p>
                     <div className="flex flex-wrap gap-2">
-                        {detailed && <Button onClick={() => cut.selectModel('standard')}>Use Standard</Button>}
-                        <Button variant="outline" onClick={cut.retry}>
+                        {detailed && (
+                            <button type="button" className="btn-secondary" onClick={() => cut.selectModel('standard')}>
+                                Use Standard
+                            </button>
+                        )}
+                        <button type="button" className="btn-secondary" onClick={cut.retry}>
                             Try again
-                        </Button>
+                        </button>
                     </div>
                 </div>
             );
@@ -361,16 +377,16 @@ export function PhotoCompositor() {
         if (image.status === 'cancelled') {
             return (
                 <div className="flex flex-wrap items-center gap-3">
-                    <p className="text-sm text-gray-600">Cut-out cancelled</p>
-                    <Button variant="outline" onClick={cut.retry}>
+                    <p className="text-gray-600">Cut-out cancelled</p>
+                    <button type="button" className="btn-secondary" onClick={cut.retry}>
                         Try again
-                    </Button>
+                    </button>
                 </div>
             );
         }
         if (cutout) {
             return (
-                <p className="flex items-center gap-2 text-sm text-ink">
+                <p className="flex items-center gap-2 text-ink">
                     <CheckCircle weight="fill" className="size-4 text-green-700" aria-hidden />
                     Subject cut out
                 </p>
@@ -380,19 +396,18 @@ export function PhotoCompositor() {
         return (
             <div className="space-y-2" role="status" aria-live="polite">
                 <div className="flex items-center justify-between gap-4">
-                    <p className="text-sm text-ink">
+                    <p className="text-ink">
                         {loading ? (
                             <>
-                                Loading the model{' '}
-                                <span className="font-mono text-xs text-gray-600">{modelStatus.progress}%</span>
+                                Loading the model <span className="text-gray-600">{modelStatus.progress}%</span>
                             </>
                         ) : (
                             'Cutting out the subject'
                         )}
                     </p>
-                    <Button variant="outline" onClick={cut.cancel}>
+                    <button type="button" className="btn-secondary" onClick={cut.cancel}>
                         Cancel
-                    </Button>
+                    </button>
                 </div>
                 <Progress value={loading ? modelStatus.progress : undefined} aria-label="Cut-out progress" />
             </div>
@@ -400,37 +415,33 @@ export function PhotoCompositor() {
     })();
 
     const quality = (
-        <details className="border-t border-dashed border-gray-200 pt-2">
-            <summary className="min-h-11 cursor-pointer content-center text-sm text-gray-600">
-                Cut-out quality: <span className="font-medium text-ink">{BG_MODELS[modelStatus.modelId].label}</span>
-            </summary>
+        <Fold label={`Cut-out quality: ${BG_MODELS[modelStatus.modelId].label}`}>
             <fieldset
-                className="grid gap-2 pt-2 disabled:opacity-60 sm:grid-cols-2"
+                className="space-y-1 pb-4 disabled:opacity-60"
                 disabled={modelStatus.isLoading || image?.status === 'processing'}
             >
                 <legend className="sr-only">Cutout model</legend>
                 {BG_MODEL_IDS.map((id: BgModelId) => (
-                    <label
-                        key={id}
-                        className="block cursor-pointer rounded-lg border border-gray-200 p-3 transition-colors hover:border-primary-600/50 has-checked:border-primary has-checked:bg-primary-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
-                    >
+                    <label key={id} className="flex min-h-11 cursor-pointer items-start gap-3 py-2">
                         <input
                             type="radio"
                             name="cutout-model"
-                            className="sr-only"
+                            className="mt-1 size-[1.125rem] accent-primary"
                             checked={modelStatus.modelId === id}
                             onChange={() => cut.selectModel(id)}
                         />
-                        <span className="block text-sm font-medium text-ink">{BG_MODELS[id].label}</span>
-                        <span className="mt-0.5 block text-xs text-gray-600">
-                            {BG_MODELS[id].requiresWebGpu
-                                ? 'Finer hair and edges. Needs a strong computer'
-                                : 'Works on any device, phones too'}
+                        <span>
+                            <span className="block font-medium text-ink">{BG_MODELS[id].label}</span>
+                            <span className="block text-[0.9375rem] text-gray-600">
+                                {BG_MODELS[id].requiresWebGpu
+                                    ? 'Finer hair and edges. Needs a strong computer'
+                                    : 'Works on any device, phones too'}
+                            </span>
                         </span>
                     </label>
                 ))}
             </fieldset>
-        </details>
+        </Fold>
     );
 
     if (!camera && !image && !background) {
@@ -457,10 +468,10 @@ export function PhotoCompositor() {
 
     return (
         <div className="w-full space-y-6">
-            <section className="panel space-y-5 p-4 sm:p-6" aria-labelledby="compositor-photos">
-                <StepHeading step={1}>
-                    <span id="compositor-photos">Two photos</span>
-                </StepHeading>
+            <section className="space-y-5" aria-labelledby="compositor-photos">
+                <h2 id="compositor-photos" className="text-xl font-semibold text-ink">
+                    Two photos
+                </h2>
                 {camera ? (
                     <CameraCapture
                         onFirst={(file) => {
@@ -478,7 +489,7 @@ export function PhotoCompositor() {
                     />
                 ) : (
                     <>
-                        <div className="grid gap-3 md:grid-cols-2">
+                        <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
                             <PhotoSlot
                                 label="Person or object to add"
                                 hint="Cut out of its own photo"
@@ -495,11 +506,11 @@ export function PhotoCompositor() {
                             />
                         </div>
                         <div className="space-y-1">
-                            <Button variant="outline" className="w-full sm:w-auto" onClick={() => setCamera(true)}>
-                                <Camera weight="bold" aria-hidden />
+                            <button type="button" className="link-action" onClick={() => setCamera(true)}>
+                                <Camera weight="bold" className="size-4" aria-hidden />
                                 Or take both with the camera
-                            </Button>
-                            <p className="text-sm text-gray-600">
+                            </button>
+                            <p className="text-gray-600">
                                 Photo one person, then swap: the second is guided by the first one&rsquo;s outline.
                             </p>
                         </div>
@@ -510,15 +521,19 @@ export function PhotoCompositor() {
             </section>
 
             {!camera && layers && placement && background && (
-                <motion.section {...ENTER} className="panel space-y-4 p-4 sm:p-6" aria-labelledby="compositor-place">
-                    <StepHeading step={2}>
-                        <span id="compositor-place">Place it</span>
-                    </StepHeading>
-                    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem]">
-                        <div className="sticky top-24 z-10 min-w-0 space-y-2 bg-surface pb-2 lg:static">
+                <motion.section
+                    {...ENTER}
+                    className="space-y-4 border-t border-dashed border-gray-300 pt-5"
+                    aria-labelledby="compositor-place"
+                >
+                    <h2 id="compositor-place" className="text-xl font-semibold text-ink">
+                        Place it
+                    </h2>
+                    <div className="flex flex-col gap-x-10 gap-y-6 min-[60rem]:grid min-[60rem]:grid-cols-[minmax(0,1fr)_19rem] min-[60rem]:items-start">
+                        <div className="sticky top-24 z-10 min-w-0 space-y-2 bg-surface pb-2 min-[60rem]:static">
                             {/* On a phone the preview stays in view while the settings below it scroll. */}
                             <Stage layers={layers} placement={placement} look={look} patch={patch} onChange={place} />
-                            <p className="text-sm text-gray-600">
+                            <p className="text-gray-600">
                                 Drag to move, drag the corner to resize.{' '}
                                 <span role="status" aria-live="polite" className="text-ink">
                                     {blending ? 'Blending in…' : 'Blended'}
@@ -535,24 +550,22 @@ export function PhotoCompositor() {
                                 step={0.01}
                                 onChange={(scale) => place(resize(placement, layers.subject, background.bitmap, scale))}
                             />
-                            <Button
-                                variant="outline"
+                            <button
+                                type="button"
+                                className="btn-secondary aria-pressed:bg-washi-deep"
                                 aria-pressed={placement.flip}
                                 onClick={() => place({ ...placement, flip: !placement.flip })}
                             >
-                                <FlipHorizontal weight="bold" aria-hidden />
+                                <FlipHorizontal weight="bold" className="size-4" aria-hidden />
                                 Flip
-                            </Button>
+                            </button>
                             <ShadowDirection
                                 value={look.shadowAngle}
                                 auto={layers.light.angle}
                                 onChange={(shadowAngle) => setLook((prev) => ({ ...prev, shadowAngle }))}
                             />
-                            <details className="border-t border-dashed border-gray-200 pt-2">
-                                <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-ink">
-                                    Fine-tune the look
-                                </summary>
-                                <div className="space-y-2 pt-2">
+                            <Fold label="Fine-tune the look">
+                                <div className="space-y-2 pb-4">
                                     <SettingSlider
                                         label="Turn"
                                         value={placement.rotation}
@@ -562,17 +575,18 @@ export function PhotoCompositor() {
                                         step={1}
                                         onChange={(rotation) => place({ ...placement, rotation })}
                                     />
-                                    <div className="space-y-2 border-t border-dashed border-gray-200 pt-3">
-                                        <Choice
+                                    <div className="space-y-2 border-t border-dashed border-gray-300 pt-3">
+                                        <Choices
+                                            showLegend
                                             legend="Colour match"
                                             name="colour-mode"
-                                            options={COLOUR_MODE_OPTIONS}
+                                            options={COLOUR_MODE_OPTIONS.map(([value, label]) => ({ value, label }))}
                                             value={colourMode}
                                             onChange={setColourMode}
                                         />
                                         {colourMode === 'ai' && !aiSaved && (
                                             <>
-                                                <p className="text-sm text-gray-600">
+                                                <p className="text-gray-600">
                                                     Download the model to let it relight the colours. The quick match is
                                                     used until then.
                                                 </p>
@@ -580,7 +594,7 @@ export function PhotoCompositor() {
                                             </>
                                         )}
                                     </div>
-                                    <div className="border-t border-dashed border-gray-200 pt-2">
+                                    <div className="border-t border-dashed border-gray-300 pt-2">
                                         <SettingSlider
                                             label="Match colours"
                                             value={look.match}
@@ -627,7 +641,7 @@ export function PhotoCompositor() {
                                             onChange={(grain) => setLook((prev) => ({ ...prev, grain }))}
                                         />
                                     </div>
-                                    <div className="border-t border-dashed border-gray-200 pt-2">
+                                    <div className="border-t border-dashed border-gray-300 pt-2">
                                         <SettingSlider
                                             label="Shadow strength"
                                             value={shadow?.strength ?? 0}
@@ -659,39 +673,42 @@ export function PhotoCompositor() {
                                         />
                                     </div>
                                     {!isDefault && (
-                                        <Button variant="outline" onClick={resetAll}>
+                                        <button type="button" className="link-action" onClick={resetAll}>
                                             Reset to defaults
-                                        </Button>
+                                        </button>
                                     )}
                                 </div>
-                            </details>
+                            </Fold>
                         </div>
                     </div>
                 </motion.section>
             )}
 
             {!camera && layers && placement && background && (
-                <motion.section {...ENTER} className="panel space-y-5 p-4 sm:p-6" aria-labelledby="compositor-save">
-                    <StepHeading step={3}>
-                        <span id="compositor-save">Download</span>
-                    </StepHeading>
-                    <Choice
+                <motion.section
+                    {...ENTER}
+                    className="space-y-4 border-t border-dashed border-gray-300 pt-5"
+                    aria-labelledby="compositor-save"
+                >
+                    <h2 id="compositor-save" className="text-xl font-semibold text-ink">
+                        Download
+                    </h2>
+                    <Choices
+                        showLegend
                         legend="Format"
                         name="composite-format"
-                        options={FORMAT_OPTIONS}
+                        options={FORMAT_OPTIONS.map(([value, label]) => ({ value, label }))}
                         value={format}
                         onChange={setFormat}
                     />
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                        <Button className="h-12 px-8" disabled={saving} onClick={() => void download()}>
-                            <DownloadSimple weight="bold" aria-hidden />
+                        <button type="button" className="btn-primary" disabled={saving} onClick={() => void download()}>
+                            <DownloadSimple weight="bold" className="size-4" aria-hidden />
                             {saving ? 'Saving' : 'Download'}
-                        </Button>
-                        <span className="font-mono text-xs text-gray-600">{outputSize}</span>
+                        </button>
+                        <span className="text-gray-600">{outputSize}</span>
                         {output < 1 && (
-                            <span className="text-sm text-gray-600">
-                                Scaled down to fit what a browser canvas can hold.
-                            </span>
+                            <span className="text-gray-600">Scaled down to fit what a browser canvas can hold.</span>
                         )}
                     </div>
                 </motion.section>

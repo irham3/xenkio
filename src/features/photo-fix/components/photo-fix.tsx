@@ -1,15 +1,14 @@
 'use client';
 
+import Image from 'next/image';
 import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { PhotoFixScene } from './photo-fix-scene';
 import { useCallback, useId, useState } from 'react';
 import { DownloadSimple, MagicWand } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Choice } from '@/components/shared';
+import { Choices } from '@/components/tools/spread';
 import { CompareView } from '@/components/tools/compare-view';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { StepHeading } from '@/components/tools/step-heading';
-import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
 import { useWindowDrop } from '@/hooks/use-window-drop';
@@ -40,13 +39,13 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
     const loading = download && download.loaded < download.total;
     const percent = loading ? (download.loaded / download.total) * 100 : done * 100;
     return (
-        <div className="space-y-2 rounded-lg border border-gray-200 bg-surface p-4" role="status" aria-live="polite">
+        <div className="space-y-2" role="status" aria-live="polite">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <p className="min-w-0 flex-1 text-sm text-ink">
+                <p className="min-w-0 flex-1 text-[0.9375rem] text-ink">
                     {loading ? (
                         <>
                             Loading the model{' '}
-                            <span className="font-mono text-xs text-gray-600">
+                            <span className="text-gray-600">
                                 {megabytes(download.loaded)} of {megabytes(download.total)}
                             </span>
                         </>
@@ -56,7 +55,7 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
                         <>
                             {WORKING[fix]}
                             {stages > 1 && `, step ${stage} of ${stages}`}{' '}
-                            <span className="font-mono text-xs text-gray-600">{Math.round(done * 100)}%</span>
+                            <span className="text-gray-600">{Math.round(done * 100)}%</span>
                             {device && (
                                 <span className="text-gray-600">
                                     {' '}
@@ -66,9 +65,9 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
                         </>
                     )}
                 </p>
-                <Button size="sm" variant="outline" className="h-11" onClick={onCancel}>
+                <button type="button" className="btn-secondary" onClick={onCancel}>
                     Cancel
-                </Button>
+                </button>
             </div>
             <Progress
                 value={percent}
@@ -79,7 +78,7 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
                 aria-valuemax={100}
                 aria-valuenow={Math.round(percent)}
             />
-            {note && <p className="text-xs text-gray-600">{note}</p>}
+            {note && <p className="text-[0.9375rem] text-gray-600">{note}</p>}
         </div>
     );
 }
@@ -143,11 +142,8 @@ export function PhotoFix() {
 
     return (
         <div className="w-full space-y-6">
-            <section className="space-y-4" aria-label="Image">
-                {source && <StepHeading step={1}>Image</StepHeading>}
-                {source ? (
-                    <AddFiles dropzone={{ ...dropzone, isDragActive: dragging }} label="Choose another image" />
-                ) : (
+            {!source ? (
+                <section className="space-y-4" aria-label="Image">
                     <StartSheet
                         dropzone={{ ...dropzone, isDragActive: dragging }}
                         title="Drop a photo here"
@@ -157,165 +153,187 @@ export function PhotoFix() {
                         onFiles={addFiles}
                         sample={{ label: 'Try a NASA photo', files: ['photo'] }}
                     />
-                )}
-                {tool.error && !source && (
-                    <p role="alert" className="text-sm text-red-700">
-                        {tool.error}
-                    </p>
-                )}
-            </section>
-
-            {source && (
-                <section className="panel min-w-0 space-y-5 p-4 sm:p-6">
-                    <StepHeading step={2}>What to fix</StepHeading>
-                    <fieldset className="space-y-1.5" disabled={busy}>
-                        <legend className="text-sm font-medium text-ink">Choose one or both</legend>
-                        <div className="grid gap-2 sm:grid-cols-2">
-                            {FIX_CHOICES.map((id) => (
-                                <label
-                                    key={id}
-                                    className="block cursor-pointer rounded-lg border border-gray-200 p-3 transition-colors hover:border-primary-600/50 has-checked:border-primary has-checked:bg-primary-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        className="sr-only"
-                                        checked={fixes.includes(id)}
-                                        onChange={() => tool.toggle(id)}
-                                    />
-                                    <span className="block text-sm font-medium text-ink">{FIXES[id].label}</span>
-                                    <span className="mt-0.5 block text-xs text-gray-600">{FIXES[id].hint}</span>
-                                </label>
-                            ))}
-                        </div>
-                    </fieldset>
-                    {chosen.length > 1 && (
-                        <p className="text-sm text-gray-600">
-                            Both run one after the other, noise first, so the picture is read twice and takes about
-                            twice as long.
-                        </p>
-                    )}
-                    {chosen.length > 0 && (
-                        <DownloadRows
-                            ids={chosen.map((id) => FIXES[id].downloadId)}
-                            compact
-                            className="border-t border-dashed border-gray-200 pt-4"
-                        />
-                    )}
-
-                    {activity && <ActivityLine activity={activity} onCancel={tool.cancel} />}
-                    {tool.error && (
-                        <p role="alert" className="text-sm text-red-700">
+                    {tool.error && !source && (
+                        <p role="alert" className="text-[0.9375rem] text-error-600">
                             {tool.error}
                         </p>
                     )}
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Button
-                            className="h-12 px-8"
-                            disabled={chosen.length === 0 || busy || !tool.modelsReady}
-                            onClick={() => void tool.fix()}
-                        >
-                            <MagicWand weight="bold" aria-hidden />
-                            Fix photo
-                        </Button>
-                        <span className="font-mono text-xs text-gray-600 tabular-nums">
-                            {source.width} × {source.height} px
-                        </span>
-                    </div>
                 </section>
-            )}
-
-            {source && result && tool.shown && (
-                <section className="panel space-y-5 p-4 sm:p-6">
-                    <StepHeading step={3}>Check and download</StepHeading>
-                    <CompareView
-                        before={source.url}
-                        after={tool.shown.url}
-                        width={source.width}
-                        height={source.height}
-                        zoom={zoom}
-                        beforeAlt="Before: the original picture"
-                        afterAlt="After: the fixed picture"
-                    />
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p className="font-mono text-xs text-gray-600 tabular-nums">
-                            {result.fixes.map((id) => FIXES[id].label.toLowerCase()).join(' and ')} fixed in{' '}
-                            {seconds(result.seconds)} on the{' '}
-                            {result.device === 'webgpu' ? 'graphics card' : 'processor'}
-                        </p>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="h-11"
-                            aria-pressed={zoom === 'actual'}
-                            onClick={() => setZoom((z) => (z === 'fit' ? 'actual' : 'fit'))}
-                        >
-                            {zoom === 'fit' ? 'View at 100%' : 'Fit to frame'}
-                        </Button>
-                    </div>
-                    <div className="space-y-2">
-                        <div className="flex items-baseline justify-between">
-                            <span id={amountId} className="text-sm font-medium text-ink">
-                                Amount of fix
-                            </span>
-                            <span className="font-mono text-xs text-gray-600">{Math.round(shownAmount * 100)}%</span>
-                        </div>
-                        <Slider
-                            aria-labelledby={amountId}
-                            className="py-3"
-                            min={0}
-                            max={1}
-                            step={0.05}
-                            value={[shownAmount]}
-                            onValueChange={([value]) => setMixing(value)}
-                            onValueCommit={([value]) => {
-                                tool.setAmount(value);
-                                setMixing(null);
-                            }}
-                        />
-                        <p className="text-xs text-gray-600">
-                            Lower it to keep some of the original grain or sharpness if the result looks too smooth or
-                            too crisp.
-                        </p>
-                    </div>
-                    <p className="text-sm text-gray-600">
-                        The detail the model adds is estimated, not recovered. Check faces, text and numbers before you
-                        rely on them, and do not present a fixed picture as an unedited record, for example in news or
-                        evidence.
-                    </p>
-                    <Choice
-                        legend="Format"
-                        name="photo-fix-format"
-                        options={FORMAT_OPTIONS}
-                        value={format}
-                        onChange={setFormat}
-                    />
-                    {format === 'image/jpeg' && <DownloadRows ids={['mozjpeg']} compact />}
-                    {format !== 'image/png' && (
-                        <div className="space-y-2">
-                            <div className="flex items-baseline justify-between">
-                                <span id={qualityId} className="text-sm font-medium text-ink">
-                                    Quality
-                                </span>
-                                <span className="font-mono text-xs text-gray-600">{Math.round(quality * 100)}</span>
-                            </div>
-                            <Slider
-                                aria-labelledby={qualityId}
-                                className="py-3"
-                                min={0.4}
-                                max={1}
-                                step={0.05}
-                                value={[quality]}
-                                onValueChange={([value]) => setQuality(value)}
+            ) : (
+                <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                    <section className="min-w-0 space-y-4" aria-label="Image">
+                        {source && result && tool.shown ? (
+                            <>
+                                <CompareView
+                                    before={source.url}
+                                    after={tool.shown.url}
+                                    width={source.width}
+                                    height={source.height}
+                                    zoom={zoom}
+                                    beforeAlt="Before: the original picture"
+                                    afterAlt="After: the fixed picture"
+                                />
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <p className="text-gray-600 tabular-nums">
+                                        {result.fixes.map((id) => FIXES[id].label.toLowerCase()).join(' and ')} fixed in{' '}
+                                        {seconds(result.seconds)} on the{' '}
+                                        {result.device === 'webgpu' ? 'graphics card' : 'processor'}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        className="btn-secondary"
+                                        aria-pressed={zoom === 'actual'}
+                                        onClick={() => setZoom((z) => (z === 'fit' ? 'actual' : 'fit'))}
+                                    >
+                                        {zoom === 'fit' ? 'View at 100%' : 'Fit to frame'}
+                                    </button>
+                                </div>
+                            </>
+                        ) : (
+                            <Image
+                                src={source.url}
+                                alt="The picture you chose"
+                                width={source.width}
+                                height={source.height}
+                                unoptimized
+                                className="mx-auto h-auto max-h-[70vh] w-auto max-w-full object-contain"
                             />
+                        )}
+                        <AddFiles dropzone={{ ...dropzone, isDragActive: dragging }} label="Choose another image" />
+                    </section>
+                    <div className="min-w-0 space-y-5">
+                        <h2 className="text-xl font-semibold text-ink">What to fix</h2>
+                        <fieldset className="space-y-1.5" disabled={busy}>
+                            <legend className="mb-1 font-medium text-ink">Choose one or both</legend>
+                            <div className="space-y-1">
+                                {FIX_CHOICES.map((id) => (
+                                    <label key={id} className="flex min-h-11 cursor-pointer items-start gap-3 py-1">
+                                        <input
+                                            type="checkbox"
+
+                                            checked={fixes.includes(id)}
+                                            onChange={() => tool.toggle(id)}
+                                            className="mt-1 size-[1.125rem] shrink-0 accent-primary"
+                                        />
+                                        <span className="min-w-0">
+                                            <span className="block font-medium text-ink">{FIXES[id].label}</span>
+                                            <span className="block text-[0.9375rem] text-gray-600">
+                                                {FIXES[id].hint}
+                                            </span>
+                                        </span>
+                                    </label>
+                                ))}
+                            </div>
+                        </fieldset>
+                        {chosen.length > 1 && (
+                            <p className="text-[0.9375rem] text-gray-600">
+                                Both run one after the other, noise first, so the picture is read twice and takes about
+                                twice as long.
+                            </p>
+                        )}
+                        {chosen.length > 0 && (
+                            <DownloadRows
+                                ids={chosen.map((id) => FIXES[id].downloadId)}
+                                compact
+                                className="border-t border-dashed border-gray-200 pt-4"
+                            />
+                        )}
+
+                        {activity && <ActivityLine activity={activity} onCancel={tool.cancel} />}
+                        {tool.error && (
+                            <p role="alert" className="text-[0.9375rem] text-error-600">
+                                {tool.error}
+                            </p>
+                        )}
+                        <div className="flex flex-wrap items-center gap-3">
+                            <button
+                                type="button"
+                                className={result ? 'btn-secondary' : 'btn-primary'}
+                                disabled={chosen.length === 0 || busy || !tool.modelsReady}
+                                onClick={() => void tool.fix()}
+                            >
+                                <MagicWand weight="bold" aria-hidden />
+                                Fix photo
+                            </button>
+                            <span className="text-gray-600 tabular-nums">
+                                {source.width} × {source.height} px
+                            </span>
                         </div>
-                    )}
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Button className="h-12 px-8" disabled={busy || saving} onClick={() => void download()}>
-                            <DownloadSimple weight="bold" aria-hidden />
-                            {saving ? 'Saving' : 'Download'}
-                        </Button>
+                        {result && tool.shown && (
+                            <div className="space-y-5 border-t border-dashed border-gray-300 pt-5">
+                                <div className="space-y-2">
+                                    <div className="flex items-baseline justify-between">
+                                        <span id={amountId} className="font-medium text-ink">
+                                            Amount of fix
+                                        </span>
+                                        <span className="text-gray-600">{Math.round(shownAmount * 100)}%</span>
+                                    </div>
+                                    <Slider
+                                        aria-labelledby={amountId}
+                                        className="py-3"
+                                        min={0}
+                                        max={1}
+                                        step={0.05}
+                                        value={[shownAmount]}
+                                        onValueChange={([value]) => setMixing(value)}
+                                        onValueCommit={([value]) => {
+                                            tool.setAmount(value);
+                                            setMixing(null);
+                                        }}
+                                    />
+                                    <p className="text-[0.9375rem] text-gray-600">
+                                        Lower it to keep some of the original grain or sharpness if the result looks too
+                                        smooth or too crisp.
+                                    </p>
+                                </div>
+                                <p className="text-[0.9375rem] text-gray-600">
+                                    The detail the model adds is estimated, not recovered. Check faces, text and numbers
+                                    before you rely on them, and do not present a fixed picture as an unedited record,
+                                    for example in news or evidence.
+                                </p>
+                                <Choices
+                                    showLegend
+                                    legend="Format"
+                                    name="photo-fix-format"
+                                    options={FORMAT_OPTIONS.map(([value, label]) => ({ value, label }))}
+                                    value={format}
+                                    onChange={setFormat}
+                                />
+                                {format === 'image/jpeg' && <DownloadRows ids={['mozjpeg']} compact />}
+                                {format !== 'image/png' && (
+                                    <div className="space-y-2">
+                                        <div className="flex items-baseline justify-between">
+                                            <span id={qualityId} className="font-medium text-ink">
+                                                Quality
+                                            </span>
+                                            <span className="text-gray-600">{Math.round(quality * 100)}</span>
+                                        </div>
+                                        <Slider
+                                            aria-labelledby={qualityId}
+                                            className="py-3"
+                                            min={0.4}
+                                            max={1}
+                                            step={0.05}
+                                            value={[quality]}
+                                            onValueChange={([value]) => setQuality(value)}
+                                        />
+                                    </div>
+                                )}
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <button
+                                        type="button"
+                                        className="btn-primary"
+                                        disabled={busy || saving}
+                                        onClick={() => void download()}
+                                    >
+                                        <DownloadSimple weight="bold" aria-hidden />
+                                        {saving ? 'Saving' : 'Download'}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
-                </section>
+                </div>
             )}
         </div>
     );

@@ -1,19 +1,18 @@
 'use client';
 
-import { StartSheet } from '@/components/tools/start-sheet';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { FaceAnonymizerScene } from './face-anonymizer-scene';
 import { useCallback, useState, type PointerEvent } from 'react';
 import { toast } from 'sonner';
 import { useDropzone } from '@/lib/file-drop';
-import { DownloadSimple, ArrowCounterClockwise, Eye, EyeSlash, CircleNotch } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, Eye, EyeSlash, CircleNotch } from '@phosphor-icons/react/dist/ssr';
 import { useRegisterModels } from '@/components/tools/models-context';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useFaceAnonymizer } from '../hooks/use-face-anonymizer';
 import { SUPPORTED_IMAGE_TYPES, SUPPORTED_VIDEO_TYPES } from '../constants';
 import { EffectControls } from './effect-controls';
+import { Choices } from '@/components/tools/spread';
 import { VideoAnonymizer } from './video-anonymizer';
-import type { ApplyMode } from '../types';
 
 export function FaceAnonymizer() {
     const {
@@ -37,13 +36,13 @@ export function FaceAnonymizer() {
         setIntensity,
         canDownload,
         handleDownload,
-        reset,
     } = useFaceAnonymizer();
 
     useRegisterModels(['face']);
     const [video, setVideo] = useState<File | null>(null);
     const open = useCallback(
         (file: File) => {
+            setVideo(null);
             if (file.type.startsWith('video/') || /\.(mp4|m4v|mov|webm|mkv)$/i.test(file.name)) setVideo(file);
             else handleImageUpload(file);
         },
@@ -104,13 +103,14 @@ export function FaceAnonymizer() {
     };
 
     // ── Upload zone ──────────────────────────────────────────────────────────
-    if (video) return <VideoAnonymizer file={video} onReset={() => setVideo(null)} />;
+    const another = <AddFiles dropzone={dropzone} label="Choose another file" />;
+    if (video) return <VideoAnonymizer key={video.name + video.size} file={video} another={another} />;
 
     if (!imageUrl) {
         return (
             <div className="w-full space-y-6">
                 {status.isModelLoading && (
-                    <div className="flex items-center justify-center gap-2 text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
+                    <div className="flex items-center justify-center gap-2 text-gray-700">
                         <CircleNotch className="w-4 h-4 animate-spin text-primary-700" weight="bold" />
                         <span>Starting face detection…</span>
                     </div>
@@ -125,7 +125,7 @@ export function FaceAnonymizer() {
                     onFiles={([file]) => open(file)}
                 />
                 {!modelSaved && (
-                    <p className="text-sm text-gray-600">
+                    <p className="text-[0.9375rem] text-gray-600">
                         On photos you can draw boxes by hand. Download Face finder for automatic detection or video.
                     </p>
                 )}
@@ -143,46 +143,35 @@ export function FaceAnonymizer() {
 
     return (
         <div className="w-full space-y-6">
-            {/* Header */}
-            <div className="panel flex flex-wrap items-center justify-between gap-4 px-4 py-2">
-                <div className="flex items-center gap-3">
-                    {status.isDetecting ? (
-                        <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-washi-deep text-gray-700 text-sm font-medium">
-                            <CircleNotch className="w-3 h-3 animate-spin" weight="bold" />
-                            Detecting…
-                        </span>
-                    ) : faces.length > 0 ? (
-                        <span className="px-2 py-0.5 rounded-md bg-washi-deep text-gray-700 text-sm font-medium">
-                            {faces.length} area{faces.length !== 1 ? 's' : ''} marked
-                        </span>
-                    ) : (
-                        <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-xs font-medium">
-                            {modelSaved ? 'No faces detected' : 'Manual mode'}
-                        </span>
-                    )}
-                </div>
-                <Button variant="ghost" size="sm" className="text-gray-600" onClick={reset}>
-                    <ArrowCounterClockwise className="w-4 h-4 mr-1.5" weight="bold" />
-                    New image
-                </Button>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]">
                 {/* Canvas + overlay */}
-                <div className="panel min-w-0 lg:sticky lg:top-24 lg:col-span-8 lg:self-start lg:max-h-[calc(100vh-7rem)] overflow-hidden lg:overflow-y-auto">
-                    <div className="p-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm font-medium text-gray-600">Preview</span>
-                        <span className="text-xs text-gray-600">
+                <div className="min-w-0 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        {status.isDetecting ? (
+                            <span className="flex items-center gap-2 text-xl font-semibold text-ink">
+                                <CircleNotch className="w-3 h-3 animate-spin" weight="bold" />
+                                Detecting…
+                            </span>
+                        ) : faces.length > 0 ? (
+                            <span className="text-xl font-semibold text-ink">
+                                {faces.length} area{faces.length !== 1 ? 's' : ''} marked
+                            </span>
+                        ) : (
+                            <span className="text-xl font-semibold text-ink">
+                                {modelSaved ? 'No faces detected' : 'Manual mode'}
+                            </span>
+                        )}
+                        <span className="text-gray-600">
                             {applyTo === 'selected' && faces.length > 0
                                 ? 'Click a face to toggle it, drag to add a missed one'
                                 : 'Drag over a missed face to cover it'}
                         </span>
                     </div>
-                    <div className="p-4 flex items-center justify-center bg-washi min-h-75">
+                    <div className="flex min-h-75 items-center justify-center">
                         {status.isDetecting && faces.length === 0 ? (
                             <div className="flex flex-col items-center gap-3 text-gray-600">
                                 <CircleNotch className="w-8 h-8 animate-spin text-primary-400" weight="bold" />
-                                <span className="text-sm">Detecting faces…</span>
+                                <span className="text-[0.9375rem]">Detecting faces…</span>
                             </div>
                         ) : (
                             <div
@@ -198,7 +187,7 @@ export function FaceAnonymizer() {
                                     width={canvasW}
                                     height={canvasH}
                                     aria-label={`Preview with ${faces.length} face${faces.length === 1 ? '' : 's'} marked`}
-                                    className="rounded-lg w-full h-full block"
+                                    className="block h-full w-full"
                                 />
                                 {draft && (
                                     <div
@@ -249,7 +238,7 @@ export function FaceAnonymizer() {
                                         >
                                             <span
                                                 className={cn(
-                                                    'absolute -top-5 left-0 text-xs font-semibold px-1 rounded leading-none py-0.5',
+                                                    'absolute -top-5 left-0 text-[0.9375rem] font-semibold px-1 rounded leading-none py-0.5',
                                                     isActive ? 'bg-primary-500 text-white' : 'bg-gray-400 text-white',
                                                 )}
                                             >
@@ -276,12 +265,13 @@ export function FaceAnonymizer() {
                             </div>
                         )}
                     </div>
+                    {another}
                 </div>
 
                 {/* Controls */}
-                <div className="lg:col-span-4 space-y-4">
+                <div className="min-w-0 space-y-5">
                     {/* Effect */}
-                    <div className="panel p-4 space-y-3">
+                    <div className="space-y-5">
                         <EffectControls
                             mode={mode}
                             intensity={intensity}
@@ -291,44 +281,24 @@ export function FaceAnonymizer() {
                     </div>
 
                     {/* Apply to */}
-                    <div className="panel p-4 space-y-3">
-                        <p className="text-sm font-semibold text-ink">Apply to</p>
-                        <div className="grid grid-cols-2 gap-2">
-                            {(
-                                [
-                                    { value: 'all', label: 'All faces' },
-                                    { value: 'selected', label: 'Selected' },
-                                ] as { value: ApplyMode; label: string }[]
-                            ).map(({ value, label }) => (
-                                <button
-                                    key={value}
-                                    onClick={() => setApplyTo(value)}
-                                    className={cn(
-                                        'min-h-11 rounded-full px-4 text-sm font-medium transition-colors',
-                                        applyTo === value
-                                            ? 'bg-solid text-white'
-                                            : 'bg-washi-deep text-ink hover:bg-primary-100',
-                                    )}
-                                >
-                                    {label}
-                                </button>
-                            ))}
-                        </div>
+                    <div className="space-y-1">
+                        <Choices
+                            showLegend
+                            legend="Apply to"
+                            name="anonymize-apply"
+                            value={applyTo}
+                            options={[
+                                { value: 'all', label: 'All faces' },
+                                { value: 'selected', label: 'Selected' },
+                            ]}
+                            onChange={setApplyTo}
+                        />
                         {applyTo === 'selected' && faces.length > 0 && (
-                            <div className="flex items-center gap-2 pt-1">
-                                <button
-                                    onClick={selectAllFaces}
-                                    className="min-h-11 text-sm text-brand hover:underline"
-                                >
+                            <div className="flex items-center gap-5">
+                                <button type="button" onClick={selectAllFaces} className="link-action">
                                     Select all
                                 </button>
-                                <span aria-hidden="true" className="text-gray-300">
-                                    |
-                                </span>
-                                <button
-                                    onClick={deselectAllFaces}
-                                    className="min-h-11 text-sm text-gray-600 hover:underline"
-                                >
+                                <button type="button" onClick={deselectAllFaces} className="link-action">
                                     Deselect all
                                 </button>
                             </div>
@@ -336,16 +306,14 @@ export function FaceAnonymizer() {
                     </div>
 
                     {/* Error */}
-                    {status.error && (
-                        <div className="bg-error-50 rounded-xl p-3 text-sm text-error-600">{status.error}</div>
-                    )}
+                    {status.error && <div className="bg-error-50 p-3 font-medium text-error-600">{status.error}</div>}
 
                     {/* Download */}
-                    <Button onClick={handleDownload} disabled={!canDownload} className="w-full" size="lg">
-                        <DownloadSimple className="w-4 h-4 mr-2" weight="bold" />
+                    <button type="button" onClick={handleDownload} disabled={!canDownload} className="btn-primary">
+                        <DownloadSimple className="size-4" weight="bold" />
                         Download PNG
-                    </Button>
-                    <p role="status" className="text-xs text-gray-600 text-center">
+                    </button>
+                    <p role="status" className="text-gray-600">
                         {status.isDetecting
                             ? 'Looking for faces…'
                             : canDownload

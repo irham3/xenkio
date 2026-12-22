@@ -3,15 +3,12 @@
 import { useCallback, useId, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowCounterClockwise, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Choice, EmptyState } from '@/components/shared';
+import { Choices } from '@/components/tools/spread';
 import { BatchList } from '@/components/tools/batch-list';
 import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
-import { StepHeading } from '@/components/tools/step-heading';
 import { ImageUpscalerScene } from './image-upscaler-scene';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
 import { DownloadRows } from '@/components/tools/download-rows';
@@ -45,20 +42,20 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
     const { download, tiles } = activity;
     const percent = download ? (download.loaded / download.total) * 100 : tiles ? (tiles.done / tiles.total) * 100 : 0;
     return (
-        <div className="space-y-2 rounded-lg border border-gray-200 bg-surface p-4" role="status" aria-live="polite">
+        <div className="space-y-2" role="status" aria-live="polite">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <p className="min-w-0 flex-1 text-sm text-ink">
+                <p className="min-w-0 flex-1 text-[0.9375rem] text-ink">
                     {download ? (
                         <>
                             Loading the model{' '}
-                            <span className="font-mono text-xs text-gray-600">
+                            <span className="text-gray-600">
                                 {megabytes(download.loaded)} of {megabytes(download.total)}
                             </span>
                         </>
                     ) : tiles ? (
                         <>
                             Upscaling <span className="font-medium">{activity.fileName}</span>{' '}
-                            <span className="font-mono text-xs text-gray-600">
+                            <span className="text-gray-600">
                                 {tiles.done} of {tiles.total} tiles
                             </span>
                             {activity.device && (
@@ -71,9 +68,9 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
                         </>
                     )}
                 </p>
-                <Button size="sm" variant="outline" className="h-11" onClick={onCancel}>
+                <button type="button" className="btn-secondary" onClick={onCancel}>
                     Cancel all
-                </Button>
+                </button>
             </div>
             <Progress
                 value={percent}
@@ -84,8 +81,24 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
                 aria-valuemax={100}
                 aria-valuenow={Math.round(percent)}
             />
-            {activity.note && <p className="text-xs text-gray-600">{activity.note}</p>}
+            {activity.note && <p className="text-[0.9375rem] text-gray-600">{activity.note}</p>}
         </div>
+    );
+}
+
+/** The picture that is waiting for its turn, so the sheet is never without it. */
+function Waiting({ file }: { file: File }) {
+    const attach = useCallback(
+        (node: HTMLDivElement | null) => {
+            if (!node) return;
+            const url = URL.createObjectURL(file);
+            node.style.backgroundImage = `url("${url}")`;
+            return () => URL.revokeObjectURL(url);
+        },
+        [file],
+    );
+    return (
+        <div ref={attach} role="img" aria-label={file.name} className="h-[28rem] bg-contain bg-center bg-no-repeat" />
     );
 }
 
@@ -99,7 +112,6 @@ export function ImageUpscaler() {
         retry,
         cancelOne,
         cancelAll,
-        clear,
         isBusy,
         idleCount,
         done,
@@ -158,7 +170,7 @@ export function ImageUpscaler() {
     const zone = { ...dropzone, isDragActive: dragging };
     const dropTarget =
         items.length > 0 ? (
-            <AddFiles dropzone={zone} label="Add more images" />
+            <AddFiles dropzone={zone} label="Add more images" drive={{ onFiles: addImages }} />
         ) : (
             <StartSheet
                 dropzone={zone}
@@ -173,62 +185,56 @@ export function ImageUpscaler() {
 
     return (
         <div className="w-full space-y-6">
-            <section className="space-y-4" aria-labelledby="upscaler-add">
-                {items.length > 0 && (
-                    <StepHeading step={1} className="scroll-mt-24">
-                        <span id="upscaler-add">Images</span>
-                    </StepHeading>
-                )}
-                {dropTarget}
-            </section>
+            {items.length === 0 && dropTarget}
 
             {items.length > 0 && (
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                    <section className="panel h-fit space-y-6 p-5 sm:p-6 lg:sticky lg:top-24 lg:col-start-3 lg:row-start-1">
-                        <StepHeading step={2}>Settings</StepHeading>
+                <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                    <section className="min-w-0 space-y-6 min-[60rem]:col-start-2 min-[60rem]:row-start-1">
+                        <h2 className="text-xl font-semibold text-ink">Settings</h2>
                         <fieldset disabled={isBusy} className="space-y-6 disabled:opacity-60">
                             <legend className="sr-only">Upscale settings</legend>
 
                             <fieldset className="space-y-2">
-                                <legend className="mb-2 text-sm font-medium text-ink">Model</legend>
+                                <legend className="mb-2 text-[0.9375rem] font-medium text-ink">Model</legend>
                                 {(Object.keys(UPSCALE_MODELS) as UpscaleModelId[]).map((id) => {
                                     const option = UPSCALE_MODELS[id];
                                     return (
-                                        <label
-                                            key={id}
-                                            className="block cursor-pointer rounded-lg border border-gray-200 p-3 transition-colors hover:border-primary-600/50 has-checked:border-primary has-checked:bg-primary-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
-                                        >
+                                        <label key={id} className="flex min-h-11 cursor-pointer items-start gap-3 py-1">
                                             <input
                                                 type="radio"
                                                 name="upscale-model"
-                                                className="sr-only"
+                                                className="mt-1 size-[1.125rem] shrink-0 accent-primary"
                                                 checked={settings.model === id}
                                                 onChange={() => update({ model: id })}
                                             />
-                                            <span className="flex items-baseline justify-between gap-3">
-                                                <span className="text-sm font-medium text-ink">{option.label}</span>
+                                            <span className="min-w-0">
+                                                <span className="block font-medium text-ink">{option.label}</span>
+                                                <span className="block text-[0.9375rem] text-gray-600">
+                                                    {option.hint}
+                                                </span>
                                             </span>
-                                            <span className="mt-0.5 block text-xs text-gray-600">{option.hint}</span>
                                         </label>
                                     );
                                 })}
                                 <DownloadRows ids={[`upscale-${settings.model}`]} compact className="pt-2" />
                             </fieldset>
 
-                            <div className="space-y-3 border-t border-dashed border-gray-200 pt-5">
-                                <Choice
+                            <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                                <Choices
+                                    showLegend
                                     legend="Size"
                                     name="upscale-size"
-                                    options={SIZE_OPTIONS}
+                                    options={SIZE_OPTIONS.map(([value, label]) => ({ value, label }))}
                                     value={settings.size}
                                     onChange={(size) => update({ size })}
                                 />
                                 {settings.size === 'width' && (
                                     <div className="space-y-1">
-                                        <label htmlFor={widthId} className="text-sm text-gray-600">
+                                        <label htmlFor={widthId} className="text-[0.9375rem] text-gray-600">
                                             Width in pixels
                                         </label>
-                                        <Input
+                                        <input
+                                            className="field"
                                             id={widthId}
                                             type="number"
                                             inputMode="numeric"
@@ -239,7 +245,7 @@ export function ImageUpscaler() {
                                                 update({ width: Math.max(0, Math.round(Number(event.target.value))) })
                                             }
                                         />
-                                        <p className="text-xs text-gray-600">
+                                        <p className="text-[0.9375rem] text-gray-600">
                                             Height follows the picture. An image stops at 4× its own width, and one
                                             already wider is cleaned up at its own size
                                         </p>
@@ -248,14 +254,12 @@ export function ImageUpscaler() {
                             </div>
 
                             {model.denoise && (
-                                <div className="space-y-2 border-t border-dashed border-gray-200 pt-5">
+                                <div className="space-y-2 border-t border-dashed border-gray-300 pt-5">
                                     <div className="flex items-baseline justify-between">
-                                        <span id={denoiseId} className="text-sm font-medium text-ink">
+                                        <span id={denoiseId} className="font-medium text-ink">
                                             Noise cleanup
                                         </span>
-                                        <span className="font-mono text-xs text-gray-600">
-                                            {Math.round(settings.denoise * 100)}%
-                                        </span>
+                                        <span className="text-gray-600">{Math.round(settings.denoise * 100)}%</span>
                                     </div>
                                     <Slider
                                         aria-labelledby={denoiseId}
@@ -266,18 +270,19 @@ export function ImageUpscaler() {
                                         onValueChange={([value]) => update({ denoise: value / 100 })}
                                         className="py-3"
                                     />
-                                    <p className="text-xs text-gray-600">
+                                    <p className="text-[0.9375rem] text-gray-600">
                                         Raise it for grainy or noisy photos. Lower keeps skin and fine texture as they
                                         were
                                     </p>
                                 </div>
                             )}
 
-                            <div className="space-y-3 border-t border-dashed border-gray-200 pt-5">
-                                <Choice
+                            <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                                <Choices
+                                    showLegend
                                     legend="Save as"
                                     name="upscale-format"
-                                    options={FORMAT_OPTIONS}
+                                    options={FORMAT_OPTIONS.map(([value, label]) => ({ value, label }))}
                                     value={settings.format}
                                     onChange={(format) => update({ format })}
                                 />
@@ -285,12 +290,10 @@ export function ImageUpscaler() {
                                 {settings.format !== 'image/png' && (
                                     <div className="space-y-2">
                                         <div className="flex items-baseline justify-between">
-                                            <span id={qualityId} className="text-sm font-medium text-ink">
+                                            <span id={qualityId} className="font-medium text-ink">
                                                 Quality
                                             </span>
-                                            <span className="font-mono text-xs text-gray-600">
-                                                {Math.round(settings.quality * 100)}%
-                                            </span>
+                                            <span className="text-gray-600">{Math.round(settings.quality * 100)}%</span>
                                         </div>
                                         <Slider
                                             aria-labelledby={qualityId}
@@ -306,37 +309,38 @@ export function ImageUpscaler() {
                             </div>
                         </fieldset>
 
-                        <div className="space-y-3 border-t border-dashed border-gray-200 pt-5">
+                        <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
                             {isBusy ? (
-                                <Button variant="outline" className="w-full" onClick={cancelAll}>
+                                <button type="button" className="btn-secondary" onClick={cancelAll}>
                                     Cancel all
-                                </Button>
+                                </button>
                             ) : (
                                 canRun && (
-                                    <Button className="w-full" onClick={start} disabled={widthMissing || !modelReady}>
+                                    <button
+                                        type="button"
+                                        className="btn-primary"
+                                        onClick={start}
+                                        disabled={widthMissing || !modelReady}
+                                    >
                                         {runLabel}
-                                    </Button>
+                                    </button>
                                 )
                             )}
                             {!isDefault && (
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="h-11"
-                                    onClick={resetSettings}
-                                    disabled={isBusy}
-                                >
-                                    <ArrowCounterClockwise className="mr-1.5 size-4" weight="bold" aria-hidden />
+                                <button type="button" className="link-action" onClick={resetSettings} disabled={isBusy}>
                                     Reset to defaults
-                                </Button>
+                                </button>
                             )}
                         </div>
                     </section>
 
-                    <section className="space-y-4 lg:col-span-2 lg:row-start-1" aria-labelledby="upscaler-result">
-                        <StepHeading step={3}>
-                            <span id="upscaler-result">Compare and download</span>
-                        </StepHeading>
+                    <section
+                        className="min-w-0 space-y-4 min-[60rem]:col-start-1 min-[60rem]:row-start-1"
+                        aria-labelledby="upscaler-result"
+                    >
+                        <h2 id="upscaler-result" className="text-xl font-semibold text-ink">
+                            Compare and download
+                        </h2>
 
                         <AnimatePresence initial={false}>
                             {activity && (
@@ -352,8 +356,10 @@ export function ImageUpscaler() {
                             )}
                         </AnimatePresence>
 
+                        {!result && <Waiting file={items[0].file} />}
+
                         {result ? (
-                            <div className="panel space-y-4 p-4 sm:p-5">
+                            <div className="space-y-4">
                                 <CompareView
                                     beforeAlt="Before: the original, enlarged by the browser"
                                     afterAlt="After: upscaled"
@@ -365,39 +371,45 @@ export function ImageUpscaler() {
                                 />
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                     <div className="min-w-0 space-y-0.5">
-                                        <p className="truncate text-sm font-medium text-ink" title={result.name}>
+                                        <p
+                                            className="truncate text-[0.9375rem] font-medium text-ink"
+                                            title={result.name}
+                                        >
                                             {result.name}
                                         </p>
-                                        <p className="font-mono text-xs text-gray-600">
+                                        <p className="text-gray-600">
                                             {result.width} × {result.height} px · {fileSize(result.blob.size)} ·{' '}
                                             {seconds(result.seconds)} on the {deviceName(result.device)}
                                         </p>
                                         {result.key !== settingsKey(settings) && (
-                                            <p className="text-xs text-gray-600">
+                                            <p className="text-[0.9375rem] text-gray-600">
                                                 Made with earlier settings. Apply to update it
                                             </p>
                                         )}
                                     </div>
                                     <div className="flex flex-wrap gap-2">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="h-11"
+                                        <button
+                                            type="button"
+                                            className="btn-secondary"
                                             aria-pressed={zoom === 'actual'}
                                             onClick={() => setZoom((z) => (z === 'fit' ? 'actual' : 'fit'))}
                                         >
                                             {zoom === 'fit' ? 'View at 100%' : 'Fit to frame'}
-                                        </Button>
-                                        <Button onClick={() => save(result.blob, result.name)}>
-                                            <DownloadSimple className="mr-1.5 size-4" weight="bold" aria-hidden />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="btn-primary"
+                                            onClick={() => save(result.blob, result.name)}
+                                        >
+                                            <DownloadSimple className="size-4" weight="bold" aria-hidden />
                                             Download
-                                        </Button>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
                         ) : (
                             !activity && (
-                                <EmptyState className="panel">
+                                <p className="py-6 text-lg text-gray-700">
                                     {widthMissing
                                         ? 'Type a width in pixels to continue'
                                         : !canRun
@@ -405,38 +417,38 @@ export function ImageUpscaler() {
                                           : modelReady
                                             ? 'Your images start as soon as they are added'
                                             : `Download the model, then press ${runLabel}`}
-                                </EmptyState>
+                                </p>
                             )
                         )}
+
+                        {items.length > 0 && dropTarget}
 
                         <BatchList
                             items={items}
                             renderDone={({ id, result: output }) =>
                                 output && (
                                     <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
-                                        <span className="font-mono text-xs text-gray-600">
+                                        <span className="text-gray-600">
                                             {output.width} × {output.height} · {fileSize(output.blob.size)}
                                         </span>
                                         <span className="flex gap-2">
                                             {selected?.id !== id && (
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    className="h-11"
+                                                <button
+                                                    type="button"
+                                                    className="btn-secondary"
                                                     onClick={() => setSelectedId(id)}
                                                 >
                                                     Compare
-                                                </Button>
+                                                </button>
                                             )}
-                                            <Button
-                                                size="sm"
-                                                variant="outline"
-                                                className="h-11"
+                                            <button
+                                                type="button"
+                                                className="btn-secondary"
                                                 aria-label={`Download ${output.name}`}
                                                 onClick={() => save(output.blob, output.name)}
                                             >
                                                 Download
-                                            </Button>
+                                            </button>
                                         </span>
                                     </div>
                                 )
@@ -444,7 +456,6 @@ export function ImageUpscaler() {
                             onRemove={remove}
                             onRetry={retry}
                             onCancel={cancelOne}
-                            onClear={clear}
                             onDownloadAll={downloadEvery}
                         />
                     </section>

@@ -1,15 +1,16 @@
 import { PDFDocument } from 'pdf-lib';
-import { appendPages } from '@/features/merge-pdf/lib/pdf-utils';
-import { SplitOptions, SplitPart } from '../types';
+import { appendPages, turnPage } from '@/features/merge-pdf/lib/pdf-utils';
+import { PageRotations, SplitOptions, SplitPart } from '../types';
 import { parsePageRanges } from './ranges';
 
-async function buildPdf(source: PDFDocument, pages: number[]): Promise<Uint8Array> {
+async function buildPdf(source: PDFDocument, pages: number[], rotations: PageRotations): Promise<Uint8Array> {
     const output = await PDFDocument.create();
-    await appendPages(
+    const added = await appendPages(
         output,
         source,
         pages.map((page) => page - 1),
     );
+    added.forEach((page, i) => turnPage(page, rotations[pages[i]] ?? 0));
     return output.save();
 }
 
@@ -22,15 +23,14 @@ function labelFor(pages: number[], partNumber: number): string {
 /** Packs as many consecutive pages as fit into each part, measuring the real saved size. */
 async function splitBySize(
     source: PDFDocument,
-    order: number[],
-    limitBytes: number,
+    { pageOrder: order, limitBytes, rotations }: Extract<SplitOptions, { mode: 'fixed_size' }>,
     onProgress: (percent: number) => void,
 ): Promise<SplitPart[]> {
     const parts: SplitPart[] = [];
     let start = 0;
     while (start < order.length) {
         const remaining = order.length - start;
-        const build = (count: number) => buildPdf(source, order.slice(start, start + count));
+        const build = (count: number) => buildPdf(source, order.slice(start, start + count), rotations);
 
         let count = 1;
         let bytes = await build(count);
@@ -61,7 +61,7 @@ export async function splitDocument(
     onProgress: (percent: number) => void,
 ): Promise<SplitPart[]> {
     if (options.mode === 'fixed_size') {
-        return splitBySize(source, options.pageOrder, options.limitBytes, onProgress);
+        return splitBySize(source, options, onProgress);
     }
 
     const parsed = parsePageRanges(options.ranges, source.getPageCount());
@@ -80,7 +80,10 @@ export async function splitDocument(
 
     const parts: SplitPart[] = [];
     for (const pages of groups) {
-        parts.push({ label: labelFor(pages, parts.length + 1), bytes: await buildPdf(source, pages) });
+        parts.push({
+            label: labelFor(pages, parts.length + 1),
+            bytes: await buildPdf(source, pages, options.rotations),
+        });
         onProgress(Math.round((parts.length / groups.length) * 100));
         await new Promise((resolve) => setTimeout(resolve));
     }

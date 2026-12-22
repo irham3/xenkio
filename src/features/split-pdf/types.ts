@@ -19,9 +19,13 @@ export type SplitMode = 'custom' | 'fixed_size';
 // How custom ranges become files: one per range, one in total, or one per page
 export type RangeOutput = 'ranges' | 'merged' | 'pages';
 
-export type SplitOptions =
+/** Clockwise turns in degrees by original page number; pages left as they are have no entry. */
+export type PageRotations = Record<number, number>;
+
+export type SplitOptions = { rotations: PageRotations } & (
     | { mode: 'custom'; ranges: string; output: RangeOutput; pageOrder: number[] }
-    | { mode: 'fixed_size'; limitBytes: number; pageOrder: number[] };
+    | { mode: 'fixed_size'; limitBytes: number; pageOrder: number[] }
+);
 
 export interface SplitPart {
     label: string;

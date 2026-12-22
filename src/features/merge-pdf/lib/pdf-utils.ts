@@ -11,6 +11,7 @@ import {
     PDFPage,
     PDFRef,
     PDFString,
+    degrees,
 } from 'pdf-lib';
 
 export class EncryptedFileError extends Error {
@@ -143,6 +144,11 @@ function prepareSource(source: PDFDocument): void {
         }
     }
     preparedSources.add(source);
+}
+
+/** Turns a page clockwise by `rotation` degrees, on top of the rotation it already has. */
+export function turnPage(page: PDFPage, rotation: number): void {
+    page.setRotation(degrees((((page.getRotation().angle + rotation) % 360) + 360) % 360));
 }
 
 /**

@@ -4,7 +4,6 @@ import {
     PDFName,
     PDFPage,
     clip,
-    degrees,
     endPath,
     popGraphicsState,
     pushGraphicsState,
@@ -12,7 +11,7 @@ import {
     scale,
 } from 'pdf-lib';
 import { PageSizeMode, PdfFile, StandardPageSize } from '../types';
-import { appendPages, describeLoadError, loadPdfDocument } from './pdf-utils';
+import { appendPages, describeLoadError, loadPdfDocument, turnPage } from './pdf-utils';
 
 const TARGET_SIZES: Record<StandardPageSize, [number, number]> = {
     A4: PageSizes.A4,
@@ -70,8 +69,7 @@ export async function mergePdfFiles(
             const source = await loadPdfDocument(await file.arrayBuffer());
             const pages = await appendPages(merged, source, source.getPageIndices());
             for (const page of pages) {
-                const angle = (((page.getRotation().angle + rotation) % 360) + 360) % 360;
-                page.setRotation(degrees(angle));
+                turnPage(page, rotation);
                 if (pageMode === 'standard') fitPageToSize(page, TARGET_SIZES[standardSize]);
             }
             await new Promise((resolve) => setTimeout(resolve));

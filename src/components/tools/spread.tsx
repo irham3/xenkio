@@ -85,6 +85,15 @@ export function ErrorSlip({ children }: { children: ReactNode }) {
     );
 }
 
+/** Something still to do or worth knowing. Nothing went wrong. */
+export function NoteSlip({ children }: { children: ReactNode }) {
+    return (
+        <div role="status" className="theme-fixed bg-marker px-4 py-3 text-pretty text-ink">
+            {children}
+        </div>
+    );
+}
+
 interface ChoicesProps<T extends string> {
     /** Read out before the choices. Shown only with `showLegend`. */
     legend: string;

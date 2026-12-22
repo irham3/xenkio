@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowCounterClockwise, ArrowsOutCardinal, Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { ArrowCounterClockwise, ArrowsOutCardinal, Trash } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { DriveLinkImport } from '@/components/shared';
 import { CompareView } from '@/components/tools/compare-view';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { ImageSave } from '@/components/tools/image-save';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -23,6 +23,7 @@ import { handOff } from '@/lib/file-handoff';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { cn } from '@/lib/utils';
 import { START, useMoveObject, type Activity } from '../hooks/use-move-object';
+import { MoveObjectScene } from './move-object-scene';
 
 type Mode = 'add' | 'remove' | 'move';
 const FILL_IDS: EraseModelId[] = ['best', 'quick'];
@@ -91,7 +92,7 @@ export function MoveObject() {
         [tool],
     );
     const dragging = useWindowDrop(addFiles, true);
-    const { getRootProps, getInputProps } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files, rejected) => addFiles([...files, ...rejected.map(({ file }) => file)]),
         noDrag: true,
         multiple: false,
@@ -240,30 +241,19 @@ export function MoveObject() {
         <div className="w-full space-y-6">
             <section className="space-y-4" aria-label="Photo">
                 {photo && <StepHeading step={1}>Photo</StepHeading>}
-                <div
-                    {...getRootProps({ 'aria-label': 'Choose a photo' })}
-                    className={cn(
-                        'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 text-center',
-                        photo ? 'p-4' : 'px-6 py-14 sm:py-20',
-                        dragging && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    {!photo && <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden />}
-                    <p className="text-base font-medium text-ink">
-                        {dragging
-                            ? 'Drop to open the photo'
-                            : photo
-                              ? 'Choose another photo'
-                              : 'Drop a photo anywhere on this page, or click to choose'}
-                    </p>
-                    {!photo && (
-                        <p className="text-sm text-gray-600">
-                            PNG, JPEG, WebP or AVIF. Use photos you have the right to edit; they stay on this device
-                        </p>
-                    )}
-                </div>
-                <DriveLinkImport onFile={(file) => addFiles([file])} />
+                {photo ? (
+                    <AddFiles dropzone={{ ...dropzone, isDragActive: dragging }} label="Choose another photo" />
+                ) : (
+                    <StartSheet
+                        dropzone={{ ...dropzone, isDragActive: dragging }}
+                        title="Drop a photo here"
+                        hint="PNG, JPEG, WebP or AVIF. Use photos you have the right to edit; they stay on this device"
+                        action="Choose a photo"
+                        scene={<MoveObjectScene />}
+                        onFiles={addFiles}
+                        sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+                    />
+                )}
                 {tool.error && !photo && (
                     <p role="alert" className="text-sm text-red-700">
                         {tool.error}

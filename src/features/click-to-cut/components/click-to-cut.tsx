@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowCounterClockwise, DownloadSimple, Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { ArrowCounterClockwise, DownloadSimple, Trash } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { ModelPicker } from '@/features/meeting-notes/components/model-picker';
 import { save } from '@/lib/batch-download';
 import { detectDevice } from '@/lib/downloads/device';
@@ -14,6 +14,7 @@ import { handOff } from '@/lib/file-handoff';
 import { cn } from '@/lib/utils';
 import { refine, type Box, type Point } from '../lib/mask';
 import { CUT_MODELS, CUT_MODEL_IDS, type CutModelId } from '../lib/models';
+import { ClickToCutScene } from './click-to-cut-scene';
 import type { SamRequest, SamResponse } from '../lib/sam.worker';
 
 /** Larger photos are reduced; the model itself looks at 1024 px. */
@@ -164,7 +165,7 @@ export function ClickToCut() {
         }
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files: File[]) => files[0] && void open(files[0]),
         accept: { 'image/*': ['.png', '.jpg', '.jpeg', '.webp', '.avif'] },
         multiple: false,
@@ -272,6 +273,21 @@ export function ClickToCut() {
 
     return (
         <div className="w-full space-y-5">
+            {photo ? (
+                <AddFiles dropzone={dropzone} label="Choose another photo" inputId="cut-file" />
+            ) : (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a photo here"
+                    hint="JPG, PNG, WebP or AVIF. Then click the thing you want cut out"
+                    action="Choose a photo"
+                    inputId="cut-file"
+                    scene={<ClickToCutScene />}
+                    onFiles={([file]) => void open(file)}
+                    sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+                />
+            )}
+
             <ModelPicker
                 legend="Model"
                 hint="Segment Anything. Downloaded once."
@@ -286,22 +302,6 @@ export function ClickToCut() {
             />
             <div className="panel p-4">
                 <DownloadRows ids={[CUT_MODELS[model].downloadId]} />
-            </div>
-
-            <div
-                {...getRootProps()}
-                className={cn(
-                    'dropzone cursor-pointer p-8 text-center',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} id="cut-file" aria-label="Choose a photo" />
-                <UploadSimple className="mx-auto mb-3 size-8 text-brand" weight="bold" />
-                <p className="text-base font-semibold text-gray-700">
-                    {photo ? 'Choose another photo' : 'Drop a photo or click to choose'}
-                </p>
-                <p className="text-sm text-gray-600">JPG, PNG, WebP or AVIF. Nothing is uploaded.</p>
-                <DriveLinkImport onFile={(file) => void open(file)} />
             </div>
 
             <p role="status" className={busy ? 'panel p-4 text-sm text-ink' : 'sr-only'}>

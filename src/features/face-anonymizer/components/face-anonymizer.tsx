@@ -1,20 +1,13 @@
 'use client';
 
+import { StartSheet } from '@/components/tools/start-sheet';
+import { FaceAnonymizerScene } from './face-anonymizer-scene';
 import { useCallback, useState, type PointerEvent } from 'react';
 import { toast } from 'sonner';
 import { useDropzone } from '@/lib/file-drop';
-import {
-    UploadSimple,
-    DownloadSimple,
-    ArrowCounterClockwise,
-    Eye,
-    EyeSlash,
-    CircleNotch,
-    UserFocus,
-} from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, ArrowCounterClockwise, Eye, EyeSlash, CircleNotch } from '@phosphor-icons/react/dist/ssr';
 import { useRegisterModels } from '@/components/tools/models-context';
 import { Button } from '@/components/ui/button';
-import { DriveLinkImport } from '@/components/shared';
 import { cn } from '@/lib/utils';
 import { useFaceAnonymizer } from '../hooks/use-face-anonymizer';
 import { SUPPORTED_IMAGE_TYPES, SUPPORTED_VIDEO_TYPES } from '../constants';
@@ -63,7 +56,7 @@ export function FaceAnonymizer() {
         [open],
     );
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         accept: { ...SUPPORTED_IMAGE_TYPES, ...SUPPORTED_VIDEO_TYPES },
         multiple: false,
@@ -115,7 +108,7 @@ export function FaceAnonymizer() {
 
     if (!imageUrl) {
         return (
-            <div className="w-full max-w-3xl mx-auto space-y-6">
+            <div className="w-full space-y-6">
                 {status.isModelLoading && (
                     <div className="flex items-center justify-center gap-2 text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
                         <CircleNotch className="w-4 h-4 animate-spin text-primary-700" weight="bold" />
@@ -123,29 +116,14 @@ export function FaceAnonymizer() {
                     </div>
                 )}
 
-                <div
-                    {...getRootProps()}
-                    className={cn(
-                        'dropzone cursor-pointer p-8 sm:p-12',
-                        isDragActive && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UserFocus className="h-8 w-8 text-brand" weight="bold" />
-                        <div className="space-y-2">
-                            <p className="text-xl font-semibold text-ink">
-                                {isDragActive ? 'Drop your file here' : 'Select a photo or video'}
-                            </p>
-                            <p className="text-sm text-gray-600">JPG, PNG, WebP, MP4, MOV or WebM</p>
-                        </div>
-                        <Button size="lg" className="cursor-pointer" type="button">
-                            <UploadSimple className="w-4 h-4 mr-2" weight="bold" />
-                            Choose file
-                        </Button>
-                    </div>
-                </div>
-                <DriveLinkImport onFile={open} />
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a photo or video here"
+                    hint="JPG, PNG, WebP, MP4, MOV or WebM"
+                    action="Choose a file"
+                    scene={<FaceAnonymizerScene />}
+                    onFiles={([file]) => open(file)}
+                />
                 {!modelSaved && (
                     <p className="text-sm text-gray-600">
                         On photos you can draw boxes by hand. Download Face finder for automatic detection or video.

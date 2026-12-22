@@ -12,12 +12,13 @@ import {
     Lasso,
     PaintBrush,
     Rectangle,
-    UploadSimple,
 } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Choice, DriveLinkImport } from '@/components/shared';
+import { Choice } from '@/components/shared';
 import { CompareView } from '@/components/tools/compare-view';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { StepHeading } from '@/components/tools/step-heading';
+import { ObjectEraserScene } from './object-eraser-scene';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
@@ -174,7 +175,7 @@ export function ObjectEraser() {
         [load, unsaved],
     );
     const dragging = useWindowDrop(addFiles, true);
-    const { getRootProps, getInputProps } = useDropzone({
+    const dropzone = useDropzone({
         // Rejected files are passed on too, so a wrong file gets the same message as a dropped one.
         onDrop: (files, rejected) => addFiles([...files, ...rejected.map(({ file }) => file)]),
         noDrag: true,
@@ -233,30 +234,19 @@ export function ObjectEraser() {
         return () => window.removeEventListener('keydown', onShortcut);
     });
 
-    const dropTarget = (
-        <div
-            {...getRootProps({ 'aria-label': 'Choose an image' })}
-            className={cn(
-                'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 text-center',
-                image ? 'p-4' : 'px-6 py-14 sm:py-20',
-                dragging && 'border-primary bg-primary-50',
-            )}
-        >
-            <input {...getInputProps()} />
-            {!image && <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden />}
-            <p className="text-base font-medium text-ink">
-                {dragging
-                    ? 'Drop to open the image'
-                    : image
-                      ? 'Choose another image'
-                      : 'Drop an image anywhere on this page, or click to choose'}
-            </p>
-            {!image && (
-                <p className="text-sm text-gray-600">
-                    PNG, JPEG, WebP or AVIF. Use pictures you have the right to edit; they stay on this device
-                </p>
-            )}
-        </div>
+    const zone = { ...dropzone, isDragActive: dragging };
+    const dropTarget = image ? (
+        <AddFiles dropzone={zone} label="Choose another image" />
+    ) : (
+        <StartSheet
+            dropzone={zone}
+            title="Drop an image here"
+            hint="PNG, JPEG, WebP or AVIF. Use pictures you have the right to edit; they stay on this device"
+            action="Choose an image"
+            scene={<ObjectEraserScene />}
+            onFiles={addFiles}
+            sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+        />
     );
 
     return (
@@ -264,7 +254,6 @@ export function ObjectEraser() {
             <section className="space-y-4" aria-label="Image">
                 {image && <StepHeading step={1}>Image</StepHeading>}
                 {dropTarget}
-                <DriveLinkImport onFile={(file) => addFiles([file])} />
                 {eraser.error && !image && (
                     <p role="alert" className="text-sm text-red-700">
                         {eraser.error}

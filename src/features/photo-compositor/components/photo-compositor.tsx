@@ -16,13 +16,13 @@ import {
     CheckCircle,
     DownloadSimple,
     FlipHorizontal,
-    UploadSimple,
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon } from '@phosphor-icons/react';
 import { useDropzone, type FileRejection } from '@/lib/file-drop';
 import { Choice } from '@/components/shared';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { FilePreview } from '@/components/tools/file-preview';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -57,6 +57,7 @@ import {
 } from '../lib/composite';
 import { buildLayers, prepare } from '../lib/layers';
 import { CameraCapture } from './camera-capture';
+import { PhotoCompositorScene } from './photo-compositor-scene';
 import { Stage } from './stage';
 
 interface Background {
@@ -147,6 +148,19 @@ function ShadowDirection({
     );
 }
 
+/** The dropzone rules both photos share. */
+function usePhotoDrop(onFile: (file: File) => void) {
+    return useDropzone({
+        accept: ACCEPT,
+        multiple: false,
+        onDrop: (files: File[]) => files[0] && onFile(files[0]),
+        onDropRejected: (rejections: FileRejection[]) =>
+            toast.error(`${rejections[0]?.file.name ?? 'That file'} is not a picture`, {
+                description: 'Use a PNG, JPEG, WebP or AVIF image.',
+            }),
+    });
+}
+
 function PhotoSlot({
     label,
     hint,
@@ -160,37 +174,13 @@ function PhotoSlot({
     onFile: (file: File) => void;
     children?: ReactNode;
 }) {
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
-        accept: ACCEPT,
-        multiple: false,
-        onDrop: (files: File[]) => files[0] && onFile(files[0]),
-        onDropRejected: (rejections: FileRejection[]) =>
-            toast.error(`${rejections[0]?.file.name ?? 'That file'} is not a picture`, {
-                description: 'Use a PNG, JPEG, WebP or AVIF image.',
-            }),
-    });
+    const dropzone = usePhotoDrop(onFile);
     return (
         <div className="min-w-0 space-y-3">
-            <div
-                {...getRootProps({ 'aria-label': `Choose the ${label.toLowerCase()}` })}
-                className={cn(
-                    'dropzone flex min-h-28 cursor-pointer items-center gap-4 p-4 text-left',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} />
-                {file ? (
-                    <FilePreview file={file} name={file.name} />
-                ) : (
-                    <UploadSimple className="size-7 shrink-0 text-brand" weight="bold" aria-hidden />
-                )}
-                <div className="min-w-0">
-                    <p className="text-base font-medium text-ink">{label}</p>
-                    <p className="truncate text-sm text-gray-600">
-                        {isDragActive ? 'Drop to use this picture' : file ? `${file.name} · choose another` : hint}
-                    </p>
-                </div>
-            </div>
+            <p className="text-base font-medium text-ink">{label}</p>
+            {file && <FilePreview file={file} name={file.name} />}
+            <p className="truncate text-sm text-gray-600">{file ? file.name : hint}</p>
+            <AddFiles dropzone={dropzone} label={file ? 'Choose another photo' : 'Choose a photo'} />
             {children}
         </div>
     );
@@ -275,6 +265,8 @@ export function PhotoCompositor() {
             toast.error(`${file.name} could not be opened`, { description: 'Try saving it as JPEG or PNG first.' });
         }
     };
+
+    const personDrop = usePhotoDrop(cut.setSubject);
 
     const prepared = useMemo(
         () => (cutout && background ? prepare(cutout, background.bitmap) : null),
@@ -407,6 +399,62 @@ export function PhotoCompositor() {
         );
     })();
 
+    const quality = (
+        <details className="border-t border-dashed border-gray-200 pt-2">
+            <summary className="min-h-11 cursor-pointer content-center text-sm text-gray-600">
+                Cut-out quality: <span className="font-medium text-ink">{BG_MODELS[modelStatus.modelId].label}</span>
+            </summary>
+            <fieldset
+                className="grid gap-2 pt-2 disabled:opacity-60 sm:grid-cols-2"
+                disabled={modelStatus.isLoading || image?.status === 'processing'}
+            >
+                <legend className="sr-only">Cutout model</legend>
+                {BG_MODEL_IDS.map((id: BgModelId) => (
+                    <label
+                        key={id}
+                        className="block cursor-pointer rounded-lg border border-gray-200 p-3 transition-colors hover:border-primary-600/50 has-checked:border-primary has-checked:bg-primary-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
+                    >
+                        <input
+                            type="radio"
+                            name="cutout-model"
+                            className="sr-only"
+                            checked={modelStatus.modelId === id}
+                            onChange={() => cut.selectModel(id)}
+                        />
+                        <span className="block text-sm font-medium text-ink">{BG_MODELS[id].label}</span>
+                        <span className="mt-0.5 block text-xs text-gray-600">
+                            {BG_MODELS[id].requiresWebGpu
+                                ? 'Finer hair and edges. Needs a strong computer'
+                                : 'Works on any device, phones too'}
+                        </span>
+                    </label>
+                ))}
+            </fieldset>
+        </details>
+    );
+
+    if (!camera && !image && !background) {
+        return (
+            <div className="w-full space-y-6">
+                <StartSheet
+                    dropzone={personDrop}
+                    title="Drop a photo of the person"
+                    hint="Or of an object. PNG, JPEG, WebP or AVIF. You choose the scene it joins next"
+                    action="Choose a photo"
+                    scene={<PhotoCompositorScene />}
+                    onFiles={([file]) => cut.setSubject(file)}
+                    sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+                    drive={false}
+                >
+                    <button type="button" className="link-action" onClick={() => setCamera(true)}>
+                        Take both with the camera
+                    </button>
+                </StartSheet>
+                {quality}
+            </div>
+        );
+    }
+
     return (
         <div className="w-full space-y-6">
             <section className="panel space-y-5 p-4 sm:p-6" aria-labelledby="compositor-photos">
@@ -458,38 +506,7 @@ export function PhotoCompositor() {
                     </>
                 )}
                 {camera && !modelSaved && <ModelDownload id={modelStatus.modelId} />}
-                <details className="border-t border-dashed border-gray-200 pt-2">
-                    <summary className="min-h-11 cursor-pointer content-center text-sm text-gray-600">
-                        Cut-out quality:{' '}
-                        <span className="font-medium text-ink">{BG_MODELS[modelStatus.modelId].label}</span>
-                    </summary>
-                    <fieldset
-                        className="grid gap-2 pt-2 disabled:opacity-60 sm:grid-cols-2"
-                        disabled={modelStatus.isLoading || image?.status === 'processing'}
-                    >
-                        <legend className="sr-only">Cutout model</legend>
-                        {BG_MODEL_IDS.map((id: BgModelId) => (
-                            <label
-                                key={id}
-                                className="block cursor-pointer rounded-lg border border-gray-200 p-3 transition-colors hover:border-primary-600/50 has-checked:border-primary has-checked:bg-primary-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2"
-                            >
-                                <input
-                                    type="radio"
-                                    name="cutout-model"
-                                    className="sr-only"
-                                    checked={modelStatus.modelId === id}
-                                    onChange={() => cut.selectModel(id)}
-                                />
-                                <span className="block text-sm font-medium text-ink">{BG_MODELS[id].label}</span>
-                                <span className="mt-0.5 block text-xs text-gray-600">
-                                    {BG_MODELS[id].requiresWebGpu
-                                        ? 'Finer hair and edges. Needs a strong computer'
-                                        : 'Works on any device, phones too'}
-                                </span>
-                            </label>
-                        ))}
-                    </fieldset>
-                </details>
+                {quality}
             </section>
 
             {!camera && layers && placement && background && (

@@ -1,9 +1,11 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { FixClosedEyesScene } from './fix-closed-eyes-scene';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { DownloadSimple, Plus, UploadSimple, X } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, X } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Choice as ChoiceField, DriveLinkImport } from '@/components/shared';
+import { Choice as ChoiceField } from '@/components/shared';
 import { CompareView } from '@/components/tools/compare-view';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { StepHeading } from '@/components/tools/step-heading';
@@ -303,28 +305,18 @@ export function FixClosedEyes() {
         <div className="w-full space-y-6">
             <section className="space-y-4" aria-label="Main photo">
                 {main && <StepHeading step={1}>The photo to fix</StepHeading>}
-                <div
-                    {...mainDrop.getRootProps({ 'aria-label': 'Choose the photo to fix' })}
-                    className={cn(
-                        'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 text-center',
-                        main ? 'p-4' : 'px-6 py-14 sm:py-20',
-                        dragging && !main && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...mainDrop.getInputProps()} />
-                    {!main && <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden />}
-                    <p className="text-base font-medium text-ink">
-                        {main
-                            ? 'Choose another photo to fix'
-                            : 'Drop the photo where someone blinked, or click to choose'}
-                    </p>
-                    {!main && (
-                        <p className="text-sm text-gray-600">
-                            Then add another shot of the same people. Nothing leaves this device
-                        </p>
-                    )}
-                </div>
-                {!main && <DriveLinkImport onFile={(file) => openMain([file])} />}
+                {main ? (
+                    <AddFiles dropzone={mainDrop} label="Choose another photo to fix" />
+                ) : (
+                    <StartSheet
+                        dropzone={{ ...mainDrop, isDragActive: dragging }}
+                        title="Drop the photo where someone blinked"
+                        hint="Then add another shot of the same people. Nothing leaves this device"
+                        action="Choose a photo"
+                        scene={<FixClosedEyesScene />}
+                        onFiles={openMain}
+                    />
+                )}
                 {!ready && (
                     <div className="panel p-4">
                         <DownloadRows ids={[FACE_MESH_DOWNLOAD]} />
@@ -367,20 +359,11 @@ export function FixClosedEyes() {
                             </div>
                         ))}
                         {shots.length < MAX_SHOTS && (
-                            <div
-                                {...shotDrop.getRootProps({ 'aria-label': 'Add another shot' })}
-                                className={cn(
-                                    'dropzone flex h-20 cursor-pointer items-center gap-2 px-4',
-                                    (!ready || addingShot) && 'cursor-not-allowed opacity-60',
-                                    dragging && main && 'border-primary bg-primary-50',
-                                )}
-                            >
-                                <input {...shotDrop.getInputProps()} />
-                                <Plus className="size-4" weight="bold" aria-hidden />
-                                <span className="text-sm font-medium text-ink">
-                                    {addingShot ? 'Finding faces…' : 'Add a shot'}
-                                </span>
-                            </div>
+                            <AddFiles
+                                dropzone={{ ...shotDrop, isDragActive: dragging }}
+                                label={addingShot ? 'Finding faces' : 'Add a shot'}
+                                disabled={!ready || addingShot}
+                            />
                         )}
                     </div>
                 </section>

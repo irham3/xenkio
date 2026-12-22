@@ -1,15 +1,15 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { DepthPhotoScene } from './depth-photo-scene';
 import { useEffect, useRef, useState } from 'react';
-import { DownloadSimple, FilmStrip, Pause, Play, UploadSimple } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { DownloadSimple, FilmStrip, Pause, Play } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { ModelPicker } from '@/features/meeting-notes/components/model-picker';
 import { save } from '@/lib/batch-download';
 import { detectDevice } from '@/lib/downloads/device';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
-import { cn } from '@/lib/utils';
 import { CLIP_SECONDS, makeClip } from '../lib/clip';
 import { paint, type Palette } from '../lib/colormap';
 import type { DepthRequest, DepthResponse } from '../lib/depth.worker';
@@ -124,7 +124,7 @@ export function DepthPhoto() {
         }
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files: File[]) => files[0] && void open(files[0]),
         accept: { 'image/*': ['.png', '.jpg', '.jpeg', '.webp', '.avif'] },
         multiple: false,
@@ -181,6 +181,21 @@ export function DepthPhoto() {
 
     return (
         <div className="w-full space-y-5">
+            {photo ? (
+                <AddFiles dropzone={dropzone} label="Choose another photo" inputId="depth-file" />
+            ) : (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a photo here"
+                    hint="JPG, PNG, WebP or AVIF. Nothing is uploaded"
+                    action="Choose a photo"
+                    inputId="depth-file"
+                    scene={<DepthPhotoScene />}
+                    onFiles={([file]) => void open(file)}
+                    sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+                />
+            )}
+
             <ModelPicker
                 legend="Model"
                 hint="Depth Anything V2 Small. Downloaded once."
@@ -199,22 +214,6 @@ export function DepthPhoto() {
             />
             <div className="panel p-4">
                 <DownloadRows ids={[DEPTH_MODELS[model].downloadId]} />
-            </div>
-
-            <div
-                {...getRootProps()}
-                className={cn(
-                    'dropzone cursor-pointer p-8 text-center',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} id="depth-file" aria-label="Choose a photo" />
-                <UploadSimple className="mx-auto mb-3 size-8 text-brand" weight="bold" />
-                <p className="text-base font-semibold text-gray-700">
-                    {photo ? 'Choose another photo' : 'Drop a photo or click to choose'}
-                </p>
-                <p className="text-sm text-gray-600">JPG, PNG, WebP or AVIF. Nothing is uploaded.</p>
-                <DriveLinkImport onFile={(file) => void open(file)} />
             </div>
 
             <p role="status" className={busy ? 'panel p-4 text-sm text-ink' : 'sr-only'}>

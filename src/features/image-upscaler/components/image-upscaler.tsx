@@ -3,11 +3,13 @@
 import { useCallback, useId, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowCounterClockwise, DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { ArrowCounterClockwise, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Choice, DriveLinkImport, EmptyState } from '@/components/shared';
+import { Choice, EmptyState } from '@/components/shared';
 import { BatchList } from '@/components/tools/batch-list';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { StepHeading } from '@/components/tools/step-heading';
+import { ImageUpscalerScene } from './image-upscaler-scene';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
@@ -15,7 +17,6 @@ import { Slider } from '@/components/ui/slider';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { downloadAll, save } from '@/lib/batch-download';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { DEFAULT_SETTINGS, UPSCALE_MODELS } from '../constants';
 import { settingsKey, useImageUpscaler, type Activity, type UpscaledImage } from '../hooks/use-image-upscaler';
 import { useWindowDrop } from '@/hooks/use-window-drop';
@@ -128,7 +129,7 @@ export function ImageUpscaler() {
         [add],
     );
     const dragging = useWindowDrop(addImages, true);
-    const { getRootProps, getInputProps } = useDropzone({
+    const dropzone = useDropzone({
         // Rejected files are passed on too, so a wrong file gets the same message as a dropped one.
         onDrop: (files, rejected) => addImages([...files, ...rejected.map(({ file }) => file)]),
         noDrag: true,
@@ -154,31 +155,21 @@ export function ImageUpscaler() {
         : `Upscale ${idleCount === 1 ? '1 image' : `${idleCount} images`}`;
     const canRun = !isBusy && (idleCount > 0 || stale);
 
-    const dropTarget = (
-        <div
-            {...getRootProps({ 'aria-label': 'Choose images to upscale' })}
-            className={cn(
-                'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 text-center',
-                items.length > 0 ? 'p-5' : 'px-6 py-14 sm:py-20',
-                dragging && 'border-primary bg-primary-50',
-            )}
-        >
-            <input {...getInputProps()} />
-            {items.length === 0 && <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden />}
-            <p className="text-base font-medium text-ink">
-                {dragging
-                    ? 'Drop to add the images'
-                    : items.length > 0
-                      ? 'Add more images'
-                      : 'Drop images anywhere on this page, or click to choose'}
-            </p>
-            {items.length === 0 && (
-                <p className="text-sm text-gray-600">
-                    PNG, JPEG, WebP or AVIF. As many as you like; they stay on this device
-                </p>
-            )}
-        </div>
-    );
+    const zone = { ...dropzone, isDragActive: dragging };
+    const dropTarget =
+        items.length > 0 ? (
+            <AddFiles dropzone={zone} label="Add more images" />
+        ) : (
+            <StartSheet
+                dropzone={zone}
+                title="Drop images here"
+                hint="PNG, JPEG, WebP or AVIF. As many as you like; they stay on this device"
+                action="Choose images"
+                scene={<ImageUpscalerScene />}
+                onFiles={addImages}
+                sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+            />
+        );
 
     return (
         <div className="w-full space-y-6">
@@ -189,7 +180,6 @@ export function ImageUpscaler() {
                     </StepHeading>
                 )}
                 {dropTarget}
-                <DriveLinkImport onFile={(file) => addImages([file])} />
             </section>
 
             {items.length > 0 && (

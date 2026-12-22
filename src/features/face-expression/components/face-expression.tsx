@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ArrowCounterClockwise, DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { ArrowCounterClockwise, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Choice, DriveLinkImport } from '@/components/shared';
+import { Choice } from '@/components/shared';
 import { CompareView } from '@/components/tools/compare-view';
 import { DownloadRows } from '@/components/tools/download-rows';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -19,6 +20,7 @@ import { useFaces } from '@/lib/face-landmarks/use-faces';
 import { warp } from '@/lib/face-landmarks/warp';
 import { cn } from '@/lib/utils';
 import { expressionControls, isNeutral, NEUTRAL, PRESETS, sameExpression, type Expression } from '../lib/expression';
+import { FaceExpressionScene } from './face-expression-scene';
 
 const FORMAT_OPTIONS: [OutputFormat, string][] = [
     ['image/jpeg', 'JPEG'],
@@ -149,7 +151,7 @@ export function FaceExpression() {
         );
     }, []);
     const dragging = useWindowDrop(addFiles, true);
-    const { getRootProps, getInputProps } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files, rejected) => addFiles([...files, ...rejected.map(({ file }) => file)]),
         noDrag: true,
         multiple: false,
@@ -191,30 +193,18 @@ export function FaceExpression() {
         <div className="w-full space-y-6">
             <section className="space-y-4" aria-label="Photo">
                 {photo && <StepHeading step={1}>Photo</StepHeading>}
-                <div
-                    {...getRootProps({ 'aria-label': 'Choose a photo' })}
-                    className={cn(
-                        'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 text-center',
-                        photo ? 'p-4' : 'px-6 py-14 sm:py-20',
-                        dragging && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    {!photo && <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden />}
-                    <p className="text-base font-medium text-ink">
-                        {dragging
-                            ? 'Drop to open the photo'
-                            : photo
-                              ? 'Choose another photo'
-                              : 'Drop a photo with a face anywhere on this page, or click to choose'}
-                    </p>
-                    {!photo && (
-                        <p className="text-sm text-gray-600">
-                            PNG, JPEG, WebP or AVIF, up to 40 megapixels. It stays on this device
-                        </p>
-                    )}
-                </div>
-                <DriveLinkImport onFile={(file) => addFiles([file])} />
+                {photo ? (
+                    <AddFiles dropzone={{ ...dropzone, isDragActive: dragging }} label="Choose another photo" />
+                ) : (
+                    <StartSheet
+                        dropzone={{ ...dropzone, isDragActive: dragging }}
+                        title="Drop a photo with a face here"
+                        hint="PNG, JPEG, WebP or AVIF, up to 40 megapixels. It stays on this device"
+                        action="Choose a photo"
+                        scene={<FaceExpressionScene />}
+                        onFiles={addFiles}
+                    />
+                )}
                 {!ready && (
                     <div className="panel p-4">
                         <DownloadRows ids={[FACE_MESH_DOWNLOAD]} />

@@ -1,9 +1,11 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { PhotoFixScene } from './photo-fix-scene';
 import { useCallback, useId, useState } from 'react';
-import { DownloadSimple, MagicWand, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, MagicWand } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Choice, DriveLinkImport } from '@/components/shared';
+import { Choice } from '@/components/shared';
 import { CompareView } from '@/components/tools/compare-view';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { StepHeading } from '@/components/tools/step-heading';
@@ -15,7 +17,6 @@ import { save } from '@/lib/batch-download';
 import type { OutputFormat } from '@/lib/canvas-image';
 import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { FIX_CHOICES, FIX_ORDER, FIXES } from '../constants';
 import type { FixId } from '../types';
 import { usePhotoFix, type Activity } from '../hooks/use-photo-fix';
@@ -117,7 +118,7 @@ export function PhotoFix() {
         [load, unsaved],
     );
     const dragging = useWindowDrop(addFiles, true);
-    const { getRootProps, getInputProps } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files, rejected) => addFiles([...files, ...rejected.map(({ file }) => file)]),
         noDrag: true,
         multiple: false,
@@ -144,31 +145,19 @@ export function PhotoFix() {
         <div className="w-full space-y-6">
             <section className="space-y-4" aria-label="Image">
                 {source && <StepHeading step={1}>Image</StepHeading>}
-                <div
-                    {...getRootProps({ 'aria-label': 'Choose an image' })}
-                    className={cn(
-                        'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 text-center',
-                        source ? 'p-4' : 'px-6 py-14 sm:py-20',
-                        dragging && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    {!source && <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden />}
-                    <p className="text-base font-medium text-ink">
-                        {dragging
-                            ? 'Drop to open the image'
-                            : source
-                              ? 'Choose another image'
-                              : 'Drop an image anywhere on this page, or click to choose'}
-                    </p>
-                    {!source && (
-                        <p className="text-sm text-gray-600">
-                            PNG, JPEG, WebP or AVIF, up to 40 megapixels. Use pictures you have the right to edit; they
-                            stay on this device
-                        </p>
-                    )}
-                </div>
-                <DriveLinkImport onFile={(file) => addFiles([file])} />
+                {source ? (
+                    <AddFiles dropzone={{ ...dropzone, isDragActive: dragging }} label="Choose another image" />
+                ) : (
+                    <StartSheet
+                        dropzone={{ ...dropzone, isDragActive: dragging }}
+                        title="Drop a photo here"
+                        hint="PNG, JPEG, WebP or AVIF, up to 40 megapixels. Use pictures you have the right to edit; they stay on this device"
+                        action="Choose a photo"
+                        scene={<PhotoFixScene />}
+                        onFiles={addFiles}
+                        sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+                    />
+                )}
                 {tool.error && !source && (
                     <p role="alert" className="text-sm text-red-700">
                         {tool.error}

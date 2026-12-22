@@ -18,7 +18,7 @@ export interface CollisionResult {
     safeCount1in1million: string; // IDs before 1-in-a-million (0.0001%) collision chance
     idCount: number;
     bitsOfEntropy: number;
-    spaceSize: string; // formatted string like "5.3 × 10^36"
+    spaceSize: string; // formatted string like "5.3 × 10³⁶"
 }
 
 export type RiskLevel = 'negligible' | 'low' | 'moderate' | 'high' | 'critical';

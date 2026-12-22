@@ -2,10 +2,14 @@
 
 import { useState } from 'react';
 import { useCollisionCalculator } from '@/features/uuid-collision-calculator/hooks/use-collision-calculator';
-import { IdTypeSelector } from '@/features/uuid-collision-calculator/components/id-type-selector';
-import { CollisionResultCard } from '@/features/uuid-collision-calculator/components/collision-result';
-import { formatCount, getIdType, parseIdCount } from '@/features/uuid-collision-calculator/lib/collision-utils';
-import { Input } from '@/components/ui/input';
+import { OddsTicket } from '@/features/uuid-collision-calculator/components/odds-ticket';
+import {
+    formatCount,
+    getIdType,
+    ID_TYPES,
+    parseIdCount,
+} from '@/features/uuid-collision-calculator/lib/collision-utils';
+import { Blank, BlankSelect, Receipt, Sentence, Worksheet } from '@/components/tools/worksheet';
 import { Slider } from '@/components/ui/slider';
 
 /** Log-scale slider: maps slider position [0,100] ↔ n in [1, 1e18] */
@@ -44,96 +48,107 @@ export default function UUIDCollisionClient() {
     }
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 pb-10">
-            {/* Left: Settings */}
-            <div className="lg:col-span-2 space-y-8">
-                <div className="panel p-6 md:p-8 space-y-8">
-                    <h2 className="text-lg font-semibold text-ink flex items-center gap-2">Configuration</h2>
+        <Worksheet
+            aside={
+                <Receipt
+                    label="Chance of at least one match"
+                    value={result.probabilityPct}
+                    rows={[
+                        {
+                            label: 'Risk',
+                            value: result.riskLevel.charAt(0).toUpperCase() + result.riskLevel.slice(1),
+                        },
+                        { label: '1-in-a-million risk at', value: result.safeCount1in1million },
+                        { label: '1% risk at', value: result.safeCount1pct },
+                        { label: '50% risk at', value: result.safeCount50 },
+                        { label: 'Bits of entropy', value: result.bitsOfEntropy },
+                        { label: 'Total space', value: result.spaceSize },
+                    ]}
+                >
+                    <p>
+                        P(collision) ≈ 1 − e<sup>−n(n−1) / (2N)</sup>, for n IDs from N possible values. Up to 100,000
+                        IDs the exact product is used instead
+                    </p>
+                </Receipt>
+            }
+        >
+            <Sentence>
+                I generate{' '}
+                <Blank
+                    id="id-count"
+                    aria-label="IDs generated"
+                    aria-invalid={countError}
+                    inputMode="numeric"
+                    value={countDraft ?? config.idCount.toLocaleString('en-US')}
+                    onChange={handleCountInput}
+                    onBlur={() => setCountDraft(null)}
+                />{' '}
+                IDs of type{' '}
+                <BlankSelect
+                    aria-label="Identifier type"
+                    value={config.idType}
+                    onChange={(event) => {
+                        const next = ID_TYPES.find((type) => type.key === event.target.value);
+                        if (next) updateIdType(next.key);
+                    }}
+                >
+                    {ID_TYPES.map((type) => (
+                        <option key={type.key} value={type.key}>
+                            {type.shortLabel} ({type.key === 'custom' ? config.customBits : type.bits} bits)
+                        </option>
+                    ))}
+                </BlankSelect>
+            </Sentence>
+            {countError && (
+                <p role="alert" className="font-medium text-error-600">
+                    Enter a whole number of at least 1, such as 5000000 or 1e12
+                </p>
+            )}
 
-                    <IdTypeSelector
-                        value={config.idType}
-                        onChange={updateIdType}
-                        customBits={config.customBits}
-                        onCustomBitsChange={updateCustomBits}
+            <div className="mt-4 space-y-1">
+                <Slider
+                    min={SLIDER_MIN}
+                    max={SLIDER_MAX}
+                    step={1}
+                    value={[sliderValue]}
+                    aria-label="IDs generated, logarithmic scale"
+                    aria-valuetext={formatCount(config.idCount)}
+                    onValueChange={([v]) => {
+                        setCountDraft(null);
+                        updateIdCount(sliderToN(v));
+                    }}
+                />
+                <div aria-hidden="true" className="flex justify-between text-gray-600">
+                    {SLIDER_LABELS.map((label) => (
+                        <span key={label}>{label}</span>
+                    ))}
+                </div>
+                <p className="text-ink">That is {formatCount(config.idCount)} IDs</p>
+            </div>
+
+            {config.idType === 'custom' && (
+                <div className="mt-4 space-y-1">
+                    <p id="custom-bits-label" className="font-medium text-ink">
+                        Bits of entropy: {config.customBits}
+                    </p>
+                    <Slider
+                        aria-labelledby="custom-bits-label"
+                        min={8}
+                        max={256}
+                        step={1}
+                        value={[config.customBits]}
+                        onValueChange={([v]) => updateCustomBits(v)}
                     />
-
-                    {/* ID count slider */}
-                    <div className="space-y-3">
-                        <div className="flex justify-between items-center px-1">
-                            <label htmlFor="id-count" className="text-sm font-semibold text-gray-700 tracking-tight">
-                                IDs generated
-                            </label>
-                            <span className="text-xs font-mono text-gray-700 bg-washi-deep px-3 py-1 rounded-md">
-                                {formatCount(config.idCount)}
-                            </span>
-                        </div>
-                        <Input
-                            id="id-count"
-                            type="text"
-                            inputMode="numeric"
-                            autoComplete="off"
-                            aria-invalid={countError}
-                            value={countDraft ?? config.idCount.toLocaleString('en-US')}
-                            onChange={(e) => handleCountInput(e.target.value)}
-                            onBlur={() => setCountDraft(null)}
-                            className="font-mono"
-                        />
-                        {countError && (
-                            <p role="alert" className="text-xs font-medium text-error-600">
-                                Enter a whole number of at least 1, such as 5000000 or 1e12.
-                            </p>
-                        )}
-                        <Slider
-                            min={SLIDER_MIN}
-                            max={SLIDER_MAX}
-                            step={1}
-                            value={[sliderValue]}
-                            aria-label="IDs generated, logarithmic scale"
-                            aria-valuetext={formatCount(config.idCount)}
-                            onValueChange={([v]) => {
-                                setCountDraft(null);
-                                updateIdCount(sliderToN(v));
-                            }}
-                        />
-                        <div className="flex justify-between text-xs font-semibold text-gray-600 px-1">
-                            {SLIDER_LABELS.map((label) => (
-                                <span key={label}>{label}</span>
-                            ))}
-                        </div>
-                        {isTimeOrdered && (
-                            <p className="text-xs text-gray-600 leading-relaxed">
-                                {currentType.shortLabel} only collides within one millisecond, so count IDs from the
-                                same millisecond
-                            </p>
-                        )}
-                    </div>
-
-                    {/* Selected type info */}
-                    {config.idType !== 'custom' && (
-                        <p className="text-xs text-gray-600 leading-relaxed">{currentType.description}</p>
-                    )}
                 </div>
-            </div>
+            )}
 
-            {/* Right: Result */}
-            <div className="lg:col-span-3 space-y-8">
-                <div className="panel p-6 md:p-8">
-                    <h2 className="text-lg font-semibold text-ink mb-6">Collision analysis</h2>
-                    <CollisionResultCard result={result} />
-                </div>
+            <p className="mt-4 max-w-prose text-pretty text-gray-600">
+                {config.idType !== 'custom' && currentType.description}
+                {isTimeOrdered &&
+                    ` ${currentType.shortLabel} only collides within one millisecond, so count IDs from the same millisecond`}
+            </p>
 
-                {/* Info box */}
-                <div className="panel p-6 space-y-4">
-                    <h2 className="text-sm font-semibold text-ink tracking-tight">How it works</h2>
-                    <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
-                        <p>Chance that at least two of n random IDs match in a space of N values:</p>
-                        <p className="font-mono text-xs bg-gray-50 rounded-lg px-4 py-3 border border-gray-100 text-gray-700">
-                            P(collision) ≈ 1 − e<sup>−n(n−1) / (2N)</sup>
-                        </p>
-                        <p>Up to 100,000 IDs the exact product is used instead of the approximation.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+            <OddsTicket probability={result.probability} />
+        </Worksheet>
     );
 }

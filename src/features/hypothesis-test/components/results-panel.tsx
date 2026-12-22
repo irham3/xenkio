@@ -1,111 +1,54 @@
 'use client';
 
-import { Badge } from '@/components/ui/badge';
-import { WarningCircle, CaretDown, CaretUp } from '@phosphor-icons/react/dist/ssr';
 import { fmt } from '../lib/input';
 import type { HypothesisTestResult } from '../types';
 import { DescStats } from './desc-stats';
 
-interface ResultsPanelProps {
+/** Where the p-value falls between 0 and 1, against the rejection strip below alpha. */
+export function PValueLine({ pValue, alpha }: { pValue: number; alpha: number }) {
+    return (
+        <figure className="mt-6">
+            <div aria-hidden="true" className="theme-fixed relative h-12 border-2 border-[#0a1a2a] bg-[#fffdf6]">
+                <span className="absolute inset-y-0 left-0 bg-[#f7a35c]" style={{ width: `${alpha * 100}%` }} />
+                <span
+                    className="absolute -inset-y-2 w-1 -translate-x-1/2 bg-[#0a1a2a]"
+                    style={{ left: `${Math.min(Math.max(pValue, 0), 1) * 100}%` }}
+                />
+            </div>
+            <div aria-hidden="true" className="mt-2 flex justify-between text-ink">
+                <span>0</span>
+                <span>1</span>
+            </div>
+            <figcaption className="text-gray-600">
+                The mark is p = {fmt(pValue)}; a mark inside the orange strip (below α = {alpha}) rejects H₀
+            </figcaption>
+        </figure>
+    );
+}
+
+const cell = 'px-3 py-2 text-right tabular-nums';
+
+export function ResultTables({
+    result,
+    showDesc,
+    onToggleDesc,
+}: {
     result: HypothesisTestResult;
     showDesc: boolean;
     onToggleDesc: () => void;
-}
-
-export function ResultsPanel({ result, showDesc, onToggleDesc }: ResultsPanelProps) {
+}) {
     return (
-        <div className="panel p-5 space-y-5">
-            {/* Header */}
-            <div className="flex items-start justify-between gap-4 flex-wrap">
-                <div>
-                    <h2 className="text-lg font-semibold text-ink">{result.testName}</h2>
-                    <div className="mt-1 flex flex-wrap gap-2 text-sm text-gray-600">
-                        <span>
-                            <strong>H₀:</strong> {result.h0}
-                        </span>
-                        <span className="text-gray-300">|</span>
-                        <span>
-                            <strong>H₁:</strong> {result.h1}
-                        </span>
-                    </div>
-                </div>
-                <Badge
-                    className={`text-sm px-3 py-1 flex items-center gap-1.5 ${
-                        result.reject
-                            ? 'bg-primary-100 text-primary-800 border-primary-200'
-                            : 'bg-gray-100 text-ink border-gray-300'
-                    }`}
-                    variant="outline"
-                >
-                    {result.reject ? 'Reject H₀' : 'Fail to reject H₀'}
-                </Badge>
-            </div>
-
-            {/* Key stats grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                {[
-                    { label: `Test statistic (${result.statisticLabel})`, value: fmt(result.statistic) },
-                    ...(result.df !== undefined
-                        ? [
-                              {
-                                  label: 'Degrees of freedom (df)',
-                                  value:
-                                      result.dfw !== undefined
-                                          ? `${result.df}, ${result.dfw}`
-                                          : Number.isInteger(result.df)
-                                            ? String(result.df)
-                                            : fmt(result.df, 2),
-                              },
-                          ]
-                        : []),
-                    { label: 'p-value', value: fmt(result.pValue) },
-                    { label: `α`, value: String(result.alpha) },
-                    ...(result.criticalValue !== undefined
-                        ? [{ label: 'Critical value', value: result.criticalValueLabel ?? fmt(result.criticalValue) }]
-                        : []),
-                    ...(result.r !== undefined ? [{ label: 'r (Pearson)', value: fmt(result.r) }] : []),
-                    ...(result.r2 !== undefined ? [{ label: 'r² (coefficient)', value: fmt(result.r2) }] : []),
-                    ...(result.effect ? [{ label: result.effect.label, value: fmt(result.effect.value) }] : []),
-                    ...(result.interval
-                        ? [
-                              {
-                                  label: result.interval.label,
-                                  value: `${fmt(result.interval.low)} to ${fmt(result.interval.high)}`,
-                              },
-                          ]
-                        : []),
-                ].map((item) => (
-                    <div key={item.label} className="bg-gray-50 rounded-xl p-3">
-                        <div className="text-xs text-gray-600 mb-0.5">{item.label}</div>
-                        <div className="font-semibold text-ink text-base break-words">{item.value}</div>
-                    </div>
-                ))}
-            </div>
-
-            {result.warnings?.map((warning) => (
-                <div
-                    key={warning}
-                    className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800"
-                >
-                    <WarningCircle className="w-4 h-4 mt-0.5 shrink-0" weight="bold" />
-                    <span>{warning}</span>
-                </div>
-            ))}
-
-            {/* Expected counts */}
+        <>
             {result.expected && (
-                <div>
-                    <h3 className="text-sm font-semibold text-gray-700 mb-2">Expected counts</h3>
+                <section>
+                    <h3 className="text-lg font-semibold text-ink">Expected counts</h3>
                     <div className="overflow-x-auto">
-                        <table className="text-sm border-collapse">
+                        <table className="border-collapse text-ink">
                             <tbody>
                                 {result.expected.map((row, i) => (
-                                    <tr key={i}>
+                                    <tr key={i} className="border-b border-gray-200">
                                         {row.map((value, j) => (
-                                            <td
-                                                key={j}
-                                                className="text-right px-3 py-2 text-gray-600 border border-gray-200"
-                                            >
+                                            <td key={j} className={cell}>
                                                 {fmt(value, 2)}
                                             </td>
                                         ))}
@@ -114,88 +57,65 @@ export function ResultsPanel({ result, showDesc, onToggleDesc }: ResultsPanelPro
                             </tbody>
                         </table>
                     </div>
-                </div>
+                </section>
             )}
 
-            {/* ANOVA table */}
             {result.ssb !== undefined && (
-                <div>
-                    <h3 className="text-sm font-semibold text-gray-700 mb-2">ANOVA table</h3>
+                <section>
+                    <h3 className="text-lg font-semibold text-ink">ANOVA table</h3>
                     <div className="overflow-x-auto">
-                        <table className="w-full text-sm border-collapse">
+                        <table className="w-full border-collapse text-ink">
                             <thead>
-                                <tr className="bg-gray-50">
-                                    {['Source', 'SS', 'df', 'MS', 'F'].map((h) => (
-                                        <th
-                                            key={h}
-                                            className="text-left px-3 py-2 font-semibold text-gray-600 border border-gray-200"
-                                        >
-                                            {h}
+                                <tr className="border-b-2 border-gray-300">
+                                    {['Source', 'SS', 'df', 'MS', 'F'].map((heading, i) => (
+                                        <th key={heading} scope="col" className={i ? cell : 'px-3 py-2 text-left'}>
+                                            {heading}
                                         </th>
                                     ))}
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td className="px-3 py-2 font-medium border border-gray-200">Between groups</td>
-                                    <td className="px-3 py-2 border border-gray-200">{fmt(result.ssb!)}</td>
-                                    <td className="px-3 py-2 border border-gray-200">{result.dfb}</td>
-                                    <td className="px-3 py-2 border border-gray-200">{fmt(result.msb!)}</td>
-                                    <td className="px-3 py-2 font-semibold border border-gray-200">
-                                        {fmt(result.statistic)}
-                                    </td>
-                                </tr>
-                                <tr className="bg-gray-50/50">
-                                    <td className="px-3 py-2 font-medium border border-gray-200">Within groups</td>
-                                    <td className="px-3 py-2 border border-gray-200">{fmt(result.ssw!)}</td>
-                                    <td className="px-3 py-2 border border-gray-200">{result.dfw}</td>
-                                    <td className="px-3 py-2 border border-gray-200">{fmt(result.msw!)}</td>
-                                    <td className="px-3 py-2 border border-gray-200">—</td>
-                                </tr>
-                                <tr>
-                                    <td className="px-3 py-2 font-semibold border border-gray-200">Total</td>
-                                    <td className="px-3 py-2 border border-gray-200">{fmt(result.sst!)}</td>
-                                    <td className="px-3 py-2 border border-gray-200">{result.dfb! + result.dfw!}</td>
-                                    <td className="px-3 py-2 border border-gray-200">—</td>
-                                    <td className="px-3 py-2 border border-gray-200">—</td>
-                                </tr>
+                                {[
+                                    [
+                                        'Between groups',
+                                        fmt(result.ssb),
+                                        result.dfb,
+                                        fmt(result.msb!),
+                                        fmt(result.statistic),
+                                    ],
+                                    ['Within groups', fmt(result.ssw!), result.dfw, fmt(result.msw!), ''],
+                                    ['Total', fmt(result.sst!), result.dfb! + result.dfw!, '', ''],
+                                ].map(([source, ...values]) => (
+                                    <tr key={source} className="border-b border-gray-200">
+                                        <th scope="row" className="px-3 py-2 text-left font-medium">
+                                            {source}
+                                        </th>
+                                        {values.map((value, i) => (
+                                            <td key={i} className={cell}>
+                                                {value}
+                                            </td>
+                                        ))}
+                                    </tr>
+                                ))}
                             </tbody>
                         </table>
                     </div>
-                </div>
+                </section>
             )}
 
-            {/* Descriptive stats */}
             {result.descriptive && result.descriptive.length > 0 && (
-                <div>
-                    <button
-                        onClick={onToggleDesc}
-                        className="flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-ink"
-                    >
-                        {showDesc ? (
-                            <CaretUp className="w-4 h-4" weight="bold" />
-                        ) : (
-                            <CaretDown className="w-4 h-4" weight="bold" />
-                        )}
-                        Descriptive statistics
+                <section>
+                    <button type="button" onClick={onToggleDesc} aria-expanded={showDesc} className="link-action">
+                        {showDesc ? 'Hide' : 'Show'} descriptive statistics
                     </button>
                     {showDesc && (
-                        <div className="mt-2">
-                            <DescStats
-                                stats={result.descriptive}
-                                labels={result.groupLabels ?? result.descriptive.map((_, i) => `Group ${i + 1}`)}
-                            />
-                        </div>
+                        <DescStats
+                            stats={result.descriptive}
+                            labels={result.groupLabels ?? result.descriptive.map((_, i) => `Group ${i + 1}`)}
+                        />
                     )}
-                </div>
+                </section>
             )}
-
-            {/* Conclusion */}
-            <div
-                className={`rounded-xl p-4 ${result.reject ? 'bg-primary-50 border border-primary-200' : 'bg-gray-50 border border-gray-200'}`}
-            >
-                <p className={`text-sm ${result.reject ? 'text-primary-800' : 'text-ink'}`}>{result.conclusion}</p>
-            </div>
-        </div>
+        </>
     );
 }

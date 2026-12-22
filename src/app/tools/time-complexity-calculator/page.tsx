@@ -39,7 +39,6 @@ export default function TimeComplexityCalculatorPage() {
                 'Common algorithm pattern presets',
             ]}
             tool={<TimeComplexityCalculator />}
-            toolClassName="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8"
         >
             {/* SEO Content */}
             <GuideSection title="What the estimate covers">

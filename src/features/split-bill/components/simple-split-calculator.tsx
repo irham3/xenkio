@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { BlankSelect, Receipt, Sentence, Worksheet } from '@/components/tools/worksheet';
 import { POPULAR_CURRENCIES } from '../constants';
 import { NumberInput } from './number-input';
 import {
@@ -10,9 +11,9 @@ import {
     splitEvenly,
     toMinor,
 } from '../lib/split-math';
-import { Percent, Users } from '@phosphor-icons/react/dist/ssr';
+import { ShareStrips } from './share-strips';
 
-export function SimpleSplitCalculator() {
+export function SimpleSplitCalculator({ modes }: { modes: ReactNode }) {
     const [currencyCode, setCurrencyCode] = useState('IDR');
     const [subtotal, setSubtotal] = useState(0);
     const [numPeople, setNumPeople] = useState(2);
@@ -37,188 +38,116 @@ export function SimpleSplitCalculator() {
     const low = shares[people - 1];
     const highCount = shares.filter((share) => share === high).length;
 
+    const persons = `${people} ${people === 1 ? 'person' : 'people'}`;
+
     return (
-        <div className="grid lg:grid-cols-2 gap-8 items-start">
-            <div className="panel p-6 space-y-6">
-                <div className="flex items-center gap-3 border-b border-gray-100 pb-4">
-                    <h2 className="text-lg font-semibold text-ink">Bill details</h2>
-                </div>
-
-                <div className="space-y-4">
-                    <div>
-                        <label htmlFor="simple-currency" className="text-xs font-semibold text-gray-600 mb-2 block">
-                            Currency
-                        </label>
-                        <select
-                            id="simple-currency"
-                            value={currencyCode}
-                            onChange={(e) => setCurrencyCode(e.target.value)}
-                            className="field w-full h-11 px-3 text-sm font-medium"
-                        >
-                            {POPULAR_CURRENCIES.map((c) => (
-                                <option key={c.code} value={c.code}>
-                                    {c.code} ({c.symbol}) - {c.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div>
-                        <label htmlFor="simple-subtotal" className="text-xs font-semibold text-gray-600 mb-2 block">
-                            Total bill / subtotal
-                        </label>
-                        <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">
-                                {currency.symbol}
-                            </span>
-                            <NumberInput
-                                id="simple-subtotal"
-                                value={subtotal}
-                                max={MAX_AMOUNT}
-                                placeholder="0"
-                                onValueChange={setSubtotal}
-                                className="field w-full h-12 pl-12 pr-4 text-lg font-semibold"
-                            />
-                        </div>
-                    </div>
-
-                    <div>
-                        <label htmlFor="simple-people" className="text-xs font-semibold text-gray-600 mb-2 block">
-                            Number of people
-                        </label>
-                        <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
-                                <Users className="w-5 h-5" weight="bold" />
-                            </span>
-                            <NumberInput
-                                id="simple-people"
-                                value={numPeople}
-                                max={MAX_PEOPLE}
-                                integer
-                                placeholder="1"
-                                onValueChange={setNumPeople}
-                                className="field w-full h-12 pl-12 pr-4 text-lg font-semibold"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4 pt-2">
-                        <div>
-                            <label htmlFor="simple-tax" className="text-xs font-semibold text-gray-600 mb-2 block">
-                                Tax %
-                            </label>
-                            <div className="relative">
-                                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
-                                    <Percent weight="bold" className="w-4 h-4" />
-                                </span>
-                                <NumberInput
-                                    id="simple-tax"
-                                    value={taxPercentage}
-                                    max={MAX_PERCENT}
-                                    placeholder="0"
-                                    onValueChange={setTaxPercentage}
-                                    className="field w-full h-11 px-4 pr-10 text-sm font-medium"
-                                />
-                            </div>
-                        </div>
-                        <div>
-                            <label htmlFor="simple-service" className="text-xs font-semibold text-gray-600 mb-2 block">
-                                Service charge %
-                            </label>
-                            <div className="relative">
-                                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
-                                    <Percent weight="bold" className="w-4 h-4" />
-                                </span>
-                                <NumberInput
-                                    id="simple-service"
-                                    value={serviceChargePercentage}
-                                    max={MAX_PERCENT}
-                                    placeholder="0"
-                                    onValueChange={setServiceChargePercentage}
-                                    className="field w-full h-11 px-4 pr-10 text-sm font-medium"
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label htmlFor="simple-discount" className="text-xs font-semibold text-gray-600 mb-2 block">
-                            Discount amount
-                        </label>
-                        <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">
-                                {currency.symbol}
-                            </span>
-                            <NumberInput
-                                id="simple-discount"
-                                value={discountAmount}
-                                max={MAX_AMOUNT}
-                                placeholder="0"
-                                onValueChange={setDiscountAmount}
-                                className="field w-full h-11 pl-12 pr-4 text-sm font-medium"
-                            />
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div aria-live="polite" className="panel p-8 lg:sticky lg:top-6">
-                <div className="flex items-center gap-2 mb-6 pb-4 border-b border-gray-50">
-                    <span className="w-2 h-6 bg-solid rounded-full" />
-                    <h3 className="text-lg font-semibold text-ink tracking-tight">Summary breakdown</h3>
-                </div>
-
-                <div className="space-y-4 mb-8">
-                    <div className="flex justify-between items-center">
-                        <span className="text-gray-600 font-medium">Subtotal</span>
-                        <span className="text-ink font-semibold">{money(subtotalMinor)}</span>
-                    </div>
-                    {discountTotal > 0 && (
-                        <div className="flex justify-between items-center text-gray-600 font-medium bg-gray-50 px-3 py-2 rounded-lg border border-gray-100">
-                            <span>Discount applied</span>
-                            <span>-{money(discountTotal)}</span>
-                        </div>
+        <Worksheet
+            aside={
+                <Receipt
+                    label={`${high === low ? 'Each person pays' : 'Per person'} (${persons})`}
+                    value={money(high)}
+                    rows={[
+                        { label: 'Subtotal', value: money(subtotalMinor) },
+                        ...(discountTotal > 0
+                            ? [{ label: 'Discount applied', value: `-${money(discountTotal)}` }]
+                            : []),
+                        ...(serviceChargeTotal > 0
+                            ? [
+                                  {
+                                      label: `Service charge (${serviceChargePercentage}%)`,
+                                      value: `+${money(serviceChargeTotal)}`,
+                                  },
+                              ]
+                            : []),
+                        ...(taxTotal > 0 ? [{ label: `Tax (${taxPercentage}%)`, value: `+${money(taxTotal)}` }] : []),
+                        { label: 'Grand total', value: money(grandTotal) },
+                    ]}
+                >
+                    {high !== low && (
+                        <p>{`${highCount} ${highCount === 1 ? 'person pays' : 'people pay'} ${money(high)} and ${people - highCount} ${people - highCount === 1 ? 'pays' : 'pay'} ${money(low)}, so the total matches exactly`}</p>
                     )}
-                    {(serviceChargeTotal > 0 || taxTotal > 0) && (
-                        <div className="space-y-3 pt-2">
-                            {serviceChargeTotal > 0 && (
-                                <div className="flex justify-between items-center text-sm">
-                                    <span className="text-gray-600">Service charge ({serviceChargePercentage}%)</span>
-                                    <span className="text-gray-700 font-medium">+{money(serviceChargeTotal)}</span>
-                                </div>
-                            )}
-                            {taxTotal > 0 && (
-                                <div className="flex justify-between items-center text-sm">
-                                    <span className="text-gray-600">Tax ({taxPercentage}%)</span>
-                                    <span className="text-gray-700 font-medium">+{money(taxTotal)}</span>
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    <div className="pt-6 border-t border-gray-100 flex justify-between items-end">
-                        <span className="text-gray-600 font-semibold text-xs">Grand total</span>
-                        <span className="text-3xl font-semibold text-ink tracking-tight">{money(grandTotal)}</span>
-                    </div>
-                </div>
-
-                <div className="bg-primary-50/50 rounded-2xl p-8 border border-primary-100/50 text-center relative overflow-hidden group">
-                    <div className="relative z-10">
-                        <div className="inline-block px-3 py-1 bg-surface rounded-full text-xs font-semibold text-primary-600 border border-primary-100 mb-4">
-                            {high === low ? 'Each person pays' : 'Per person'} ({people}{' '}
-                            {people === 1 ? 'person' : 'people'})
-                        </div>
-                        <div className="text-4xl sm:text-5xl font-semibold text-primary-600 tracking-tight break-words px-2">
-                            {money(high)}
-                        </div>
-                        {high !== low && (
-                            <p className="text-xs text-primary-700 mt-2 font-medium">
-                                {`${highCount} ${highCount === 1 ? 'person pays' : 'people pay'} ${money(high)} and ${people - highCount} ${people - highCount === 1 ? 'pays' : 'pay'} ${money(low)}, so the total matches exactly`}
-                            </p>
-                        )}
-                    </div>
-                </div>
-            </div>
-        </div>
+                </Receipt>
+            }
+        >
+            {modes}
+            <Sentence>
+                A bill of{' '}
+                <BlankSelect
+                    id="simple-currency"
+                    aria-label="Currency"
+                    value={currencyCode}
+                    onChange={(event) => setCurrencyCode(event.target.value)}
+                >
+                    {POPULAR_CURRENCIES.map((c) => (
+                        <option key={c.code} value={c.code}>
+                            {c.code} ({c.symbol})
+                        </option>
+                    ))}
+                </BlankSelect>{' '}
+                <NumberInput
+                    id="simple-subtotal"
+                    aria-label="Total bill, the subtotal"
+                    value={subtotal}
+                    max={MAX_AMOUNT}
+                    placeholder="0"
+                    onValueChange={setSubtotal}
+                    className="blank w-[7em]"
+                />{' '}
+                split between{' '}
+                <span className="whitespace-nowrap">
+                    <NumberInput
+                        id="simple-people"
+                        aria-label="Number of people"
+                        value={numPeople}
+                        max={MAX_PEOPLE}
+                        integer
+                        placeholder="1"
+                        onValueChange={setNumPeople}
+                        className="blank w-[4em]"
+                    />{' '}
+                    people
+                </span>
+                , with{' '}
+                <span className="whitespace-nowrap">
+                    <NumberInput
+                        id="simple-service"
+                        aria-label="Service charge percent"
+                        value={serviceChargePercentage}
+                        max={MAX_PERCENT}
+                        placeholder="0"
+                        onValueChange={setServiceChargePercentage}
+                        className="blank w-[3.5em]"
+                    />
+                    % service
+                </span>
+                ,{' '}
+                <span className="whitespace-nowrap">
+                    <NumberInput
+                        id="simple-tax"
+                        aria-label="Tax percent"
+                        value={taxPercentage}
+                        max={MAX_PERCENT}
+                        placeholder="0"
+                        onValueChange={setTaxPercentage}
+                        className="blank w-[3.5em]"
+                    />
+                    % tax
+                </span>{' '}
+                and{' '}
+                <span className="whitespace-nowrap">
+                    <NumberInput
+                        id="simple-discount"
+                        aria-label="Discount amount"
+                        value={discountAmount}
+                        max={MAX_AMOUNT}
+                        placeholder="0"
+                        onValueChange={setDiscountAmount}
+                        className="blank w-[5.5em]"
+                    />{' '}
+                    off
+                </span>
+            </Sentence>
+            <ShareStrips shares={shares.map(money)} />
+        </Worksheet>
     );
 }

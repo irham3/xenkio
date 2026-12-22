@@ -1,7 +1,5 @@
 'use client';
 
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { PASTE_HINT_COLS, PASTE_HINT } from '../constants';
 import type { SetField } from '../hooks/use-test-form';
 import type { HypothesisTestState } from '../hooks/use-hypothesis-test';
@@ -19,14 +17,17 @@ export function PasteInput({ state, setField }: PasteInputProps) {
     if (needsContingency) {
         return (
             <div>
-                <Label className="text-sm font-medium text-gray-700">Contingency table</Label>
-                <Textarea
+                <label htmlFor="data-table" className="block font-medium text-ink">
+                    Contingency table
+                </label>
+                <textarea
+                    id="data-table"
                     placeholder={
                         'Paste from Excel (rows = category A, columns = category B)\nExample 2x3:\n10\t20\t30\n15\t25\t10'
                     }
                     value={state.contingencyInput}
                     onChange={(e) => setField('contingencyInput', e.target.value)}
-                    className="mt-1.5 font-mono text-sm min-h-[100px] resize-y"
+                    className="field mt-1 font-mono"
                     rows={5}
                 />
             </div>
@@ -37,22 +38,28 @@ export function PasteInput({ state, setField }: PasteInputProps) {
         return (
             <>
                 <div>
-                    <Label className="text-sm font-medium text-gray-700">Observed frequency (O)</Label>
-                    <Textarea
+                    <label htmlFor="data-observed" className="block font-medium text-ink">
+                        Observed frequency (O)
+                    </label>
+                    <textarea
+                        id="data-observed"
                         placeholder="Example: 20 30 15 35"
                         value={state.observedInput}
                         onChange={(e) => setField('observedInput', e.target.value)}
-                        className="mt-1.5 font-mono text-sm"
+                        className="field mt-1 font-mono"
                         rows={3}
                     />
                 </div>
                 <div>
-                    <Label className="text-sm font-medium text-gray-700">Expected frequency (E)</Label>
-                    <Textarea
+                    <label htmlFor="data-expected" className="block font-medium text-ink">
+                        Expected frequency (E)
+                    </label>
+                    <textarea
+                        id="data-expected"
                         placeholder="Example: 25 25 25 25"
                         value={state.expectedInput}
                         onChange={(e) => setField('expectedInput', e.target.value)}
-                        className="mt-1.5 font-mono text-sm"
+                        className="field mt-1 font-mono"
                         rows={3}
                     />
                 </div>
@@ -63,14 +70,17 @@ export function PasteInput({ state, setField }: PasteInputProps) {
     if (needsAnova) {
         return (
             <div>
-                <Label className="text-sm font-medium text-gray-700">Data (each column = one group)</Label>
-                <Textarea
+                <label htmlFor="data-groups" className="block font-medium text-ink">
+                    Data (each column = one group)
+                </label>
+                <textarea
+                    id="data-groups"
                     placeholder={
                         'Paste from Excel, each column = one group (tab-separated)\nExample 3 groups:\n12\t15\t10\n14\t18\t11\n13\t16\t9'
                     }
                     value={state.anovaInput}
                     onChange={(e) => setField('anovaInput', e.target.value)}
-                    className="mt-1.5 font-mono text-sm min-h-[120px] resize-y"
+                    className="field mt-1 font-mono"
                     rows={6}
                 />
             </div>
@@ -83,22 +93,22 @@ export function PasteInput({ state, setField }: PasteInputProps) {
     return (
         <>
             <div>
-                <Label htmlFor="data-first" className="text-sm font-medium text-gray-700">
+                <label htmlFor="data-first" className="block font-medium text-ink">
                     {isPairedOrCorr
                         ? 'Data (2 columns: before & after / X & Y)'
                         : needsGroup2
                           ? 'Group 1 data'
                           : 'Sample data'}
-                </Label>
-                <Textarea
+                </label>
+                <textarea
                     id="data-first"
                     placeholder={isPairedOrCorr ? PASTE_HINT_COLS : PASTE_HINT}
                     value={state[first]}
                     onChange={(e) => setField(first, e.target.value)}
-                    className="mt-1.5 font-mono text-sm min-h-[100px] resize-y"
+                    className="field mt-1 font-mono"
                     rows={5}
                 />
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="mt-1 text-gray-600">
                     {isPairedOrCorr
                         ? 'Paste 2 columns, or one list here and one below'
                         : 'Use . for decimals; a decimal comma works in tab or semicolon separated data'}
@@ -106,19 +116,19 @@ export function PasteInput({ state, setField }: PasteInputProps) {
             </div>
             {(needsGroup2 || isPairedOrCorr) && (
                 <div>
-                    <Label htmlFor="data-second" className="text-sm font-medium text-gray-700">
+                    <label htmlFor="data-second" className="block font-medium text-ink">
                         {testType === 'paired-t'
                             ? 'After data (optional if already pasted 2 columns)'
                             : testType === 'pearson-correlation'
                               ? 'Y data (optional if already pasted 2 columns)'
                               : 'Group 2 data (optional if already pasted 2 columns)'}
-                    </Label>
-                    <Textarea
+                    </label>
+                    <textarea
                         id="data-second"
                         placeholder={PASTE_HINT}
                         value={state[second]}
                         onChange={(e) => setField(second, e.target.value)}
-                        className="mt-1.5 font-mono text-sm min-h-[80px] resize-y"
+                        className="field mt-1 font-mono"
                         rows={4}
                     />
                 </div>

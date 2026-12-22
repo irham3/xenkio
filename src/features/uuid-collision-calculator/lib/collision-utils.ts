@@ -101,11 +101,16 @@ export function parseIdCount(input: string): number | null {
     return Number.isInteger(n) && n >= 1 && n <= MAX_ID_COUNT ? n : null;
 }
 
-/** Format very large numbers in scientific notation, e.g. "5.32 × 10^36" */
+const SUPERSCRIPT = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+const superscript = (n: number) =>
+    String(n).replace(/[-\d]/g, (char) => (char === '-' ? '⁻' : SUPERSCRIPT[Number(char)]));
+
+/** Format very large numbers in scientific notation, e.g. "5.32 × 10³⁶" */
 export function formatScientific(n: number): string {
     if (n === 0) return '0';
     const [mantissa, exponent] = n.toExponential(2).split('e');
-    return `${mantissa} × 10^${Number(exponent)}`;
+    return `${mantissa} × 10${superscript(Number(exponent))}`;
 }
 
 /** Format a large integer count in a human-readable way */

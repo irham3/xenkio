@@ -1,9 +1,7 @@
 'use client';
 
 import { useCallback } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Plus, Trash, X } from '@phosphor-icons/react/dist/ssr';
+import { X } from '@phosphor-icons/react/dist/ssr';
 import { splitCells } from '../lib/parse';
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -113,7 +111,7 @@ export function DataTableEditor({
 
     // ── Determine cell style based on validity ──
     const cellClass = (value: string) => {
-        return isNumberText(value) || isPartial(value) ? '' : 'ring-2 ring-red-300 bg-error-50';
+        return isNumberText(value) || isPartial(value) ? '' : 'border-error-600! bg-error-50!';
     };
 
     // ── Keyboard navigation ──
@@ -139,54 +137,44 @@ export function DataTableEditor({
         }
     };
 
+    const removeButton =
+        'inline-flex size-11 shrink-0 items-center justify-center text-gray-600 hover:text-error-600 disabled:invisible';
+
     return (
-        <div className="space-y-3">
-            {/* Table */}
+        <div>
             <div className="overflow-x-auto">
-                <table className="w-full border-collapse">
-                    {/* Header */}
+                <table className="border-collapse">
                     <thead>
-                        <tr>
-                            <th className="w-10 px-2 py-2 text-xs font-semibold text-gray-400 text-center border-b border-gray-200">
-                                #
-                            </th>
+                        <tr className="text-ink">
+                            <th className="w-10 px-2 text-center font-medium">#</th>
                             {columns.map((col, ci) => (
-                                <th
-                                    key={ci}
-                                    className="px-2 py-2 text-xs font-semibold text-gray-600 text-left border-b border-gray-200"
-                                >
-                                    <div className="flex items-center gap-1.5">
+                                <th key={ci} className="min-w-28 px-1 text-left font-medium">
+                                    <div className="flex min-h-11 items-center justify-between gap-1">
                                         <span>{col.label}</span>
                                         {allowAddColumns && numCols > minCols && (
                                             <button
+                                                type="button"
                                                 onClick={() => removeColumn(ci)}
-                                                className="p-0.5 rounded hover:bg-error-50 text-gray-400 hover:text-error-600 transition-colors"
-                                                title={`Remove ${col.label}`}
+                                                className={removeButton}
                                                 aria-label={`Remove ${col.label}`}
                                             >
-                                                <X className="w-3 h-3" weight="bold" />
+                                                <X className="size-4" weight="bold" aria-hidden="true" />
                                             </button>
                                         )}
                                     </div>
                                 </th>
                             ))}
-                            <th className="w-9 border-b border-gray-200" />
+                            <th className="w-11" />
                         </tr>
                     </thead>
 
-                    {/* Body */}
                     <tbody>
                         {data.map((row, ri) => (
-                            <tr key={ri} className="group hover:bg-primary-50/30 transition-colors">
-                                {/* Row number */}
-                                <td className="px-2 py-1 text-xs text-gray-400 text-center font-mono border-b border-gray-100">
-                                    {ri + 1}
-                                </td>
-
-                                {/* Cells */}
+                            <tr key={ri}>
+                                <td className="px-2 text-center font-mono text-gray-600">{ri + 1}</td>
                                 {row.map((cell, ci) => (
-                                    <td key={ci} className="px-1 py-1 border-b border-gray-100">
-                                        <Input
+                                    <td key={ci} className="px-1 py-0.5">
+                                        <input
                                             data-cell={`${ri}-${ci}`}
                                             type="text"
                                             inputMode="decimal"
@@ -200,21 +188,19 @@ export function DataTableEditor({
                                             }}
                                             aria-label={`${columns[ci]?.label} row ${ri + 1}`}
                                             placeholder={columns[ci]?.placeholder ?? '0'}
-                                            className={`h-8 text-sm font-mono text-center px-2 ${cellClass(cell)} transition-colors`}
+                                            className={`h-11 w-full border-b-2 border-gray-300 bg-surface text-center font-mono text-ink placeholder:text-gray-600 ${cellClass(cell)}`}
                                         />
                                     </td>
                                 ))}
-
-                                {/* Delete row button */}
-                                <td className="px-1 py-1 border-b border-gray-100">
+                                <td>
                                     <button
+                                        type="button"
                                         onClick={() => removeRow(ri)}
                                         disabled={numRows <= minRows}
-                                        className="p-1 rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-error-50 text-gray-400 hover:text-error-600 transition-opacity disabled:opacity-0"
-                                        title="Remove row"
+                                        className={removeButton}
                                         aria-label={`Remove row ${ri + 1}`}
                                     >
-                                        <Trash className="w-3.5 h-3.5" weight="bold" />
+                                        <X className="size-4" weight="bold" aria-hidden="true" />
                                     </button>
                                 </td>
                             </tr>
@@ -223,36 +209,18 @@ export function DataTableEditor({
                 </table>
             </div>
 
-            {/* Action buttons */}
-            <div className="flex items-center gap-2">
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={addRow}
-                    className="h-7 text-xs gap-1 text-gray-600"
-                >
-                    <Plus className="w-3 h-3" weight="bold" />
+            <div className="flex flex-wrap items-center gap-x-5">
+                <button type="button" onClick={addRow} className="link-action">
                     Add row
-                </Button>
+                </button>
                 {allowAddColumns && (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                            addColumn();
-                        }}
-                        className="h-7 text-xs gap-1 text-gray-600"
-                    >
-                        <Plus className="w-3 h-3" weight="bold" />
+                    <button type="button" onClick={addColumn} className="link-action">
                         Add column
-                    </Button>
+                    </button>
                 )}
-                <span className="text-xs text-gray-400 ml-auto">
+                <span className="text-gray-600">
                     {numRows} row{numRows !== 1 ? 's' : ''}
-                    {allowAddColumns ? `, ${numCols} col${numCols !== 1 ? 's' : ''}` : ''}
-                    {' · Enter or ↓ adds a row'}
+                    {allowAddColumns ? `, ${numCols} column${numCols !== 1 ? 's' : ''}` : ''}. Enter or ↓ adds a row
                 </span>
             </div>
         </div>

@@ -39,7 +39,6 @@ export default function ChmodCalculatorPage() {
                 'One-click copy',
             ]}
             tool={<ChmodCalculator />}
-            toolClassName="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8"
         >
             <GuideSection title="Special bits">
                 <ul className="list-disc space-y-2 pl-5">

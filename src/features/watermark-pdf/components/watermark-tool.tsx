@@ -14,6 +14,7 @@ import {
     TextField,
 } from '@/features/pdf-overlay/components/controls';
 import { OverlayWorkspace } from '@/features/pdf-overlay/components/overlay-workspace';
+import { WatermarkScene } from '@/features/pdf-overlay/components/watermark-scene';
 import { unsupportedCharacters, type FontChoice, type Layer } from '@/features/pdf-overlay/lib/draw';
 import type { Anchor } from '@/features/pdf-overlay/lib/geometry';
 import { baseName } from '@/features/pdf-overlay/lib/labels';
@@ -125,6 +126,7 @@ export function WatermarkTool() {
 
     return (
         <OverlayWorkspace
+            scene={<WatermarkScene />}
             prepare={prepare}
             problem={problem}
             pagesFor={pagesFor}

@@ -2,18 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import { DriveLinkImport } from '@/components/shared';
+import { StartSheet } from '@/components/tools/start-sheet';
 import { motion, AnimatePresence } from 'motion/react';
-import {
-    Lock,
-    LockOpen,
-    UploadSimple,
-    DownloadSimple,
-    Plus,
-    Eye,
-    EyeSlash,
-    FileText,
-} from '@phosphor-icons/react/dist/ssr';
+import { Lock, LockOpen, DownloadSimple, Plus, Eye, EyeSlash } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,6 +16,7 @@ import { downloadAll } from '@/lib/batch-download';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 import { useProtectUnlock } from '../hooks/use-protect-unlock';
 import { PdfPermissions, SecurityAction, SecurityOptions } from '../types';
+import { ProtectScene } from './protect-scene';
 import { cn } from '@/lib/utils';
 
 const PERMISSION_LABELS: { key: keyof PdfPermissions; label: string }[] = [
@@ -68,18 +60,14 @@ export function ProtectUnlockForm() {
         action === 'protect' ? (getPasswordProblem(password) ?? getPasswordProblem(ownerPassword)) : null;
     const canSubmit = !isBusy && idleCount > 0 && !passwordProblem && (action === 'unlock' || password.length > 0);
 
-    const {
-        getRootProps,
-        getInputProps,
-        isDragActive,
-        open: openFilePicker,
-    } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: add,
         accept: { 'application/pdf': ['.pdf'] },
         multiple: true,
         noClick: items.length > 0,
         noKeyboard: items.length > 0,
     });
+    const { getRootProps, getInputProps, open: openFilePicker } = dropzone;
 
     // A result belongs to the settings that produced it.
     const changeAction = (next: SecurityAction) => {
@@ -118,9 +106,9 @@ export function ProtectUnlockForm() {
         );
 
     return (
-        <div className="mx-auto w-full max-w-3xl space-y-4">
-            <div className="flex flex-col items-center gap-3 text-center">
-                <div role="group" aria-label="Action" className="inline-flex gap-1 rounded-full bg-washi-deep p-1">
+        <div className={cn('w-full space-y-4', items.length > 0 && 'mx-auto max-w-3xl')}>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <div role="group" aria-label="Action" className="flex gap-2">
                     {(['protect', 'unlock'] as const).map((mode) => (
                         <button
                             key={mode}
@@ -128,7 +116,7 @@ export function ProtectUnlockForm() {
                             aria-pressed={action === mode}
                             disabled={isBusy}
                             onClick={() => changeAction(mode)}
-                            className="flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold text-gray-700 transition-colors aria-pressed:bg-solid aria-pressed:text-white"
+                            className={action === mode ? 'btn-primary' : 'btn-secondary'}
                         >
                             {mode === 'protect' ? (
                                 <Lock className="size-4" weight="bold" />
@@ -147,25 +135,23 @@ export function ProtectUnlockForm() {
             <AnimatePresence mode="wait">
                 {items.length === 0 ? (
                     <motion.div key="upload" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                        <div
-                            {...getRootProps()}
-                            className={cn(
-                                'dropzone flex cursor-pointer flex-col items-center gap-4 px-6 py-12 text-center',
-                                isDragActive && 'border-primary bg-primary-50',
-                            )}
-                        >
-                            <input {...getInputProps()} />
-                            <FileText className="size-10 text-brand" weight="bold" />
-                            <div className="space-y-1">
-                                <h2 className="text-lg font-semibold text-ink">Drop your PDFs here</h2>
-                                <p className="text-gray-600">As many PDF files as you like, or click to browse</p>
-                            </div>
-                            <Button size="lg">
-                                <UploadSimple className="mr-2 size-5" weight="bold" />
-                                Select PDF files
-                            </Button>
-                        </div>
-                        <DriveLinkImport onFile={(file) => add([file])} />
+                        <StartSheet
+                            dropzone={dropzone}
+                            title={action === 'protect' ? 'Drop PDFs to lock' : 'Drop locked PDFs here'}
+                            hint={
+                                action === 'protect'
+                                    ? 'As many files as you like, locked with one password'
+                                    : 'As many files as you like. You type the password next'
+                            }
+                            action="Choose PDF files"
+                            onFiles={add}
+                            sample={
+                                action === 'protect'
+                                    ? { label: 'Try a sample contract', files: ['contract'] }
+                                    : undefined
+                            }
+                            scene={<ProtectScene />}
+                        />
                     </motion.div>
                 ) : (
                     <motion.div

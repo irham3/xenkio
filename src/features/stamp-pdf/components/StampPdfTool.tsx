@@ -10,16 +10,9 @@ import { PdfViewer } from './pdf-viewer';
 import { Button } from '@/components/ui/button';
 import { useDropzone } from '@/lib/file-drop';
 import { cn } from '@/lib/utils';
-import { DriveLinkImport } from '@/components/shared';
-import {
-    UploadSimple,
-    DownloadSimple,
-    ArrowCounterClockwise,
-    CircleNotch,
-    FileText,
-    ArrowsClockwise,
-    WarningCircle,
-} from '@phosphor-icons/react/dist/ssr';
+import { StartSheet } from '@/components/tools/start-sheet';
+import { StampScene } from './stamp-scene';
+import { DownloadSimple, CircleNotch, FileText, ArrowsClockwise, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 
 export function StampPdfTool() {
     const {
@@ -32,7 +25,6 @@ export function StampPdfTool() {
         editingId,
         pageIndex,
         openFile,
-        reset,
         addStamp,
         updateStamp,
         removeStamp,
@@ -43,12 +35,7 @@ export function StampPdfTool() {
         download,
     } = useStampPdf();
 
-    const {
-        getRootProps,
-        getInputProps,
-        isDragActive,
-        open: openFilePicker,
-    } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (acceptedFiles: File[]) => {
             if (acceptedFiles[0]) openFile(acceptedFiles[0]);
         },
@@ -58,6 +45,7 @@ export function StampPdfTool() {
         noClick: !!pdf,
         noKeyboard: !!pdf,
     });
+    const { getRootProps, getInputProps, open: openFilePicker } = dropzone;
 
     const handleEditStamp = (id: string) => {
         if (editingId === id) {
@@ -74,37 +62,22 @@ export function StampPdfTool() {
     if (!pdf) {
         return (
             <div className="space-y-4">
-                <div
-                    {...getRootProps()}
-                    className={cn(
-                        'dropzone cursor-pointer px-6 py-12 text-center',
-                        isDragActive && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    <div className="flex flex-col items-center gap-4">
-                        <UploadSimple className="size-10 text-brand" weight="bold" />
-                        <div>
-                            <p className="text-lg font-semibold text-ink">
-                                {isDragActive ? 'Drop your PDF here' : 'Upload PDF to stamp'}
-                            </p>
-                            <p className="text-sm text-gray-600 mt-1">Drop or click to browse</p>
-                        </div>
-                    </div>
-                    {isLoading && (
-                        <div className="mt-4 flex items-center justify-center gap-2 text-brand">
-                            <CircleNotch className="w-4 h-4 animate-spin" weight="bold" />
-                            <span className="text-sm font-medium">Loading PDF...</span>
-                        </div>
-                    )}
-                    {error && (
-                        <div role="alert" className="mt-4 flex items-center justify-center gap-2 text-error-600">
-                            <WarningCircle className="w-4 h-4" weight="bold" />
-                            <span className="text-sm">{error}</span>
-                        </div>
-                    )}
-                </div>
-                <DriveLinkImport onFile={openFile} disabled={isLoading} />
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a PDF here"
+                    hint="Put stamps, dates and labels on any page"
+                    action={isLoading ? 'Opening the PDF' : 'Choose a PDF'}
+                    disabled={isLoading}
+                    onFiles={([file]) => file && openFile(file)}
+                    sample={{ label: 'Try a sample invoice', files: ['invoice'] }}
+                    scene={<StampScene />}
+                />
+                {error && (
+                    <p role="alert" className="flex items-center gap-2 text-sm text-error-600">
+                        <WarningCircle className="size-4" weight="bold" />
+                        {error}
+                    </p>
+                )}
             </div>
         );
     }
@@ -126,10 +99,6 @@ export function StampPdfTool() {
                     <Button variant="outline" onClick={openFilePicker} disabled={isLoading}>
                         <ArrowsClockwise className="w-3.5 h-3.5 mr-1.5" weight="bold" />
                         Switch PDF
-                    </Button>
-                    <Button variant="outline" onClick={reset}>
-                        <ArrowCounterClockwise className="w-3.5 h-3.5 mr-1.5" weight="bold" />
-                        Reset
                     </Button>
                     <Button onClick={download} disabled={stamps.length === 0 || isSaving || isLoading}>
                         {isSaving || isLoading ? (

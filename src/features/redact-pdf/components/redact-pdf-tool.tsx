@@ -3,18 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import { MotionConfig } from 'motion/react';
-import { FilePdf, Plus, SpinnerGap, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { FilePdf } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { DriveLinkImport } from '@/components/shared';
-import { StepHeading } from '@/components/tools/step-heading';
-import { cn } from '@/lib/utils';
+import { StartSheet } from '@/components/tools/start-sheet';
 import { useRedactPdf } from '../hooks/use-redact-pdf';
 import { useWindowDrop } from '@/hooks/use-window-drop';
 import type { BoxColor, Method, Quality } from '../types';
 import { ExportPanel } from './export-panel';
 import { FindPanel } from './find-panel';
 import { PageView } from './page-view';
+import { RedactScene } from './redact-scene';
 import { ReviewPanel } from './review-panel';
 
 const isTyping = (target: EventTarget | null) =>
@@ -74,7 +73,7 @@ export default function RedactPdfTool() {
     );
 
     // The picker comes from react-dropzone; drops are taken anywhere in the window instead.
-    const { getInputProps, open: browse } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         accept: { 'application/pdf': ['.pdf'] },
         multiple: false,
@@ -82,6 +81,7 @@ export default function RedactPdfTool() {
         noClick: true,
         noKeyboard: true,
     });
+    const { getInputProps, open: browse } = dropzone;
     const isDragActive = useWindowDrop(onDrop, !loading && !api.busy);
 
     useEffect(() => {
@@ -112,7 +112,7 @@ export default function RedactPdfTool() {
     return (
         <MotionConfig reducedMotion="user">
             <div className="relative">
-                <input {...getInputProps()} aria-label="Choose a PDF to redact" />
+                {doc && <input {...getInputProps()} aria-label="Choose a PDF to redact" />}
                 <p className="sr-only" aria-live="polite">
                     {announcement}
                 </p>
@@ -124,51 +124,23 @@ export default function RedactPdfTool() {
                 )}
 
                 {!doc ? (
-                    <div className="mx-auto max-w-3xl space-y-4">
-                        <StepHeading step={1}>Choose a PDF</StepHeading>
-                        <div
-                            className={cn(
-                                'dropzone cursor-pointer px-6 py-12',
-                                isDragActive && 'border-primary bg-primary-50',
-                            )}
-                            onClick={browse}
-                        >
-                            <div className="flex flex-col items-center gap-4 text-center">
-                                <UploadSimple className="size-10 text-brand" weight="bold" aria-hidden="true" />
-                                <p className="text-lg font-semibold text-ink">
-                                    {loading ? 'Opening the PDF…' : 'Choose the PDF to redact'}
-                                </p>
-                                <p className="text-sm text-gray-600 pointer-coarse:hidden">
-                                    Or drop it anywhere on this page
-                                </p>
-                                <Button
-                                    size="lg"
-                                    type="button"
-                                    disabled={loading}
-                                    onClick={(event) => {
-                                        event.stopPropagation();
-                                        browse();
-                                    }}
-                                >
-                                    {loading ? (
-                                        <SpinnerGap
-                                            className="mr-2 size-4 animate-spin"
-                                            weight="bold"
-                                            aria-hidden="true"
-                                        />
-                                    ) : (
-                                        <Plus className="mr-2 size-4" weight="bold" aria-hidden="true" />
-                                    )}
-                                    Choose PDF
-                                </Button>
-                            </div>
-                        </div>
+                    <div className="space-y-4">
+                        <StartSheet
+                            dropzone={dropzone}
+                            title="Drop a PDF here"
+                            hint="Mark words or areas and they are cut out of the file"
+                            action={loading ? 'Opening the PDF' : 'Choose a PDF'}
+                            disabled={loading}
+                            inputLabel="Choose a PDF to redact"
+                            onFiles={onDrop}
+                            sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                            scene={<RedactScene />}
+                        />
                         {loadError && (
                             <p role="alert" className="text-sm text-error-700">
                                 {loadError}
                             </p>
                         )}
-                        <DriveLinkImport onFile={(file) => void open(file)} disabled={loading} />
                         <div className="panel p-4 sm:p-5">
                             <WhatItDoes />
                         </div>

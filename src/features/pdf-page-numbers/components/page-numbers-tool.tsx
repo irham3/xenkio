@@ -16,6 +16,7 @@ import {
     spotLabel,
 } from '@/features/pdf-overlay/components/controls';
 import { OverlayWorkspace } from '@/features/pdf-overlay/components/overlay-workspace';
+import { PageNumbersScene } from '@/features/pdf-overlay/components/page-numbers-scene';
 import { unsupportedCharacters, type FontChoice } from '@/features/pdf-overlay/lib/draw';
 import { baseName, todayLabel, type NumberFormat } from '@/features/pdf-overlay/lib/labels';
 import { RANGE_HINT, parsePageRange, selectedPages } from '@/features/pdf-overlay/lib/page-range';
@@ -89,6 +90,7 @@ export function PageNumbersTool() {
 
     return (
         <OverlayWorkspace
+            scene={<PageNumbersScene />}
             prepare={prepare}
             problem={problem}
             pagesFor={pagesFor}

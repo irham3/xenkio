@@ -8,19 +8,11 @@ import { SignatureCanvas } from './signature-canvas';
 import { TextSignature } from './text-signature';
 import { UploadSignature } from './upload-signature';
 import { PdfViewer } from './pdf-viewer';
-import {
-    DownloadSimple,
-    UploadSimple,
-    TextT,
-    PenNib,
-    Plus,
-    Trash,
-    Gear,
-    Palette,
-} from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, UploadSimple, TextT, PenNib, Trash, Gear, Palette } from '@phosphor-icons/react/dist/ssr';
 import { useDropzone } from '@/lib/file-drop';
 import { cn } from '@/lib/utils';
-import { DriveLinkImport } from '@/components/shared';
+import { StartSheet } from '@/components/tools/start-sheet';
+import { SignScene } from './sign-scene';
 import { SIGN_MODES, type SignMode } from '../types';
 import { COLORS } from '../constants';
 
@@ -35,7 +27,6 @@ export function SignPdfTool() {
         editingId,
         pageIndex,
         openFile,
-        reset,
         applySignature,
         updateSignature,
         removeSignature,
@@ -48,7 +39,7 @@ export function SignPdfTool() {
     const [signatureColor, setSignatureColor] = React.useState(COLORS.black);
     const [activeTab, setActiveTab] = React.useState<SignMode>('draw');
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (acceptedFiles: File[]) => {
             if (acceptedFiles[0]) openFile(acceptedFiles[0]);
         },
@@ -61,32 +52,22 @@ export function SignPdfTool() {
 
     if (!pdf) {
         return (
-            <div className="mx-auto w-full max-w-4xl">
-                <div
-                    {...getRootProps()}
-                    className={cn('dropzone cursor-pointer px-6 py-12', isDragActive && 'border-primary bg-primary-50')}
-                >
-                    <input {...getInputProps()} />
-                    <div className="flex flex-col items-center justify-center text-center gap-4">
-                        <UploadSimple className="size-10 text-brand" weight="bold" />
-                        <div className="space-y-2">
-                            <p className="text-lg font-semibold text-ink">
-                                {isDragActive ? 'Drop your PDF here' : 'Select PDF file'}
-                            </p>
-                            <p className="text-gray-600">or drag and drop it here</p>
-                        </div>
-                        <Button size="lg" type="button" disabled={isLoading}>
-                            <Plus className="w-4 h-4 mr-2" weight="bold" />
-                            {isLoading ? 'Loading PDF...' : 'Select PDF file'}
-                        </Button>
-                        {error && (
-                            <p role="alert" className="text-sm text-error-600">
-                                {error}
-                            </p>
-                        )}
-                    </div>
-                </div>
-                <DriveLinkImport onFile={openFile} disabled={isLoading} />
+            <div className="space-y-3">
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a PDF here"
+                    hint="Draw, type or upload your signature and place it on any page"
+                    action={isLoading ? 'Opening the PDF' : 'Choose a PDF'}
+                    disabled={isLoading}
+                    onFiles={([file]) => file && openFile(file)}
+                    sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                    scene={<SignScene />}
+                />
+                {error && (
+                    <p role="alert" className="text-sm text-error-600">
+                        {error}
+                    </p>
+                )}
             </div>
         );
     }
@@ -113,13 +94,6 @@ export function SignPdfTool() {
                     <h2 className="text-lg font-semibold text-ink">
                         {editingSignature ? 'Edit signature' : 'Add signature'}
                     </h2>
-                    <Button
-                        variant="ghost"
-                        onClick={reset}
-                        className="text-error-600 hover:text-error-600 hover:bg-error-50"
-                    >
-                        Reset
-                    </Button>
                 </div>
 
                 <div className="space-y-3">

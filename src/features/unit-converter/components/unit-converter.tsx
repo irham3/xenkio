@@ -1,498 +1,182 @@
 'use client';
 
-import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import {
-    ArrowsLeftRight,
-    Copy,
-    Check,
-    ClockCounterClockwise,
-    Trash,
-    CaretDown,
-    Ruler,
-    Scales,
-    Thermometer,
-    Drop,
-    Square,
-    Gauge,
-    ArrowDown,
-    Lightning,
-    BatteryFull,
-    HardDrive,
-    Clock,
-} from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Choices, ErrorSlip } from '@/components/tools/spread';
+import { Blank, BlankSelect, Receipt, Sentence, Worksheet } from '@/components/tools/worksheet';
 import { useUnitConverter } from '../hooks/use-unit-converter';
-import { UNIT_CATEGORIES, CATEGORY_ICONS } from '../constants';
-import { cn } from '@/lib/utils';
-import { EmptyState } from '@/components/shared';
-import { formatResult } from '../lib/convert';
+import { UNIT_CATEGORIES } from '../constants';
+import { convertValue, formatResult, parseInputValue } from '../lib/convert';
 import { getUnitById } from '../lib/unit-utils';
-import type { ConversionHistoryItem } from '../types';
+import { Scale } from './scale';
 
-const ICON_MAP: Record<string, PhosphorIcon> = {
-    Ruler,
-    Weight: Scales,
-    Thermometer,
-    Droplet: Drop,
-    Square,
-    Gauge,
-    ArrowDown,
-    Zap: Lightning,
-    Battery: BatteryFull,
-    HardDrive,
-    Clock,
-};
-
-interface CopyButtonProps {
-    text: string;
-    field: string;
-    copiedField: string | null;
-    onCopy: (text: string, field: string) => void;
-}
-
-function CopyButton({ text, field, copiedField, onCopy }: CopyButtonProps) {
-    return (
-        <button
-            onClick={() => onCopy(text, field)}
-            className={cn(
-                'p-1.5 rounded-lg transition-colors duration-200 hover:bg-gray-100',
-                copiedField === field ? 'text-success-600 bg-success-50' : 'text-gray-400 hover:text-gray-600',
-            )}
-            title="Copy"
-            aria-label={`Copy ${field} value`}
-        >
-            {copiedField === field ? (
-                <Check className="w-3.5 h-3.5" weight="bold" />
-            ) : (
-                <Copy className="w-3.5 h-3.5" weight="bold" />
-            )}
-        </button>
-    );
-}
+const CATEGORIES = UNIT_CATEGORIES.map((category) => ({ value: category.id, label: category.name }));
+const QUICK_VALUES = ['1', '10', '100', '1000'];
 
 export function UnitConverter() {
-    const {
-        category,
-        fromUnit,
-        toUnit,
-        inputValue,
-        result,
-        history,
-        allResults,
-        isBelowAbsoluteZero,
-        copiedField,
-        availableUnits,
-        setCategory,
-        setFromUnit,
-        setToUnit,
-        setInputValue,
-        swapUnits,
-        onCopy,
-        addToHistory,
-        onHistoryItemClick,
-        clearHistory,
-        getUnitSymbol,
-    } = useUnitConverter();
-
+    const unit = useUnitConverter();
+    const { category, fromUnit, toUnit, inputValue, result, history, getUnitSymbol, addToHistory } = unit;
     const [showHistory, setShowHistory] = useState(false);
 
-    const getCategoryIcon = (catId: string) => {
-        const iconName = CATEGORY_ICONS[catId]?.icon || 'Ruler';
-        const Icon = ICON_MAP[iconName] || Ruler;
-        return Icon;
-    };
+    const number = parseInputValue(inputValue);
+    const from = getUnitById(category, fromUnit);
+    const to = getUnitById(category, toUnit);
+    const precise = result ? String(Number(result.value.toPrecision(15))) : '';
+
+    const select = (label: string, value: string, onChange: (value: string) => void) => (
+        <BlankSelect aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+            {unit.availableUnits.map((option) => (
+                <option key={option.id} value={option.id}>
+                    {option.name} ({option.symbol})
+                </option>
+            ))}
+        </BlankSelect>
+    );
+    const copy = (field: string, text: string, label: string) => (
+        <button
+            type="button"
+            className="link-action"
+            onClick={() => {
+                if (field === 'result') addToHistory();
+                void unit.onCopy(text, field);
+            }}
+        >
+            {unit.copiedField === field ? 'Copied' : label}
+        </button>
+    );
 
     return (
-        <div className="w-full space-y-6">
-            {/* Category Selector */}
-            <div className="panel p-4">
-                <Label className="text-sm font-semibold text-ink mb-3 block">Select category</Label>
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
-                    {UNIT_CATEGORIES.map((cat) => {
-                        const Icon = getCategoryIcon(cat.id);
-                        const isActive = category === cat.id;
-
-                        return (
-                            <button
-                                key={cat.id}
-                                onClick={() => setCategory(cat.id)}
-                                aria-pressed={isActive}
-                                className={cn(
-                                    'flex flex-col items-center gap-1.5 p-2 rounded-xl transition-colors duration-200 border',
-                                    isActive
-                                        ? 'border-primary-200 bg-primary-50 text-primary-700'
-                                        : 'border-gray-100 bg-gray-50 hover:bg-gray-100 text-gray-600',
-                                )}
-                            >
-                                <Icon weight="bold" className="w-5 h-5" />
-                                <span className="text-xs font-medium text-center leading-tight">{cat.name}</span>
-                            </button>
-                        );
-                    })}
+        <div className="space-y-6">
+            <Worksheet
+                aside={
+                    result ? (
+                        <Receipt label="That is" value={`${result.formatted} ${getUnitSymbol(toUnit)}`}>
+                            <p>
+                                {inputValue} {getUnitSymbol(fromUnit)}
+                            </p>
+                            <p className="mt-3">Full precision</p>
+                            <p className="font-mono break-all">{precise}</p>
+                            <div className="mt-2 flex flex-wrap gap-x-5">
+                                {copy('result', result.formatted.replaceAll(',', ''), 'Copy result')}
+                                {copy('precision', precise, 'Copy full precision')}
+                                {copy('input', inputValue, 'Copy input')}
+                            </div>
+                        </Receipt>
+                    ) : (
+                        <Receipt label="That is" value="?">
+                            <p>Type a number to convert</p>
+                        </Receipt>
+                    )
+                }
+            >
+                <Choices
+                    legend="What to convert"
+                    name="unit-category"
+                    value={category}
+                    options={CATEGORIES}
+                    onChange={unit.setCategory}
+                />
+                <Sentence>
+                    <Blank
+                        aria-label="Value to convert"
+                        value={inputValue}
+                        onChange={unit.setInputValue}
+                        onBlur={addToHistory}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Enter') addToHistory();
+                        }}
+                    />{' '}
+                    {select('From unit', fromUnit, unit.setFromUnit)} in {select('To unit', toUnit, unit.setToUnit)}
+                </Sentence>
+                <div className="mt-2 flex flex-wrap items-center gap-x-5">
+                    <button type="button" className="link-action" onClick={unit.swapUnits}>
+                        Swap units
+                    </button>
+                    {QUICK_VALUES.map((value) => (
+                        <button
+                            key={value}
+                            type="button"
+                            className="link-action min-w-11 justify-center"
+                            onClick={() => unit.setInputValue(value)}
+                        >
+                            {value}
+                        </button>
+                    ))}
                 </div>
-            </div>
+                {!result && inputValue.trim() && <ErrorSlip>Not a valid number; try 1500.5, 1,500 or 2.5e6</ErrorSlip>}
+                {unit.isBelowAbsoluteZero && <ErrorSlip>This temperature is below absolute zero</ErrorSlip>}
+                {result && number !== null && from && to && (
+                    <Scale
+                        value={number}
+                        convert={(point) => convertValue(point, from, to)}
+                        fromSymbol={from.symbol}
+                        toSymbol={to.symbol}
+                    />
+                )}
+            </Worksheet>
 
-            {/* Main Converter */}
-            <div className="panel overflow-hidden">
-                <div className="grid lg:grid-cols-5 gap-0">
-                    {/* Left Panel: Inputs */}
-                    <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100">
-                        <AnimatePresence mode="wait">
-                            <motion.div
-                                key={category}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
-                                transition={{ duration: 0.2 }}
-                                className="space-y-5"
-                            >
-                                {/* From Unit */}
-                                <div className="space-y-2">
-                                    <Label className="text-sm font-semibold text-ink">From</Label>
-                                    <div className="space-y-2">
-                                        <div className="relative">
-                                            <Input
-                                                type="text"
-                                                inputMode="decimal"
-                                                value={inputValue}
-                                                onChange={(e) => setInputValue(e.target.value)}
-                                                placeholder="Enter value"
-                                                aria-label="Value to convert"
-                                                onBlur={addToHistory}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === 'Enter') addToHistory();
-                                                }}
-                                                className="h-14 text-xl font-semibold bg-gray-50 focus:bg-surface border-gray-200 pr-20"
-                                            />
-                                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
-                                                {getUnitSymbol(fromUnit)}
-                                            </span>
-                                        </div>
-                                        <div className="relative">
-                                            <select
-                                                aria-label="From unit"
-                                                value={fromUnit}
-                                                onChange={(e) => setFromUnit(e.target.value)}
-                                                className="field w-full appearance-none text-sm pr-10 cursor-pointer"
-                                            >
-                                                {availableUnits.map((unit) => (
-                                                    <option key={unit.id} value={unit.id}>
-                                                        {unit.name} ({unit.symbol})
-                                                    </option>
-                                                ))}
-                                            </select>
-                                            <CaretDown
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"
-                                                weight="bold"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Swap Button */}
-                                <div className="flex justify-center">
-                                    <Button
-                                        variant="outline"
-                                        size="icon"
-                                        onClick={swapUnits}
-                                        aria-label="Swap units"
-                                        className="h-10 w-10 rounded-full border-gray-200 hover:bg-gray-50 hover:border-gray-300"
-                                    >
-                                        <ArrowsLeftRight className="w-4 h-4 text-gray-600" weight="bold" />
-                                    </Button>
-                                </div>
-
-                                {/* To Unit */}
-                                <div className="space-y-2">
-                                    <Label className="text-sm font-semibold text-ink">To</Label>
-                                    <div className="relative">
-                                        <select
-                                            aria-label="To unit"
-                                            value={toUnit}
-                                            onChange={(e) => setToUnit(e.target.value)}
-                                            className="field w-full appearance-none text-sm pr-10 cursor-pointer"
-                                        >
-                                            {availableUnits.map((unit) => (
-                                                <option key={unit.id} value={unit.id}>
-                                                    {unit.name} ({unit.symbol})
-                                                </option>
-                                            ))}
-                                        </select>
-                                        <CaretDown
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none"
-                                            weight="bold"
-                                        />
-                                    </div>
-                                </div>
-
-                                {/* Quick Presets */}
-                                <div className="pt-4 border-t border-gray-100">
-                                    <Label className="text-xs font-medium text-gray-600 mb-2 block">Quick values</Label>
-                                    <div className="flex flex-wrap gap-2">
-                                        {['1', '10', '100', '1000'].map((val) => (
-                                            <button
-                                                key={val}
-                                                onClick={() => setInputValue(val)}
-                                                className={cn(
-                                                    'px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors',
-                                                    inputValue === val
-                                                        ? 'bg-primary-50 border-primary-200 text-primary-700'
-                                                        : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100',
-                                                )}
-                                            >
-                                                {val}
-                                            </button>
-                                        ))}
-                                        <button
-                                            onClick={() => setInputValue('')}
-                                            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors"
-                                        >
-                                            Clear
-                                        </button>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        </AnimatePresence>
-                    </div>
-
-                    {/* Right Panel: Result */}
-                    <div
-                        className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col"
-                        style={{ minHeight: '300px' }}
-                    >
-                        <AnimatePresence mode="wait">
-                            {!result ? (
-                                <motion.div
-                                    key="no-result"
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    exit={{ opacity: 0 }}
-                                    className="flex h-full flex-col"
-                                >
-                                    <EmptyState>
-                                        {inputValue.trim()
-                                            ? 'Not a valid number; try 1500.5, 1,500 or 2.5e6'
-                                            : 'The result appears here'}
-                                    </EmptyState>
-                                </motion.div>
-                            ) : (
-                                <motion.div
-                                    key="result"
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    exit={{ opacity: 0 }}
-                                    className="h-full"
-                                >
-                                    <div className="space-y-4">
-                                        <h3 className="text-sm font-semibold text-ink">Conversion result</h3>
-
-                                        {/* Main Result Display */}
-                                        <div className="p-6 panel">
-                                            <div className="text-center">
-                                                <p className="text-4xl md:text-5xl font-semibold text-ink mb-2 tracking-tight break-all">
-                                                    {result.formatted}
-                                                </p>
-                                                <p className="text-lg text-gray-600 font-medium">
-                                                    {getUnitSymbol(toUnit)}
-                                                </p>
-                                                {isBelowAbsoluteZero && (
-                                                    <p role="alert" className="text-sm text-error-600 mt-2">
-                                                        This temperature is below absolute zero
-                                                    </p>
-                                                )}
-                                            </div>
-
-                                            {/* Copy Button */}
-                                            <div className="flex justify-center mt-4">
-                                                <Button
-                                                    onClick={() => {
-                                                        addToHistory();
-                                                        onCopy(result.formatted.replaceAll(',', ''), 'result');
-                                                    }}
-                                                    className={cn(
-                                                        'gap-2',
-                                                        copiedField === 'result' && 'bg-affirm hover:bg-affirm',
-                                                    )}
-                                                    variant="outline"
-                                                >
-                                                    {copiedField === 'result' ? (
-                                                        <>
-                                                            <Check className="w-4 h-4" weight="bold" />
-                                                            Copied
-                                                        </>
-                                                    ) : (
-                                                        <>
-                                                            <Copy className="w-4 h-4" weight="bold" />
-                                                            Copy result
-                                                        </>
-                                                    )}
-                                                </Button>
-                                            </div>
-                                        </div>
-
-                                        {/* Conversion Details */}
-                                        <div className="grid gap-3">
-                                            <div className="p-3 bg-surface rounded-lg border border-gray-200">
-                                                <div className="flex items-center justify-between mb-1">
-                                                    <span className="text-[11px] text-gray-600 font-semibold">
-                                                        Original
-                                                    </span>
-                                                    <CopyButton
-                                                        text={inputValue}
-                                                        field="input"
-                                                        copiedField={copiedField}
-                                                        onCopy={onCopy}
-                                                    />
-                                                </div>
-                                                <p className="text-sm text-ink">
-                                                    {inputValue} {getUnitSymbol(fromUnit)}
-                                                </p>
-                                            </div>
-
-                                            <div className="p-3 bg-surface rounded-lg border border-gray-200">
-                                                <div className="flex items-center justify-between mb-1">
-                                                    <span className="text-[11px] text-gray-600 font-semibold">
-                                                        Converted
-                                                    </span>
-                                                    <CopyButton
-                                                        text={result.formatted.replaceAll(',', '')}
-                                                        field="converted"
-                                                        copiedField={copiedField}
-                                                        onCopy={onCopy}
-                                                    />
-                                                </div>
-                                                <p className="text-sm text-ink">
-                                                    {result.formatted} {getUnitSymbol(toUnit)}
-                                                </p>
-                                            </div>
-
-                                            <div className="p-3 bg-surface rounded-lg border border-gray-200">
-                                                <div className="flex items-center justify-between mb-1">
-                                                    <span className="text-[11px] text-gray-600 font-semibold">
-                                                        Full precision
-                                                    </span>
-                                                    <CopyButton
-                                                        text={String(Number(result.value.toPrecision(15)))}
-                                                        field="precision"
-                                                        copiedField={copiedField}
-                                                        onCopy={onCopy}
-                                                    />
-                                                </div>
-                                                <p className="text-sm font-mono text-ink break-all">
-                                                    {String(Number(result.value.toPrecision(15)))}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    </div>
-                </div>
-            </div>
-
-            {/* All Units */}
-            {allResults.length > 0 && (
-                <div className="panel p-4">
-                    <h3 className="text-sm font-semibold text-ink mb-3">
+            {unit.allResults.length > 0 && (
+                <section>
+                    <h2 className="text-lg font-semibold text-ink">
                         {inputValue} {getUnitSymbol(fromUnit)} in every unit
-                    </h3>
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                        {allResults.map(({ unit, formatted }) => (
-                            <button
-                                key={unit.id}
-                                onClick={() => setToUnit(unit.id)}
-                                aria-pressed={unit.id === toUnit}
-                                className={cn(
-                                    'text-left p-3 rounded-xl border transition-colors',
-                                    unit.id === toUnit
-                                        ? 'bg-primary-50 border-primary-200'
-                                        : 'bg-gray-50 border-gray-100 hover:bg-gray-100',
-                                )}
-                            >
-                                <span className="block text-xs text-gray-600">{unit.name}</span>
-                                <span className="block text-sm font-medium text-ink break-all">
-                                    {formatted} {unit.symbol}
-                                </span>
-                            </button>
+                    </h2>
+                    <ul className="mt-2 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+                        {unit.allResults.map(({ unit: each, formatted }) => (
+                            <li key={each.id} className="border-b border-gray-200">
+                                <button
+                                    type="button"
+                                    aria-pressed={each.id === toUnit}
+                                    onClick={() => unit.setToUnit(each.id)}
+                                    className="flex min-h-11 w-full items-baseline justify-between gap-3 py-2 text-left text-ink hover:underline aria-pressed:font-semibold"
+                                >
+                                    <span>{each.name}</span>
+                                    <span className="min-w-0 text-right break-all tabular-nums">
+                                        {formatted} {each.symbol}
+                                    </span>
+                                </button>
+                            </li>
                         ))}
-                    </div>
-                </div>
+                    </ul>
+                </section>
             )}
 
-            {/* History Section */}
             {history.length > 0 && (
-                <div className="panel p-4">
+                <section>
                     <button
+                        type="button"
+                        className="link-action"
+                        aria-expanded={showHistory}
                         onClick={() => setShowHistory(!showHistory)}
-                        className="w-full flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg transition-colors"
                     >
-                        <div className="flex items-center gap-2">
-                            <ClockCounterClockwise className="w-4 h-4 text-gray-600" weight="bold" />
-                            <span className="text-sm font-semibold text-ink">Recent conversions</span>
-                            <span className="text-xs text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full">
-                                {history.length}
-                            </span>
-                        </div>
-                        <CaretDown
-                            className={cn('w-4 h-4 text-gray-600 transition-transform', showHistory && 'rotate-180')}
-                            weight="bold"
-                        />
+                        {showHistory ? 'Hide' : 'Show'} recent conversions ({history.length})
                     </button>
-
-                    <AnimatePresence>
-                        {showHistory && (
-                            <motion.div
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: 'auto', opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                className="overflow-hidden"
-                            >
-                                <div className="mt-3 space-y-2 pt-3 border-t border-gray-100">
-                                    {history.map((item: ConversionHistoryItem) => (
+                    {showHistory && (
+                        <>
+                            <ul>
+                                {history.map((item) => (
+                                    <li key={item.id} className="border-b border-gray-200">
                                         <button
-                                            key={item.id}
-                                            onClick={() => onHistoryItemClick(item)}
-                                            className="w-full flex items-center justify-between p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors text-left"
+                                            type="button"
+                                            onClick={() => unit.onHistoryItemClick(item)}
+                                            className="flex min-h-11 w-full flex-wrap items-center justify-between gap-x-4 text-left text-ink hover:underline"
                                         >
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 bg-surface rounded-lg flex items-center justify-center text-xs font-medium text-gray-600 border border-gray-200">
-                                                    {item.category.slice(0, 2).toUpperCase()}
-                                                </div>
-                                                <div>
-                                                    <p className="text-sm font-medium text-ink">
-                                                        {item.fromValue}{' '}
-                                                        {getUnitById(item.category, item.fromUnit)?.symbol} →{' '}
-                                                        {formatResult(item.toValue).formatted}{' '}
-                                                        {getUnitById(item.category, item.toUnit)?.symbol}
-                                                    </p>
-                                                    <p className="text-xs text-gray-600">
-                                                        {new Date(item.timestamp).toLocaleTimeString()}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <ArrowsLeftRight className="w-4 h-4 text-gray-400" weight="bold" />
+                                            <span>
+                                                {item.fromValue} {getUnitById(item.category, item.fromUnit)?.symbol} is{' '}
+                                                {formatResult(item.toValue).formatted}{' '}
+                                                {getUnitById(item.category, item.toUnit)?.symbol}
+                                            </span>
+                                            <span className="text-gray-600">
+                                                {new Date(item.timestamp).toLocaleTimeString()}
+                                            </span>
                                         </button>
-                                    ))}
-
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={clearHistory}
-                                        className="w-full text-gray-600 hover:text-error-600 hover:bg-error-50"
-                                    >
-                                        <Trash className="w-4 h-4 mr-2" weight="bold" />
-                                        Clear history
-                                    </Button>
-                                </div>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </div>
+                                    </li>
+                                ))}
+                            </ul>
+                            <button type="button" className="link-action" onClick={unit.clearHistory}>
+                                Clear history
+                            </button>
+                        </>
+                    )}
+                </section>
             )}
         </div>
     );

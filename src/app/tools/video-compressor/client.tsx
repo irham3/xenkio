@@ -18,7 +18,7 @@ const VideoCompressor = dynamic(
 
 export function VideoCompressorClient() {
     return (
-        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+        <div className="w-full">
             <VideoCompressor />
         </div>
     );

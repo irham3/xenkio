@@ -1,8 +1,9 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { JumpCutScene } from './jump-cut-scene';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DownloadSimple, FilmStrip } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { decodeFile } from '@/features/audio-editor/lib/decode';
 import type { Pcm } from '@/features/audio-editor/lib/pcm';
@@ -12,7 +13,6 @@ import { save } from '@/lib/batch-download';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { formatClock } from '../lib/clock';
 import { DEFAULT_SETTINGS, findSilences, type SilenceSettings } from '../lib/cuts';
 import { renderCuts } from '../lib/render';
@@ -118,7 +118,7 @@ export function JumpCut() {
         if (inside) player.currentTime = inside.end;
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: ([file]) => file && open(file),
         accept: { 'video/*': ['.mp4', '.mov', '.webm', '.mkv', '.m4v'] },
         multiple: false,
@@ -127,8 +127,6 @@ export function JumpCut() {
 
     return (
         <div className="w-full space-y-4">
-            <DownloadRows ids={['ffmpeg']} />
-
             {error && (
                 <p
                     role="alert"
@@ -138,25 +136,24 @@ export function JumpCut() {
                 </p>
             )}
 
-            <div
-                {...getRootProps({ role: 'button', 'aria-label': 'Choose or drop a video' })}
-                className={cn(
-                    'dropzone cursor-pointer px-6 text-center',
-                    source ? 'py-4' : 'py-12',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} />
-                {!source && <FilmStrip className="mx-auto mb-4 size-10 text-brand" weight="bold" />}
-                <p className="font-semibold text-ink">
-                    {busy === 'reading'
-                        ? 'Listening to the video…'
-                        : source
-                          ? `${source.file.name} · open another`
-                          : 'Drop a video or click to choose'}
-                </p>
-            </div>
-            {!source && <DriveLinkImport onFile={open} disabled={busy !== null} />}
+            {!source ? (
+                <StartSheet
+                    dropzone={dropzone}
+                    title={busy === 'reading' ? 'Listening to the video' : 'Drop a video here'}
+                    hint="A video with someone talking: MP4, MOV, WebM, MKV or M4V. It stays on this device"
+                    action="Choose a video"
+                    onFiles={([file]) => file && open(file)}
+                    disabled={busy !== null}
+                    scene={<JumpCutScene />}
+                />
+            ) : (
+                <div className="space-y-2">
+                    <p className="text-sm break-all text-gray-700">{source.file.name}</p>
+                    <AddFiles dropzone={dropzone} label="Choose another video" disabled={busy !== null} />
+                </div>
+            )}
+
+            <DownloadRows ids={['ffmpeg']} />
 
             {source && (
                 <div className="space-y-5 rounded-2xl border border-gray-200 bg-surface p-4 sm:p-6">

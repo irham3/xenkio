@@ -1,7 +1,9 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { SlowMotionScene } from './slow-motion-scene';
 import { useCallback, useId, useRef, useState } from 'react';
-import { DownloadSimple, FilmStrip, Play, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, FilmStrip, Play } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { DriveLinkImport } from '@/components/shared';
 import { DownloadRows } from '@/components/tools/download-rows';
@@ -15,7 +17,6 @@ import { formatSize } from '@/features/sound-recorder/lib/format';
 import { save } from '@/lib/batch-download';
 import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { LIMITS, MIN_SECONDS, MODELS, SPEEDS } from '../constants';
 import { useSlowMotion, type Activity, type Result, type Source } from '../hooks/use-slow-motion';
 import { formatRemaining, remainingMs } from '../lib/estimate';
@@ -215,7 +216,7 @@ export function SlowMotion() {
         [load, unsaved],
     );
     const dragging = useWindowDrop(addFiles, true);
-    const { getRootProps, getInputProps } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files, rejected) => addFiles([...files, ...rejected.map(({ file }) => file)]),
         noDrag: true,
         multiple: false,
@@ -252,30 +253,22 @@ export function SlowMotion() {
         <div className="w-full space-y-6">
             <section className="space-y-4" aria-label="Video">
                 {source && <StepHeading step={1}>Video</StepHeading>}
-                <div
-                    {...getRootProps({ 'aria-label': 'Choose a video' })}
-                    className={cn(
-                        'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 text-center',
-                        source ? 'p-4' : 'px-6 py-14 sm:py-20',
-                        dragging && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    {!source && <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden />}
-                    <p className="text-base font-medium text-ink">
-                        {dragging
-                            ? 'Drop to open the video'
-                            : source
-                              ? 'Choose another video'
-                              : 'Drop a video anywhere on this page, or click to choose'}
-                    </p>
-                    {!source && (
-                        <p className="text-sm text-gray-600">
-                            MP4, MOV, WebM or MKV. A short clip works best; it stays on this device
-                        </p>
-                    )}
-                </div>
-                <DriveLinkImport onFile={(file) => addFiles([file])} />
+                {!source ? (
+                    <StartSheet
+                        dropzone={dropzone}
+                        title={dragging ? 'Let go to add it' : 'Drop a video here'}
+                        hint="MP4, MOV, WebM or MKV. A short clip works best, and it stays on this device"
+                        action="Choose a video"
+                        onFiles={addFiles}
+                        sample={{ label: 'Try a short sample video', files: ['video'] }}
+                        scene={<SlowMotionScene />}
+                    />
+                ) : (
+                    <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
+                        <AddFiles dropzone={dropzone} label={dragging ? 'Let go to add it' : 'Choose another video'} />
+                        <DriveLinkImport onFile={(file) => addFiles([file])} />
+                    </div>
+                )}
                 {tool.error && !source && (
                     <p role="alert" className="text-sm text-red-700">
                         {tool.error}

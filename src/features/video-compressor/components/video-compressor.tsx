@@ -1,8 +1,11 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { VideoCompressorScene } from './video-compressor-scene';
+import type { DriveRemote } from '@/lib/drive-import';
 import { useCallback, useId, useMemo, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import { DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -94,12 +97,14 @@ export function VideoCompressor() {
     useWakeLock(isBusy);
 
     const onDrop = useCallback((files: File[]) => add(files), [add]);
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         accept: { 'video/*': ['.mp4', '.webm', '.mov', '.mkv', '.avi'] },
         multiple: true,
         onDropRejected: () => toast.error('Please choose MP4, WebM, MOV, MKV or AVI files.'),
     });
+
+    const addRemote = (remote: DriveRemote) => add([driveStub(remote)]);
 
     /** Every change of settings makes finished results out of date, so they are dropped. */
     const change = (update: (current: CompressionSettings) => CompressionSettings) => {
@@ -146,43 +151,30 @@ export function VideoCompressor() {
         void downloadAll(entries, 'compressed-videos.zip');
     };
 
-    const dropzone = (
-        <div
-            {...getRootProps()}
-            className={cn(
-                'dropzone cursor-pointer',
-                items.length > 0 ? 'px-6 py-6' : 'px-6 py-14 sm:py-20',
-                isDragActive && 'border-primary bg-primary-50',
-            )}
-        >
-            <input {...getInputProps()} />
-            <div className="flex flex-col items-center justify-center text-center space-y-4">
-                {items.length === 0 && <UploadSimple className="w-8 h-8 text-brand" weight="bold" />}
-                <div className="space-y-1">
-                    <p className="text-lg font-medium text-ink">
-                        {isDragActive
-                            ? 'Drop your videos here'
-                            : items.length > 0
-                              ? 'Add more videos'
-                              : 'Drop video files or click to browse'}
-                    </p>
-                    {items.length === 0 && (
-                        <p className="text-sm text-gray-600">
-                            MP4, WebM, MOV, MKV or AVI. Any number of files, any size
-                        </p>
-                    )}
-                </div>
-            </div>
-        </div>
-    );
-
     return (
         <div className="w-full space-y-6">
-            <div className="space-y-4">
-                {items.length > 0 && <StepHeading step={1}>Videos</StepHeading>}
-                {dropzone}
-                <DriveLinkImport onRemote={(remote) => add([driveStub(remote)])} />
-            </div>
+            {items.length === 0 ? (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop videos here"
+                    hint="MP4, WebM, MOV, MKV or AVI. Any number of files, any size"
+                    action="Choose videos"
+                    onFiles={onDrop}
+                    sample={{ label: 'Try a short sample video', files: ['video'] }}
+                    drive={false}
+                    scene={<VideoCompressorScene />}
+                >
+                    <DriveLinkImport onRemote={addRemote} />
+                </StartSheet>
+            ) : (
+                <div className="space-y-4">
+                    <StepHeading step={1}>Videos</StepHeading>
+                    <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
+                        <AddFiles dropzone={dropzone} label="Add more videos" />
+                        <DriveLinkImport onRemote={addRemote} />
+                    </div>
+                </div>
+            )}
 
             {items.length > 0 && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

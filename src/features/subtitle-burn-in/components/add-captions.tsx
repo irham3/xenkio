@@ -1,9 +1,10 @@
 'use client';
 
+import { StartSheet } from '@/components/tools/start-sheet';
+import { SubtitleScene } from './subtitle-scene';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { FileText, Subtitles, UploadSimple, WarningCircle } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { FileText, Subtitles, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
@@ -12,7 +13,6 @@ import { DEFAULT_WHISPER_MODEL } from '@/features/speech-to-text/constants';
 import { ModelSelector } from '@/features/speech-to-text/components/model-selector';
 import type { WhisperPhase } from '@/features/speech-to-text/hooks/use-whisper';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { useCaptions } from '../hooks/use-captions';
 import { cueAt } from '../lib/cues';
 import { canBurnIn } from '../lib/video';
@@ -55,7 +55,7 @@ export function AddCaptions() {
     const url = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
     useEffect(() => () => (url ? URL.revokeObjectURL(url) : undefined), [url]);
 
-    const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files) => files[0] && tool.open(files[0]),
         accept: ACCEPT,
         multiple: false,
@@ -64,6 +64,8 @@ export function AddCaptions() {
         disabled: busy !== null || transcribing,
         onDropRejected: () => tool.setError('That file type is not supported. Choose an MP4, MOV, WebM or MKV video.'),
     });
+
+    const { getRootProps, getInputProps, isDragActive, open } = dropzone;
 
     const onTime = useCallback(
         (time: number) => {
@@ -83,8 +85,9 @@ export function AddCaptions() {
     const canBurn = canBurnIn(tool.language);
 
     return (
-        <div {...getRootProps({ className: 'relative w-full space-y-6 outline-none' })}>
-            <input {...getInputProps()} aria-label="Choose a video" />
+        // Before a video is open the start sheet takes the drop itself.
+        <div {...(file ? getRootProps() : {})} className="relative w-full space-y-6 outline-none">
+            {file && <input {...getInputProps()} aria-label="Choose a video" />}
             {isDragActive && file && (
                 <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center rounded-3xl border-2 border-dashed border-primary bg-primary-50/90">
                     <p className="text-base font-semibold text-ink">Drop to open this video instead</p>
@@ -92,36 +95,15 @@ export function AddCaptions() {
             )}
 
             {!file || !url ? (
-                <section aria-labelledby="captions-open-heading" className="space-y-4">
-                    <StepHeading step={1}>
-                        <span id="captions-open-heading">Choose a video</span>
-                    </StepHeading>
-                    <div
-                        className={cn(
-                            'dropzone flex cursor-pointer flex-col items-center justify-center gap-3 p-8 text-center sm:p-16',
-                            isDragActive && 'border-primary bg-primary-100',
-                        )}
-                        onClick={open}
-                        onKeyDown={(event) => {
-                            if (event.key === 'Enter' || event.key === ' ') {
-                                event.preventDefault();
-                                open();
-                            }
-                        }}
-                        role="button"
-                        tabIndex={0}
-                        aria-describedby="captions-open-formats"
-                    >
-                        <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden="true" />
-                        <p className="text-base font-semibold text-ink">
-                            {isDragActive ? 'Drop to open' : 'Drop a video or click to choose'}
-                        </p>
-                        <p id="captions-open-formats" className="max-w-md text-sm text-gray-600">
-                            MP4, MOV, WebM or MKV. The video stays on this device.
-                        </p>
-                    </div>
-                    <DriveLinkImport onFile={tool.open} disabled={busy !== null} />
-                </section>
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a video to caption"
+                    hint="MP4, MOV, WebM or MKV. The video stays on this device"
+                    action="Choose a video"
+                    onFiles={(files) => files[0] && tool.open(files[0])}
+                    disabled={busy !== null}
+                    scene={<SubtitleScene />}
+                />
             ) : (
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-gray-200 pb-4">
                     <div className="min-w-0 space-y-1">

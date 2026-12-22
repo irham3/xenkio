@@ -1,13 +1,13 @@
 'use client';
 
+import { StartSheet } from '@/components/tools/start-sheet';
+import { VideoEditorScene } from './video-editor-scene';
 import { useId, useMemo, type RefObject } from 'react';
 import type { useDropzone } from '@/lib/file-drop';
-import { ArrowUUpLeft, ArrowUUpRight, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { ArrowUUpLeft, ArrowUUpRight } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { DriveLinkImport } from '@/components/shared';
 import { StepHeading } from '@/components/tools/step-heading';
-import { cn } from '@/lib/utils';
 import { MIN_CUT } from '../hooks/use-edit-actions';
 import type { useHistory } from '../hooks/use-history';
 import { formatSize } from '../lib/messages';
@@ -30,57 +30,32 @@ const SHORTCUTS: [string, string][] = [
 ];
 
 interface OpenScreenProps {
+    dropzone: ReturnType<typeof useDropzone>;
     opening: boolean;
     openError: string | null;
-    isDragActive: boolean;
-    browse: ReturnType<typeof useDropzone>['open'];
     onFile: (file: File) => void;
 }
 
-/** Shown before a video is open: the drop box, any error and the Drive link import. */
-export function OpenScreen({ opening, openError, isDragActive, browse, onFile }: OpenScreenProps) {
-    const dropzone = (
-        <div
-            className={cn(
-                'dropzone flex cursor-pointer flex-col items-center justify-center gap-4 px-6 py-14 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:py-20',
-                opening && 'pointer-events-none opacity-70',
-                isDragActive && 'border-primary bg-primary-100',
-            )}
-            onClick={opening ? undefined : browse}
-            onKeyDown={(event) => {
-                if (!opening && (event.key === 'Enter' || event.key === ' ')) {
-                    event.preventDefault();
-                    browse();
-                }
-            }}
-            role="button"
-            tabIndex={0}
-            aria-label="Choose a video"
-            aria-disabled={opening}
-        >
-            <UploadSimple className="size-8 text-brand" weight="bold" />
-            <div className="space-y-1">
-                <p className="text-lg font-medium text-ink" role="status">
-                    {opening
-                        ? 'Opening the video'
-                        : isDragActive
-                          ? 'Drop the video here'
-                          : 'Drop a video or click to browse'}
-                </p>
-                <p className="text-sm text-gray-600">MP4, MOV, WebM or MKV. It stays on this device</p>
-            </div>
-        </div>
-    );
-
+/** Shown before a video is open: the start sheet and any error. */
+export function OpenScreen({ dropzone, opening, openError, onFile }: OpenScreenProps) {
     return (
         <div className="space-y-4">
-            {dropzone}
+            <StartSheet
+                dropzone={dropzone}
+                title={opening ? 'Opening the video' : 'Drop a video here'}
+                hint="MP4, MOV, WebM or MKV. It stays on this device"
+                action="Choose a video"
+                inputLabel="Video file"
+                onFiles={([file]) => file && onFile(file)}
+                sample={{ label: 'Try a short sample video', files: ['video'] }}
+                disabled={opening}
+                scene={<VideoEditorScene />}
+            />
             {openError && (
                 <p role="alert" className="text-sm text-red-700">
                     {openError}
                 </p>
             )}
-            <DriveLinkImport onFile={onFile} />
         </div>
     );
 }

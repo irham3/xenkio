@@ -1,17 +1,17 @@
 'use client';
 
+import { useDropzone } from '@/lib/file-drop';
+import { StartSheet } from '@/components/tools/start-sheet';
+import { TelemetryScene } from './telemetry-scene';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { Choice } from '@/components/shared/choice';
-import { ClearButton } from '@/components/shared';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
 import { parseGpx, parseSrt } from '../lib/parse';
 import { buildTrack, isValidPosition, sampleAt, type Sample, type Track } from '../lib/telemetry';
 import type { MapLayer, MapView, RouteColor } from './flight-map';
@@ -26,7 +26,12 @@ const FlightMap = dynamic(() => import('./flight-map'), {
 
 const VIDEO = /\.(mp4|mov|m4v)$/i;
 const SIDECAR = /\.(srt|gpx)$/i;
-const ACCEPT = '.mp4,.mov,.m4v,.srt,.gpx,video/mp4,video/quicktime';
+const ACCEPT = {
+    'video/mp4': ['.mp4', '.m4v'],
+    'video/quicktime': ['.mov'],
+    'application/x-subrip': ['.srt'],
+    'application/gpx+xml': ['.gpx'],
+};
 
 const INITIAL_VIEW: MapView = {
     layer: 'streets',
@@ -67,12 +72,10 @@ export function VideoTelemetryMap() {
     const [source, setSource] = useState('');
     const [progress, setProgress] = useState<number | null>(null);
     const [message, setMessage] = useState<string | null>(null);
-    const [isDragOver, setIsDragOver] = useState(false);
     const [time, setTime] = useState(0);
     const [playing, setPlaying] = useState(false);
     const [view, setView] = useState(INITIAL_VIEW);
     const video = useRef<HTMLVideoElement>(null);
-    const input = useRef<HTMLInputElement>(null);
     const job = useRef<AbortController | null>(null);
 
     useEffect(() => {
@@ -169,15 +172,16 @@ export function VideoTelemetryMap() {
         setProgress(null);
     };
 
-    const clear = () => {
-        job.current?.abort();
-        setVideoUrl(null);
-        setTrack(null);
-        setMessage(null);
-        setProgress(null);
-        setTime(0);
-        setPlaying(false);
-    };
+    // A rejected file goes on to `open`, which says what to choose instead.
+    const dropzone = useDropzone({
+        onDrop: (accepted, rejected) => void open([...accepted, ...rejected.map(({ file }) => file)]),
+        accept: ACCEPT,
+        multiple: true,
+        noClick: true,
+        noKeyboard: true,
+    });
+    const { getRootProps, getInputProps, isDragActive, open: browse } = dropzone;
+    const started = Boolean(videoUrl || track);
 
     const now = useMemo(() => (track ? sampleAt(track.samples, time) : undefined), [track, time]);
     const hasRoute = Boolean(track && track.route.length > 0);
@@ -185,54 +189,22 @@ export function VideoTelemetryMap() {
     const update = (patch: Partial<MapView>) => setView((current) => ({ ...current, ...patch }));
 
     return (
-        <div
-            onDragOver={(event) => {
-                event.preventDefault();
-                setIsDragOver(true);
-            }}
-            onDragLeave={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsDragOver(false);
-            }}
-            onDrop={(event) => {
-                event.preventDefault();
-                setIsDragOver(false);
-                void open(Array.from(event.dataTransfer.files));
-            }}
-            className="space-y-4"
-        >
-            <input
-                ref={input}
-                type="file"
-                multiple
-                accept={ACCEPT}
-                className="hidden"
-                onChange={(event) => {
-                    void open(Array.from(event.target.files ?? []));
-                    event.target.value = '';
-                }}
-            />
+        // Before a file is open the start sheet takes the drop itself.
+        <div {...(started ? getRootProps({ tabIndex: -1 }) : {})} className="space-y-4">
+            {started && <input {...getInputProps()} aria-label="Choose a video or a route file" />}
 
-            {!videoUrl && !track ? (
-                <div className="mx-auto w-full max-w-3xl space-y-3">
-                    <button
-                        type="button"
-                        onClick={() => input.current?.click()}
-                        className={cn(
-                            'dropzone flex w-full cursor-pointer flex-col items-center gap-4 p-8 text-center sm:p-16',
-                            isDragOver && 'border-primary bg-primary-50',
-                        )}
-                    >
-                        <UploadSimple weight="bold" className="h-8 w-8 text-brand" aria-hidden />
-                        <span className="space-y-1.5">
-                            <span className="block text-xl font-semibold text-ink">
-                                {isDragOver ? 'Drop the files here' : 'Click to choose or drag and drop'}
-                            </span>
-                            <span className="block text-sm text-gray-600">
-                                A drone or action camera video (MP4, MOV), or its .SRT or .GPX file
-                            </span>
-                        </span>
-                    </button>
-                    <p className="text-center text-sm text-gray-600">
+            {!started ? (
+                <div className="space-y-3">
+                    <StartSheet
+                        dropzone={dropzone}
+                        title="Drop a drone or action camera video"
+                        hint="MP4 or MOV, or the .SRT or .GPX file that came with it"
+                        action="Choose files"
+                        inputLabel="Choose a video or a route file"
+                        onFiles={(files) => void open(files)}
+                        scene={<TelemetryScene />}
+                    />
+                    <p className="text-sm text-gray-700">
                         Your files stay on this device. The map downloads tiles for the area of your route from
                         OpenStreetMap, Esri or OpenTopoMap.
                     </p>
@@ -241,18 +213,19 @@ export function VideoTelemetryMap() {
                 <>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="min-w-0 truncate text-sm text-gray-700">
-                            {progress === null ? source : `Reading telemetry, ${progress}%`}
+                            {isDragActive
+                                ? 'Let go to add it'
+                                : progress === null
+                                  ? source
+                                  : `Reading telemetry, ${progress}%`}
                         </p>
                         {/* Announced once, not at every percent. */}
                         <p className="sr-only" role="status">
                             {progress === null ? '' : 'Reading telemetry'}
                         </p>
-                        <div className="flex gap-2">
-                            <Button variant="outline" size="sm" onClick={() => input.current?.click()}>
-                                Open another file
-                            </Button>
-                            <ClearButton onClick={clear} />
-                        </div>
+                        <Button variant="outline" size="sm" className="min-h-11" onClick={browse}>
+                            Open another file
+                        </Button>
                     </div>
                     {progress !== null && <Progress value={progress} aria-label="Reading telemetry" />}
                 </>

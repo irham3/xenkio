@@ -1,8 +1,9 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { AutoTrimScene } from './auto-trim-scene';
 import { useId, useRef } from 'react';
-import { DownloadSimple, Scissors, UploadSimple } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { DownloadSimple, Scissors } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,6 @@ import { save } from '@/lib/batch-download';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { useAutoTrim } from '../hooks/use-auto-trim';
 import { MIN_SEGMENT_SECONDS, targetOptions } from '../lib/select';
 import { ActivityLine } from './activity-line';
@@ -34,7 +34,7 @@ export function AutoTrim() {
     useLeaveGuard(busy, tool.cancel);
     useWakeLock(busy);
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: ([file]) => file && tool.open(file),
         accept: { 'video/*': ['.mp4', '.mov', '.webm', '.mkv', '.m4v'] },
         multiple: false,
@@ -51,8 +51,6 @@ export function AutoTrim() {
 
     return (
         <div className="w-full space-y-6">
-            <DownloadRows ids={['ffmpeg']} />
-
             {error && (
                 <p
                     role="alert"
@@ -64,26 +62,27 @@ export function AutoTrim() {
 
             <section className="space-y-4" aria-label="Video">
                 {source && <StepHeading step={1}>Video</StepHeading>}
-                <div
-                    {...getRootProps({ role: 'button', 'aria-label': 'Choose or drop a video' })}
-                    className={cn(
-                        'dropzone cursor-pointer px-6 text-center',
-                        source ? 'py-4' : 'py-12',
-                        isDragActive && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    {!source && <UploadSimple className="mx-auto mb-4 size-10 text-brand" weight="bold" aria-hidden />}
-                    <p className="font-semibold text-ink">
-                        {source ? `${source.file.name} · open another` : 'Drop a video or click to choose'}
-                    </p>
-                    {!source && (
-                        <p className="mt-1 text-sm text-gray-600">MP4, MOV, WebM or MKV. It stays on this device</p>
-                    )}
-                </div>
-                {!source && <DriveLinkImport onFile={tool.open} disabled={busy} />}
+                {!source ? (
+                    <StartSheet
+                        dropzone={dropzone}
+                        title="Drop a long video here"
+                        hint="MP4, MOV, WebM, MKV or M4V. It stays on this device"
+                        action="Choose a video"
+                        onFiles={([file]) => file && tool.open(file)}
+                        sample={{ label: 'Try a short sample video', files: ['video'] }}
+                        disabled={busy}
+                        scene={<AutoTrimScene />}
+                    />
+                ) : (
+                    <div className="space-y-2">
+                        <p className="text-sm break-all text-gray-700">{source.file.name}</p>
+                        <AddFiles dropzone={dropzone} label="Choose another video" disabled={busy} />
+                    </div>
+                )}
                 {activity && !source && <ActivityLine activity={activity} onCancel={tool.cancel} />}
             </section>
+
+            <DownloadRows ids={['ffmpeg']} />
 
             {source && (
                 <section className="panel min-w-0 space-y-5 p-4 sm:p-6">

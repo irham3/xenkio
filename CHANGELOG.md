@@ -2,6 +2,19 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.9.0](https://github.com/irham3/xenkio/compare/v1.8.0...v1.9.0) (2026-12-22)
+
+
+### Features
+
+* **pdf:** three-dot card menu, grab cursor and rotate in more tools ([#636](https://github.com/irham3/xenkio/issues/636)) ([adc53a8](https://github.com/irham3/xenkio/commit/adc53a89dcd21a1890198f2a34bef495b59fe734)), closes [#635](https://github.com/irham3/xenkio/issues/635)
+* **site:** redesign the site and every tool page ([#634](https://github.com/irham3/xenkio/issues/634)) ([cf405b0](https://github.com/irham3/xenkio/commit/cf405b051ee11f71614e5252ae9e5712a9032635))
+
+
+### Bug Fixes
+
+* **background-remover:** fix Ctrl+wheel page zoom, canvas stretch, and editing UX ([#631](https://github.com/irham3/xenkio/issues/631)) ([fffe3b8](https://github.com/irham3/xenkio/commit/fffe3b809de60a9662d273df7fc739347358aa9f))
+
 ## [1.8.0](https://github.com/irham3/xenkio/compare/v1.7.0...v1.8.0) (2026-12-20)
 
 

@@ -1,9 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Image as ImageIcon } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { rgbToHex } from '../lib/color-utils';
 
@@ -48,10 +46,9 @@ export function ImageSampler({ onPick }: { onPick: (hex: string) => void }) {
 
     return (
         <div className="space-y-2">
-            <Button variant="outline" className="w-full gap-2" onClick={() => inputRef.current?.click()}>
-                <ImageIcon className="w-4 h-4" weight="bold" />
+            <button type="button" className="btn-secondary" onClick={() => inputRef.current?.click()}>
                 {hasImage ? 'Use another image' : 'Pick from an image'}
-            </Button>
+            </button>
             <input
                 ref={inputRef}
                 type="file"
@@ -72,7 +69,7 @@ export function ImageSampler({ onPick }: { onPick: (hex: string) => void }) {
                     !hasImage && 'hidden',
                 )}
             />
-            {hasImage && <p className="text-xs text-gray-600">Click the image to take a color</p>}
+            {hasImage && <p className="text-gray-600">Click the image to take a color</p>}
         </div>
     );
 }

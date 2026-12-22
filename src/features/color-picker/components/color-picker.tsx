@@ -3,14 +3,11 @@
 import { useState, useSyncExternalStore } from 'react';
 import { useColorPicker } from '../hooks/use-color-picker';
 import { PRESET_COLORS } from '../constants';
-import { normalizeHex, rgbToCmyk, rgbToHsv, rgbToOklch } from '../lib/color-utils';
+import { getContrastColor, normalizeHex, rgbToCmyk, rgbToHsv, rgbToOklch } from '../lib/color-utils';
 import { ImageSampler } from './image-sampler';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Copy, Check, Eyedropper, Palette } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { Swatches } from '@/features/box-shadow/components/css-sheet';
 import { Slider } from '@/components/ui/slider';
 
 declare global {
@@ -81,349 +78,205 @@ export function ColorPicker() {
     };
 
     const { r, g, b } = color.rgb;
-    const hexString = color.hex;
-    const rgbString = `rgb(${r}, ${g}, ${b})`;
-    const hslString = `hsl(${color.hsl.h}, ${color.hsl.s}%, ${color.hsl.l}%)`;
     const oklch = rgbToOklch(r, g, b);
     const hsv = rgbToHsv(r, g, b);
     const cmyk = rgbToCmyk(r, g, b);
-    const extraFormats = [
-        { label: 'OKLCH', value: `oklch(${oklch.l.toFixed(4)} ${oklch.c.toFixed(4)} ${oklch.h.toFixed(2)})` },
-        { label: 'HSV', value: `hsv(${Math.round(hsv.h) % 360}, ${Math.round(hsv.s)}%, ${Math.round(hsv.v)}%)` },
+    const formats = [
+        { key: 'hex', label: 'HEX', value: color.hex },
+        { key: 'rgb', label: 'RGB', value: `rgb(${r}, ${g}, ${b})` },
+        { key: 'hsl', label: 'HSL', value: `hsl(${color.hsl.h}, ${color.hsl.s}%, ${color.hsl.l}%)` },
         {
+            key: 'OKLCH',
+            label: 'OKLCH',
+            value: `oklch(${oklch.l.toFixed(4)} ${oklch.c.toFixed(4)} ${oklch.h.toFixed(2)})`,
+        },
+        {
+            key: 'HSV',
+            label: 'HSV',
+            value: `hsv(${Math.round(hsv.h) % 360}, ${Math.round(hsv.s)}%, ${Math.round(hsv.v)}%)`,
+        },
+        {
+            key: 'CMYK',
             label: 'CMYK',
             value: `cmyk(${Math.round(cmyk.c)}%, ${Math.round(cmyk.m)}%, ${Math.round(cmyk.y)}%, ${Math.round(cmyk.k)}%)`,
         },
     ];
+    const onColor = getContrastColor(color.hex) === 'white' ? 'text-white' : 'text-[#0a1a2a]';
+
+    const channelRow = (
+        label: string,
+        name: string,
+        value: number,
+        max: number,
+        onChange: (value: number) => void,
+        track?: string,
+    ) => (
+        <div key={name} className="grid grid-cols-[1.5rem_1fr_6rem] items-center gap-4">
+            <span className="font-medium text-ink">{label}</span>
+            {track ? (
+                <input
+                    type="range"
+                    min={0}
+                    max={max}
+                    value={value}
+                    onChange={(e) => onChange(parseInt(e.target.value))}
+                    aria-label={`${name} channel slider`}
+                    className="h-3 w-full cursor-pointer appearance-auto accent-primary"
+                    style={{ accentColor: color.hex }}
+                />
+            ) : (
+                <Slider
+                    min={0}
+                    max={max}
+                    value={[value]}
+                    onValueChange={([v]) => onChange(v)}
+                    aria-label={`${name} slider`}
+                />
+            )}
+            <input
+                type="number"
+                aria-label={`${name} value`}
+                min={0}
+                max={max}
+                step={track ? undefined : 'any'}
+                value={value}
+                onChange={(e) => onChange(Math.min(max, Math.max(0, parseFloat(e.target.value) || 0)))}
+                className="field px-2 text-center font-mono"
+            />
+        </div>
+    );
 
     return (
-        <div className="w-full">
-            <div className="panel overflow-hidden">
-                <div className="grid lg:grid-cols-5 gap-0">
-                    {/* LEFT PANEL: Color Selection */}
-                    <div className="lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
-                        <div className="space-y-6">
-                            {/* Color Preview with Native Picker */}
-                            <div className="space-y-3">
-                                <Label className="text-sm font-semibold text-ink">Selected color</Label>
-                                <div className="relative w-full h-32 rounded-xl border border-gray-200 overflow-hidden group focus-within:ring-2 focus-within:ring-gray-800">
-                                    <div
-                                        className="absolute inset-0 transition-colors duration-300"
-                                        style={{ backgroundColor: color.hex }}
-                                    />
-                                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 bg-black/10">
-                                        <div className="flex items-center gap-2 px-3 py-1.5 bg-surface/90 rounded-full">
-                                            <Palette weight="bold" className="w-4 h-4" />
-                                            <span className="text-sm font-medium">Click to pick</span>
-                                        </div>
-                                    </div>
-                                    <input
-                                        type="color"
-                                        value={color.hex}
-                                        onChange={(e) => updateFromHex(e.target.value)}
-                                        aria-label="Open the color picker"
-                                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                                    />
-                                </div>
-                                {hasEyeDropper && (
-                                    <Button variant="outline" className="w-full gap-2" onClick={handleEyeDropper}>
-                                        <Eyedropper className="w-4 h-4" weight="bold" />
-                                        Pick from screen
-                                    </Button>
-                                )}
-                                <ImageSampler onPick={selectColor} />
-                            </div>
+        <div className="space-y-8">
+            <div className="-mx-4 -mt-4 sm:-mx-7 sm:-mt-7">
+                <label className="theme-fixed relative flex min-h-72 cursor-pointer flex-col justify-end p-5 sm:p-8">
+                    <span
+                        aria-hidden="true"
+                        className="absolute inset-0 transition-colors duration-300"
+                        style={{ backgroundColor: color.hex }}
+                    />
+                    <input
+                        type="color"
+                        value={color.hex}
+                        onChange={(e) => updateFromHex(e.target.value)}
+                        aria-label="Open the color picker"
+                        className="peer absolute inset-0 size-full cursor-pointer opacity-0"
+                    />
+                    <span className={cn('relative text-4xl font-semibold tracking-tight sm:text-6xl', onColor)}>
+                        {color.hex}
+                    </span>
+                    <span className={cn('relative mt-2 underline-offset-4 peer-focus-visible:underline', onColor)}>
+                        Click the color to change it
+                    </span>
+                </label>
+            </div>
 
-                            {/* HEX Input */}
-                            <div className="space-y-2">
-                                <Label className="text-sm font-semibold text-ink">HEX code</Label>
-                                <div className="flex gap-2">
-                                    <Input
-                                        value={hexDraft ?? color.hex}
-                                        onChange={(e) => handleHexInputChange(e.target.value.toUpperCase())}
-                                        onBlur={() => setHexDraft(null)}
-                                        aria-label="HEX code"
-                                        spellCheck={false}
-                                        placeholder="#000000"
-                                        className="font-mono text-sm uppercase bg-gray-50 focus:bg-surface"
-                                        maxLength={7}
-                                    />
-                                    <Button
-                                        variant="outline"
-                                        size="icon"
-                                        onClick={() => handleCopy('hex', hexString)}
-                                        aria-label="Copy HEX"
-                                        className={cn(
-                                            'shrink-0 transition-colors',
-                                            copiedFormat === 'hex' &&
-                                                'text-success-600 border-success-500 bg-success-50',
-                                        )}
-                                    >
-                                        {copiedFormat === 'hex' ? (
-                                            <Check className="w-4 h-4" weight="bold" />
-                                        ) : (
-                                            <Copy className="w-4 h-4" weight="bold" />
-                                        )}
-                                    </Button>
-                                </div>
-                            </div>
-
-                            {/* Preset Colors */}
-                            <div className="space-y-2">
-                                <Label className="text-sm font-semibold text-ink">Preset colors</Label>
-                                <div className="grid grid-cols-6 gap-2">
-                                    {PRESET_COLORS.map((presetHex) => (
-                                        <button
-                                            key={presetHex}
-                                            onClick={() => selectColor(presetHex)}
-                                            aria-label={`Select color ${presetHex}`}
-                                            className={cn(
-                                                'w-full aspect-square rounded-lg border-2 transition duration-200',
-                                                color.hex === presetHex
-                                                    ? 'border-gray-800 ring-2 ring-gray-800/20'
-                                                    : 'border-gray-200 hover:border-gray-300',
-                                            )}
-                                            style={{ backgroundColor: presetHex }}
-                                            title={presetHex}
-                                        />
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Recent Colors */}
-                            {recentColors.length > 0 && (
-                                <div className="space-y-2">
-                                    <Label className="text-sm font-semibold text-ink flex items-center gap-2">
-                                        Recent colors
-                                    </Label>
-                                    <div className="flex flex-wrap gap-2">
-                                        {recentColors.map((recentHex, index) => (
-                                            <button
-                                                key={`${recentHex}-${index}`}
-                                                onClick={() => updateFromHex(recentHex)}
-                                                aria-label={`Select recent color ${recentHex}`}
-                                                className={cn(
-                                                    'w-11 h-11 rounded-md border-2 transition duration-200',
-                                                    color.hex === recentHex
-                                                        ? 'border-gray-800'
-                                                        : 'border-gray-200 hover:border-gray-300',
-                                                )}
-                                                style={{ backgroundColor: recentHex }}
-                                                title={recentHex}
-                                            />
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* RIGHT PANEL: Color Values */}
-                    <div className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col border-l border-gray-100">
-                        <div className="space-y-6">
-                            {/* RGB Controls */}
-                            <div className="space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <Label className="text-sm font-semibold text-ink">RGB</Label>
-                                    <Button
-                                        variant="ghost"
-                                        onClick={() => handleCopy('rgb', rgbString)}
-                                        className={cn(
-                                            'h-11 text-xs gap-1.5',
-                                            copiedFormat === 'rgb' && 'text-success-600',
-                                        )}
-                                    >
-                                        {copiedFormat === 'rgb' ? (
-                                            <Check className="w-3 h-3" weight="bold" />
-                                        ) : (
-                                            <Copy className="w-3 h-3" weight="bold" />
-                                        )}
-                                        {rgbString}
-                                    </Button>
-                                </div>
-                                <div className="grid grid-cols-3 gap-3">
-                                    {(['r', 'g', 'b'] as const).map((channel) => (
-                                        <div key={channel} className="space-y-1">
-                                            <Label className="text-xs font-medium text-gray-600">
-                                                {channel.toUpperCase()}
-                                            </Label>
-                                            <Input
-                                                type="number"
-                                                aria-label={`${channel === 'r' ? 'Red' : channel === 'g' ? 'Green' : 'Blue'} value`}
-                                                min={0}
-                                                max={255}
-                                                value={color.rgb[channel]}
-                                                onChange={(e) =>
-                                                    handleRgbChange(
-                                                        channel,
-                                                        Math.min(255, Math.max(0, parseInt(e.target.value) || 0)),
-                                                    )
-                                                }
-                                                className="h-9 bg-surface text-center font-mono text-sm"
-                                            />
-                                        </div>
-                                    ))}
-                                </div>
-                                <div className="grid grid-cols-3 gap-3">
-                                    {(['r', 'g', 'b'] as const).map((channel) => (
-                                        <input
-                                            key={`slider-${channel}`}
-                                            type="range"
-                                            min={0}
-                                            max={255}
-                                            value={color.rgb[channel]}
-                                            onChange={(e) => handleRgbChange(channel, parseInt(e.target.value))}
-                                            aria-label={`${channel === 'r' ? 'Red' : channel === 'g' ? 'Green' : 'Blue'} channel slider`}
-                                            className={cn(
-                                                'w-full h-2 rounded-lg appearance-none cursor-pointer',
-                                                channel === 'r' && 'accent-primary',
-                                                channel === 'g' && 'accent-primary',
-                                                channel === 'b' && 'accent-primary',
-                                            )}
-                                            style={{
-                                                background:
-                                                    channel === 'r'
-                                                        ? `linear-gradient(to right, rgb(0, ${color.rgb.g}, ${color.rgb.b}), rgb(255, ${color.rgb.g}, ${color.rgb.b}))`
-                                                        : channel === 'g'
-                                                          ? `linear-gradient(to right, rgb(${color.rgb.r}, 0, ${color.rgb.b}), rgb(${color.rgb.r}, 255, ${color.rgb.b}))`
-                                                          : `linear-gradient(to right, rgb(${color.rgb.r}, ${color.rgb.g}, 0), rgb(${color.rgb.r}, ${color.rgb.g}, 255))`,
-                                            }}
-                                        />
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* HSL Controls */}
-                            <div className="space-y-3 pt-4 border-t border-gray-200">
-                                <div className="flex items-center justify-between">
-                                    <Label className="text-sm font-semibold text-ink">HSL</Label>
-                                    <Button
-                                        variant="ghost"
-                                        onClick={() => handleCopy('hsl', hslString)}
-                                        className={cn(
-                                            'h-11 text-xs gap-1.5',
-                                            copiedFormat === 'hsl' && 'text-success-600',
-                                        )}
-                                    >
-                                        {copiedFormat === 'hsl' ? (
-                                            <Check className="w-3 h-3" weight="bold" />
-                                        ) : (
-                                            <Copy className="w-3 h-3" weight="bold" />
-                                        )}
-                                        {hslString}
-                                    </Button>
-                                </div>
-                                <div className="grid grid-cols-3 gap-3">
-                                    <div className="space-y-1">
-                                        <Label className="text-xs font-medium text-gray-600">H</Label>
-                                        <Input
-                                            type="number"
-                                            aria-label="Hue value"
-                                            min={0}
-                                            max={360}
-                                            step="any"
-                                            value={color.hsl.h}
-                                            onChange={(e) =>
-                                                handleHslChange(
-                                                    'h',
-                                                    Math.min(360, Math.max(0, parseFloat(e.target.value) || 0)),
-                                                )
-                                            }
-                                            className="h-9 bg-surface text-center font-mono text-sm"
-                                        />
-                                    </div>
-                                    <div className="space-y-1">
-                                        <Label className="text-xs font-medium text-gray-600">S</Label>
-                                        <Input
-                                            type="number"
-                                            aria-label="Saturation value"
-                                            min={0}
-                                            max={100}
-                                            step="any"
-                                            value={color.hsl.s}
-                                            onChange={(e) =>
-                                                handleHslChange(
-                                                    's',
-                                                    Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)),
-                                                )
-                                            }
-                                            className="h-9 bg-surface text-center font-mono text-sm"
-                                        />
-                                    </div>
-                                    <div className="space-y-1">
-                                        <Label className="text-xs font-medium text-gray-600">L</Label>
-                                        <Input
-                                            type="number"
-                                            aria-label="Lightness value"
-                                            min={0}
-                                            max={100}
-                                            step="any"
-                                            value={color.hsl.l}
-                                            onChange={(e) =>
-                                                handleHslChange(
-                                                    'l',
-                                                    Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)),
-                                                )
-                                            }
-                                            className="h-9 bg-surface text-center font-mono text-sm"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="space-y-2">
-                                    <Slider
-                                        min={0}
-                                        max={360}
-                                        value={[color.hsl.h]}
-                                        onValueChange={([v]) => handleHslChange('h', v)}
-                                        aria-label="Hue slider"
-                                    />
-                                    <Slider
-                                        min={0}
-                                        max={100}
-                                        value={[color.hsl.s]}
-                                        onValueChange={([v]) => handleHslChange('s', v)}
-                                        aria-label="Saturation slider"
-                                    />
-                                    <Slider
-                                        min={0}
-                                        max={100}
-                                        value={[color.hsl.l]}
-                                        onValueChange={([v]) => handleHslChange('l', v)}
-                                        aria-label="Lightness slider"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Other formats */}
-                            <ul className="space-y-2 pt-4 border-t border-gray-200">
-                                {extraFormats.map(({ label, value }) => (
-                                    <li key={label} className="flex items-center justify-between gap-3">
-                                        <span className="text-sm font-semibold text-ink">{label}</span>
-                                        <Button
-                                            variant="ghost"
-                                            onClick={() => handleCopy(label, value)}
-                                            aria-label={`Copy ${value}`}
-                                            className={cn(
-                                                'h-auto min-w-0 min-h-11 whitespace-normal text-right font-mono text-xs gap-1.5',
-                                                copiedFormat === label && 'text-success-600',
-                                            )}
-                                        >
-                                            {copiedFormat === label ? (
-                                                <Check className="w-3 h-3 shrink-0" weight="bold" />
-                                            ) : (
-                                                <Copy className="w-3 h-3 shrink-0" weight="bold" />
-                                            )}
-                                            {value}
-                                        </Button>
-                                    </li>
-                                ))}
-                            </ul>
-                            <p className="text-xs text-gray-600">
-                                CMYK is a formula conversion without a print color profile
-                            </p>
-                        </div>
-                    </div>
+            <div className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
+                <div className="min-w-0 space-y-4">
+                    <label className="block space-y-1">
+                        <span className="text-ink">HEX code</span>
+                        <input
+                            value={hexDraft ?? color.hex}
+                            onChange={(e) => handleHexInputChange(e.target.value.toUpperCase())}
+                            onBlur={() => setHexDraft(null)}
+                            aria-label="HEX code"
+                            spellCheck={false}
+                            placeholder="#000000"
+                            className="field font-mono uppercase"
+                            maxLength={7}
+                        />
+                    </label>
+                    <ul>
+                        {formats.map(({ key, label, value }) => (
+                            <li
+                                key={key}
+                                className="flex items-center justify-between gap-3 border-b border-dashed border-gray-300 py-1"
+                            >
+                                <span className="w-16 shrink-0 text-ink">{label}</span>
+                                <span className="min-w-0 flex-1 font-mono break-words text-ink">{value}</span>
+                                <button
+                                    type="button"
+                                    onClick={() => handleCopy(key, value)}
+                                    aria-label={key === 'hex' ? 'Copy HEX' : `Copy ${value}`}
+                                    className="link-action shrink-0"
+                                >
+                                    {copiedFormat === key ? 'Copied' : 'Copy'}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                    <p className="text-gray-600">CMYK is a formula conversion without a print color profile</p>
                 </div>
+
+                <div className="min-w-0 space-y-6">
+                    <section className="space-y-2">
+                        <h2 className="text-lg font-semibold text-ink">RGB</h2>
+                        {(
+                            [
+                                ['r', 'Red'],
+                                ['g', 'Green'],
+                                ['b', 'Blue'],
+                            ] as const
+                        ).map(([channel, name]) =>
+                            channelRow(
+                                channel.toUpperCase(),
+                                name,
+                                color.rgb[channel],
+                                255,
+                                (v) => handleRgbChange(channel, Math.round(v)),
+                                'native',
+                            ),
+                        )}
+                    </section>
+                    <section className="space-y-2">
+                        <h2 className="text-lg font-semibold text-ink">HSL</h2>
+                        {(
+                            [
+                                ['h', 'Hue', 360],
+                                ['s', 'Saturation', 100],
+                                ['l', 'Lightness', 100],
+                            ] as const
+                        ).map(([channel, name, max]) =>
+                            channelRow(channel.toUpperCase(), name, color.hsl[channel], max, (v) =>
+                                handleHslChange(channel, v),
+                            ),
+                        )}
+                    </section>
+                </div>
+            </div>
+
+            <div className="grid gap-x-12 gap-y-6 border-t border-dashed border-gray-300 pt-6 lg:grid-cols-2">
+                <section className="space-y-3">
+                    <h2 className="text-lg font-semibold text-ink">Preset colors</h2>
+                    <Swatches
+                        colors={PRESET_COLORS}
+                        value={color.hex}
+                        onPick={selectColor}
+                        label={(hex) => `Select color ${hex}`}
+                    />
+                    {recentColors.length > 0 && (
+                        <>
+                            <h2 className="text-lg font-semibold text-ink">Recent colors</h2>
+                            <Swatches
+                                colors={recentColors}
+                                value={color.hex}
+                                onPick={updateFromHex}
+                                label={(hex) => `Select recent color ${hex}`}
+                            />
+                        </>
+                    )}
+                </section>
+                <section className="space-y-3">
+                    <h2 className="text-lg font-semibold text-ink">Take a color from somewhere else</h2>
+                    <div className="flex flex-wrap gap-x-5 gap-y-2">
+                        {hasEyeDropper && (
+                            <button type="button" className="btn-secondary" onClick={handleEyeDropper}>
+                                Pick from screen
+                            </button>
+                        )}
+                    </div>
+                    <ImageSampler onPick={selectColor} />
+                </section>
             </div>
         </div>
     );

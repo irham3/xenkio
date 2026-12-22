@@ -1,13 +1,23 @@
 'use client';
 
-import { usePasswordStrength } from '@/features/password-strength/hooks/use-password-strength';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Eye, EyeSlash, ArrowsClockwise, Copy, Check, X } from '@phosphor-icons/react/dist/ssr';
-import { StrengthVisualization } from '@/features/password-strength/components/strength-visualization';
-import { AnalysisGrid } from '@/features/password-strength/components/analysis-grid';
-import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { Worksheet } from '@/components/tools/worksheet';
+import { usePasswordStrength } from '@/features/password-strength/hooks/use-password-strength';
+import { Verdict } from '@/features/password-strength/components/verdict';
+
+const GOOD = [
+    'At least 12-16 characters long',
+    'Mix of uppercase, lowercase, numbers, and symbols',
+    'Unpredictable and random (high entropy)',
+    'Not a common word or phrase',
+];
+
+const BAD = [
+    'Personal info (birthdays, names)',
+    'Sequential characters (12345, abcde)',
+    'Common substitutions (@dmin, p@ssword)',
+    'Short passwords (< 8 chars)',
+];
 
 export default function PasswordStrengthClient() {
     const { password, setPassword, isVisible, toggleVisibility, strength, generatePassword } = usePasswordStrength();
@@ -22,146 +32,77 @@ export default function PasswordStrengthClient() {
         }
     };
 
+    const requirements = [
+        { label: '8 or more characters', met: strength.metrics.length >= 8 },
+        { label: 'Lowercase', met: strength.metrics.hasLower },
+        { label: 'Uppercase', met: strength.metrics.hasUpper },
+        { label: 'Numbers', met: strength.metrics.hasNumber },
+        { label: 'Symbols', met: strength.metrics.hasSymbol },
+    ];
+
     return (
-        <div className="max-w-4xl mx-auto space-y-8 p-6">
-            {/* Main Input Card */}
-            <div className="panel p-8 space-y-6">
-                <div className="relative group">
-                    <Input
+        <Worksheet aside={<Verdict strength={strength} />}>
+            <div className="space-y-6">
+                <div className="theme-fixed -rotate-[0.6deg] border-y-2 border-dashed border-[#8a8472] bg-[#fffdf6] px-4 py-6 shadow-[5px_6px_0_#0a1a2a22]">
+                    <label htmlFor="strength-password" className="font-medium text-[#0a1a2a]">
+                        Password to check
+                    </label>
+                    <input
+                        id="strength-password"
                         type={isVisible ? 'text' : 'password'}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Type a password"
                         autoComplete="off"
                         spellCheck={false}
-                        aria-label="Password to check"
-                        className="h-16 pl-4 pr-32 text-sm sm:pl-6 sm:text-xl"
+                        className="mt-1 w-full border-b-2 border-[#0a1a2a] bg-transparent py-2 font-mono text-2xl text-[#0a1a2a] placeholder:text-[#5b6472]"
                     />
-                    <div className="absolute right-2 top-2 h-12 flex items-center gap-1 p-1">
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={toggleVisibility}
-                            className="h-9 w-9 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md"
-                            title={isVisible ? 'Hide password' : 'Show password'}
-                            aria-label={isVisible ? 'Hide password' : 'Show password'}
-                        >
-                            {isVisible ? <EyeSlash size={18} weight="bold" /> : <Eye size={18} weight="bold" />}
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => generatePassword()}
-                            aria-label="Generate new strong password"
-                            className="h-9 w-9 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-md"
-                            title="Generate new strong password"
-                        >
-                            <ArrowsClockwise size={18} weight="bold" />
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={handleCopy}
-                            disabled={!password}
-                            className="h-9 w-9 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-md"
-                            title="Copy to clipboard"
-                            aria-label="Copy to clipboard"
-                        >
-                            <Copy size={18} weight="bold" />
-                        </Button>
-                    </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-5">
+                    <button type="button" onClick={toggleVisibility} className="link-action">
+                        {isVisible ? 'Hide password' : 'Show password'}
+                    </button>
+                    <button type="button" onClick={generatePassword} className="link-action">
+                        Generate new strong password
+                    </button>
+                    <button type="button" onClick={handleCopy} disabled={!password} className="link-action">
+                        Copy
+                    </button>
                 </div>
 
-                {/* Strength Meter */}
-                <div className="bg-gray-50 rounded-xl p-6 border border-gray-100">
-                    <StrengthVisualization strength={strength} />
-                </div>
+                <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                    {requirements.map((requirement) => (
+                        <li key={requirement.label} className="flex items-center gap-2 text-ink">
+                            <span
+                                aria-hidden="true"
+                                className="flex size-6 items-center justify-center border-2 border-current font-semibold"
+                            >
+                                {requirement.met ? '✓' : ''}
+                            </span>
+                            <span className={requirement.met ? 'font-semibold' : 'text-gray-600'}>
+                                {requirement.label}
+                            </span>
+                            <span className="sr-only">{requirement.met ? 'met' : 'not met'}</span>
+                        </li>
+                    ))}
+                </ul>
 
-                {/* Requirements Checklist */}
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4 pt-2">
-                    <RequirementItem label="8+ chars" met={strength.metrics.length >= 8} />
-                    <RequirementItem label="Lowercase" met={strength.metrics.hasLower} />
-                    <RequirementItem label="Uppercase" met={strength.metrics.hasUpper} />
-                    <RequirementItem label="Numbers" met={strength.metrics.hasNumber} />
-                    <RequirementItem label="Symbols" met={strength.metrics.hasSymbol} />
+                <div className="grid gap-6 sm:grid-cols-2">
+                    {[
+                        { title: 'What makes a strong password', items: GOOD },
+                        { title: 'What to avoid', items: BAD },
+                    ].map((list) => (
+                        <section key={list.title}>
+                            <h2 className="font-semibold text-ink">{list.title}</h2>
+                            <ul className="list-disc space-y-1 pl-5 text-gray-600">
+                                {list.items.map((item) => (
+                                    <li key={item}>{item}</li>
+                                ))}
+                            </ul>
+                        </section>
+                    ))}
                 </div>
             </div>
-
-            {/* Analysis Grid */}
-            <AnalysisGrid strength={strength} />
-
-            {/* Detailed Feedback & Tips */}
-            <div className="grid md:grid-cols-2 gap-6">
-                <div className="panel p-6">
-                    <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">
-                        <Check className="text-success-600" size={20} weight="bold" />
-                        What makes a strong password
-                    </h2>
-                    <ul className="space-y-3 text-sm text-gray-600">
-                        <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-success-500 mt-1.5 shrink-0" />
-                            At least 12-16 characters long.
-                        </li>
-                        <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-success-500 mt-1.5 shrink-0" />
-                            Mix of uppercase, lowercase, numbers, and symbols.
-                        </li>
-                        <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-success-500 mt-1.5 shrink-0" />
-                            Unpredictable and random (high entropy).
-                        </li>
-                        <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-success-500 mt-1.5 shrink-0" />
-                            Not a common word or phrase.
-                        </li>
-                    </ul>
-                </div>
-
-                <div className="panel p-6">
-                    <h2 className="font-semibold text-ink mb-4 flex items-center gap-2">
-                        <X className="text-error-600" size={20} weight="bold" />
-                        What to avoid
-                    </h2>
-                    <ul className="space-y-3 text-sm text-gray-600">
-                        <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-error-500 mt-1.5 shrink-0" />
-                            Personal info (birthdays, names).
-                        </li>
-                        <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-error-500 mt-1.5 shrink-0" />
-                            Sequential characters (12345, abcde).
-                        </li>
-                        <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-error-500 mt-1.5 shrink-0" />
-                            Common substitutions (@dmin, p@ssword).
-                        </li>
-                        <li className="flex gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-error-500 mt-1.5 shrink-0" />
-                            Short passwords (&lt; 8 chars).
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-function RequirementItem({ label, met }: { label: string; met: boolean }) {
-    return (
-        <div
-            className={cn(
-                'flex items-center gap-2 text-sm font-medium px-3 py-2 rounded-lg border transition-colors duration-300',
-                met
-                    ? 'bg-success-50 text-success-700 border-success-500/30'
-                    : 'bg-gray-50 text-gray-400 border-gray-100',
-            )}
-        >
-            {met ? (
-                <Check size={14} strokeWidth={3} weight="bold" />
-            ) : (
-                <div className="w-3.5 h-3.5 rounded-full border-2 border-gray-300" />
-            )}
-            {label}
-        </div>
+        </Worksheet>
     );
 }

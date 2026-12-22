@@ -1,87 +1,27 @@
-'use client';
-
-import { EmptyState } from '@/components/shared';
-import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'motion/react';
-import type { PasswordHistoryItem } from '../types';
 import { CopyButton } from '@/components/shared';
+import type { PasswordHistoryItem } from '../types';
+import { StrengthStamps } from './strength-stamps';
 
-interface HistorySidebarProps {
-    history: PasswordHistoryItem[];
-}
-
-export function HistorySidebar({ history }: HistorySidebarProps) {
-    const getStrengthColor = (level: string) => {
-        switch (level) {
-            case 'strong':
-                return 'bg-success-500';
-            case 'good':
-                return 'bg-primary-500';
-            case 'fair':
-                return 'bg-accent-400';
-            case 'weak':
-                return 'bg-error-500';
-            default:
-                return 'bg-gray-200';
-        }
-    };
-
+export function HistorySidebar({ history }: { history: PasswordHistoryItem[] }) {
     return (
-        <div className="md:col-span-1">
-            <div className="panel flex flex-col h-[500px] md:h-auto md:min-h-[600px] sticky top-24">
-                <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50 rounded-t-2xl">
-                    <h3 className="font-semibold text-gray-700 flex items-center gap-2">Recent</h3>
-                    <span className="text-xs font-mono text-gray-400">{history.length}/10</span>
-                </div>
-
-                <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
-                    {history.length === 0 ? (
-                        <EmptyState className="h-full">No history yet</EmptyState>
-                    ) : (
-                        <AnimatePresence initial={false}>
-                            {history.map((item, index) => {
-                                const { strength } = item;
-                                return (
-                                    <motion.div
-                                        key={item.id}
-                                        initial={{ opacity: 0, x: -20 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        transition={{ delay: index * 0.05 }}
-                                        className="p-3 bg-surface rounded-xl border border-gray-100 hover:border-primary-200 transition-colors group relative"
-                                    >
-                                        <div className="flex justify-between items-center mb-1">
-                                            <div className="font-mono text-xs text-gray-600 break-all line-clamp-2 font-medium bg-gray-50 px-2 py-1 rounded w-full mr-2">
-                                                {item.password}
-                                            </div>
-                                        </div>
-                                        <div className="flex justify-between items-center mt-2">
-                                            <div className="flex gap-1">
-                                                {[1, 2, 3, 4].map((i) => (
-                                                    <div
-                                                        key={i}
-                                                        className={cn(
-                                                            'w-1.5 h-1.5 rounded-full transition-colors',
-                                                            i <= strength.score
-                                                                ? getStrengthColor(strength.level)
-                                                                : 'bg-gray-100',
-                                                        )}
-                                                    />
-                                                ))}
-                                            </div>
-                                            <CopyButton
-                                                value={item.password}
-                                                size="sm"
-                                                variant="ghost"
-                                                className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity text-primary-600 hover:text-primary-700 h-7"
-                                            />
-                                        </div>
-                                    </motion.div>
-                                );
-                            })}
-                        </AnimatePresence>
-                    )}
-                </div>
-            </div>
-        </div>
+        <section>
+            <h2 className="text-xl font-semibold text-ink">
+                Recent <span className="font-normal text-gray-600">{history.length} of 10</span>
+            </h2>
+            {history.length === 0 ? (
+                <p className="text-gray-600">No history yet</p>
+            ) : (
+                <ol>
+                    {history.map((item) => (
+                        <li key={item.id} className="flex items-center gap-3 border-b border-gray-300 py-1 text-ink">
+                            <span className="min-w-0 flex-1 font-mono break-all">{item.password}</span>
+                            <StrengthStamps strength={item.strength} />
+                            <span className="sr-only">{item.strength.level}</span>
+                            <CopyButton value={item.password} variant="ghost" className="min-h-11" />
+                        </li>
+                    ))}
+                </ol>
+            )}
+        </section>
     );
 }

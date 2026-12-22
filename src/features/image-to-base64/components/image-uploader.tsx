@@ -1,6 +1,6 @@
 'use client';
 
-import { StartSheet } from '@/components/tools/start-sheet';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { useDropzone } from '@/lib/file-drop';
 import { toast } from 'sonner';
 import { SUPPORTED_IMAGE_TYPES } from '../constants';
@@ -9,9 +9,11 @@ import { ImageToBase64Scene } from './image-to-base64-scene';
 interface ImageUploaderProps {
     onUpload: (file: File) => void;
     isProcessing: boolean;
+    /** Once a picture is loaded, only the button to swap it is left. */
+    loaded?: boolean;
 }
 
-export function ImageUploader({ onUpload, isProcessing }: ImageUploaderProps) {
+export function ImageUploader({ onUpload, isProcessing, loaded }: ImageUploaderProps) {
     const dropzone = useDropzone({
         onDrop: (acceptedFiles, rejectedFiles) => {
             if (acceptedFiles.length > 0) {
@@ -24,6 +26,8 @@ export function ImageUploader({ onUpload, isProcessing }: ImageUploaderProps) {
         multiple: false,
         disabled: isProcessing,
     });
+
+    if (loaded) return <AddFiles dropzone={dropzone} label="Choose another image" />;
 
     return (
         <StartSheet

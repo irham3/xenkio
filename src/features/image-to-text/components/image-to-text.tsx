@@ -7,7 +7,6 @@ import { useCallback, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import { Copy, Check, DownloadSimple } from '@phosphor-icons/react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { BatchList } from '@/components/tools/batch-list';
 import { Label } from '@/components/ui/label';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr';
@@ -32,34 +31,34 @@ function TextResult({ file, result }: { file: File; result: OcrText }) {
         }
     };
 
-    if (!result.text) return <span className="text-xs text-gray-600">No text found in this image</span>;
+    if (!result.text) return <span className="text-gray-600">No text found in this image</span>;
     return (
         <div className="min-w-0 flex-1 space-y-2">
-            <p className="line-clamp-3 whitespace-pre-line text-xs text-gray-700">{result.text}</p>
-            <div className="flex flex-wrap gap-2">
-                <Button size="sm" onClick={() => void copy()}>
+            <p className="line-clamp-3 whitespace-pre-line text-gray-700">{result.text}</p>
+            <div className="flex flex-wrap gap-x-5 gap-y-1">
+                <button type="button" className="link-action" onClick={() => void copy()}>
                     {copied ? (
-                        <Check weight="bold" className="mr-1.5 h-4 w-4" aria-hidden />
+                        <Check weight="bold" className="size-4" aria-hidden />
                     ) : (
-                        <Copy weight="bold" className="mr-1.5 h-4 w-4" aria-hidden />
+                        <Copy weight="bold" className="size-4" aria-hidden />
                     )}
                     {copied ? 'Copied' : 'Copy text'}
-                </Button>
-                <Button
-                    size="sm"
-                    variant="outline"
+                </button>
+                <button
+                    type="button"
+                    className="link-action"
                     onClick={() => void downloadAll([{ name: textName(file), blob: textBlob(result.text) }], '')}
                 >
-                    <DownloadSimple weight="bold" className="mr-1.5 h-4 w-4" aria-hidden />
+                    <DownloadSimple weight="bold" className="size-4" aria-hidden />
                     Download .txt
-                </Button>
+                </button>
             </div>
         </div>
     );
 }
 
 export function ImageToText() {
-    const { items, add, remove, retry, cancelOne, cancelAll, clear, isBusy, language, setLanguage } = useImageToText();
+    const { items, add, remove, retry, cancelOne, cancelAll, isBusy, language, setLanguage } = useImageToText();
     useLeaveGuard(isBusy, cancelAll);
 
     const onDrop = useCallback((accepted: File[]) => add(accepted), [add]);
@@ -81,14 +80,14 @@ export function ImageToText() {
 
     const languagePicker = (
         <div className="space-y-2">
-            <Label htmlFor="ocr-language" className="text-sm font-semibold text-ink">
+            <Label htmlFor="ocr-language" className="text-base font-medium text-ink">
                 Language in the image
             </Label>
             <select
                 id="ocr-language"
                 value={language}
                 onChange={(event) => setLanguage(event.target.value)}
-                className="h-10 w-full rounded-lg border border-gray-200 bg-surface px-3 text-sm text-ink"
+                className="field h-11 w-full px-3"
             >
                 {OCR_LANGUAGES.map(({ value, label }) => (
                     <option key={value} value={value}>
@@ -97,7 +96,7 @@ export function ImageToText() {
                 ))}
             </select>
             <DownloadRows ids={[ocrDownloadId(language)]} compact />
-            <p className="text-[11px] text-gray-600">
+            <p className="text-[0.9375rem] text-gray-600">
                 Each language is a separate download. Images added before it is saved are read afterwards
             </p>
         </div>
@@ -121,32 +120,28 @@ export function ImageToText() {
     }
 
     return (
-        <div className="panel overflow-hidden">
-            <div className="grid gap-0 lg:grid-cols-5">
-                <div className="space-y-5 border-b border-gray-100 bg-surface p-5 lg:col-span-2 lg:border-b-0 lg:border-r lg:p-6">
-                    <AddFiles dropzone={dropzone} label="Add more images" />
-                    {languagePicker}
-                </div>
-                <div className="flex min-h-[360px] flex-col bg-gray-50/50 p-5 lg:col-span-3 lg:p-6">
-                    <h2 className="text-sm font-semibold text-ink">Text found</h2>
-                    <p className="mt-1 mb-3 text-sm text-gray-600">
-                        Check the text against the image. For equations, use{' '}
-                        <Link href="/tools/math-ocr" className="font-medium text-brand underline underline-offset-4">
-                            Math OCR
-                        </Link>
-                        .
-                    </p>
-                    <BatchList
-                        items={items}
-                        renderDone={(item) => item.result && <TextResult file={item.file} result={item.result} />}
-                        onRemove={remove}
-                        onRetry={retry}
-                        onCancel={cancelOne}
-                        onClear={clear}
-                        onDownloadAll={() => void downloadEvery()}
-                        downloadAllLabel="Download all (ZIP)"
-                    />
-                </div>
+        <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[19rem_minmax(0,1fr)]">
+            <div className="min-w-0 space-y-5">
+                <AddFiles dropzone={dropzone} label="Add more images" />
+                {languagePicker}
+            </div>
+            <div className="min-w-0 space-y-3">
+                <h2 className="text-xl font-semibold text-ink">Text found</h2>
+                <p className="text-gray-600">
+                    Check the text against the image. For equations, use{' '}
+                    <Link href="/tools/math-ocr" className="link-action">
+                        Math OCR
+                    </Link>
+                </p>
+                <BatchList
+                    items={items}
+                    renderDone={(item) => item.result && <TextResult file={item.file} result={item.result} />}
+                    onRemove={remove}
+                    onRetry={retry}
+                    onCancel={cancelOne}
+                    onDownloadAll={() => void downloadEvery()}
+                    downloadAllLabel="Download all (ZIP)"
+                />
             </div>
         </div>
     );

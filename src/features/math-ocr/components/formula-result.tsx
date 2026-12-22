@@ -3,7 +3,6 @@
 import { useMemo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
-import { Button } from '@/components/ui/button';
 import { useFlash } from '@/hooks/use-flash';
 
 function render(latex: string) {
@@ -30,46 +29,45 @@ export function FormulaResult({ latex, onChange }: { latex: string; onChange: (l
     };
 
     return (
-        <div className="panel grid gap-4 p-4 sm:p-5 lg:grid-cols-2">
+        <div className="space-y-4">
             <label className="space-y-2">
-                <span className="block text-sm font-semibold text-ink">LaTeX</span>
+                <span className="block font-medium text-ink">LaTeX</span>
                 <textarea
                     value={latex}
                     rows={5}
                     spellCheck={false}
                     onChange={(event) => onChange(event.target.value)}
-                    className="field w-full resize-y p-3 font-mono text-sm"
+                    className="field w-full resize-y p-3 font-mono text-[0.9375rem]"
                 />
             </label>
             <div className="space-y-2">
-                <p className="text-sm font-semibold text-ink">Preview</p>
+                <p className="font-medium text-ink">Preview</p>
                 {preview ? (
                     <div
                         className="overflow-x-auto py-2 text-lg text-ink"
                         dangerouslySetInnerHTML={{ __html: preview }}
                     />
                 ) : (
-                    <p role="status" className="text-sm text-gray-600">
+                    <p role="status" className="text-gray-600">
                         Check the LaTeX. This formula can’t be previewed or copied as MathML yet.
                     </p>
                 )}
             </div>
-            <div className="flex flex-wrap items-center gap-2 lg:col-span-2">
-                <Button type="button" className="min-h-11" onClick={() => void copy('LaTeX', latex)}>
+            <div className="flex flex-wrap items-center gap-3">
+                <button type="button" className="btn-primary" onClick={() => void copy('LaTeX', latex)}>
                     Copy LaTeX
-                </Button>
-                <Button
+                </button>
+                <button
                     type="button"
-                    variant="outline"
-                    className="min-h-11"
+                    className="btn-secondary"
                     disabled={!mathml}
                     onClick={() => {
                         if (mathml) void copy('MathML', mathml);
                     }}
                 >
                     Copy MathML
-                </Button>
-                <span role="status" className="text-sm text-gray-600">
+                </button>
+                <span role="status" className="text-gray-600">
                     {copied}
                 </span>
             </div>

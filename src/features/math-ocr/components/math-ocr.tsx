@@ -5,7 +5,6 @@ import ReactCrop, { type PercentCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
-import { Button } from '@/components/ui/button';
 import { formatDownloadSize } from '@/lib/downloads/format';
 import { useDownloads } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
@@ -84,9 +83,7 @@ export function MathOcr() {
 
     return (
         <div className="w-full space-y-5">
-            {picture ? (
-                <AddFiles dropzone={dropzone} label="Choose another picture" />
-            ) : (
+            {!picture && (
                 <StartSheet
                     dropzone={dropzone}
                     title="Drop a formula here"
@@ -99,87 +96,103 @@ export function MathOcr() {
                 />
             )}
 
-            {picture && (
-                <div className="space-y-2">
-                    <p className="text-base font-semibold break-all text-ink">{picture.name}</p>
-                    <p className="text-sm text-gray-600">Drag a box around one formula, as close to it as you can.</p>
-                    <ReactCrop
-                        disabled={busy}
-                        crop={crop}
-                        onChange={(_, percent) => setCrop(percent)}
-                        className="max-w-full"
-                    >
-                        {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL */}
-                        <img
-                            ref={image}
-                            src={picture.url}
-                            alt="The picture to read the formula from"
-                            className="max-h-[70vh] max-w-full bg-white"
-                            onError={() => setError('This picture could not be opened.')}
-                        />
-                    </ReactCrop>
-                </div>
-            )}
+            <div
+                className={
+                    picture
+                        ? 'grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]'
+                        : undefined
+                }
+            >
+                {picture && (
+                    <div className="min-w-0 space-y-3">
+                        <p className="text-gray-700">Drag a box around one formula, as close to it as you can</p>
+                        <ReactCrop
+                            disabled={busy}
+                            crop={crop}
+                            onChange={(_, percent) => setCrop(percent)}
+                            className="max-w-full"
+                        >
+                            {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL */}
+                            <img
+                                ref={image}
+                                src={picture.url}
+                                alt="The picture to read the formula from"
+                                className="max-h-[70vh] max-w-full bg-white"
+                                onError={() => setError('This picture could not be opened.')}
+                            />
+                        </ReactCrop>
+                        <p className="break-all text-gray-600">{picture.name}</p>
+                        <AddFiles dropzone={dropzone} label="Choose another picture" />
+                    </div>
+                )}
 
-            <div className="panel space-y-3 p-4 sm:p-5">
-                <label htmlFor={modelSelect} className="block text-sm font-semibold text-ink">
-                    Model
-                </label>
-                <select
-                    id={modelSelect}
-                    value={model}
-                    disabled={busy}
-                    onChange={(event) => {
-                        const next = MATH_MODEL_IDS.find((id) => id === event.target.value);
-                        if (next) setModel(next);
-                        setError('');
-                    }}
-                    className="field min-h-11 w-full text-sm"
-                >
-                    {MATH_MODEL_IDS.map((id) => {
-                        const size = items[mathDownloadId(id)]?.size;
-                        const label = MATH_MODELS[id].label;
-                        return (
-                            <option key={id} value={id}>
-                                {size ? `${label} (${formatDownloadSize(size)})` : label}
-                            </option>
-                        );
-                    })}
-                </select>
-                <p className="text-sm text-gray-600">{MATH_MODELS[model].hint}.</p>
-                <DownloadRows ids={[mathDownloadId(model)]} compact />
-            </div>
+                <div className="min-w-0 space-y-5">
+                    <div className="space-y-3">
+                        <label htmlFor={modelSelect} className="block font-medium text-ink">
+                            Model
+                        </label>
+                        <select
+                            id={modelSelect}
+                            value={model}
+                            disabled={busy}
+                            onChange={(event) => {
+                                const next = MATH_MODEL_IDS.find((id) => id === event.target.value);
+                                if (next) setModel(next);
+                                setError('');
+                            }}
+                            className="field min-h-11 w-full"
+                        >
+                            {MATH_MODEL_IDS.map((id) => {
+                                const size = items[mathDownloadId(id)]?.size;
+                                const label = MATH_MODELS[id].label;
+                                return (
+                                    <option key={id} value={id}>
+                                        {size ? `${label} (${formatDownloadSize(size)})` : label}
+                                    </option>
+                                );
+                            })}
+                        </select>
+                        <p className="text-gray-600">{MATH_MODELS[model].hint}.</p>
+                        <DownloadRows ids={[mathDownloadId(model)]} compact />
+                    </div>
 
-            {picture && (
-                <div className="flex flex-wrap items-center gap-3">
-                    <Button type="button" className="min-h-11" disabled={!ready || busy} onClick={read}>
-                        Read formula
-                    </Button>
-                    {busy && (
-                        <Button type="button" variant="outline" className="min-h-11" onClick={stop}>
-                            Cancel
-                        </Button>
+                    {picture && (
+                        <div className="flex flex-wrap items-center gap-3">
+                            <button
+                                type="button"
+                                className={result ? 'btn-secondary' : 'btn-primary'}
+                                disabled={!ready || busy}
+                                onClick={read}
+                            >
+                                Read formula
+                            </button>
+                            {busy && (
+                                <button type="button" className="btn-secondary" onClick={stop}>
+                                    Cancel
+                                </button>
+                            )}
+                            <span role="status" className="text-gray-600">
+                                {status}
+                            </span>
+                        </div>
                     )}
-                    <span role="status" className="text-sm text-gray-600">
-                        {status}
-                    </span>
+                    {error && (
+                        <p role="alert" className="font-medium text-error-600">
+                            {error}
+                        </p>
+                    )}
+                    {result && !busy && (
+                        <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                            <p className="text-gray-600">
+                                {result.model !== model || result.crop !== crop || error
+                                    ? `Previous result from ${MATH_MODELS[result.model].label}. Select Read formula to update it.`
+                                    : `Result from ${MATH_MODELS[result.model].label}`}
+                            </p>
+                            <FormulaResult latex={result.latex} onChange={(latex) => setResult({ ...result, latex })} />
+                        </div>
+                    )}
                 </div>
-            )}
-            {error && (
-                <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-                    {error}
-                </p>
-            )}
-            {result && !busy && (
-                <div className="space-y-2">
-                    <p className="text-sm text-gray-600">
-                        {result.model !== model || result.crop !== crop || error
-                            ? `Previous result from ${MATH_MODELS[result.model].label}. Select Read formula to update it.`
-                            : `Result from ${MATH_MODELS[result.model].label}`}
-                    </p>
-                    <FormulaResult latex={result.latex} onChange={(latex) => setResult({ ...result, latex })} />
-                </div>
-            )}
+            </div>
         </div>
     );
 }

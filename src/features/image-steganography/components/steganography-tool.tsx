@@ -5,13 +5,11 @@ import { SteganographyScene } from './steganography-scene';
 import { useCallback } from 'react';
 import { useSteganography } from '../hooks/use-steganography';
 import { useDropzone, type FileRejection } from '@/lib/file-drop';
-import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
-import { Lock, LockOpen, DownloadSimple, Copy, ArrowsCounterClockwise } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, Copy } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
-import { EmptyState } from '@/components/shared';
 import { toast } from 'sonner';
 import Image from 'next/image';
 
@@ -80,173 +78,113 @@ export function SteganographyTool() {
     };
 
     return (
-        <div className="space-y-4">
-            <div className={cn('panel relative flex flex-col overflow-hidden', selectedFile && 'min-h-[600px]')}>
-                <div className="border-b border-gray-100 bg-surface/50 p-4 sticky top-0 z-10">
-                    <Tabs
-                        value={mode}
-                        onValueChange={(v) => {
-                            reset();
-                            setMode(v === 'decode' ? 'decode' : 'encode');
-                        }}
-                        className="w-full max-w-md mx-auto"
-                    >
-                        <TabsList className="grid w-full grid-cols-2">
-                            <TabsTrigger value="encode">
-                                <Lock weight="bold" className="w-4 h-4 mr-2" /> Hide message
-                            </TabsTrigger>
-                            <TabsTrigger value="decode">
-                                <LockOpen weight="bold" className="w-4 h-4 mr-2" /> Reveal message
-                            </TabsTrigger>
-                        </TabsList>
-                    </Tabs>
-                </div>
+        <div className="space-y-6">
+            <Tabs
+                value={mode}
+                onValueChange={(v) => {
+                    reset();
+                    setMode(v === 'decode' ? 'decode' : 'encode');
+                }}
+            >
+                <TabsList>
+                    <TabsTrigger value="encode">Hide message</TabsTrigger>
+                    <TabsTrigger value="decode">Reveal message</TabsTrigger>
+                </TabsList>
+            </Tabs>
 
-                {selectedFile ? (
-                    <div className="p-4 sm:p-8 flex-1 grid lg:grid-cols-2 gap-8">
-                        {/* Left Column: Input */}
-                        <div className="space-y-6 flex flex-col">
-                            <div className="space-y-2">
-                                <p className="text-sm font-semibold text-gray-700">1. Image</p>
-                                <div className="relative aspect-video overflow-hidden rounded-xl border border-gray-200">
-                                    {selectedImageUrl && (
-                                        <Image
-                                            src={selectedImageUrl}
-                                            alt={
-                                                selectedFile ? `Selected image ${selectedFile.name}` : 'Selected image'
-                                            }
-                                            fill
-                                            className="object-contain"
-                                            unoptimized
-                                        />
-                                    )}
-                                </div>
-                                <AddFiles dropzone={dropzone} label="Choose another image" inputId="steg-upload" />
-                            </div>
-
-                            {mode === 'encode' && (
-                                <div className="space-y-2 flex-1 flex flex-col">
-                                    <Label htmlFor="steg-message" className="text-sm font-semibold text-gray-700">
-                                        2. Enter secret message
-                                    </Label>
-                                    <Textarea
-                                        id="steg-message"
-                                        aria-invalid={overCapacity}
-                                        value={message}
-                                        onChange={(e) => setMessage(e.target.value)}
-                                        placeholder="Message to hide"
-                                        className="flex-1 min-h-[150px] resize-none border-gray-200 bg-gray-50/50 focus:ring-primary-500 font-normal p-4 rounded-xl text-base"
-                                    />
-                                    <div
-                                        className={cn(
-                                            'text-right text-xs',
-                                            overCapacity ? 'text-error-600' : 'text-gray-400',
-                                        )}
-                                        aria-live="polite"
-                                    >
-                                        {capacity !== null
-                                            ? `${messageBytes.toLocaleString()} / ${capacity.toLocaleString()} bytes`
-                                            : `${messageBytes.toLocaleString()} bytes`}
-                                        {overCapacity && ' (too long for this image)'}
-                                    </div>
-                                </div>
+            {selectedFile ? (
+                <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-2">
+                    <div className="min-w-0 space-y-4">
+                        <div className="relative aspect-video">
+                            {selectedImageUrl && (
+                                <Image
+                                    src={selectedImageUrl}
+                                    alt={`Selected image ${selectedFile.name}`}
+                                    fill
+                                    className="object-contain"
+                                    unoptimized
+                                />
                             )}
-                            {mode === 'decode' && <EmptyState>Upload the PNG that holds the message</EmptyState>}
-
-                            <Button
-                                size="lg"
-                                onClick={() => handleProcess()}
-                                disabled={
-                                    !selectedFile || (mode === 'encode' && (!message || overCapacity)) || isProcessing
-                                }
-                                className="btn-primary h-12 w-full"
-                            >
-                                {isProcessing
-                                    ? 'Processing...'
-                                    : mode === 'encode'
-                                      ? 'Hide message in image'
-                                      : 'Reveal hidden message'}
-                            </Button>
                         </div>
-
-                        {/* Right Column: Output */}
-                        <div className="bg-gray-50/80 rounded-xl border border-gray-100 p-6 flex flex-col h-full min-h-[400px]">
-                            <div className="flex items-center justify-between mb-4">
-                                <Label className="text-sm font-semibold text-gray-700">Result</Label>
-                                {(outputImageUrl || decodedMessage) && (
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={reset}
-                                        className="text-gray-400 hover:text-error-600 h-8"
-                                    >
-                                        <ArrowsCounterClockwise weight="bold" size={14} className="mr-1.5" /> Start over
-                                    </Button>
-                                )}
-                            </div>
-
-                            <div className="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-xl bg-surface/50 relative overflow-hidden">
-                                {/* Placeholder State */}
-                                {!outputImageUrl && !decodedMessage && <EmptyState>The result appears here</EmptyState>}
-
-                                {/* Encode Result */}
-                                {mode === 'encode' && outputImageUrl && (
-                                    <div className="relative w-full h-full p-4 flex flex-col items-center justify-center space-y-4 animate-in fade-in zoom-in-95 duration-500">
-                                        <div className="relative w-full flex-1 min-h-[200px] rounded-lg overflow-hidden shadow-soft border border-gray-100">
-                                            <Image
-                                                src={outputImageUrl}
-                                                alt="Image with the hidden message"
-                                                fill
-                                                className="object-contain"
-                                                unoptimized
-                                            />
-                                        </div>
-                                        <div className="w-full space-y-2">
-                                            <p className="text-xs text-center text-success-700 font-medium bg-success-50 py-1 rounded-full px-3 inline-block mx-auto w-full">
-                                                Message hidden
-                                            </p>
-                                            <Button onClick={handleDownload} className="w-full" variant="outline">
-                                                <DownloadSimple className="mr-2 h-4 w-4" weight="bold" /> Download image
-                                            </Button>
-                                            <p className="text-xs text-center text-gray-600">
-                                                Keep this PNG: converting, resizing or compressing it destroys the
-                                                message. The message is hidden, not encrypted.
-                                            </p>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* Decode Result */}
-                                {mode === 'decode' && decodedMessage && (
-                                    <div className="w-full h-full p-6 flex flex-col animate-in fade-in zoom-in-95 duration-500">
-                                        <div className="flex-1 bg-surface rounded-xl border border-gray-200 p-6 shadow-inner overflow-auto relative group">
-                                            <p className="font-mono text-sm text-ink whitespace-pre-wrap leading-relaxed">
-                                                {decodedMessage}
-                                            </p>
-                                            <Button
-                                                size="icon"
-                                                variant="ghost"
-                                                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity bg-surface/80"
-                                                onClick={handleCopy}
-                                                aria-label="Copy message"
-                                            >
-                                                <Copy weight="bold" size={16} />
-                                            </Button>
-                                        </div>
-                                        <div className="mt-4 text-center">
-                                            <p className="text-xs text-success-700 font-medium bg-success-50 py-1.5 rounded-full px-4 inline-block">
-                                                <LockOpen weight="bold" className="w-3 h-3 inline mr-1" /> Secret
-                                                message revealed
-                                            </p>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
+                        <AddFiles dropzone={dropzone} label="Choose another image" inputId="steg-upload" />
                     </div>
-                ) : null}
-            </div>
-            {!selectedFile && (
+
+                    <div className="min-w-0 space-y-5">
+                        {mode === 'encode' && (
+                            <div className="space-y-2">
+                                <Label htmlFor="steg-message" className="text-lg font-semibold text-ink">
+                                    Secret message
+                                </Label>
+                                <Textarea
+                                    id="steg-message"
+                                    aria-invalid={overCapacity}
+                                    value={message}
+                                    onChange={(e) => setMessage(e.target.value)}
+                                    placeholder="Message to hide"
+                                    className="min-h-40 text-base"
+                                />
+                                <p className={cn(overCapacity ? 'text-error-600' : 'text-gray-600')} aria-live="polite">
+                                    {capacity !== null
+                                        ? `${messageBytes.toLocaleString()} / ${capacity.toLocaleString()} bytes`
+                                        : `${messageBytes.toLocaleString()} bytes`}
+                                    {overCapacity && ' (too long for this image)'}
+                                </p>
+                            </div>
+                        )}
+
+                        <button
+                            type="button"
+                            className={outputImageUrl || decodedMessage ? 'btn-secondary' : 'btn-primary'}
+                            onClick={() => handleProcess()}
+                            disabled={(mode === 'encode' && (!message || overCapacity)) || isProcessing}
+                        >
+                            {isProcessing
+                                ? 'Processing…'
+                                : mode === 'encode'
+                                  ? 'Hide message in image'
+                                  : 'Reveal hidden message'}
+                        </button>
+
+                        {mode === 'encode' && outputImageUrl && (
+                            <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                                <p role="status" className="text-xl font-semibold text-ink">
+                                    Message hidden
+                                </p>
+                                <div className="relative aspect-video">
+                                    <Image
+                                        src={outputImageUrl}
+                                        alt="Image with the hidden message"
+                                        fill
+                                        className="object-contain"
+                                        unoptimized
+                                    />
+                                </div>
+                                <button type="button" className="btn-primary" onClick={handleDownload}>
+                                    <DownloadSimple className="size-4" weight="bold" /> Download image
+                                </button>
+                                <p className="text-gray-600">
+                                    Keep this PNG: converting, resizing or compressing it destroys the message. The
+                                    message is hidden, not encrypted
+                                </p>
+                            </div>
+                        )}
+
+                        {mode === 'decode' && decodedMessage && (
+                            <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                                <h2 role="status" className="text-xl font-semibold text-ink">
+                                    Hidden message
+                                </h2>
+                                <p className="max-h-80 overflow-auto font-mono break-words whitespace-pre-wrap text-ink">
+                                    {decodedMessage}
+                                </p>
+                                <button type="button" className="btn-primary" onClick={handleCopy}>
+                                    <Copy className="size-4" weight="bold" /> Copy message
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            ) : (
                 <StartSheet
                     dropzone={dropzone}
                     title={mode === 'encode' ? 'Drop an image to hide a message in' : 'Drop the image with the message'}

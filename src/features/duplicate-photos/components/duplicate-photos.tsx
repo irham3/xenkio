@@ -103,15 +103,16 @@ export function DuplicatePhotos() {
         }
     };
 
-    const fromFiles = (files: File[]) =>
-        void start(
-            files
-                .filter((file) => isPhoto(file.name))
-                .map((file) => ({
-                    file,
-                    path: (file as File & { path?: string }).path?.replace(/^\.?\//, '') ?? file.name,
-                })),
-        );
+    const toEntries = (files: File[]) =>
+        files
+            .filter((file) => isPhoto(file.name))
+            .map((file) => ({
+                file,
+                path: (file as File & { path?: string }).path?.replace(/^\.?\//, '') ?? file.name,
+            }));
+    const fromFiles = (files: File[]) => void start(toEntries(files));
+    /** A Drive import brings one file, which would be nothing to compare on its own. */
+    const addPhotos = (files: File[]) => void start([...(library?.entries ?? []), ...toEntries(files)]);
 
     const dropzone = useDropzone({ onDrop: fromFiles });
 
@@ -153,7 +154,13 @@ export function DuplicatePhotos() {
         <div className="w-full space-y-5">
             {library ? (
                 <div className="flex flex-wrap items-center gap-3">
-                    <AddFiles dropzone={dropzone} label="Choose other photos" inputId="photo-files" />
+                    <AddFiles
+                        dropzone={dropzone}
+                        label="Choose other photos"
+                        inputId="photo-files"
+                        // A Drive file is not in an opened folder, so it is only offered beside picked photos.
+                        drive={library.root ? undefined : { onFiles: addPhotos }}
+                    />
                     {canOpenFolder && (
                         <button type="button" className="btn-secondary" onClick={() => void chooseFolder()}>
                             <FolderOpen className="size-4" weight="bold" aria-hidden="true" />
@@ -181,44 +188,44 @@ export function DuplicatePhotos() {
             )}
 
             {progress && (
-                <div className="panel space-y-2 p-4">
-                    <p role="status" className="text-sm text-ink">
+                <div className="space-y-2">
+                    <p role="status" className="text-[0.9375rem] text-ink">
                         Reading {progress.done.toLocaleString('en-US')} of {count(progress.total, 'photo')}
                     </p>
-                    <progress className="w-full" value={progress.done} max={progress.total} />
-                    <button type="button" className="btn-secondary text-sm" onClick={() => cancel.current()}>
+                    <progress className="w-full accent-primary" value={progress.done} max={progress.total} />
+                    <button type="button" className="btn-secondary" onClick={() => cancel.current()}>
                         Cancel
                     </button>
                 </div>
             )}
             {error && (
-                <p role="alert" className="panel p-4 text-sm font-medium text-error-600">
+                <p role="alert" className="font-medium text-error-600">
                     {error}
                 </p>
             )}
             {notice && (
-                <p role="status" className="panel p-4 text-sm text-ink">
+                <p role="status" className="text-ink">
                     {notice}
                 </p>
             )}
 
             {library && (
                 <>
-                    <div className="panel space-y-4 p-5">
-                        <p className="text-sm text-ink">
+                    <div className="space-y-4">
+                        <p className="text-xl font-semibold text-pretty text-ink">
                             {count(library.photos.length, 'photo')} read in {library.seconds.toFixed(1)} s ·{' '}
                             <strong>{count(groups.length, 'group')}</strong> of look-alikes · {removed.size} marked to
                             remove ({size(removedBytes)})
                             {library.failed.length > 0 && ` · ${count(library.failed.length, 'file')} unreadable`}
                         </p>
-                        <label className="block max-w-md space-y-1 text-sm font-semibold text-ink">
+                        <label className="block max-w-md space-y-1 font-medium text-ink">
                             <span className="flex justify-between">
                                 How alike
                                 <span className="font-normal text-gray-600">{threshold}%</span>
                             </span>
                             <input
                                 type="range"
-                                className="w-full"
+                                className="w-full accent-primary"
                                 min={70}
                                 max={100}
                                 value={threshold}
@@ -229,13 +236,13 @@ export function DuplicatePhotos() {
                             />
                         </label>
                         <div className="flex flex-wrap gap-3">
-                            <button type="button" className="btn-secondary text-sm" onClick={exportList}>
+                            <button type="button" className="btn-primary" onClick={exportList}>
                                 <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
                                 Export list (CSV)
                             </button>
                             <button
                                 type="button"
-                                className="btn-secondary text-sm"
+                                className="btn-secondary"
                                 disabled={keeperBytes > MAX_ZIP_BYTES}
                                 onClick={() => void exportKeepers()}
                             >
@@ -243,33 +250,25 @@ export function DuplicatePhotos() {
                                 ZIP of kept photos ({size(keeperBytes)})
                             </button>
                             {library.root && removed.size > 0 && !confirming && (
-                                <button
-                                    type="button"
-                                    className="btn-secondary text-sm"
-                                    onClick={() => setConfirming(true)}
-                                >
+                                <button type="button" className="btn-secondary" onClick={() => setConfirming(true)}>
                                     <Trash className="size-4" weight="bold" aria-hidden="true" />
                                     Delete marked files…
                                 </button>
                             )}
                         </div>
                         {confirming && (
-                            <div
-                                role="alertdialog"
-                                aria-label="Confirm deletion"
-                                className="border-error-600 rounded-lg border p-4"
-                            >
-                                <p className="text-sm text-ink">
+                            <div role="alertdialog" aria-label="Confirm deletion" className="panel space-y-3 p-4">
+                                <p className="text-ink">
                                     Delete {count(removed.size, 'file')} ({size(removedBytes)}) from “
                                     {library.root?.name}”? They do not go to the trash and cannot be brought back.
                                 </p>
                                 <div className="mt-3 flex gap-3">
-                                    <button type="button" className="btn-primary text-sm" onClick={() => void remove()}>
+                                    <button type="button" className="btn-primary" onClick={() => void remove()}>
                                         Delete for good
                                     </button>
                                     <button
                                         type="button"
-                                        className="btn-secondary text-sm"
+                                        className="btn-secondary"
                                         onClick={() => setConfirming(false)}
                                     >
                                         Cancel
@@ -278,14 +277,19 @@ export function DuplicatePhotos() {
                             </div>
                         )}
                         {!library.root && (
-                            <p className="text-xs text-gray-600">
+                            <p className="text-[0.9375rem] text-gray-600">
                                 Files are not touched. {canOpenFolder && 'To delete from disk, use “Open a folder”.'}
                             </p>
                         )}
                     </div>
 
                     {groups.slice(0, shown).map((group, g) => (
-                        <section key={group[0].id} className="panel p-4" aria-label={`Group ${g + 1}`}>
+                        <section
+                            key={group[0].id}
+                            className="space-y-3 border-t border-dashed border-gray-300 pt-5"
+                            aria-label={`Group ${g + 1}`}
+                        >
+                            <h2 className="text-lg font-semibold text-ink">Group {g + 1}</h2>
                             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                                 {group.map((p) => {
                                     const goes = removed.has(p.id);
@@ -293,20 +297,21 @@ export function DuplicatePhotos() {
                                         <li key={p.id} className="space-y-1.5">
                                             <div
                                                 className={cn(
-                                                    'aspect-square overflow-hidden rounded-lg border-2',
+                                                    'aspect-square overflow-hidden border-4',
                                                     goes ? 'border-error-600 opacity-60' : 'border-primary',
                                                 )}
                                             >
                                                 <Thumb file={library.entries[p.id].file} alt={p.path} />
                                             </div>
-                                            <p className="truncate text-xs text-ink" title={p.path}>
+                                            <p className="truncate text-[0.9375rem] text-ink" title={p.path}>
                                                 {p.name}
                                             </p>
-                                            <p className="text-xs text-gray-600">
+                                            <p className="text-[0.9375rem] text-gray-600">
                                                 {p.width} × {p.height} · {size(p.bytes)}
                                             </p>
-                                            <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+                                            <label className="flex min-h-11 items-center gap-2 text-[0.9375rem] text-ink">
                                                 <input
+                                                    className="size-[1.125rem] accent-primary"
                                                     type="checkbox"
                                                     checked={!goes}
                                                     onChange={(event) => {
@@ -326,13 +331,11 @@ export function DuplicatePhotos() {
                         </section>
                     ))}
                     {groups.length > shown && (
-                        <button type="button" className="btn-secondary w-full" onClick={() => setShown(shown + PAGE)}>
+                        <button type="button" className="btn-secondary" onClick={() => setShown(shown + PAGE)}>
                             Show more groups ({groups.length - shown} left)
                         </button>
                     )}
-                    {groups.length === 0 && (
-                        <p className="panel p-4 text-sm text-gray-600">No look-alikes at this level.</p>
-                    )}
+                    {groups.length === 0 && <p className="text-lg text-gray-700">No look-alikes at this level</p>}
                 </>
             )}
         </div>

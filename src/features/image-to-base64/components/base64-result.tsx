@@ -1,25 +1,21 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { ImageToBase64Result } from '../types';
-import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Copy, Check, DownloadSimple, Trash } from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils';
+import { Copy, Check, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { buildSnippets, formatBytes, SNIPPET_TYPES, type SnippetType } from '../lib/base64-utils';
 import Image from 'next/image';
 import { toast } from 'sonner';
-
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const PREVIEW_CHARS = 4000;
 
 interface Base64ResultProps {
     result: ImageToBase64Result;
-    onClear: () => void;
+    another: ReactNode;
 }
 
-export function Base64Result({ result, onClear }: Base64ResultProps) {
+export function Base64Result({ result, another }: Base64ResultProps) {
     const [copied, setCopied] = useState<SnippetType | null>(null);
 
     const handleCopy = async (type: SnippetType) => {
@@ -63,158 +59,79 @@ export function Base64Result({ result, onClear }: Base64ResultProps) {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
 
+    const facts = [
+        ['File name', result.fileName],
+        ['Format', result.mimeType.split('/')[1]],
+        ['Size', formatBytes(result.fileSize)],
+        ...(result.dimensions ? [['Dimensions', `${result.dimensions.width} × ${result.dimensions.height} px`]] : []),
+    ];
+
     return (
-        <TooltipProvider>
-            <div className="w-full space-y-6">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    {/* Left Column: Preview and Info */}
-                    <div className="lg:col-span-5 lg:sticky lg:top-24 h-fit space-y-6">
-                        <div className="panel overflow-hidden p-6 space-y-6">
-                            <div className="flex items-center justify-between">
-                                <h2 className="text-sm font-semibold text-ink flex items-center gap-2">Preview</h2>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={onClear}
-                                    aria-label="Clear image"
-                                    className="h-11 text-gray-600 hover:text-error-600 hover:bg-error-50 cursor-pointer"
-                                >
-                                    <Trash weight="bold" className="w-3.5 h-3.5 mr-1.5" />
-                                    Clear
-                                </Button>
-                            </div>
-
-                            <div className="aspect-square relative rounded-2xl bg-gray-50 border border-gray-200 flex items-center justify-center overflow-hidden">
-                                <Image
-                                    src={result.previewUrl}
-                                    alt={`Preview of ${result.fileName}`}
-                                    fill
-                                    unoptimized
-                                    className="object-contain p-4"
-                                />
-                            </div>
-
-                            <div className="space-y-4">
-                                <div className="flex items-center justify-between text-xs border-b border-gray-200 pb-3">
-                                    <span className="text-gray-600">File name</span>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <span className="font-semibold text-ink truncate max-w-[150px] cursor-help">
-                                                {result.fileName}
-                                            </span>
-                                        </TooltipTrigger>
-                                        <TooltipContent side="top">
-                                            <p className="max-w-xs break-all">{result.fileName}</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                </div>
-                                <div className="flex items-center justify-between text-xs border-b border-gray-200 pb-3">
-                                    <span className="text-gray-600">Format</span>
-                                    <span className="font-semibold text-ink">{result.mimeType.split('/')[1]}</span>
-                                </div>
-                                <div className="flex items-center justify-between text-xs border-b border-gray-200 pb-3">
-                                    <span className="text-gray-600">Size</span>
-                                    <span className="font-semibold text-ink tabular-nums">
-                                        {formatBytes(result.fileSize)}
-                                    </span>
-                                </div>
-                                {result.dimensions && (
-                                    <div className="flex items-center justify-between text-xs border-b border-gray-200 pb-3">
-                                        <span className="text-gray-600">Dimensions</span>
-                                        <span className="font-semibold text-ink tabular-nums">
-                                            {result.dimensions.width} × {result.dimensions.height} px
-                                        </span>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Right Column: Base64 Outputs */}
-                    <div className="lg:col-span-7 space-y-6">
-                        <div className="panel overflow-hidden flex flex-col h-full">
-                            <div className="p-6 border-b border-gray-200">
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                    <h2 className="text-sm font-semibold text-ink flex items-center gap-2">
-                                        Encoded output
-                                    </h2>
-                                    <span className="text-xs font-mono text-gray-700 bg-washi-deep px-2.5 py-1 rounded-md w-fit">
-                                        {result.base64.size.toLocaleString()} characters
-                                    </span>
-                                </div>
-                                {result.base64.size > PREVIEW_CHARS && (
-                                    <p className="mt-3 text-xs text-gray-600">
-                                        The box shows the first {PREVIEW_CHARS.toLocaleString()} characters. Copy and
-                                        Download use the full text.
-                                    </p>
-                                )}
-                            </div>
-
-                            <div className="flex-1 p-4 sm:p-6">
-                                <Tabs defaultValue="data-url" className="w-full h-full flex flex-col">
-                                    <TabsList className="grid w-full grid-cols-4 mb-6">
-                                        <TabsTrigger
-                                            value="data-url"
-                                            className="cursor-pointer px-1 text-xs sm:text-sm"
-                                        >
-                                            Data URL
-                                        </TabsTrigger>
-                                        <TabsTrigger value="raw" className="cursor-pointer px-1 text-xs sm:text-sm">
-                                            Raw string
-                                        </TabsTrigger>
-                                        <TabsTrigger value="html" className="cursor-pointer px-1 text-xs sm:text-sm">
-                                            HTML img
-                                        </TabsTrigger>
-                                        <TabsTrigger value="css" className="cursor-pointer px-1 text-xs sm:text-sm">
-                                            CSS bg
-                                        </TabsTrigger>
-                                    </TabsList>
-
-                                    {SNIPPET_TYPES.map((type) => (
-                                        <TabsContent key={type} value={type} className="flex-1 mt-0">
-                                            <div className="relative group h-full min-h-[300px]">
-                                                <div className="absolute top-3 right-3 z-10 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
-                                                    <Button
-                                                        size="sm"
-                                                        variant="secondary"
-                                                        onClick={() => handleDownload(type)}
-                                                        className="mr-2 border border-gray-200 bg-surface hover:bg-washi-deep text-ink cursor-pointer"
-                                                    >
-                                                        <DownloadSimple weight="bold" className="w-4 h-4 mr-2" />
-                                                        Download
-                                                    </Button>
-                                                    <Button
-                                                        size="sm"
-                                                        variant="secondary"
-                                                        onClick={() => handleCopy(type)}
-                                                        className={cn(
-                                                            'border border-gray-200 cursor-pointer',
-                                                            copied === type
-                                                                ? 'bg-affirm text-white border-success-600 hover:bg-affirm hover:text-white'
-                                                                : 'bg-surface hover:bg-washi-deep text-ink',
-                                                        )}
-                                                    >
-                                                        {copied === type ? (
-                                                            <Check weight="bold" className="w-4 h-4 mr-2" />
-                                                        ) : (
-                                                            <Copy weight="bold" className="w-4 h-4 mr-2" />
-                                                        )}
-                                                        {copied === type ? 'Copied' : 'Copy snippet'}
-                                                    </Button>
-                                                </div>
-
-                                                <div className="w-full min-h-75 max-h-120 p-5 pt-16 rounded-2xl theme-fixed bg-ink font-mono text-xs leading-relaxed text-gray-200 overflow-auto scrollbar-themed break-all">
-                                                    {previews[type] ?? ''}
-                                                </div>
-                                            </div>
-                                        </TabsContent>
-                                    ))}
-                                </Tabs>
-                            </div>
-                        </div>
-                    </div>
+        <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[19rem_minmax(0,1fr)]">
+            <div className="min-w-0 space-y-4">
+                <div className="relative aspect-square">
+                    <Image
+                        src={result.previewUrl}
+                        alt={`Preview of ${result.fileName}`}
+                        fill
+                        unoptimized
+                        className="object-contain"
+                    />
                 </div>
+                <dl className="divide-y divide-dashed divide-gray-300">
+                    {facts.map(([term, value]) => (
+                        <div key={term} className="flex justify-between gap-4 py-2">
+                            <dt className="text-gray-600">{term}</dt>
+                            <dd className="min-w-0 text-right font-medium text-ink [overflow-wrap:anywhere]">
+                                {value}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+                {another}
             </div>
-        </TooltipProvider>
+
+            <div className="min-w-0 space-y-4">
+                <h2 className="text-xl font-semibold text-ink">
+                    {formatBytes(result.fileSize)} became {result.base64.size.toLocaleString()} characters
+                </h2>
+                {result.base64.size > PREVIEW_CHARS && (
+                    <p className="text-gray-600">
+                        The box shows the first {PREVIEW_CHARS.toLocaleString()} characters. Copy and Download use the
+                        full text
+                    </p>
+                )}
+                <Tabs defaultValue="data-url">
+                    <TabsList>
+                        <TabsTrigger value="data-url">Data URL</TabsTrigger>
+                        <TabsTrigger value="raw">Raw string</TabsTrigger>
+                        <TabsTrigger value="html">HTML img</TabsTrigger>
+                        <TabsTrigger value="css">CSS bg</TabsTrigger>
+                    </TabsList>
+
+                    {SNIPPET_TYPES.map((type) => (
+                        <TabsContent key={type} value={type} className="space-y-4">
+                            <div className="theme-fixed max-h-120 min-h-60 overflow-auto rounded-lg bg-ink p-4 font-mono text-[0.9375rem] leading-relaxed break-all text-gray-200 scrollbar-themed">
+                                {previews[type] ?? ''}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                                <button type="button" className="btn-primary" onClick={() => handleCopy(type)}>
+                                    {copied === type ? (
+                                        <Check weight="bold" className="size-4" />
+                                    ) : (
+                                        <Copy weight="bold" className="size-4" />
+                                    )}
+                                    {copied === type ? 'Copied' : 'Copy snippet'}
+                                </button>
+                                <button type="button" className="btn-secondary" onClick={() => handleDownload(type)}>
+                                    <DownloadSimple weight="bold" className="size-4" />
+                                    Download
+                                </button>
+                            </div>
+                        </TabsContent>
+                    ))}
+                </Tabs>
+            </div>
+        </div>
     );
 }

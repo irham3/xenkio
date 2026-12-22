@@ -1,12 +1,10 @@
 'use client';
 
-import { FileImage, Plus } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
-import { DriveLinkImport } from '@/components/shared';
-import { cn } from '@/lib/utils';
+import { StartSheet } from '@/components/tools/start-sheet';
 import { useDropzone } from '@/lib/file-drop';
 import { toast } from 'sonner';
 import { SUPPORTED_IMAGE_TYPES } from '../constants';
+import { ImageToBase64Scene } from './image-to-base64-scene';
 
 interface ImageUploaderProps {
     onUpload: (file: File) => void;
@@ -14,7 +12,7 @@ interface ImageUploaderProps {
 }
 
 export function ImageUploader({ onUpload, isProcessing }: ImageUploaderProps) {
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (acceptedFiles, rejectedFiles) => {
             if (acceptedFiles.length > 0) {
                 onUpload(acceptedFiles[0]);
@@ -28,27 +26,15 @@ export function ImageUploader({ onUpload, isProcessing }: ImageUploaderProps) {
     });
 
     return (
-        <div className="w-full max-w-3xl mx-auto">
-            <div
-                {...getRootProps()}
-                className={cn('dropzone cursor-pointer p-8 sm:p-12', isDragActive && 'border-primary bg-primary-50')}
-            >
-                <input {...getInputProps()} aria-label="Upload image" />
-                <div className="flex flex-col items-center justify-center gap-4 text-center">
-                    <FileImage weight="bold" className="h-8 w-8 text-brand" />
-                    <div className="space-y-2">
-                        <p className="text-xl font-semibold text-ink">
-                            {isDragActive ? 'Drop your image here' : 'Select an image'}
-                        </p>
-                        <p className="text-sm text-gray-600">PNG, JPG, WebP, GIF, SVG, BMP or ICO</p>
-                    </div>
-                    <Button size="lg" className="cursor-pointer" type="button" disabled={isProcessing}>
-                        <Plus className="w-4 h-4 mr-2" weight="bold" />
-                        {isProcessing ? 'Processing...' : 'Choose image'}
-                    </Button>
-                </div>
-            </div>
-            <DriveLinkImport onFile={onUpload} disabled={isProcessing} />
-        </div>
+        <StartSheet
+            dropzone={dropzone}
+            title={isProcessing ? 'Reading the image' : 'Drop an image here'}
+            hint="PNG, JPG, WebP, GIF, SVG, BMP or ICO"
+            action="Choose an image"
+            scene={<ImageToBase64Scene />}
+            onFiles={([file]) => onUpload(file)}
+            sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+            disabled={isProcessing}
+        />
     );
 }

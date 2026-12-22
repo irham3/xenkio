@@ -1,10 +1,12 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { useWindowDrop } from '@/hooks/use-window-drop';
+import { useDropzone } from '@/lib/file-drop';
+import { ExifViewerScene } from './exif-viewer-scene';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import {
-    UploadSimple,
-    X,
     Camera,
     MapPin,
     CalendarBlank,
@@ -19,8 +21,7 @@ import {
 } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { DriveLinkImport, EmptyState } from '@/components/shared';
+import { EmptyState } from '@/components/shared';
 import {
     buildSections,
     formatFileSize,
@@ -77,10 +78,8 @@ function Preview({ url, alt }: { url: string; alt: string }) {
 export function ExifViewer() {
     const [photo, setPhoto] = useState<Photo | null>(null);
     const [error, setError] = useState<string | null>(null);
-    const [isDragOver, setIsDragOver] = useState(false);
     const [copied, setCopied] = useState(false);
     const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set(['other']));
-    const fileInputRef = useRef<HTMLInputElement>(null);
     const latestFile = useRef<File | null>(null);
 
     const url = photo?.url;
@@ -117,18 +116,17 @@ export function ExifViewer() {
         setError(failure);
     }, []);
 
-    const handleDrop = (e: React.DragEvent) => {
-        e.preventDefault();
-        setIsDragOver(false);
-        const file = e.dataTransfer.files[0];
-        if (file) void processFile(file);
+    const openFirst = (files: File[]) => {
+        if (files[0]) void processFile(files[0]);
     };
-
-    const handleClear = () => {
-        latestFile.current = null;
-        setPhoto(null);
-        setError(null);
-    };
+    const dragging = useWindowDrop(openFirst, photo !== null);
+    const dropzone = useDropzone({
+        // Rejected files are passed on too, so a wrong file gets the same message as a dropped one.
+        onDrop: (files, rejected) => openFirst([...files, ...rejected.map(({ file }) => file)]),
+        accept: { 'image/*': ['.heic', '.heif', '.avif', '.tif', '.tiff'] },
+        multiple: false,
+        noDrag: photo !== null,
+    });
 
     const handleCopy = async () => {
         if (!photo?.exif) return;
@@ -166,50 +164,16 @@ export function ExifViewer() {
     const coordinates = photo?.exif ? getCoordinates(photo.exif) : null;
 
     return (
-        <div
-            className="w-full space-y-6"
-            onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragOver(true);
-            }}
-            onDragLeave={(e) => {
-                if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)))
-                    setIsDragOver(false);
-            }}
-            onDrop={handleDrop}
-        >
-            <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*,.heic,.heif,.avif,.tif,.tiff"
-                onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) void processFile(file);
-                    e.target.value = '';
-                }}
-                className="hidden"
-            />
-
+        <div className="w-full space-y-6">
             {!photo ? (
-                <div className="mx-auto w-full max-w-3xl space-y-4">
-                    <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className={cn(
-                            'dropzone flex w-full cursor-pointer flex-col items-center gap-4 p-8 text-center sm:p-16',
-                            isDragOver && 'border-primary bg-primary-50',
-                        )}
-                    >
-                        <UploadSimple weight="bold" className="h-8 w-8 text-brand" aria-hidden />
-                        <span className="space-y-1.5">
-                            <span className="block text-xl font-semibold text-ink">
-                                {isDragOver ? 'Drop image here' : 'Click to choose or drag and drop'}
-                            </span>
-                            <span className="block text-sm text-gray-600">JPEG, TIFF, HEIC, AVIF and PNG</span>
-                        </span>
-                    </button>
-                    <DriveLinkImport onFile={(file) => void processFile(file)} />
-                </div>
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a photo here"
+                    hint="JPEG, TIFF, HEIC, AVIF and PNG. See what the file says about itself"
+                    action="Choose a photo"
+                    scene={<ExifViewerScene />}
+                    onFiles={openFirst}
+                />
             ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
                     <div className="space-y-4 lg:sticky lg:top-24 lg:col-span-2 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
@@ -228,11 +192,9 @@ export function ExifViewer() {
                             </div>
                         </div>
 
+                        <AddFiles dropzone={{ ...dropzone, isDragActive: dragging }} label="Choose another photo" />
+
                         <div className="flex flex-wrap gap-2">
-                            <Button variant="outline" size="sm" onClick={handleClear} className="flex-1 gap-2">
-                                <X weight="bold" className="w-4 h-4" aria-hidden />
-                                Clear
-                            </Button>
                             <Button
                                 variant="outline"
                                 size="sm"

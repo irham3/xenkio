@@ -1,12 +1,13 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { ImageToTextScene } from './image-to-text-scene';
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import { UploadSimple, Copy, Check, DownloadSimple } from '@phosphor-icons/react';
+import { Copy, Check, DownloadSimple } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { DriveLinkImport, EmptyState } from '@/components/shared';
 import { BatchList } from '@/components/tools/batch-list';
 import { Label } from '@/components/ui/label';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr';
@@ -14,7 +15,6 @@ import { DownloadRows } from '@/components/tools/download-rows';
 import { downloadAll } from '@/lib/batch-download';
 import { ocrDownloadId } from '@/lib/downloads';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { useImageToText, type OcrText } from '../hooks/use-image-to-text';
 
 const textName = (file: File) => `${file.name.replace(/\.[^/.]+$/, '')}.txt`;
@@ -63,7 +63,7 @@ export function ImageToText() {
     useLeaveGuard(isBusy, cancelAll);
 
     const onDrop = useCallback((accepted: File[]) => add(accepted), [add]);
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         multiple: true,
         accept: { 'image/*': [] },
@@ -79,48 +79,53 @@ export function ImageToText() {
             'image-text.zip',
         );
 
+    const languagePicker = (
+        <div className="space-y-2">
+            <Label htmlFor="ocr-language" className="text-sm font-semibold text-ink">
+                Language in the image
+            </Label>
+            <select
+                id="ocr-language"
+                value={language}
+                onChange={(event) => setLanguage(event.target.value)}
+                className="h-10 w-full rounded-lg border border-gray-200 bg-surface px-3 text-sm text-ink"
+            >
+                {OCR_LANGUAGES.map(({ value, label }) => (
+                    <option key={value} value={value}>
+                        {label}
+                    </option>
+                ))}
+            </select>
+            <DownloadRows ids={[ocrDownloadId(language)]} compact />
+            <p className="text-[11px] text-gray-600">
+                Each language is a separate download. Images added before it is saved are read afterwards
+            </p>
+        </div>
+    );
+
+    if (items.length === 0) {
+        return (
+            <div className="space-y-6">
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop photos or screenshots here"
+                    hint="Any picture with text in it. It is read on this device"
+                    action="Choose images"
+                    inputLabel="Choose images to read"
+                    scene={<ImageToTextScene />}
+                    onFiles={add}
+                />
+                <div className="max-w-md">{languagePicker}</div>
+            </div>
+        );
+    }
+
     return (
         <div className="panel overflow-hidden">
             <div className="grid gap-0 lg:grid-cols-5">
                 <div className="space-y-5 border-b border-gray-100 bg-surface p-5 lg:col-span-2 lg:border-b-0 lg:border-r lg:p-6">
-                    <div className="space-y-2">
-                        <h2 className="text-sm font-semibold text-ink">Images</h2>
-                        <div
-                            {...getRootProps({ 'aria-label': 'Choose images to read' })}
-                            className={cn(
-                                'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 p-6 text-center',
-                                isDragActive && 'border-primary bg-primary-100',
-                            )}
-                        >
-                            <input {...getInputProps()} />
-                            <UploadSimple weight="bold" className="h-8 w-8 text-brand" aria-hidden />
-                            <p className="text-sm font-medium text-gray-700">
-                                {isDragActive ? 'Drop images here' : 'Drop photos or screenshots here'}
-                            </p>
-                        </div>
-                        <DriveLinkImport onFile={(file) => add([file])} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="ocr-language" className="text-sm font-semibold text-ink">
-                            Language in the image
-                        </Label>
-                        <select
-                            id="ocr-language"
-                            value={language}
-                            onChange={(event) => setLanguage(event.target.value)}
-                            className="h-10 w-full rounded-lg border border-gray-200 bg-surface px-3 text-sm text-ink"
-                        >
-                            {OCR_LANGUAGES.map(({ value, label }) => (
-                                <option key={value} value={value}>
-                                    {label}
-                                </option>
-                            ))}
-                        </select>
-                        <DownloadRows ids={[ocrDownloadId(language)]} compact />
-                        <p className="text-[11px] text-gray-600">
-                            Each language is a separate download. Images added before it is saved are read afterwards
-                        </p>
-                    </div>
+                    <AddFiles dropzone={dropzone} label="Add more images" />
+                    {languagePicker}
                 </div>
                 <div className="flex min-h-[360px] flex-col bg-gray-50/50 p-5 lg:col-span-3 lg:p-6">
                     <h2 className="text-sm font-semibold text-ink">Text found</h2>
@@ -131,20 +136,16 @@ export function ImageToText() {
                         </Link>
                         .
                     </p>
-                    {items.length === 0 ? (
-                        <EmptyState>Choose images to read their text</EmptyState>
-                    ) : (
-                        <BatchList
-                            items={items}
-                            renderDone={(item) => item.result && <TextResult file={item.file} result={item.result} />}
-                            onRemove={remove}
-                            onRetry={retry}
-                            onCancel={cancelOne}
-                            onClear={clear}
-                            onDownloadAll={() => void downloadEvery()}
-                            downloadAllLabel="Download all (ZIP)"
-                        />
-                    )}
+                    <BatchList
+                        items={items}
+                        renderDone={(item) => item.result && <TextResult file={item.file} result={item.result} />}
+                        onRemove={remove}
+                        onRetry={retry}
+                        onCancel={cancelOne}
+                        onClear={clear}
+                        onDownloadAll={() => void downloadEvery()}
+                        downloadAllLabel="Download all (ZIP)"
+                    />
                 </div>
             </div>
         </div>

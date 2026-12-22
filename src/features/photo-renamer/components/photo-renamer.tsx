@@ -2,14 +2,14 @@
 
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { DownloadSimple, FolderSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { DownloadSimple, FolderSimple } from '@phosphor-icons/react/dist/ssr';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { canSaveToDisk } from '@/features/file-encryptor/lib/destination';
 import { useDropzone } from '@/lib/file-drop';
-import { cn } from '@/lib/utils';
 import { readPhoto } from '../lib/read';
 import { DEFAULT_PATTERN, planNames, TOKENS, type Fallback, type Photo } from '../lib/rename';
 import { download, saveToDisk, type Renamed } from '../lib/save';
+import { PhotoRenamerScene } from './photo-renamer-scene';
 
 const FALLBACKS: { value: Fallback; label: string }[] = [
     { value: 'file-date', label: 'Use the file date' },
@@ -40,7 +40,7 @@ export function PhotoRenamer() {
         setReading(false);
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files: File[], rejected) => {
             if (rejected.length > 0) {
                 toast.error(`Not a supported photo type: ${rejected.map(({ file }) => file.name).join(', ')}`);
@@ -88,28 +88,24 @@ export function PhotoRenamer() {
 
     return (
         <div className="w-full space-y-5">
-            <div
-                {...getRootProps()}
-                className={cn(
-                    'dropzone cursor-pointer text-center',
-                    photos.length > 0 ? 'p-6' : 'p-8 sm:p-16',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} aria-label="Choose photos" />
-                {photos.length === 0 && <UploadSimple className="mx-auto mb-3 size-8 text-brand" weight="bold" />}
-                <p className="text-base font-semibold text-gray-700">
-                    {reading
-                        ? 'Reading dates…'
-                        : photos.length > 0
-                          ? 'Add more photos'
-                          : 'Drop photos or click to choose'}
-                </p>
-                <p className="text-sm text-gray-600">
-                    JPG, HEIC, PNG, TIFF, WebP and most raw files. Nothing is uploaded.
-                </p>
-                <DriveLinkImport onFile={(file) => void add([file])} />
-            </div>
+            {photos.length === 0 ? (
+                <StartSheet
+                    dropzone={dropzone}
+                    title={reading ? 'Reading dates' : 'Drop your photos here'}
+                    hint="JPG, HEIC, PNG, TIFF, WebP and most raw files. Renamed by capture date, nothing uploaded"
+                    action="Choose photos"
+                    scene={<PhotoRenamerScene />}
+                    onFiles={(files) => void add(files)}
+                    sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+                    disabled={reading}
+                />
+            ) : (
+                <AddFiles
+                    dropzone={dropzone}
+                    label={reading ? 'Reading dates' : 'Add more photos'}
+                    disabled={reading}
+                />
+            )}
 
             {photos.length > 0 && (
                 <>

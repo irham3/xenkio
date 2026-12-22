@@ -2,6 +2,8 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { DownloadSimple, FolderOpen, Trash } from '@phosphor-icons/react/dist/ssr';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { DuplicatePhotosScene } from './duplicate-photos-scene';
 import { downloadAll, save } from '@/lib/batch-download';
 import { useDropzone } from '@/lib/file-drop';
 import { cn } from '@/lib/utils';
@@ -111,7 +113,7 @@ export function DuplicatePhotos() {
                 })),
         );
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop: fromFiles });
+    const dropzone = useDropzone({ onDrop: fromFiles });
 
     const exportList = () => {
         if (!library) return;
@@ -149,30 +151,34 @@ export function DuplicatePhotos() {
 
     return (
         <div className="w-full space-y-5">
-            <div
-                {...getRootProps()}
-                className={cn(
-                    'dropzone cursor-pointer p-8 text-center',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} id="photo-files" aria-label="Choose photos" />
-                <p className="text-base font-semibold text-gray-700">Drop a folder or photos, or click to choose</p>
-                <p className="text-sm text-gray-600">JPG, PNG, WebP, GIF, BMP and AVIF. Nothing is uploaded.</p>
-                {canOpenFolder && (
-                    <button
-                        type="button"
-                        className="btn-secondary mt-3 text-sm"
-                        onClick={(event) => {
-                            event.stopPropagation();
-                            void chooseFolder();
-                        }}
-                    >
-                        <FolderOpen className="size-4" weight="bold" aria-hidden="true" />
-                        Open a folder
-                    </button>
-                )}
-            </div>
+            {library ? (
+                <div className="flex flex-wrap items-center gap-3">
+                    <AddFiles dropzone={dropzone} label="Choose other photos" inputId="photo-files" />
+                    {canOpenFolder && (
+                        <button type="button" className="btn-secondary" onClick={() => void chooseFolder()}>
+                            <FolderOpen className="size-4" weight="bold" aria-hidden="true" />
+                            Open a folder
+                        </button>
+                    )}
+                </div>
+            ) : (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a folder or photos here"
+                    hint="JPG, PNG, WebP, GIF, BMP and AVIF. Nothing is uploaded"
+                    action="Choose photos"
+                    inputId="photo-files"
+                    scene={<DuplicatePhotosScene />}
+                    onFiles={fromFiles}
+                    drive={false}
+                >
+                    {canOpenFolder && (
+                        <button type="button" className="link-action" onClick={() => void chooseFolder()}>
+                            Open a folder
+                        </button>
+                    )}
+                </StartSheet>
+            )}
 
             {progress && (
                 <div className="panel space-y-2 p-4">

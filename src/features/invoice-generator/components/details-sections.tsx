@@ -3,8 +3,7 @@
 import { InvoiceData, CompanyInfo, ClientInfo } from '../types';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Buildings, User, FileText } from '@phosphor-icons/react/dist/ssr';
-import { SectionCard } from './form-fields';
+import { Section } from './form-fields';
 
 interface InvoiceInfoSectionProps {
     invoiceData: InvoiceData;
@@ -20,10 +19,10 @@ export function InvoiceInfoSection({
     setDueDate,
 }: InvoiceInfoSectionProps) {
     return (
-        <SectionCard title="Invoice information" icon={FileText}>
+        <Section title="Invoice information">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1.5">
-                    <Label htmlFor="invoiceNumber" className="text-sm font-medium text-gray-700">
+                    <Label htmlFor="invoiceNumber" className="text-base text-ink">
                         Invoice number
                     </Label>
                     <Input
@@ -34,7 +33,7 @@ export function InvoiceInfoSection({
                     />
                 </div>
                 <div className="space-y-1.5">
-                    <Label htmlFor="issueDate" className="text-sm font-medium text-gray-700">
+                    <Label htmlFor="issueDate" className="text-base text-ink">
                         Issue date
                     </Label>
                     <Input
@@ -45,7 +44,7 @@ export function InvoiceInfoSection({
                     />
                 </div>
                 <div className="space-y-1.5">
-                    <Label htmlFor="dueDate" className="text-sm font-medium text-gray-700">
+                    <Label htmlFor="dueDate" className="text-base text-ink">
                         Due date
                     </Label>
                     <Input
@@ -57,11 +56,11 @@ export function InvoiceInfoSection({
                 </div>
             </div>
             {invoiceData.dueDate && invoiceData.dueDate < invoiceData.issueDate && (
-                <p role="alert" className="mt-3 text-xs text-error-600">
+                <p role="alert" className="text-error-600">
                     The due date is before the issue date.
                 </p>
             )}
-        </SectionCard>
+        </Section>
     );
 }
 
@@ -73,10 +72,10 @@ interface CompanySectionProps {
 
 export function CompanySection({ id, invoiceData, updateCompany }: CompanySectionProps) {
     return (
-        <SectionCard title="Your company" icon={Buildings}>
+        <Section title="Your company">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                    <Label htmlFor={`${id}-company-name`} className="text-sm font-medium text-gray-700">
+                    <Label htmlFor={`${id}-company-name`} className="text-base text-ink">
                         Company name
                     </Label>
                     <Input
@@ -87,7 +86,7 @@ export function CompanySection({ id, invoiceData, updateCompany }: CompanySectio
                     />
                 </div>
                 <div className="space-y-1.5">
-                    <Label htmlFor={`${id}-company-email`} className="text-sm font-medium text-gray-700">
+                    <Label htmlFor={`${id}-company-email`} className="text-base text-ink">
                         Email
                     </Label>
                     <Input
@@ -99,7 +98,7 @@ export function CompanySection({ id, invoiceData, updateCompany }: CompanySectio
                     />
                 </div>
                 <div className="space-y-1.5">
-                    <Label htmlFor={`${id}-company-phone`} className="text-sm font-medium text-gray-700">
+                    <Label htmlFor={`${id}-company-phone`} className="text-base text-ink">
                         Phone
                     </Label>
                     <Input
@@ -110,7 +109,7 @@ export function CompanySection({ id, invoiceData, updateCompany }: CompanySectio
                     />
                 </div>
                 <div className="space-y-1.5">
-                    <Label htmlFor={`${id}-company-website`} className="text-sm font-medium text-gray-700">
+                    <Label htmlFor={`${id}-company-website`} className="text-base text-ink">
                         Website
                     </Label>
                     <Input
@@ -121,7 +120,7 @@ export function CompanySection({ id, invoiceData, updateCompany }: CompanySectio
                     />
                 </div>
                 <div className="sm:col-span-2 space-y-1.5">
-                    <Label htmlFor={`${id}-company-address`} className="text-sm font-medium text-gray-700">
+                    <Label htmlFor={`${id}-company-address`} className="text-base text-ink">
                         Address
                     </Label>
                     <Input
@@ -132,7 +131,7 @@ export function CompanySection({ id, invoiceData, updateCompany }: CompanySectio
                     />
                 </div>
             </div>
-        </SectionCard>
+        </Section>
     );
 }
 
@@ -144,10 +143,10 @@ interface ClientSectionProps {
 
 export function ClientSection({ id, invoiceData, updateClient }: ClientSectionProps) {
     return (
-        <SectionCard title="Bill to (client)" icon={User}>
+        <Section title="Bill to (client)">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                    <Label htmlFor={`${id}-client-name`} className="text-sm font-medium text-gray-700">
+                    <Label htmlFor={`${id}-client-name`} className="text-base text-ink">
                         Client name
                     </Label>
                     <Input
@@ -158,7 +157,7 @@ export function ClientSection({ id, invoiceData, updateClient }: ClientSectionPr
                     />
                 </div>
                 <div className="space-y-1.5">
-                    <Label htmlFor={`${id}-client-email`} className="text-sm font-medium text-gray-700">
+                    <Label htmlFor={`${id}-client-email`} className="text-base text-ink">
                         Email
                     </Label>
                     <Input
@@ -170,7 +169,7 @@ export function ClientSection({ id, invoiceData, updateClient }: ClientSectionPr
                     />
                 </div>
                 <div className="space-y-1.5">
-                    <Label htmlFor={`${id}-client-phone`} className="text-sm font-medium text-gray-700">
+                    <Label htmlFor={`${id}-client-phone`} className="text-base text-ink">
                         Phone
                     </Label>
                     <Input
@@ -181,7 +180,7 @@ export function ClientSection({ id, invoiceData, updateClient }: ClientSectionPr
                     />
                 </div>
                 <div className="space-y-1.5">
-                    <Label htmlFor={`${id}-client-address`} className="text-sm font-medium text-gray-700">
+                    <Label htmlFor={`${id}-client-address`} className="text-base text-ink">
                         Address
                     </Label>
                     <Input
@@ -192,6 +191,6 @@ export function ClientSection({ id, invoiceData, updateClient }: ClientSectionPr
                     />
                 </div>
             </div>
-        </SectionCard>
+        </Section>
     );
 }

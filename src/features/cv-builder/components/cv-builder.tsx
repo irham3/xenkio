@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { DownloadSimple, FileArrowUp } from '@phosphor-icons/react/dist/ssr';
+import { ErrorSlip } from '@/components/tools/spread';
 import { save } from '@/lib/batch-download';
 import { enginePath } from '@/lib/engine-path';
 import { emptyCv, parseCv, sampleCv, type Cv } from '../lib/data';
@@ -114,15 +114,11 @@ export function CvBuilder() {
     const fileName = (extension: string) => `${cv.name.trim().replace(/[^\p{L}\p{N}]+/gu, '-') || 'cv'}.${extension}`;
 
     return (
-        <div className="w-full space-y-4">
-            <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
-                <label>
-                    Layout{' '}
-                    <select
-                        value={layoutId}
-                        onChange={(e) => setLayoutId(e.target.value)}
-                        className="field ml-1 text-sm"
-                    >
+        <div className="-m-4 sm:-m-7">
+            <div className="spread-bar">
+                <label className="flex items-center gap-2 text-ink">
+                    Layout
+                    <select value={layoutId} onChange={(e) => setLayoutId(e.target.value)} className="field w-auto">
                         {LAYOUTS.map((entry) => (
                             <option key={entry.id} value={entry.id}>
                                 {entry.label}
@@ -130,9 +126,9 @@ export function CvBuilder() {
                         ))}
                     </select>
                 </label>
-                <label>
-                    Paper{' '}
-                    <select value={paperId} onChange={(e) => setPaperId(e.target.value)} className="field ml-1 text-sm">
+                <label className="flex items-center gap-2 text-ink">
+                    Paper
+                    <select value={paperId} onChange={(e) => setPaperId(e.target.value)} className="field w-auto">
                         {PAPERS.map((entry) => (
                             <option key={entry.id} value={entry.id}>
                                 {entry.label}
@@ -140,75 +136,79 @@ export function CvBuilder() {
                         ))}
                     </select>
                 </label>
-                <label className="flex items-center gap-2">
-                    <input type="checkbox" checked={keep} onChange={(e) => change(cv, e.target.checked)} />
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ink">
+                    <input
+                        type="checkbox"
+                        checked={keep}
+                        onChange={(e) => change(cv, e.target.checked)}
+                        className="size-4 accent-ink"
+                    />
                     Save on this device
                 </label>
-                <button type="button" onClick={() => change(emptyCv())} className="btn-secondary">
+                <button type="button" onClick={() => change(emptyCv())} className="link-action">
                     Clear the form
                 </button>
             </div>
 
-            {error && (
-                <p
-                    role="alert"
-                    className="rounded-2xl border border-error-500/40 bg-error-50 p-4 text-sm text-error-600"
-                >
-                    {error}
-                </p>
-            )}
-
-            <div className="grid items-start gap-4 lg:grid-cols-2">
-                <CvForm cv={cv} onChange={change} />
-                <div className="space-y-3 lg:sticky lg:top-24">
-                    <div className="flex flex-wrap gap-3">
-                        <button
-                            type="button"
-                            disabled={!current}
-                            onClick={() =>
-                                result &&
-                                save(new Blob([result.bytes as BlobPart], { type: 'application/pdf' }), fileName('pdf'))
-                            }
-                            className="btn-primary"
-                        >
-                            <DownloadSimple weight="bold" /> PDF
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() =>
-                                save(
-                                    new Blob([JSON.stringify(cv, null, 2)], { type: 'application/json' }),
-                                    fileName('json'),
-                                )
-                            }
-                            className="btn-secondary"
-                        >
-                            <DownloadSimple weight="bold" /> Data (JSON)
-                        </button>
-                        <button type="button" onClick={() => input.current?.click()} className="btn-secondary">
-                            <FileArrowUp weight="bold" /> Open data
-                        </button>
-                        <input
-                            ref={input}
-                            type="file"
-                            accept="application/json,.json"
-                            className="hidden"
-                            aria-label="CV data file"
-                            onChange={(event) => {
-                                const file = event.target.files?.[0];
-                                if (file) void importData(file);
-                                event.target.value = '';
-                            }}
-                        />
+            <div className="grid lg:grid-cols-[2fr_3fr]">
+                <div className="min-w-0 px-4 py-5 sm:px-7">
+                    <CvForm cv={cv} onChange={change} />
+                </div>
+                <div className="paper-grid order-first min-w-0 px-4 py-5 sm:px-6 lg:order-none">
+                    <div className="space-y-3 lg:sticky lg:top-24">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                            <button
+                                type="button"
+                                disabled={!current}
+                                onClick={() =>
+                                    result &&
+                                    save(
+                                        new Blob([result.bytes as BlobPart], { type: 'application/pdf' }),
+                                        fileName('pdf'),
+                                    )
+                                }
+                                className="btn-primary"
+                            >
+                                Download PDF
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    save(
+                                        new Blob([JSON.stringify(cv, null, 2)], { type: 'application/json' }),
+                                        fileName('json'),
+                                    )
+                                }
+                                className="link-action"
+                            >
+                                Download data (JSON)
+                            </button>
+                            <button type="button" onClick={() => input.current?.click()} className="link-action">
+                                Open data
+                            </button>
+                            <input
+                                ref={input}
+                                type="file"
+                                accept="application/json,.json"
+                                className="hidden"
+                                aria-label="CV data file"
+                                onChange={(event) => {
+                                    const file = event.target.files?.[0];
+                                    if (file) void importData(file);
+                                    event.target.value = '';
+                                }}
+                            />
+                        </div>
+                        {error && <ErrorSlip>{error}</ErrorSlip>}
+                        {result && (
+                            <p role="status" className="text-gray-600">
+                                {result.pages === 1 ? '1 page' : `${result.pages} pages`}
+                                {result.missing.length > 0 &&
+                                    `. This font cannot draw ${result.missing.slice(0, 10).join(' ')}, so it is left out.`}
+                            </p>
+                        )}
+                        {result && <PdfPreview bytes={result.bytes} />}
                     </div>
-                    {result && (
-                        <p role="status" className="text-sm text-gray-600">
-                            {result.pages === 1 ? '1 page' : `${result.pages} pages`}
-                            {result.missing.length > 0 &&
-                                `. This font cannot draw ${result.missing.slice(0, 10).join(' ')}, so it is left out.`}
-                        </p>
-                    )}
-                    {result && <PdfPreview bytes={result.bytes} />}
                 </div>
             </div>
         </div>

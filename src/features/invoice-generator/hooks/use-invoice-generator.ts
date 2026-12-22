@@ -102,13 +102,15 @@ export function useInvoiceGenerator() {
         [invoiceNumber, issueDate, dueDate, company, client, items, notes, settings],
     );
 
+    // An invoice nobody has changed is not a draft yet.
+    const [untouched] = useState(invoiceData);
     useEffect(() => {
-        if (!saveDraft(invoiceData)) {
+        if (invoiceData !== untouched && !saveDraft(invoiceData)) {
             toast.warning('This browser cannot save your draft. Download the PDF before leaving.', {
                 id: 'invoice-draft',
             });
         }
-    }, [invoiceData]);
+    }, [invoiceData, untouched]);
 
     return {
         invoiceData,

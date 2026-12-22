@@ -4,8 +4,7 @@ import { InvoiceData, InvoiceSettings, CURRENCY_OPTIONS } from '../types';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Gear, Note } from '@phosphor-icons/react/dist/ssr';
-import { SectionCard, NumberInput } from './form-fields';
+import { Section, NumberInput } from './form-fields';
 
 interface SettingsSectionProps {
     id: string;
@@ -15,19 +14,19 @@ interface SettingsSectionProps {
 
 export function SettingsSection({ id, invoiceData, updateSettings }: SettingsSectionProps) {
     return (
-        <SectionCard title="Invoice settings" icon={Gear}>
+        <Section title="Invoice settings">
             <div className="space-y-6">
                 {/* Currency & Tax & Discount */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="space-y-1.5">
-                        <Label htmlFor={`${id}-currency`} className="text-sm font-medium text-gray-700">
+                        <Label htmlFor={`${id}-currency`} className="text-base text-ink">
                             Currency
                         </Label>
                         <select
                             id={`${id}-currency`}
                             value={invoiceData.settings.currency}
                             onChange={(e) => updateSettings({ currency: e.target.value })}
-                            className="field text-sm"
+                            className="field"
                         >
                             {CURRENCY_OPTIONS.map((currency) => (
                                 <option key={currency.value} value={currency.value}>
@@ -38,7 +37,7 @@ export function SettingsSection({ id, invoiceData, updateSettings }: SettingsSec
                     </div>
                     <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                            <Label htmlFor={`${id}-tax`} className="text-sm font-medium text-gray-700">
+                            <Label htmlFor={`${id}-tax`} className="text-base text-ink">
                                 Tax rate
                             </Label>
                             <Switch
@@ -57,12 +56,12 @@ export function SettingsSection({ id, invoiceData, updateSettings }: SettingsSec
                                 disabled={!invoiceData.settings.taxEnabled}
                                 className="pr-8"
                             />
-                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">%</span>
+                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600">%</span>
                         </div>
                     </div>
                     <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                            <Label htmlFor={`${id}-discount`} className="text-sm font-medium text-gray-700">
+                            <Label htmlFor={`${id}-discount`} className="text-base text-ink">
                                 Discount
                             </Label>
                             <Switch
@@ -81,16 +80,16 @@ export function SettingsSection({ id, invoiceData, updateSettings }: SettingsSec
                                 disabled={!invoiceData.settings.discountEnabled}
                                 className="pr-8"
                             />
-                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">%</span>
+                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600">%</span>
                         </div>
                     </div>
                 </div>
 
                 {/* Payment Terms */}
-                <div className="border-t border-gray-200 pt-4">
+                <div className="pt-1">
                     <div className="flex items-center justify-between mb-3">
                         <div>
-                            <Label className="text-sm font-medium text-gray-700">Payment terms</Label>
+                            <Label className="text-base text-ink">Payment terms</Label>
                         </div>
                         <Switch
                             aria-label="Show payment terms"
@@ -109,10 +108,10 @@ export function SettingsSection({ id, invoiceData, updateSettings }: SettingsSec
                 </div>
 
                 {/* Bank Details */}
-                <div className="border-t border-gray-200 pt-4">
+                <div className="pt-1">
                     <div className="flex items-center justify-between mb-3">
                         <div>
-                            <Label className="text-sm font-medium text-gray-700">Bank details</Label>
+                            <Label className="text-base text-ink">Bank details</Label>
                         </div>
                         <Switch
                             aria-label="Show bank details"
@@ -127,12 +126,12 @@ export function SettingsSection({ id, invoiceData, updateSettings }: SettingsSec
                             onChange={(e) => updateSettings({ bankDetails: e.target.value })}
                             placeholder="Bank: Example Bank&#10;Account: 1234567890&#10;Routing: 000000000"
                             rows={3}
-                            className="field resize-none text-sm"
+                            className="field resize-none"
                         />
                     )}
                 </div>
             </div>
-        </SectionCard>
+        </Section>
     );
 }
 
@@ -143,15 +142,15 @@ interface NotesSectionProps {
 
 export function NotesSection({ invoiceData, setNotes }: NotesSectionProps) {
     return (
-        <SectionCard title="Notes and terms" icon={Note}>
+        <Section title="Notes and terms">
             <textarea
                 aria-label="Notes"
                 value={invoiceData.notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Notes, payment instructions or terms"
                 rows={4}
-                className="field resize-none text-sm"
+                className="field resize-none"
             />
-        </SectionCard>
+        </Section>
     );
 }

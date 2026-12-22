@@ -3,27 +3,13 @@
 import { useState } from 'react';
 import { clampNumber } from '../lib/invoice-utils';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
 
-export function SectionCard({
-    title,
-    icon: Icon,
-    children,
-    className,
-}: {
-    title: string;
-    icon: React.ElementType;
-    children: React.ReactNode;
-    className?: string;
-}) {
+export function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
-        <div className={cn('panel overflow-hidden', className)}>
-            <div className="flex items-center gap-2.5 border-b border-gray-200 p-4">
-                <Icon weight="bold" className="size-5 text-brand" />
-                <h2 className="font-semibold text-ink">{title}</h2>
-            </div>
-            <div className="p-4">{children}</div>
-        </div>
+        <section className="space-y-3 border-t border-dashed border-gray-300 pt-4 first:border-0 first:pt-0">
+            <h2 className="text-lg font-semibold text-ink">{title}</h2>
+            {children}
+        </section>
     );
 }
 
@@ -74,17 +60,17 @@ export function ColorPicker({
                     aria-label={`${label} color`}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
-                    className="size-11 rounded-xl border-2 border-gray-200 cursor-pointer appearance-none bg-transparent"
+                    className="size-11 cursor-pointer appearance-none border border-gray-300 bg-transparent"
                     style={{ backgroundColor: value }}
                 />
                 <div
-                    className="absolute inset-0 rounded-xl pointer-events-none border-2 border-transparent"
+                    className="pointer-events-none absolute inset-0 border-2 border-transparent"
                     style={{ backgroundColor: value }}
                 />
             </div>
             <div className="flex-1">
-                <p className="text-sm font-medium text-gray-700">{label}</p>
-                <p className="text-xs text-gray-500">{value}</p>
+                <p className="text-ink">{label}</p>
+                <p className="font-mono text-[0.9375rem] text-gray-600">{value}</p>
             </div>
         </div>
     );

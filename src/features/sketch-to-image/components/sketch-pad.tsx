@@ -1,16 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
-import {
-    ArrowCounterClockwise,
-    Eraser,
-    ImageSquare,
-    PaintBucket,
-    PencilSimple,
-    Trash,
-} from '@phosphor-icons/react/dist/ssr';
+import { useCallback, useEffect, useId, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Choices } from '@/components/tools/spread';
 import { Slider } from '@/components/ui/slider';
 import { useWindowDrop } from '@/hooks/use-window-drop';
 import { context2d } from '@/lib/canvas-image';
@@ -37,10 +29,10 @@ const COLOURS = [
     ['#795032', 'Brown'],
     ['#f2c4a0', 'Skin tone'],
 ] as const;
-const TOOLS: [Tool, string, typeof PencilSimple][] = [
-    ['pen', 'Pen', PencilSimple],
-    ['fill', 'Fill', PaintBucket],
-    ['eraser', 'Eraser', Eraser],
+const TOOLS: { value: Tool; label: string }[] = [
+    { value: 'pen', label: 'Pen' },
+    { value: 'fill', label: 'Fill' },
+    { value: 'eraser', label: 'Eraser' },
 ];
 const HISTORY = 20;
 const isImage = (file: File) => file.type.startsWith('image/') || /\.(avif|bmp|gif|jpe?g|png|webp)$/i.test(file.name);
@@ -68,6 +60,7 @@ export function SketchPad({ canvasRef, disabled, onDrawnChange }: Props) {
     const [canUndo, setCanUndo] = useState(false);
     const last = useRef<{ x: number; y: number } | null>(null);
     const fileInput = useRef<HTMLInputElement>(null);
+    const choiceName = useId();
 
     const paper = useCallback(() => {
         const canvas = canvasRef.current;
@@ -212,53 +205,43 @@ export function SketchPad({ canvasRef, disabled, onDrawnChange }: Props) {
 
     return (
         <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Drawing tools">
-                <fieldset className="flex gap-1 rounded-lg bg-washi-deep p-1" disabled={disabled}>
-                    <legend className="sr-only">Tool</legend>
-                    {TOOLS.map(([id, label, Icon]) => (
-                        <label
-                            key={id}
-                            className="flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm font-medium text-ink has-checked:bg-surface has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-primary"
-                        >
-                            <input
-                                type="radio"
-                                name="sketch-tool"
-                                className="sr-only"
-                                checked={tool === id}
-                                onChange={() => setTool(id)}
-                            />
-                            <Icon className="size-4" weight="bold" aria-hidden />
-                            {label}
-                        </label>
-                    ))}
+            <div className="flex flex-wrap items-center gap-x-5" role="toolbar" aria-label="Drawing tools">
+                <fieldset disabled={disabled}>
+                    <Choices
+                        legend="Tool"
+                        name={`${choiceName}-tool`}
+                        value={tool}
+                        options={TOOLS}
+                        onChange={setTool}
+                    />
                 </fieldset>
-                <Button variant="outline" size="sm" className="h-10" onClick={undo} disabled={disabled || !canUndo}>
-                    <ArrowCounterClockwise weight="bold" aria-hidden />
+                <button
+                    type="button"
+                    className="link-action disabled:cursor-default disabled:opacity-40"
+                    onClick={undo}
+                    disabled={disabled || !canUndo}
+                >
                     Undo
-                </Button>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-10"
+                </button>
+                <button
+                    type="button"
+                    className="link-action disabled:cursor-default disabled:opacity-40"
                     disabled={disabled}
                     onClick={() => {
                         if (canUndo && !window.confirm('Clear the drawing?')) return;
                         reset(size2d.width, size2d.height);
                     }}
                 >
-                    <Trash weight="bold" aria-hidden />
                     Clear
-                </Button>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-10"
+                </button>
+                <button
+                    type="button"
+                    className="link-action disabled:cursor-default disabled:opacity-40"
                     disabled={disabled}
                     onClick={() => fileInput.current?.click()}
                 >
-                    <ImageSquare weight="bold" aria-hidden />
                     Start from a picture
-                </Button>
+                </button>
                 <input
                     ref={fileInput}
                     type="file"
@@ -273,81 +256,13 @@ export function SketchPad({ canvasRef, disabled, onDrawnChange }: Props) {
                 />
             </div>
 
-            <fieldset className="flex flex-wrap items-center gap-1.5" disabled={disabled || tool === 'eraser'}>
-                <legend className="sr-only">Colour</legend>
-                {COLOURS.map(([value, label]) => (
-                    <label
-                        key={value}
-                        title={label}
-                        className="grid size-9 cursor-pointer place-items-center rounded-full has-checked:ring-2 has-checked:ring-ink has-checked:ring-offset-2 has-focus-visible:ring-2 has-focus-visible:ring-primary has-disabled:opacity-40"
-                    >
-                        <input
-                            type="radio"
-                            name="sketch-colour"
-                            className="sr-only"
-                            aria-label={label}
-                            checked={colour === value}
-                            onChange={() => setColour(value)}
-                        />
-                        <span className="size-7 rounded-full border border-ink/25" style={{ background: value }} />
-                    </label>
-                ))}
-                <label className="flex min-h-9 cursor-pointer items-center gap-2 rounded-full bg-washi-deep pr-3 pl-1 text-sm text-ink has-disabled:opacity-40">
-                    <input
-                        type="color"
-                        value={colour}
-                        onChange={(event) => setColour(event.target.value)}
-                        className="size-7 cursor-pointer rounded-full border-0 bg-transparent p-0"
-                        aria-label="Any colour"
-                    />
-                    Any colour
-                </label>
-            </fieldset>
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                <div className="flex min-w-48 flex-1 items-center gap-3">
-                    <span id="sketch-size" className="text-sm text-ink">
-                        Size
-                    </span>
-                    <Slider
-                        aria-labelledby="sketch-size"
-                        className="max-w-60 py-3"
-                        min={2}
-                        max={48}
-                        step={1}
-                        value={[size]}
-                        disabled={disabled || tool === 'fill'}
-                        onValueChange={([value]) => setSize(value)}
-                    />
-                    <span className="font-mono text-xs text-gray-600 tabular-nums">{size} px</span>
-                </div>
-                <fieldset className="flex gap-1" disabled={disabled}>
-                    <legend className="sr-only">Paper shape</legend>
-                    {CANVAS_SHAPES.map((option) => (
-                        <label
-                            key={option.id}
-                            className="flex min-h-10 cursor-pointer items-center rounded-full bg-washi-deep px-4 text-sm font-medium text-ink has-checked:bg-solid has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-primary"
-                        >
-                            <input
-                                type="radio"
-                                name="sketch-shape"
-                                className="sr-only"
-                                checked={shape === option.id}
-                                onChange={() => chooseShape(option.id)}
-                            />
-                            {option.label}
-                        </label>
-                    ))}
-                </fieldset>
-            </div>
-
-            <div className="grid place-items-center rounded-lg bg-washi-deep/40 p-3">
+            <div className="paper-grid grid place-items-center p-3">
                 <canvas
                     ref={canvasRef}
                     aria-label="Drawing paper. Draw with a mouse, finger or pen."
                     role="img"
                     className={cn(
-                        'w-full touch-none rounded-md border border-gray-200 bg-white shadow-sm select-none',
+                        'w-full touch-none bg-white shadow-[0_10px_28px_var(--color-shade)] select-none',
                         tool === 'fill' ? 'cursor-cell' : 'cursor-crosshair',
                         disabled && 'pointer-events-none opacity-70',
                     )}
@@ -361,6 +276,65 @@ export function SketchPad({ canvasRef, disabled, onDrawnChange }: Props) {
                         last.current = null;
                     }}
                 />
+            </div>
+
+            <fieldset className="flex flex-wrap items-center" disabled={disabled || tool === 'eraser'}>
+                <legend className="sr-only">Colour</legend>
+                {COLOURS.map(([value, label]) => (
+                    <label
+                        key={value}
+                        title={label}
+                        className="grid size-11 cursor-pointer place-items-center rounded-full has-checked:ring-2 has-checked:ring-ink has-checked:ring-inset has-focus-visible:ring-2 has-focus-visible:ring-primary has-disabled:opacity-40"
+                    >
+                        <input
+                            type="radio"
+                            name={`${choiceName}-colour`}
+                            className="sr-only"
+                            aria-label={label}
+                            checked={colour === value}
+                            onChange={() => setColour(value)}
+                        />
+                        <span className="size-7 rounded-full border border-ink/25" style={{ background: value }} />
+                    </label>
+                ))}
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 pl-2 text-ink has-disabled:opacity-40">
+                    <input
+                        type="color"
+                        value={colour}
+                        onChange={(event) => setColour(event.target.value)}
+                        className="size-8 cursor-pointer border-0 bg-transparent p-0"
+                        aria-label="Any colour"
+                    />
+                    Any colour
+                </label>
+            </fieldset>
+
+            <div className="flex flex-wrap items-center gap-x-6">
+                <div className="flex min-w-48 flex-1 items-center gap-3">
+                    <span id="sketch-size" className="text-ink">
+                        Size
+                    </span>
+                    <Slider
+                        aria-labelledby="sketch-size"
+                        className="max-w-60 py-3"
+                        min={2}
+                        max={48}
+                        step={1}
+                        value={[size]}
+                        disabled={disabled || tool === 'fill'}
+                        onValueChange={([value]) => setSize(value)}
+                    />
+                    <span className="font-mono text-[0.9375rem] text-gray-600 tabular-nums">{size} px</span>
+                </div>
+                <fieldset disabled={disabled}>
+                    <Choices
+                        legend="Paper shape"
+                        name={`${choiceName}-shape`}
+                        value={shape}
+                        options={CANVAS_SHAPES.map(({ id, label }) => ({ value: id, label }))}
+                        onChange={chooseShape}
+                    />
+                </fieldset>
             </div>
         </div>
     );

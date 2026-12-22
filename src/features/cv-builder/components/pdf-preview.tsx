@@ -21,7 +21,7 @@ export function PdfPreview({ bytes }: { bytes: Uint8Array }) {
                     const canvas = window.document.createElement('canvas');
                     canvas.width = viewport.width;
                     canvas.height = viewport.height;
-                    canvas.className = 'block w-full rounded-lg border border-gray-200 bg-white';
+                    canvas.className = 'block w-full bg-white shadow-[0_10px_28px_var(--color-shade)]';
                     canvas.setAttribute('aria-label', `Page ${number} of the CV`);
                     await page.render({ canvas, viewport }).promise;
                     pages.push(canvas);

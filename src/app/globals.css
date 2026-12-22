@@ -656,6 +656,66 @@ html.dark .theme-fixed.bg-gray-800 {
     border-radius: 0.875rem;
     background: var(--color-washi-deep);
 }
+/* Where a file tool begins. The scene keeps one size, so its pieces hold their places on every screen. */
+.start-sheet {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    border-radius: 0.875rem;
+    outline: 2px dashed transparent;
+    outline-offset: 6px;
+    transition:
+        outline-color 0.15s,
+        background-color 0.15s;
+}
+/* The hidden file input must not take a grid cell of its own. */
+.start-sheet > input[type='file'] {
+    position: absolute;
+}
+.start-sheet-over {
+    outline-color: var(--color-primary);
+    background: var(--color-primary-50);
+}
+.start-scene {
+    position: relative;
+    justify-self: center;
+    width: 26rem;
+    max-width: 100%;
+    height: 20rem;
+}
+@media (width < 48rem) {
+    .start-scene {
+        height: 15rem;
+        zoom: 0.8;
+    }
+}
+@media (width >= 48rem) {
+    .start-sheet:has(> .start-scene) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+        gap: 2.5rem;
+        align-items: center;
+        min-height: 22rem;
+    }
+}
+.start-scene > * {
+    animation: scene-in 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+.start-scene > :nth-child(2) {
+    animation-delay: 0.07s;
+}
+.start-scene > :nth-child(n + 3) {
+    animation-delay: 0.14s;
+}
+@keyframes scene-in {
+    from {
+        opacity: 0;
+        translate: 0 24px;
+    }
+}
+.film-holes {
+    background: repeating-linear-gradient(90deg, #f7fafc 0 8px, transparent 8px 18px);
+}
 @keyframes pop-in {
     from {
         opacity: 0;

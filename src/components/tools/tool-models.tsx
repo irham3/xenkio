@@ -1,9 +1,11 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { CaretDown, CheckCircle, Cube } from '@phosphor-icons/react/dist/ssr';
 import { FoldBody } from '@/components/shared/fold';
 import { DownloadRowList } from '@/components/tools/download-rows';
 import { MODELS_PANEL_ID, useModelsPanel } from '@/components/tools/models-context';
+import { downloadsOf, needsDownload } from '@/lib/downloads/by-tool';
 import { formatDownloadSize } from '@/lib/downloads/format';
 import { useDownloads } from '@/lib/downloads/use-downloads';
 import { openModelsDrawer } from '@/lib/models-drawer';
@@ -11,6 +13,7 @@ import { cn } from '@/lib/utils';
 
 /** The one place a tool's models and engines are saved or removed, at the top of the page. */
 export function ToolModels() {
+    const pathname = usePathname();
     const panel = useModelsPanel();
     const ids = panel?.ids ?? [];
     const { items } = useDownloads(ids);
@@ -22,7 +25,10 @@ export function ToolModels() {
     const pending = waiting[0];
     const checking = states.some((state) => !state);
     const blocked = states.some((state) => state?.status === 'unavailable');
-    const open = panel.choice ?? (waiting.length > 0 || blocked);
+    // A download the tool can do without stays folded; one it needs is in the open.
+    const uses = downloadsOf(pathname.replace('/tools/', ''));
+    const needed = !uses || needsDownload(uses);
+    const open = panel.choice ?? (needed && (waiting.length > 0 || blocked));
     const summary = () => {
         if (checking) return 'Checking this browser…';
         if (waiting.some((state) => state?.error)) return 'Download interrupted';

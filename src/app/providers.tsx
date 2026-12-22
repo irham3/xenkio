@@ -29,7 +29,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
                 {smoothScroll && <SmoothScroll />}
                 <RouteTransition>{children}</RouteTransition>
                 <ScrollTop />
-                <Toaster position="top-center" richColors theme={dark ? 'dark' : 'light'} />
+                <Toaster position="bottom-center" richColors theme={dark ? 'dark' : 'light'} />
             </TooltipProvider>
         </MotionConfig>
     );

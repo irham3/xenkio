@@ -1,5 +1,7 @@
 'use client';
 
+import { StartSheet } from '@/components/tools/start-sheet';
+import { AudioEditorScene, ExtractAudioScene } from './audio-editor-scene';
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import {
@@ -10,14 +12,11 @@ import {
     Pause,
     Play,
     Plus,
-    UploadSimple,
     WarningCircle,
 } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { useAudioEditor } from '../hooks/use-audio-editor';
 import { useAnalysis } from '../hooks/use-analysis';
 import { usePlayback } from '../hooks/use-playback';
@@ -53,12 +52,12 @@ const ACCEPT_ATTR = Object.entries(ACCEPT).flat(2).join(',');
 
 const COPY: Record<EditorMode, { drop: string; formats: string; add: string }> = {
     audio: {
-        drop: 'Drop audio or click to choose',
+        drop: 'Drop audio here',
         formats: 'MP3, WAV, M4A, Ogg, Opus, FLAC or WebM, or a video to edit its sound',
         add: 'Add audio to the end',
     },
     video: {
-        drop: 'Drop a video or click to choose',
+        drop: 'Drop a video here',
         formats: 'MP4, MOV, WebM or MKV. The sound track is taken out and the picture is ignored',
         add: 'Add another file to the end',
     },
@@ -132,7 +131,7 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
     }, [editor.unsaved]);
 
     const onDrop = useCallback((files: File[]) => void editor.addFiles(files), [editor]);
-    const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         accept: ACCEPT,
         multiple: true,
@@ -141,6 +140,8 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
         disabled: busy !== null,
         onDropRejected: () => editor.setError('That file type is not supported. Choose an audio file or a video.'),
     });
+
+    const { getRootProps, getInputProps, isDragActive } = dropzone;
 
     const fitScale = duration > 0 && viewWidth > 0 ? viewWidth / duration : 1;
     const maxZoom = pcm ? Math.max(1, pcm.sampleRate / FRAMES_PER_PEAK / fitScale) : 1;
@@ -246,8 +247,9 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
     const fileLabel = editor.sources.length > 1 ? `${sourceName} and ${editor.sources.length - 1} more` : sourceName;
 
     return (
-        <div {...getRootProps({ className: 'relative w-full space-y-6 outline-none' })}>
-            <input {...getInputProps()} aria-label="Choose audio or video files" />
+        // Before a file is open the start sheet takes the drop itself.
+        <div {...(pcm ? getRootProps() : {})} className="relative w-full space-y-6 outline-none">
+            {pcm && <input {...getInputProps()} aria-label="Choose audio or video files" />}
             {isDragActive && pcm && (
                 <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center rounded-3xl border-2 border-dashed border-primary bg-primary-50/90">
                     <p className="text-base font-semibold text-ink">Drop to add after the current audio</p>
@@ -255,35 +257,16 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
             )}
 
             {!pcm ? (
-                <section aria-labelledby="audio-open-heading" className="space-y-4">
-                    <StepHeading step={1}>
-                        <span id="audio-open-heading">{mode === 'video' ? 'Choose a video' : 'Choose audio'}</span>
-                    </StepHeading>
-                    <div
-                        className={cn(
-                            'dropzone flex cursor-pointer flex-col items-center justify-center gap-3 p-8 text-center sm:p-16',
-                            isDragActive && 'border-primary bg-primary-100',
-                            busy && 'pointer-events-none opacity-60',
-                        )}
-                        onClick={open}
-                        onKeyDown={(event) => {
-                            if (event.key === 'Enter' || event.key === ' ') {
-                                event.preventDefault();
-                                open();
-                            }
-                        }}
-                        role="button"
-                        tabIndex={0}
-                        aria-describedby="audio-open-formats"
-                    >
-                        <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden="true" />
-                        <p className="text-base font-semibold text-ink">{isDragActive ? 'Drop to open' : copy.drop}</p>
-                        <p id="audio-open-formats" className="max-w-md text-sm text-gray-600">
-                            {copy.formats}. The file stays on this device.
-                        </p>
-                    </div>
-                    <DriveLinkImport onFile={(file) => void editor.addFiles([file])} disabled={busy !== null} />
-                </section>
+                <StartSheet
+                    dropzone={dropzone}
+                    title={copy.drop}
+                    hint={`${copy.formats}. The file stays on this device`}
+                    action={mode === 'video' ? 'Choose a video' : 'Choose audio'}
+                    inputLabel="Choose audio or video files"
+                    onFiles={onDrop}
+                    disabled={busy !== null}
+                    scene={mode === 'video' ? <ExtractAudioScene /> : <AudioEditorScene />}
+                />
             ) : (
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-gray-200 pb-4">
                     <div className="min-w-0 space-y-1">
@@ -306,9 +289,6 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
                         >
                             <Plus className="size-4" weight="bold" aria-hidden="true" />
                             {copy.add}
-                        </Button>
-                        <Button type="button" variant="outline" onClick={editor.close} disabled={busy !== null}>
-                            Close file
                         </Button>
                     </div>
                     <input

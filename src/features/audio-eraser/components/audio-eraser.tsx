@@ -1,7 +1,9 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { AudioEraserScene } from './audio-eraser-scene';
 import { useCallback, useMemo, useState } from 'react';
-import { DownloadSimple, UploadSimple, WaveSine } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, WaveSine } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { Choice, DriveLinkImport } from '@/components/shared';
 import { DownloadRows } from '@/components/tools/download-rows';
@@ -9,13 +11,11 @@ import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { ModelPicker } from '@/features/meeting-notes/components/model-picker';
-import { ACCEPTED_MEDIA_TYPES } from '@/features/music-remover/constants';
 import { formatMediaDuration } from '@/features/music-remover/lib/trim';
 import { useWindowDrop } from '@/hooks/use-window-drop';
 import { save } from '@/lib/batch-download';
 import { useDropzone } from '@/lib/file-drop';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { CLEANER_DOWNLOAD_ID, ERASER_MODELS, LONG_FILE_SECONDS, modelDownloadId } from '../constants';
 import { useAudioEraser } from '../hooks/use-audio-eraser';
 import { exportMix } from '../lib/export';
@@ -68,9 +68,11 @@ export function AudioEraser() {
         [load],
     );
     const dragging = useWindowDrop(addFiles, !busy);
-    const { getRootProps, getInputProps } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files, rejected) => addFiles([...files, ...rejected.map(({ file: item }) => item)]),
         noDrag: true,
+        // Filters the file dialog; a rejected file still reaches `addFiles`, which says why.
+        accept: { 'video/*': ['.mkv', '.avi'], 'audio/*': ['.m4a', '.opus', '.flac'] },
         multiple: false,
         disabled: busy,
     });
@@ -104,30 +106,32 @@ export function AudioEraser() {
         <div className="w-full space-y-6">
             <section className="space-y-4" aria-label="File">
                 {file && <StepHeading step={1}>File</StepHeading>}
-                <div
-                    {...getRootProps({ 'aria-label': 'Choose a video or audio file' })}
-                    className={cn(
-                        'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 text-center',
-                        file ? 'p-4' : 'px-6 py-14 sm:py-20',
-                        dragging && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps({ accept: ACCEPTED_MEDIA_TYPES })} />
-                    {!file && <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden />}
-                    <p className="text-base font-medium text-ink">
-                        {dragging
-                            ? 'Drop to open the file'
-                            : file
-                              ? `${file.name}${tool.duration ? `, ${formatMediaDuration(tool.duration)}` : ''}. Choose another`
-                              : 'Drop a video or audio file anywhere on this page, or click to choose'}
-                    </p>
-                    {!file && (
-                        <p className="text-sm text-gray-600">
-                            MP4, MOV, MKV, WebM, MP3, WAV, M4A, FLAC or OGG. The file stays on this device
+                {!file ? (
+                    <StartSheet
+                        dropzone={dropzone}
+                        title={dragging ? 'Let go to add it' : 'Drop a video or audio file here'}
+                        hint="MP4, MOV, MKV, WebM, MP3, WAV, M4A, FLAC or OGG. The file stays on this device"
+                        action="Choose a file"
+                        onFiles={addFiles}
+                        disabled={busy}
+                        scene={<AudioEraserScene />}
+                    />
+                ) : (
+                    <>
+                        <p className="text-sm break-all text-gray-700">
+                            {file.name}
+                            {tool.duration ? `, ${formatMediaDuration(tool.duration)}` : ''}
                         </p>
-                    )}
-                </div>
-                <DriveLinkImport onFile={(next) => addFiles([next])} />
+                        <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
+                            <AddFiles
+                                dropzone={dropzone}
+                                label={dragging ? 'Let go to add it' : 'Choose another file'}
+                                disabled={busy}
+                            />
+                            <DriveLinkImport onFile={(next) => addFiles([next])} />
+                        </div>
+                    </>
+                )}
             </section>
 
             {file && (

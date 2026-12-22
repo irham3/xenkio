@@ -1,8 +1,10 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { StemScene } from './stem-scene';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { DriveLinkImport } from '@/components/shared';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
@@ -12,7 +14,7 @@ import { assertDownloaded } from '@/lib/downloads';
 import { detectDevice } from '@/lib/downloads/device';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
-import { ACCEPTED_MEDIA_TYPES, musicDownloadId, STEM_MODEL_LIST, STEM_MODELS, STEMS } from '../constants';
+import { musicDownloadId, STEM_MODEL_LIST, STEM_MODELS, STEMS } from '../constants';
 import { decodeMedia, isVideoFile, probeMediaDuration } from '../lib/media';
 import { formatMediaDuration } from '../lib/trim';
 import { encodeWav, sumChannels } from '../lib/wav';
@@ -90,7 +92,12 @@ export function StemSplitter() {
         },
         [stop],
     );
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, multiple: false });
+    // Filters the file dialog; a rejected file still goes on, and reading it says why it failed.
+    const dropzone = useDropzone({
+        onDrop: (accepted, rejected) => onDrop([...accepted, ...rejected.map((item) => item.file)]),
+        accept: { 'video/*': ['.mkv', '.avi'], 'audio/*': ['.m4a', '.opus', '.flac'] },
+        multiple: false,
+    });
 
     const split = async () => {
         if (!file) return;
@@ -134,18 +141,29 @@ export function StemSplitter() {
     const zipName = `${file?.name.replace(/\.[^.]+$/, '') ?? 'song'}_stems.zip`;
 
     return (
-        <div className="mx-auto w-full max-w-4xl space-y-5">
-            <div {...getRootProps({ className: 'dropzone cursor-pointer p-8 text-center' })}>
-                <input {...getInputProps({ accept: ACCEPTED_MEDIA_TYPES, id: 'stem-file' })} />
-                <UploadSimple weight="bold" className="mx-auto size-8 text-primary" />
-                <p className="mt-2 text-lg font-semibold text-ink">
-                    {isDragActive ? 'Drop the song here' : (file?.name ?? 'Select a song or video')}
-                </p>
-                <p className="text-sm text-gray-600">
-                    {duration ? formatMediaDuration(duration) : 'MP3, WAV, M4A, FLAC, OGG or MP4'}
-                </p>
-            </div>
-            <DriveLinkImport onFile={(next) => onDrop([next])} />
+        <div className="w-full space-y-5">
+            {!file ? (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a song or video here"
+                    hint="MP3, WAV, M4A, FLAC, OGG or MP4"
+                    action="Choose a song"
+                    inputId="stem-file"
+                    onFiles={onDrop}
+                    scene={<StemScene />}
+                />
+            ) : (
+                <div className="space-y-2">
+                    <p className="text-sm break-all text-gray-700">
+                        {file.name}
+                        {duration ? `, ${formatMediaDuration(duration)}` : ''}
+                    </p>
+                    <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
+                        <AddFiles dropzone={dropzone} label="Choose another song" inputId="stem-file" />
+                        <DriveLinkImport onFile={(next) => onDrop([next])} />
+                    </div>
+                </div>
+            )}
 
             <ModelPicker
                 legend="Model"

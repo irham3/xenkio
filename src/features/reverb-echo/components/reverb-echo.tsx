@@ -1,9 +1,10 @@
 'use client';
 
+import { StartSheet } from '@/components/tools/start-sheet';
+import { ReverbScene } from './reverb-scene';
 import { useEffect, useMemo, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import { ArrowCounterClockwise, UploadSimple, WarningCircle } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { ArrowCounterClockwise, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
@@ -13,7 +14,6 @@ import { ChoiceCard } from '@/features/audio-editor/components/choice-card';
 import { formatTime } from '@/features/audio-editor/lib/time';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useLeaveGuard } from '@/lib/leave-guard';
-import { cn } from '@/lib/utils';
 import { usePreview } from '../hooks/use-preview';
 import { useReverbEcho } from '../hooks/use-reverb-echo';
 import { PRESETS, type EffectSettings } from '../lib/settings';
@@ -78,7 +78,7 @@ export function ReverbEcho() {
     );
     useEffect(() => () => (videoUrl ? URL.revokeObjectURL(videoUrl) : undefined), [videoUrl]);
 
-    const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files) => files[0] && void tool.open(files[0]),
         accept: ACCEPT,
         multiple: false,
@@ -88,6 +88,8 @@ export function ReverbEcho() {
         onDropRejected: () => tool.setError('That file type is not supported. Choose an audio file or a video.'),
     });
 
+    const { getRootProps, getInputProps, isDragActive, open } = dropzone;
+
     const set =
         <K extends keyof EffectSettings>(key: K) =>
         (value: EffectSettings[K]) =>
@@ -95,8 +97,9 @@ export function ReverbEcho() {
     const presetLabel = PRESETS.find((preset) => preset.id === tool.preset)?.label ?? '';
 
     return (
-        <div {...getRootProps({ className: 'relative w-full space-y-6 outline-none' })}>
-            <input {...getInputProps()} aria-label="Choose an audio file or a video" />
+        // Before a file is open the start sheet takes the drop itself.
+        <div {...(pcm ? getRootProps() : {})} className="relative w-full space-y-6 outline-none">
+            {pcm && <input {...getInputProps()} aria-label="Choose an audio file or a video" />}
             {isDragActive && pcm && (
                 <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center rounded-3xl border-2 border-dashed border-primary bg-primary-50/90">
                     <p className="text-base font-semibold text-ink">Drop to open this file instead</p>
@@ -104,38 +107,16 @@ export function ReverbEcho() {
             )}
 
             {!pcm ? (
-                <section aria-labelledby="reverb-open-heading" className="space-y-4">
-                    <StepHeading step={1}>
-                        <span id="reverb-open-heading">Choose audio or a video</span>
-                    </StepHeading>
-                    <div
-                        className={cn(
-                            'dropzone flex cursor-pointer flex-col items-center justify-center gap-3 p-8 text-center sm:p-16',
-                            isDragActive && 'border-primary bg-primary-100',
-                            busy && 'pointer-events-none opacity-60',
-                        )}
-                        onClick={open}
-                        onKeyDown={(event) => {
-                            if (event.key === 'Enter' || event.key === ' ') {
-                                event.preventDefault();
-                                open();
-                            }
-                        }}
-                        role="button"
-                        tabIndex={0}
-                        aria-describedby="reverb-open-formats"
-                    >
-                        <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden="true" />
-                        <p className="text-base font-semibold text-ink">
-                            {isDragActive ? 'Drop to open' : 'Drop a file or click to choose'}
-                        </p>
-                        <p id="reverb-open-formats" className="max-w-md text-sm text-gray-600">
-                            MP3, WAV, M4A, Ogg or FLAC, or an MP4, MOV, WebM or MKV video. The file stays on this
-                            device.
-                        </p>
-                    </div>
-                    <DriveLinkImport onFile={(file) => void tool.open(file)} disabled={busy !== null} />
-                </section>
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop audio or a video here"
+                    hint="MP3, WAV, M4A, Ogg or FLAC, or an MP4, MOV, WebM or MKV video. The file stays on this device"
+                    action="Choose a file"
+                    inputLabel="Choose an audio file or a video"
+                    onFiles={(files) => files[0] && void tool.open(files[0])}
+                    disabled={busy !== null}
+                    scene={<ReverbScene />}
+                />
             ) : (
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-gray-200 pb-4">
                     <div className="min-w-0 space-y-1">

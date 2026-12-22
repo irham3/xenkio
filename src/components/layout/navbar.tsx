@@ -1,6 +1,6 @@
 'use client';
 
-import { BookmarkSimple, CaretDown, ListBullets, MagnifyingGlass, X } from '@phosphor-icons/react';
+import { BookmarkSimple, CaretDown, Cube, ListBullets, MagnifyingGlass, X } from '@phosphor-icons/react';
 import { motion, useMotionValueEvent, useScroll } from 'motion/react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -13,8 +13,11 @@ import { useHoverOpen, usePopoverPanel } from '@/components/layout/use-popover-p
 import { XenkioLogo } from '@/components/ui/xenkio-logo';
 import { TOOLS } from '@/data/tools';
 import { usePendingLeave } from '@/lib/leave-guard';
+import { onModelsDrawer } from '@/lib/models-drawer';
 
 const SearchModal = dynamic(() => import('./search-modal').then((mod) => mod.SearchModal), { ssr: false });
+
+const ModelsDrawer = dynamic(() => import('./models-drawer').then((mod) => mod.ModelsDrawer), { ssr: false });
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 34 } as const;
 const LINK =
@@ -23,7 +26,7 @@ const LINK =
 /** Closes every panel the bar opened: they sit in the top layer, above anything else on the page. */
 function closeOverlays() {
     document.querySelectorAll<HTMLElement>('.site-header :popover-open').forEach((panel) => panel.hidePopover());
-    document.querySelector<HTMLDialogElement>('.search-dialog')?.close();
+    document.querySelectorAll<HTMLDialogElement>('.search-dialog, .drawer').forEach((dialog) => dialog.close());
 }
 
 function ActiveMark() {
@@ -39,6 +42,7 @@ export function Navbar() {
     const mobile = usePopoverPanel(bar);
     const pendingLeave = usePendingLeave();
     const [searchOpen, setSearchOpen] = useState(false);
+    const [modelsOpen, setModelsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [tuckedAway, setTuckedAway] = useState(false);
     const { scrollY } = useScroll();
@@ -52,7 +56,7 @@ export function Navbar() {
         else if (Math.abs(delta) > 4) setTuckedAway(delta > 0);
     });
 
-    const shown = !tuckedAway || tools.open || theme.open || mobile.open || searchOpen;
+    const shown = !tuckedAway || tools.open || theme.open || mobile.open || searchOpen || modelsOpen;
     const activeCategory = TOOLS.find((tool) => tool.href === pathname)?.categoryId;
 
     useEffect(() => {
@@ -64,6 +68,8 @@ export function Navbar() {
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
     }, []);
+
+    useEffect(() => onModelsDrawer(() => setModelsOpen(true)), []);
 
     // A tablet turned to a wide layout loses the menu button, so the sheet must not stay open.
     useEffect(() => {
@@ -122,11 +128,21 @@ export function Navbar() {
                     type="button"
                     onClick={() => setSearchOpen(true)}
                     aria-label="Search tools"
-                    className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full text-sm text-gray-700 lg:ml-auto lg:min-w-60 lg:justify-start lg:bg-washi-deep lg:px-4 hover:bg-primary-100"
+                    className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full text-sm text-gray-700 lg:ml-auto lg:min-w-52 lg:justify-start lg:bg-washi-deep lg:px-4 hover:bg-primary-100"
                 >
                     <MagnifyingGlass aria-hidden="true" weight="bold" className="size-5 text-brand lg:size-4" />
                     <span className="hidden lg:inline">Search tools</span>
                     <kbd className="ml-auto hidden font-mono text-xs lg:inline">⌘K</kbd>
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setModelsOpen(true)}
+                    aria-label="Models on this device"
+                    title="Models on this device"
+                    className={`${LINK} flex min-w-11 justify-center max-lg:px-0`}
+                >
+                    <Cube aria-hidden="true" weight="bold" className="size-5 lg:size-4" />
+                    <span className="hidden lg:inline">Models</span>
                 </button>
                 <Link
                     href="/my-desk"
@@ -159,6 +175,11 @@ export function Navbar() {
                 />
                 <MobileMenu id="mobile-menu" open={mobile.open} panelProps={mobile.panelProps} close={closeOverlays} />
             </motion.div>
+            {modelsOpen && (
+                <div className="pointer-events-auto">
+                    <ModelsDrawer onClose={() => setModelsOpen(false)} />
+                </div>
+            )}
             {searchOpen && (
                 <div className="pointer-events-auto">
                     <SearchModal onClose={() => setSearchOpen(false)} />

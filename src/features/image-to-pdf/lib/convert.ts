@@ -1,7 +1,7 @@
 import { PageSizes, PDFDocument, PDFImage, degrees } from 'pdf-lib';
 import { ConversionOptions, ImageFile, MarginSize, StandardPageSize } from '../types';
 import { readJpegOrientation } from './jpeg-orientation';
-import { placeOrientedImage } from './layout';
+import { placeOrientedImage, turnOrientation } from './layout';
 
 const SHEET_SIZES: Record<StandardPageSize, [number, number]> = {
     A4: PageSizes.A4,
@@ -110,9 +110,10 @@ function addImagePage(pdf: PDFDocument, { image, orientation }: EmbeddedImage, o
 
 export async function createPdfFromImages(images: ImageFile[], options: ConversionOptions): Promise<Uint8Array> {
     const pdf = await PDFDocument.create();
-    for (const { file, name } of images) {
+    for (const { file, name, rotation } of images) {
         try {
-            addImagePage(pdf, await embedImage(pdf, file), options);
+            const { image, orientation } = await embedImage(pdf, file);
+            addImagePage(pdf, { image, orientation: turnOrientation(orientation, rotation) }, options);
         } catch (error) {
             throw new Error(`Could not convert "${name}". The file may be damaged.`, { cause: error });
         }

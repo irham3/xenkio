@@ -9,7 +9,6 @@ import {
     CarouselPreview,
 } from '@/features/carousel-generator';
 import NextImage from 'next/image';
-import { EmptyState } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 import { DownloadSimple, SpinnerGap, Gear, Stack } from '@phosphor-icons/react/dist/ssr';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -31,6 +30,10 @@ export function InstagramCarouselClient() {
     } = useCarouselGenerator();
 
     const selectedImage = config.images.find((img) => img.id === selectedImageId);
+
+    if (config.images.length === 0) {
+        return <CarouselUploader onImagesSelected={handleImagesSelected} hasImages={false} />;
+    }
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:h-[calc(100vh-12rem)] lg:min-h-150">
@@ -59,7 +62,7 @@ export function InstagramCarouselClient() {
                                         <h2 className="text-sm font-semibold text-ink">Media library</h2>
                                     </div>
 
-                                    <CarouselUploader onImagesSelected={handleImagesSelected} />
+                                    <CarouselUploader onImagesSelected={handleImagesSelected} hasImages />
 
                                     <div className="grid grid-cols-2 gap-3 mt-4">
                                         {config.images.map((img) => (
@@ -90,9 +93,6 @@ export function InstagramCarouselClient() {
                                                 />
                                             </button>
                                         ))}
-                                        {config.images.length === 0 && (
-                                            <EmptyState className="col-span-2">Uploaded images appear here</EmptyState>
-                                        )}
                                     </div>
                                 </div>
                             </TabsContent>
@@ -120,7 +120,7 @@ export function InstagramCarouselClient() {
                                             size="lg"
                                             className="w-full"
                                             onClick={handleDownload}
-                                            disabled={isExporting || config.images.length === 0}
+                                            disabled={isExporting}
                                         >
                                             {isExporting ? (
                                                 <SpinnerGap weight="bold" className="mr-2 h-5 w-5 animate-spin" />

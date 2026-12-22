@@ -7,7 +7,6 @@ import { ResizeControls } from '@/features/image-resizer/components/resize-contr
 import { Button } from '@/components/ui/button';
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { EmptyState } from '@/components/shared';
 import { StepHeading } from '@/components/tools/step-heading';
 
 export default function ImageResizerClient() {
@@ -54,6 +53,23 @@ export default function ImageResizerClient() {
         }
     };
 
+    const editor = (
+        <ImageEditor
+            imageState={imageState}
+            crop={crop}
+            setCrop={setCrop}
+            setCompletedCrop={setCompletedCrop}
+            onFileSelect={handleFileSelect}
+            onClear={handleClear}
+            imgRef={imgRef}
+            isCropping={isCropping}
+            setIsCropping={setIsCropping}
+            previewUrl={previewUrl}
+        />
+    );
+
+    if (!imageState.src) return editor;
+
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Left Column: Editor */}
@@ -62,18 +78,7 @@ export default function ImageResizerClient() {
                     <StepHeading step={1} className="mb-4">
                         Editor
                     </StepHeading>
-                    <ImageEditor
-                        imageState={imageState}
-                        crop={crop}
-                        setCrop={setCrop}
-                        setCompletedCrop={setCompletedCrop}
-                        onFileSelect={handleFileSelect}
-                        onClear={handleClear}
-                        imgRef={imgRef}
-                        isCropping={isCropping}
-                        setIsCropping={setIsCropping}
-                        previewUrl={previewUrl}
-                    />
+                    {editor}
                 </div>
             </div>
 
@@ -84,31 +89,23 @@ export default function ImageResizerClient() {
                         Settings
                     </StepHeading>
 
-                    {imageState.src ? (
-                        <>
-                            <ResizeControls
-                                config={config}
-                                onChange={updateConfig}
-                                onReset={reset}
-                                baseWidth={completedCrop ? completedCrop.width : imageState.originalWidth}
-                                disabled={isCropping}
-                            />
+                    <ResizeControls
+                        config={config}
+                        onChange={updateConfig}
+                        onReset={reset}
+                        baseWidth={completedCrop ? completedCrop.width : imageState.originalWidth}
+                        disabled={isCropping}
+                    />
 
-                            <div className="pt-6 mt-6 border-t border-gray-200">
-                                <Button className="w-full text-base" onClick={handleDownload} disabled={isCropping}>
-                                    <DownloadSimple className="w-5 h-5 mr-2" weight="bold" />
-                                    Download image
-                                </Button>
-                                {isCropping && (
-                                    <p className="text-sm text-center text-gray-600 mt-2">
-                                        Finish cropping to download
-                                    </p>
-                                )}
-                            </div>
-                        </>
-                    ) : (
-                        <EmptyState>Upload an image to set its size</EmptyState>
-                    )}
+                    <div className="pt-6 mt-6 border-t border-gray-200">
+                        <Button className="w-full text-base" onClick={handleDownload} disabled={isCropping}>
+                            <DownloadSimple className="w-5 h-5 mr-2" weight="bold" />
+                            Download image
+                        </Button>
+                        {isCropping && (
+                            <p className="text-sm text-center text-gray-600 mt-2">Finish cropping to download</p>
+                        )}
+                    </div>
                 </div>
             </div>
         </div>

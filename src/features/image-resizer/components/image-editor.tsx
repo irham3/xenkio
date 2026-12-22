@@ -1,11 +1,12 @@
+import { StartSheet } from '@/components/tools/start-sheet';
+import { ImageResizerScene } from './image-resizer-scene';
 import Image from 'next/image';
 import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop';
 import { useDropzone } from '@/lib/file-drop';
 import { toast } from 'sonner';
 import 'react-image-crop/dist/ReactCrop.css';
-import { DriveLinkImport } from '@/components/shared';
 import { Button } from '@/components/ui/button';
-import { UploadSimple, X, Crop as CropIcon } from '@phosphor-icons/react/dist/ssr';
+import { X, Crop as CropIcon } from '@phosphor-icons/react/dist/ssr';
 import { ImageState } from '../types';
 
 interface ImageEditorProps {
@@ -33,7 +34,7 @@ export function ImageEditor({
     setIsCropping,
     previewUrl,
 }: ImageEditorProps) {
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (accepted) => {
             if (accepted[0]) onFileSelect(accepted[0]);
             else toast.error('Please choose a JPG, PNG or WebP image');
@@ -58,23 +59,16 @@ export function ImageEditor({
 
     if (!imageState.src) {
         return (
-            <div className="space-y-4">
-                <div
-                    {...getRootProps()}
-                    className={`dropzone flex min-h-80 cursor-pointer flex-col items-center justify-center p-8 text-center ${isDragActive ? 'border-primary bg-primary-50' : ''}`}
-                >
-                    <UploadSimple className="mb-4 h-8 w-8 text-brand" weight="bold" />
-                    <p className="text-lg font-semibold text-ink mb-1">
-                        {isDragActive ? 'Drop the image here' : 'Upload or drop an image'}
-                    </p>
-                    <p className="text-sm text-gray-600 mb-4">JPG, PNG or WebP</p>
-                    <Button variant="outline" className="pointer-events-none">
-                        Select file
-                    </Button>
-                    <input {...getInputProps()} aria-label="Upload image" />
-                </div>
-                <DriveLinkImport onFile={onFileSelect} />
-            </div>
+            <StartSheet
+                dropzone={dropzone}
+                title="Drop an image to resize"
+                hint="JPG, PNG or WebP. Set the size in pixels, crop first if you like"
+                action="Choose an image"
+                inputLabel="Upload image"
+                scene={<ImageResizerScene />}
+                onFiles={([file]) => onFileSelect(file)}
+                sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+            />
         );
     }
 

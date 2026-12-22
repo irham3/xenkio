@@ -1,12 +1,13 @@
 'use client';
 
+import { StartSheet } from '@/components/tools/start-sheet';
+import { ColorBlindnessScene } from './color-blindness-scene';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import { UploadSimple, DownloadSimple, Eye, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { DriveLinkImport } from '@/components/shared';
 import { CompareView } from '@/components/tools/compare-view';
 import { simulatePixels, type ColorBlindnessType } from '../lib/simulate';
 
@@ -109,7 +110,7 @@ export function ColorBlindnessTool() {
         }
     }, []);
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (acceptedFiles: File[]) => {
             if (acceptedFiles.length > 0) {
                 void processImage(acceptedFiles[0]);
@@ -177,40 +178,18 @@ export function ColorBlindnessTool() {
     const currentSimulation = SIMULATION_TYPES.find((t) => t.id === selectedType);
 
     return (
-        <div className="w-full max-w-5xl mx-auto space-y-6">
+        <div className="w-full space-y-6">
             {/* Upload Area */}
             {!image && (
-                <>
-                    <div
-                        {...getRootProps()}
-                        className={cn(
-                            'dropzone relative p-8 lg:p-16 cursor-pointer group',
-                            isDragActive && 'border-primary bg-primary-50',
-                        )}
-                    >
-                        <input {...getInputProps()} />
-                        <div className="flex flex-col items-center justify-center text-center space-y-6">
-                            <UploadSimple className="w-10 h-10 text-brand" weight="bold" />
-                            <div className="space-y-2">
-                                <h3 className="text-xl font-semibold text-ink">
-                                    {isDragActive ? 'Drop your image here' : 'Upload an image'}
-                                </h3>
-                                <p className="text-sm text-gray-600 max-w-xs mx-auto">
-                                    JPG, PNG or WebP, or paste from the clipboard
-                                </p>
-                            </div>
-                            <Button
-                                size="lg"
-                                className="mt-4 rounded-xl px-8 bg-solid hover:bg-solid-hover transition-colors cursor-pointer"
-                                type="button"
-                            >
-                                <Eye className="w-4 h-4 mr-2" weight="bold" />
-                                Choose image
-                            </Button>
-                        </div>
-                    </div>
-                    <DriveLinkImport onFile={(file) => void processImage(file)} />
-                </>
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a picture here"
+                    hint="JPG, PNG or WebP, or paste it from the clipboard"
+                    action="Choose a picture"
+                    scene={<ColorBlindnessScene />}
+                    onFiles={([file]) => void processImage(file)}
+                    sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+                />
             )}
 
             {/* Simulation Controls & Results */}

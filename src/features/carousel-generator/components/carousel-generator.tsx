@@ -39,7 +39,10 @@ export function CarouselGenerator() {
 
                     <div className="space-y-2">
                         <Label className="text-xs font-semibold text-gray-600">Images</Label>
-                        <CarouselUploader onImagesSelected={handleImagesSelected} />
+                        <CarouselUploader
+                            onImagesSelected={handleImagesSelected}
+                            hasImages={config.images.length > 0}
+                        />
                     </div>
 
                     {selectedImage ? (

@@ -50,21 +50,12 @@ export default function ImageAnnotator() {
         clearAll,
         resetImage,
         handleDownload,
-        getRootProps,
-        getInputProps,
-        isDragActive,
+        dropzone,
         handleFile,
     } = useAnnotator();
 
     if (!imageSrc) {
-        return (
-            <AnnotatorUpload
-                rootProps={getRootProps()}
-                inputProps={getInputProps()}
-                isDragActive={isDragActive}
-                onFile={handleFile}
-            />
-        );
+        return <AnnotatorUpload dropzone={dropzone} onFile={handleFile} />;
     }
 
     return (

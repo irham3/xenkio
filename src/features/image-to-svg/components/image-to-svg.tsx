@@ -1,15 +1,15 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { ImageToSvgScene } from './image-to-svg-scene';
 import { useEffect, useRef, useState } from 'react';
-import { DownloadSimple, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { DriveLinkImport } from '@/components/shared';
 import { assertDownloaded } from '@/lib/downloads';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { downloadAll } from '@/lib/batch-download';
 import { enginePath } from '@/lib/engine-path';
 import { useDropzone } from '@/lib/file-drop';
-import { cn } from '@/lib/utils';
 import { DEFAULT_SETTINGS, flatten, pathCount, traceOptions, type Settings } from '../lib/options';
 
 /** Larger pictures are scaled down: tracing time and SVG size grow with the pixels. */
@@ -108,7 +108,7 @@ export function ImageToSvg() {
         }
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files: File[]) => files[0] && void open(files[0]),
         accept: { 'image/*': ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.avif'] },
         multiple: false,
@@ -151,26 +151,31 @@ export function ImageToSvg() {
 
     return (
         <div className="w-full space-y-5">
+            {source ? (
+                <div className="flex flex-wrap items-center gap-3">
+                    <AddFiles
+                        dropzone={dropzone}
+                        label="Choose another picture"
+                        inputId="trace-file"
+                        disabled={!ready}
+                    />
+                    <p className="min-w-0 text-base font-semibold break-all text-ink">{source.name}</p>
+                </div>
+            ) : (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a picture here"
+                    hint={ready ? 'PNG, JPG, WebP, GIF, BMP or AVIF' : 'Download the engine first'}
+                    action="Choose a picture"
+                    inputId="trace-file"
+                    scene={<ImageToSvgScene />}
+                    onFiles={([file]) => void open(file)}
+                    sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+                    disabled={!ready}
+                />
+            )}
             <div className="panel p-4 sm:p-5">
                 <DownloadRows ids={['vtracer']} />
-            </div>
-            <div
-                {...getRootProps()}
-                className={cn(
-                    'dropzone cursor-pointer text-center',
-                    source ? 'p-6' : 'p-8 sm:p-16',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} id="trace-file" aria-label="Choose a picture" />
-                {!source && <UploadSimple className="mx-auto mb-3 size-8 text-brand" weight="bold" />}
-                <p className="text-base font-semibold text-gray-700">
-                    {source ? `${source.name} · open another` : 'Drop a picture or click to choose'}
-                </p>
-                <p className="text-sm text-gray-600">
-                    {ready ? 'PNG, JPG, WebP and more.' : 'Download the engine first.'}
-                </p>
-                <DriveLinkImport onFile={(file) => void open(file)} />
             </div>
 
             {error && (

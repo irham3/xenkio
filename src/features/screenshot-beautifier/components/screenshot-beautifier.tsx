@@ -1,5 +1,7 @@
 'use client';
 
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { ScreenshotBeautifierScene } from './screenshot-beautifier-scene';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import { motion, useReducedMotion } from 'motion/react';
@@ -9,15 +11,12 @@ import {
     ClipboardText,
     CopySimple,
     DownloadSimple,
-    UploadSimple,
 } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
-import { DriveLinkImport } from '@/components/shared';
 import { StepHeading } from '@/components/tools/step-heading';
 import { Button } from '@/components/ui/button';
 import { useWindowDrop } from '@/hooks/use-window-drop';
 import { downloadAll, save } from '@/lib/batch-download';
-import { cn } from '@/lib/utils';
 import { DEFAULT_SETTINGS, SIZES } from '../constants';
 import { useScreenshots } from '../hooks/use-screenshots';
 import { applyBoxes } from '../lib/apply';
@@ -59,7 +58,7 @@ export function ScreenshotBeautifier() {
     );
 
     const dragging = useWindowDrop(add, true);
-    const { getRootProps, getInputProps } = useDropzone({
+    const dropzone = useDropzone({
         // Rejected files are passed on too, so a wrong file gets the same message as a dropped one.
         onDrop: (files, rejected) => add([...files, ...rejected.map(({ file }) => file)]),
         noDrag: true,
@@ -208,35 +207,13 @@ export function ScreenshotBeautifier() {
                         <span id="beautifier-add">{many ? 'Screenshots' : 'Screenshot'}</span>
                     </StepHeading>
                 )}
-                <div
-                    {...getRootProps({ 'aria-label': 'Choose a screenshot' })}
-                    className={cn(
-                        'dropzone flex cursor-pointer flex-col items-center justify-center gap-2 text-center',
-                        selected ? 'p-5' : 'px-6 py-14 sm:py-20',
-                        dragging && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    {!selected && <UploadSimple className="size-8 text-brand" weight="bold" aria-hidden />}
-                    <p className="text-base font-medium text-ink">
-                        {dragging
-                            ? 'Drop to use this picture'
-                            : selected
-                              ? 'Add more: paste, drop or click'
-                              : 'Paste a screenshot with Ctrl+V or ⌘V, drop it, or click to choose'}
-                    </p>
-                    {!selected && (
-                        <p className="text-sm text-gray-600">
-                            PNG, JPEG or WebP. It is read and edited on this device, never uploaded
-                        </p>
-                    )}
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="outline" size="sm" className="h-11" onClick={() => void pasteFromClipboard()}>
-                        <ClipboardText className="mr-1.5 size-4" weight="bold" aria-hidden />
-                        Paste from clipboard
-                    </Button>
-                    {selected && (
+                {selected ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                        <AddFiles dropzone={{ ...dropzone, isDragActive: dragging }} label="Add more screenshots" />
+                        <Button variant="outline" size="sm" className="h-11" onClick={() => void pasteFromClipboard()}>
+                            <ClipboardText className="mr-1.5 size-4" weight="bold" aria-hidden />
+                            Paste from clipboard
+                        </Button>
                         <Button
                             variant="ghost"
                             size="sm"
@@ -248,8 +225,21 @@ export function ScreenshotBeautifier() {
                         >
                             {many ? 'Remove all' : 'Remove'}
                         </Button>
-                    )}
-                </div>
+                    </div>
+                ) : (
+                    <StartSheet
+                        dropzone={{ ...dropzone, isDragActive: dragging }}
+                        title="Drop a screenshot here"
+                        hint="Or paste it with Ctrl+V or ⌘V. PNG, JPEG or WebP, never uploaded"
+                        action="Choose a screenshot"
+                        scene={<ScreenshotBeautifierScene />}
+                        onFiles={add}
+                    >
+                        <button type="button" className="link-action" onClick={() => void pasteFromClipboard()}>
+                            Paste from clipboard
+                        </button>
+                    </StartSheet>
+                )}
                 {many && selected && (
                     <ShotList
                         items={items}
@@ -258,7 +248,6 @@ export function ScreenshotBeautifier() {
                         onRemove={screenshots.remove}
                     />
                 )}
-                <DriveLinkImport onFile={(file) => add([file])} />
             </section>
 
             {selected && !scene && (

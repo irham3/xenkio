@@ -1,5 +1,7 @@
 'use client';
 
+import { StartSheet } from '@/components/tools/start-sheet';
+import { ImageCropperScene } from './image-cropper-scene';
 import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import ReactCrop, { centerCrop, makeAspectCrop, convertToPixelCrop, Crop, PixelCrop } from 'react-image-crop';
@@ -11,14 +13,12 @@ import { Label } from '@/components/ui/label';
 import {
     ArrowClockwise,
     DownloadSimple,
-    UploadSimple,
     Trash,
     Crop as CropIcon,
     MagnifyingGlassPlus,
     Monitor,
     DeviceMobile,
     Square,
-    Plus,
 } from '@phosphor-icons/react/dist/ssr';
 import { toast } from 'sonner';
 import { canvasPreview, downloadCrop, rotateQuarter } from '../lib/crop-utils';
@@ -28,8 +28,6 @@ const OUTPUT_EXT: Record<string, string> = {
     'image/png': 'png',
     'image/webp': 'webp',
 };
-import { DriveLinkImport } from '@/components/shared';
-import { cn } from '@/lib/utils';
 import 'react-image-crop/dist/ReactCrop.css';
 
 // Helper to center the crop initially
@@ -94,7 +92,7 @@ export default function ImageCropper() {
         setImgSrc(URL.createObjectURL(file));
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (acceptedFiles: File[], rejected: FileRejection[]) => {
             if (acceptedFiles[0]) {
                 onSelectFile(acceptedFiles[0]);
@@ -200,31 +198,15 @@ export default function ImageCropper() {
 
     if (!imgSrc) {
         return (
-            <div className="w-full max-w-3xl mx-auto">
-                <div
-                    {...getRootProps()}
-                    className={cn(
-                        'dropzone cursor-pointer p-8 sm:p-16',
-                        isDragActive && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    <div className="flex flex-col items-center justify-center gap-4 text-center">
-                        <UploadSimple className="h-8 w-8 text-brand" weight="bold" />
-                        <div className="space-y-2">
-                            <p className="text-xl font-semibold text-ink">
-                                {isDragActive ? 'Drop your image here' : 'Select an image to crop'}
-                            </p>
-                            <p className="text-gray-600">PNG, JPG or WebP</p>
-                        </div>
-                        <Button size="lg" className="pointer-events-none">
-                            <Plus className="w-4 h-4 mr-2" weight="bold" />
-                            Select image
-                        </Button>
-                    </div>
-                </div>
-                <DriveLinkImport onFile={onSelectFile} />
-            </div>
+            <StartSheet
+                dropzone={dropzone}
+                title="Drop an image to crop"
+                hint="PNG, JPG or WebP. Rotate and straighten it too"
+                action="Choose an image"
+                scene={<ImageCropperScene />}
+                onFiles={([file]) => onSelectFile(file)}
+                sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+            />
         );
     }
 

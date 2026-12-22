@@ -174,7 +174,7 @@ export function useAnnotator() {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [activeTool, selectedAnnotationId, annotations, pushHistory, undo, redo]);
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files) => {
             if (files[0]) handleFile(files[0]);
             else toast.error('Please upload a valid image file.');
@@ -595,9 +595,7 @@ export function useAnnotator() {
         clearAll,
         resetImage,
         handleDownload,
-        getRootProps,
-        getInputProps,
-        isDragActive,
+        dropzone,
         handleFile,
     };
 }

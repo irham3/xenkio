@@ -1,86 +1,35 @@
 'use client';
 
-import { useState, useCallback } from 'react';
-import { UploadSimple } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
-import { cn } from '@/lib/utils';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { useDropzone } from '@/lib/file-drop';
+import { CarouselScene } from './carousel-scene';
 
 interface CarouselUploaderProps {
     onImagesSelected: (files: File[]) => void;
-    className?: string;
+    /** Once there are images, only a small way to add more is left. */
+    hasImages: boolean;
 }
 
-export function CarouselUploader({ onImagesSelected, className }: CarouselUploaderProps) {
-    const [isDragging, setIsDragging] = useState(false);
-
-    const handleDragOver = useCallback((e: React.DragEvent) => {
-        e.preventDefault();
-        setIsDragging(true);
-    }, []);
-
-    const handleDragLeave = useCallback((e: React.DragEvent) => {
-        e.preventDefault();
-        setIsDragging(false);
-    }, []);
-
-    const handleDrop = useCallback(
-        (e: React.DragEvent) => {
-            e.preventDefault();
-            setIsDragging(false);
-            const files = Array.from(e.dataTransfer.files).filter((file) => file.type.startsWith('image/'));
-            if (files.length > 0) {
-                onImagesSelected(files);
-            }
+export function CarouselUploader({ onImagesSelected, hasImages }: CarouselUploaderProps) {
+    const dropzone = useDropzone({
+        onDrop: (files: File[]) => {
+            if (files.length > 0) onImagesSelected(files);
         },
-        [onImagesSelected],
-    );
+        accept: { 'image/*': [] },
+    });
 
-    const handleFileChange = useCallback(
-        (e: React.ChangeEvent<HTMLInputElement>) => {
-            if (e.target.files) {
-                const files = Array.from(e.target.files).filter((file) => file.type.startsWith('image/'));
-                if (files.length > 0) {
-                    onImagesSelected(files);
-                }
-            }
-            // Reset input
-            e.target.value = '';
-        },
-        [onImagesSelected],
-    );
+    if (hasImages) return <AddFiles dropzone={dropzone} label="Add more images" inputId="carousel-upload-input" />;
 
     return (
-        <div className="space-y-3">
-            <button
-                type="button"
-                className={cn(
-                    'dropzone group w-full cursor-pointer p-6 text-center focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none',
-                    isDragging && 'border-primary bg-primary-50',
-                    className,
-                )}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-                onClick={() => document.getElementById('carousel-upload-input')?.click()}
-            >
-                <input
-                    id="carousel-upload-input"
-                    type="file"
-                    className="hidden"
-                    multiple
-                    accept="image/*"
-                    onChange={handleFileChange}
-                />
-
-                <div className="flex flex-col items-center gap-3">
-                    <UploadSimple className="h-8 w-8 text-brand" weight="bold" />
-                    <div>
-                        <p className="font-semibold text-ink">Upload images</p>
-                        <p className="text-sm text-gray-600 mt-1">Drag and drop images, or click to select</p>
-                    </div>
-                </div>
-            </button>
-            <DriveLinkImport onFile={(file) => onImagesSelected([file])} />
-        </div>
+        <StartSheet
+            dropzone={dropzone}
+            title="Drop your images here"
+            hint="Any picture. Place them across the slides, then save each slide"
+            action="Choose images"
+            inputId="carousel-upload-input"
+            scene={<CarouselScene />}
+            onFiles={onImagesSelected}
+            sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+        />
     );
 }

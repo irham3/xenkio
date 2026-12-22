@@ -1,13 +1,10 @@
 'use client';
 
 import { useState, useCallback, useMemo } from 'react';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Copy, Check, Shuffle, Palette } from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils';
-import { toast } from 'sonner';
+import { Switch } from '@/components/ui/switch';
 import { ColorField, hexToRgba } from '@/features/box-shadow/components/css-fields';
-import { Slider } from '@/components/ui/slider';
+import { CssSheet, Group, PresetRow, SliderRow } from '@/features/box-shadow/components/css-sheet';
+import { cn } from '@/lib/utils';
 
 interface GlassConfig {
     blur: number;
@@ -104,7 +101,6 @@ function toDeclarations(style: ReturnType<typeof buildGlassStyle>): [string, str
 export function GlassmorphismGenerator() {
     const [config, setConfig] = useState<GlassConfig>(DEFAULT_CONFIG);
     const [backgroundIndex, setBackgroundIndex] = useState(0);
-    const [copied, setCopied] = useState(false);
     const [useCustomBg, setUseCustomBg] = useState(false);
     const [customColor1, setCustomColor1] = useState('#0278B8');
     const [customColor2, setCustomColor2] = useState('#0A1A2A');
@@ -118,17 +114,6 @@ export function GlassmorphismGenerator() {
     const updateConfig = useCallback(<K extends keyof GlassConfig>(key: K, value: GlassConfig[K]): void => {
         setConfig((prev) => ({ ...prev, [key]: value }));
     }, []);
-
-    const handleCopy = useCallback(async (): Promise<void> => {
-        try {
-            await navigator.clipboard.writeText(glassCss);
-            setCopied(true);
-            toast.success('CSS copied to clipboard');
-            setTimeout(() => setCopied(false), 2000);
-        } catch {
-            toast.error('Failed to copy CSS');
-        }
-    }, [glassCss]);
 
     const handleRandom = useCallback((): void => {
         setConfig((prev) => ({
@@ -148,285 +133,118 @@ export function GlassmorphismGenerator() {
     }, []);
 
     return (
-        <div className="w-full">
-            <div className="panel overflow-hidden">
-                {/* Preview */}
-                <div
-                    className="w-full flex items-center justify-center rounded-t-2xl relative"
-                    style={{ background: currentBg, minHeight: '280px' }}
-                >
-                    {/* Decorative shapes behind glass */}
-                    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                        <div
-                            className="absolute w-32 h-32 rounded-full"
-                            style={{ background: 'rgba(255,255,255,0.35)', top: '10%', left: '10%' }}
-                        />
-                        <div
-                            className="absolute w-24 h-24 rounded-full"
-                            style={{ background: 'rgba(255,255,0,0.3)', bottom: '15%', right: '12%' }}
-                        />
-                        <div
-                            className="absolute w-16 h-16 rounded-lg rotate-45"
-                            style={{ background: 'rgba(255,100,100,0.35)', top: '25%', right: '25%' }}
-                        />
-                        <div
-                            className="absolute w-20 h-20 rounded-full"
-                            style={{ background: 'rgba(0,255,200,0.3)', bottom: '25%', left: '25%' }}
-                        />
-                        <div
-                            className="absolute w-12 h-12 rounded-full"
-                            style={{ background: 'rgba(255,255,255,0.4)', top: '55%', right: '45%' }}
-                        />
+        <CssSheet
+            code={glassCss}
+            stageClassName="theme-fixed items-center justify-center overflow-hidden"
+            stageStyle={{ background: currentBg }}
+            preview={
+                <>
+                    {/* Something behind the glass, so the blur has work to do. */}
+                    <div aria-hidden="true" className="absolute inset-0">
+                        <span className="absolute top-[14%] left-[12%] size-32 rounded-full bg-white/40" />
+                        <span className="absolute right-[14%] bottom-[16%] size-24 rounded-full bg-[#ffe08a]/70" />
+                        <span className="absolute top-[24%] right-[24%] size-16 rotate-45 rounded-lg bg-[#ff8a6b]/60" />
+                        <span className="absolute bottom-[22%] left-[24%] size-20 rounded-full bg-[#4fe0c0]/50" />
                     </div>
+                    <div className="relative h-52 w-72 max-w-full transition-colors duration-200" style={glassStyle} />
+                </>
+            }
+            extra={
+                <Group title="Presets">
+                    <PresetRow
+                        names={PRESET_GLASSES.map((preset) => preset.name)}
+                        onPick={(index) => applyPreset(PRESET_GLASSES[index])}
+                    />
+                </Group>
+            }
+        >
+            <Group title="Glass color">
+                <ColorField
+                    label="Glass color"
+                    value={config.glassColor}
+                    onChange={(color) => updateConfig('glassColor', color)}
+                />
+            </Group>
 
-                    <div className="w-56 h-40 transition-colors duration-200 relative z-10" style={glassStyle} />
-                </div>
-
-                <div className="grid lg:grid-cols-5 gap-0">
-                    {/* LEFT PANEL: Controls */}
-                    <div className="min-w-0 lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
-                        <div className="space-y-6">
-                            {/* Glass Color */}
-                            <div className="space-y-3">
-                                <Label className="text-sm font-semibold text-ink">Glass color</Label>
-                                <ColorField
-                                    label="Glass color"
-                                    value={config.glassColor}
-                                    onChange={(color) => updateConfig('glassColor', color)}
-                                    size="sm"
-                                />
-                            </div>
-
-                            {/* Sliders */}
-                            <div className="space-y-4">
-                                <div className="space-y-1.5">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-xs text-gray-600">Blur</span>
-                                        <span className="text-xs text-gray-600 tabular-nums">{config.blur}px</span>
-                                    </div>
-                                    <Slider
-                                        min={0}
-                                        max={50}
-                                        value={[config.blur]}
-                                        onValueChange={([v]) => updateConfig('blur', v)}
-                                        aria-label="Blur amount"
-                                    />
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-xs text-gray-600">Opacity</span>
-                                        <span className="text-xs text-gray-600 tabular-nums">{config.opacity}%</span>
-                                    </div>
-                                    <Slider
-                                        min={0}
-                                        max={100}
-                                        value={[config.opacity]}
-                                        onValueChange={([v]) => updateConfig('opacity', v)}
-                                        aria-label="Glass opacity"
-                                    />
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-xs text-gray-600">Saturation</span>
-                                        <span className="text-xs text-gray-600 tabular-nums">{config.saturation}%</span>
-                                    </div>
-                                    <Slider
-                                        min={100}
-                                        max={200}
-                                        value={[config.saturation]}
-                                        onValueChange={([v]) => updateConfig('saturation', v)}
-                                        aria-label="Backdrop saturation"
-                                    />
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-xs text-gray-600">Border opacity</span>
-                                        <span className="text-xs text-gray-600 tabular-nums">
-                                            {config.borderOpacity}%
-                                        </span>
-                                    </div>
-                                    <Slider
-                                        min={0}
-                                        max={100}
-                                        value={[config.borderOpacity]}
-                                        onValueChange={([v]) => updateConfig('borderOpacity', v)}
-                                        aria-label="Border opacity"
-                                    />
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-xs text-gray-600">Border radius</span>
-                                        <span className="text-xs text-gray-600 tabular-nums">
-                                            {config.borderRadius}px
-                                        </span>
-                                    </div>
-                                    <Slider
-                                        min={0}
-                                        max={40}
-                                        value={[config.borderRadius]}
-                                        onValueChange={([v]) => updateConfig('borderRadius', v)}
-                                        aria-label="Border radius"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Action Buttons */}
-                            <div className="flex gap-2">
-                                <Button variant="outline" onClick={handleRandom} className="flex-1 gap-1.5">
-                                    <Shuffle className="w-4 h-4" weight="bold" />
-                                    Random
-                                </Button>
-                            </div>
-
-                            {/* Background Presets */}
-                            <div className="space-y-2 pt-4 border-t border-gray-200">
-                                <Label className="text-sm font-semibold text-ink">Background</Label>
-                                <div className="grid grid-cols-4 gap-2">
-                                    {BACKGROUND_PRESETS.map((bg, i) => (
-                                        <button
-                                            key={bg}
-                                            onClick={() => {
-                                                setBackgroundIndex(i);
-                                                setUseCustomBg(false);
-                                            }}
-                                            className={cn(
-                                                'aspect-square rounded-lg border-2 transition-colors',
-                                                !useCustomBg && i === backgroundIndex
-                                                    ? 'border-primary ring-2 ring-primary ring-offset-1'
-                                                    : 'border-gray-200 hover:border-gray-300',
-                                            )}
-                                            style={{ background: bg }}
-                                            aria-label={`Background preset ${i + 1}`}
-                                            aria-pressed={!useCustomBg && i === backgroundIndex}
-                                        />
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Custom Background */}
-                            <div className="space-y-3 pt-4 border-t border-gray-200">
-                                <div className="flex items-center justify-between">
-                                    <Label className="text-sm font-semibold text-ink">Custom background</Label>
-                                    <Button
-                                        variant={useCustomBg ? 'default' : 'outline'}
-                                        onClick={() => setUseCustomBg(!useCustomBg)}
-                                        aria-pressed={useCustomBg}
-                                        className="h-11 text-xs gap-1.5"
-                                    >
-                                        <Palette className="w-3 h-3" weight="bold" />
-                                        {useCustomBg ? 'Active' : 'Use custom'}
-                                    </Button>
-                                </div>
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div className="space-y-1.5 min-w-0">
-                                        <span className="text-xs text-gray-600">Start color</span>
-                                        <ColorField
-                                            label="Custom background start color"
-                                            value={customColor1}
-                                            onChange={(color) => {
-                                                setCustomColor1(color);
-                                                setUseCustomBg(true);
-                                            }}
-                                            size="sm"
-                                        />
-                                    </div>
-                                    <div className="space-y-1.5 min-w-0">
-                                        <span className="text-xs text-gray-600">End color</span>
-                                        <ColorField
-                                            label="Custom background end color"
-                                            value={customColor2}
-                                            onChange={(color) => {
-                                                setCustomColor2(color);
-                                                setUseCustomBg(true);
-                                            }}
-                                            size="sm"
-                                        />
-                                    </div>
-                                </div>
-                                {useCustomBg && (
-                                    <div
-                                        className="h-8 rounded-lg border-2 border-primary ring-2 ring-primary ring-offset-1"
-                                        style={{ background: customBg }}
-                                    />
-                                )}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* RIGHT PANEL: Presets & CSS Output */}
-                    <div className="min-w-0 lg:col-span-3 p-5 lg:p-6 bg-gray-50/50">
-                        <div className="space-y-6">
-                            {/* Presets */}
-                            <div className="space-y-3">
-                                <Label className="text-sm font-semibold text-ink">Presets</Label>
-                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    {PRESET_GLASSES.map((preset) => (
-                                        <button
-                                            key={preset.name}
-                                            onClick={() => applyPreset(preset)}
-                                            className="relative overflow-hidden rounded-lg border border-gray-200 hover:ring-2 hover:ring-primary hover:ring-offset-1 transition-colors h-16"
-                                            style={{ background: currentBg }}
-                                            title={preset.name}
-                                        >
-                                            <div className="absolute inset-0 flex items-center justify-center">
-                                                <div
-                                                    className="w-full h-full flex items-center justify-center"
-                                                    style={buildGlassStyle({
-                                                        ...preset.config,
-                                                        glassColor: config.glassColor,
-                                                    })}
-                                                >
-                                                    <span className="text-xs font-medium text-white drop-shadow-sm">
-                                                        {preset.name}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* CSS Output */}
-                            <div className="space-y-2 pt-4 border-t border-gray-200">
-                                <div className="flex items-center justify-between">
-                                    <Label className="text-sm font-semibold text-ink">CSS code</Label>
-                                    <Button
-                                        variant="outline"
-                                        onClick={handleCopy}
-                                        className={cn(
-                                            'h-11 text-xs gap-1.5 transition-colors',
-                                            copied && 'text-success-600 border-success-500 bg-success-50',
-                                        )}
-                                    >
-                                        {copied ? (
-                                            <Check className="w-3 h-3" weight="bold" />
-                                        ) : (
-                                            <Copy className="w-3 h-3" weight="bold" />
-                                        )}
-                                        {copied ? 'Copied' : 'Copy CSS'}
-                                    </Button>
-                                </div>
-                                <div className="theme-fixed bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
-                                    <div className="text-gray-600">{'.glass {'}</div>
-                                    {declarations.map(([prop, val]) => (
-                                        <div key={prop} className="pl-4">
-                                            <span className="text-primary-400">{prop}</span>
-                                            <span className="text-gray-400">: </span>
-                                            <span className="text-success-600">{val}</span>
-                                            <span className="text-gray-400">;</span>
-                                        </div>
-                                    ))}
-                                    <div className="text-gray-600">{'}'}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div className="space-y-4">
+                {(
+                    [
+                        ['Blur', 'Blur amount', 'blur', 0, 50, 'px'],
+                        ['Opacity', 'Glass opacity', 'opacity', 0, 100, '%'],
+                        ['Saturation', 'Backdrop saturation', 'saturation', 100, 200, '%'],
+                        ['Border opacity', 'Border opacity', 'borderOpacity', 0, 100, '%'],
+                        ['Border radius', 'Border radius', 'borderRadius', 0, 40, 'px'],
+                    ] as const
+                ).map(([label, aria, key, min, max, unit]) => (
+                    <SliderRow
+                        key={key}
+                        label={label}
+                        aria-label={aria}
+                        shown={`${config[key]}${unit}`}
+                        value={config[key]}
+                        min={min}
+                        max={max}
+                        onChange={(value) => updateConfig(key, value)}
+                    />
+                ))}
             </div>
-        </div>
+
+            <button type="button" onClick={handleRandom} className="link-action">
+                Random
+            </button>
+
+            <Group title="Background">
+                <div className="flex flex-wrap">
+                    {BACKGROUND_PRESETS.map((bg, i) => {
+                        const active = !useCustomBg && i === backgroundIndex;
+                        return (
+                            <button
+                                key={bg}
+                                type="button"
+                                onClick={() => {
+                                    setBackgroundIndex(i);
+                                    setUseCustomBg(false);
+                                }}
+                                aria-label={`Background preset ${i + 1}`}
+                                aria-pressed={active}
+                                className="flex size-12 cursor-pointer items-center justify-center"
+                            >
+                                <span
+                                    className={cn(
+                                        'size-9 rounded-full',
+                                        active && 'outline-2 outline-offset-2 outline-(--color-ink)',
+                                    )}
+                                    style={{ background: bg }}
+                                />
+                            </button>
+                        );
+                    })}
+                </div>
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-ink">
+                    <Switch checked={useCustomBg} onCheckedChange={setUseCustomBg} />
+                    Use my own colors
+                </label>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                    {(
+                        [
+                            ['Start color', 'start', customColor1, setCustomColor1],
+                            ['End color', 'end', customColor2, setCustomColor2],
+                        ] as const
+                    ).map(([label, edge, value, set]) => (
+                        <div key={edge} className="space-y-2">
+                            <span className="text-ink">{label}</span>
+                            <ColorField
+                                label={`Custom background ${edge} color`}
+                                value={value}
+                                onChange={(color) => {
+                                    set(color);
+                                    setUseCustomBg(true);
+                                }}
+                            />
+                        </div>
+                    ))}
+                </div>
+            </Group>
+        </CssSheet>
     );
 }

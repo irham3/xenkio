@@ -1,15 +1,12 @@
 'use client';
 
-import { useState, useCallback, useMemo, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Copy, Check, Plus, Trash, Shuffle, ArrowsOut, CornersIn } from '@phosphor-icons/react/dist/ssr';
-import { cn } from '@/lib/utils';
-import { toast } from 'sonner';
+import { useState, useCallback, useId, useMemo, useEffect } from 'react';
+import { ArrowsOut, CornersIn } from '@phosphor-icons/react/dist/ssr';
+import { Choices } from '@/components/tools/spread';
 import { ColorField } from '@/features/box-shadow/components/css-fields';
+import { CssSheet, Group, SliderRow } from '@/features/box-shadow/components/css-sheet';
 import { midpointOfLargestGap, rankById } from '../lib/positions';
 import { StopBar } from './stop-bar';
-import { Slider } from '@/components/ui/slider';
 
 type GradientType = 'linear' | 'radial' | 'conic';
 type RadialShape = 'circle' | 'ellipse';
@@ -39,6 +36,11 @@ const GRADIENT_TYPES: { value: GradientType; label: string }[] = [
     { value: 'radial', label: 'Radial' },
     { value: 'conic', label: 'Conic' },
 ];
+
+const RADIAL_SHAPES = [
+    { value: 'circle', label: 'Circle' },
+    { value: 'ellipse', label: 'Ellipse' },
+] as const;
 
 const PRESET_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
 
@@ -74,7 +76,7 @@ const PRESET_GRADIENTS: PresetGradient[] = [
         },
     },
     {
-        name: 'Purple Haze',
+        name: 'Purple haze',
         state: {
             type: 'linear',
             angle: 135,
@@ -107,7 +109,7 @@ const PRESET_GRADIENTS: PresetGradient[] = [
         },
     },
     {
-        name: 'Northern Lights',
+        name: 'Northern lights',
         state: {
             type: 'linear',
             angle: 45,
@@ -118,7 +120,7 @@ const PRESET_GRADIENTS: PresetGradient[] = [
         },
     },
     {
-        name: 'Cotton Candy',
+        name: 'Cotton candy',
         state: {
             type: 'linear',
             angle: 90,
@@ -140,7 +142,7 @@ const PRESET_GRADIENTS: PresetGradient[] = [
         },
     },
     {
-        name: 'Rainbow Conic',
+        name: 'Rainbow conic',
         state: {
             type: 'conic',
             angle: 0,
@@ -226,7 +228,7 @@ const DEFAULT_STATE: GradientState = {
 
 export function GradientGeneratorTool() {
     const [state, setState] = useState<GradientState>(DEFAULT_STATE);
-    const [copied, setCopied] = useState(false);
+    const groupName = useId();
     const [isFullScreen, setIsFullScreen] = useState(false);
 
     const gradientCss = useMemo(() => buildGradientCss(state), [state]);
@@ -260,17 +262,6 @@ export function GradientGeneratorTool() {
             return { ...prev, colorStops: prev.colorStops.filter((s) => s.id !== id) };
         });
     }, []);
-
-    const handleCopy = useCallback(async (): Promise<void> => {
-        try {
-            await navigator.clipboard.writeText(fullCss);
-            setCopied(true);
-            toast.success('CSS copied to clipboard');
-            setTimeout(() => setCopied(false), 2000);
-        } catch {
-            toast.error('Failed to copy CSS');
-        }
-    }, [fullCss]);
 
     const handleRandomGradient = useCallback((): void => {
         const types: GradientType[] = ['linear', 'radial', 'conic'];
@@ -314,286 +305,173 @@ export function GradientGeneratorTool() {
         return (
             <div className="fixed inset-0 z-60">
                 <div className="absolute inset-0" style={{ background: gradientCss }} />
-                <Button
-                    variant="outline"
+                <button
+                    type="button"
                     onClick={() => setIsFullScreen(false)}
                     autoFocus
-                    className="absolute top-4 right-4 bg-surface/90 hover:bg-surface"
+                    className="btn-secondary absolute top-4 right-4"
                 >
-                    <CornersIn weight="bold" className="w-4 h-4 mr-2" />
+                    <CornersIn weight="bold" className="size-4" />
                     Exit full screen
-                </Button>
+                </button>
             </div>
         );
     }
 
     return (
-        <div className="w-full">
-            <div className="panel overflow-hidden">
-                {/* Gradient Preview */}
-                <div className="relative">
-                    <div className="w-full rounded-t-2xl" style={{ background: gradientCss, minHeight: '240px' }} />
-                    <Button
-                        variant="outline"
-                        onClick={() => setIsFullScreen(true)}
-                        className="absolute top-3 right-3 bg-surface/90 hover:bg-surface"
-                        aria-label="Show gradient full screen"
-                    >
-                        <ArrowsOut className="w-4 h-4" weight="bold" />
-                    </Button>
-                </div>
-
-                <div className="grid lg:grid-cols-5 gap-0">
-                    {/* LEFT PANEL: Controls */}
-                    <div className="min-w-0 lg:col-span-2 p-5 lg:p-6 border-b lg:border-b-0 lg:border-r border-gray-100 bg-surface">
-                        <div className="space-y-6">
-                            {/* Gradient Type */}
-                            <div className="space-y-2">
-                                <Label className="text-sm font-semibold text-ink">Gradient type</Label>
-                                <div className="grid grid-cols-3 gap-2">
-                                    {GRADIENT_TYPES.map(({ value, label }) => (
-                                        <button
-                                            key={value}
-                                            onClick={() => updateState({ type: value })}
-                                            aria-pressed={state.type === value}
-                                            className={cn(
-                                                'min-h-11 px-4 py-2 text-sm font-medium rounded-full border transition-colors duration-200',
-                                                state.type === value
-                                                    ? 'bg-solid text-white border-ink'
-                                                    : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink',
-                                            )}
-                                        >
-                                            {label}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Angle (linear & conic) */}
-                            {(state.type === 'linear' || state.type === 'conic') && (
-                                <div className="space-y-2">
-                                    <Label className="text-sm font-semibold text-ink">Angle: {state.angle}°</Label>
-                                    <Slider
-                                        min={0}
-                                        max={360}
-                                        value={[state.angle]}
-                                        onValueChange={([v]) => updateState({ angle: v })}
-                                        aria-label="Gradient angle"
-                                    />
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {PRESET_ANGLES.map((a) => (
-                                            <button
-                                                key={a}
-                                                onClick={() => updateState({ angle: a })}
-                                                aria-pressed={state.angle === a}
-                                                className={cn(
-                                                    'min-h-11 px-3 text-xs rounded-full border transition-colors',
-                                                    state.angle === a
-                                                        ? 'bg-solid text-white border-ink'
-                                                        : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink',
-                                                )}
-                                            >
-                                                {a}°
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Radial shape */}
-                            {state.type === 'radial' && (
-                                <div className="space-y-2">
-                                    <Label className="text-sm font-semibold text-ink">Shape</Label>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        {(['circle', 'ellipse'] as const).map((shape) => (
-                                            <button
-                                                key={shape}
-                                                onClick={() => updateState({ radialShape: shape })}
-                                                aria-pressed={state.radialShape === shape}
-                                                className={cn(
-                                                    'min-h-11 px-4 py-2 text-sm font-medium rounded-full border capitalize transition-colors duration-200',
-                                                    state.radialShape === shape
-                                                        ? 'bg-solid text-white border-ink'
-                                                        : 'bg-washi-deep text-gray-700 border-transparent hover:text-ink',
-                                                )}
-                                            >
-                                                {shape}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Center position (radial & conic) */}
-                            {state.type !== 'linear' && (
-                                <div className="space-y-2">
-                                    <Label className="text-sm font-semibold text-ink">
-                                        Position: {state.radialPositionX}% / {state.radialPositionY}%
-                                    </Label>
-                                    <div className="space-y-1.5">
-                                        {(
-                                            [
-                                                ['X', 'radialPositionX'],
-                                                ['Y', 'radialPositionY'],
-                                            ] as const
-                                        ).map(([axis, key]) => (
-                                            <div key={key} className="flex items-center gap-2">
-                                                <span className="text-xs text-gray-600 w-4">{axis}</span>
-                                                <Slider
-                                                    min={0}
-                                                    max={100}
-                                                    value={[state[key]]}
-                                                    onValueChange={([v]) => updateState({ [key]: v })}
-                                                    aria-label={`Center position ${axis}`}
-                                                />
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Action buttons */}
-                            <div className="flex gap-2">
-                                <Button variant="outline" onClick={handleRandomGradient} className="flex-1 gap-1.5">
-                                    <Shuffle className="w-4 h-4" weight="bold" />
-                                    Random
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    onClick={() => setIsFullScreen(true)}
-                                    className="flex-1 gap-1.5"
-                                >
-                                    <ArrowsOut className="w-4 h-4" weight="bold" />
-                                    Full screen
-                                </Button>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* RIGHT PANEL: Color Stops, CSS Output, Presets */}
-                    <div className="min-w-0 lg:col-span-3 p-5 lg:p-6 bg-gray-50/50">
-                        <div className="space-y-6">
-                            {/* Color Stops */}
-                            <div className="space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <Label className="text-sm font-semibold text-ink">Color stops</Label>
-                                    <Button
-                                        variant="outline"
-                                        onClick={() => addColorStop()}
-                                        className="h-11 text-xs gap-1"
-                                    >
-                                        <Plus className="w-3 h-3" weight="bold" />
-                                        Add stop
-                                    </Button>
-                                </div>
-                                <StopBar
-                                    stops={state.colorStops}
-                                    stopList={buildStopList(state.colorStops)}
-                                    onMove={(id, position) => updateColorStop(id, { position })}
-                                    onAdd={addColorStop}
+        <CssSheet
+            code={fullCss}
+            stageClassName="min-h-80"
+            stageStyle={{ background: gradientCss }}
+            preview={
+                <button
+                    type="button"
+                    onClick={() => setIsFullScreen(true)}
+                    className="btn-secondary absolute bottom-4 left-4"
+                    aria-label="Show gradient full screen"
+                >
+                    <ArrowsOut className="size-4" weight="bold" />
+                    Full screen
+                </button>
+            }
+            extra={
+                <Group title="Preset gradients">
+                    <div className="flex flex-wrap gap-x-4 gap-y-2">
+                        {PRESET_GRADIENTS.map((preset) => (
+                            <button
+                                key={preset.name}
+                                type="button"
+                                onClick={() => applyPreset(preset)}
+                                className="group flex cursor-pointer flex-col items-start gap-1"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className="h-11 w-24 rounded-md transition-transform group-hover:-translate-y-0.5"
+                                    style={{ background: buildGradientCss(preset.state) }}
                                 />
-                                <p className="text-xs text-gray-600">
-                                    Drag a handle to move a stop, click the bar to add one
-                                </p>
-                                <div className="flex flex-col gap-2 max-h-64 overflow-y-auto">
-                                    {state.colorStops.map((stop, index) => (
-                                        <div
-                                            key={stop.id}
-                                            style={{ order: stopRanks.get(stop.id) }}
-                                            className="shrink-0 flex flex-wrap items-center gap-2 p-2 bg-surface rounded-lg border border-gray-200"
-                                        >
-                                            <ColorField
-                                                label={`Color of stop ${index + 1}`}
-                                                value={stop.color}
-                                                onChange={(color) => updateColorStop(stop.id, { color })}
-                                                inputClassName="w-24"
-                                            />
-                                            <div className="flex items-center gap-1 flex-1 basis-20 min-w-0">
-                                                <Slider
-                                                    min={0}
-                                                    max={100}
-                                                    value={[stop.position]}
-                                                    onValueChange={([v]) => updateColorStop(stop.id, { position: v })}
-                                                    aria-label={`Position of stop ${index + 1}`}
-                                                />
-                                                <span className="text-xs text-gray-600 w-8 text-right tabular-nums">
-                                                    {stop.position}%
-                                                </span>
-                                            </div>
-                                            <button
-                                                onClick={() => removeColorStop(stop.id)}
-                                                disabled={state.colorStops.length <= 2}
-                                                className={cn(
-                                                    'p-1.5 rounded-md transition-colors shrink-0',
-                                                    state.colorStops.length <= 2
-                                                        ? 'text-gray-300 cursor-not-allowed'
-                                                        : 'text-gray-600 hover:text-error-600 hover:bg-error-50',
-                                                )}
-                                                aria-label={`Remove stop ${index + 1}`}
-                                            >
-                                                <Trash className="w-3.5 h-3.5" weight="bold" />
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
+                                <span className="link-action">{preset.name}</span>
+                            </button>
+                        ))}
+                    </div>
+                </Group>
+            }
+        >
+            <Choices
+                legend="Gradient type"
+                showLegend
+                name={`${groupName}type`}
+                value={state.type}
+                options={GRADIENT_TYPES}
+                onChange={(type) => updateState({ type })}
+            />
 
-                            {/* CSS Output */}
-                            <div className="space-y-2 pt-4 border-t border-gray-200">
-                                <div className="flex items-center justify-between">
-                                    <Label className="text-sm font-semibold text-ink">CSS code</Label>
-                                    <Button
-                                        variant="outline"
-                                        onClick={handleCopy}
-                                        className={cn(
-                                            'h-11 text-xs gap-1.5 transition-colors',
-                                            copied && 'text-success-600 border-success-500 bg-success-50',
-                                        )}
-                                    >
-                                        {copied ? (
-                                            <Check className="w-3 h-3" weight="bold" />
-                                        ) : (
-                                            <Copy className="w-3 h-3" weight="bold" />
-                                        )}
-                                        {copied ? 'Copied' : 'Copy CSS'}
-                                    </Button>
-                                </div>
-                                <div className="theme-fixed bg-ink text-gray-100 rounded-lg p-4 font-mono text-sm leading-relaxed overflow-x-auto">
-                                    <span className="text-primary-400">background</span>
-                                    <span className="text-gray-400">: </span>
-                                    <span className="text-success-600 break-all">{gradientCss}</span>
-                                    <span className="text-gray-400">;</span>
-                                </div>
-                            </div>
-
-                            {/* Preset Gradients */}
-                            <div className="space-y-2 pt-4 border-t border-gray-200">
-                                <Label className="text-sm font-semibold text-ink">Preset gradients</Label>
-                                <div className="grid grid-cols-5 gap-2">
-                                    {PRESET_GRADIENTS.map((preset) => (
-                                        <button
-                                            key={preset.name}
-                                            onClick={() => applyPreset(preset)}
-                                            className="group relative aspect-square rounded-lg border border-gray-200 overflow-hidden hover:ring-2 hover:ring-primary hover:ring-offset-1 transition-colors"
-                                            title={preset.name}
-                                        >
-                                            <div
-                                                className="absolute inset-0"
-                                                style={{ background: buildGradientCss(preset.state) }}
-                                            />
-                                            <div className="absolute inset-x-0 bottom-0 bg-black/50 px-1 py-0.5 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
-                                                <span className="text-white text-xs font-medium truncate block text-center">
-                                                    {preset.name}
-                                                </span>
-                                            </div>
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
+            {(state.type === 'linear' || state.type === 'conic') && (
+                <div>
+                    <SliderRow
+                        label="Angle"
+                        aria-label="Gradient angle"
+                        shown={`${state.angle}°`}
+                        value={state.angle}
+                        min={0}
+                        max={360}
+                        onChange={(angle) => updateState({ angle })}
+                    />
+                    <div className="mt-1 flex flex-wrap gap-x-4">
+                        {PRESET_ANGLES.map((a) => (
+                            <button
+                                key={a}
+                                type="button"
+                                onClick={() => updateState({ angle: a })}
+                                aria-pressed={state.angle === a}
+                                className="link-action"
+                            >
+                                {a}°
+                            </button>
+                        ))}
                     </div>
                 </div>
-            </div>
-        </div>
+            )}
+
+            {state.type === 'radial' && (
+                <Choices
+                    legend="Shape"
+                    showLegend
+                    name={`${groupName}shape`}
+                    value={state.radialShape}
+                    options={RADIAL_SHAPES}
+                    onChange={(radialShape) => updateState({ radialShape })}
+                />
+            )}
+
+            {state.type !== 'linear' &&
+                (
+                    [
+                        ['X', 'radialPositionX'],
+                        ['Y', 'radialPositionY'],
+                    ] as const
+                ).map(([axis, key]) => (
+                    <SliderRow
+                        key={key}
+                        label={`Center ${axis}`}
+                        aria-label={`Center position ${axis}`}
+                        shown={`${state[key]}%`}
+                        value={state[key]}
+                        min={0}
+                        max={100}
+                        onChange={(value) => updateState({ [key]: value })}
+                    />
+                ))}
+
+            <button type="button" onClick={handleRandomGradient} className="link-action">
+                Random
+            </button>
+
+            <section className="space-y-4 border-t border-dashed border-gray-300 pt-4">
+                <h2 className="text-lg font-semibold text-ink">Color stops</h2>
+                <StopBar
+                    stops={state.colorStops}
+                    stopList={buildStopList(state.colorStops)}
+                    onMove={(id, position) => updateColorStop(id, { position })}
+                    onAdd={addColorStop}
+                />
+                <p className="text-gray-600">Drag a handle to move a stop, or click the bar to add one</p>
+                <div className="flex flex-col gap-4">
+                    {state.colorStops.map((stop, index) => (
+                        <div key={stop.id} style={{ order: stopRanks.get(stop.id) }} className="space-y-2">
+                            <div className="flex items-center justify-between gap-3">
+                                <ColorField
+                                    label={`Color of stop ${index + 1}`}
+                                    value={stop.color}
+                                    onChange={(color) => updateColorStop(stop.id, { color })}
+                                    inputClassName="w-28"
+                                />
+                                {state.colorStops.length > 2 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => removeColorStop(stop.id)}
+                                        aria-label={`Remove stop ${index + 1}`}
+                                        className="link-action"
+                                    >
+                                        Remove
+                                    </button>
+                                )}
+                            </div>
+                            <SliderRow
+                                label="Position"
+                                aria-label={`Position of stop ${index + 1}`}
+                                shown={`${stop.position}%`}
+                                value={stop.position}
+                                min={0}
+                                max={100}
+                                onChange={(position) => updateColorStop(stop.id, { position })}
+                            />
+                        </div>
+                    ))}
+                </div>
+                <button type="button" onClick={() => addColorStop()} className="btn-secondary">
+                    Add stop
+                </button>
+            </section>
+        </CssSheet>
     );
 }

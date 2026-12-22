@@ -1,8 +1,6 @@
 'use client';
 
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Slider } from '@/components/ui/slider';
+import { Group, SliderRow } from '@/features/box-shadow/components/css-sheet';
 import { AnimationConfig } from '../types';
 import { EASING_OPTIONS, ITERATION_OPTIONS, DIRECTION_OPTIONS, FILL_MODE_OPTIONS } from '../constants';
 import type { UpdateConfig } from '../hooks/use-animation-config';
@@ -14,14 +12,37 @@ interface AnimationSettingsProps {
 }
 
 export function AnimationSettings({ config, outputName, updateConfig }: AnimationSettingsProps): React.ReactElement {
-    return (
-        <div className="panel p-4 space-y-4">
-            <h2 className="text-sm font-semibold text-gray-700">Animation settings</h2>
+    const select = <T extends string>(
+        label: string,
+        value: string,
+        options: readonly { value: T; label: string }[],
+        onPick: (value: T) => void,
+    ) => (
+        <label className="block space-y-1">
+            <span className="text-ink">{label}</span>
+            <select
+                aria-label={label}
+                value={value}
+                onChange={(e) => {
+                    const option = options.find((o) => o.value === e.target.value);
+                    if (option) onPick(option.value);
+                }}
+                className="field"
+            >
+                {options.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                    </option>
+                ))}
+            </select>
+        </label>
+    );
 
-            {/* Name */}
-            <div className="space-y-1">
-                <Label className="text-xs text-gray-600">Animation name</Label>
-                <Input
+    return (
+        <Group title="Animation settings">
+            <label className="block space-y-1">
+                <span className="text-ink">Animation name</span>
+                <input
                     value={config.name}
                     onChange={(e) =>
                         updateConfig(
@@ -33,119 +54,41 @@ export function AnimationSettings({ config, outputName, updateConfig }: Animatio
                         )
                     }
                     placeholder="my-animation"
-                    className="h-8 text-sm"
+                    className="field"
                     aria-label="Animation name"
                 />
-                {outputName !== config.name && (
-                    <p className="text-xs text-gray-600" role="status">
-                        Exported as <code className="font-mono text-gray-700">{outputName}</code> to keep the CSS valid
-                    </p>
-                )}
-            </div>
-
-            {/* Duration & Delay */}
+            </label>
+            {outputName !== config.name && (
+                <p className="text-gray-600" role="status">
+                    Exported as <code className="font-mono text-ink">{outputName}</code> to keep the CSS valid
+                </p>
+            )}
+            <SliderRow
+                label="Duration"
+                aria-label="Duration in seconds"
+                shown={`${config.duration}s`}
+                value={config.duration}
+                min={0.1}
+                max={10}
+                step={0.1}
+                onChange={(v) => updateConfig('duration', v)}
+            />
+            <SliderRow
+                label="Delay"
+                aria-label="Delay in seconds"
+                shown={`${config.delay}s`}
+                value={config.delay}
+                min={0}
+                max={5}
+                step={0.1}
+                onChange={(v) => updateConfig('delay', v)}
+            />
             <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">
-                        Duration: <span className="font-semibold text-ink">{config.duration}s</span>
-                    </Label>
-                    <Slider
-                        min={0.1}
-                        max={10}
-                        step={0.1}
-                        aria-label="Duration in seconds"
-                        value={[config.duration]}
-                        onValueChange={([v]) => updateConfig('duration', v)}
-                    />
-                </div>
-                <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">
-                        Delay: <span className="font-semibold text-ink">{config.delay}s</span>
-                    </Label>
-                    <Slider
-                        min={0}
-                        max={5}
-                        step={0.1}
-                        aria-label="Delay in seconds"
-                        value={[config.delay]}
-                        onValueChange={([v]) => updateConfig('delay', v)}
-                    />
-                </div>
+                {select('Easing', config.easing, EASING_OPTIONS, (v) => updateConfig('easing', v))}
+                {select('Iterations', config.iterations, ITERATION_OPTIONS, (v) => updateConfig('iterations', v))}
+                {select('Direction', config.direction, DIRECTION_OPTIONS, (v) => updateConfig('direction', v))}
+                {select('Fill mode', config.fillMode, FILL_MODE_OPTIONS, (v) => updateConfig('fillMode', v))}
             </div>
-
-            {/* Easing & Iterations */}
-            <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">Easing</Label>
-                    <select
-                        aria-label="Easing"
-                        value={config.easing}
-                        onChange={(e) => updateConfig('easing', e.target.value)}
-                        className="field w-full text-xs text-gray-700"
-                    >
-                        {EASING_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-                <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">Iterations</Label>
-                    <select
-                        aria-label="Iterations"
-                        value={config.iterations}
-                        onChange={(e) => updateConfig('iterations', e.target.value)}
-                        className="field w-full text-xs text-gray-700"
-                    >
-                        {ITERATION_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-            </div>
-
-            {/* Direction & Fill Mode */}
-            <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">Direction</Label>
-                    <select
-                        aria-label="Direction"
-                        value={config.direction}
-                        onChange={(e) => {
-                            const option = DIRECTION_OPTIONS.find((o) => o.value === e.target.value);
-                            if (option) updateConfig('direction', option.value);
-                        }}
-                        className="field w-full text-xs text-gray-700"
-                    >
-                        {DIRECTION_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-                <div className="space-y-1">
-                    <Label className="text-xs text-gray-600">Fill mode</Label>
-                    <select
-                        aria-label="Fill mode"
-                        value={config.fillMode}
-                        onChange={(e) => {
-                            const option = FILL_MODE_OPTIONS.find((o) => o.value === e.target.value);
-                            if (option) updateConfig('fillMode', option.value);
-                        }}
-                        className="field w-full text-xs text-gray-700"
-                    >
-                        {FILL_MODE_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-            </div>
-        </div>
+        </Group>
     );
 }

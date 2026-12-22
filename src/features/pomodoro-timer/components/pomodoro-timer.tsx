@@ -74,7 +74,7 @@ export function PomodoroTimer() {
                     <div
                         role="timer"
                         className={`font-semibold tracking-tight text-ink tabular-nums ${
-                            clock.length > 5 ? 'text-7xl' : 'text-8xl lg:text-9xl'
+                            clock.length > 5 ? 'text-7xl' : 'text-8xl min-[54rem]:text-9xl'
                         }`}
                     >
                         {clock}

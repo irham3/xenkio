@@ -67,7 +67,7 @@ export function SketchToImage() {
 
     return (
         <div className="space-y-6">
-            <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
+            <div className="grid items-start gap-6 min-[54rem]:grid-cols-[3fr_2fr]">
                 <section className="min-w-0 space-y-3">
                     <SketchPad canvasRef={canvasRef} disabled={busy} onDrawnChange={onDrawnChange} />
                     <p className="text-gray-600">

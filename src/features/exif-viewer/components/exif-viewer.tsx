@@ -148,7 +148,7 @@ export function ExifViewer() {
                     onFiles={openFirst}
                 />
             ) : (
-                <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-2">
+                <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-2">
                     <div className="min-w-0 space-y-4">
                         <div className="space-y-2">
                             <div className="relative flex aspect-square items-center justify-center">

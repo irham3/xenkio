@@ -119,7 +119,7 @@ export function UnitConverter() {
                     <h2 className="text-lg font-semibold text-ink">
                         {inputValue} {getUnitSymbol(fromUnit)} in every unit
                     </h2>
-                    <ul className="mt-2 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+                    <ul className="mt-2 grid gap-x-8 sm:grid-cols-2 min-[54rem]:grid-cols-3">
                         {unit.allResults.map(({ unit: each, formatted }) => (
                             <li key={each.id} className="border-b border-gray-200">
                                 <button

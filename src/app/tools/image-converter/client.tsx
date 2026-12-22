@@ -431,7 +431,7 @@ export function ImageConverterClient({ initialFormat = 'jpeg', pair }: ImageConv
     return (
         <div
             {...getRootProps({ tabIndex: -1 })}
-            className="grid w-full items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]"
+            className="grid w-full items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]"
         >
             <div className="min-w-0 space-y-4">
                 <p className="text-2xl font-semibold text-pretty text-ink" aria-live="polite">

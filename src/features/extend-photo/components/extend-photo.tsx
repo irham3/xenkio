@@ -193,7 +193,7 @@ export function ExtendPhoto() {
                     )}
                 </section>
             ) : (
-                <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
                     <section className="min-w-0 space-y-4" aria-label="Image">
                         {result && (
                             <div className="space-y-3">

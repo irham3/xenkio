@@ -31,7 +31,7 @@ export function AnnotatorToolbar({
     onZoomOut,
 }: AnnotatorToolbarProps) {
     return (
-        <div className="flex lg:flex-col gap-2 flex-wrap lg:flex-nowrap">
+        <div className="flex min-[54rem]:flex-col gap-2 flex-wrap min-[54rem]:flex-nowrap">
             {TOOLS.map((t) => (
                 <button
                     key={t.id}
@@ -49,7 +49,7 @@ export function AnnotatorToolbar({
                 </button>
             ))}
 
-            <div className="my-0 lg:my-2 hidden w-full border-t border-dashed border-gray-300 lg:block" />
+            <div className="my-0 min-[54rem]:my-2 hidden w-full border-t border-dashed border-gray-300 min-[54rem]:block" />
 
             {/* Undo */}
             <button

@@ -24,17 +24,17 @@ interface CssSheetProps {
 
 export function CssSheet({ preview, stageClassName, stageStyle, code, extra, children }: CssSheetProps) {
     return (
-        <div className="-m-4 grid grid-cols-[minmax(0,1fr)] sm:-m-7 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+        <div className="-m-4 grid grid-cols-[minmax(0,1fr)] sm:-m-7 min-[54rem]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] min-[54rem]:grid-rows-[auto_1fr]">
             <div
-                className={cn('relative flex min-h-72 overflow-auto p-6 lg:min-h-104', stageClassName)}
+                className={cn('relative flex min-h-72 overflow-auto p-6 min-[54rem]:min-h-104', stageClassName)}
                 style={stageStyle}
             >
                 {preview}
             </div>
-            <div className="min-w-0 space-y-6 px-4 py-6 sm:px-7 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-10">
+            <div className="min-w-0 space-y-6 px-4 py-6 sm:px-7 min-[54rem]:col-start-2 min-[54rem]:row-span-2 min-[54rem]:row-start-1 min-[54rem]:pt-10">
                 {children}
             </div>
-            <div className="min-w-0 space-y-6 px-4 pb-6 sm:px-7 lg:pt-6">
+            <div className="min-w-0 space-y-6 px-4 pb-6 sm:px-7 min-[54rem]:pt-6">
                 <CodeStrip code={code} />
                 {extra}
             </div>

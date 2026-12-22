@@ -173,7 +173,7 @@ export function FontPairingTool() {
                         ))}
                     </select>
                 </div>
-                <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-x-8 sm:grid-cols-2 min-[54rem]:grid-cols-3">
                     {filteredPairs.map((pair) => (
                         <button
                             key={pair.id}

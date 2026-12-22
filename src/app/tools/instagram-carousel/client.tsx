@@ -35,10 +35,10 @@ export function InstagramCarouselClient() {
     }
 
     return (
-        <div className="grid grid-cols-1 gap-x-8 gap-y-6 min-[60rem]:h-[calc(100vh-12rem)] min-[60rem]:min-h-150 min-[60rem]:grid-cols-[19rem_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-6 min-[54rem]:h-[calc(100vh-12rem)] min-[54rem]:min-h-150 min-[54rem]:grid-cols-[19rem_minmax(0,1fr)]">
             {/* Left Sidebar: Tools & Settings */}
-            <div className="order-2 flex min-w-0 flex-col min-[60rem]:order-1 min-[60rem]:h-full min-[60rem]:overflow-hidden">
-                <div className="flex h-full flex-col min-[60rem]:overflow-hidden">
+            <div className="order-2 flex min-w-0 flex-col min-[54rem]:order-1 min-[54rem]:h-full min-[54rem]:overflow-hidden">
+                <div className="flex h-full flex-col min-[54rem]:overflow-hidden">
                     <Tabs defaultValue="assets" className="flex-1 flex flex-col overflow-hidden">
                         <div>
                             <TabsList>
@@ -132,7 +132,7 @@ export function InstagramCarouselClient() {
             </div>
 
             {/* Main Canvas Area */}
-            <div className="order-1 flex h-120 min-w-0 flex-col min-[60rem]:order-2 min-[60rem]:h-full">
+            <div className="order-1 flex h-120 min-w-0 flex-col min-[54rem]:order-2 min-[54rem]:h-full">
                 <div className="relative min-h-0 flex-1 overflow-hidden">
                     <CarouselPreview
                         config={config}
@@ -144,7 +144,7 @@ export function InstagramCarouselClient() {
 
                     {/* Contextual Floating Panel - Only shows when image selected */}
                     {selectedImage && (
-                        <div className="panel absolute bottom-2 right-2 w-80 max-w-[calc(100%-1rem)] max-h-[45%] overflow-y-auto z-40 lg:bottom-auto lg:top-14 lg:max-h-[calc(100%-4rem)]">
+                        <div className="panel absolute bottom-2 right-2 w-80 max-w-[calc(100%-1rem)] max-h-[45%] overflow-y-auto z-40 min-[54rem]:bottom-auto min-[54rem]:top-14 min-[54rem]:max-h-[calc(100%-4rem)]">
                             <CarouselImageControls
                                 image={selectedImage}
                                 onChange={(updates) => updateImage(selectedImage.id, updates)}

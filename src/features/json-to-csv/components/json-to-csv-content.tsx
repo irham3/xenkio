@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export function JsonToCsvContent() {
     return (
-        <div className="mt-12 grid gap-10 border-t border-gray-200 pt-12 lg:grid-cols-2">
+        <div className="mt-12 grid gap-10 border-t border-gray-200 pt-12 min-[54rem]:grid-cols-2">
             <section className="space-y-4">
                 <h2 className="text-xl font-semibold tracking-tight text-ink">How JSON maps to columns</h2>
                 <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">

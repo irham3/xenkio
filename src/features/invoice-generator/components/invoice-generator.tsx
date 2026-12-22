@@ -60,7 +60,7 @@ export function InvoiceGenerator() {
                         data-idle=""
                         onClick={() => setShowMobilePreview(!showMobilePreview)}
                         aria-expanded={showMobilePreview}
-                        className="link-action lg:hidden"
+                        className="link-action min-[54rem]:hidden"
                     >
                         {showMobilePreview ? 'Hide preview' : 'Show preview'}
                     </button>
@@ -73,7 +73,7 @@ export function InvoiceGenerator() {
                 </div>
             </div>
 
-            <div className="grid lg:grid-cols-2">
+            <div className="grid min-[54rem]:grid-cols-2">
                 <div className="min-w-0 px-4 py-5 sm:px-7">
                     <InvoiceForm
                         invoiceData={invoiceData}
@@ -95,12 +95,12 @@ export function InvoiceGenerator() {
                 <div
                     className={
                         showMobilePreview
-                            ? 'paper-grid order-first min-w-0 p-3 lg:order-none lg:p-5'
-                            : 'paper-grid hidden min-w-0 p-5 lg:block'
+                            ? 'paper-grid order-first min-w-0 p-3 min-[54rem]:order-none min-[54rem]:p-5'
+                            : 'paper-grid hidden min-w-0 p-5 min-[54rem]:block'
                     }
                 >
-                    <div className="space-y-3 lg:sticky lg:top-24">
-                        <div className="max-h-[70vh] overflow-auto shadow-[0_10px_28px_var(--color-shade)] lg:max-h-[calc(100vh-10rem)]">
+                    <div className="space-y-3 min-[54rem]:sticky min-[54rem]:top-24">
+                        <div className="max-h-[70vh] overflow-auto shadow-[0_10px_28px_var(--color-shade)] min-[54rem]:max-h-[calc(100vh-10rem)]">
                             <InvoicePreview invoiceData={invoiceData} totals={totals} activeColors={activeColors} />
                         </div>
                         <p className="text-gray-600">

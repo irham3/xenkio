@@ -224,7 +224,7 @@ export function DepthPhoto() {
             )}
 
             {photo && !result && (
-                <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
                     <section className="min-w-0 space-y-3" aria-label="Photo">
                         <canvas
                             ref={(node) => {
@@ -283,7 +283,7 @@ export function DepthPhoto() {
 
             {photo && result && (
                 <>
-                    <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-2">
+                    <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-2">
                         <figure className="space-y-3">
                             <figcaption className="text-xl font-semibold text-ink">3D photo</figcaption>
                             <canvas

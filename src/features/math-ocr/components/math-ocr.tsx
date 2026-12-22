@@ -99,7 +99,7 @@ export function MathOcr() {
             <div
                 className={
                     picture
-                        ? 'grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]'
+                        ? 'grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]'
                         : undefined
                 }
             >

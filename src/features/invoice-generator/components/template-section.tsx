@@ -68,7 +68,7 @@ export function TemplateSection({ invoiceData, updateSettings, updateCustomColor
                         </div>
                         <p
                             className={cn(
-                                'mt-2 truncate text-[0.9375rem] text-ink',
+                                'mt-2 leading-tight text-[0.9375rem] text-ink',
                                 invoiceData.settings.template === template.value &&
                                     !invoiceData.settings.useCustomColors &&
                                     'font-semibold',

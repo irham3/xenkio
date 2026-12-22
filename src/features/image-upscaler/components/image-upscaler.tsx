@@ -188,8 +188,8 @@ export function ImageUpscaler() {
             {items.length === 0 && dropTarget}
 
             {items.length > 0 && (
-                <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                    <section className="min-w-0 space-y-6 min-[60rem]:col-start-2 min-[60rem]:row-start-1">
+                <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                    <section className="min-w-0 space-y-6 min-[54rem]:col-start-2 min-[54rem]:row-start-1">
                         <h2 className="text-xl font-semibold text-ink">Settings</h2>
                         <fieldset disabled={isBusy} className="space-y-6 disabled:opacity-60">
                             <legend className="sr-only">Upscale settings</legend>
@@ -335,7 +335,7 @@ export function ImageUpscaler() {
                     </section>
 
                     <section
-                        className="min-w-0 space-y-4 min-[60rem]:col-start-1 min-[60rem]:row-start-1"
+                        className="min-w-0 space-y-4 min-[54rem]:col-start-1 min-[54rem]:row-start-1"
                         aria-labelledby="upscaler-result"
                     >
                         <h2 id="upscaler-result" className="text-xl font-semibold text-ink">

@@ -529,8 +529,8 @@ export function PhotoCompositor() {
                     <h2 id="compositor-place" className="text-xl font-semibold text-ink">
                         Place it
                     </h2>
-                    <div className="flex flex-col gap-x-10 gap-y-6 min-[60rem]:grid min-[60rem]:grid-cols-[minmax(0,1fr)_19rem] min-[60rem]:items-start">
-                        <div className="sticky top-24 z-10 min-w-0 space-y-2 bg-surface pb-2 min-[60rem]:static">
+                    <div className="flex flex-col gap-x-10 gap-y-6 min-[54rem]:grid min-[54rem]:grid-cols-[minmax(0,1fr)_19rem] min-[54rem]:items-start">
+                        <div className="sticky top-24 z-10 min-w-0 space-y-2 bg-surface pb-2 min-[54rem]:static">
                             {/* On a phone the preview stays in view while the settings below it scroll. */}
                             <Stage layers={layers} placement={placement} look={look} patch={patch} onChange={place} />
                             <p className="text-gray-600">

@@ -117,7 +117,7 @@ export function RunningTextControls({ config, updateConfig, onReset, getShareUrl
     }, [config.isSynced, config.syncStartTime]);
 
     return (
-        <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-6 min-[54rem]:grid-cols-2">
             <div className="space-y-6">
                 <Heading title="Message">
                     <textarea

@@ -63,7 +63,7 @@ export function SpeedTest() {
     ];
 
     return (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
+        <div className="grid gap-8 min-[54rem]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] min-[54rem]:items-center">
             <div className="flex flex-col items-center text-center">
                 <SpeedDial value={phase === 'ping' ? 0 : reading} />
                 <p className="-mt-8 text-7xl leading-none font-semibold text-ink tabular-nums">

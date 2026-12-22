@@ -108,7 +108,7 @@ export function SvgOptimizer() {
                                     Disable all
                                 </button>
                             </div>
-                            <div className="grid max-h-56 gap-x-4 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
+                            <div className="grid max-h-56 gap-x-4 overflow-y-auto sm:grid-cols-2 min-[54rem]:grid-cols-3">
                                 {plugins.map((plugin) => (
                                     <label
                                         key={plugin.name}

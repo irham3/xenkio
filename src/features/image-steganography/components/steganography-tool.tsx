@@ -93,7 +93,7 @@ export function SteganographyTool() {
             </Tabs>
 
             {selectedFile ? (
-                <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-2">
+                <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-2">
                     <div className="min-w-0 space-y-4">
                         <div className="relative aspect-video">
                             {selectedImageUrl && (

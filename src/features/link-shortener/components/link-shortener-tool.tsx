@@ -29,7 +29,7 @@ export function LinkShortenerTool() {
 
     return (
         <div className="space-y-9">
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <div className="grid gap-8 min-[54rem]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
                 <div className="space-y-5">
                     <div className="space-y-1">
                         <label htmlFor="long-url" className="block text-xl font-semibold text-ink">

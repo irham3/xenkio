@@ -56,11 +56,11 @@ export function FaviconGenerator() {
 
     return (
         <div className="w-full">
-            <div className="grid grid-cols-1 items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[19rem_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[19rem_minmax(0,1fr)]">
                 {file ? (
                     <>
                         {/* Configuration Sidebar - 4 cols */}
-                        <div className="order-2 min-w-0 space-y-6 min-[60rem]:order-1">
+                        <div className="order-2 min-w-0 space-y-6 min-[54rem]:order-1">
                             <h2 className="text-xl font-semibold text-ink">Customization</h2>
 
                             <div className="space-y-6">
@@ -185,7 +185,7 @@ export function FaviconGenerator() {
                         </div>
 
                         {/* Main Viewport */}
-                        <div className="order-1 min-w-0 space-y-5 min-[60rem]:order-2">
+                        <div className="order-1 min-w-0 space-y-5 min-[54rem]:order-2">
                             <p className="truncate text-xl font-semibold text-ink">
                                 {result ? `${result.files.length} icons made from ${file.name}` : file.name}
                             </p>
@@ -272,7 +272,7 @@ export function FaviconGenerator() {
                         </div>
                     </>
                 ) : (
-                    <div className="min-[60rem]:col-span-2">
+                    <div className="min-[54rem]:col-span-2">
                         <StartSheet
                             dropzone={dropzone}
                             title="Drop your logo here"
@@ -290,7 +290,7 @@ export function FaviconGenerator() {
                 <div
                     className={cn(
                         'order-3 grid grid-cols-1 gap-6 border-t border-dashed border-gray-300 pt-5 md:grid-cols-2',
-                        file ? 'min-[60rem]:col-start-2' : 'min-[60rem]:col-span-2',
+                        file ? 'min-[54rem]:col-start-2' : 'min-[54rem]:col-span-2',
                     )}
                 >
                     <div className="space-y-3">

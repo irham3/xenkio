@@ -107,7 +107,7 @@ export function SplitBillCalculator({ modes }: { modes: ReactNode }) {
 
                 <section>
                     <h2 className="text-xl font-semibold text-ink">Tax and discount</h2>
-                    <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    <div className="mt-3 grid grid-cols-2 gap-3 xl:grid-cols-4">
                         <Field id="bill-currency" label="Currency">
                             <select
                                 id="bill-currency"

@@ -706,7 +706,7 @@ html.dark .theme-fixed.bg-gray-800 {
         padding-left: 2rem;
     }
 }
-@media (width >= 60rem) {
+@media (width >= 54rem) {
     .spread-pages {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         min-height: 27rem;

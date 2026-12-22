@@ -290,7 +290,7 @@ export function DuplicatePhotos() {
                             aria-label={`Group ${g + 1}`}
                         >
                             <h2 className="text-lg font-semibold text-ink">Group {g + 1}</h2>
-                            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 min-[54rem]:grid-cols-5">
                                 {group.map((p) => {
                                     const goes = removed.has(p.id);
                                     return (

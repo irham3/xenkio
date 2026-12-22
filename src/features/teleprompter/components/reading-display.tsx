@@ -166,7 +166,7 @@ export function ReadingDisplay({ config, state, onNext, onPrev, onBack, onFontSi
             {/* Text content */}
             <div
                 key={currentSegmentIndex}
-                className={`flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-contain overflow-x-hidden px-8 md:px-16 lg:px-32 ${config.mirror ? '-scale-x-100' : ''}`}
+                className={`flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-contain overflow-x-hidden px-8 md:px-16 min-[54rem]:px-32 ${config.mirror ? '-scale-x-100' : ''}`}
             >
                 <div className="m-auto w-full max-w-5xl py-12">
                     <p style={textStyle}>{currentSegment}</p>

@@ -266,7 +266,7 @@ export function BoxShadowGenerator() {
                 </Group>
             }
         >
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <div className="grid gap-4 sm:grid-cols-2 min-[54rem]:grid-cols-1">
                 <div className="space-y-2">
                     <span className="text-ink">Background</span>
                     <ColorField label="Background color" value={bgColor} onChange={setBgColor} />

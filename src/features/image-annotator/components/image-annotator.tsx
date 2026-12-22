@@ -57,7 +57,7 @@ export default function ImageAnnotator() {
     }
 
     return (
-        <div className="flex w-full flex-col lg:flex-row lg:items-start gap-4">
+        <div className="flex w-full flex-col min-[54rem]:flex-row min-[54rem]:items-start gap-4">
             <AnnotatorToolbar
                 activeTool={activeTool}
                 onSelectTool={selectTool}
@@ -72,7 +72,7 @@ export default function ImageAnnotator() {
             {/* ── Canvas area ───────────────────────────────────────────────── */}
             <div
                 ref={containerRef}
-                className="flex min-w-0 flex-1 items-start justify-start self-stretch overflow-auto bg-[url('/transparent-grid.svg')] p-4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start"
+                className="flex min-w-0 flex-1 items-start justify-start self-stretch overflow-auto bg-[url('/transparent-grid.svg')] p-4 min-[54rem]:sticky min-[54rem]:top-24 min-[54rem]:max-h-[calc(100vh-7rem)] min-[54rem]:self-start"
                 style={{ minHeight: '500px' }}
             >
                 <div style={{ transform: `scale(${zoom})`, transformOrigin: 'top left', position: 'relative' }}>
@@ -100,7 +100,7 @@ export default function ImageAnnotator() {
             </div>
 
             {/* ── Settings panel ────────────────────────────────────────────── */}
-            <div className="h-fit w-full space-y-5 lg:sticky lg:top-24 lg:w-60">
+            <div className="h-fit w-full space-y-5 min-[54rem]:sticky min-[54rem]:top-24 min-[54rem]:w-60">
                 <h2 className="text-xl font-semibold text-ink">Settings</h2>
 
                 {/* Colour presets */}

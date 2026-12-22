@@ -115,7 +115,7 @@ export default function DiffCheckerClient() {
                     />
                 </Leaf>
             ))}
-            <section className="leaf border-t-2! border-dashed border-gray-300 bg-none! lg:col-span-2">
+            <section className="leaf border-t-2! border-dashed border-gray-300 bg-none! min-[54rem]:col-span-2">
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                     <button
                         type="button"

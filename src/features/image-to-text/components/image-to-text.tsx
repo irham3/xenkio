@@ -120,7 +120,7 @@ export function ImageToText() {
     }
 
     return (
-        <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[19rem_minmax(0,1fr)]">
+        <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[19rem_minmax(0,1fr)]">
             <div className="min-w-0 space-y-5">
                 <AddFiles dropzone={dropzone} label="Add more images" />
                 {languagePicker}

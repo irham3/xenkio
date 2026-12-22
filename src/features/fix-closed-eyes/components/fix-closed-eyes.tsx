@@ -323,7 +323,7 @@ export function FixClosedEyes() {
                     )}
                 </section>
             ) : (
-                <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
                     <section className="min-w-0 space-y-4" aria-label="Main photo">
                         <p className="text-[0.9375rem] text-gray-700" role="status">
                             {search.state === 'waiting' && 'Download the face points above to start.'}

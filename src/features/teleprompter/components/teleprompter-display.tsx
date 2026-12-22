@@ -291,7 +291,7 @@ export function TeleprompterDisplay({
                 onScroll={updateReadout}
                 onWheel={onUserScroll}
                 onTouchMove={onUserScroll}
-                className="flex-1 min-h-0 overflow-y-auto overscroll-contain overflow-x-hidden px-8 md:px-16 lg:px-32"
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain overflow-x-hidden px-8 md:px-16 min-[54rem]:px-32"
                 style={{ scrollBehavior: 'auto' }}
             >
                 {/* Top spacer so text starts at bottom */}

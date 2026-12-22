@@ -205,7 +205,7 @@ export default function DataCheckerClient() {
                         />
                     </Leaf>
                 )}
-                <div className={showList ? 'leaf gap-6' : 'leaf gap-6 min-[60rem]:col-span-2'}>
+                <div className={showList ? 'leaf gap-6' : 'leaf gap-6 min-[54rem]:col-span-2'}>
                     <ProgressOverview stats={stats} />
                     {showSummary ? (
                         <div className="max-w-2xl space-y-5">

@@ -65,8 +65,8 @@ export function ItemManager({
         <section>
             <h2 className="text-xl font-semibold text-ink">Items ({items.length})</h2>
 
-            <div className="mt-3 grid grid-cols-[5rem_1fr] items-end gap-3 sm:grid-cols-[1fr_5rem_9rem_auto]">
-                <label className="col-span-2 font-medium text-ink sm:col-span-1">
+            <div className="mt-3 grid grid-cols-[5rem_1fr] items-end gap-3 sm:grid-cols-[minmax(12rem,1fr)_5rem_9rem_auto] min-[54rem]:grid-cols-[5rem_1fr_auto] xl:grid-cols-[1fr_5rem_9rem_auto]">
+                <label className="col-span-2 font-medium text-ink sm:col-span-1 min-[54rem]:col-span-3 xl:col-span-1">
                     Item name
                     <input
                         id="new-item-name"

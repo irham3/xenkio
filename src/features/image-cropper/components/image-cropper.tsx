@@ -192,10 +192,10 @@ export default function ImageCropper() {
     }
 
     return (
-        <div className="grid w-full items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]">
+        <div className="grid w-full items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
             {/* Editor Area */}
-            <div className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
-                <div className="relative min-h-80 lg:min-h-125 theme-fixed bg-ink rounded-2xl flex items-center justify-center overflow-hidden">
+            <div className="min-w-0 space-y-4 min-[54rem]:sticky min-[54rem]:top-24 min-[54rem]:self-start">
+                <div className="relative min-h-80 min-[54rem]:min-h-125 theme-fixed bg-ink rounded-2xl flex items-center justify-center overflow-hidden">
                     <div className="relative w-full h-full p-4 sm:p-8 flex items-center justify-center">
                         <ReactCrop
                             crop={crop}

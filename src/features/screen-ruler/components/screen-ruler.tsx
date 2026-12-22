@@ -94,8 +94,8 @@ export function ScreenRuler() {
                 </div>
             </div>
 
-            <div className="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-6">
-                <div className="border border-gray-300 bg-gray-100 overflow-hidden lg:sticky lg:top-24 lg:self-start">
+            <div className="grid min-[54rem]:grid-cols-[minmax(0,1fr)_300px] gap-6">
+                <div className="border border-gray-300 bg-gray-100 overflow-hidden min-[54rem]:sticky min-[54rem]:top-24 min-[54rem]:self-start">
                     <div className="overflow-auto max-h-[72vh] scrollbar-themed">
                         <div
                             className="grid"

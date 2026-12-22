@@ -93,7 +93,7 @@ export function ConfigStep({ verifier, project }: { verifier: DataVerifier; proj
                     {project.columnMappings.map((m, i) => (
                         <li
                             key={i}
-                            className="grid items-end gap-3 py-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto]"
+                            className="grid items-end gap-3 py-4 sm:grid-cols-2 min-[54rem]:grid-cols-[1fr_1fr_1fr_1fr_auto]"
                         >
                             <FieldSelect
                                 label="Compare target column"

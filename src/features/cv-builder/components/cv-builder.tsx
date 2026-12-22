@@ -150,12 +150,12 @@ export function CvBuilder() {
                 </button>
             </div>
 
-            <div className="grid lg:grid-cols-[2fr_3fr]">
+            <div className="grid min-[54rem]:grid-cols-[2fr_3fr]">
                 <div className="min-w-0 px-4 py-5 sm:px-7">
                     <CvForm cv={cv} onChange={change} />
                 </div>
-                <div className="paper-grid order-first min-w-0 px-4 py-5 sm:px-6 lg:order-none">
-                    <div className="space-y-3 lg:sticky lg:top-24">
+                <div className="paper-grid min-w-0 px-4 py-5 sm:px-6">
+                    <div className="space-y-3 min-[54rem]:sticky min-[54rem]:top-24">
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                             <button
                                 type="button"

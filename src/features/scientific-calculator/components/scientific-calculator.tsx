@@ -298,7 +298,7 @@ export function ScientificCalculator() {
     }, []);
 
     return (
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_17rem]">
             <div className="min-w-0 space-y-4">
                 <div className="flex flex-wrap gap-x-10">
                     <Choices legend="Keypad" name="calc-mode" value={mode} options={MODES} onChange={setMode} />

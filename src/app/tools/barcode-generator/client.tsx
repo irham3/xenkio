@@ -9,9 +9,9 @@ export function BarcodeGeneratorClient() {
     const { config, updateConfig } = useBarcodeGenerator();
 
     return (
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-            <div className="min-w-0 lg:order-last">
-                <div className="lg:sticky lg:top-24">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+            <div className="min-w-0 min-[54rem]:order-last">
+                <div className="min-[54rem]:sticky min-[54rem]:top-24">
                     <BarcodePreview config={config} />
                 </div>
             </div>

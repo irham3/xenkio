@@ -143,7 +143,7 @@ export function DnsLookup() {
             )}
 
             {(state.status === 'idle' || isLoading) && (
-                <div aria-hidden="true" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div aria-hidden="true" className="grid gap-5 sm:grid-cols-2 min-[54rem]:grid-cols-3">
                     {(['A', 'MX', 'TXT'] as const).map((type, index) => (
                         <div
                             key={type}
@@ -175,7 +175,7 @@ export function DnsLookup() {
                             Clear
                         </button>
                     </div>
-                    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    <ul className="grid gap-5 sm:grid-cols-2 min-[54rem]:grid-cols-3">
                         {state.records.map((record, index) => (
                             <li key={index} className={`${CARD} theme-fixed`}>
                                 <p className="flex h-12 items-baseline justify-between gap-3 border-b-2 border-[#c4573f] px-4 pt-3">

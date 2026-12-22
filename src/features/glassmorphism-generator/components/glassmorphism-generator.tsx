@@ -224,7 +224,7 @@ export function GlassmorphismGenerator() {
                     <Switch checked={useCustomBg} onCheckedChange={setUseCustomBg} />
                     Use my own colors
                 </label>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                <div className="grid gap-4 sm:grid-cols-2 min-[54rem]:grid-cols-1">
                     {(
                         [
                             ['Start color', 'start', customColor1, setCustomColor1],

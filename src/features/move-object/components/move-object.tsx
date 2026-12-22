@@ -257,7 +257,7 @@ export function MoveObject() {
             )}
 
             {photo && !result && (
-                <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
                     <section className="min-w-0 space-y-3" aria-label="Photo">
                         <div className="flex flex-wrap items-center gap-3">
                             <div role="radiogroup" aria-label="What the pointer does" className="inline-flex gap-1">
@@ -442,7 +442,7 @@ export function MoveObject() {
             )}
 
             {photo && result && (
-                <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
                     <section className="min-w-0 space-y-4" aria-label="Photo">
                         <CompareView
                             before={result.beforeUrl}

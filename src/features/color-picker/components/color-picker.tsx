@@ -171,7 +171,7 @@ export function ColorPicker() {
                 </label>
             </div>
 
-            <div className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
+            <div className="grid gap-x-12 gap-y-8 min-[54rem]:grid-cols-2">
                 <div className="min-w-0 space-y-4">
                     <label className="block space-y-1">
                         <span className="text-ink">HEX code</span>
@@ -245,7 +245,7 @@ export function ColorPicker() {
                 </div>
             </div>
 
-            <div className="grid gap-x-12 gap-y-6 border-t border-dashed border-gray-300 pt-6 lg:grid-cols-2">
+            <div className="grid gap-x-12 gap-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:grid-cols-2">
                 <section className="space-y-3">
                     <h2 className="text-lg font-semibold text-ink">Preset colors</h2>
                     <Swatches

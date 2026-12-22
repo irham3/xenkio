@@ -1,8 +1,8 @@
 'use client';
 
-import { useId, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { Button } from '@/components/ui/button';
+import { Fold } from '@/components/shared/fold';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { Slider } from '@/components/ui/slider';
 import { PRESETS, type PresetId } from '@/features/reverb-echo/lib/settings';
@@ -37,11 +37,11 @@ interface RowProps {
 
 function Row({ title, hint, action, children }: RowProps) {
     return (
-        <div className="space-y-3 border-b border-dashed border-gray-200 py-4 last:border-b-0">
+        <div className="space-y-3 border-b border-dashed border-gray-300 py-4 last:border-b-0">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <h3 className="text-sm font-medium text-ink">{title}</h3>
-                    <p className="text-xs text-gray-600">{hint}</p>
+                    <h3 className="font-semibold text-ink">{title}</h3>
+                    <p className="text-[0.9375rem] text-gray-600">{hint}</p>
                 </div>
                 <div className="shrink-0">{action}</div>
             </div>
@@ -61,17 +61,14 @@ interface LabelledSliderProps {
 }
 
 function LabelledSlider({ label, value, readout, min, max, step, onChange }: LabelledSliderProps) {
-    const id = useId();
     return (
         <div className="space-y-2">
             <div className="flex items-center justify-between gap-3">
-                <span id={id} className="text-xs font-medium text-gray-600">
-                    {label}
-                </span>
-                <span className="font-mono text-xs tabular-nums text-gray-600">{readout}</span>
+                <span className="text-ink">{label}</span>
+                <span className="text-gray-600 tabular-nums">{readout}</span>
             </div>
             <Slider
-                aria-labelledby={id}
+                aria-label={label}
                 min={min}
                 max={max}
                 step={step}
@@ -83,9 +80,9 @@ function LabelledSlider({ label, value, readout, min, max, step, onChange }: Lab
 }
 
 const actionButton = (label: string, onClick: () => void, disabled = false, name?: string) => (
-    <Button type="button" variant="outline" onClick={onClick} disabled={disabled} aria-label={name}>
+    <button type="button" className="btn-secondary" onClick={onClick} disabled={disabled} aria-label={name}>
         {label}
-    </Button>
+    </button>
 );
 
 /** Most rows end in an Apply button, so each one names its effect for screen readers. */
@@ -128,7 +125,7 @@ export function EffectsList(props: EffectsListProps) {
                 hint="Sets the average loudness (EBU R128) and keeps peaks under −1.5 dB"
                 action={applyButton('loudness', () => props.onNormalize(target), !engine)}
             >
-                <fieldset className="grid min-w-0 grid-cols-3 gap-2">
+                <fieldset className="grid min-w-0 grid-cols-1 gap-x-4 sm:grid-cols-3">
                     <legend className="sr-only">Loudness target</legend>
                     {LOUDNESS_TARGETS.map((option) => (
                         <ChoiceCard
@@ -141,15 +138,12 @@ export function EffectsList(props: EffectsListProps) {
                         />
                     ))}
                 </fieldset>
-                <p className="text-xs text-gray-600">
+                <p className="text-[0.9375rem] text-gray-600">
                     {LOUDNESS_TARGETS.find((option) => option.lufs === target)?.hint}
                 </p>
                 <DownloadRows ids={['ffmpeg']} />
             </Row>
-            <details>
-                <summary className="min-h-11 cursor-pointer content-center rounded-md text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    More effects: reverb, fades, volume, speed, silence, mono, reverse
-                </summary>
+            <Fold label="More effects: reverb, fades, volume, speed, silence, mono, reverse">
                 <Row
                     title="Reverb and echo"
                     hint="Puts the sound in a space. Adds its ring-out at the end. Applies to the whole clip"
@@ -261,7 +255,7 @@ export function EffectsList(props: EffectsListProps) {
                     hint={`Plays backwards. ${scope}`}
                     action={actionButton('Reverse', props.onReverse)}
                 />
-            </details>
+            </Fold>
         </div>
     );
 }

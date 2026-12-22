@@ -12,10 +12,7 @@ import {
     Pause,
     Play,
     Plus,
-    WarningCircle,
 } from '@phosphor-icons/react/dist/ssr';
-import { StepHeading } from '@/components/tools/step-heading';
-import { Button } from '@/components/ui/button';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { useAudioEditor } from '../hooks/use-audio-editor';
 import { useAnalysis } from '../hooks/use-analysis';
@@ -267,68 +264,21 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
                     disabled={busy !== null}
                     scene={mode === 'video' ? <ExtractAudioScene /> : <AudioEditorScene />}
                 />
-            ) : (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-gray-200 pb-4">
-                    <div className="min-w-0 space-y-1">
-                        <StepHeading step={1}>{mode === 'video' ? 'Video' : 'Audio'}</StepHeading>
-                        <p className="flex flex-wrap items-baseline gap-x-2 pl-9.5 text-sm text-gray-600">
-                            <span className="min-w-0 truncate font-medium text-ink">{fileLabel}</span>
-                            <span className="font-mono tabular-nums">
-                                {formatTime(duration)} · {pcm.channels.length === 1 ? 'mono' : 'stereo'} ·{' '}
-                                {(pcm.sampleRate / 1000).toFixed(1)} kHz
-                            </span>
-                        </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            className="gap-2"
-                            onClick={() => addInputRef.current?.click()}
-                            disabled={busy !== null}
-                        >
-                            <Plus className="size-4" weight="bold" aria-hidden="true" />
-                            {copy.add}
-                        </Button>
-                    </div>
-                    <input
-                        ref={addInputRef}
-                        type="file"
-                        multiple
-                        accept={ACCEPT_ATTR}
-                        className="sr-only"
-                        tabIndex={-1}
-                        aria-hidden="true"
-                        onChange={(event) => {
-                            const files = Array.from(event.target.files ?? []);
-                            event.target.value = '';
-                            void editor.addFiles(files);
-                        }}
-                    />
-                </div>
-            )}
+            ) : null}
 
             {editor.needsEngine && (
-                <div className="panel p-4">
+                <div>
                     <DownloadRows ids={['ffmpeg']} />
-                    <p className="mt-2 text-xs text-gray-600">
+                    <p className="text-gray-600">
                         Download the engine under Models and engines above, then add the file again.
                     </p>
                 </div>
             )}
 
             {editor.error && (
-                <div
-                    role="alert"
-                    className="flex items-start gap-3 rounded-lg border border-error-600/40 bg-surface p-3 text-sm text-ink"
-                >
-                    <WarningCircle className="mt-0.5 size-5 shrink-0 text-error-600" weight="bold" aria-hidden="true" />
-                    <p className="min-w-0 flex-1">{editor.error}</p>
-                    <button
-                        type="button"
-                        onClick={() => editor.setError(null)}
-                        className="min-h-11 shrink-0 px-2 font-medium text-primary-800 rounded hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                    >
+                <div role="alert" className="flex items-start gap-3 bg-error-50 px-4 py-2 text-error-600">
+                    <p className="min-w-0 flex-1 py-2">{editor.error}</p>
+                    <button type="button" onClick={() => editor.setError(null)} className="link-action">
                         Dismiss
                     </button>
                 </div>
@@ -337,18 +287,49 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
             {busy?.task === 'open' && <BusyBar busy={busy} onCancel={editor.cancel} />}
 
             {pcm && (
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-                    <section aria-labelledby="audio-edit-heading" className="panel min-w-0 space-y-4 p-4 sm:p-5">
-                        <StepHeading step={2}>
-                            <span id="audio-edit-heading">Edit</span>
-                        </StepHeading>
+                <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem] min-[54rem]:items-start">
+                    <section aria-labelledby="audio-edit-heading" className="min-w-0 space-y-4">
+                        <h2 id="audio-edit-heading" className="sr-only">
+                            Edit
+                        </h2>
+                        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                            <p className="min-w-0 text-gray-600">
+                                <span className="font-semibold break-all text-ink">{fileLabel}</span>
+                                <span className="block tabular-nums">
+                                    {formatTime(duration)}, {pcm.channels.length === 1 ? 'mono' : 'stereo'},{' '}
+                                    {(pcm.sampleRate / 1000).toFixed(1)} kHz
+                                </span>
+                            </p>
+                            <button
+                                type="button"
+                                className="btn-secondary"
+                                onClick={() => addInputRef.current?.click()}
+                                disabled={busy !== null}
+                            >
+                                <Plus className="size-4" weight="bold" aria-hidden="true" />
+                                {copy.add}
+                            </button>
+                            <input
+                                ref={addInputRef}
+                                type="file"
+                                multiple
+                                accept={ACCEPT_ATTR}
+                                className="sr-only"
+                                tabIndex={-1}
+                                aria-hidden="true"
+                                onChange={(event) => {
+                                    const files = Array.from(event.target.files ?? []);
+                                    event.target.value = '';
+                                    void editor.addFiles(files);
+                                }}
+                            />
+                        </div>
 
                         <div className="flex flex-wrap items-center gap-2">
-                            <Button
+                            <button
                                 type="button"
                                 onClick={togglePlay}
-                                variant="outline"
-                                className="w-28 gap-2"
+                                className="btn-secondary w-28"
                                 aria-label={playback.playing ? 'Pause' : selection ? 'Play selection' : 'Play'}
                             >
                                 {playback.playing ? (
@@ -357,8 +338,8 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
                                     <Play className="size-4" weight="bold" aria-hidden="true" />
                                 )}
                                 {playback.playing ? 'Pause' : 'Play'}
-                            </Button>
-                            <p className="font-mono text-sm tabular-nums text-ink" aria-live="off">
+                            </button>
+                            <p className="text-ink tabular-nums" aria-live="off">
                                 <PositionReadout
                                     playing={playback.playing}
                                     playhead={playhead}
@@ -367,46 +348,42 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
                                 <span className="text-gray-600"> / {formatTime(duration)}</span>
                             </p>
                             <div className="ml-auto flex gap-2">
-                                <Button
+                                <button
                                     type="button"
-                                    variant="outline"
-                                    size="icon"
+                                    className="btn-secondary size-11 px-0"
                                     aria-label="Zoom out"
                                     disabled={zoom <= 1}
                                     onClick={() => setZoom((z) => Math.max(1, z / 2))}
                                 >
                                     <MagnifyingGlassMinus className="size-4" weight="bold" aria-hidden="true" />
-                                </Button>
-                                <Button
+                                </button>
+                                <button
                                     type="button"
-                                    variant="outline"
-                                    size="icon"
+                                    className="btn-secondary size-11 px-0"
                                     aria-label="Zoom in"
                                     disabled={zoom >= maxZoom}
                                     onClick={() => setZoom((z) => Math.min(maxZoom, z * 2))}
                                 >
                                     <MagnifyingGlassPlus className="size-4" weight="bold" aria-hidden="true" />
-                                </Button>
-                                <Button
+                                </button>
+                                <button
                                     type="button"
-                                    variant="outline"
-                                    size="icon"
+                                    className="btn-secondary size-11 px-0"
                                     aria-label="Undo"
                                     disabled={!editor.canUndo || busy !== null}
                                     onClick={editor.undo}
                                 >
                                     <ArrowArcLeft className="size-4" weight="bold" aria-hidden="true" />
-                                </Button>
-                                <Button
+                                </button>
+                                <button
                                     type="button"
-                                    variant="outline"
-                                    size="icon"
+                                    className="btn-secondary size-11 px-0"
                                     aria-label="Redo"
                                     disabled={!editor.canRedo || busy !== null}
                                     onClick={editor.redo}
                                 >
                                     <ArrowArcRight className="size-4" weight="bold" aria-hidden="true" />
-                                </Button>
+                                </button>
                             </div>
                         </div>
 
@@ -423,18 +400,18 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
                             onSelect={editor.setSelection}
                             onWidth={setViewWidth}
                             onKeyDown={(event) => handleKey(event)}
-                            height={168}
+                            height={200}
                             describedBy={shortcutsId}
                         />
 
                         <ul
                             id={shortcutsId}
-                            className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-gray-600 pointer-coarse:hidden"
+                            className="flex flex-wrap gap-x-4 gap-y-1.5 text-[0.9375rem] text-gray-600 pointer-coarse:hidden"
                             aria-label="Keyboard shortcuts"
                         >
                             {SHORTCUTS.map(([keys, action]) => (
                                 <li key={keys} className="flex items-center gap-1.5">
-                                    <kbd className="rounded border border-gray-300 bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink">
+                                    <kbd className="rounded border border-gray-300 bg-surface px-1.5 py-0.5 font-mono text-xs text-ink">
                                         {keys}
                                     </kbd>
                                     {action}
@@ -459,11 +436,11 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
                                     max={duration}
                                     onCommit={(time) => editor.setSelection((r) => setEdge(r, 'end', time, duration))}
                                 />
-                                <p className="col-span-2 text-xs text-gray-600 sm:col-span-1 sm:pb-3">
+                                <p className="col-span-2 text-[0.9375rem] text-gray-600 sm:col-span-1 sm:pb-3">
                                     {selection ? (
                                         <>
                                             Length{' '}
-                                            <span className="font-mono tabular-nums text-ink">
+                                            <span className="tabular-nums text-ink">
                                                 {formatTime(selection.end - selection.start)}
                                             </span>
                                         </>
@@ -473,20 +450,30 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
                                 </p>
                             </div>
                             <div className="flex flex-wrap gap-2">
-                                <Button type="button" variant="outline" disabled={!selection} onClick={edits.trim}>
-                                    Keep selection
-                                </Button>
-                                <Button type="button" variant="outline" disabled={!selection} onClick={edits.cut}>
-                                    Cut selection
-                                </Button>
-                                <Button
+                                <button
                                     type="button"
-                                    variant="outline"
+                                    className="btn-secondary"
+                                    disabled={!selection}
+                                    onClick={edits.trim}
+                                >
+                                    Keep selection
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn-secondary"
+                                    disabled={!selection}
+                                    onClick={edits.cut}
+                                >
+                                    Cut selection
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn-secondary"
                                     disabled={!selection}
                                     onClick={() => editor.setSelection(null)}
                                 >
                                     Clear selection
-                                </Button>
+                                </button>
                             </div>
 
                             <EffectsList
@@ -508,9 +495,8 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
                         </fieldset>
                     </section>
 
-                    <div className="lg:sticky lg:top-24">
+                    <div className="min-w-0 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
                         <ExportPanel
-                            step={3}
                             pcm={pcm}
                             sourceName={sourceName}
                             before={editor.before}

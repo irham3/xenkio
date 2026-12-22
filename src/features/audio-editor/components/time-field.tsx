@@ -34,7 +34,7 @@ export function TimeField({ label, value, onCommit, max, disabled }: TimeFieldPr
 
     return (
         <div className="min-w-0 space-y-1">
-            <label htmlFor={id} className="text-xs font-medium text-gray-600">
+            <label htmlFor={id} className="text-ink">
                 {label}
             </label>
             <input
@@ -63,7 +63,7 @@ export function TimeField({ label, value, onCommit, max, disabled }: TimeFieldPr
                 className={cn('field font-mono tabular-nums', invalid && 'border-error-600')}
             />
             {invalid && (
-                <p id={`${id}-error`} className="text-xs text-error-600" role="alert">
+                <p id={`${id}-error`} className="text-[0.9375rem] text-error-600" role="alert">
                     Use a time up to {formatTime(max)}, like 1:02.5 or 62.5
                 </p>
             )}

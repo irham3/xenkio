@@ -2,8 +2,6 @@
 
 import { useId, useState } from 'react';
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
-import { StepHeading } from '@/components/tools/step-heading';
-import { Button } from '@/components/ui/button';
 import { downloadAll } from '@/lib/batch-download';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
@@ -15,7 +13,6 @@ import { BusyBar } from './busy-bar';
 import { ChoiceCard } from './choice-card';
 
 interface ExportPanelProps {
-    step: number;
     pcm: Pcm;
     sourceName: string;
     /** Total size and length of the files that were opened. */
@@ -35,7 +32,7 @@ const save = (result: ExportResult) => void downloadAll([{ name: result.name, bl
 
 /** Format choice, before and after summary, and the one main action of the page. */
 export function ExportPanel(props: ExportPanelProps) {
-    const { step, pcm, sourceName, before, defaultFormat, onExport } = props;
+    const { pcm, sourceName, before, defaultFormat, onExport } = props;
     const busy = props.busy !== null;
     const bitrateId = useId();
     const [format, setFormat] = useState<ExportFormat>(defaultFormat);
@@ -59,12 +56,12 @@ export function ExportPanel(props: ExportPanelProps) {
     };
 
     return (
-        <section aria-labelledby="audio-export-heading" className="panel space-y-5 p-5">
-            <StepHeading step={step}>
-                <span id="audio-export-heading">Export</span>
-            </StepHeading>
+        <section aria-labelledby="audio-export-heading" className="space-y-5">
+            <h2 id="audio-export-heading" className="text-xl font-semibold text-ink">
+                Export
+            </h2>
 
-            <fieldset className="grid grid-cols-2 gap-2" disabled={busy}>
+            <fieldset disabled={busy}>
                 <legend className="sr-only">Format</legend>
                 {FORMATS.map((option) => (
                     <ChoiceCard
@@ -81,12 +78,12 @@ export function ExportPanel(props: ExportPanelProps) {
 
             {info.bitrates && (
                 <div className="space-y-1">
-                    <label htmlFor={bitrateId} className="text-xs font-medium text-gray-600">
+                    <label htmlFor={bitrateId} className="text-ink">
                         Quality
                     </label>
                     <select
                         id={bitrateId}
-                        className="field font-mono tabular-nums"
+                        className="field"
                         value={bitrate}
                         disabled={busy}
                         onChange={(event) => setBitrates((prev) => ({ ...prev, [format]: Number(event.target.value) }))}
@@ -100,61 +97,55 @@ export function ExportPanel(props: ExportPanelProps) {
                 </div>
             )}
 
-            <dl className="text-sm">
-                <div className="flex items-baseline justify-between gap-3 border-b border-dashed border-gray-200 py-2">
+            <dl>
+                <div className="flex items-baseline justify-between gap-3 border-b border-dashed border-gray-300 py-2">
                     <dt className="text-gray-600">Length</dt>
-                    <dd className="font-mono tabular-nums text-ink">
+                    <dd className="text-right tabular-nums text-ink">
                         {formatDuration(before.duration)} → {formatDuration(after)}
                     </dd>
                 </div>
-                <div className="flex items-baseline justify-between gap-3 border-b border-dashed border-gray-200 py-2">
+                <div className="flex items-baseline justify-between gap-3 border-b border-dashed border-gray-300 py-2">
                     <dt className="text-gray-600">Loudness</dt>
-                    <dd className="font-mono tabular-nums text-ink">
+                    <dd className="text-right tabular-nums text-ink">
                         {lufs(before.loudness)} → {lufs(props.loudness)} LUFS
                     </dd>
                 </div>
-                <div className="flex items-baseline justify-between gap-3 border-b border-dashed border-gray-200 py-2">
+                <div className="flex items-baseline justify-between gap-3 border-b border-dashed border-gray-300 py-2">
                     <dt className="text-gray-600">Size</dt>
-                    <dd className="font-mono tabular-nums text-ink">
+                    <dd className="text-right tabular-nums text-ink">
                         {formatBytes(before.size)} → {fresh ? '' : format === 'wav' ? '' : 'about '}
                         {formatBytes(fresh ? fresh.blob.size : estimate)}
                     </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-3 py-2">
                     <dt className="text-gray-600">File</dt>
-                    <dd className="min-w-0 text-right font-mono break-all text-ink">
-                        {exportName(sourceName, format)}
-                    </dd>
+                    <dd className="min-w-0 text-right break-all text-ink">{exportName(sourceName, format)}</dd>
                 </div>
             </dl>
 
             <div className="space-y-3">
                 {props.busy?.task === 'export' && <BusyBar busy={props.busy} onCancel={props.onCancel} />}
-                <Button
+                <button
                     type="button"
-                    className="w-full gap-2 font-semibold"
+                    className="btn-primary min-h-12 w-full"
                     onClick={() => void run()}
                     disabled={busy || needsEngine}
                 >
                     <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
                     Export {info.label}
-                </Button>
+                </button>
                 {/* Mounted before it has text, so screen readers announce the save */}
-                <p className="text-center text-xs text-gray-600 empty:hidden" role="status">
+                <p className="text-center text-gray-600 empty:hidden" role="status">
                     {fresh && (
                         <>
-                            Saved {fresh.name}.{' '}
-                            <button
-                                type="button"
-                                onClick={() => save(fresh)}
-                                className="inline-flex min-h-11 items-center rounded font-medium text-primary-800 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                            >
+                            Saved {fresh.name} ({formatBytes(fresh.blob.size)}).{' '}
+                            <button type="button" onClick={() => save(fresh)} className="link-action">
                                 Download again
                             </button>
                         </>
                     )}
                 </p>
-                <p className="text-xs text-gray-600">
+                <p className="text-[0.9375rem] text-gray-600">
                     MP3, M4A, FLAC, speed and loudness use the video engine. WAV works without it.
                 </p>
                 <DownloadRows ids={['ffmpeg']} />

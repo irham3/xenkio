@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import { Slider } from '@/components/ui/slider';
-import { cn } from '@/lib/utils';
+import { Tape } from '@/features/audio-editor/components/tape';
+import { Choices } from '@/components/tools/spread';
 import type { AbMode, SeparationResult } from '../types';
 
 interface AbPreviewPlayerProps {
@@ -40,7 +41,8 @@ export function AbPreviewPlayer({ result, abMode, onAbModeChange, strength, onSt
 
         const mainEl = document.createElement(result.isVideo && videoUrl ? 'video' : 'audio');
         mainEl.controls = true;
-        mainEl.className = result.isVideo && videoUrl ? 'w-full max-h-80 rounded-xl bg-black' : 'w-full';
+        mainEl.className =
+            result.isVideo && videoUrl ? 'theme-fixed w-full max-h-[28rem] bg-black shadow-md' : 'w-full';
         if (mainEl instanceof HTMLVideoElement) {
             mainEl.playsInline = true;
             mainEl.muted = true; // Video element only provides visuals; audio comes from origAudio + cleanAudio GainNodes.
@@ -129,42 +131,30 @@ export function AbPreviewPlayer({ result, abMode, onAbModeChange, strength, onSt
         }
     }, [abMode, strength]);
 
+    // The tape shows the sound that is being listened to
+    const drawn = abMode === 'orig' ? result.originalChannels : result.cleanChannels;
+
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex rounded-full border border-gray-200 bg-washi-deep p-1">
-                    <button
-                        type="button"
-                        onClick={() => onAbModeChange('clean')}
-                        className={cn(
-                            'rounded-full px-4 py-1.5 text-xs font-semibold transition',
-                            abMode === 'clean' ? 'bg-ink text-white shadow-xs' : 'text-gray-600 hover:text-ink',
-                        )}
-                    >
-                        No Music ({strength}%)
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => onAbModeChange('orig')}
-                        className={cn(
-                            'rounded-full px-4 py-1.5 text-xs font-semibold transition',
-                            abMode === 'orig' ? 'bg-ink text-white shadow-xs' : 'text-gray-600 hover:text-ink',
-                        )}
-                    >
-                        Original
-                    </button>
-                </div>
-                <span className="text-xs text-gray-500">
-                    Processed with {result.provider.toUpperCase()} · {result.sampleRate / 1000} kHz
-                </span>
-            </div>
+            {!result.isVideo && <Tape channels={drawn} />}
+            <div ref={containerRef} />
 
-            <div ref={containerRef} className="rounded-xl border border-gray-200 bg-gray-50 p-3" />
+            <Choices
+                legend="Listen to"
+                showLegend
+                name="music-compare"
+                value={abMode}
+                onChange={onAbModeChange}
+                options={[
+                    { value: 'clean', label: `No music (${strength}%)` },
+                    { value: 'orig', label: 'Original' },
+                ]}
+            />
 
             <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-medium text-gray-700">
+                <div className="flex items-center justify-between gap-3 text-ink">
                     <span>Music removal strength</span>
-                    <span className="font-mono text-ink">{strength}%</span>
+                    <span className="text-gray-600 tabular-nums">{strength}%</span>
                 </div>
                 <Slider
                     value={[strength]}
@@ -174,9 +164,12 @@ export function AbPreviewPlayer({ result, abMode, onAbModeChange, strength, onSt
                     onValueChange={([val]) => onStrengthChange(val)}
                     aria-label="Music removal strength"
                 />
-                <p className="text-xs text-gray-500">
+                <p className="text-[0.9375rem] text-gray-600">
                     100% removes all detected music. Lower values (70–90%) keep a softer ambient background and sound
                     more natural on heavy mixes.
+                </p>
+                <p className="text-[0.9375rem] text-gray-600">
+                    Processed with {result.provider.toUpperCase()}, {result.sampleRate / 1000} kHz
                 </p>
             </div>
         </div>

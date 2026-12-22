@@ -4,10 +4,7 @@ import { StartSheet } from '@/components/tools/start-sheet';
 import { ReverbScene } from './reverb-scene';
 import { useEffect, useMemo, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import { ArrowCounterClockwise, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { StepHeading } from '@/components/tools/step-heading';
-import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { BusyBar } from '@/features/audio-editor/components/busy-bar';
 import { ChoiceCard } from '@/features/audio-editor/components/choice-card';
@@ -49,8 +46,8 @@ function SwitchRow(props: {
     return (
         <label className="flex cursor-pointer items-start justify-between gap-4">
             <span className="space-y-0.5">
-                <span className="block text-sm font-medium text-ink">{props.label}</span>
-                <span className="block text-xs text-gray-600">{props.hint}</span>
+                <span className="block font-semibold text-ink">{props.label}</span>
+                <span className="block text-[0.9375rem] text-gray-600">{props.hint}</span>
             </span>
             <Switch
                 checked={props.checked}
@@ -117,44 +114,19 @@ export function ReverbEcho() {
                     disabled={busy !== null}
                     scene={<ReverbScene />}
                 />
-            ) : (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-gray-200 pb-4">
-                    <div className="min-w-0 space-y-1">
-                        <StepHeading step={1}>{tool.isVideo ? 'Video' : 'Audio'}</StepHeading>
-                        <p className="flex flex-wrap items-baseline gap-x-2 pl-9.5 text-sm text-gray-600">
-                            <span className="min-w-0 truncate font-medium text-ink">{tool.file?.name}</span>
-                            <span className="font-mono tabular-nums">
-                                {formatTime(preview.duration)} · {(pcm.sampleRate / 1000).toFixed(1)} kHz
-                            </span>
-                        </p>
-                    </div>
-                    <Button type="button" variant="outline" onClick={open} disabled={busy !== null}>
-                        Open another file
-                    </Button>
-                </div>
-            )}
+            ) : null}
 
             {tool.needsEngine && (
-                <div className="panel p-4">
+                <div>
                     <DownloadRows ids={['ffmpeg']} />
-                    <p className="mt-2 text-xs text-gray-600">
-                        Download the engine under Models and engines above, then try again.
-                    </p>
+                    <p className="text-gray-600">Download the engine under Models and engines above, then try again.</p>
                 </div>
             )}
 
             {tool.error && (
-                <div
-                    role="alert"
-                    className="flex items-start gap-3 rounded-lg border border-error-600/40 bg-surface p-3 text-sm text-ink"
-                >
-                    <WarningCircle className="mt-0.5 size-5 shrink-0 text-error-600" weight="bold" aria-hidden="true" />
-                    <p className="min-w-0 flex-1">{tool.error}</p>
-                    <button
-                        type="button"
-                        onClick={() => tool.setError(null)}
-                        className="min-h-11 shrink-0 rounded px-2 font-medium text-primary-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                    >
+                <div role="alert" className="flex items-start gap-3 bg-error-50 px-4 py-2 text-error-600">
+                    <p className="min-w-0 flex-1 py-2">{tool.error}</p>
+                    <button type="button" onClick={() => tool.setError(null)} className="link-action">
                         Dismiss
                     </button>
                 </div>
@@ -163,14 +135,26 @@ export function ReverbEcho() {
             {busy?.task === 'open' && <BusyBar busy={busy} onCancel={tool.cancel} />}
 
             {pcm && (
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-                    <section aria-labelledby="reverb-adjust-heading" className="panel min-w-0 space-y-6 p-4 sm:p-5">
-                        <StepHeading step={2}>
-                            <span id="reverb-adjust-heading">Adjust while it plays</span>
-                        </StepHeading>
+                <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem] min-[54rem]:items-start">
+                    <section aria-labelledby="reverb-adjust-heading" className="min-w-0 space-y-6">
+                        <h2 id="reverb-adjust-heading" className="sr-only">
+                            Adjust while it plays
+                        </h2>
+                        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                            <p className="min-w-0 text-gray-600">
+                                <span className="font-semibold break-all text-ink">{tool.file?.name}</span>
+                                <span className="block tabular-nums">
+                                    {formatTime(preview.duration)}, {(pcm.sampleRate / 1000).toFixed(1)} kHz
+                                </span>
+                            </p>
+                            <button type="button" className="btn-secondary" onClick={open} disabled={busy !== null}>
+                                Choose another file
+                            </button>
+                        </div>
 
                         <Player
                             preview={preview}
+                            channels={pcm.channels}
                             bypass={bypass}
                             onBypass={setBypass}
                             loop={loop}
@@ -178,9 +162,9 @@ export function ReverbEcho() {
                             videoUrl={videoUrl}
                         />
 
-                        <fieldset className="space-y-2">
-                            <legend className="mb-2 text-sm font-semibold text-ink">Space</legend>
-                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                        <fieldset className="space-y-2 border-t border-dashed border-gray-300 pt-5">
+                            <legend className="float-left mb-2 w-full text-xl font-semibold text-ink">Space</legend>
+                            <div className="clear-left grid grid-cols-2 gap-x-4 sm:grid-cols-3">
                                 {PRESETS.map((preset) => (
                                     <ChoiceCard
                                         key={preset.id}
@@ -194,18 +178,11 @@ export function ReverbEcho() {
                                 ))}
                             </div>
                             {tool.adjusted && (
-                                <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-gray-600">
+                                <div className="flex flex-wrap items-center gap-x-4 text-gray-600">
                                     <span>{presetLabel}, adjusted.</span>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        className="gap-1.5"
-                                        onClick={tool.reset}
-                                    >
-                                        <ArrowCounterClockwise className="size-3.5" weight="bold" aria-hidden="true" />
+                                    <button type="button" className="link-action" onClick={tool.reset}>
                                         Reset to {presetLabel}
-                                    </Button>
+                                    </button>
                                 </div>
                             )}
                         </fieldset>
@@ -229,8 +206,8 @@ export function ReverbEcho() {
                             {!noiseModel && <DownloadRows ids={['rnnoise']} />}
                         </div>
 
-                        <div className="space-y-4 border-t border-dashed border-gray-200 pt-5">
-                            <h3 className="text-sm font-semibold text-ink">Reverb</h3>
+                        <div className="space-y-4 border-t border-dashed border-gray-300 pt-5">
+                            <h3 className="text-xl font-semibold text-ink">Reverb</h3>
                             <div className="grid gap-x-6 gap-y-5 md:grid-cols-2">
                                 <SettingSlider
                                     name="wetDb"
@@ -290,7 +267,7 @@ export function ReverbEcho() {
                             </div>
                         </div>
 
-                        <div className="space-y-4 border-t border-dashed border-gray-200 pt-5">
+                        <div className="space-y-4 border-t border-dashed border-gray-300 pt-5">
                             <SwitchRow
                                 label="Echo"
                                 hint="Separate repeats on top of the reverb."
@@ -334,10 +311,9 @@ export function ReverbEcho() {
                         </div>
                     </section>
 
-                    <div className="lg:sticky lg:top-24">
+                    <div className="min-w-0 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
                         <SavePanel
                             key={`${tool.file?.name}:${tool.isVideo}`}
-                            step={3}
                             isVideo={tool.isVideo}
                             busy={busy}
                             onCancel={tool.cancel}

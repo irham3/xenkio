@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { DriveLinkImport } from '@/components/shared';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { Button } from '@/components/ui/button';
+import { FilePlayer } from '@/features/audio-editor/components/tape';
 import { ModelPicker } from '@/features/meeting-notes/components/model-picker';
 import { downloadAll, save } from '@/lib/batch-download';
 import { assertDownloaded } from '@/lib/downloads';
@@ -140,9 +140,18 @@ export function StemSplitter() {
     const estimate = duration ? Math.max(1, Math.round(duration * STEM_MODELS[model].speed[backend])) : null;
     const zipName = `${file?.name.replace(/\.[^.]+$/, '') ?? 'song'}_stems.zip`;
 
-    return (
-        <div className="w-full space-y-5">
-            {!file ? (
+    const otherTool = (
+        <p className="text-gray-600">
+            Only need the voice without the music?{' '}
+            <Link href="/tools/music-remover" className="link-action">
+                Use the Music Remover
+            </Link>
+        </p>
+    );
+
+    if (!file) {
+        return (
+            <div className="space-y-4">
                 <StartSheet
                     dropzone={dropzone}
                     title="Drop a song or video here"
@@ -152,102 +161,115 @@ export function StemSplitter() {
                     onFiles={onDrop}
                     scene={<StemScene />}
                 />
-            ) : (
-                <div className="space-y-2">
-                    <p className="text-sm break-all text-gray-700">
-                        {file.name}
-                        {duration ? `, ${formatMediaDuration(duration)}` : ''}
-                    </p>
-                    <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
-                        <AddFiles dropzone={dropzone} label="Choose another song" inputId="stem-file" />
-                        <DriveLinkImport onFile={(next) => onDrop([next])} />
-                    </div>
+                {otherTool}
+            </div>
+        );
+    }
+
+    return (
+        <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+            <div className="min-w-0 space-y-5">
+                <FilePlayer file={file} video={isVideoFile(file)} />
+                <p className="break-all text-gray-600">
+                    {file.name}
+                    {duration ? `, ${formatMediaDuration(duration)}` : ''}
+                </p>
+
+                {tracks.length > 0 && (
+                    <section className="space-y-4 border-t border-dashed border-gray-300 pt-5" aria-label="Stems">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <p className="text-ink">
+                                {seconds !== null &&
+                                    `Split into ${tracks.length} tracks in ${formatMediaDuration(Math.max(1, Math.round(seconds)))}`}
+                            </p>
+                            <button
+                                type="button"
+                                className="btn-primary"
+                                onClick={() => void downloadAll(tracks, zipName)}
+                            >
+                                <DownloadSimple className="size-4" weight="bold" aria-hidden="true" />
+                                Download all (ZIP)
+                            </button>
+                        </div>
+                        <div className="divide-y divide-dashed divide-gray-300">
+                            {tracks.map((track) => (
+                                <div key={track.name} className="space-y-2 py-3">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <h2 className="font-semibold text-ink">{track.label}</h2>
+                                        <button
+                                            type="button"
+                                            className="btn-secondary"
+                                            aria-label={`Download ${track.label} as WAV`}
+                                            onClick={() => save(track.blob, track.name)}
+                                        >
+                                            WAV
+                                        </button>
+                                    </div>
+                                    <audio controls src={track.url} className="w-full" aria-label={track.label} />
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
+                    <AddFiles dropzone={dropzone} label="Choose another song" inputId="stem-file" />
+                    <DriveLinkImport onFile={(next) => onDrop([next])} />
                 </div>
-            )}
-
-            <ModelPicker
-                legend="Model"
-                hint="Both split a song into vocals, drums, bass and the rest. Downloaded once."
-                name="stem-model"
-                value={model}
-                onChange={(id) => setModel(id as StemModelId)}
-                disabled={busy}
-                options={STEM_MODEL_LIST.map((spec) => ({
-                    id: spec.id,
-                    downloadId: musicDownloadId(spec.id),
-                    label: spec.label,
-                    detail: spec.description,
-                    supported: true,
-                }))}
-            />
-            <DownloadRows ids={[musicDownloadId(model), ...(file && isVideoFile(file) ? ['ffmpeg'] : [])]} compact />
-
-            <div className="flex flex-wrap items-center gap-3">
-                <Button type="button" size="lg" disabled={!file || !ready || busy} onClick={() => void split()}>
-                    {busy ? 'Splitting…' : 'Split into stems'}
-                </Button>
-                {busy && (
-                    <Button type="button" variant="outline" size="lg" onClick={stop}>
-                        Cancel
-                    </Button>
-                )}
-                {estimate !== null && !busy && (
-                    <p className="text-sm text-gray-600">
-                        About {formatMediaDuration(estimate)} on a recent laptop
-                        {backend === 'wasm' ? ' without WebGPU' : ''}.
-                    </p>
-                )}
+                {otherTool}
             </div>
 
-            {status && (
-                <div role="status" className="space-y-2">
-                    <progress className="w-full" max={100} value={status.percent} />
-                    <p className="text-sm text-gray-600">{status.text}</p>
-                </div>
-            )}
-            {error && (
-                <p role="alert" className="text-sm font-medium text-red-600">
-                    {error}
-                </p>
-            )}
+            <div className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
+                <ModelPicker
+                    legend="Model"
+                    hint="Both split a song into vocals, drums, bass and the rest. Downloaded once."
+                    name="stem-model"
+                    value={model}
+                    onChange={(id) => setModel(id as StemModelId)}
+                    disabled={busy}
+                    options={STEM_MODEL_LIST.map((spec) => ({
+                        id: spec.id,
+                        downloadId: musicDownloadId(spec.id),
+                        label: spec.label,
+                        detail: spec.description,
+                        supported: true,
+                    }))}
+                />
+                <DownloadRows ids={[musicDownloadId(model), ...(isVideoFile(file) ? ['ffmpeg'] : [])]} compact />
 
-            {tracks.length > 0 && (
-                <section className="panel space-y-4 p-5" aria-label="Stems">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p className="text-sm text-gray-600">
-                            {seconds !== null && `Split in ${formatMediaDuration(Math.max(1, Math.round(seconds)))}.`}
+                <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                    <button
+                        type="button"
+                        className={tracks.length > 0 ? 'btn-secondary w-full' : 'btn-primary min-h-12 w-full'}
+                        disabled={!ready || busy}
+                        onClick={() => void split()}
+                    >
+                        {busy ? 'Splitting…' : 'Split into stems'}
+                    </button>
+                    {busy && (
+                        <button type="button" className="btn-secondary w-full" onClick={stop}>
+                            Cancel
+                        </button>
+                    )}
+                    {estimate !== null && !busy && (
+                        <p className="text-[0.9375rem] text-gray-600">
+                            About {formatMediaDuration(estimate)} on a recent laptop
+                            {backend === 'wasm' ? ' without WebGPU' : ''}.
                         </p>
-                        <Button type="button" onClick={() => void downloadAll(tracks, zipName)}>
-                            <DownloadSimple className="mr-2 size-4" weight="bold" />
-                            Download all (ZIP)
-                        </Button>
-                    </div>
-                    {tracks.map((track) => (
-                        <div key={track.name} className="space-y-1">
-                            <div className="flex items-center justify-between gap-3">
-                                <h2 className="text-sm font-semibold text-ink">{track.label}</h2>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    aria-label={`Download ${track.label} as WAV`}
-                                    onClick={() => save(track.blob, track.name)}
-                                >
-                                    WAV
-                                </Button>
-                            </div>
-                            <audio controls src={track.url} className="w-full" aria-label={track.label} />
+                    )}
+                    {status && (
+                        <div role="status" className="space-y-2">
+                            <progress className="w-full accent-primary" max={100} value={status.percent} />
+                            <p className="text-gray-600">{status.text}</p>
                         </div>
-                    ))}
-                </section>
-            )}
-
-            <p className="text-center text-sm text-gray-600">
-                Only need the voice without the music?{' '}
-                <Link href="/tools/music-remover" className="font-semibold text-brand underline">
-                    Use the Music Remover
-                </Link>
-            </p>
+                    )}
+                    {error && (
+                        <p role="alert" className="font-medium text-error-600">
+                            {error}
+                        </p>
+                    )}
+                </div>
+            </div>
         </div>
     );
 }

@@ -6,12 +6,12 @@ import { TelemetryScene } from './telemetry-scene';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Choice } from '@/components/shared/choice';
+import { DriveLinkImport } from '@/components/shared';
+import { Choices } from '@/components/tools/spread';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
-import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
 import { parseGpx, parseSrt } from '../lib/parse';
 import { buildTrack, isValidPosition, sampleAt, type Sample, type Track } from '../lib/telemetry';
 import type { MapLayer, MapView, RouteColor } from './flight-map';
@@ -21,7 +21,7 @@ import { LiveReadout, RouteSummary } from './readout';
 // Leaflet touches `window` when it is imported.
 const FlightMap = dynamic(() => import('./flight-map'), {
     ssr: false,
-    loading: () => <div className="h-[26rem] w-full rounded-2xl bg-washi-deep sm:h-[32rem]" />,
+    loading: () => <div className="h-[26rem] w-full bg-washi-deep sm:h-[32rem]" />,
 });
 
 const VIDEO = /\.(mp4|mov|m4v)$/i;
@@ -42,23 +42,23 @@ const INITIAL_VIEW: MapView = {
     tiltDeg: -35,
 };
 
-const LAYERS: [MapLayer, string][] = [
-    ['streets', 'Streets'],
-    ['satellite', 'Satellite'],
-    ['topo', 'Terrain'],
+const LAYERS: { value: MapLayer; label: string }[] = [
+    { value: 'streets', label: 'Streets' },
+    { value: 'satellite', label: 'Satellite' },
+    { value: 'topo', label: 'Terrain' },
 ];
-const COLORS: [RouteColor, string][] = [
-    ['speed', 'Speed'],
-    ['time', 'Time'],
-    ['solid', 'One colour'],
+const COLORS: { value: RouteColor; label: string }[] = [
+    { value: 'speed', label: 'Speed' },
+    { value: 'time', label: 'Time' },
+    { value: 'solid', label: 'One colour' },
 ];
-const FOVS: [string, string][] = [
-    ['auto', 'Auto'],
-    ['110', 'Ultra-wide'],
-    ['82', 'Wide'],
-    ['65', 'Linear'],
-    ['30', 'Tele'],
-    ['off', 'Off'],
+const FOVS: { value: string; label: string }[] = [
+    { value: 'auto', label: 'Auto' },
+    { value: '110', label: 'Ultra-wide' },
+    { value: '82', label: 'Wide' },
+    { value: '65', label: 'Linear' },
+    { value: '30', label: 'Tele' },
+    { value: 'off', label: 'Off' },
 ];
 
 const NO_TRACK_MESSAGE =
@@ -211,22 +211,17 @@ export function VideoTelemetryMap() {
                 </div>
             ) : (
                 <>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="min-w-0 truncate text-sm text-gray-700">
-                            {isDragActive
-                                ? 'Let go to add it'
-                                : progress === null
-                                  ? source
-                                  : `Reading telemetry, ${progress}%`}
-                        </p>
-                        {/* Announced once, not at every percent. */}
-                        <p className="sr-only" role="status">
-                            {progress === null ? '' : 'Reading telemetry'}
-                        </p>
-                        <Button variant="outline" size="sm" className="min-h-11" onClick={browse}>
-                            Open another file
-                        </Button>
-                    </div>
+                    <p className="min-w-0 break-all text-gray-600">
+                        {isDragActive
+                            ? 'Let go to add it'
+                            : progress === null
+                              ? source
+                              : `Reading telemetry, ${progress}%`}
+                    </p>
+                    {/* Announced once, not at every percent. */}
+                    <p className="sr-only" role="status">
+                        {progress === null ? '' : 'Reading telemetry'}
+                    </p>
                     {progress !== null && <Progress value={progress} aria-label="Reading telemetry" />}
                 </>
             )}
@@ -238,102 +233,125 @@ export function VideoTelemetryMap() {
             )}
 
             {(videoUrl || track) && (
-                <div className="grid items-start gap-4 lg:grid-cols-2">
-                    <div className="min-w-0 space-y-4">
+                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+                    <div className={cn('grid items-start gap-6', videoUrl && hasRoute && 'min-[54rem]:grid-cols-2')}>
                         {videoUrl && (
                             <video
                                 ref={video}
                                 src={videoUrl}
                                 controls
                                 playsInline
-                                className="max-h-[28rem] w-full rounded-2xl bg-gray-950"
+                                className="theme-fixed max-h-[32rem] w-full bg-[#141414] shadow-md"
                                 onPlay={() => setPlaying(true)}
                                 onPause={() => setPlaying(false)}
                                 onEnded={() => setPlaying(false)}
                                 onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
                             />
                         )}
-                        {track && now && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 12 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                className="space-y-4"
-                            >
-                                <ProfileChart samples={track.samples} time={time} onSeek={seek} />
-                                <LiveReadout track={track} now={now} showHeading={view.showHeading} />
-                            </motion.div>
+                        {track && hasRoute && (
+                            <div className="min-w-0">
+                                <FlightMap track={track} time={time} playing={playing} view={view} onSeek={seek} />
+                            </div>
                         )}
                     </div>
 
-                    {track && hasRoute && (
-                        <motion.div
-                            initial={{ opacity: 0, y: 12 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.08 }}
-                            className="min-w-0 space-y-4"
-                        >
-                            <FlightMap track={track} time={time} playing={playing} view={view} onSeek={seek} />
+                    {track && now && <ProfileChart samples={track.samples} time={time} onSeek={seek} />}
 
-                            <div className="space-y-4 rounded-2xl border border-gray-200 bg-surface p-4">
-                                <Choice
-                                    legend="Map"
-                                    name="map-layer"
-                                    options={LAYERS}
-                                    value={view.layer}
-                                    onChange={(layer) => update({ layer })}
-                                />
-                                <Choice
-                                    legend="Colour the route by"
-                                    name="route-color"
-                                    options={track.maxSpeedKmh ? COLORS : COLORS.slice(1)}
-                                    value={!track.maxSpeedKmh && view.color === 'speed' ? 'solid' : view.color}
-                                    onChange={(color) => update({ color })}
-                                />
-                                <label className="flex min-h-11 items-center justify-between gap-3 text-sm font-medium text-ink">
-                                    Keep the marker in view while playing
-                                    <Switch checked={view.follow} onCheckedChange={(follow) => update({ follow })} />
-                                </label>
-                                {!track.hasSensorHeading && (
-                                    <label className="flex min-h-11 items-center justify-between gap-3 text-sm font-medium text-ink">
-                                        Estimate heading from movement (the file has no compass)
-                                        <Switch
-                                            checked={view.showHeading}
-                                            onCheckedChange={(showHeading) => update({ showHeading })}
-                                        />
-                                    </label>
-                                )}
-                                {hasHeading && (
-                                    <>
-                                        <Choice
-                                            legend="Camera view on the ground"
-                                            name="fov"
-                                            options={FOVS}
-                                            value={String(view.fov)}
-                                            onChange={(fov) =>
-                                                update({ fov: fov === 'auto' || fov === 'off' ? fov : Number(fov) })
-                                            }
-                                        />
-                                        {view.fov !== 'off' && (
-                                            <div className="space-y-2">
-                                                <p className="text-sm font-medium text-ink">
-                                                    Camera tilt <span className="font-mono">{view.tiltDeg}°</span>
-                                                </p>
-                                                <Slider
-                                                    aria-label="Camera tilt in degrees"
-                                                    min={-90}
-                                                    max={-10}
-                                                    step={5}
-                                                    value={[view.tiltDeg]}
-                                                    onValueChange={([tiltDeg]) => update({ tiltDeg })}
-                                                />
-                                            </div>
-                                        )}
-                                    </>
-                                )}
+                    {track && now && (
+                        <div
+                            className={cn(
+                                'grid gap-x-10 gap-y-8 border-t border-dashed border-gray-300 pt-6',
+                                hasRoute && 'min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]',
+                            )}
+                        >
+                            <div className="min-w-0 space-y-8">
+                                <LiveReadout track={track} now={now} showHeading={view.showHeading} />
+                                {hasRoute && <RouteSummary track={track} />}
                             </div>
-                            <RouteSummary track={track} />
-                        </motion.div>
+
+                            {hasRoute && (
+                                <div className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
+                                    <Choices
+                                        legend="Map"
+                                        showLegend
+                                        name="map-layer"
+                                        options={LAYERS}
+                                        value={view.layer}
+                                        onChange={(layer) => update({ layer })}
+                                    />
+                                    <Choices
+                                        legend="Colour the route by"
+                                        showLegend
+                                        name="route-color"
+                                        options={track.maxSpeedKmh ? COLORS : COLORS.slice(1)}
+                                        value={!track.maxSpeedKmh && view.color === 'speed' ? 'solid' : view.color}
+                                        onChange={(color) => update({ color })}
+                                    />
+                                    <label className="flex min-h-11 items-center gap-3 text-ink">
+                                        <input
+                                            type="checkbox"
+                                            className="accent-primary size-5 shrink-0"
+                                            checked={view.follow}
+                                            onChange={(event) => update({ follow: event.target.checked })}
+                                        />
+                                        Keep the marker in view while playing
+                                    </label>
+                                    {!track.hasSensorHeading && (
+                                        <label className="flex min-h-11 items-center gap-3 text-ink">
+                                            <input
+                                                type="checkbox"
+                                                className="accent-primary size-5 shrink-0"
+                                                checked={view.showHeading}
+                                                onChange={(event) => update({ showHeading: event.target.checked })}
+                                            />
+                                            Estimate heading from movement (the file has no compass)
+                                        </label>
+                                    )}
+                                    {hasHeading && (
+                                        <>
+                                            <Choices
+                                                legend="Camera view on the ground"
+                                                showLegend
+                                                name="fov"
+                                                options={FOVS}
+                                                value={String(view.fov)}
+                                                onChange={(fov) =>
+                                                    update({
+                                                        fov: fov === 'auto' || fov === 'off' ? fov : Number(fov),
+                                                    })
+                                                }
+                                            />
+                                            {view.fov !== 'off' && (
+                                                <div className="space-y-2">
+                                                    <p className="text-ink">
+                                                        Camera tilt{' '}
+                                                        <span className="tabular-nums">{view.tiltDeg}°</span>
+                                                    </p>
+                                                    <Slider
+                                                        aria-label="Camera tilt in degrees"
+                                                        min={-90}
+                                                        max={-10}
+                                                        step={5}
+                                                        value={[view.tiltDeg]}
+                                                        onValueChange={([tiltDeg]) => update({ tiltDeg })}
+                                                    />
+                                                </div>
+                                            )}
+                                        </>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     )}
+                </motion.div>
+            )}
+
+            {started && (
+                <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
+                    <button type="button" className="btn-secondary" onClick={browse}>
+                        Choose another file
+                    </button>
+                    <DriveLinkImport onFile={(file) => void open([file])} />
                 </div>
             )}
         </div>

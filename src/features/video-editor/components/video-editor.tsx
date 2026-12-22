@@ -94,10 +94,10 @@ export function VideoEditor() {
                     onFile={(next) => void open(next)}
                 />
             ) : (
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem]">
                     <div className="min-w-0 space-y-6">
                         {openError && (
-                            <p role="alert" className="panel p-4 text-sm font-medium text-red-700">
+                            <p role="alert" className="font-medium text-red-700">
                                 {openError}
                             </p>
                         )}
@@ -129,7 +129,7 @@ export function VideoEditor() {
                         <ShortcutsHelp />
                     </div>
 
-                    <div className="space-y-6">
+                    <div className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
                         <AdjustSection
                             info={info}
                             edit={edit}

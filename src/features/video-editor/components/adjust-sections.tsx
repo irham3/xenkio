@@ -9,9 +9,7 @@ import {
     Image as ImageIcon,
     SpeakerSimpleSlash,
 } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { StepHeading } from '@/components/tools/step-heading';
 import type { useEditActions } from '../hooks/use-edit-actions';
 import type { useFrameExport } from '../hooks/use-frame-export';
 import type { useHistory } from '../hooks/use-history';
@@ -35,21 +33,22 @@ interface AdjustSectionProps {
 
 export function AdjustSection({ info, edit, update, chooseAspect, rotate, exporting, volumeId }: AdjustSectionProps) {
     return (
-        <section className="panel space-y-6 p-4 sm:p-6" aria-labelledby="step-adjust">
+        <section className="space-y-5" aria-labelledby="step-adjust">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <StepHeading step={3}>
-                    <span id="step-adjust">Adjust</span>
-                </StepHeading>
-                <Button
-                    variant="ghost"
+                <h2 id="step-adjust" className="text-xl font-semibold text-ink">
+                    Adjust
+                </h2>
+                <button
+                    type="button"
                     onClick={() => update(() => initialEdit(info))}
                     disabled={exporting || !hasChanges(info, edit)}
+                    className="link-action disabled:pointer-events-none disabled:opacity-45"
                 >
                     Reset all edits
-                </Button>
+                </button>
             </div>
             <fieldset className="space-y-2">
-                <legend className="mb-2 text-sm font-medium text-ink">Crop</legend>
+                <legend className="mb-2 font-medium text-ink">Crop</legend>
                 <div className="flex flex-wrap gap-2">
                     <Chip active={edit.crop === null} onClick={() => chooseAspect('none')}>
                         None
@@ -65,7 +64,7 @@ export function AdjustSection({ info, edit, update, chooseAspect, rotate, export
                     ))}
                 </div>
                 {edit.crop && (
-                    <p className="text-xs text-gray-600">
+                    <p className="text-[0.9375rem] text-gray-600">
                         Drag the box on the video. With it focused, the arrow keys move it and Alt with the arrow keys
                         resizes it.{' '}
                         <span className="font-mono tabular-nums">
@@ -75,9 +74,9 @@ export function AdjustSection({ info, edit, update, chooseAspect, rotate, export
                 )}
             </fieldset>
 
-            <div className="border-t border-dashed border-gray-200 pt-5">
+            <div className="border-t border-dashed border-gray-300 pt-5">
                 <fieldset className="space-y-2">
-                    <legend className="mb-2 text-sm font-medium text-ink">Rotate and flip</legend>
+                    <legend className="mb-2 font-medium text-ink">Rotate and flip</legend>
                     <div className="flex flex-wrap items-center gap-2">
                         <IconButton label="Rotate left" onClick={() => rotate(-90)}>
                             <ArrowCounterClockwise weight="bold" className="size-4" />
@@ -100,15 +99,17 @@ export function AdjustSection({ info, edit, update, chooseAspect, rotate, export
                             <FlipVertical weight="bold" className="size-4" />
                         </IconButton>
                         {edit.rotation !== 0 && (
-                            <span className="font-mono text-sm tabular-nums text-gray-600">{edit.rotation}°</span>
+                            <span className="font-mono text-[0.9375rem] tabular-nums text-gray-600">
+                                {edit.rotation}°
+                            </span>
                         )}
                     </div>
                 </fieldset>
             </div>
 
-            <div className="border-t border-dashed border-gray-200 pt-5">
+            <div className="border-t border-dashed border-gray-300 pt-5">
                 <fieldset className="space-y-2">
-                    <legend className="mb-2 text-sm font-medium text-ink">Speed</legend>
+                    <legend className="mb-2 font-medium text-ink">Speed</legend>
                     <div className="flex flex-wrap gap-2">
                         {SPEEDS.map((speed) => (
                             <Chip
@@ -120,16 +121,16 @@ export function AdjustSection({ info, edit, update, chooseAspect, rotate, export
                             </Chip>
                         ))}
                     </div>
-                    {edit.speed !== 1 && <p className="text-xs text-gray-600">Sound keeps its pitch.</p>}
+                    {edit.speed !== 1 && <p className="text-[0.9375rem] text-gray-600">Sound keeps its pitch.</p>}
                 </fieldset>
             </div>
 
-            <div className="space-y-3 border-t border-dashed border-gray-200 pt-5">
+            <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
                 <div className="flex items-center justify-between gap-3">
-                    <span id={volumeId} className="text-sm font-medium text-ink">
+                    <span id={volumeId} className="font-medium text-ink">
                         Volume
                     </span>
-                    <span className="font-mono text-sm tabular-nums text-gray-600">
+                    <span className="font-mono text-[0.9375rem] tabular-nums text-gray-600">
                         {edit.muted ? 'Muted' : `${Math.round(edit.volume * 100)}%`}
                     </span>
                 </div>
@@ -152,7 +153,7 @@ export function AdjustSection({ info, edit, update, chooseAspect, rotate, export
                         onValueChange={([value]) => update((e) => ({ ...e, volume: value / 100 }), 'volume')}
                     />
                 </div>
-                {!info.hasAudio && <p className="text-xs text-gray-600">This video has no sound.</p>}
+                {!info.hasAudio && <p className="text-[0.9375rem] text-gray-600">This video has no sound.</p>}
             </div>
         </section>
     );
@@ -170,16 +171,21 @@ export function FramesSection({
     saveSheet,
 }: FramesSectionProps) {
     return (
-        <section className="panel space-y-4 p-4 sm:p-6" aria-labelledby="step-frames">
-            <StepHeading step={5}>
-                <span id="step-frames">Frames</span>
-            </StepHeading>
-            <Button variant="outline" className="w-full" onClick={() => void saveFrame()} disabled={frameBusy !== null}>
-                <ImageIcon weight="bold" className="mr-2 size-4" />
+        <section className="space-y-4 border-t border-dashed border-gray-300 pt-5" aria-labelledby="step-frames">
+            <h2 id="step-frames" className="text-xl font-semibold text-ink">
+                Frames
+            </h2>
+            <button
+                type="button"
+                className="btn-secondary w-full"
+                onClick={() => void saveFrame()}
+                disabled={frameBusy !== null}
+            >
+                <ImageIcon weight="bold" className="size-4" />
                 {frameBusy === 'frame' ? 'Saving frame' : `Save frame at ${formatTime(current, 2)}`}
-            </Button>
+            </button>
             <div className="space-y-2">
-                <p id={`${volumeId}-sheet`} className="text-sm font-medium text-ink">
+                <p id={`${volumeId}-sheet`} className="font-medium text-ink">
                     Contact sheet of the cut
                 </p>
                 <div className="flex flex-wrap items-center gap-2" role="group" aria-labelledby={`${volumeId}-sheet`}>
@@ -194,17 +200,17 @@ export function FramesSection({
                         </Chip>
                     ))}
                 </div>
-                <Button
-                    variant="outline"
-                    className="w-full"
+                <button
+                    type="button"
+                    className="btn-secondary w-full"
                     onClick={() => void saveSheet()}
                     disabled={frameBusy !== null}
                 >
-                    <DownloadSimple weight="bold" className="mr-2 size-4" />
+                    <DownloadSimple weight="bold" className="size-4" />
                     {frameBusy === 'sheet' ? 'Drawing sheet' : `Save sheet of ${sheetSize} frames`}
-                </Button>
+                </button>
             </div>
-            <p className="text-xs text-gray-600">PNG files, with your crop, rotation and flips applied.</p>
+            <p className="text-[0.9375rem] text-gray-600">PNG files, with your crop, rotation and flips applied.</p>
         </section>
     );
 }

@@ -7,8 +7,7 @@ import { DownloadSimple, FilmStrip, Play } from '@phosphor-icons/react/dist/ssr'
 import { toast } from 'sonner';
 import { DriveLinkImport } from '@/components/shared';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { StepHeading } from '@/components/tools/step-heading';
-import { Button } from '@/components/ui/button';
+import { Choices } from '@/components/tools/spread';
 import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
 import { useWindowDrop } from '@/hooks/use-window-drop';
@@ -29,22 +28,19 @@ const megabytes = (bytes: number) => `${Math.round(bytes / MB)} MB`;
 const seconds = (value: number) => `${value.toFixed(1)} s`;
 const isVideo = (file: File) => file.type.startsWith('video/') || /\.(mp4|m4v|mov|webm|mkv)$/i.test(file.name);
 
-const CARD =
-    'block cursor-pointer rounded-lg border border-gray-200 p-3 transition-colors hover:border-primary-600/50 has-checked:border-primary has-checked:bg-primary-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2';
-
 function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: () => void }) {
     const { download, share, elapsed } = activity;
     const loading = download && download.loaded < download.total;
     const left = remainingMs(share, elapsed);
     const percent = loading ? (download.loaded / download.total) * 100 : share * 100;
     return (
-        <div className="space-y-2 rounded-lg border border-gray-200 bg-surface p-4" role="status" aria-live="polite">
+        <div className="space-y-2" role="status" aria-live="polite">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <p className="min-w-0 flex-1 text-sm text-ink">
+                <p className="min-w-0 flex-1 text-ink">
                     {loading ? (
                         <>
                             Loading the model{' '}
-                            <span className="font-mono text-xs text-gray-600">
+                            <span className="text-gray-600 tabular-nums">
                                 {megabytes(download.loaded)} of {megabytes(download.total)}
                             </span>
                         </>
@@ -53,7 +49,7 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
                     ) : (
                         <>
                             Drawing the new frames{' '}
-                            <span className="font-mono text-xs text-gray-600">
+                            <span className="text-gray-600 tabular-nums">
                                 {Math.round(share * 100)}%
                                 {left === null
                                     ? ', time left shows after a few seconds'
@@ -62,9 +58,9 @@ function ActivityLine({ activity, onCancel }: { activity: Activity; onCancel: ()
                         </>
                     )}
                 </p>
-                <Button size="sm" variant="outline" className="h-11" onClick={onCancel}>
+                <button type="button" className="btn-secondary" onClick={onCancel}>
                     Cancel
-                </Button>
+                </button>
             </div>
             <Progress
                 value={percent}
@@ -98,13 +94,13 @@ function RangeSlider({
     return (
         <div className="space-y-1">
             <div className="flex items-baseline justify-between">
-                <span id={id} className="text-sm text-ink">
+                <span id={id} className="text-ink">
                     {label}
                 </span>
-                <span className="font-mono text-xs text-gray-600 tabular-nums">{seconds(value)}</span>
+                <span className="text-gray-600 tabular-nums">{seconds(value)}</span>
             </div>
             <Slider
-                aria-labelledby={id}
+                aria-label={label}
                 className="py-3"
                 min={min}
                 max={max}
@@ -147,7 +143,7 @@ function Compare({ source, result }: { source: Source; result: Result }) {
                         playsInline
                         controls
                         preload="metadata"
-                        className="w-full rounded-lg bg-black"
+                        className="theme-fixed w-full bg-black shadow-md"
                         onLoadedMetadata={(event) => (event.currentTarget.currentTime = from)}
                         // The original loops over the chosen range only.
                         onTimeUpdate={(event) => {
@@ -157,7 +153,7 @@ function Compare({ source, result }: { source: Source; result: Result }) {
                             }
                         }}
                     />
-                    <figcaption className="text-sm text-gray-600">
+                    <figcaption className="text-gray-600">
                         Original, <span className="tabular-nums">{seconds(original)}</span>
                     </figcaption>
                 </figure>
@@ -170,18 +166,18 @@ function Compare({ source, result }: { source: Source; result: Result }) {
                         controls
                         loop
                         preload="metadata"
-                        className="w-full rounded-lg bg-black"
+                        className="theme-fixed w-full bg-black shadow-md"
                     />
-                    <figcaption className="text-sm text-gray-600">
+                    <figcaption className="text-gray-600">
                         {plan.kind === 'slow' ? 'Slow motion' : 'Smooth 60 fps'},{' '}
                         <span className="tabular-nums">{seconds(made.seconds)}</span>
                     </figcaption>
                 </figure>
             </div>
-            <Button variant="outline" className="h-11" onClick={playBoth}>
-                <Play weight="fill" aria-hidden />
+            <button type="button" className="btn-secondary" onClick={playBoth}>
+                <Play weight="bold" aria-hidden="true" className="size-4" />
                 Play both from the start
-            </Button>
+            </button>
         </div>
     );
 }
@@ -249,189 +245,199 @@ export function SlowMotion() {
         }
     };
 
+    const problem = tool.error && (
+        <p role="alert" className="font-medium text-error-600">
+            {tool.error}
+        </p>
+    );
+
+    if (!source) {
+        return (
+            <div className="space-y-5">
+                <StartSheet
+                    dropzone={dropzone}
+                    title={dragging ? 'Let go to add it' : 'Drop a video here'}
+                    hint="MP4, MOV, WebM or MKV. A short clip works best, and it stays on this device"
+                    action="Choose a video"
+                    onFiles={addFiles}
+                    sample={{ label: 'Try a short sample video', files: ['video'] }}
+                    scene={<SlowMotionScene />}
+                />
+                {problem}
+            </div>
+        );
+    }
+
+    const ready = info && limits && size && counts && backend;
+    const length = info ? Math.max(MIN_SECONDS, info.duration) : MIN_SECONDS;
+
     return (
-        <div className="w-full space-y-6">
-            <section className="space-y-4" aria-label="Video">
-                {source && <StepHeading step={1}>Video</StepHeading>}
-                {!source ? (
-                    <StartSheet
-                        dropzone={dropzone}
-                        title={dragging ? 'Let go to add it' : 'Drop a video here'}
-                        hint="MP4, MOV, WebM or MKV. A short clip works best, and it stays on this device"
-                        action="Choose a video"
-                        onFiles={addFiles}
-                        sample={{ label: 'Try a short sample video', files: ['video'] }}
-                        scene={<SlowMotionScene />}
+        <div className="space-y-6">
+            <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
+                <div className="min-w-0 space-y-4">
+                    <video
+                        ref={preview}
+                        src={source.url}
+                        controls
+                        muted
+                        playsInline
+                        preload="metadata"
+                        aria-label={source.file.name}
+                        className="theme-fixed max-h-[28rem] w-full bg-[#141414] shadow-md"
                     />
-                ) : (
+                    {info && (
+                        <p className="text-[0.9375rem] break-all text-gray-600 tabular-nums">
+                            {source.file.name}, {info.width} × {info.height}, {Math.round(info.fps * 10) / 10} fps,{' '}
+                            {seconds(info.duration)}, {formatSize(source.file.size)}
+                        </p>
+                    )}
+                    {ready && (
+                        <div className="space-y-1">
+                            {/* The whole video as a strip: the yellow part is what gets slowed */}
+                            <div aria-hidden="true" className="h-10 bg-washi-deep">
+                                <div
+                                    className="theme-fixed h-full bg-marker"
+                                    style={{
+                                        marginLeft: `${(from / length) * 100}%`,
+                                        width: `${((to - from) / length) * 100}%`,
+                                    }}
+                                />
+                            </div>
+                            <RangeSlider
+                                label="Start"
+                                value={from}
+                                min={0}
+                                max={length}
+                                disabled={busy}
+                                onChange={(value) => {
+                                    tool.setRange(value, to, 'from');
+                                    seek(value);
+                                }}
+                            />
+                            <RangeSlider
+                                label="End"
+                                value={to}
+                                min={0}
+                                max={length}
+                                disabled={busy}
+                                onChange={(value) => {
+                                    tool.setRange(from, value, 'to');
+                                    seek(value);
+                                }}
+                            />
+                            <p className="text-[0.9375rem] text-gray-600">
+                                Up to {seconds(tool.limit)} at {Math.round(info.fps)} fps, and frames up to{' '}
+                                {limits.longSide} pixels across. {limits.reason}
+                            </p>
+                        </div>
+                    )}
                     <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
                         <AddFiles dropzone={dropzone} label={dragging ? 'Let go to add it' : 'Choose another video'} />
                         <DriveLinkImport onFile={(file) => addFiles([file])} />
                     </div>
-                )}
-                {tool.error && !source && (
-                    <p role="alert" className="text-sm text-red-700">
-                        {tool.error}
-                    </p>
-                )}
-                {source && info && (
-                    <div className="space-y-2">
-                        <video
-                            ref={preview}
-                            src={source.url}
-                            controls
-                            muted
-                            playsInline
-                            preload="metadata"
-                            className="mx-auto max-h-[50vh] w-full rounded-lg bg-black"
-                        />
-                        <p className="font-mono text-xs text-gray-600 tabular-nums">
-                            {source.file.name} · {info.width} × {info.height} · {Math.round(info.fps * 10) / 10} fps ·{' '}
-                            {seconds(info.duration)} · {formatSize(source.file.size)}
-                        </p>
-                    </div>
-                )}
-            </section>
+                </div>
 
-            {source && info && limits && size && counts && backend && (
-                <section className="panel min-w-0 space-y-5 p-4 sm:p-6">
-                    <StepHeading step={2}>Choose the speed and the part</StepHeading>
-                    <fieldset className="space-y-1.5" disabled={busy}>
-                        <legend className="text-sm font-medium text-ink">Speed</legend>
-                        <div className="grid gap-2 sm:grid-cols-3">
-                            {(Object.keys(SPEEDS) as SpeedId[]).map((id) => (
-                                <label key={id} className={CARD}>
-                                    <input
-                                        type="radio"
-                                        name="slow-motion-speed"
-                                        className="sr-only"
-                                        checked={speed === id}
-                                        onChange={() => tool.setSpeed(id)}
-                                    />
-                                    <span className="block text-sm font-medium text-ink">{SPEEDS[id].label}</span>
-                                    <span className="mt-0.5 block text-xs text-gray-600">{SPEEDS[id].hint}</span>
-                                </label>
-                            ))}
-                        </div>
-                    </fieldset>
-                    {tool.problem && (
-                        <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-                            {tool.problem}
-                        </p>
-                    )}
-
-                    <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-                        <RangeSlider
-                            label="Start"
-                            value={from}
-                            min={0}
-                            max={Math.max(MIN_SECONDS, info.duration)}
-                            disabled={busy}
-                            onChange={(value) => {
-                                tool.setRange(value, to, 'from');
-                                seek(value);
-                            }}
-                        />
-                        <RangeSlider
-                            label="End"
-                            value={to}
-                            min={0}
-                            max={Math.max(MIN_SECONDS, info.duration)}
-                            disabled={busy}
-                            onChange={(value) => {
-                                tool.setRange(from, value, 'to');
-                                seek(value);
-                            }}
-                        />
-                    </div>
-                    <p className="text-sm text-gray-600">
-                        Up to {seconds(tool.limit)} at {Math.round(info.fps)} fps, and frames up to {limits.longSide}{' '}
-                        pixels across. {limits.reason}
-                    </p>
-
-                    <fieldset className="space-y-1.5" disabled={busy}>
-                        <legend className="text-sm font-medium text-ink">Model</legend>
-                        <div className="grid gap-2 sm:grid-cols-2">
-                            {(Object.keys(MODELS) as ModelId[]).map((id) => (
-                                <label key={id} className={CARD}>
-                                    <input
-                                        type="radio"
-                                        name="slow-motion-model"
-                                        className="sr-only"
-                                        checked={model === id}
-                                        onChange={() => tool.setModel(id)}
-                                    />
-                                    <span className="block text-sm font-medium text-ink">{MODELS[id].label}</span>
-                                    <span className="mt-0.5 block text-xs text-gray-600">{MODELS[id].hint}</span>
-                                </label>
-                            ))}
-                        </div>
-                    </fieldset>
-                    <DownloadRows
-                        ids={[MODELS[model].downloadId]}
-                        compact
-                        className="border-t border-dashed border-gray-200 pt-4"
-                    />
-
-                    <div className="space-y-1 text-sm text-gray-600">
-                        <p className="font-mono text-xs tabular-nums">
-                            {counts.made} new frames · result {size.width} × {size.height} · {seconds(counts.seconds)}
-                            {plan.kind === 'slow' || !info.hasAudio
-                                ? ', no sound'
-                                : ', sound kept where the format allows'}
-                        </p>
-                        {size.scaled && (
-                            <p>
-                                The video is {info.width} × {info.height}. It is made at {size.width} × {size.height}
-                                {backend === 'cpu' ? ', the most the processor does in a useful time' : ''}.
+                {ready && (
+                    <div className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
+                        <section>
+                            <h2 className="text-xl font-semibold text-ink">Speed</h2>
+                            <Choices
+                                legend="Speed"
+                                name="slow-motion-speed"
+                                className="[&>div]:flex-col"
+                                value={speed}
+                                onChange={tool.setSpeed}
+                                options={(Object.keys(SPEEDS) as SpeedId[]).map((id) => ({
+                                    value: id,
+                                    label: SPEEDS[id].label,
+                                    disabled: busy,
+                                }))}
+                            />
+                            <p className="text-[0.9375rem] text-gray-600">{SPEEDS[speed].hint}</p>
+                        </section>
+                        {tool.problem && (
+                            <p role="status" className="theme-fixed bg-marker px-4 py-3 text-ink">
+                                {tool.problem}
                             </p>
                         )}
-                        <p>
-                            How long it takes depends on your device. The time left shows once a few seconds of the
-                            range are done.
-                        </p>
-                    </div>
 
-                    {activity && <ActivityLine activity={activity} onCancel={tool.cancel} />}
-                    {tool.error && (
-                        <p role="alert" className="text-sm text-red-700">
-                            {tool.error}
-                        </p>
-                    )}
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Button
-                            className="h-12 px-8"
-                            disabled={busy || !tool.modelReady || Boolean(tool.problem)}
-                            onClick={() => void tool.start()}
-                        >
-                            <FilmStrip weight="bold" aria-hidden />
-                            {plan.kind === 'slow' ? 'Make slow motion' : 'Make it smooth'}
-                        </Button>
-                    </div>
-                </section>
-            )}
+                        <section className="border-t border-dashed border-gray-300 pt-5">
+                            <h2 className="text-xl font-semibold text-ink">Model</h2>
+                            <Choices
+                                legend="Model"
+                                name="slow-motion-model"
+                                value={model}
+                                onChange={tool.setModel}
+                                options={(Object.keys(MODELS) as ModelId[]).map((id) => ({
+                                    value: id,
+                                    label: MODELS[id].label,
+                                    disabled: busy,
+                                }))}
+                            />
+                            <p className="text-[0.9375rem] text-gray-600">{MODELS[model].hint}</p>
+                            <DownloadRows ids={[MODELS[model].downloadId]} compact />
+                        </section>
 
-            {source && result && (
-                <section className="panel space-y-5 p-4 sm:p-6">
-                    <StepHeading step={3}>Compare and download</StepHeading>
+                        <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                            <p className="text-ink tabular-nums">
+                                {counts.made} new frames, {size.width} × {size.height}, {seconds(counts.seconds)}
+                                {plan.kind === 'slow' || !info.hasAudio
+                                    ? ', no sound'
+                                    : ', sound kept where the format allows'}
+                            </p>
+                            <div className="space-y-1 text-[0.9375rem] text-gray-600">
+                                {size.scaled && (
+                                    <p>
+                                        The video is {info.width} × {info.height}. It is made at {size.width} ×{' '}
+                                        {size.height}
+                                        {backend === 'cpu' ? ', the most the processor does in a useful time' : ''}.
+                                    </p>
+                                )}
+                                <p>
+                                    How long it takes depends on your device. The time left shows once a few seconds of
+                                    the range are done.
+                                </p>
+                            </div>
+                            {activity && <ActivityLine activity={activity} onCancel={tool.cancel} />}
+                            {problem}
+                            <button
+                                type="button"
+                                className={result ? 'btn-secondary w-full' : 'btn-primary min-h-12 w-full'}
+                                disabled={busy || !tool.modelReady || Boolean(tool.problem)}
+                                onClick={() => void tool.start()}
+                            >
+                                <FilmStrip weight="bold" aria-hidden="true" className="size-4" />
+                                {plan.kind === 'slow' ? 'Make slow motion' : 'Make it smooth'}
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {result && (
+                <section className="space-y-4 border-t border-dashed border-gray-300 pt-5">
+                    <h2 className="text-xl font-semibold text-ink">Before and after</h2>
                     <Compare source={source} result={result} />
-                    <p className="text-sm text-gray-600">
+                    <p className="text-ink tabular-nums">
+                        {result.made.width} × {result.made.height}, {result.made.frames} frames,{' '}
+                        {formatSize(result.made.blob.size)}
+                        {result.made.keptSound ? ', with sound' : ', no sound'}
+                    </p>
+                    <p className="text-[0.9375rem] text-gray-600">
                         The new frames are guesses by the model. Fast motion, thin objects that cross each other and
                         text can smear or wobble, so watch the whole result before you use it.
                         {result.made.cuts > 0 &&
                             ` ${result.made.cuts} scene ${result.made.cuts === 1 ? 'cut was' : 'cuts were'} held instead of blended.`}
                     </p>
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Button className="h-12 px-8" disabled={busy || saving} onClick={download}>
-                            <DownloadSimple weight="bold" aria-hidden />
-                            {saving ? 'Saving' : 'Download MP4'}
-                        </Button>
-                        <span className="font-mono text-xs text-gray-600 tabular-nums">
-                            {result.made.width} × {result.made.height} · {result.made.frames} frames ·{' '}
-                            {formatSize(result.made.blob.size)}
-                            {result.made.keptSound ? ' · with sound' : ' · no sound'}
-                        </span>
-                    </div>
+                    <button
+                        type="button"
+                        className="btn-primary min-h-12 px-8"
+                        disabled={busy || saving}
+                        onClick={download}
+                    >
+                        <DownloadSimple weight="bold" aria-hidden="true" className="size-4" />
+                        {saving ? 'Saving' : 'Download MP4'}
+                    </button>
                 </section>
             )}
         </div>

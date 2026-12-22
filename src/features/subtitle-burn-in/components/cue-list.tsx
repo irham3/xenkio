@@ -20,7 +20,7 @@ const clock = (seconds: number) => {
 };
 
 const timeInput =
-    'h-9 w-20 rounded-md border border-gray-300 bg-surface px-2 font-mono text-xs tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary';
+    'h-11 w-24 rounded-md border border-gray-300 bg-surface px-2 tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary';
 
 const CueRow = memo(function CueRow({
     cue,
@@ -37,15 +37,15 @@ const CueRow = memo(function CueRow({
     return (
         <li
             className={cn(
-                'space-y-2 rounded-lg border p-3 transition-colors',
-                active ? 'border-ink bg-washi-deep' : 'border-gray-200 bg-surface',
+                'space-y-2 border-b border-dashed border-gray-300 px-2 py-3 last:border-0',
+                active && 'bg-washi-deep',
             )}
         >
             <div className="flex flex-wrap items-center gap-2">
                 <button
                     type="button"
                     onClick={() => onSeek(cue.start)}
-                    className="min-h-9 rounded-md px-2 font-mono text-xs tabular-nums text-primary-800 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+                    className="min-h-11 rounded-md px-2 tabular-nums text-primary-800 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-primary"
                     aria-label={`Play from ${clock(cue.start)}`}
                 >
                     {clock(cue.start)}
@@ -63,7 +63,7 @@ const CueRow = memo(function CueRow({
                     onChange={(event) => setTime('start')(event.target.value)}
                     className={timeInput}
                 />
-                <span aria-hidden="true" className="text-xs text-gray-500">
+                <span aria-hidden="true" className="text-gray-600">
                     to
                 </span>
                 <label className="sr-only" htmlFor={`cue-${index}-end`}>
@@ -82,7 +82,7 @@ const CueRow = memo(function CueRow({
                 <button
                     type="button"
                     onClick={() => onRemove(index)}
-                    className="ml-auto grid size-9 place-items-center rounded-md text-error-600 hover:bg-washi-deep focus-visible:outline-2 focus-visible:outline-primary"
+                    className="ml-auto grid size-11 place-items-center rounded-md text-error-600 hover:bg-washi-deep focus-visible:outline-2 focus-visible:outline-primary"
                     aria-label={`Delete caption ${index + 1}`}
                 >
                     <Trash className="size-4" weight="bold" aria-hidden="true" />
@@ -96,7 +96,7 @@ const CueRow = memo(function CueRow({
                 value={cue.text}
                 rows={Math.min(3, cue.text.split('\n').length + 1)}
                 onChange={(event) => onEdit(index, { text: event.target.value })}
-                className="field-sizing-content min-h-11 w-full resize-y rounded-md border border-gray-300 bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+                className="field-sizing-content min-h-11 w-full resize-y rounded-md border border-gray-300 bg-surface px-3 py-2 text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
             />
         </li>
     );

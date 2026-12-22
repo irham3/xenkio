@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import PdfToImageClient from './client';
-import { ToolJsonLd } from '@/components/tools/tool-page';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'PDF to Image Converter',
@@ -11,15 +11,13 @@ export const metadata: Metadata = {
 
 export default function PdfToImagePage() {
     return (
-        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-            <ToolJsonLd
-                slug="pdf-to-image"
-                name={'PDF to Image'}
-                category="UtilitiesApplication"
-                description={'Convert PDF pages to high-quality JPG or PNG images.'}
-                features={['Convert PDF to JPG/PNG', 'High resolution output', 'Batch extraction', 'Privacy focused']}
-            />
-            <PdfToImageClient />
-        </div>
+        <ToolPage
+            slug="pdf-to-image"
+            name={'PDF to Image'}
+            category="UtilitiesApplication"
+            description={'Convert PDF pages to high-quality JPG or PNG images.'}
+            features={['Convert PDF to JPG/PNG', 'High resolution output', 'Batch extraction', 'Privacy focused']}
+            tool={<PdfToImageClient />}
+        />
     );
 }

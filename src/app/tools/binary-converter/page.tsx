@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { BinaryConverterTool } from '@/features/binary-converter/components/binary-converter-tool';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -34,26 +35,16 @@ export default function BinaryConverterPage() {
             ]}
             tool={<BinaryConverterTool />}
         >
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">How conversion works</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    Each UTF-8 byte becomes an 8-bit group, such as{' '}
-                                    <code className="rounded bg-gray-100 px-1 font-mono text-xs">01000001</code> for A.
-                                </li>
-                                <li>Accented characters and emoji take more than one byte.</li>
-                                <li>
-                                    Decoding accepts groups split by spaces, dashes or new lines, or one continuous
-                                    string.
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="How conversion works">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        Each UTF-8 byte becomes an 8-bit group, such as{' '}
+                        <code className="rounded bg-gray-100 px-1 font-mono text-xs">01000001</code> for A.
+                    </li>
+                    <li>Accented characters and emoji take more than one byte.</li>
+                    <li>Decoding accepts groups split by spaces, dashes or new lines, or one continuous string.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

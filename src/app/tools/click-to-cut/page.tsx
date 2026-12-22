@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { ClickToCut } from '@/features/click-to-cut/components/click-to-cut';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -25,18 +26,15 @@ export default function ClickToCutPage() {
             ]}
             tool={<ClickToCut />}
         >
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] space-y-3 px-4 py-12 text-sm leading-relaxed text-gray-600 sm:px-8">
-                    <h2 className="text-xl font-semibold text-ink">For a clean cut</h2>
-                    <ul className="max-w-[65ch] list-disc space-y-2 pl-5">
-                        <li>Click the middle of the object. Add clicks on parts it missed.</li>
-                        <li>Use “Remove” on anything that came along by mistake.</li>
-                        <li>A box helps when the object is one thing among similar ones.</li>
-                        <li>Hair and fur come out rough. The Background Remover does those better.</li>
-                        <li>Photos over 2048 px are reduced first.</li>
-                    </ul>
-                </div>
-            </section>
+            <GuideSection title="For a clean cut">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>Click the middle of the object. Add clicks on parts it missed.</li>
+                    <li>Use “Remove” on anything that came along by mistake.</li>
+                    <li>A box helps when the object is one thing among similar ones.</li>
+                    <li>Hair and fur come out rough. The Background Remover does those better.</li>
+                    <li>Photos over 2048 px are reduced first.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { OfficeToPdf } from '@/features/office-to-pdf/components/office-to-pdf';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -21,32 +22,27 @@ export default function OfficeToPdfPage() {
             features={['DOCX, XLSX and PPTX', 'Page layout kept', 'Selectable text', 'No upload']}
             tool={<OfficeToPdf />}
         >
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] space-y-3 px-4 py-12 text-sm leading-relaxed text-gray-600 sm:px-8">
-                    <h2 className="text-xl font-semibold text-ink">What to expect</h2>
-                    <ul className="max-w-[65ch] list-disc space-y-2 pl-5">
-                        <li>
-                            The first download is about 78 MB. Converting takes over 1 GB of memory, so it suits a
-                            computer better than a phone.
-                        </li>
-                        <li>
-                            The layout is LibreOffice’s. It can differ from Microsoft Office where a font is missing:
-                            Calibri, Cambria, Arial and Times New Roman are replaced by fonts of the same widths.
-                        </li>
-                        <li>
-                            A spreadsheet shows the formula results saved in the file; they are not worked out again.
-                        </li>
-                        <li>Chinese, Japanese, Korean and Indian scripts have no font here and will not show.</li>
-                        <li>
-                            For a Word file on a phone, the much lighter{' '}
-                            <Link href="/tools/word-to-pdf" className="text-brand underline">
-                                Word to PDF
-                            </Link>{' '}
-                            may be enough.
-                        </li>
-                    </ul>
-                </div>
-            </section>
+            <GuideSection title="What to expect">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        The first download is about 78 MB. Converting takes over 1 GB of memory, so it suits a computer
+                        better than a phone.
+                    </li>
+                    <li>
+                        The layout is LibreOffice’s. It can differ from Microsoft Office where a font is missing:
+                        Calibri, Cambria, Arial and Times New Roman are replaced by fonts of the same widths.
+                    </li>
+                    <li>A spreadsheet shows the formula results saved in the file; they are not worked out again.</li>
+                    <li>Chinese, Japanese, Korean and Indian scripts have no font here and will not show.</li>
+                    <li>
+                        For a Word file on a phone, the much lighter{' '}
+                        <Link href="/tools/word-to-pdf" className="text-brand underline">
+                            Word to PDF
+                        </Link>{' '}
+                        may be enough.
+                    </li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

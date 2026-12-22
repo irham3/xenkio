@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import Ipv4SubnetCalculatorClient from './client';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -36,18 +37,13 @@ export default function Ipv4SubnetCalculatorPage() {
             ]}
             tool={<Ipv4SubnetCalculatorClient />}
         >
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
-                    <div className="space-y-4">
-                        <h2 className="text-xl font-semibold tracking-tight text-ink">How IPv4 subnetting works</h2>
-                        <p className="max-w-2xl text-sm leading-relaxed text-gray-600">
-                            The CIDR prefix says how many of the 32 bits identify the network. A /24 prefix equals the
-                            mask 255.255.255.0 and leaves 8 host bits. In most subnets the first and last addresses are
-                            the network and broadcast addresses, while /31 links and /32 host routes are special cases.
-                        </p>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="How IPv4 subnetting works">
+                <p>
+                    The CIDR prefix says how many of the 32 bits identify the network. A /24 prefix equals the mask
+                    255.255.255.0 and leaves 8 host bits. In most subnets the first and last addresses are the network
+                    and broadcast addresses, while /31 links and /32 host routes are special cases.
+                </p>
+            </GuideSection>
         </ToolPage>
     );
 }

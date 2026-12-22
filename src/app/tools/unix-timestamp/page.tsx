@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { TimestampConverter } from '@/features/unix-timestamp/components/timestamp-converter';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -31,36 +32,24 @@ export default function UnixTimestampPage() {
             tool={<TimestampConverter />}
         >
             {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Unix time</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    A Unix timestamp counts seconds since 1 January 1970, 00:00:00 UTC, ignoring leap
-                                    seconds.
-                                </li>
-                                <li>The value itself carries no timezone.</li>
-                                <li>
-                                    Systems that store it as a signed 32-bit integer overflow after 19 January 2038,
-                                    03:14:07 UTC.
-                                </li>
-                            </ul>
-                        </div>
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Seconds or milliseconds</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>Current timestamps have 10 digits in seconds and 13 digits in milliseconds.</li>
-                                <li>
-                                    JavaScript <code>Date.now()</code> and Java return milliseconds, while most Unix
-                                    tools use seconds.
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="Unix time">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>A Unix timestamp counts seconds since 1 January 1970, 00:00:00 UTC, ignoring leap seconds.</li>
+                    <li>The value itself carries no timezone.</li>
+                    <li>
+                        Systems that store it as a signed 32-bit integer overflow after 19 January 2038, 03:14:07 UTC.
+                    </li>
+                </ul>
+            </GuideSection>
+            <GuideSection title="Seconds or milliseconds">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>Current timestamps have 10 digits in seconds and 13 digits in milliseconds.</li>
+                    <li>
+                        JavaScript <code>Date.now()</code> and Java return milliseconds, while most Unix tools use
+                        seconds.
+                    </li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { VideoToGifClient } from './client';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -39,38 +40,27 @@ export default function VideoToGifPage() {
             tool={<VideoToGifClient />}
         >
             {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Limits</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>Input can be MP4, WebM, MOV, AVI or MKV, with no set size limit.</li>
-                                <li>A clip runs from 0.5 to 30 seconds, at 5 to 30 fps and 160 to 1280 px wide.</li>
-                                <li>
-                                    Your browser must be able to read the video, so convert unreadable files to MP4
-                                    (H.264) or WebM first.
-                                </li>
-                            </ul>
-                        </div>
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Smaller GIFs</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    A GIF frame holds at most 256 colors. Fast builds one palette for the clip; Best
-                                    colours (gifski) makes a palette per frame and dithers, so gradients band less.
-                                </li>
-                                <li>
-                                    Best colours is slower, can give a larger file, and needs a short clip or a small
-                                    width.
-                                </li>
-                                <li>They are often larger than the source video.</li>
-                                <li>Shorten the clip or lower the width or frame rate to reduce file size.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="Limits">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>Input can be MP4, WebM, MOV, AVI or MKV, with no set size limit.</li>
+                    <li>A clip runs from 0.5 to 30 seconds, at 5 to 30 fps and 160 to 1280 px wide.</li>
+                    <li>
+                        Your browser must be able to read the video, so convert unreadable files to MP4 (H.264) or WebM
+                        first.
+                    </li>
+                </ul>
+            </GuideSection>
+            <GuideSection title="Smaller GIFs">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        A GIF frame holds at most 256 colors. Fast builds one palette for the clip; Best colours
+                        (gifski) makes a palette per frame and dithers, so gradients band less.
+                    </li>
+                    <li>Best colours is slower, can give a larger file, and needs a short clip or a small width.</li>
+                    <li>They are often larger than the source video.</li>
+                    <li>Shorten the clip or lower the width or frame rate to reduce file size.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

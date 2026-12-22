@@ -650,19 +650,29 @@ html.dark .theme-fixed.bg-gray-800 {
 .dark .tape-rule {
     border-color: #c99a3a;
 }
-.folder-tile {
-    position: relative;
-    border-radius: 3px 12px 12px;
+/* A tool on its sheet: a panel is a tinted area of the paper, not another card on top of it. */
+.tool-sheet .panel {
+    border: 0;
+    border-radius: 0.875rem;
+    background: var(--color-washi-deep);
 }
-.folder-tile::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: -8px;
-    width: 44%;
-    height: 9px;
-    border-radius: 8px 12px 0 0;
-    background: inherit;
+@keyframes pop-in {
+    from {
+        opacity: 0;
+        transform: translateX(8px);
+    }
+}
+.pop-in {
+    animation: pop-in 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes sheet-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+.tool-fresh {
+    animation: sheet-in 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .menu-sheet {
     clip-path: polygon(

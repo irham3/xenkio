@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 import { AddSubtitlesClient } from './client';
 
@@ -38,50 +39,42 @@ export default function AddSubtitlesPage() {
             ]}
             tool={<AddSubtitlesClient />}
         >
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">How it works</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    Choose the spoken language and a speech model. Fast is a smaller download; Accurate
-                                    catches more words, especially in Indonesian.
-                                </li>
-                                <li>
-                                    The model writes timed captions in this tab. Long sentences are split into lines
-                                    short enough to read, and their time is shared by length.
-                                </li>
-                                <li>
-                                    Play the video to check them. Fix a word, move a start or end time, or delete a
-                                    caption. The preview uses the same font and size as the saved video.
-                                </li>
-                            </ul>
-                        </div>
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Saving and limits</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    Burned in: the captions become part of the picture, so they show on every app and
-                                    site. The picture is re-encoded, which takes a while for long or 4K videos.
-                                </li>
-                                <li>
-                                    Subtitle track: picture and sound are copied as they are, so it is quick. Viewers
-                                    turn the captions on in their player; social apps usually ignore the track.
-                                </li>
-                                <li>
-                                    Burned-in text covers languages written in the Latin alphabet for now. Other
-                                    languages can be saved as a track, SRT or VTT.
-                                </li>
-                                <li>
-                                    Video saves use a video engine (ffmpeg) and transcription uses a speech model, each
-                                    downloaded once with a button and kept for offline use.
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="How it works">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        Choose the spoken language and a speech model. Fast is a smaller download; Accurate catches more
+                        words, especially in Indonesian.
+                    </li>
+                    <li>
+                        The model writes timed captions in this tab. Long sentences are split into lines short enough to
+                        read, and their time is shared by length.
+                    </li>
+                    <li>
+                        Play the video to check them. Fix a word, move a start or end time, or delete a caption. The
+                        preview uses the same font and size as the saved video.
+                    </li>
+                </ul>
+            </GuideSection>
+            <GuideSection title="Saving and limits">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        Burned in: the captions become part of the picture, so they show on every app and site. The
+                        picture is re-encoded, which takes a while for long or 4K videos.
+                    </li>
+                    <li>
+                        Subtitle track: picture and sound are copied as they are, so it is quick. Viewers turn the
+                        captions on in their player; social apps usually ignore the track.
+                    </li>
+                    <li>
+                        Burned-in text covers languages written in the Latin alphabet for now. Other languages can be
+                        saved as a track, SRT or VTT.
+                    </li>
+                    <li>
+                        Video saves use a video engine (ffmpeg) and transcription uses a speech model, each downloaded
+                        once with a button and kept for offline use.
+                    </li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

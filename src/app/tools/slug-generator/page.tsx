@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { SlugGeneratorTool } from '@/features/slug-generator/components/slug-generator-tool';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -35,32 +36,22 @@ export default function SlugGeneratorPage() {
             tool={<SlugGeneratorTool />}
         >
             {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-                    <div className="grid gap-10 text-sm leading-relaxed text-gray-600 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Characters</h2>
-                            <p>Latin accents and letters such as ß, ø and ł are converted to ASCII.</p>
-                            <p>
-                                Letters from other scripts, such as Cyrillic, Arabic or Chinese, are kept as they are.
-                            </p>
-                        </div>
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Separators</h2>
-                            <ul className="space-y-2">
-                                <li>
-                                    <strong className="font-semibold text-ink">Hyphens (-)</strong> are the usual choice
-                                    and the one recommended for SEO.
-                                </li>
-                                <li>
-                                    <strong className="font-semibold text-ink">Underscores (_)</strong> suit file names
-                                    and some APIs, but Google treats them differently.
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="Characters">
+                <p>Latin accents and letters such as ß, ø and ł are converted to ASCII.</p>
+                <p>Letters from other scripts, such as Cyrillic, Arabic or Chinese, are kept as they are.</p>
+            </GuideSection>
+            <GuideSection title="Separators">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        <strong className="font-semibold text-ink">Hyphens (-)</strong> are the usual choice and the one
+                        recommended for SEO.
+                    </li>
+                    <li>
+                        <strong className="font-semibold text-ink">Underscores (_)</strong> suit file names and some
+                        APIs, but Google treats them differently.
+                    </li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

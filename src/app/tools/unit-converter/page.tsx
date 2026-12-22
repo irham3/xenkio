@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { UnitConverter } from '@/features/unit-converter/components/unit-converter';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -42,37 +43,29 @@ export default function UnitConverterPage() {
             tool={<UnitConverter />}
         >
             {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Units that differ</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    <strong className="font-semibold text-ink">Data</strong> uses kB to PB in steps of
-                                    1000 and KiB to PiB in steps of 1024.
-                                </li>
-                                <li>
-                                    <strong className="font-semibold text-ink">Volume</strong> lists US and imperial
-                                    gallons, pints and fluid ounces separately.
-                                </li>
-                                <li>
-                                    <strong className="font-semibold text-ink">Power</strong> distinguishes mechanical
-                                    from metric horsepower.
-                                </li>
-                            </ul>
-                        </div>
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Temperature formulas</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>Fahrenheit = Celsius × 9/5 + 32.</li>
-                                <li>Kelvin = Celsius + 273.15.</li>
-                                <li>Values below absolute zero are flagged.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="Units that differ">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        <strong className="font-semibold text-ink">Data</strong> uses kB to PB in steps of 1000 and KiB
+                        to PiB in steps of 1024.
+                    </li>
+                    <li>
+                        <strong className="font-semibold text-ink">Volume</strong> lists US and imperial gallons, pints
+                        and fluid ounces separately.
+                    </li>
+                    <li>
+                        <strong className="font-semibold text-ink">Power</strong> distinguishes mechanical from metric
+                        horsepower.
+                    </li>
+                </ul>
+            </GuideSection>
+            <GuideSection title="Temperature formulas">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>Fahrenheit = Celsius × 9/5 + 32.</li>
+                    <li>Kelvin = Celsius + 273.15.</li>
+                    <li>Values below absolute zero are flagged.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { PercentageCalculator } from '@/features/percentage-calculator/components/percentage-calculator';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -34,19 +35,14 @@ export default function PercentageCalculatorPage() {
             ]}
             tool={<PercentageCalculator />}
         >
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
-                    <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
-                        <h2 className="text-xl font-semibold text-ink">How percentage math works</h2>
-                        <p>To find 20% of 150, multiply 150 by 0.20, which gives 30.</p>
-                        <p>
-                            Percent change subtracts the old value from the new one, divides by the absolute old value,
-                            then multiplies by 100.
-                        </p>
-                        <p>A starting value of zero has no percent change.</p>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="How percentage math works">
+                <p>To find 20% of 150, multiply 150 by 0.20, which gives 30.</p>
+                <p>
+                    Percent change subtracts the old value from the new one, divides by the absolute old value, then
+                    multiplies by 100.
+                </p>
+                <p>A starting value of zero has no percent change.</p>
+            </GuideSection>
         </ToolPage>
     );
 }

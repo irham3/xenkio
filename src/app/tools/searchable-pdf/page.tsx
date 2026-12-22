@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { SearchablePdf } from '@/features/searchable-pdf/components/searchable-pdf';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -20,19 +21,16 @@ export default function SearchablePdfPage() {
             features={['Search and copy text in scans', 'Pages keep their look', 'Eleven language choices']}
             tool={<SearchablePdf />}
         >
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] space-y-3 px-4 py-12 text-sm leading-relaxed text-gray-600 sm:px-8">
-                    <h2 className="text-xl font-semibold text-ink">What changes in your PDF</h2>
-                    <p className="max-w-[65ch]">
-                        Scanned pages look the same as before. The recognised words are laid over them as invisible
-                        text, so search, selection and copying work. Pages that already have text are left alone.
-                    </p>
-                    <p className="max-w-[65ch]">
-                        Recognition is not perfect: check anything you copy, especially from faint or crooked scans and
-                        from handwriting. Saving changes the file, so a digital signature on it no longer verifies.
-                    </p>
-                </div>
-            </section>
+            <GuideSection title="What changes in your PDF">
+                <p className="max-w-[65ch]">
+                    Scanned pages look the same as before. The recognised words are laid over them as invisible text, so
+                    search, selection and copying work. Pages that already have text are left alone.
+                </p>
+                <p className="max-w-[65ch]">
+                    Recognition is not perfect: check anything you copy, especially from faint or crooked scans and from
+                    handwriting. Saving changes the file, so a digital signature on it no longer verifies.
+                </p>
+            </GuideSection>
         </ToolPage>
     );
 }

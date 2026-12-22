@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { HttpStatusCheckerTool } from '@/features/http-status-checker/components/http-status-checker-tool';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -36,37 +37,29 @@ export default function HttpStatusCheckerPage() {
             tool={<HttpStatusCheckerTool />}
         >
             {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
-                    <div className="grid gap-8 text-sm leading-relaxed text-gray-600 md:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold text-ink">Common status codes</h2>
-                            <dl className="space-y-1">
-                                {[
-                                    ['200 OK', 'the request succeeded'],
-                                    ['301 Moved Permanently', 'permanent redirect'],
-                                    ['302 Found', 'temporary redirect'],
-                                    ['403 Forbidden', 'access is not allowed'],
-                                    ['404 Not Found', 'nothing exists at this URL'],
-                                    ['500 Internal Server Error', 'the server hit an unexpected error'],
-                                ].map(([code, desc]) => (
-                                    <div key={code}>
-                                        <dt className="inline font-mono font-semibold text-ink">{code}</dt>{' '}
-                                        <dd className="inline">{desc}</dd>
-                                    </div>
-                                ))}
-                            </dl>
+            <GuideSection title="Common status codes">
+                <dl className="space-y-1">
+                    {[
+                        ['200 OK', 'the request succeeded'],
+                        ['301 Moved Permanently', 'permanent redirect'],
+                        ['302 Found', 'temporary redirect'],
+                        ['403 Forbidden', 'access is not allowed'],
+                        ['404 Not Found', 'nothing exists at this URL'],
+                        ['500 Internal Server Error', 'the server hit an unexpected error'],
+                    ].map(([code, desc]) => (
+                        <div key={code}>
+                            <dt className="inline font-mono font-semibold text-ink">{code}</dt>{' '}
+                            <dd className="inline">{desc}</dd>
                         </div>
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold text-ink">Why results can differ</h2>
-                            <p>
-                                The Xenkio checker requests the site from a Cloudflare server without your cookies, so
-                                the response can differ from what your browser receives.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
+                    ))}
+                </dl>
+            </GuideSection>
+            <GuideSection title="Why results can differ">
+                <p>
+                    The Xenkio checker requests the site from a Cloudflare server without your cookies, so the response
+                    can differ from what your browser receives.
+                </p>
+            </GuideSection>
         </ToolPage>
     );
 }

@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { ScientificCalculator } from '@/features/scientific-calculator/components/scientific-calculator';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -43,47 +44,34 @@ export default function ScientificCalculatorPage() {
             tool={<ScientificCalculator />}
         >
             {/* SEO Content */}
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
-                    <div className="grid md:grid-cols-2 gap-12">
-                        <div className="space-y-3 text-sm leading-relaxed text-gray-600">
-                            <h2 className="text-xl font-semibold text-ink">Order of operations</h2>
-                            <p>
-                                Powers come before the minus sign (-2^2 = -4) and are read right to left (2^3^2 = 512).
-                            </p>
-                            <p>
-                                Multiplication, including implied forms such as 2π or 2(3), and division are read left
-                                to right.
-                            </p>
-                            <p>Percent applies to the running value, so 200+10% = 220.</p>
+            <GuideSection title="Order of operations">
+                <p>Powers come before the minus sign (-2^2 = -4) and are read right to left (2^3^2 = 512).</p>
+                <p>Multiplication, including implied forms such as 2π or 2(3), and division are read left to right.</p>
+                <p>Percent applies to the running value, so 200+10% = 220.</p>
+            </GuideSection>
+            <GuideSection title="Keyboard shortcuts">
+                <dl>
+                    {[
+                        { key: 'p / e', desc: 'π and e' },
+                        { key: 'Shift + E', desc: 'Scientific notation (2E5)' },
+                        { key: 'Enter / =', desc: 'Calculate' },
+                        { key: 'Backspace', desc: 'Delete last character' },
+                        { key: 'Esc / C', desc: 'Clear all' },
+                    ].map((s) => (
+                        <div
+                            key={s.key}
+                            className="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0"
+                        >
+                            <dt>
+                                <code className="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono text-gray-700">
+                                    {s.key}
+                                </code>
+                            </dt>
+                            <dd>{s.desc}</dd>
                         </div>
-                        <div className="space-y-3 text-sm text-gray-600">
-                            <h2 className="text-xl font-semibold text-ink">Keyboard shortcuts</h2>
-                            <dl>
-                                {[
-                                    { key: 'p / e', desc: 'π and e' },
-                                    { key: 'Shift + E', desc: 'Scientific notation (2E5)' },
-                                    { key: 'Enter / =', desc: 'Calculate' },
-                                    { key: 'Backspace', desc: 'Delete last character' },
-                                    { key: 'Esc / C', desc: 'Clear all' },
-                                ].map((s) => (
-                                    <div
-                                        key={s.key}
-                                        className="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0"
-                                    >
-                                        <dt>
-                                            <code className="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono text-gray-700">
-                                                {s.key}
-                                            </code>
-                                        </dt>
-                                        <dd>{s.desc}</dd>
-                                    </div>
-                                ))}
-                            </dl>
-                        </div>
-                    </div>
-                </div>
-            </section>
+                    ))}
+                </dl>
+            </GuideSection>
         </ToolPage>
     );
 }

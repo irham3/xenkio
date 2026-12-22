@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import SpeechToTextClient from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
-import { ToolJsonLd } from '@/components/tools/tool-page';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Free Speech to Text Converter',
@@ -11,20 +11,19 @@ export const metadata: Metadata = {
 
 export default function SpeechToTextPage() {
     return (
-        <>
-            <ToolJsonLd
-                slug="speech-to-text"
-                name={'Speech to Text'}
-                category="UtilitiesApplication"
-                description={metadata.description ?? undefined}
-                features={[
-                    'On-device transcription with Whisper',
-                    'Microphone recording and audio or video files',
-                    '20 languages',
-                    'TXT, SRT and VTT export',
-                ]}
-            />
-            <SpeechToTextClient />
+        <ToolPage
+            slug="speech-to-text"
+            name={'Speech to Text'}
+            category="UtilitiesApplication"
+            description={metadata.description ?? undefined}
+            features={[
+                'On-device transcription with Whisper',
+                'Microphone recording and audio or video files',
+                '20 languages',
+                'TXT, SRT and VTT export',
+            ]}
+            tool={<SpeechToTextClient />}
+        >
             <ToolGuide
                 title="What does the Speech to Text tool do?"
                 summary="Speech to Text turns a microphone recording or audio or video file into editable text you can copy or export. On-device mode runs Whisper base in your browser."
@@ -39,6 +38,6 @@ export default function SpeechToTextPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

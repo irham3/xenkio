@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { ChmodCalculator } from '@/features/chmod-calculator/components/chmod-calculator';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -40,40 +41,32 @@ export default function ChmodCalculatorPage() {
             tool={<ChmodCalculator />}
             toolClassName="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8"
         >
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Special bits</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    <strong className="font-semibold text-ink">Sticky</strong> stops users deleting
-                                    files they do not own in shared directories such as{' '}
-                                    <code className="rounded bg-gray-100 px-1 font-mono text-xs">/tmp</code>.
-                                </li>
-                                <li>
-                                    <strong className="font-semibold text-ink">SetUID</strong> runs a program such as{' '}
-                                    <code className="rounded bg-gray-100 px-1 font-mono text-xs">passwd</code> with the
-                                    privileges of its owner.
-                                </li>
-                            </ul>
-                        </div>
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Common choices</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    <strong className="font-semibold text-ink">644</strong> suits web and config files
-                                    that only the owner edits.
-                                </li>
-                                <li>
-                                    <strong className="font-semibold text-ink">600</strong> suits SSH private keys,
-                                    which SSH rejects if others can read them.
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="Special bits">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        <strong className="font-semibold text-ink">Sticky</strong> stops users deleting files they do
+                        not own in shared directories such as{' '}
+                        <code className="rounded bg-gray-100 px-1 font-mono text-xs">/tmp</code>.
+                    </li>
+                    <li>
+                        <strong className="font-semibold text-ink">SetUID</strong> runs a program such as{' '}
+                        <code className="rounded bg-gray-100 px-1 font-mono text-xs">passwd</code> with the privileges
+                        of its owner.
+                    </li>
+                </ul>
+            </GuideSection>
+            <GuideSection title="Common choices">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        <strong className="font-semibold text-ink">644</strong> suits web and config files that only the
+                        owner edits.
+                    </li>
+                    <li>
+                        <strong className="font-semibold text-ink">600</strong> suits SSH private keys, which SSH
+                        rejects if others can read them.
+                    </li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

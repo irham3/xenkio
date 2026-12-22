@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { ChatPdf } from '@/features/chat-pdf/components/chat-pdf';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -20,20 +21,17 @@ export default function ChatPdfPage() {
             features={['Quotes its sources', 'Clickable page numbers', 'Says when it finds nothing', 'No upload']}
             tool={<ChatPdf />}
         >
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] space-y-3 px-4 py-12 text-sm leading-relaxed text-gray-600 sm:px-8">
-                    <h2 className="text-xl font-semibold text-ink">What to expect</h2>
-                    <ul className="max-w-[65ch] list-disc space-y-2 pl-5">
-                        <li>
-                            The page numbers and quotes come from the search, not from the model, so read them: they
-                            show what the answer was based on.
-                        </li>
-                        <li>Small models can misread a passage or miss an answer that is spread over several pages.</li>
-                        <li>Tables, charts and pictures are not read.</li>
-                        <li>Each question is answered on its own; earlier ones are not remembered.</li>
-                    </ul>
-                </div>
-            </section>
+            <GuideSection title="What to expect">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        The page numbers and quotes come from the search, not from the model, so read them: they show
+                        what the answer was based on.
+                    </li>
+                    <li>Small models can misread a passage or miss an answer that is spread over several pages.</li>
+                    <li>Tables, charts and pictures are not read.</li>
+                    <li>Each question is answered on its own; earlier ones are not remembered.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

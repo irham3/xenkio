@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import TextToSpeechClient from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
-import { ToolJsonLd } from '@/components/tools/tool-page';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Free Text to Speech Converter | Online TTS Tool',
@@ -11,22 +11,21 @@ export const metadata: Metadata = {
 
 export default function TextToSpeechPage() {
     return (
-        <>
-            <ToolJsonLd
-                slug="text-to-speech"
-                name={'Text to Speech'}
-                category="UtilitiesApplication"
-                description={metadata.description ?? undefined}
-                features={[
-                    'Browser speech voices',
-                    'Natural English voices (Kokoro) that run on your device',
-                    'Natural voices in 30 languages, Indonesian included (VoxCPM2, needs WebGPU)',
-                    'Language and voice selection',
-                    'Speed and pitch controls',
-                    'Play, pause, resume and stop',
-                ]}
-            />
-            <TextToSpeechClient />
+        <ToolPage
+            slug="text-to-speech"
+            name={'Text to Speech'}
+            category="UtilitiesApplication"
+            description={metadata.description ?? undefined}
+            features={[
+                'Browser speech voices',
+                'Natural English voices (Kokoro) that run on your device',
+                'Natural voices in 30 languages, Indonesian included (VoxCPM2, needs WebGPU)',
+                'Language and voice selection',
+                'Speed and pitch controls',
+                'Play, pause, resume and stop',
+            ]}
+            tool={<TextToSpeechClient />}
+        >
             <ToolGuide
                 title="What does the Text to Speech tool do?"
                 summary="Text to Speech reads typed or pasted text aloud. Use the voices of your browser and operating system, with speed and pitch from 0.5 to 2, or download Kokoro for six natural English voices, or VoxCPM2 to speak 30 languages including Indonesian."
@@ -45,6 +44,6 @@ export default function TextToSpeechPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

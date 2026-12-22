@@ -3,7 +3,7 @@ import { TOOLS } from '@/data/tools';
 import { notFound } from 'next/navigation';
 import ImageResizerClient from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
-import { ToolJsonLd } from '@/components/tools/tool-page';
+import { ToolPage } from '@/components/tools/tool-page';
 
 const slug = 'image-resizer';
 
@@ -27,23 +27,19 @@ export default function ImageResizerPage() {
     }
 
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <ToolJsonLd
-                    slug="image-resizer"
-                    name={'Image Resizer'}
-                    category="UtilitiesApplication"
-                    description={targetTool.description}
-                    features={[
-                        'Resize by pixels or percentage',
-                        'Crop images',
-                        'Maintain aspect ratio',
-                        'Download optimized images',
-                    ]}
-                />
-                {/* Feature UI (Client Component) */}
-                <ImageResizerClient />
-            </div>
+        <ToolPage
+            slug="image-resizer"
+            name={'Image Resizer'}
+            category="UtilitiesApplication"
+            description={targetTool.description}
+            features={[
+                'Resize by pixels or percentage',
+                'Crop images',
+                'Maintain aspect ratio',
+                'Download optimized images',
+            ]}
+            tool={<ImageResizerClient />}
+        >
             <ToolGuide
                 title="What does the Image Resizer change?"
                 summary="Image Resizer takes one JPG, PNG or WebP image, optionally crops it, resizes it by pixels or by 1 to 200 percent, and exports PNG, JPEG or WEBP from your browser."
@@ -58,6 +54,6 @@ export default function ImageResizerPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

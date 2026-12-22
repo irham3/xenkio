@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { Fragment } from 'react';
 import { DnsLookup } from '@/features/dns-lookup/components/dns-lookup';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -38,40 +39,31 @@ export default function DnsLookupPage() {
             tool={<DnsLookup />}
         >
             {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
-                    <div className="grid lg:grid-cols-2 gap-8">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold text-ink">Record types</h2>
-                            <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-2 text-sm text-gray-600">
-                                {[
-                                    { type: 'A', desc: 'IPv4 address' },
-                                    { type: 'AAAA', desc: 'IPv6 address' },
-                                    { type: 'MX', desc: 'Mail servers' },
-                                    { type: 'TXT', desc: 'Text data such as SPF, DKIM and domain verification' },
-                                    { type: 'CNAME', desc: 'Alias to another domain name' },
-                                    { type: 'NS', desc: 'Authoritative name servers' },
-                                    { type: 'SOA', desc: 'Zone start of authority' },
-                                    { type: 'PTR', desc: 'Hostname for an IP address (reverse lookup)' },
-                                ].map(({ type, desc }) => (
-                                    <Fragment key={type}>
-                                        <dt className="font-semibold font-mono text-primary-800 text-xs">{type}</dt>
-                                        <dd>{desc}</dd>
-                                    </Fragment>
-                                ))}
-                            </dl>
-                        </div>
-
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold text-ink">Recent changes</h2>
-                            <p className="text-sm text-gray-600 leading-relaxed">
-                                Answers come from Cloudflare&apos;s resolver, so an updated record may not appear until
-                                the cached TTL expires.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="Record types">
+                <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-2">
+                    {[
+                        { type: 'A', desc: 'IPv4 address' },
+                        { type: 'AAAA', desc: 'IPv6 address' },
+                        { type: 'MX', desc: 'Mail servers' },
+                        { type: 'TXT', desc: 'Text data such as SPF, DKIM and domain verification' },
+                        { type: 'CNAME', desc: 'Alias to another domain name' },
+                        { type: 'NS', desc: 'Authoritative name servers' },
+                        { type: 'SOA', desc: 'Zone start of authority' },
+                        { type: 'PTR', desc: 'Hostname for an IP address (reverse lookup)' },
+                    ].map(({ type, desc }) => (
+                        <Fragment key={type}>
+                            <dt className="font-semibold font-mono text-primary-800 text-xs">{type}</dt>
+                            <dd>{desc}</dd>
+                        </Fragment>
+                    ))}
+                </dl>
+            </GuideSection>
+            <GuideSection title="Recent changes">
+                <p>
+                    Answers come from Cloudflare&apos;s resolver, so an updated record may not appear until the cached
+                    TTL expires.
+                </p>
+            </GuideSection>
         </ToolPage>
     );
 }

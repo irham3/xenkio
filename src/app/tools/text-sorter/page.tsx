@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { TextSorterTool } from '@/features/text-sorter/components/text-sorter-tool';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -46,42 +47,34 @@ export default function TextSorterPage() {
             tool={<TextSorterTool />}
         >
             {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Sorting rules</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    <strong className="font-semibold text-ink">Natural order</strong> compares embedded
-                                    numbers by value, so item2 comes before item10.
-                                </li>
-                                <li>
-                                    <strong className="font-semibold text-ink">Numeric</strong> sorts by the first
-                                    number in each entry, reading commas as thousands separators.
-                                </li>
-                                <li>Entries without a number go last in both directions.</li>
-                                <li>
-                                    <strong className="font-semibold text-ink">Length</strong> counts visible
-                                    characters, so one emoji counts once, and ties are sorted alphabetically.
-                                </li>
-                            </ul>
-                        </div>
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Separators and cleanup</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>Output uses the separator you picked.</li>
-                                <li>
-                                    <strong className="font-semibold text-ink">Remove duplicates</strong> runs before
-                                    sorting and ignores letter case unless Case sensitive is on. With Keep order, the
-                                    first occurrence of each entry stays where it was.
-                                </li>
-                                <li>A single newline at the end of the input does not count as an extra entry.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="Sorting rules">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        <strong className="font-semibold text-ink">Natural order</strong> compares embedded numbers by
+                        value, so item2 comes before item10.
+                    </li>
+                    <li>
+                        <strong className="font-semibold text-ink">Numeric</strong> sorts by the first number in each
+                        entry, reading commas as thousands separators.
+                    </li>
+                    <li>Entries without a number go last in both directions.</li>
+                    <li>
+                        <strong className="font-semibold text-ink">Length</strong> counts visible characters, so one
+                        emoji counts once, and ties are sorted alphabetically.
+                    </li>
+                </ul>
+            </GuideSection>
+            <GuideSection title="Separators and cleanup">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>Output uses the separator you picked.</li>
+                    <li>
+                        <strong className="font-semibold text-ink">Remove duplicates</strong> runs before sorting and
+                        ignores letter case unless Case sensitive is on. With Keep order, the first occurrence of each
+                        entry stays where it was.
+                    </li>
+                    <li>A single newline at the end of the input does not count as an extra entry.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

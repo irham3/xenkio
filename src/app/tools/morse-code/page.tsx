@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import MorseCodeClient from './client';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -34,19 +35,14 @@ export default function MorseCodePage() {
             tool={<MorseCodeClient />}
         >
             {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-                    <div className="space-y-4 border-t border-gray-200 pt-12">
-                        <h2 className="text-xl font-semibold tracking-tight text-ink">Morse input rules</h2>
-                        <ul className="max-w-2xl list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
-                            <li>Use dots (.) and dashes (-), a space between letters and a slash (/) between words.</li>
-                            <li>Letters, numbers and common punctuation are supported.</li>
-                            <li>Accents are dropped and unsupported characters are listed.</li>
-                            <li>Playback runs at 20 words per minute.</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="Morse input rules">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>Use dots (.) and dashes (-), a space between letters and a slash (/) between words.</li>
+                    <li>Letters, numbers and common punctuation are supported.</li>
+                    <li>Accents are dropped and unsupported characters are listed.</li>
+                    <li>Playback runs at 20 words per minute.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

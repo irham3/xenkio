@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { TextReplaceTool } from '@/features/text-replace/components/text-replace-tool';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -33,30 +34,23 @@ export default function TextReplacePage() {
             tool={<TextReplaceTool />}
         >
             {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-                    <div className="grid gap-10">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Matching rules</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>Plain text mode inserts the replacement exactly as typed.</li>
-                                <li>
-                                    <strong className="font-semibold text-ink">Regex mode</strong> uses JavaScript
-                                    regular expression syntax.
-                                </li>
-                                <li>
-                                    Use <code>$1</code> or <code>$&amp;</code> in the replacement to reuse matched
-                                    groups, and <code>\n</code> or <code>\t</code> for line breaks and tabs.
-                                </li>
-                                <li>
-                                    In regex mode, <code>^</code> and <code>$</code> match at every line break.
-                                </li>
-                                <li>A pattern that runs longer than 5 seconds is stopped.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="Matching rules">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>Plain text mode inserts the replacement exactly as typed.</li>
+                    <li>
+                        <strong className="font-semibold text-ink">Regex mode</strong> uses JavaScript regular
+                        expression syntax.
+                    </li>
+                    <li>
+                        Use <code>$1</code> or <code>$&amp;</code> in the replacement to reuse matched groups, and{' '}
+                        <code>\n</code> or <code>\t</code> for line breaks and tabs.
+                    </li>
+                    <li>
+                        In regex mode, <code>^</code> and <code>$</code> match at every line break.
+                    </li>
+                    <li>A pattern that runs longer than 5 seconds is stopped.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

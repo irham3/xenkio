@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { CvBuilder } from '@/features/cv-builder/components/cv-builder';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -20,23 +21,20 @@ export default function CvBuilderPage() {
             features={['Live preview', 'Selectable text', 'Data as JSON', 'No account or upload']}
             tool={<CvBuilder />}
         >
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] space-y-3 px-4 py-12 text-sm leading-relaxed text-gray-600 sm:px-8">
-                    <h2 className="text-xl font-semibold text-ink">Keeping your CV</h2>
-                    <ul className="max-w-[65ch] list-disc space-y-2 pl-5">
-                        <li>
-                            Nothing is sent anywhere. The CV is forgotten when you close the page unless you tick “Save
-                            on this device” or download the data.
-                        </li>
-                        <li>Open the data file later to carry on, on this device or another.</li>
-                        <li>
-                            Every layout is one column in reading order, so software that reads CVs gets the text in the
-                            order you see it.
-                        </li>
-                        <li>The fonts cover Latin letters. Arabic, Chinese and other scripts are not drawn.</li>
-                    </ul>
-                </div>
-            </section>
+            <GuideSection title="Keeping your CV">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        Nothing is sent anywhere. The CV is forgotten when you close the page unless you tick “Save on
+                        this device” or download the data.
+                    </li>
+                    <li>Open the data file later to carry on, on this device or another.</li>
+                    <li>
+                        Every layout is one column in reading order, so software that reads CVs gets the text in the
+                        order you see it.
+                    </li>
+                    <li>The fonts cover Latin letters. Arabic, Chinese and other scripts are not drawn.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

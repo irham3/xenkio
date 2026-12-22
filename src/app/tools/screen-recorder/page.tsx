@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { ScreenRecorderClient } from './client';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -39,23 +40,14 @@ export default function ScreenRecorderPage() {
             tool={<ScreenRecorderClient />}
         >
             {/* SEO Content */}
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] px-4 py-12 sm:px-8">
-                    <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
-                        <h2 className="text-xl font-semibold tracking-tight text-ink">Browser limits</h2>
-                        <p>Mobile browsers and some older browsers cannot record the screen.</p>
-                        <p>
-                            System audio depends on your browser and the source you share, and recording continues
-                            without it.
-                        </p>
-                        <p>If the browser cannot record the format you pick, it saves the other one.</p>
-                        <p>
-                            Download the file before you close the page, because the recording is not saved anywhere
-                            else.
-                        </p>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="Browser limits">
+                <p>Mobile browsers and some older browsers cannot record the screen.</p>
+                <p>
+                    System audio depends on your browser and the source you share, and recording continues without it.
+                </p>
+                <p>If the browser cannot record the format you pick, it saves the other one.</p>
+                <p>Download the file before you close the page, because the recording is not saved anywhere else.</p>
+            </GuideSection>
         </ToolPage>
     );
 }

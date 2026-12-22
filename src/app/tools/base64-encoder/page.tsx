@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import Base64EncoderClient from './client';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -27,20 +28,13 @@ export default function Base64EncoderPage() {
             features={['Encode to Base64', 'Decode from Base64', 'UTF-8 support', 'Real-time conversion']}
             tool={<Base64EncoderClient />}
         >
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">About Base64</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>Base64 writes binary data as ASCII text for HTML, CSS, JSON, email and APIs.</li>
-                                <li>It is an encoding, not encryption, so anyone can decode it.</li>
-                                <li>Text is encoded as UTF-8, including emoji.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="About Base64">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>Base64 writes binary data as ASCII text for HTML, CSS, JSON, email and APIs.</li>
+                    <li>It is an encoding, not encryption, so anyone can decode it.</li>
+                    <li>Text is encoded as UTF-8, including emoji.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { IdDocumentReader } from '@/features/id-document/components/id-document-reader';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -33,25 +34,20 @@ export default function IdDocumentReaderPage() {
             ]}
             tool={<IdDocumentReader />}
         >
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] space-y-3 px-4 py-12 text-sm leading-relaxed text-gray-600 sm:px-8">
-                    <h2 className="text-xl font-semibold text-ink">For a good read</h2>
-                    <ul className="max-w-[65ch] list-disc space-y-2 pl-5">
-                        <li>
-                            Lay the passport flat on a darker surface, in even light, with the whole data page in view.
-                        </li>
-                        <li>
-                            Glare on the two code lines is the most common cause of a failed check. Tilt the passport
-                            away from the light.
-                        </li>
-                        <li>
-                            A failed check digit means a character was misread. Compare that field with the passport and
-                            fix it.
-                        </li>
-                        <li>Passports only for now. Indonesian KTP and SIM are planned.</li>
-                    </ul>
-                </div>
-            </section>
+            <GuideSection title="For a good read">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>Lay the passport flat on a darker surface, in even light, with the whole data page in view.</li>
+                    <li>
+                        Glare on the two code lines is the most common cause of a failed check. Tilt the passport away
+                        from the light.
+                    </li>
+                    <li>
+                        A failed check digit means a character was misread. Compare that field with the passport and fix
+                        it.
+                    </li>
+                    <li>Passports only for now. Indonesian KTP and SIM are planned.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

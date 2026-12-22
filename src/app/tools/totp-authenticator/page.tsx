@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { TotpAuthenticatorClient } from './client';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -36,34 +37,26 @@ export default function TotpAuthenticatorPage() {
             tool={<TotpAuthenticatorClient />}
         >
             {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">How codes work</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    Codes are computed from the secret key and your device clock, so a wrong clock gives
-                                    wrong codes.
-                                </li>
-                                <li>Time-based codes (RFC 6238) work with SHA1, SHA256 or SHA512.</li>
-                                <li>Counter-based codes and Google Authenticator transfer codes are not supported.</li>
-                            </ul>
-                        </div>
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Keeping secrets safe</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    Secret keys are saved unencrypted in this browser&apos;s localStorage, so use only a
-                                    device you trust.
-                                </li>
-                                <li>Exported files hold your secret keys in plain text.</li>
-                                <li>Clearing site data deletes your accounts.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="How codes work">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        Codes are computed from the secret key and your device clock, so a wrong clock gives wrong
+                        codes.
+                    </li>
+                    <li>Time-based codes (RFC 6238) work with SHA1, SHA256 or SHA512.</li>
+                    <li>Counter-based codes and Google Authenticator transfer codes are not supported.</li>
+                </ul>
+            </GuideSection>
+            <GuideSection title="Keeping secrets safe">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        Secret keys are saved unencrypted in this browser&apos;s localStorage, so use only a device you
+                        trust.
+                    </li>
+                    <li>Exported files hold your secret keys in plain text.</li>
+                    <li>Clearing site data deletes your accounts.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

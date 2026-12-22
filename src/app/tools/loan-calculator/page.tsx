@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { LoanCalculator } from '@/features/loan-calculator/components/loan-calculator';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -32,16 +33,13 @@ export default function LoanCalculatorPage() {
             ]}
             tool={<LoanCalculator />}
         >
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] space-y-3 px-4 py-12 text-sm leading-relaxed text-gray-600 sm:px-8">
-                    <h2 className="text-xl font-semibold text-ink">How the payment is worked out</h2>
-                    <p className="max-w-[65ch]">
-                        Monthly payment = P × r ÷ (1 − (1 + r)^−n), where P is the amount borrowed, r the yearly rate
-                        divided by 12 and n the number of months. At 0% it is simply P ÷ n. This assumes one fixed rate
-                        and leaves out fees, insurance and taxes, so a lender’s figure can differ.
-                    </p>
-                </div>
-            </section>
+            <GuideSection title="How the payment is worked out">
+                <p className="max-w-[65ch]">
+                    Monthly payment = P × r ÷ (1 − (1 + r)^−n), where P is the amount borrowed, r the yearly rate
+                    divided by 12 and n the number of months. At 0% it is simply P ÷ n. This assumes one fixed rate and
+                    leaves out fees, insurance and taxes, so a lender’s figure can differ.
+                </p>
+            </GuideSection>
         </ToolPage>
     );
 }

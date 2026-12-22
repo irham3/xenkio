@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { TextAffixerTool } from '@/features/text-affixer/components/text-affixer-tool';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -33,15 +34,10 @@ export default function TextAffixerPage() {
             ]}
             tool={<TextAffixerTool />}
         >
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-                    <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
-                        <h2 className="text-xl font-semibold tracking-tight text-ink">How lines are counted</h2>
-                        <p>With skip empty lines on, lines that hold only spaces stay unchanged.</p>
-                        <p>A line break at the very end of the input does not count as an extra line.</p>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="How lines are counted">
+                <p>With skip empty lines on, lines that hold only spaces stay unchanged.</p>
+                <p>A line break at the very end of the input does not count as an extra line.</p>
+            </GuideSection>
         </ToolPage>
     );
 }

@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { HtmlEntityEncoder } from '@/features/html-entity-encoder/components/html-entity-encoder';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -33,18 +34,13 @@ export default function HtmlEntityEncoderPage() {
             tool={<HtmlEntityEncoder />}
         >
             {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8 py-12">
-                    <div className="space-y-3 border-t border-gray-200 pt-12 [&>*]:max-w-2xl">
-                        <h2 className="text-xl font-semibold tracking-tight text-ink">What encoding protects</h2>
-                        <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
-                            <li>Encoding &lt;, &gt;, &amp; and quotes stops text from being read as markup.</li>
-                            <li>It covers HTML text and quoted attribute values only.</li>
-                            <li>Text placed in scripts, styles or URLs needs different escaping to prevent XSS.</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="What encoding protects">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>Encoding &lt;, &gt;, &amp; and quotes stops text from being read as markup.</li>
+                    <li>It covers HTML text and quoted attribute values only.</li>
+                    <li>Text placed in scripts, styles or URLs needs different escaping to prevent XSS.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

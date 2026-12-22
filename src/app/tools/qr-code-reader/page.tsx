@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import QrReaderClient from './client';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -31,16 +32,11 @@ export default function QrReaderPage() {
             ]}
             tool={<QrReaderClient />}
         >
-            <section className="border-t border-gray-200 py-12">
-                <div className="mx-auto w-full max-w-[74rem] px-4 sm:px-8">
-                    <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-gray-600">
-                        <h2 className="text-xl font-semibold tracking-tight text-ink">Before you open a link</h2>
-                        <p>A QR code can point to any address, including a phishing page.</p>
-                        <p>Read the decoded link and check the domain before you open it.</p>
-                        <p>Camera scanning needs an HTTPS connection and camera permission in your browser.</p>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="Before you open a link">
+                <p>A QR code can point to any address, including a phishing page.</p>
+                <p>Read the decoded link and check the domain before you open it.</p>
+                <p>Camera scanning needs an HTTPS connection and camera permission in your browser.</p>
+            </GuideSection>
         </ToolPage>
     );
 }

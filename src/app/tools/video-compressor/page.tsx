@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { VideoCompressorClient } from './client';
 import { ToolGuide } from '@/components/tools/tool-guide';
-import { ToolJsonLd } from '@/components/tools/tool-page';
+import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
     title: 'Video Compressor',
@@ -13,21 +13,20 @@ export const metadata: Metadata = {
 
 export default function VideoCompressorPage() {
     return (
-        <>
-            <ToolJsonLd
-                slug="video-compressor"
-                name={'Video Compressor'}
-                category="MultimediaApplication"
-                description={metadata.description ?? undefined}
-                features={[
-                    'MP4, WebM, MOV, MKV and AVI input of any size',
-                    'H.264 MP4 output',
-                    'Quality presets and resolution options',
-                    'Copy, re-encode or remove audio',
-                    'Processing in the browser',
-                ]}
-            />
-            <VideoCompressorClient />
+        <ToolPage
+            slug="video-compressor"
+            name={'Video Compressor'}
+            category="MultimediaApplication"
+            description={metadata.description ?? undefined}
+            features={[
+                'MP4, WebM, MOV, MKV and AVI input of any size',
+                'H.264 MP4 output',
+                'Quality presets and resolution options',
+                'Copy, re-encode or remove audio',
+                'Processing in the browser',
+            ]}
+            tool={<VideoCompressorClient />}
+        >
             <ToolGuide
                 title="What does the Video Compressor do?"
                 summary="Video Compressor re-encodes an MP4, WebM, MOV, MKV or AVI file of any size into an MP4 in your browser using your device's video encoder, without uploading the video."
@@ -54,6 +53,6 @@ export default function VideoCompressorPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

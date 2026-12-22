@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { DuplicatePhotos } from '@/features/duplicate-photos/components/duplicate-photos';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -25,22 +26,15 @@ export default function DuplicatePhotoFinderPage() {
             ]}
             tool={<DuplicatePhotos />}
         >
-            <section className="border-t border-gray-200">
-                <div className="mx-auto w-full max-w-[74rem] space-y-3 px-4 py-12 text-sm leading-relaxed text-gray-600 sm:px-8">
-                    <h2 className="text-xl font-semibold text-ink">What it can and cannot find</h2>
-                    <ul className="max-w-[65ch] list-disc space-y-2 pl-5">
-                        <li>
-                            It compares the layout of light and dark, and the average colour, not what is in a picture.
-                        </li>
-                        <li>Two shots of one scene taken a moment apart are usually grouped. Check before removing.</li>
-                        <li>
-                            Copies cropped from one side are often missed. Rotated or mirrored copies are not found.
-                        </li>
-                        <li>HEIC and camera raw files are not read.</li>
-                        <li>Deleting from disk works only in browsers with folder access, such as Chrome and Edge.</li>
-                    </ul>
-                </div>
-            </section>
+            <GuideSection title="What it can and cannot find">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>It compares the layout of light and dark, and the average colour, not what is in a picture.</li>
+                    <li>Two shots of one scene taken a moment apart are usually grouped. Check before removing.</li>
+                    <li>Copies cropped from one side are often missed. Rotated or mirrored copies are not found.</li>
+                    <li>HEIC and camera raw files are not read.</li>
+                    <li>Deleting from disk works only in browsers with folder access, such as Chrome and Edge.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

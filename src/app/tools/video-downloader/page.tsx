@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { ToolGuide } from '@/components/tools/tool-guide';
 import { VideoDownloaderClient } from './client';
-import { ToolJsonLd } from '@/components/tools/tool-page';
+import { ToolPage } from '@/components/tools/tool-page';
 
 const description =
     'Paste a YouTube, Instagram or TikTok link and get the yt-dlp command that saves it as video or MP3 on your own computer.';
@@ -13,21 +13,18 @@ export const metadata: Metadata = {
 
 export default function VideoDownloaderPage() {
     return (
-        <>
-            <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-                <ToolJsonLd
-                    slug="video-downloader"
-                    name={'Video Downloader Command Builder'}
-                    category="UtilitiesApplication"
-                    description={description}
-                    features={[
-                        'yt-dlp commands for YouTube, Instagram and TikTok links',
-                        'Video up to 1080p or MP3 audio',
-                        'macOS, Linux and Windows',
-                    ]}
-                />
-                <VideoDownloaderClient />
-            </div>
+        <ToolPage
+            slug="video-downloader"
+            name={'Video Downloader Command Builder'}
+            category="UtilitiesApplication"
+            description={description}
+            features={[
+                'yt-dlp commands for YouTube, Instagram and TikTok links',
+                'Video up to 1080p or MP3 audio',
+                'macOS, Linux and Windows',
+            ]}
+            tool={<VideoDownloaderClient />}
+        >
             <ToolGuide
                 title="How does the video downloader work?"
                 summary="Video Downloader builds a command for yt-dlp, a free program that saves videos from YouTube, Instagram and TikTok. Your links never leave this page, and the download runs on your own computer."
@@ -50,6 +47,6 @@ export default function VideoDownloaderPage() {
                     },
                 ]}
             />
-        </>
+        </ToolPage>
     );
 }

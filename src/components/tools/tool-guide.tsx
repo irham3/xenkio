@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import { Fold } from '@/components/shared/fold';
 import { JsonLd } from '@/components/shared/json-ld';
 
 export interface ToolGuideProps {
@@ -21,21 +23,27 @@ export function ToolGuide({ title, summary, questions }: ToolGuideProps) {
     };
 
     return (
-        <section className="border-t border-gray-200 print:hidden">
+        <GuideSection title={title}>
             {questions.length > 0 && <JsonLd data={faq} />}
-            <div className="mx-auto grid w-full max-w-[74rem] gap-10 px-4 py-12 sm:px-8 lg:grid-cols-2">
-                <div className="flex max-w-[65ch] flex-col gap-4">
-                    <h2 className="text-xl font-semibold text-ink">{title}</h2>
-                    <p className="text-sm leading-relaxed text-gray-600">{summary}</p>
-                </div>
-                <div className="flex max-w-[65ch] flex-col gap-6">
-                    {questions.map(({ question, answer }) => (
-                        <div key={question} className="flex flex-col gap-2">
-                            <h2 className="text-base font-semibold text-ink">{question}</h2>
-                            <p className="text-sm leading-relaxed text-gray-600">{answer}</p>
-                        </div>
-                    ))}
-                </div>
+            <p>{summary}</p>
+            <div>
+                {questions.map(({ question, answer }) => (
+                    <Fold key={question} label={question}>
+                        <p className="pb-5">{answer}</p>
+                    </Fold>
+                ))}
+            </div>
+        </GuideSection>
+    );
+}
+
+/** One block of reading under a tool: its heading on the left, the text on the right. */
+export function GuideSection({ title, children }: { title: string; children: ReactNode }) {
+    return (
+        <section className="mx-auto grid w-full max-w-[74rem] gap-4 px-4 pt-14 sm:px-8 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-14 print:hidden">
+            <h2 className="text-2xl font-semibold tracking-tight text-balance text-ink">{title}</h2>
+            <div className="flex max-w-[68ch] flex-col gap-4 text-[1.0625rem] leading-relaxed text-gray-700">
+                {children}
             </div>
         </section>
     );

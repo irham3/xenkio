@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { GradientGeneratorTool } from '@/features/gradient-generator/components/gradient-generator-tool';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -35,28 +36,19 @@ export default function GradientGeneratorPage() {
             tool={<GradientGeneratorTool />}
         >
             {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] border-t border-dashed border-gray-300 px-4 py-12 sm:px-8">
-                    <div className="max-w-2xl space-y-3">
-                        <h2 className="text-xl font-semibold text-ink">CSS gradient types</h2>
-                        <dl className="space-y-2 text-sm leading-relaxed text-gray-600">
-                            {[
-                                ['Linear', 'changes color along a straight line at the chosen angle.'],
-                                ['Radial', 'spreads color outward from a center point as a circle or ellipse.'],
-                                [
-                                    'Conic',
-                                    'sweeps color around a center point, which suits color wheels and pie shapes.',
-                                ],
-                            ].map(([term, desc]) => (
-                                <div key={term}>
-                                    <dt className="inline font-semibold text-ink">{term}</dt>{' '}
-                                    <dd className="inline">{desc}</dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="CSS gradient types">
+                <dl className="space-y-2">
+                    {[
+                        ['Linear', 'changes color along a straight line at the chosen angle.'],
+                        ['Radial', 'spreads color outward from a center point as a circle or ellipse.'],
+                        ['Conic', 'sweeps color around a center point, which suits color wheels and pie shapes.'],
+                    ].map(([term, desc]) => (
+                        <div key={term}>
+                            <dt className="inline font-semibold text-ink">{term}</dt> <dd className="inline">{desc}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </GuideSection>
         </ToolPage>
     );
 }

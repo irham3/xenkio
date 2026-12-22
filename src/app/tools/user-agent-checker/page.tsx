@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { UserAgentChecker } from '@/features/user-agent-checker/components/user-agent-checker';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -40,30 +41,22 @@ export default function UserAgentCheckerPage() {
             tool={<UserAgentChecker />}
         >
             {/* SEO Content */}
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] px-4 pb-12 pt-4 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">What a user agent is</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    It is a text string your browser sends with each request, naming the browser, system
-                                    and rendering engine.
-                                </li>
-                                <li>Many tokens, such as Mozilla and AppleWebKit, are there only for compatibility.</li>
-                            </ul>
-                        </div>
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">Do not trust it fully</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>Anyone can change or fake the string, so never use it for security decisions.</li>
-                                <li>Some browsers freeze or shorten version and device details.</li>
-                                <li>Prefer feature detection when you need to know what a browser supports.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="What a user agent is">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        It is a text string your browser sends with each request, naming the browser, system and
+                        rendering engine.
+                    </li>
+                    <li>Many tokens, such as Mozilla and AppleWebKit, are there only for compatibility.</li>
+                </ul>
+            </GuideSection>
+            <GuideSection title="Do not trust it fully">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>Anyone can change or fake the string, so never use it for security decisions.</li>
+                    <li>Some browsers freeze or shorten version and device details.</li>
+                    <li>Prefer feature detection when you need to know what a browser supports.</li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

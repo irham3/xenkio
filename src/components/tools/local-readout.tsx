@@ -1,30 +1,17 @@
+import { Globe, HardDrives } from '@phosphor-icons/react/dist/ssr';
+
 interface LocalReadoutProps {
     network?: boolean;
     label?: string;
 }
 
-/** The brand signature: says where the work happens. */
+/** Says where the work happens. */
 export function LocalReadout({ network = false, label }: LocalReadoutProps) {
-    if (network) {
-        return (
-            <span className="inline-flex items-center gap-2 rounded-md bg-gray-100 px-2.5 py-1 text-sm font-medium text-gray-700">
-                {label ?? 'Uses a third-party network service'}
-            </span>
-        );
-    }
-
+    const Icon = network ? Globe : HardDrives;
     return (
-        <span className="inline-flex items-center gap-2 rounded-md bg-primary-100 px-2.5 py-1 text-sm font-medium text-primary-800">
-            <span aria-hidden="true" className="size-1.5 rounded-xs bg-solid" />
-            {label ?? (
-                <span>
-                    Runs on this device
-                    <span className="hidden sm:inline">
-                        {' · '}
-                        <span className="font-mono">0 B</span> uploaded
-                    </span>
-                </span>
-            )}
-        </span>
+        <p className="flex items-center gap-2 text-[0.9375rem] text-primary-950 sm:max-w-sm sm:text-right">
+            <Icon aria-hidden="true" weight="bold" className="size-4 shrink-0" />
+            {label ?? (network ? 'Uses a third-party network service' : 'Stays on this device')}
+        </p>
     );
 }

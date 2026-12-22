@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { FaceAnonymizer } from '@/features/face-anonymizer/components/face-anonymizer';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -38,32 +39,25 @@ export default function FaceAnonymizerPage() {
             ]}
             tool={<FaceAnonymizer />}
         >
-            <section className="border-t border-gray-200 py-12">
-                <div className="mx-auto grid w-full max-w-[74rem] gap-8 px-4 text-sm leading-relaxed text-gray-600 sm:px-8 md:grid-cols-2">
-                    <div className="space-y-3">
-                        <h2 className="text-xl font-semibold tracking-tight text-ink">Check before publishing</h2>
-                        <p>
-                            A YuNet detector scans the photo in tiles to find small and turned faces. It can still miss
-                            one, so drag over any face left uncovered.
-                        </p>
-                    </div>
-                    <div className="space-y-3">
-                        <h2 className="text-xl font-semibold tracking-tight text-ink">Videos</h2>
-                        <p>
-                            Every face the detector finds is covered, and the cover holds through short misses. The
-                            result is an MP4 with the sound kept and the file&apos;s metadata tags removed. Voices stay
-                            as they were, so mind what is said.
-                        </p>
-                    </div>
-                    <div className="space-y-3">
-                        <h2 className="text-xl font-semibold tracking-tight text-ink">Blur or pixelate</h2>
-                        <p>
-                            Blur looks softer, while pixelate reads as clearly censored. A low intensity can leave a
-                            face recognizable.
-                        </p>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="Check before publishing">
+                <p>
+                    A YuNet detector scans the photo in tiles to find small and turned faces. It can still miss one, so
+                    drag over any face left uncovered.
+                </p>
+            </GuideSection>
+            <GuideSection title="Videos">
+                <p>
+                    Every face the detector finds is covered, and the cover holds through short misses. The result is an
+                    MP4 with the sound kept and the file&apos;s metadata tags removed. Voices stay as they were, so mind
+                    what is said.
+                </p>
+            </GuideSection>
+            <GuideSection title="Blur or pixelate">
+                <p>
+                    Blur looks softer, while pixelate reads as clearly censored. A low intensity can leave a face
+                    recognizable.
+                </p>
+            </GuideSection>
         </ToolPage>
     );
 }

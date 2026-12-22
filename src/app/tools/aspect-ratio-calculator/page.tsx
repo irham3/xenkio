@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { AspectRatioCalculator } from '@/features/aspect-ratio-calculator/components/aspect-ratio-calculator';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -33,25 +34,18 @@ export default function AspectRatioCalculatorPage() {
             ]}
             tool={<AspectRatioCalculator />}
         >
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">How the ratio works</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    The ratio is width and height divided by their largest common divisor, so 1920 x
-                                    1080 becomes 16:9.
-                                </li>
-                                <li>
-                                    New height is the new width divided by the ratio, and new width is the new height
-                                    multiplied by it.
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="How the ratio works">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        The ratio is width and height divided by their largest common divisor, so 1920 x 1080 becomes
+                        16:9.
+                    </li>
+                    <li>
+                        New height is the new width divided by the ratio, and new width is the new height multiplied by
+                        it.
+                    </li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

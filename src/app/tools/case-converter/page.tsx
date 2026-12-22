@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { CaseConverterTool } from '@/features/case-converter/components/case-converter-tool';
+import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
 
 export const metadata: Metadata = {
@@ -28,25 +29,18 @@ export default function CaseConverterPage() {
             features={['UPPERCASE', 'lowercase', 'Title Case', 'camelCase', 'snake_case', 'kebab-case']}
             tool={<CaseConverterTool />}
         >
-            <section>
-                <div className="mx-auto w-full max-w-[74rem] border-t border-gray-200 px-4 py-12 sm:px-8">
-                    <div className="grid gap-10 lg:grid-cols-2">
-                        <div className="space-y-3">
-                            <h2 className="text-xl font-semibold tracking-tight text-ink">How cases convert</h2>
-                            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
-                                <li>
-                                    <strong className="font-semibold text-ink">Sentence case</strong> capitalizes the
-                                    first letter of each sentence and lowercases the rest, including names.
-                                </li>
-                                <li>
-                                    <strong className="font-semibold text-ink">Developer cases</strong> such as
-                                    camelCase and snake_case convert each line separately.
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <GuideSection title="How cases convert">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        <strong className="font-semibold text-ink">Sentence case</strong> capitalizes the first letter
+                        of each sentence and lowercases the rest, including names.
+                    </li>
+                    <li>
+                        <strong className="font-semibold text-ink">Developer cases</strong> such as camelCase and
+                        snake_case convert each line separately.
+                    </li>
+                </ul>
+            </GuideSection>
         </ToolPage>
     );
 }

@@ -114,7 +114,7 @@ export function VideoAnonymizer({ file, another }: { file: File; another: ReactN
                 </div>
             )}
 
-            <div className="grid items-start gap-x-10 gap-y-8 min-[60rem]:grid-cols-[minmax(0,1fr)_19rem]">
+            <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
                 <div className="min-w-0 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-medium text-ink">{result ? 'Result' : 'Preview'}</span>

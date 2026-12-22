@@ -59,10 +59,10 @@ export function ImageSave({ name, disabled, exportImage, onSaved, children }: Pr
             {format !== 'image/png' && (
                 <div className="space-y-2">
                     <div className="flex items-baseline justify-between">
-                        <span id={qualityId} className="text-sm font-medium text-ink">
+                        <span id={qualityId} className="font-medium text-ink">
                             Quality
                         </span>
-                        <span className="font-mono text-xs text-gray-600">{Math.round(quality * 100)}</span>
+                        <span className="font-medium text-ink tabular-nums">{Math.round(quality * 100)}</span>
                     </div>
                     <Slider
                         aria-labelledby={qualityId}

@@ -22,7 +22,8 @@ interface BatchListProps<R> {
     onRemove: (id: string) => void;
     onRetry: (id: string) => void;
     onCancel: (id: string) => void;
-    onClear: () => void;
+    /** Leave out where the page's Start over does the same. */
+    onClear?: () => void;
     /** Shown once at least two files are done. */
     onDownloadAll?: () => void;
     downloadAllLabel?: string;
@@ -44,7 +45,7 @@ export function BatchList<R>({
     return (
         <section aria-label="Files" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm text-gray-600" aria-live="polite">
+                <p className="text-lg font-semibold text-ink" aria-live="polite">
                     {doneCount} of {items.length} done
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -53,23 +54,22 @@ export function BatchList<R>({
                             {downloadAllLabel}
                         </Button>
                     )}
-                    <Button size="sm" className="pointer-coarse:h-11" variant="outline" onClick={onClear}>
-                        Clear all
-                    </Button>
+                    {onClear && (
+                        <Button size="sm" className="pointer-coarse:h-11" variant="outline" onClick={onClear}>
+                            Clear all
+                        </Button>
+                    )}
                 </div>
             </div>
-            <ul className="divide-y divide-gray-200 rounded-2xl border border-gray-300 bg-surface">
+            <ul className="divide-y divide-dashed divide-gray-300 border-y border-dashed border-gray-300">
                 {items.map((item) => (
-                    <li
-                        key={item.id}
-                        className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:pr-16"
-                    >
+                    <li key={item.id} className="relative flex flex-wrap items-center gap-x-4 gap-y-2 py-3 sm:pr-14">
                         <FilePreview file={item.file} name={item.file.name} />
                         <div className="min-w-0 flex-1 basis-0 pr-11 sm:basis-48 sm:pr-0">
-                            <p className="truncate text-sm font-medium text-ink" title={item.file.name}>
+                            <p className="truncate font-medium text-ink" title={item.file.name}>
                                 {item.file.name}
                             </p>
-                            <p className="text-xs text-gray-600">{sizeLabel(item.file.size)}</p>
+                            <p className="text-[0.9375rem] text-gray-600">{sizeLabel(item.file.size)}</p>
                         </div>
                         {/* The result must not be squeezed: on phones it takes a full line, and on wider screens a finished
                             result with two buttons moves below the file name. */}
@@ -80,19 +80,25 @@ export function BatchList<R>({
                                     'max-sm:flex-wrap max-sm:[&>:first-child]:basis-full sm:has-[>button~button]:order-last sm:has-[>button~button]:basis-full',
                             )}
                         >
-                            {item.status === 'idle' && <span className="text-xs text-gray-600">Ready</span>}
-                            {item.status === 'queued' && <span className="text-xs text-gray-600">Waiting</span>}
+                            {item.status === 'idle' && <span className="text-[0.9375rem] text-gray-600">Ready</span>}
+                            {item.status === 'queued' && (
+                                <span className="text-[0.9375rem] text-gray-600">Waiting</span>
+                            )}
                             {item.status === 'processing' && (
                                 <>
                                     <Progress value={item.progress} className="h-2 flex-1" />
-                                    <span className="w-9 text-right text-xs tabular-nums text-gray-600">
+                                    <span className="w-11 text-right text-[0.9375rem] tabular-nums text-gray-600">
                                         {item.progress}%
                                     </span>
                                 </>
                             )}
                             {item.status === 'done' && renderDone(item)}
-                            {item.status === 'error' && <span className="text-xs text-red-700">{item.error}</span>}
-                            {item.status === 'cancelled' && <span className="text-xs text-gray-600">Cancelled</span>}
+                            {item.status === 'error' && (
+                                <span className="text-[0.9375rem] text-red-700">{item.error}</span>
+                            )}
+                            {item.status === 'cancelled' && (
+                                <span className="text-[0.9375rem] text-gray-600">Cancelled</span>
+                            )}
                         </div>
                         {(item.status === 'queued' || item.status === 'processing') && (
                             <Button
@@ -117,7 +123,7 @@ export function BatchList<R>({
                         <Button
                             size="icon"
                             variant="remove"
-                            className="absolute right-2 top-2"
+                            className="absolute top-2 right-0"
                             aria-label={`Remove ${item.file.name}`}
                             title="Remove"
                             onClick={() => onRemove(item.id)}

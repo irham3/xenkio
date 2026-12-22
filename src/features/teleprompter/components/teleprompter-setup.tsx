@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { FilmStrip, BookOpen } from '@phosphor-icons/react/dist/ssr';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
+import { Choices, Leaf, Spread } from '@/components/tools/spread';
 import { TeleprompterConfig } from '../types';
 import { FONT_FAMILIES, estimateSpeakingTime } from '../lib/teleprompter-utils';
 import { FONT_SIZE, SCROLL_SPEED } from '../lib/storage';
@@ -47,27 +47,22 @@ const COLOR_FIELDS = [
     { key: 'backgroundColor', label: 'Background color' },
 ] as const;
 
-const CHIP =
-    'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-washi-deep px-4 text-sm font-medium text-ink transition-colors aria-pressed:bg-solid aria-pressed:text-white';
-
 const MODES = [
     {
         value: 'teleprompter',
         label: 'Teleprompter mode',
         desc: 'Auto-scrolling text for presentations and recordings',
         start: 'Start teleprompter',
-        icon: FilmStrip,
     },
     {
         value: 'reading',
         label: 'Reading mode',
         desc: 'One segment at a time, with manual page turns',
         start: 'Start reading mode',
-        icon: BookOpen,
     },
 ] as const;
 
-type ActiveTab = (typeof MODES)[number]['value'];
+type Mode = (typeof MODES)[number]['value'];
 
 export function TeleprompterSetup({
     config,
@@ -75,131 +70,143 @@ export function TeleprompterSetup({
     onStartTeleprompter,
     onStartReading,
 }: TeleprompterSetupProps) {
-    const [activeTab, setActiveTab] = useState<ActiveTab>('teleprompter');
+    const [mode, setMode] = useState<Mode>('teleprompter');
     const canStart = config.script.trim().length > 0;
     const wordCount = config.script.trim() ? config.script.trim().split(/\s+/).length : 0;
-    const activeMode = MODES.find((m) => m.value === activeTab) ?? MODES[0];
-    const StartIcon = activeMode.icon;
+    const activeMode = MODES.find((m) => m.value === mode) ?? MODES[0];
 
     return (
-        <div className="grid items-start gap-6 lg:grid-cols-2">
-            <div className="panel flex flex-col gap-3 p-4 sm:p-5 lg:sticky lg:top-24">
-                <div>
-                    <label htmlFor="teleprompter-script" className="text-sm font-semibold text-ink">
-                        Script / text
-                    </label>
-                    <p className="mt-1 text-sm text-gray-600">Empty lines separate paragraphs</p>
-                </div>
+        <Spread
+            toolbar={
+                <>
+                    <Choices legend="Mode" name="teleprompter-mode" value={mode} options={MODES} onChange={setMode} />
+                    <p className="text-gray-600">{activeMode.desc}</p>
+                </>
+            }
+        >
+            <Leaf
+                title="Script"
+                htmlFor="teleprompter-script"
+                foot={
+                    <p className="flex justify-between gap-3">
+                        <span>
+                            {wordCount > 0
+                                ? `Speaking time: ${estimateSpeakingTime(config.script)}`
+                                : 'Empty lines separate paragraphs'}
+                        </span>
+                        <span>{wordCount} words</span>
+                    </p>
+                }
+            >
                 <textarea
                     id="teleprompter-script"
-                    aria-label="Script"
                     value={config.script}
                     onChange={(e) => updateConfig({ script: e.target.value })}
-                    placeholder="Write your script here..."
-                    className="field min-h-64 resize-y font-mono text-base"
+                    placeholder="Write your script here. It shows in the colours and font you pick"
+                    className="theme-fixed h-96 w-full resize-y p-5 placeholder:text-current placeholder:opacity-70"
+                    style={{
+                        color: config.textColor,
+                        backgroundColor: config.backgroundColor,
+                        fontFamily: FONT_FAMILIES[config.fontFamily],
+                        fontWeight: config.fontWeight,
+                        fontSize: Math.min(40, Math.max(18, config.fontSize * 0.45)),
+                        lineHeight: config.lineSpacing,
+                    }}
                 />
-                <div className="flex items-center justify-between gap-3 text-xs text-gray-600">
-                    <span>{wordCount > 0 ? `Speaking time: ${estimateSpeakingTime(config.script)}` : ''}</span>
-                    <span>{wordCount} words</span>
-                </div>
                 <button
                     type="button"
-                    onClick={activeTab === 'teleprompter' ? onStartTeleprompter : onStartReading}
+                    onClick={mode === 'teleprompter' ? onStartTeleprompter : onStartReading}
                     disabled={!canStart}
-                    className="btn-primary w-full"
+                    className="btn-primary self-start"
                 >
-                    <StartIcon className="h-4 w-4" weight="bold" />
                     {activeMode.start}
                 </button>
-            </div>
+            </Leaf>
 
-            <div className="panel space-y-6 p-4 sm:p-5">
-                <div className="space-y-3">
-                    <div className="flex flex-wrap gap-2">
-                        {MODES.map((m) => (
-                            <button
-                                key={m.value}
-                                type="button"
-                                aria-pressed={activeTab === m.value}
-                                onClick={() => setActiveTab(m.value)}
-                                className={CHIP}
-                            >
-                                <m.icon className="h-4 w-4" weight="bold" />
-                                {m.label}
-                            </button>
-                        ))}
+            <Leaf title="How it looks">
+                <DisplaySettings config={config} updateConfig={updateConfig} />
+                {mode === 'teleprompter' ? (
+                    <div className="space-y-4">
+                        <SliderRow
+                            label="Scroll speed"
+                            readout={config.scrollSpeed}
+                            value={config.scrollSpeed}
+                            min={SCROLL_SPEED.min}
+                            max={SCROLL_SPEED.max}
+                            step={1}
+                            onChange={(scrollSpeed) => updateConfig({ scrollSpeed })}
+                        />
+                        <label className="flex min-h-11 items-center gap-3 text-ink">
+                            <Switch
+                                aria-label="Mirror mode"
+                                checked={config.mirror}
+                                onCheckedChange={(checked) => updateConfig({ mirror: checked })}
+                            />
+                            Mirror mode
+                        </label>
+                        {config.mirror && (
+                            <p className="text-gray-600">Use a mirror or beam splitter in front of the screen</p>
+                        )}
                     </div>
-                    <p className="text-sm text-gray-600">{activeMode.desc}</p>
-                </div>
-
-                <SharedDisplaySettings config={config} updateConfig={updateConfig} />
-
-                <div className="border-t border-gray-200 pt-6">
-                    {activeTab === 'teleprompter' ? (
-                        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                            <div className="space-y-3">
-                                <p className="text-sm font-semibold text-ink">
-                                    Scroll speed <span className="font-mono text-ink">{config.scrollSpeed}</span>
-                                </p>
-                                <Slider
-                                    aria-label="Scroll speed"
-                                    min={SCROLL_SPEED.min}
-                                    max={SCROLL_SPEED.max}
-                                    step={1}
-                                    value={[config.scrollSpeed]}
-                                    onValueChange={([v]) => updateConfig({ scrollSpeed: v })}
-                                    className="h-6 w-full"
+                ) : (
+                    <fieldset>
+                        <legend className="font-medium text-ink">Display by</legend>
+                        {SEGMENT_OPTIONS.map((option) => (
+                            <label
+                                key={option.value}
+                                className="flex min-h-11 cursor-pointer items-start gap-3 border-b border-dashed border-gray-300 py-2"
+                            >
+                                <input
+                                    type="radio"
+                                    name="segment-type"
+                                    checked={config.segmentType === option.value}
+                                    onChange={() => updateConfig({ segmentType: option.value })}
+                                    className="mt-1 size-[1.125rem] shrink-0 accent-primary"
                                 />
-                                <div className="flex justify-between text-xs text-gray-600">
-                                    <span>Slow</span>
-                                    <span>Fast</span>
-                                </div>
-                            </div>
+                                <span>
+                                    <span className="block font-medium text-ink">{option.label}</span>
+                                    <span className="block text-[0.9375rem] text-gray-600">{option.desc}</span>
+                                </span>
+                            </label>
+                        ))}
+                    </fieldset>
+                )}
+            </Leaf>
+        </Spread>
+    );
+}
 
-                            <div className="space-y-3">
-                                <p className="text-sm font-semibold text-ink">Mirror mode</p>
-                                <label className="flex min-h-11 items-center gap-3">
-                                    <Switch
-                                        aria-label="Mirror mode"
-                                        checked={config.mirror}
-                                        onCheckedChange={(checked) => updateConfig({ mirror: checked })}
-                                    />
-                                    <span className="text-sm text-gray-600">{config.mirror ? 'On' : 'Off'}</span>
-                                </label>
-                                {config.mirror && (
-                                    <p className="text-sm text-gray-600">
-                                        Use a mirror or beam splitter in front of the screen
-                                    </p>
-                                )}
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="space-y-3">
-                            <p className="text-sm font-semibold text-ink">Display by</p>
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                {SEGMENT_OPTIONS.map((opt) => (
-                                    <button
-                                        key={opt.value}
-                                        type="button"
-                                        aria-pressed={config.segmentType === opt.value}
-                                        onClick={() => updateConfig({ segmentType: opt.value })}
-                                        className="rounded-xl border border-gray-300 bg-surface px-4 py-3 text-left transition-colors hover:bg-washi-deep aria-pressed:border-primary aria-pressed:bg-primary-50"
-                                    >
-                                        <span className="block text-sm font-semibold text-ink">{opt.label}</span>
-                                        <span className="mt-0.5 block text-xs text-gray-600">{opt.desc}</span>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-                </div>
-            </div>
+interface SliderRowProps {
+    label: string;
+    readout: string | number;
+    value: number;
+    min: number;
+    max: number;
+    step: number;
+    onChange: (value: number) => void;
+}
+
+function SliderRow({ label, readout, value, min, max, step, onChange }: SliderRowProps) {
+    return (
+        <div>
+            <p className="flex justify-between gap-3 text-ink">
+                <span>{label}</span>
+                <span className="font-mono">{readout}</span>
+            </p>
+            <Slider
+                aria-label={label}
+                min={min}
+                max={max}
+                step={step}
+                value={[value]}
+                onValueChange={([next]) => onChange(next)}
+                className="h-11 w-full"
+            />
         </div>
     );
 }
 
-/* Shared display settings, used by both modes */
-function SharedDisplaySettings({
+function DisplaySettings({
     config,
     updateConfig,
 }: {
@@ -207,105 +214,57 @@ function SharedDisplaySettings({
     updateConfig: (partial: Partial<TeleprompterConfig>) => void;
 }) {
     return (
-        <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                <div className="space-y-3">
-                    <p className="text-sm font-semibold text-ink">
-                        Font size <span className="font-mono text-ink">{config.fontSize}px</span>
-                    </p>
-                    <Slider
-                        aria-label="Font size"
-                        min={FONT_SIZE.min}
-                        max={FONT_SIZE.max}
-                        step={2}
-                        value={[config.fontSize]}
-                        onValueChange={([v]) => updateConfig({ fontSize: v })}
-                        className="h-6 w-full"
-                    />
-                    <div className="flex justify-between text-xs text-gray-600">
-                        <span>20px</span>
-                        <span>120px</span>
-                    </div>
-                </div>
-
-                <div className="space-y-3">
-                    <p className="text-sm font-semibold text-ink">
-                        Line spacing <span className="font-mono text-ink">{config.lineSpacing.toFixed(1)}x</span>
-                    </p>
-                    <Slider
-                        aria-label="Line spacing"
-                        min={1}
-                        max={3}
-                        step={0.1}
-                        value={[config.lineSpacing]}
-                        onValueChange={([v]) => updateConfig({ lineSpacing: v })}
-                        className="h-6 w-full"
-                    />
-                    <div className="flex justify-between text-xs text-gray-600">
-                        <span>1.0x</span>
-                        <span>3.0x</span>
-                    </div>
-                </div>
-
-                <div className="space-y-3">
-                    <p className="text-sm font-semibold text-ink">Font</p>
-                    <div className="flex flex-wrap gap-2">
-                        {FONT_FAMILY_OPTIONS.map((opt) => (
-                            <button
-                                key={opt.value}
-                                type="button"
-                                aria-pressed={config.fontFamily === opt.value}
-                                onClick={() => updateConfig({ fontFamily: opt.value })}
-                                style={
-                                    config.fontFamily === opt.value
-                                        ? undefined
-                                        : { fontFamily: FONT_FAMILIES[opt.value] }
-                                }
-                                className={CHIP}
-                            >
-                                {opt.label}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                <div className="space-y-3">
-                    <p className="text-sm font-semibold text-ink">Font weight</p>
-                    <div className="flex flex-wrap gap-2">
-                        {FONT_WEIGHT_OPTIONS.map((opt) => (
-                            <button
-                                key={opt.value}
-                                type="button"
-                                aria-pressed={config.fontWeight === opt.value}
-                                onClick={() => updateConfig({ fontWeight: opt.value })}
-                                className={CHIP}
-                            >
-                                <span style={{ fontWeight: opt.value }}>{opt.label}</span>
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
+        <div className="space-y-4">
+            <SliderRow
+                label="Font size"
+                readout={`${config.fontSize}px`}
+                value={config.fontSize}
+                min={FONT_SIZE.min}
+                max={FONT_SIZE.max}
+                step={2}
+                onChange={(fontSize) => updateConfig({ fontSize })}
+            />
+            <SliderRow
+                label="Line spacing"
+                readout={`${config.lineSpacing.toFixed(1)}x`}
+                value={config.lineSpacing}
+                min={1}
+                max={3}
+                step={0.1}
+                onChange={(lineSpacing) => updateConfig({ lineSpacing })}
+            />
+            <Choices
+                legend="Font"
+                showLegend
+                name="teleprompter-font"
+                value={config.fontFamily}
+                options={FONT_FAMILY_OPTIONS}
+                onChange={(fontFamily) => updateConfig({ fontFamily })}
+            />
+            <Choices
+                legend="Font weight"
+                showLegend
+                name="teleprompter-weight"
+                value={config.fontWeight}
+                options={FONT_WEIGHT_OPTIONS}
+                onChange={(fontWeight) => updateConfig({ fontWeight })}
+            />
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
                 {COLOR_FIELDS.map((field) => (
-                    <div key={field.key} className="space-y-3">
-                        <p className="text-sm font-semibold text-ink">{field.label}</p>
-                        <label className="flex min-h-11 items-center gap-3">
-                            <input
-                                type="color"
-                                aria-label={field.label}
-                                value={config[field.key]}
-                                onChange={(e) => updateConfig({ [field.key]: e.target.value })}
-                                className="h-11 w-11 cursor-pointer rounded-xl border border-gray-300 bg-surface p-1"
-                            />
-                            <span className="font-mono text-sm text-gray-600">{config[field.key]}</span>
-                        </label>
-                    </div>
+                    <label key={field.key} className="flex min-h-11 items-center gap-3 text-ink">
+                        <input
+                            type="color"
+                            value={config[field.key]}
+                            onChange={(e) => updateConfig({ [field.key]: e.target.value })}
+                            className="size-11 cursor-pointer"
+                        />
+                        {field.label}
+                    </label>
                 ))}
             </div>
-
-            <div className="space-y-3">
-                <p className="text-sm font-semibold text-ink">Color presets</p>
-                <div className="flex flex-wrap gap-2">
+            <div>
+                <p className="font-medium text-ink">Color presets</p>
+                <div className="flex flex-wrap gap-x-5">
                     {COLOR_PRESETS.map((preset) => (
                         <button
                             key={preset.name}
@@ -320,17 +279,15 @@ function SharedDisplaySettings({
                                     backgroundColor: preset.backgroundColor,
                                 })
                             }
-                            title={preset.name}
-                            className={CHIP}
+                            className="flex min-h-11 cursor-pointer items-center gap-2 text-ink underline-offset-4 hover:underline aria-pressed:font-semibold aria-pressed:underline"
                         >
                             <span
-                                className="h-4 w-4 shrink-0 rounded-full border border-gray-300"
-                                style={{ backgroundColor: preset.backgroundColor }}
-                            />
-                            <span
-                                className="-ml-1 h-2.5 w-2.5 shrink-0 rounded-full border border-gray-300"
-                                style={{ backgroundColor: preset.textColor }}
-                            />
+                                aria-hidden="true"
+                                className="theme-fixed flex size-6 items-center justify-center border border-gray-400 text-sm font-semibold"
+                                style={{ backgroundColor: preset.backgroundColor, color: preset.textColor }}
+                            >
+                                A
+                            </span>
                             {preset.name}
                         </button>
                     ))}

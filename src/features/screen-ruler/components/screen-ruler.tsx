@@ -1,28 +1,20 @@
 'use client';
 
 import Image from 'next/image';
-import {
-    BoundingBox,
-    Camera,
-    CrosshairSimple,
-    DownloadSimple,
-    LineSegment,
-    MagnifyingGlassMinus,
-    MagnifyingGlassPlus,
-    Trash,
-    UploadSimple,
-} from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
+import { Choices } from '@/components/tools/spread';
 import { ZOOM_MIN, ZOOM_MAX, isCalibrationUnit, formatPixels, formatNumber } from '../lib/measurement';
 import { useScreenRuler } from '../hooks/use-screen-ruler';
 import { EmptyState } from './screen-ruler-empty';
-import { ToolButton } from './tool-button';
 import { RulerStrip } from './ruler-strip';
 import { MeasurementOverlay } from './measurement-overlay';
 import { MeasurementList } from './measurement-list';
+
+const MODES = [
+    { value: 'line', label: 'Line' },
+    { value: 'box', label: 'Box' },
+    { value: 'calibrate', label: 'Calibrate' },
+] as const;
 
 export function ScreenRuler() {
     const {
@@ -79,52 +71,31 @@ export function ScreenRuler() {
         <div className="space-y-4" onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}>
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
 
-            <div className="flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
-                <div className="flex flex-wrap gap-2">
-                    <ToolButton
-                        active={mode === 'line'}
-                        icon={LineSegment}
-                        label="Line"
-                        onClick={() => setMode('line')}
-                    />
-                    <ToolButton active={mode === 'box'} icon={BoundingBox} label="Box" onClick={() => setMode('box')} />
-                    <ToolButton
-                        active={mode === 'calibrate'}
-                        icon={CrosshairSimple}
-                        label="Calibrate"
-                        onClick={() => setMode('calibrate')}
-                    />
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={captureScreen}
-                        disabled={isCapturing}
-                        className="gap-2"
-                    >
-                        <Camera className="w-4 h-4" weight="bold" />
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+                <Choices legend="Measure with" name="ruler-mode" value={mode} options={MODES} onChange={setMode} />
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                    <button type="button" onClick={captureScreen} disabled={isCapturing} className="link-action">
                         Capture
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="gap-2"
-                    >
-                        <UploadSimple className="w-4 h-4" weight="bold" />
+                    </button>
+                    <button type="button" onClick={() => fileInputRef.current?.click()} className="link-action">
                         Replace
-                    </Button>
-                    <Button type="button" onClick={exportImage} disabled={measurements.length === 0} className="gap-2">
-                        <DownloadSimple className="w-4 h-4" weight="bold" />
+                    </button>
+                    <button type="button" onClick={resetWorkspace} className="link-action">
+                        Clear image
+                    </button>
+                    <button
+                        type="button"
+                        onClick={exportImage}
+                        disabled={measurements.length === 0}
+                        className="btn-primary"
+                    >
                         Export
-                    </Button>
+                    </button>
                 </div>
             </div>
 
-            <div className="grid lg:grid-cols-[1fr_320px] gap-4">
-                <div className="rounded-xl border border-gray-200 bg-gray-100 overflow-hidden lg:sticky lg:top-24 lg:self-start">
+            <div className="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-6">
+                <div className="border border-gray-300 bg-gray-100 overflow-hidden lg:sticky lg:top-24 lg:self-start">
                     <div className="overflow-auto max-h-[72vh] scrollbar-themed">
                         <div
                             className="grid"
@@ -183,142 +154,94 @@ export function ScreenRuler() {
                     </div>
                 </div>
 
-                <aside className="space-y-4">
-                    <div className="rounded-xl border border-gray-200 bg-surface p-4 space-y-4">
-                        <div className="flex items-center justify-between gap-3">
-                            <div>
-                                <h2 className="font-semibold text-ink">Workspace</h2>
-                                <p className="text-xs text-gray-600 mt-0.5 line-clamp-1">{imageInfo.name}</p>
-                            </div>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="icon"
-                                title="Clear image"
-                                aria-label="Clear image"
-                                onClick={resetWorkspace}
-                            >
-                                <Trash className="w-4 h-4" weight="bold" />
-                            </Button>
-                        </div>
+                <aside className="space-y-6">
+                    <section>
+                        <p className="break-all text-ink">{imageInfo.name}</p>
+                        <p className="text-gray-600">
+                            <span className="font-mono">
+                                {imageInfo.width} x {imageInfo.height}
+                            </span>{' '}
+                            pixels, pointer at{' '}
+                            <span className="font-mono">
+                                {cursorPoint ? `${Math.round(cursorPoint.x)}, ${Math.round(cursorPoint.y)}` : '0, 0'}
+                            </span>
+                        </p>
 
-                        <div className="grid grid-cols-2 gap-2 text-sm">
-                            <div className="rounded-lg bg-gray-50 p-3">
-                                <p className="text-xs text-gray-600">Image</p>
-                                <p className="font-mono text-ink mt-1">
-                                    {imageInfo.width} x {imageInfo.height}
-                                </p>
-                            </div>
-                            <div className="rounded-lg bg-gray-50 p-3">
-                                <p className="text-xs text-gray-600">Pointer</p>
-                                <p className="font-mono text-ink mt-1">
-                                    {cursorPoint
-                                        ? `${Math.round(cursorPoint.x)}, ${Math.round(cursorPoint.y)}`
-                                        : '0, 0'}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="space-y-3">
-                            <div className="flex items-center justify-between">
-                                <Label className="text-xs font-semibold text-gray-600">Zoom</Label>
-                                <span className="text-xs font-mono text-gray-600">{Math.round(zoom * 100)}%</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    title="Zoom out"
-                                    aria-label="Zoom out"
-                                    onClick={() =>
-                                        setZoom((value) => Math.max(ZOOM_MIN, Number((value - 0.1).toFixed(2))))
-                                    }
-                                    className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-50"
-                                >
-                                    <MagnifyingGlassMinus className="w-4 h-4" weight="bold" />
-                                </button>
-                                <Slider
-                                    value={[zoom]}
-                                    min={ZOOM_MIN}
-                                    max={ZOOM_MAX}
-                                    step={0.05}
-                                    onValueChange={(value) => setZoom(value[0])}
-                                />
-                                <button
-                                    type="button"
-                                    title="Zoom in"
-                                    aria-label="Zoom in"
-                                    onClick={() =>
-                                        setZoom((value) => Math.min(ZOOM_MAX, Number((value + 0.1).toFixed(2))))
-                                    }
-                                    className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-50"
-                                >
-                                    <MagnifyingGlassPlus className="w-4 h-4" weight="bold" />
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="rounded-xl border border-gray-200 bg-surface p-4 space-y-4">
+                        <p className="mt-3 text-ink">Zoom {Math.round(zoom * 100)}%</p>
                         <div className="flex items-center gap-2">
-                            <h2 className="font-semibold text-ink">Calibration</h2>
+                            <button
+                                type="button"
+                                aria-label="Zoom out"
+                                onClick={() => setZoom((value) => Math.max(ZOOM_MIN, Number((value - 0.1).toFixed(2))))}
+                                className="size-11 shrink-0 cursor-pointer text-2xl text-ink hover:bg-washi-deep"
+                            >
+                                −
+                            </button>
+                            <Slider
+                                aria-label="Zoom"
+                                value={[zoom]}
+                                min={ZOOM_MIN}
+                                max={ZOOM_MAX}
+                                step={0.05}
+                                onValueChange={(value) => setZoom(value[0])}
+                            />
+                            <button
+                                type="button"
+                                aria-label="Zoom in"
+                                onClick={() => setZoom((value) => Math.min(ZOOM_MAX, Number((value + 0.1).toFixed(2))))}
+                                className="size-11 shrink-0 cursor-pointer text-2xl text-ink hover:bg-washi-deep"
+                            >
+                                +
+                            </button>
                         </div>
+                    </section>
 
-                        <div className="grid grid-cols-[1fr_88px] gap-2">
-                            <div className="space-y-2">
-                                <Label htmlFor="known-distance" className="text-xs text-gray-600">
-                                    Known distance
-                                </Label>
-                                <Input
-                                    id="known-distance"
+                    <section aria-labelledby="calibration-heading" className="space-y-3">
+                        <h2 id="calibration-heading" className="text-lg font-semibold text-ink">
+                            Calibration
+                        </h2>
+                        <div className="grid grid-cols-[1fr_96px] gap-3">
+                            <label className="block text-ink">
+                                Known distance
+                                <input
                                     value={knownDistance}
                                     onChange={(event) => setKnownDistance(event.target.value)}
                                     inputMode="decimal"
                                     placeholder="10"
                                     aria-invalid={distance === null}
+                                    className="field mt-1 w-full"
                                 />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="unit" className="text-xs text-gray-600">
-                                    Unit
-                                </Label>
+                            </label>
+                            <label className="block text-ink">
+                                Unit
                                 <select
-                                    id="unit"
                                     value={unit}
                                     onChange={(event) => {
                                         if (isCalibrationUnit(event.target.value)) setUnit(event.target.value);
                                     }}
-                                    className="field w-full border-input bg-background text-sm"
+                                    className="field mt-1 w-full"
                                 >
                                     <option value="mm">mm</option>
                                     <option value="cm">cm</option>
                                     <option value="in">in</option>
                                 </select>
-                            </div>
+                            </label>
                         </div>
-
-                        <div className="rounded-lg bg-gray-50 p-3 text-sm text-gray-600">
-                            {calibrationReference ? (
-                                <div className="space-y-1">
-                                    <p>
-                                        Reference:{' '}
-                                        <span className="font-mono text-ink">
-                                            {formatPixels(calibrationReference.pixels)}
-                                        </span>
-                                    </p>
-                                    <p>
-                                        Scale:{' '}
-                                        <span className="font-mono text-ink">
-                                            {unitPerPixel
-                                                ? `${formatNumber(unitPerPixel)} ${unit}/px`
-                                                : 'Enter a distance above 0'}
-                                        </span>
-                                    </p>
-                                </div>
-                            ) : (
-                                <p>Choose Calibrate, then draw across a known length</p>
-                            )}
-                        </div>
-                    </div>
+                        {calibrationReference ? (
+                            <p className="text-gray-600">
+                                Reference{' '}
+                                <span className="font-mono text-ink">{formatPixels(calibrationReference.pixels)}</span>,
+                                scale{' '}
+                                <span className="font-mono text-ink">
+                                    {unitPerPixel
+                                        ? `${formatNumber(unitPerPixel)} ${unit}/px`
+                                        : 'Enter a distance above 0'}
+                                </span>
+                            </p>
+                        ) : (
+                            <p className="text-gray-600">Choose Calibrate, then draw across a known length</p>
+                        )}
+                    </section>
 
                     <MeasurementList
                         measurements={measurements}

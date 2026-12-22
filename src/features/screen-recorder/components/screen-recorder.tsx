@@ -1,54 +1,46 @@
 'use client';
 
-import { useState } from 'react';
-import {
-    Microphone,
-    SpeakerHigh,
-    SlidersHorizontal,
-    Record,
-    Pause,
-    Stop,
-    Play,
-    DownloadSimple,
-    ArrowCounterClockwise,
-    WarningCircle,
-    Clock,
-    FilmStrip,
-    CaretDown,
-    CaretUp,
-} from '@phosphor-icons/react';
-import { cn } from '@/lib/utils';
+import { useState, type ReactNode } from 'react';
+import { Record } from '@phosphor-icons/react';
+import { Choices, ErrorSlip } from '@/components/tools/spread';
+import { Switch } from '@/components/ui/switch';
 import { formatDuration, formatSize } from '@/features/sound-recorder/lib/format';
 import { useScreenRecorder, DEFAULT_SETTINGS, type RecordingSettings } from '../hooks/use-screen-recorder';
 
-// ─── Quality options ───
 const QUALITY_OPTIONS = [
-    { value: 'low', label: 'Low', desc: '1 Mbps' },
-    { value: 'medium', label: 'Medium', desc: '2.5 Mbps' },
-    { value: 'high', label: 'High', desc: '5 Mbps' },
+    { value: 'low', label: 'Low, 1 Mbps' },
+    { value: 'medium', label: 'Medium, 2.5 Mbps' },
+    { value: 'high', label: 'High, 5 Mbps' },
 ] as const;
 
-// ─── Format options ───
 const FORMAT_OPTIONS = [
     { value: 'webm', label: 'WebM' },
     { value: 'mp4', label: 'MP4' },
 ] as const;
 
-// ─── Status badge ───
-function StatusBadge({ status }: { status: 'recording' | 'paused' }) {
-    const config = {
-        recording: { label: 'Recording', color: 'bg-error-50 text-error-600' },
-        paused: { label: 'Paused', color: 'bg-accent-50 text-accent-700' },
-    };
-    const { label, color } = config[status];
+const AUDIO_OPTIONS = [
+    { key: 'includeAudio', label: 'Microphone' },
+    { key: 'includeSystemAudio', label: 'System audio' },
+] as const;
+
+/** The screen that is being recorded: a monitor with viewfinder corners. */
+function Monitor({ children }: { children: ReactNode }) {
     return (
-        <span
-            role="status"
-            className={cn('inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium', color)}
-        >
-            {status === 'recording' && <span className="w-1.5 h-1.5 bg-error-500 rounded-full" />}
-            {label}
-        </span>
+        <div className="mx-auto w-full max-w-3xl">
+            <div className="theme-fixed relative flex aspect-video flex-col items-center justify-center gap-2 rounded-2xl border-[10px] border-[#26313d] bg-[#0b131c] p-4 text-center text-white">
+                {[
+                    'top-3 left-3 border-t-4 border-l-4',
+                    'top-3 right-3 border-t-4 border-r-4',
+                    'bottom-3 left-3 border-b-4 border-l-4',
+                    'right-3 bottom-3 border-r-4 border-b-4',
+                ].map((corner) => (
+                    <span key={corner} aria-hidden="true" className={`absolute size-7 border-white/70 ${corner}`} />
+                ))}
+                {children}
+            </div>
+            <div aria-hidden="true" className="mx-auto h-5 w-24 bg-[#26313d]" />
+            <div aria-hidden="true" className="mx-auto h-2 w-48 rounded-full bg-[#26313d]" />
+        </div>
     );
 }
 
@@ -68,7 +60,6 @@ export function ScreenRecorder() {
     } = useScreenRecorder();
 
     const [settings, setSettings] = useState<RecordingSettings>(DEFAULT_SETTINGS);
-    const [showAdvanced, setShowAdvanced] = useState(false);
     const [downloaded, setDownloaded] = useState(false);
 
     const handleDownload = (): void => {
@@ -82,250 +73,109 @@ export function ScreenRecorder() {
         resetRecording();
     };
 
-    // ─── Idle / Settings View ───
     if (status === 'idle' || status === 'starting') {
         return (
-            <div className="mx-auto w-full max-w-3xl space-y-6">
-                {/* Start area */}
-                <div className="panel overflow-hidden">
-                    <div className="p-6 md:p-10 flex flex-col items-center text-center">
-                        {/* Audio toggles */}
-                        <div className="flex flex-col sm:flex-row gap-3 mb-6 w-full max-w-sm">
-                            <button
-                                type="button"
-                                aria-pressed={settings.includeAudio}
-                                onClick={() =>
-                                    setSettings((s) => ({
-                                        ...s,
-                                        includeAudio: !s.includeAudio,
-                                    }))
-                                }
-                                className={cn(
-                                    'flex-1 flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-colors',
-                                    settings.includeAudio
-                                        ? 'bg-solid text-white'
-                                        : 'bg-washi-deep text-ink hover:bg-primary-100',
-                                )}
-                            >
-                                <Microphone weight="bold" className="w-4 h-4" />
-                                Microphone
-                            </button>
-                            <button
-                                type="button"
-                                aria-pressed={settings.includeSystemAudio}
-                                onClick={() =>
-                                    setSettings((s) => ({
-                                        ...s,
-                                        includeSystemAudio: !s.includeSystemAudio,
-                                    }))
-                                }
-                                className={cn(
-                                    'flex-1 flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-colors',
-                                    settings.includeSystemAudio
-                                        ? 'bg-solid text-white'
-                                        : 'bg-washi-deep text-ink hover:bg-primary-100',
-                                )}
-                            >
-                                <SpeakerHigh weight="bold" className="w-4 h-4" />
-                                System audio
-                            </button>
+            <div className="space-y-6">
+                <Monitor>
+                    <button
+                        type="button"
+                        onClick={() => startRecording(settings)}
+                        disabled={status === 'starting'}
+                        className="inline-flex min-h-14 items-center gap-3 rounded-full bg-white px-7 text-lg font-semibold text-[#0a1a2a] disabled:opacity-70"
+                    >
+                        <Record aria-hidden="true" className="size-5 text-[#c42b1c]" weight="fill" />
+                        {status === 'starting' ? 'Waiting for permission' : 'Start recording'}
+                    </button>
+                    <p className="text-white/80">You choose the screen, window or tab next</p>
+                </Monitor>
+                {error && <ErrorSlip>{error}</ErrorSlip>}
+                <div className="flex flex-wrap justify-center gap-x-10 gap-y-3">
+                    <fieldset>
+                        <legend className="font-medium text-ink">Sound</legend>
+                        <div className="flex flex-wrap gap-x-6">
+                            {AUDIO_OPTIONS.map((option) => (
+                                <label
+                                    key={option.key}
+                                    className="flex min-h-11 cursor-pointer items-center gap-2 text-ink"
+                                >
+                                    <Switch
+                                        checked={settings[option.key]}
+                                        onCheckedChange={(checked) =>
+                                            setSettings((s) => ({ ...s, [option.key]: checked }))
+                                        }
+                                    />
+                                    {option.label}
+                                </label>
+                            ))}
                         </div>
-
-                        {/* Start button */}
-                        <button
-                            type="button"
-                            onClick={() => startRecording(settings)}
-                            disabled={status === 'starting'}
-                            className="btn-primary w-full max-w-sm"
-                        >
-                            <Record className="w-4 h-4 text-error-600" weight="fill" />
-                            {status === 'starting' ? 'Waiting for permission' : 'Start recording'}
-                        </button>
-
-                        {/* Advanced settings */}
-                        <button
-                            type="button"
-                            aria-expanded={showAdvanced}
-                            onClick={() => setShowAdvanced(!showAdvanced)}
-                            className="mt-3 inline-flex min-h-11 items-center gap-1 px-3 text-sm text-gray-600 hover:text-ink transition-colors"
-                        >
-                            <SlidersHorizontal weight="bold" className="w-3.5 h-3.5" />
-                            Advanced settings
-                            {showAdvanced ? (
-                                <CaretUp weight="bold" className="w-3.5 h-3.5" />
-                            ) : (
-                                <CaretDown weight="bold" className="w-3.5 h-3.5" />
-                            )}
-                        </button>
-                    </div>
-
-                    {/* Advanced settings panel */}
-                    {showAdvanced && (
-                        <div className="border-t border-gray-200 px-5 py-5 sm:px-8">
-                            <div className="max-w-sm mx-auto space-y-4">
-                                {/* Format */}
-                                <div>
-                                    <p className="text-xs font-medium text-gray-600 mb-2">Output format</p>
-                                    <div className="flex gap-2">
-                                        {FORMAT_OPTIONS.map((opt) => (
-                                            <button
-                                                key={opt.value}
-                                                type="button"
-                                                aria-pressed={settings.format === opt.value}
-                                                onClick={() =>
-                                                    setSettings((s) => ({
-                                                        ...s,
-                                                        format: opt.value,
-                                                    }))
-                                                }
-                                                className={cn(
-                                                    'flex-1 min-h-11 rounded-full px-3 text-sm font-medium transition-colors',
-                                                    settings.format === opt.value
-                                                        ? 'bg-solid text-white'
-                                                        : 'bg-washi-deep text-ink hover:bg-primary-100',
-                                                )}
-                                            >
-                                                {opt.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                                {/* Quality */}
-                                <div>
-                                    <p className="text-xs font-medium text-gray-600 mb-2">Video quality</p>
-                                    <div className="flex gap-2">
-                                        {QUALITY_OPTIONS.map((opt) => (
-                                            <button
-                                                key={opt.value}
-                                                type="button"
-                                                aria-pressed={settings.quality === opt.value}
-                                                onClick={() =>
-                                                    setSettings((s) => ({
-                                                        ...s,
-                                                        quality: opt.value,
-                                                    }))
-                                                }
-                                                className={cn(
-                                                    'flex-1 min-h-11 rounded-2xl px-3 py-1.5 text-center text-sm transition-colors',
-                                                    settings.quality === opt.value
-                                                        ? 'bg-solid text-white'
-                                                        : 'bg-washi-deep text-ink hover:bg-primary-100',
-                                                )}
-                                            >
-                                                <span className="block text-sm font-medium">{opt.label}</span>
-                                                <span className="block font-mono text-xs mt-0.5">{opt.desc}</span>
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
+                    </fieldset>
+                    <Choices
+                        legend="Output format"
+                        showLegend
+                        name="screen-format"
+                        value={settings.format}
+                        options={FORMAT_OPTIONS}
+                        onChange={(format) => setSettings((s) => ({ ...s, format }))}
+                    />
+                    <Choices
+                        legend="Video quality"
+                        showLegend
+                        name="screen-quality"
+                        value={settings.quality}
+                        options={QUALITY_OPTIONS}
+                        onChange={(quality) => setSettings((s) => ({ ...s, quality }))}
+                    />
                 </div>
-
-                {/* Error */}
-                {error && (
-                    <div role="alert" className="flex items-start gap-3 p-4 rounded-xl bg-error-50">
-                        <WarningCircle weight="bold" className="w-5 h-5 text-error-600 mt-0.5 shrink-0" />
-                        <p className="text-sm text-error-600">{error}</p>
-                    </div>
-                )}
             </div>
         );
     }
 
-    // ─── Recording / Paused View ───
     if (status === 'recording' || status === 'paused') {
         return (
-            <div className="mx-auto w-full max-w-3xl space-y-6">
-                <div className="panel overflow-hidden">
-                    <div className="p-6 md:p-10 flex flex-col items-center text-center">
-                        {/* Recording indicator */}
-                        <div className="mb-6">
-                            <div
-                                className={cn(
-                                    'w-20 h-20 rounded-full flex items-center justify-center',
-                                    status === 'recording'
-                                        ? 'bg-error-50 ring-4 ring-error-500/20'
-                                        : 'bg-amber-50 ring-4 ring-amber-100',
-                                )}
-                            >
-                                {status === 'recording' ? (
-                                    <div className="w-6 h-6 bg-error-500 rounded-full" />
-                                ) : (
-                                    <Pause weight="bold" className="w-7 h-7 text-amber-600" />
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Timer */}
-                        <div className="mb-2">
-                            <StatusBadge status={status} />
-                        </div>
-                        <p className="text-4xl font-mono font-semibold text-ink mb-8">{formatDuration(duration)}</p>
-
-                        {/* Controls */}
-                        <div className="flex flex-wrap items-center justify-center gap-3">
-                            {status === 'recording' ? (
-                                <button onClick={pauseRecording} className="btn-secondary text-sm">
-                                    <Pause weight="bold" className="w-4 h-4" />
-                                    Pause
-                                </button>
-                            ) : (
-                                <button onClick={resumeRecording} className="btn-secondary text-sm">
-                                    <Play weight="bold" className="w-4 h-4" />
-                                    Resume
-                                </button>
-                            )}
-                            <button onClick={stopRecording} className="btn-primary text-sm">
-                                <Stop className="w-4 h-4" weight="fill" />
-                                Stop recording
-                            </button>
-                        </div>
-                    </div>
+            <div className="space-y-6">
+                <Monitor>
+                    <p role="status" className="flex items-center gap-2 text-lg font-semibold">
+                        <span
+                            aria-hidden="true"
+                            className={`size-3 rounded-full ${status === 'recording' ? 'bg-[#ff5a47]' : 'bg-[#ffd257]'}`}
+                        />
+                        {status === 'recording' ? 'Recording' : 'Paused'}
+                    </p>
+                    <p className="font-mono text-5xl font-semibold tabular-nums sm:text-7xl">
+                        {formatDuration(duration)}
+                    </p>
+                </Monitor>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                    <button
+                        type="button"
+                        onClick={status === 'recording' ? pauseRecording : resumeRecording}
+                        className="btn-secondary"
+                    >
+                        {status === 'recording' ? 'Pause' : 'Resume'}
+                    </button>
+                    <button type="button" onClick={stopRecording} className="btn-primary">
+                        Stop recording
+                    </button>
                 </div>
             </div>
         );
     }
 
-    // ─── Result View ───
     if (status === 'stopped' && result) {
         return (
-            <div className="mx-auto w-full max-w-3xl space-y-6">
-                {error && (
-                    <p role="alert" className="text-sm text-error-600">
-                        {error}
-                    </p>
-                )}
-
-                {/* Video preview */}
-                <div className="panel overflow-hidden">
-                    <div className="theme-fixed bg-ink relative">
-                        <video src={result.url} controls className="w-full max-h-[480px] object-contain" />
-                    </div>
-
-                    {/* Info bar */}
-                    <div className="p-4 border-t border-gray-200 flex flex-wrap items-center gap-4 text-sm text-gray-600">
-                        <span className="inline-flex items-center gap-1.5">
-                            <FilmStrip weight="bold" className="w-4 h-4 text-gray-500" />
-                            {result.format.toUpperCase()}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                            <Clock weight="bold" className="w-4 h-4 text-gray-500" />
-                            {formatDuration(result.duration)}
-                        </span>
-                        <span className="font-mono text-gray-600">{formatSize(result.size)}</span>
-                    </div>
+            <div className="mx-auto max-w-3xl space-y-4">
+                {error && <ErrorSlip>{error}</ErrorSlip>}
+                <div className="theme-fixed rounded-2xl border-[10px] border-[#26313d] bg-[#0b131c]">
+                    <video src={result.url} controls className="max-h-[480px] w-full object-contain" />
                 </div>
-
-                {/* Action buttons */}
-                <div className="flex flex-col sm:flex-row gap-3">
-                    <button onClick={handleDownload} className="btn-primary flex-1 text-sm">
-                        <DownloadSimple weight="bold" className="w-4 h-4" />
+                <p className="text-center text-gray-600">
+                    {result.format.toUpperCase()} · {formatDuration(result.duration)} · {formatSize(result.size)}
+                </p>
+                <div className="flex flex-wrap justify-center gap-3">
+                    <button type="button" onClick={handleDownload} className="btn-primary">
                         Download recording
                     </button>
-                    <button onClick={handleReset} className="btn-secondary text-sm">
-                        <ArrowCounterClockwise weight="bold" className="w-4 h-4" />
+                    <button type="button" onClick={handleReset} className="btn-secondary">
                         New recording
                     </button>
                 </div>

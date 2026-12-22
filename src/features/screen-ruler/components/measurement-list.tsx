@@ -1,6 +1,3 @@
-import { Minus, Trash } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
-import { EmptyState as NoResults } from '@/components/shared';
 import { getMeasurementDetails } from '../lib/measurement';
 import type { CalibrationUnit, Measurement } from '../lib/measurement';
 
@@ -14,64 +11,50 @@ interface MeasurementListProps {
 
 export function MeasurementList({ measurements, unitPerPixel, unit, onRemove, onClear }: MeasurementListProps) {
     return (
-        <div className="rounded-xl border border-gray-200 bg-surface p-4 space-y-4">
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <h2 className="font-semibold text-ink">Measurements</h2>
-                </div>
-                <span className="text-xs font-mono text-gray-600">{measurements.length}</span>
+        <section aria-labelledby="measurements-heading">
+            <div className="flex min-h-11 items-center justify-between gap-4">
+                <h2 id="measurements-heading" className="text-lg font-semibold text-ink">
+                    Measurements ({measurements.length})
+                </h2>
+                <button type="button" onClick={onClear} disabled={measurements.length === 0} className="link-action">
+                    Clear
+                </button>
             </div>
 
             {measurements.length === 0 ? (
-                <NoResults className="min-h-16 py-4">No measurements yet</NoResults>
+                <p className="text-gray-600">No measurements yet. Drag across the picture to make one</p>
             ) : (
-                <div className="space-y-2 max-h-[280px] overflow-auto pr-1 scrollbar-themed">
+                <ul className="scrollbar-themed max-h-80 overflow-auto">
                     {measurements.map((measurement) => {
                         const details = getMeasurementDetails(measurement, unitPerPixel, unit);
                         return (
-                            <div
+                            <li
                                 key={measurement.id}
-                                className="rounded-lg border border-gray-200 p-3 flex items-start gap-3"
+                                className="flex items-start gap-3 border-b border-dashed border-gray-300 py-2"
                             >
                                 <span
-                                    className="mt-1 h-3 w-3 rounded-full shrink-0"
+                                    className="mt-1.5 size-3 shrink-0 rounded-full"
                                     style={{ backgroundColor: measurement.color }}
                                 />
                                 <div className="min-w-0 flex-1">
-                                    <div className="flex items-center gap-2">
-                                        <p className="text-sm font-semibold text-ink">M{measurement.id}</p>
-                                        <span className="text-xs text-gray-600">{measurement.shape}</span>
-                                    </div>
-                                    <p className="text-sm font-mono text-ink mt-1">{details.primary}</p>
-                                    <p className="text-xs text-gray-600 mt-0.5">{details.secondary}</p>
+                                    <p className="font-mono text-lg text-ink">{details.primary}</p>
+                                    <p className="text-[0.9375rem] text-gray-600">
+                                        M{measurement.id} {measurement.shape}, {details.secondary}
+                                    </p>
                                 </div>
                                 <button
                                     type="button"
-                                    title="Delete measurement"
                                     aria-label="Delete measurement"
                                     onClick={() => onRemove(measurement.id)}
-                                    className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:text-error-600 hover:bg-error-50 hover:border-error-500/20"
+                                    className="link-action min-w-11"
                                 >
-                                    <Trash className="w-4 h-4" weight="bold" />
+                                    Delete
                                 </button>
-                            </div>
+                            </li>
                         );
                     })}
-                </div>
+                </ul>
             )}
-
-            <div className="grid">
-                <Button
-                    type="button"
-                    variant="outline"
-                    onClick={onClear}
-                    disabled={measurements.length === 0}
-                    className="gap-2"
-                >
-                    <Minus className="w-4 h-4" weight="bold" />
-                    Clear
-                </Button>
-            </div>
-        </div>
+        </section>
     );
 }

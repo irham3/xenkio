@@ -56,13 +56,6 @@ export function useHtmlFormatter() {
         setOptions((prev) => ({ ...prev, [key]: value }));
     };
 
-    const reset = useCallback(() => {
-        setOptions(DEFAULT_OPTIONS);
-        setResult(null);
-        setStats(null);
-        setValidationError(null);
-    }, []);
-
     const loadSample = useCallback((sample: string) => {
         setOptions((prev) => ({ ...prev, html: sample }));
     }, []);
@@ -75,7 +68,6 @@ export function useHtmlFormatter() {
         updateOption,
         format,
         minify,
-        reset,
         loadSample,
     };
 }

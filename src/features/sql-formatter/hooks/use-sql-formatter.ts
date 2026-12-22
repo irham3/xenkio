@@ -61,19 +61,6 @@ export function useSqlFormatter() {
         }
     }, [options]);
 
-    const reset = useCallback(() => {
-        setOptions({
-            sql: '',
-            language: 'sql',
-            tabWidth: 2,
-            useTabs: false,
-            keywordCase: 'upper',
-            indentStyle: 'standard',
-        });
-        setResult(null);
-        setValidationError(null);
-    }, []);
-
     const loadSample = useCallback((sample: string) => {
         setOptions((prev) => ({ ...prev, sql: sample }));
     }, []);
@@ -95,7 +82,6 @@ export function useSqlFormatter() {
         validationError,
         updateOption,
         format,
-        reset,
         loadSample,
     };
 }

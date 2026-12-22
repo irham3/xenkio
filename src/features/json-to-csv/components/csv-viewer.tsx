@@ -6,13 +6,12 @@ interface CsvViewerProps {
     delimiter: string;
     className?: string;
     readOnly?: boolean;
-    placeholder?: string;
 }
 
 // Above this size the text is shown unstyled so large files do not freeze the page.
 const HIGHLIGHT_LIMIT = 50_000;
 
-export function CsvViewer({ value, delimiter, className, readOnly = true, placeholder }: CsvViewerProps) {
+export function CsvViewer({ value, delimiter, className, readOnly = true }: CsvViewerProps) {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const preRef = useRef<HTMLDivElement>(null);
 
@@ -67,8 +66,8 @@ export function CsvViewer({ value, delimiter, className, readOnly = true, placeh
                             key={j}
                             className={cn(
                                 part.type === 'header' && 'font-semibold text-ink',
-                                part.type === 'value' && 'text-gray-600',
-                                part.type === 'delimiter' && 'text-gray-300 bg-gray-50', // no padding: it must align with the textarea
+                                part.type === 'value' && 'text-ink',
+                                part.type === 'delimiter' && 'text-gray-600 bg-washi-deep', // no padding: it must align with the textarea
                             )}
                         >
                             {part.text}
@@ -99,26 +98,20 @@ export function CsvViewer({ value, delimiter, className, readOnly = true, placeh
             {/* Input Layer (Top) */}
             <textarea
                 ref={textareaRef}
+                aria-label="CSV output"
                 value={value}
                 onChange={() => {}}
                 onScroll={handleScroll}
                 readOnly={readOnly}
                 spellCheck={false}
-                placeholder={placeholder}
                 className={cn(
                     sharedStyles,
                     'z-10 bg-transparent caret-gray-900 resize-none tabular-nums selection:bg-primary-500/20',
                     highlighted ? 'text-transparent selection:text-transparent' : 'text-gray-600',
-                    'focus:ring-0 focus:outline-none focus:border-0',
+                    'focus:ring-0 focus:border-0',
                 )}
                 style={{ tabSize: 4 }}
             />
-
-            {placeholder && !value && (
-                <div className="absolute top-4 left-4 text-gray-400 font-mono text-sm pointer-events-none z-20">
-                    {placeholder}
-                </div>
-            )}
         </div>
     );
 }

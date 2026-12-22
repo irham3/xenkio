@@ -4,7 +4,7 @@ import { useSqlFormatter } from '@/features/sql-formatter/hooks/use-sql-formatte
 import { SqlFormatterTool } from '@/features/sql-formatter/components/sql-formatter-tool';
 
 export default function SqlFormatterClient() {
-    const { options, result, stats, isFormatting, validationError, updateOption, format, reset, loadSample } =
+    const { options, result, stats, isFormatting, validationError, updateOption, format, loadSample } =
         useSqlFormatter();
 
     return (
@@ -16,7 +16,6 @@ export default function SqlFormatterClient() {
             isFormatting={isFormatting}
             validationError={validationError}
             onFormat={format}
-            onReset={reset}
             onLoadSample={loadSample}
         />
     );

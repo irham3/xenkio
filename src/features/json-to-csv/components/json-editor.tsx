@@ -2,6 +2,7 @@ import React, { useRef, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 
 interface JsonEditorProps {
+    id?: string;
     value: string;
     onChange: (val: string) => void;
     errorPosition: number | null;
@@ -91,6 +92,7 @@ function tokenizeJson(input: string): JsonToken[] {
 const HIGHLIGHT_LIMIT = 50_000;
 
 export const JsonEditor: React.FC<JsonEditorProps> = ({
+    id,
     value,
     onChange,
     errorPosition,
@@ -123,16 +125,16 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
                     className = 'text-primary-600 font-semibold';
                     break;
                 case 'string':
-                    className = 'text-green-600';
+                    className = 'text-green-700';
                     break;
                 case 'keyword':
                     className = 'text-primary-600 font-semibold';
                     break;
                 case 'number':
-                    className = 'text-orange-600';
+                    className = 'text-orange-700';
                     break;
                 case 'punctuation':
-                    className = 'text-gray-500';
+                    className = 'text-gray-600';
                     break;
                 case 'error':
                     className = 'text-red-600 bg-red-50';
@@ -191,6 +193,7 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
 
             {/* Input Layer (Top) */}
             <textarea
+                id={id}
                 ref={textareaRef}
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
@@ -202,7 +205,7 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
                     sharedStyles,
                     'z-10 bg-transparent caret-gray-900 resize-none tabular-nums selection:bg-primary-500/20',
                     highlighted ? 'text-transparent selection:text-transparent' : 'text-ink',
-                    'focus:ring-0 focus:outline-none focus:border-0',
+                    'focus:ring-0 focus:border-0 placeholder:text-gray-600',
                 )}
                 style={{ tabSize: 4 }}
             />

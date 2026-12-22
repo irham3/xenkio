@@ -9,7 +9,7 @@ import type { BuiltinAI } from '../hooks/use-builtin-ai';
 export function BuiltinPanel({ builtin, disabled }: { builtin: BuiltinAI; disabled?: boolean }) {
     const { availability, percent, download } = builtin;
     return (
-        <div className="space-y-2 text-sm text-gray-600">
+        <div className="space-y-2 text-[0.9375rem] text-gray-600">
             {availability === 'available' && (
                 <p role="status" className="flex items-center gap-1.5 text-success-700">
                     <CheckCircle className="size-4" weight="bold" aria-hidden="true" />
@@ -28,9 +28,9 @@ export function BuiltinPanel({ builtin, disabled }: { builtin: BuiltinAI; disabl
                     </Button>
                 </>
             )}
-            <p className="text-xs">
+            <p>
                 Gemini Nano is Google’s model, covered by the{' '}
-                <a className="underline" href={BUILTIN_AI_POLICY}>
+                <a className="underline underline-offset-4" href={BUILTIN_AI_POLICY}>
                     Generative AI Prohibited Uses Policy
                 </a>
                 .

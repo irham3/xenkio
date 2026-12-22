@@ -27,23 +27,23 @@ export function FileUpload({ file, onChoose, ready, onTranscribe }: FileUploadPr
     });
 
     return (
-        <div className="space-y-3 border-t border-dashed border-gray-200 pt-5">
-            <h3 className="text-sm font-semibold text-ink">Already have a recording?</h3>
+        <div className="space-y-3 border-t border-dashed border-gray-300 pt-4">
+            <h3 className="text-lg font-semibold text-ink">Already have a recording?</h3>
             {file ? (
-                <p className="text-sm break-all text-gray-700">
+                <p className="break-all text-gray-700">
                     <span className="font-medium text-ink">{file.name}</span>,{' '}
                     <span className="font-mono">{formatDownloadSize(file.size)}</span>
                 </p>
             ) : (
-                <p className="text-sm text-gray-600">MP3, M4A, WAV, MP4, MOV, WebM and more. It stays on your device</p>
+                <p className="text-gray-600">MP3, M4A, WAV, MP4, MOV, WebM and more. It stays on your device</p>
             )}
             <AddFiles dropzone={dropzone} label={file ? 'Choose another file' : 'Choose audio or video'} />
             {file && (
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col items-start gap-2">
                     <Button size="lg" onClick={() => onTranscribe(file)} disabled={!ready}>
                         Transcribe this file
                     </Button>
-                    {!ready && <p className="text-sm text-gray-600">Download the models above first.</p>}
+                    {!ready && <p className="text-gray-600">Download the models above first.</p>}
                     <Button variant="outline" onClick={() => onChoose(null)}>
                         Remove file
                     </Button>

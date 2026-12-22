@@ -5,9 +5,10 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { AddFiles } from '@/components/tools/start-sheet';
 import { useDropzone } from '@/lib/file-drop';
-import { Microphone, Stop, CircleNotch } from '@phosphor-icons/react/dist/ssr';
+import { Microphone, Stop } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { cn } from '@/lib/utils';
 import type { TranscribeQueue, WhisperPhase } from '../hooks/use-whisper';
 
 interface WhisperPanelProps {
@@ -63,18 +64,32 @@ export function WhisperPanel({
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-col gap-2">
-                {phase === 'recording' ? (
-                    <Button onClick={onStopRecording} className="bg-danger hover:bg-danger/90">
-                        <Stop className="h-4 w-4 mr-2" weight="bold" />
-                        Stop and transcribe
-                    </Button>
-                ) : (
-                    <Button onClick={onStartRecording} disabled={busy || !modelSaved}>
-                        <Microphone className="h-4 w-4 mr-2" weight="bold" />
-                        Record from microphone
-                    </Button>
-                )}
+            <div className="flex flex-col items-start gap-3">
+                <div className="flex items-center gap-4">
+                    <button
+                        type="button"
+                        onClick={phase === 'recording' ? onStopRecording : onStartRecording}
+                        disabled={phase !== 'recording' && (busy || !modelSaved)}
+                        aria-label={phase === 'recording' ? 'Stop and transcribe' : 'Record from microphone'}
+                        className={cn(
+                            'flex size-20 shrink-0 cursor-pointer items-center justify-center rounded-full text-white disabled:cursor-not-allowed disabled:opacity-40',
+                            phase === 'recording' ? 'bg-danger' : 'bg-solid',
+                        )}
+                    >
+                        {phase === 'recording' ? (
+                            <Stop className="size-8" weight="fill" aria-hidden="true" />
+                        ) : (
+                            <Microphone className="size-8" weight="fill" aria-hidden="true" />
+                        )}
+                    </button>
+                    <p className="text-lg font-semibold text-ink">
+                        {phase === 'recording'
+                            ? 'Stop and transcribe'
+                            : modelSaved
+                              ? 'Record from microphone'
+                              : 'Download the model to start'}
+                    </p>
+                </div>
                 <AddFiles
                     dropzone={dropzone}
                     label="Transcribe audio or video files"
@@ -113,10 +128,7 @@ export function WhisperPanel({
 
             {phase !== 'idle' && (
                 <div role="status" className="space-y-2 text-sm text-gray-600">
-                    <p className="flex items-center gap-2">
-                        {phase !== 'recording' && <CircleNotch className="h-4 w-4 animate-spin" weight="bold" />}
-                        {PHASE_LABEL[phase]}
-                    </p>
+                    <p className="flex items-center gap-2">{PHASE_LABEL[phase]}</p>
                     {phase === 'loading-model' && <Progress value={progress} aria-label="Model loading progress" />}
                     {phase === 'transcribing' && (
                         <Progress value={transcribeProgress} aria-label="Transcription progress" />
@@ -126,16 +138,13 @@ export function WhisperPanel({
 
             {isPreloading && phase === 'idle' && (
                 <div role="status" className="space-y-2 text-sm text-gray-600">
-                    <p className="flex items-center gap-2">
-                        <CircleNotch className="h-4 w-4 animate-spin" weight="bold" />
-                        Starting the speech model…
-                    </p>
+                    <p className="flex items-center gap-2">Starting the speech model…</p>
                     <Progress value={progress} aria-label="Model loading progress" />
                 </div>
             )}
 
             {device && (
-                <p className="text-xs text-gray-600">
+                <p className="text-gray-600">
                     Running Whisper on {device === 'webgpu' ? 'GPU' : 'CPU'}. Model saved, works offline.
                 </p>
             )}

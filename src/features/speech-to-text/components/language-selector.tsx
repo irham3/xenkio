@@ -12,7 +12,7 @@ interface LanguageSelectorProps {
 export function LanguageSelector({ value, onChange, disabled }: LanguageSelectorProps) {
     return (
         <div className="w-full">
-            <label className="mb-1.5 block text-sm font-medium text-ink">Spoken language</label>
+            <label className="mb-1.5 block font-medium text-ink">Spoken language</label>
             <Select value={value} onValueChange={onChange} disabled={disabled}>
                 <SelectTrigger
                     className="h-11 rounded-xl border-gray-300 bg-surface text-ink"

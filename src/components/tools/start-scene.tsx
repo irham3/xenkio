@@ -75,7 +75,7 @@ export function SceneTag({ className, style, children }: PieceProps) {
         <span
             style={style}
             className={cn(
-                'theme-fixed absolute z-10 block bg-[#0a1a2a] px-4 py-2 text-[1.0625rem] font-semibold text-white shadow-[0_6px_14px_rgb(10_40_70/0.28)]',
+                'theme-fixed absolute z-10 block bg-[#0a1a2a] px-4 py-2 text-[1.0625rem] font-semibold text-white shadow-[0_6px_14px_rgb(10_40_70/0.28)] dark:bg-[#ffe08a] dark:text-[#0a1a2a]',
                 className,
             )}
         >

@@ -125,7 +125,7 @@ export function FontSubsetter() {
                 <StartSheet
                     dropzone={dropzone}
                     title="Drop a font here"
-                    hint={ready ? 'TTF, OTF or WOFF' : 'TTF, OTF or WOFF. Download the engine below first'}
+                    hint={ready ? 'TTF, OTF or WOFF' : 'TTF, OTF or WOFF. Download the engine above first'}
                     action="Choose a font"
                     inputId="font-file"
                     inputLabel="Choose a font file"

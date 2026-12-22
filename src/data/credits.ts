@@ -2,6 +2,7 @@
  * Everything Xenkio ships or downloads that someone else made. /credits and THIRD_PARTY_NOTICES.md show this
  * list; credits.test.ts keeps both complete. Licences were read on each source's own page or package.
  */
+import { enginePath } from '@/lib/engine-path';
 import { TRANSLATION_MODELS } from '@/features/translator/models';
 import { EMBEDDERS } from '@/features/chat-pdf/models';
 
@@ -458,7 +459,7 @@ const FONTS: Credit[] = [
     {
         name: 'Source Serif 4 (Adobe)',
         licence: 'OFL-1.1',
-        url: '/vendor/cv-fonts/LICENSE-source-serif-4.txt',
+        url: enginePath('/vendor/cv-fonts/LICENSE-source-serif-4.txt'),
     },
     { name: 'JetBrains Mono', licence: 'OFL-1.1', url: gh('JetBrains/JetBrainsMono') },
     {

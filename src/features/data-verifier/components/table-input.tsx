@@ -1,7 +1,4 @@
-'use client';
-
 import { FileImport, useFileImport } from './file-import';
-import { cn } from '@/lib/utils';
 
 // Paste box with file upload
 export function TableInput({
@@ -9,28 +6,24 @@ export function TableInput({
     onChange,
     placeholder,
     label,
-    className,
 }: {
     value: string;
     onChange: (value: string) => void;
     placeholder: string;
     label: string;
-    className: string;
 }) {
     const fileImport = useFileImport(onChange);
     return (
-        <div className="space-y-2">
-            <div className="flex justify-end">
-                <FileImport controller={fileImport} />
-            </div>
+        <div className="flex flex-1 flex-col gap-2">
             <textarea
                 aria-label={label}
-                className={cn('field p-4 font-mono text-sm', className)}
+                className="ruled"
                 placeholder={placeholder}
                 value={value}
                 spellCheck={false}
                 onChange={(e) => onChange(e.target.value)}
             />
+            <FileImport controller={fileImport} />
         </div>
     );
 }

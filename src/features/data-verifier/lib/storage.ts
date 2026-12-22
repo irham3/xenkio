@@ -22,16 +22,20 @@ function readStored<T>(key: string, isValid: (value: unknown) => value is T): T 
     }
 }
 
+function removeStored(key: string) {
+    try {
+        localStorage.removeItem(key);
+    } catch {
+        // storage is unavailable altogether
+    }
+}
+
 function writeStored(key: string, value: unknown): boolean {
     try {
         localStorage.setItem(key, JSON.stringify(value));
         return true;
     } catch {
-        try {
-            localStorage.removeItem(key); // never restore an outdated copy later
-        } catch {
-            // storage is unavailable altogether
-        }
+        removeStored(key); // never restore an outdated copy later
         return false;
     }
 }
@@ -62,6 +66,8 @@ export function usePersistentState<T>(
     useEffect(() => {
         if (!isLoaded) return;
         const save = () => {
+            // Nothing is kept while nothing was done, so an untouched tool does not look like saved work.
+            if (JSON.stringify(state) === JSON.stringify(initial)) return removeStored(key);
             if (writeStored(key, state) || hasWarned.current) return;
             hasWarned.current = true;
             toast.warning('This data cannot be saved in the browser. It will be lost if you close the tab.');
@@ -73,7 +79,7 @@ export function usePersistentState<T>(
             clearTimeout(timer);
             window.removeEventListener('pagehide', save);
         };
-    }, [key, state, isLoaded]);
+    }, [key, initial, state, isLoaded]);
 
     // In-app navigation unmounts without a pagehide event.
     useEffect(() => () => flush.current(), []);

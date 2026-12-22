@@ -1,15 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { DownloadSimple, Table, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, Table } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { DriveLinkImport } from '@/components/shared';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { downloadAll } from '@/lib/batch-download';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
 import { cn } from '@/lib/utils';
 import { createDatabase, type Database, type Entity, type Page } from '../lib/client';
 import { toCsv } from '../lib/csv';
+import { SqliteScene } from './sqlite-scene';
 
 const PAGE_SIZE = 100;
 /** The whole file is held in memory. */
@@ -96,7 +97,7 @@ export function SqliteViewer() {
             await downloadAll([{ name: 'query.csv', blob }], 'query.csv');
         });
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (files: File[]) => files[0] && open(files[0]),
         multiple: false,
         disabled: !ready,
@@ -108,24 +109,30 @@ export function SqliteViewer() {
             <div className="panel p-4 sm:p-5">
                 <DownloadRows ids={['sqlite']} />
             </div>
-            <div
-                {...getRootProps()}
-                className={cn(
-                    'dropzone cursor-pointer text-center',
-                    file ? 'p-6' : 'p-8 sm:p-16',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} id="sqlite-file" aria-label="Choose a SQLite database" />
-                {!file && <UploadSimple className="mx-auto mb-3 size-8 text-brand" weight="bold" />}
-                <p className="text-base font-semibold text-gray-700">
-                    {file ? `${file.name} · open another` : 'Drop a SQLite database or click to choose'}
-                </p>
-                <p className="text-sm text-gray-600">
-                    {ready ? '.db, .sqlite or .sqlite3. It is only read, never changed.' : 'Download the engine first.'}
-                </p>
-                <DriveLinkImport onFile={open} />
-            </div>
+            {file ? (
+                <div className="flex flex-wrap items-center gap-3">
+                    <p className="font-semibold break-all text-ink">{file.name}</p>
+                    <AddFiles
+                        dropzone={dropzone}
+                        label="Open another database"
+                        disabled={!ready}
+                        inputId="sqlite-file"
+                    />
+                </div>
+            ) : (
+                <StartSheet
+                    dropzone={dropzone}
+                    title={ready ? 'Drop a SQLite database here' : 'Download the engine first'}
+                    hint=".db, .sqlite or .sqlite3, up to 1 GB. It is only read, never changed"
+                    action="Choose a database"
+                    disabled={!ready}
+                    drive={ready ? {} : false}
+                    inputId="sqlite-file"
+                    inputLabel="Choose a SQLite database"
+                    onFiles={([source]) => source && open(source)}
+                    scene={<SqliteScene />}
+                />
+            )}
 
             {error && (
                 <p role="alert" className="panel p-4 text-sm font-medium text-error-600">

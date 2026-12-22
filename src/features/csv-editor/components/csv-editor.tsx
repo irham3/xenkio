@@ -69,7 +69,7 @@ export function CsvEditor() {
         void addFiles(held);
     }, [engineSaved, held, addFiles]);
 
-    const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    const dropzone = useDropzone({
         // Rejected files are passed on too, so the person is told why nothing opened.
         onDrop: (files, rejected) => addWhenReady([...files, ...rejected.map(({ file }) => file)]),
         noClick: true,
@@ -77,6 +77,9 @@ export function CsvEditor() {
         multiple: true,
         accept: { 'text/plain': ACCEPTED_EXTENSIONS, 'application/octet-stream': ['.parquet', '.xlsx'] },
     });
+
+    const { getRootProps, getInputProps, isDragActive, open } = dropzone;
+    const hasTables = studio.tables.length > 0;
 
     const setView = useCallback(
         (next: ViewState) => {
@@ -140,9 +143,14 @@ export function CsvEditor() {
         );
 
     return (
-        <div {...getRootProps({ className: 'relative space-y-6 outline-none' })}>
-            <input {...getInputProps()} aria-label="Choose data files" />
-            {isDragActive && (
+        // With no table the start sheet is the drop area; with tables the whole tool is.
+        <div
+            {...(hasTables
+                ? getRootProps({ className: 'relative space-y-6 outline-none' })
+                : { className: 'relative space-y-6' })}
+        >
+            {hasTables && <input {...getInputProps()} aria-label="Choose data files" />}
+            {isDragActive && hasTables && (
                 <div className="pointer-events-none absolute inset-0 z-40 grid place-items-center rounded-3xl border-2 border-dashed border-primary bg-primary-50/90">
                     <p className="panel flex items-center gap-3 px-6 py-4 text-lg font-semibold text-ink">
                         <UploadSimple className="size-6 text-brand" weight="bold" aria-hidden="true" />
@@ -161,7 +169,7 @@ export function CsvEditor() {
                 <>
                     <BusyLine busy={studio.busy} onCancel={studio.cancel} />
                     <AddData
-                        onChoose={open}
+                        dropzone={dropzone}
                         onFiles={addWhenReady}
                         engineSaved={engineSaved}
                         waiting={engineSaved ? [] : held}

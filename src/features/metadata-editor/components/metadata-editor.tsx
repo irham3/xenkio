@@ -1,9 +1,8 @@
 'use client';
 
-import { DriveLinkImport } from '@/components/shared';
 import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { CheckCircle, UploadSimple, WarningCircle } from '@phosphor-icons/react';
+import { CheckCircle, WarningCircle } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { BatchList } from '@/components/tools/batch-list';
@@ -13,8 +12,11 @@ import { downloadBlob, EncryptedFileError } from '@/features/merge-pdf/lib/pdf-u
 import type { DocumentMetadata, MetadataValues } from '../lib/fields';
 import { cleanFile, detectFormat, type CleanedFile } from '../lib/clean';
 import { stripJpeg } from '../lib/jpeg';
+import { MetadataScene } from './metadata-scene';
 import { SystemCommands } from './system-commands';
 import { useLeaveGuard } from '@/lib/leave-guard';
+import { StartSheet } from '@/components/tools/start-sheet';
+import { useDropzone } from '@/lib/file-drop';
 
 type Content =
     | { kind: 'reading' }
@@ -75,11 +77,9 @@ export function MetadataEditor() {
     const [loaded, setLoaded] = useState<{ file: File; content: Content } | null>(null);
     const [draft, setDraft] = useState<MetadataValues>({});
     const [filename, setFilename] = useState('');
-    const [isDragOver, setIsDragOver] = useState(false);
     const [saving, setSaving] = useState(false);
     useLeaveGuard(saving);
     const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
-    const inputRef = useRef<HTMLInputElement>(null);
     const latestFile = useRef<File | null>(null);
     // Several files at once: no fields to edit, so every file just gets its metadata removed
     const batch = useBatch<CleanedFile>(cleanFile, { concurrency: 2 });
@@ -137,6 +137,11 @@ export function MetadataEditor() {
         }
     };
 
+    const dropzone = useDropzone({ onDrop: takeFiles, multiple: true, noClick: true, noKeyboard: true });
+    const { getRootProps, getInputProps, open } = dropzone;
+    const start = !loaded && batch.items.length === 0;
+    const shell = 'grid grid-cols-1 items-start gap-6 lg:grid-cols-5';
+
     const content = loaded?.content;
     const initial = content?.kind === 'document' ? toDraft(content.meta) : {};
     const changedKeys = Object.keys(initial).filter((key) => draft[key] !== initial[key]);
@@ -153,41 +158,18 @@ export function MetadataEditor() {
         });
 
     return (
-        <div
-            className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5"
-            onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragOver(true);
-            }}
-            onDragLeave={(e) => {
-                if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)))
-                    setIsDragOver(false);
-            }}
-            onDrop={(e) => {
-                e.preventDefault();
-                setIsDragOver(false);
-                takeFiles(Array.from(e.dataTransfer.files));
-            }}
-        >
-            <input
-                ref={inputRef}
-                type="file"
-                className="hidden"
-                multiple
-                onChange={(e) => {
-                    takeFiles(Array.from(e.target.files ?? []));
-                    e.target.value = '';
-                }}
-            />
+        // Before any file the start sheet is the drop area; afterwards the whole tool is.
+        <div {...(start ? { className: shell } : getRootProps({ className: shell }))}>
+            {!start && <input {...getInputProps()} />}
 
-            <div className={cn('min-w-0 space-y-4', batch.items.length === 0 ? 'lg:col-span-3' : 'lg:col-span-5')}>
+            <div className={cn('min-w-0 space-y-4', loaded ? 'lg:col-span-3' : 'lg:col-span-5')}>
                 {batch.items.length > 0 ? (
                     <div className="space-y-4">
                         <div className="panel flex flex-wrap items-center justify-between gap-3 p-4">
                             <p className="text-sm text-gray-600">
                                 Removing all metadata from each file. Your originals are not changed.
                             </p>
-                            <Button variant="outline" onClick={() => inputRef.current?.click()}>
+                            <Button variant="outline" onClick={open}>
                                 Add more files
                             </Button>
                         </div>
@@ -232,28 +214,15 @@ export function MetadataEditor() {
                         />
                     </div>
                 ) : !loaded ? (
-                    <>
-                        <button
-                            type="button"
-                            onClick={() => inputRef.current?.click()}
-                            className={cn(
-                                'dropzone flex w-full cursor-pointer flex-col items-center gap-4 p-8 text-center sm:p-16',
-                                isDragOver && 'border-primary bg-primary-50',
-                            )}
-                        >
-                            <UploadSimple weight="bold" className="h-8 w-8 text-brand" aria-hidden />
-                            <span className="space-y-1.5">
-                                <span className="block text-xl font-semibold text-ink">
-                                    {isDragOver ? 'Drop files here' : 'Click to choose or drag and drop'}
-                                </span>
-                                <span className="block text-sm text-gray-600">
-                                    Edit PDF, DOCX, XLSX and PPTX. Clean JPEG. Choose several files to remove all their
-                                    metadata at once.
-                                </span>
-                            </span>
-                        </button>
-                        <DriveLinkImport onFile={(file) => takeFiles([file])} />
-                    </>
+                    <StartSheet
+                        dropzone={dropzone}
+                        title="Drop a file here"
+                        hint="Edit PDF, DOCX, XLSX and PPTX, or clean a JPEG. Several files are cleared at once"
+                        action="Choose files"
+                        onFiles={takeFiles}
+                        sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                        scene={<MetadataScene />}
+                    />
                 ) : (
                     <>
                         <div className="panel flex flex-wrap items-center justify-between gap-3 p-4">
@@ -261,7 +230,7 @@ export function MetadataEditor() {
                                 {loaded.file.name}
                             </p>
                             <div className="flex gap-2">
-                                <Button variant="outline" onClick={() => inputRef.current?.click()} disabled={saving}>
+                                <Button variant="outline" onClick={open} disabled={saving}>
                                     Choose another
                                 </Button>
                                 <Button variant="outline" onClick={clear} disabled={saving}>
@@ -418,7 +387,7 @@ export function MetadataEditor() {
             </div>
 
             {batch.items.length === 0 && (
-                <div className="min-w-0 lg:col-span-2">
+                <div className={cn('min-w-0', loaded ? 'lg:col-span-2' : 'lg:col-span-5')}>
                     <SystemCommands filename={filename} onFilenameChange={setFilename} />
                 </div>
             )}

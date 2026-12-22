@@ -14,21 +14,8 @@ export function PiiScrubber() {
     const model = NAME_MODELS.find((entry) => entry.id === modelId) ?? null;
     const look = useMemo(() => ({ model, terms: parseTerms(words) }), [model, words]);
 
-    return (
-        <div className="w-full space-y-4">
-            <div role="group" aria-label="What to scrub" className="flex gap-2">
-                {(['file', 'text'] as const).map((entry) => (
-                    <button
-                        key={entry}
-                        type="button"
-                        aria-pressed={source === entry}
-                        onClick={() => setSource(entry)}
-                        className={source === entry ? 'btn-primary' : 'btn-secondary'}
-                    >
-                        {entry === 'file' ? 'PDF or picture' : 'Text'}
-                    </button>
-                ))}
-            </div>
+    const options = (
+        <>
             <label className="block text-sm text-gray-600">
                 Names{' '}
                 <select
@@ -57,7 +44,32 @@ export function PiiScrubber() {
                 Also hide these words, such as names that were missed (separate with commas)
                 <input value={words} onChange={(event) => setWords(event.target.value)} className="field mt-1 w-full" />
             </label>
-            {source === 'file' ? <FileScrubber look={look} /> : <TextScrubber look={look} />}
+        </>
+    );
+
+    return (
+        <div className="w-full space-y-4">
+            <div role="group" aria-label="What to scrub" className="flex gap-2">
+                {(['file', 'text'] as const).map((entry) => (
+                    <button
+                        key={entry}
+                        type="button"
+                        aria-pressed={source === entry}
+                        onClick={() => setSource(entry)}
+                        className={source === entry ? 'btn-primary' : 'btn-secondary'}
+                    >
+                        {entry === 'file' ? 'PDF or picture' : 'Text'}
+                    </button>
+                ))}
+            </div>
+            {source === 'file' ? (
+                <FileScrubber look={look} options={options} />
+            ) : (
+                <>
+                    {options}
+                    <TextScrubber look={look} />
+                </>
+            )}
         </div>
     );
 }

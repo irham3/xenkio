@@ -1,15 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { DownloadSimple, FileArchive, LockSimple } from '@phosphor-icons/react/dist/ssr';
+import { DownloadSimple, LockSimple } from '@phosphor-icons/react/dist/ssr';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { DriveLinkImport } from '@/components/shared';
+import { StartSheet } from '@/components/tools/start-sheet';
 import { displayName, downloadNames, formatSize } from '@/features/zip-extractor/lib/zip-utils';
 import { save } from '@/lib/batch-download';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useDropzone } from '@/lib/file-drop';
-import { cn } from '@/lib/utils';
 import { createArchive, type Archive, type ArchiveFile, type Listing } from '../lib/client';
+import { ArchiveScene } from './archive-scene';
 
 /** The archive is held in memory while it is open. */
 const MAX_ARCHIVE_BYTES = 1024 ** 3;
@@ -90,7 +90,7 @@ export function ArchiveExtractor() {
         );
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: ([file]) => file && open(file),
         multiple: false,
         disabled: !ready,
@@ -113,24 +113,17 @@ export function ArchiveExtractor() {
             )}
 
             {!name ? (
-                <>
-                    <div
-                        {...getRootProps({ role: 'button', 'aria-label': 'Choose or drop an archive' })}
-                        className={cn(
-                            'dropzone cursor-pointer px-6 py-12 text-center',
-                            isDragActive && 'border-primary bg-primary-50',
-                            !ready && 'cursor-not-allowed opacity-60',
-                        )}
-                    >
-                        <input {...getInputProps()} />
-                        <FileArchive className="mx-auto size-10 text-brand" weight="bold" />
-                        <h2 className="mt-4 text-lg font-semibold text-ink">
-                            {ready ? 'Drop an archive or click to browse' : 'Download the reader above first'}
-                        </h2>
-                        <p className="mt-2 text-sm text-gray-600">RAR, 7z, ZIP, TAR, tar.gz, tar.xz, tar.zst, ISO</p>
-                    </div>
-                    {ready && <DriveLinkImport onFile={open} />}
-                </>
+                <StartSheet
+                    dropzone={dropzone}
+                    title={ready ? 'Drop an archive here' : 'Download the reader first'}
+                    hint="RAR, 7z, ZIP, TAR, tar.gz, tar.xz, tar.zst or ISO, up to 1 GB"
+                    action="Choose an archive"
+                    disabled={!ready}
+                    drive={ready ? {} : false}
+                    onFiles={([file]) => file && open(file)}
+                    sample={ready ? { label: 'Try a sample ZIP', files: ['archive'] } : undefined}
+                    scene={<ArchiveScene />}
+                />
             ) : (
                 <div className="space-y-4 rounded-2xl border border-gray-200 bg-surface p-4 sm:p-6">
                     <div className="flex flex-wrap items-center justify-between gap-3">

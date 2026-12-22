@@ -2,18 +2,22 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { FolderPlus, Plus, UploadSimple, X } from '@phosphor-icons/react/dist/ssr';
+import { FolderPlus, Plus, X } from '@phosphor-icons/react/dist/ssr';
 import { Choice, DriveLinkImport } from '@/components/shared';
+import { StartSheet } from '@/components/tools/start-sheet';
 import { StepHeading } from '@/components/tools/step-heading';
 import { FilePreview } from '@/components/tools/file-preview';
 import { Button } from '@/components/ui/button';
 import { useWindowDrop } from '@/hooks/use-window-drop';
+import { useDropzone } from '@/lib/file-drop';
+import { cn } from '@/lib/utils';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { useCryptoJob, type Plan, type PlannedOutput } from '../hooks/use-crypto-job';
 import { fromDrop, fromInput, type Picked } from '../lib/collect';
 import { lockKindOf, NOT_AGE_MESSAGE, parseIdentities, unarmor, type LockKind } from '../lib/age';
 import { decryptedName, encryptedName, uniqueNames } from '../lib/names';
+import { EncryptorScene } from './encryptor-scene';
 import { EMPTY_LOCK, LockSettings, readLock, type LockForm } from './lock-settings';
 import { RunPanel } from './run-panel';
 import { EMPTY_UNLOCK, readKey, UnlockSettings, type UnlockForm } from './unlock-settings';
@@ -157,6 +161,10 @@ export default function FileEncryptorTool() {
         event.target.value = '';
     };
 
+    // The start sheet's file dialog. Drops are taken anywhere in the window instead, folders included.
+    const addFiles = (files: File[]) => void add(fromInput(files));
+    const dropzone = useDropzone({ onDrop: addFiles, noDrag: true, noClick: true, noKeyboard: true });
+
     useLeaveGuard(running, reset);
     useLeaveGuard(Boolean(lockForm.pair && !lockForm.pair.saved), undefined, UNSAVED_KEY);
 
@@ -184,7 +192,7 @@ export default function FileEncryptorTool() {
     };
 
     return (
-        <div className="relative mx-auto w-full max-w-3xl space-y-6">
+        <div className={cn('relative w-full space-y-6', items.length > 0 && 'mx-auto max-w-3xl')}>
             <input ref={picker} type="file" multiple className="hidden" onChange={pick} />
             <input ref={folderPicker} type="file" {...{ webkitdirectory: '' }} className="hidden" onChange={pick} />
             {dragging && (
@@ -212,27 +220,29 @@ export default function FileEncryptorTool() {
             </fieldset>
 
             <section aria-labelledby="encryptor-step-files" className="space-y-4">
-                <StepHeading step={1}>
+                <StepHeading step={1} className={items.length === 0 ? 'sr-only' : undefined}>
                     <span id="encryptor-step-files">{mode === 'encrypt' ? 'Choose files' : 'Choose .age files'}</span>
                 </StepHeading>
                 {items.length === 0 ? (
-                    <button
-                        type="button"
-                        onClick={open}
-                        className="dropzone flex w-full cursor-pointer flex-col items-center justify-center gap-4 px-6 py-12 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    <StartSheet
+                        dropzone={dropzone}
+                        title={mode === 'encrypt' ? 'Drop files here' : 'Drop .age files here'}
+                        hint={
+                            mode === 'encrypt'
+                                ? 'Any file or folder, locked with a password or a key'
+                                : 'Open them with the password or the key they were locked with'
+                        }
+                        action="Choose files"
+                        onFiles={addFiles}
+                        sample={
+                            mode === 'encrypt' ? { label: 'Try a sample contract', files: ['contract'] } : undefined
+                        }
+                        scene={<EncryptorScene />}
                     >
-                        <UploadSimple className="size-10 text-brand" weight="bold" aria-hidden />
-                        <span className="space-y-2">
-                            <span className="block text-lg font-semibold text-ink">
-                                {mode === 'encrypt' ? 'Select any files' : 'Select encrypted files'}
-                            </span>
-                            <span className="block text-gray-600">or drop them anywhere on this page</span>
-                        </span>
-                        <span className="btn-primary">
-                            <Plus className="size-4" weight="bold" aria-hidden />
-                            Select files
-                        </span>
-                    </button>
+                        <button type="button" onClick={openFolder} className="link-action">
+                            Choose a folder
+                        </button>
+                    </StartSheet>
                 ) : (
                     <motion.div
                         initial={reduceMotion ? false : { opacity: 0, y: 8 }}
@@ -289,12 +299,6 @@ export default function FileEncryptorTool() {
                         </div>
                     </motion.div>
                 )}
-                {items.length === 0 && (
-                    <Button type="button" variant="outline" onClick={openFolder}>
-                        <FolderPlus className="mr-2 size-4" weight="bold" aria-hidden />
-                        Choose a folder
-                    </Button>
-                )}
                 {rejected.length > 0 && (
                     <ul role="alert" className="space-y-1 text-sm text-error-600">
                         {rejected.slice(0, 5).map((message, i) => (
@@ -305,7 +309,7 @@ export default function FileEncryptorTool() {
                         {rejected.length > 5 && <li>And {rejected.length - 5} more files were skipped.</li>}
                     </ul>
                 )}
-                <DriveLinkImport onFile={(file) => void add(fromInput([file]))} disabled={running} />
+                {items.length > 0 && <DriveLinkImport onFile={(file) => addFiles([file])} disabled={running} />}
             </section>
 
             {items.length > 0 && (

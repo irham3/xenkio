@@ -3,10 +3,10 @@
 import { DriveLinkImport } from '@/components/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import { UploadSimple, Copy, Check, ShieldCheck, ShieldWarning, ArrowCounterClockwise } from '@phosphor-icons/react';
+import { Copy, Check, ShieldCheck, ShieldWarning } from '@phosphor-icons/react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/shared';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { ChecksumScene } from './checksum-scene';
 import { BatchList } from '@/components/tools/batch-list';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -112,12 +112,27 @@ function ChecksumRows({ checksums, expectedHash }: ChecksumRowsProps) {
 }
 
 export function ChecksumChecker() {
-    const { items, add, remove, retry, cancelOne, cancelAll, clear, isBusy, expectedHash, setExpectedHash, reset } =
+    const { items, add, remove, retry, cancelOne, cancelAll, clear, isBusy, expectedHash, setExpectedHash } =
         useChecksum();
     useLeaveGuard(isBusy, cancelAll);
 
     const onDrop = useCallback((accepted: File[]) => add(accepted), [add]);
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, multiple: true });
+    const dropzone = useDropzone({ onDrop, multiple: true });
+
+    if (items.length === 0) {
+        return (
+            <StartSheet
+                dropzone={dropzone}
+                title="Drop any file here"
+                hint="Get MD5, SHA and CRC32 values, and check them against the published one"
+                action="Choose files"
+                inputLabel="Choose files to hash"
+                onFiles={add}
+                sample={{ label: 'Try a sample ZIP', files: ['archive'] }}
+                scene={<ChecksumScene />}
+            />
+        );
+    }
 
     return (
         <div className="panel overflow-hidden">
@@ -126,23 +141,7 @@ export function ChecksumChecker() {
                     <div className="space-y-5">
                         <div className="space-y-2">
                             <h2 className="text-sm font-semibold text-ink">Files</h2>
-                            <div
-                                {...getRootProps({ 'aria-label': 'Choose files to hash' })}
-                                className={cn(
-                                    'dropzone flex flex-col items-center justify-center gap-2 p-6 cursor-pointer text-center',
-                                    isDragActive && 'border-primary bg-primary-100',
-                                )}
-                            >
-                                <input {...getInputProps()} />
-                                <UploadSimple weight="bold" className="h-8 w-8 text-brand" aria-hidden />
-                                <p className="text-sm font-medium text-gray-700">
-                                    {isDragActive
-                                        ? 'Drop files here'
-                                        : items.length > 0
-                                          ? 'Drop more files'
-                                          : 'Drop any files here'}
-                                </p>
-                            </div>
+                            <AddFiles dropzone={dropzone} label="Add more files" />
                             <DriveLinkImport onFile={(file) => add([file])} />
                         </div>
 
@@ -163,36 +162,21 @@ export function ChecksumChecker() {
                                 The algorithm is detected from the length. Every file is checked against what you paste
                             </p>
                         </div>
-
-                        {(items.length > 0 || expectedHash) && (
-                            <Button
-                                onClick={reset}
-                                variant="outline"
-                                className="w-full border-gray-200 hover:bg-gray-100 text-gray-600"
-                            >
-                                <ArrowCounterClockwise weight="bold" className="w-4 h-4 mr-2" aria-hidden />
-                                Reset
-                            </Button>
-                        )}
                     </div>
                 </div>
 
                 <div className="lg:col-span-3 p-5 lg:p-6 bg-gray-50/50 flex flex-col min-h-[360px]">
                     <h2 className="mb-3 text-sm font-semibold text-ink">Computed checksums</h2>
-                    {items.length === 0 ? (
-                        <EmptyState>Choose files to compute their checksums</EmptyState>
-                    ) : (
-                        <BatchList
-                            items={items}
-                            renderDone={(item) =>
-                                item.result && <ChecksumRows checksums={item.result} expectedHash={expectedHash} />
-                            }
-                            onRemove={remove}
-                            onRetry={retry}
-                            onCancel={cancelOne}
-                            onClear={clear}
-                        />
-                    )}
+                    <BatchList
+                        items={items}
+                        renderDone={(item) =>
+                            item.result && <ChecksumRows checksums={item.result} expectedHash={expectedHash} />
+                        }
+                        onRemove={remove}
+                        onRetry={retry}
+                        onCancel={cancelOne}
+                        onClear={clear}
+                    />
                 </div>
             </div>
         </div>

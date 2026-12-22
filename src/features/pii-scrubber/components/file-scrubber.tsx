@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { DownloadSimple, FileArrowUp } from '@phosphor-icons/react/dist/ssr';
-import { DriveLinkImport } from '@/components/shared';
+import { useEffect, useState, type ReactNode } from 'react';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { DownloadRows } from '@/components/tools/download-rows';
 import { OCR_LANGUAGES } from '@/features/pdf-to-word/utils/ocr-languages';
 import { locate } from '@/features/redact-pdf/lib/text-index';
@@ -10,13 +10,13 @@ import { coverage } from '@/features/redact-pdf/lib/geometry';
 import { save } from '@/lib/batch-download';
 import { ocrDownloadId } from '@/lib/downloads/catalog';
 import { useDropzone } from '@/lib/file-drop';
-import { cn } from '@/lib/utils';
 import { exportRedacted } from '../lib/burn';
 import { spansByLine } from '../lib/detect';
 import { findInTexts, type Look } from '../lib/find';
 import { openFile, type Opened } from '../lib/sheets';
 import { FindingList } from './finding-list';
 import { PagePreview } from './page-preview';
+import { PiiScene } from './pii-scene';
 import type { Finding } from './types';
 import { useJob } from './use-job';
 
@@ -61,7 +61,7 @@ async function findInSheets(opened: Opened, look: Look, signal: AbortSignal): Pr
     });
 }
 
-export function FileScrubber({ look }: { look: Look }) {
+export function FileScrubber({ look, options }: { look: Look; options: ReactNode }) {
     const [file, setFile] = useState<File | null>(null);
     const [languages, setLanguages] = useState<string>(OCR_LANGUAGES[0].value);
     const [ocrEveryPage, setOcrEveryPage] = useState(false);
@@ -125,7 +125,7 @@ export function FileScrubber({ look }: { look: Look }) {
             all.map((finding) => (ids.includes(finding.id) ? { ...finding, on: on ?? !finding.on } : finding)),
         );
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: ([next]) => next && choose(next),
         accept: { 'application/pdf': ['.pdf'], 'image/*': ['.png', '.jpg', '.jpeg', '.webp', '.bmp'] },
         multiple: false,
@@ -133,21 +133,24 @@ export function FileScrubber({ look }: { look: Look }) {
 
     return (
         <div className="space-y-4">
-            <div
-                {...getRootProps({ role: 'button', 'aria-label': 'Choose or drop a PDF or picture' })}
-                className={cn(
-                    'dropzone cursor-pointer px-6 text-center',
-                    file ? 'py-4' : 'py-12',
-                    isDragActive && 'border-primary bg-primary-50',
-                )}
-            >
-                <input {...getInputProps()} />
-                {!file && <FileArrowUp className="mx-auto mb-4 size-10 text-brand" weight="bold" />}
-                <p className="font-semibold break-words text-ink">
-                    {file ? `${file.name} · choose another` : 'Drop a PDF or picture, or click to choose'}
-                </p>
-            </div>
-            {!file && <DriveLinkImport onFile={choose} disabled={busy} />}
+            {file ? (
+                <div className="flex flex-wrap items-center gap-3">
+                    <p className="font-semibold break-all text-ink">{file.name}</p>
+                    <AddFiles dropzone={dropzone} label="Choose another file" />
+                </div>
+            ) : (
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a PDF or picture here"
+                    hint="Finds emails, phone and card numbers, then paints over them"
+                    action="Choose a file"
+                    onFiles={([next]) => next && choose(next)}
+                    sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                    scene={<PiiScene />}
+                />
+            )}
+
+            {options}
 
             <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
                 <label>
@@ -167,7 +170,7 @@ export function FileScrubber({ look }: { look: Look }) {
                         ))}
                     </select>
                 </label>
-                <label className="flex items-center gap-2">
+                <label className="flex min-h-11 items-center gap-2">
                     <input
                         type="checkbox"
                         checked={ocrEveryPage}
@@ -181,16 +184,18 @@ export function FileScrubber({ look }: { look: Look }) {
             </div>
             <DownloadRows ids={[ocrDownloadId(languages)]} compact />
 
-            <div className="flex flex-wrap gap-3">
-                <button type="button" onClick={find} disabled={!file || busy} className="btn-primary">
-                    Find personal data
-                </button>
-                {busy && (
-                    <button type="button" onClick={cancel} className="btn-secondary">
-                        Stop
+            {file && (
+                <div className="flex flex-wrap gap-3">
+                    <button type="button" onClick={find} disabled={busy} className="btn-primary">
+                        Find personal data
                     </button>
-                )}
-            </div>
+                    {busy && (
+                        <button type="button" onClick={cancel} className="btn-secondary">
+                            Stop
+                        </button>
+                    )}
+                </div>
+            )}
             {busy && (
                 <p role="status" className="text-sm text-gray-600">
                     {status}

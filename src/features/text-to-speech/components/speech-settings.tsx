@@ -26,8 +26,8 @@ export function SpeechSettings({ rate, pitch, onRateChange, onPitchChange, disab
         <div className="space-y-5">
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                    <label className="text-sm font-medium text-ink">Speed</label>
-                    <span className="font-mono text-sm text-gray-600">{rate.toFixed(1)}x</span>
+                    <label className="font-medium text-ink">Speed</label>
+                    <span className="font-mono text-gray-600">{rate.toFixed(1)}x</span>
                 </div>
                 <Slider
                     aria-label="Speed"
@@ -38,13 +38,9 @@ export function SpeechSettings({ rate, pitch, onRateChange, onPitchChange, disab
                     step={RATE_STEP}
                     disabled={disabled}
                 />
-                <div className="flex items-center justify-between text-xs text-gray-600">
+                <div className="flex items-center justify-between text-[0.9375rem] text-gray-600">
                     <span>Slow</span>
-                    <button
-                        type="button"
-                        className="min-h-11 rounded-full px-3 font-medium text-brand hover:bg-washi-deep"
-                        onClick={() => onRateChange(DEFAULT_RATE)}
-                    >
+                    <button type="button" className="link-action" onClick={() => onRateChange(DEFAULT_RATE)}>
                         Reset
                     </button>
                     <span>Fast</span>
@@ -54,8 +50,8 @@ export function SpeechSettings({ rate, pitch, onRateChange, onPitchChange, disab
             {onPitchChange && (
                 <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                        <label className="text-sm font-medium text-ink">Pitch</label>
-                        <span className="font-mono text-sm text-gray-600">{pitch.toFixed(1)}</span>
+                        <label className="font-medium text-ink">Pitch</label>
+                        <span className="font-mono text-gray-600">{pitch.toFixed(1)}</span>
                     </div>
                     <Slider
                         aria-label="Pitch"
@@ -66,13 +62,9 @@ export function SpeechSettings({ rate, pitch, onRateChange, onPitchChange, disab
                         step={PITCH_STEP}
                         disabled={disabled}
                     />
-                    <div className="flex items-center justify-between text-xs text-gray-600">
+                    <div className="flex items-center justify-between text-[0.9375rem] text-gray-600">
                         <span>Low</span>
-                        <button
-                            type="button"
-                            className="min-h-11 rounded-full px-3 font-medium text-brand hover:bg-washi-deep"
-                            onClick={() => onPitchChange(DEFAULT_PITCH)}
-                        >
+                        <button type="button" className="link-action" onClick={() => onPitchChange(DEFAULT_PITCH)}>
                             Reset
                         </button>
                         <span>High</span>

@@ -44,23 +44,27 @@ export function EngineSelector({ value, onChange, disabled }: EngineSelectorProp
     ];
 
     return (
-        <fieldset className="space-y-2" disabled={disabled}>
-            <legend className="mb-1.5 text-sm font-medium text-ink">Voice engine</legend>
+        <fieldset disabled={disabled}>
+            <legend className="mb-1 font-medium text-ink">Voice engine</legend>
             {engines.map((engine) => (
                 <label
                     key={engine.id}
-                    className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-gray-300 bg-surface p-3 text-sm has-[:checked]:border-ink has-[:disabled]:opacity-50"
+                    className="flex min-h-11 cursor-pointer items-start gap-3 py-2 text-[0.9375rem] has-disabled:cursor-not-allowed"
                 >
                     <input
                         type="radio"
                         name="speech-engine"
-                        className="mt-0.5"
+                        className="mt-1 size-[1.125rem] shrink-0 accent-primary"
                         checked={value === engine.id}
                         disabled={engine.blocked}
                         onChange={() => onChange(engine.id)}
                     />
                     <span>
-                        <span className="block font-medium text-ink">{engine.label}</span>
+                        <span
+                            className={`block text-base text-ink ${value === engine.id ? 'font-semibold' : 'font-medium'}`}
+                        >
+                            {engine.label}
+                        </span>
                         <span className="block text-gray-600">{engine.detail}</span>
                     </span>
                 </label>

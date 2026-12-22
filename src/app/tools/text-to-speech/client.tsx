@@ -17,8 +17,7 @@ import { LanguageSelector } from '@/features/text-to-speech/components/language-
 import { VoiceSelector } from '@/features/text-to-speech/components/voice-selector';
 import { SpeechSettings } from '@/features/text-to-speech/components/speech-settings';
 import { DEFAULT_LANGUAGE, DEFAULT_RATE, DEFAULT_PITCH } from '@/features/text-to-speech/constants';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { WarningCircle } from '@phosphor-icons/react/dist/ssr';
+import { ErrorSlip, Leaf, Spread } from '@/components/tools/spread';
 
 export default function TextToSpeechClient() {
     const [text, setText] = useState('');
@@ -65,96 +64,63 @@ export default function TextToSpeechClient() {
     };
 
     return (
-        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
-            {error && (
-                <Alert variant="destructive" className="mb-6">
-                    <WarningCircle className="h-4 w-4" weight="bold" />
-                    <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{error}</AlertDescription>
-                </Alert>
-            )}
-
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-                <div className="flex min-w-0 flex-col gap-6">
-                    <TextInput value={text} onChange={setText} disabled={isSpeaking && !isPaused} />
-
-                    <div className="panel p-5">
-                        <SpeechControls
-                            isSpeaking={isSpeaking}
-                            isPaused={isPaused}
-                            isSupported={natural || browser.isSupported}
-                            canPlay={canPlay}
-                            isPreparing={natural && (engine === 'voxcpm2' ? vox.isPreparing : kokoro.isPreparing)}
-                            onPlay={play}
-                            onPause={pause}
-                            onResume={resume}
-                            onStop={stop}
-                        />
-                        {engine === 'voxcpm2' && vox.note && (
-                            <p role="status" className="mt-3 text-sm text-gray-600">
-                                {vox.note}
-                            </p>
+        <Spread>
+            <TextInput value={text} onChange={setText} disabled={isSpeaking && !isPaused}>
+                {error && <ErrorSlip>{error}</ErrorSlip>}
+                <SpeechControls
+                    isSpeaking={isSpeaking}
+                    isPaused={isPaused}
+                    isSupported={natural || browser.isSupported}
+                    canPlay={canPlay}
+                    isPreparing={natural && (engine === 'voxcpm2' ? vox.isPreparing : kokoro.isPreparing)}
+                    onPlay={play}
+                    onPause={pause}
+                    onResume={resume}
+                    onStop={stop}
+                />
+                {engine === 'voxcpm2' && vox.note && (
+                    <p role="status" className="text-gray-600">
+                        {vox.note}
+                    </p>
+                )}
+                {engine === 'voxcpm2' ? (
+                    <p className="text-gray-600">
+                        This engine has no speed or pitch control. The speech is made at its own pace
+                    </p>
+                ) : (
+                    <SpeechSettings
+                        rate={rate}
+                        pitch={pitch}
+                        onRateChange={setRate}
+                        onPitchChange={natural ? undefined : setPitch}
+                        disabled={natural ? isSpeaking : isSpeaking && !isPaused}
+                    />
+                )}
+            </TextInput>
+            <Leaf title="Voice">
+                <EngineSelector value={engine} onChange={handleEngineChange} disabled={isSpeaking} />
+                {natural ? (
+                    <>
+                        {engine === 'voxcpm2' ? (
+                            <VoxVoiceSelector value={voxVoice} onChange={setVoxVoice} disabled={isSpeaking} />
+                        ) : (
+                            <KokoroVoiceSelector value={kokoroVoice} onChange={setKokoroVoice} disabled={isSpeaking} />
                         )}
-                    </div>
-                </div>
-
-                <div className="space-y-6">
-                    <div className="panel divide-y divide-gray-200">
-                        <div className="space-y-5 p-5">
-                            <EngineSelector value={engine} onChange={handleEngineChange} disabled={isSpeaking} />
-                            {natural ? (
-                                <>
-                                    {engine === 'voxcpm2' ? (
-                                        <VoxVoiceSelector
-                                            value={voxVoice}
-                                            onChange={setVoxVoice}
-                                            disabled={isSpeaking}
-                                        />
-                                    ) : (
-                                        <KokoroVoiceSelector
-                                            value={kokoroVoice}
-                                            onChange={setKokoroVoice}
-                                            disabled={isSpeaking}
-                                        />
-                                    )}
-                                    <DownloadRows ids={[downloadId]} />
-                                </>
-                            ) : (
-                                <>
-                                    <LanguageSelector
-                                        value={language}
-                                        onChange={handleLanguageChange}
-                                        disabled={isSpeaking}
-                                    />
-                                    <VoiceSelector
-                                        voices={voices}
-                                        selectedVoice={selectedVoice}
-                                        onChange={setSelectedVoice}
-                                        language={language}
-                                        disabled={isSpeaking}
-                                    />
-                                </>
-                            )}
-                        </div>
-
-                        <div className="p-5">
-                            {engine === 'voxcpm2' ? (
-                                <p className="text-sm text-gray-600">
-                                    This engine has no speed or pitch control. The speech is made at its own pace.
-                                </p>
-                            ) : (
-                                <SpeechSettings
-                                    rate={rate}
-                                    pitch={pitch}
-                                    onRateChange={setRate}
-                                    onPitchChange={natural ? undefined : setPitch}
-                                    disabled={natural ? isSpeaking : isSpeaking && !isPaused}
-                                />
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                        <DownloadRows ids={[downloadId]} />
+                    </>
+                ) : (
+                    <>
+                        <LanguageSelector value={language} onChange={handleLanguageChange} disabled={isSpeaking} />
+                        <VoiceSelector
+                            voices={voices}
+                            selectedVoice={selectedVoice}
+                            onChange={setSelectedVoice}
+                            language={language}
+                            disabled={isSpeaking}
+                        />
+                    </>
+                )}
+            </Leaf>
+        </Spread>
     );
 }

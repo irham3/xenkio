@@ -12,7 +12,7 @@ interface KokoroVoiceSelectorProps {
 export function KokoroVoiceSelector({ value, onChange, disabled }: KokoroVoiceSelectorProps) {
     return (
         <div className="space-y-1.5">
-            <label htmlFor="kokoro-voice" className="text-sm font-medium text-ink">
+            <label htmlFor="kokoro-voice" className="font-medium text-ink">
                 Voice
             </label>
             <Select value={value} onValueChange={(next) => onChange(next as KokoroVoice)} disabled={disabled}>

@@ -12,7 +12,7 @@ interface LanguageSelectorProps {
 export function LanguageSelector({ value, onChange, disabled }: LanguageSelectorProps) {
     return (
         <div className="w-full">
-            <label id="tts-language-label" className="mb-1.5 block text-sm font-medium text-ink">
+            <label id="tts-language-label" className="mb-1.5 block font-medium text-ink">
                 Language
             </label>
             <Select value={value} onValueChange={onChange} disabled={disabled}>

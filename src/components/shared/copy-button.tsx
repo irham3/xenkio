@@ -50,7 +50,7 @@ export function CopyButton({
             ) : (
                 <Copy className={cn('h-4 w-4', size === 'sm' && 'h-3 w-3')} weight="bold" />
             )}
-            {showText && size !== 'icon' && (copied ? 'Copied!' : label)}
+            {showText && size !== 'icon' && (copied ? 'Copied' : label)}
         </Button>
     );
 }

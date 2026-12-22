@@ -13,10 +13,7 @@ const TabsList = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <TabsPrimitive.List
         ref={ref}
-        className={cn(
-            'inline-flex h-12 items-center justify-center gap-1 rounded-full bg-washi-deep p-1 text-gray-700',
-            className,
-        )}
+        className={cn('inline-flex min-h-12 max-w-full flex-wrap items-center gap-x-2 text-gray-600', className)}
         {...props}
     />
 ));
@@ -29,7 +26,8 @@ const TabsTrigger = React.forwardRef<
     <TabsPrimitive.Trigger
         ref={ref}
         className={cn(
-            'inline-flex items-center justify-center whitespace-nowrap h-10 rounded-full px-4 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-solid data-[state=active]:text-white',
+            // The chosen tab is gone over with the marker; its ink stays dark in both themes.
+            'inline-flex h-11 items-center justify-center gap-2 rounded-[3px] px-3 font-medium whitespace-nowrap ring-offset-background transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-marker data-[state=active]:font-semibold data-[state=active]:text-[#0a1a2a]',
             className,
         )}
         {...props}

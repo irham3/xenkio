@@ -16,6 +16,8 @@ export default async ({ page, context, origin, check }) => {
         JSON.stringify(await output.textContent()),
     );
 
+    // Chromium lays out large text several times slower while the page is still loading in the background.
+    await page.waitForLoadState('networkidle');
     const big = 'héllo wörld 😀 עולם\n'.repeat(50_000);
     await input.evaluate((el, value) => {
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(el, value);

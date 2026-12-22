@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { RecentTools } from '@/components/my-desk/recent-tools';
+import { Sheet } from '@/components/shared/sheet';
 import { SavedSlips } from '@/components/my-desk/saved-slips';
 
 const noSubscription = () => () => undefined;
@@ -13,10 +14,12 @@ export function MyTools() {
         () => true,
         () => false,
     );
-    if (!ready) return <p className="min-h-48 text-gray-600">Reading your desk…</p>;
+    if (!ready) return <p className="mt-28 min-h-48 text-gray-600">Reading your desk…</p>;
     return (
         <>
-            <SavedSlips />
+            <Sheet>
+                <SavedSlips />
+            </Sheet>
             <RecentTools />
         </>
     );

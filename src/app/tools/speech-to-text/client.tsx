@@ -29,7 +29,7 @@ export default function SpeechToTextClient() {
     const busy = whisper.phase !== 'idle' || whisper.queue !== null;
 
     return (
-        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+        <div className="w-full">
             <div className="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
                 <div className="space-y-6">
                     <div className="panel divide-y divide-gray-200">

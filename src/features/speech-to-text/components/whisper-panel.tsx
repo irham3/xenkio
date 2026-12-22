@@ -1,8 +1,11 @@
 'use client';
 
 import { DriveLinkImport } from '@/components/shared';
-import { useRef, useState } from 'react';
-import { Microphone, Stop, UploadSimple, CircleNotch } from '@phosphor-icons/react/dist/ssr';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { AddFiles } from '@/components/tools/start-sheet';
+import { useDropzone } from '@/lib/file-drop';
+import { Microphone, Stop, CircleNotch } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import type { TranscribeQueue, WhisperPhase } from '../hooks/use-whisper';
@@ -43,10 +46,20 @@ export function WhisperPanel({
     onFiles,
     onStopQueue,
 }: WhisperPanelProps) {
-    const fileInputRef = useRef<HTMLInputElement>(null);
     // Files that arrived before the model did, such as one handed over from the homepage.
     const [waiting, setWaiting] = useState<File[]>([]);
     const busy = (phase !== 'idle' && phase !== 'recording') || queue !== null;
+    const dropzone = useDropzone({
+        onDrop: (files) => {
+            if (files.length === 0) return;
+            if (modelSaved) onFiles(files);
+            else setWaiting(files);
+        },
+        accept: { 'audio/*': [], 'video/*': [] },
+        multiple: true,
+        disabled: busy || !modelSaved || phase === 'recording',
+        onDropRejected: () => toast.error('Please choose audio or video files.'),
+    });
 
     return (
         <div className="space-y-4">
@@ -62,30 +75,10 @@ export function WhisperPanel({
                         Record from microphone
                     </Button>
                 )}
-                <Button
-                    variant="outline"
-                    className="h-auto min-h-11 whitespace-normal py-2"
-                    onClick={() => fileInputRef.current?.click()}
+                <AddFiles
+                    dropzone={dropzone}
+                    label="Transcribe audio or video files"
                     disabled={busy || !modelSaved || phase === 'recording'}
-                >
-                    <UploadSimple className="h-4 w-4 mr-2" weight="bold" />
-                    Transcribe audio or video files
-                </Button>
-                <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="audio/*,video/*"
-                    multiple
-                    className="hidden"
-                    aria-label="Audio or video files to transcribe"
-                    onChange={(e) => {
-                        const files = Array.from(e.target.files ?? []);
-                        if (files.length > 0) {
-                            if (modelSaved) onFiles(files);
-                            else setWaiting(files);
-                        }
-                        e.target.value = '';
-                    }}
                 />
                 {waiting.length > 0 && (
                     <Button

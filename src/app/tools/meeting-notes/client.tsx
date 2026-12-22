@@ -45,7 +45,7 @@ export default function MeetingNotesClient() {
     };
 
     return (
-        <div className="mx-auto w-full max-w-[74rem] px-4 py-8 sm:px-8">
+        <div className="w-full">
             {meeting.phase === 'idle' && (
                 <SetupView
                     settings={settings}

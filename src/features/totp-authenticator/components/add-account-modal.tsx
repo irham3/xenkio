@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { AddFiles } from '@/components/tools/start-sheet';
+import { useDropzone } from '@/lib/file-drop';
+import { useState, useCallback, useEffect } from 'react';
 import { UploadSimple, Key } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -29,10 +31,8 @@ const LABEL_CLASS = 'block space-y-1.5 text-xs font-semibold text-gray-600';
 export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
     const [form, setForm] = useState<AccountForm>(DEFAULT_FORM);
     const [tab, setTab] = useState<'manual' | 'qr'>('manual');
-    const [isDragging, setIsDragging] = useState(false);
     const [qrError, setQrError] = useState<string | null>(null);
     const [isScanning, setIsScanning] = useState(false);
-    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const processQrFile = useCallback(async (file: File) => {
         setIsScanning(true);
@@ -49,6 +49,16 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
             setIsScanning(false);
         }
     }, []);
+
+    const dropzone = useDropzone({
+        onDrop: (accepted, rejected) => {
+            const file = accepted[0] ?? rejected[0]?.file;
+            if (file) void processQrFile(file);
+        },
+        accept: { 'image/*': [] },
+        multiple: false,
+        disabled: isScanning,
+    });
 
     useEffect(() => {
         const handlePaste = (event: ClipboardEvent) => {
@@ -109,43 +119,12 @@ export function AddAccountModal({ onAdd, onClose }: AddAccountModalProps) {
 
                 {tab === 'qr' ? (
                     <div className="space-y-3">
-                        <button
-                            type="button"
-                            onDragOver={(event) => {
-                                event.preventDefault();
-                                setIsDragging(true);
-                            }}
-                            onDragLeave={() => setIsDragging(false)}
-                            onDrop={(event) => {
-                                event.preventDefault();
-                                setIsDragging(false);
-                                const file = event.dataTransfer.files[0];
-                                if (file) void processQrFile(file);
-                            }}
-                            onClick={() => fileInputRef.current?.click()}
+                        <AddFiles
+                            dropzone={dropzone}
+                            label={isScanning ? 'Scanning' : 'Choose a QR image'}
                             disabled={isScanning}
-                            className={cn(
-                                'dropzone w-full p-8 text-center cursor-pointer',
-                                isDragging && 'border-primary bg-primary-100',
-                            )}
-                        >
-                            <UploadSimple weight="bold" className="w-8 h-8 text-gray-400 mx-auto mb-3" aria-hidden />
-                            <span className="block text-sm font-medium text-gray-700">
-                                {isScanning ? 'Scanning...' : 'Drop a QR image or click to browse'}
-                            </span>
-                            <span className="block text-xs text-gray-600 mt-1">Any image file; pasting also works</span>
-                        </button>
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={(event) => {
-                                const file = event.target.files?.[0];
-                                if (file) void processQrFile(file);
-                                event.target.value = '';
-                            }}
                         />
+                        <p className="text-sm text-gray-600">Any image file. Pasting also works</p>
                         {qrError && (
                             <p role="alert" className="text-sm text-error-600 bg-error-50 rounded-lg px-3 py-2">
                                 {qrError}

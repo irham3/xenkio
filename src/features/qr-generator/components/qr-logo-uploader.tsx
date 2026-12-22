@@ -2,11 +2,11 @@
 
 import { QRConfig } from '../types';
 import { Label } from '@/components/ui/label';
-import { UploadSimple, Trash } from '@phosphor-icons/react/dist/ssr';
+import { Trash } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
-import { useRef, useState } from 'react';
+import { AddFiles } from '@/components/tools/start-sheet';
+import { useDropzone } from '@/lib/file-drop';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
 
 import Image from 'next/image';
 import { downscaleToPngDataUrl } from '@/lib/downscale-image';
@@ -20,10 +20,6 @@ interface QrLogoUploaderProps {
 }
 
 export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
-    const fileInputRef = useRef<HTMLInputElement>(null);
-
-    const [isDragging, setIsDragging] = useState(false);
-
     const loadLogo = async (file: File | undefined) => {
         if (!file) return;
         if (!file.type.startsWith('image/')) {
@@ -51,18 +47,12 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
         }
     };
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        // Cleared so picking the same image again, after a failed read, still fires a change.
-        e.target.value = '';
-        void loadLogo(file);
-    };
-
-    const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-        e.preventDefault();
-        setIsDragging(false);
-        void loadLogo(e.dataTransfer.files[0]);
-    };
+    // A file of another type still reaches `loadLogo`, which says what to choose instead.
+    const dropzone = useDropzone({
+        onDrop: (accepted, rejected) => void loadLogo(accepted[0] ?? rejected[0]?.file),
+        accept: { 'image/*': [] },
+        multiple: false,
+    });
 
     const removeLogo = () => {
         onChange({ imageSettings: undefined });
@@ -81,39 +71,9 @@ export function QrLogoUploader({ config, onChange }: QrLogoUploaderProps) {
     return (
         <div className="space-y-4">
             {!config.imageSettings?.src ? (
-                <div
-                    role="button"
-                    tabIndex={0}
-                    aria-label="Upload logo"
-                    onClick={() => fileInputRef.current?.click()}
-                    onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            fileInputRef.current?.click();
-                        }
-                    }}
-                    onDragOver={(e) => {
-                        e.preventDefault();
-                        setIsDragging(true);
-                    }}
-                    onDragLeave={() => setIsDragging(false)}
-                    onDrop={handleDrop}
-                    className={cn(
-                        'dropzone p-8 flex flex-col items-center justify-center cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-                        isDragging && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <UploadSimple className="mb-3 h-8 w-8 text-brand" weight="bold" />
-                    <p className="text-sm font-medium text-gray-700">Drop your logo here</p>
-                    <p className="text-xs text-gray-600 mt-1">PNG, JPG or SVG</p>
-                    <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        onClick={(e) => e.stopPropagation()}
-                        className="hidden"
-                    />
+                <div className="space-y-2">
+                    <AddFiles dropzone={dropzone} label="Choose a logo" />
+                    <p className="text-sm text-gray-600">PNG, JPG or SVG, placed in the middle of the code</p>
                 </div>
             ) : (
                 <div className="space-y-6">

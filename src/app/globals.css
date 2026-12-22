@@ -697,6 +697,13 @@ html.dark .theme-fixed.bg-gray-800 {
         padding: 1.25rem 1.75rem;
     }
 }
+@media (width >= 40rem) {
+    /* Two questions in one bar must not read as one row of answers. */
+    .spread-bar > fieldset + fieldset {
+        border-left: 1px dashed var(--color-gray-400);
+        padding-left: 2rem;
+    }
+}
 @media (width >= 60rem) {
     .spread-pages {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -710,6 +717,14 @@ html.dark .theme-fixed.bg-gray-800 {
     .spread-pages:first-child > .leaf:last-child > :first-child {
         padding-right: 1.25rem;
     }
+}
+/* Joined letters turn === or <!-- into other signs, which is wrong for text that gets copied. */
+code,
+pre,
+.font-mono,
+.ruled,
+.example-slip {
+    font-variant-ligatures: none;
 }
 /* Ruled lines to write on. They scroll with the text. */
 .ruled {

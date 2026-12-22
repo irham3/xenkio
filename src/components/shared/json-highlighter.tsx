@@ -54,7 +54,7 @@ export function JsonHighlighter({ json, keyTooltips = {} }: JsonHighlighterProps
                         return (
                             <Tooltip key={i}>
                                 <TooltipTrigger asChild>
-                                    <span className="text-blue-600 font-semibold border-b border-dotted border-blue-400 cursor-help pointer-events-auto hover:text-blue-800 transition-colors">
+                                    <span className="text-blue-700 font-semibold border-b border-dotted border-blue-400 cursor-help pointer-events-auto hover:text-blue-800 transition-colors">
                                         {token}
                                     </span>
                                 </TooltipTrigger>
@@ -65,7 +65,7 @@ export function JsonHighlighter({ json, keyTooltips = {} }: JsonHighlighterProps
                         );
                     }
                     return (
-                        <span key={i} className="text-blue-600 font-semibold">
+                        <span key={i} className="text-blue-700 font-semibold">
                             {token}
                         </span>
                     );
@@ -73,7 +73,7 @@ export function JsonHighlighter({ json, keyTooltips = {} }: JsonHighlighterProps
 
                 if (token.startsWith('"'))
                     return (
-                        <span key={i} className="text-green-600 font-medium">
+                        <span key={i} className="text-green-700 font-medium">
                             {token}
                         </span>
                     );
@@ -85,20 +85,20 @@ export function JsonHighlighter({ json, keyTooltips = {} }: JsonHighlighterProps
                     );
                 if (/^-?\d+\.?\d*$/.test(token))
                     return (
-                        <span key={i} className="text-orange-600 font-medium">
+                        <span key={i} className="text-orange-700 font-medium">
                             {token}
                         </span>
                     );
                 if (token === 'null')
                     return (
-                        <span key={i} className="text-gray-500">
+                        <span key={i} className="text-gray-600">
                             {token}
                         </span>
                     );
 
                 // Structural characters
                 return (
-                    <span key={i} className="text-gray-500">
+                    <span key={i} className="text-gray-600">
                         {token}
                     </span>
                 );

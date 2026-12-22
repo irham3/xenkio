@@ -8,23 +8,20 @@ export default async ({ page, context, origin, check }) => {
     await page.locator('#replace-input').fill('x');
     await page.locator('#search-text').fill('x');
     await page.locator('#replace-text').fill('y');
-    await page.getByRole('button', { name: 'Replace', exact: true }).click();
-    await page.waitForFunction(() => document.querySelector('#replace-output')?.value === 'y');
+    await page.waitForFunction(() => document.querySelector('#replace-output')?.textContent === 'y');
     await goOffline(context, page);
 
     const input = page.locator('#replace-input');
     const output = page.locator('#replace-output');
-    const replace = page.getByRole('button', { name: 'Replace', exact: true });
 
     await input.fill('a.b(c) $1 axb(c)');
     await page.locator('#search-text').fill('a.b(c)');
     await page.locator('#replace-text').fill('$&');
-    await replace.click();
-    await page.waitForFunction(() => document.querySelector('#replace-output')?.value.length > 0);
+    await page.waitForFunction(() => document.querySelector('#replace-output')?.textContent.includes('axb'));
     check(
         'plain mode is literal',
-        (await output.inputValue()) === '$& $1 axb(c)',
-        JSON.stringify(await output.inputValue()),
+        (await output.textContent()) === '$& $1 axb(c)',
+        JSON.stringify(await output.textContent()),
     );
 
     const big = 'foo bar baz\n'.repeat(90_000);
@@ -35,16 +32,18 @@ export default async ({ page, context, origin, check }) => {
     }, big);
     await page.locator('#search-text').fill('bar');
     await page.locator('#replace-text').fill('qux');
-    await replace.click();
-    await page.waitForFunction(() => document.querySelector('#replace-output')?.value.includes('foo qux baz'), null, {
-        timeout: 20_000,
-    });
-    check('1 MB replaced', (await output.inputValue()).length === big.length);
+    await page.waitForFunction(
+        () => document.querySelector('#replace-output')?.textContent.includes('foo qux baz'),
+        null,
+        {
+            timeout: 20_000,
+        },
+    );
+    check('1 MB replaced', (await output.textContent()).length === big.length);
 
-    await page.getByRole('button', { name: 'Use regex' }).click();
+    await page.getByRole('radio', { name: 'Use regex' }).click();
     await input.fill(`${'a'.repeat(40)}!`);
     await page.locator('#search-text').fill('(a+)+$');
-    await replace.click();
     await page.getByRole('alert').waitFor({ timeout: 10_000 });
     check('catastrophic regex is stopped', true);
 };

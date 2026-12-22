@@ -3,7 +3,7 @@
 import { useCallback, useState, useRef, useEffect } from 'react';
 import { toast } from 'sonner';
 import { useDropzone } from '@/lib/file-drop';
-import { UploadSimple, FileText, ArrowsOut } from '@phosphor-icons/react/dist/ssr';
+import { FileText, ArrowsOut } from '@phosphor-icons/react/dist/ssr';
 
 import { usePdfReader } from '../hooks/use-pdf-reader';
 import { DownloadRows } from '@/components/tools/download-rows';
@@ -13,7 +13,8 @@ import { PdfControls } from './pdf-controls';
 import { GestureOverlay } from './gesture-overlay';
 import { GestureGuide } from './gesture-guide';
 import { AnimatePresence, motion } from 'motion/react';
-import { DriveLinkImport } from '@/components/shared';
+import { StartSheet } from '@/components/tools/start-sheet';
+import { ReaderScene } from './reader-scene';
 
 const GUIDE_SEEN_KEY = 'xenkio-gesture-guide-seen';
 
@@ -84,7 +85,7 @@ export function PdfReader() {
         return () => document.removeEventListener('fullscreenchange', handler);
     }, []);
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         // A rejected file still goes to the loader, which explains what is wrong.
         onDrop: (accepted, rejected) => {
             const dropped = accepted[0] ?? rejected[0]?.file;
@@ -98,17 +99,15 @@ export function PdfReader() {
     if (!pdfDoc && !isLoading) {
         return (
             <div>
-                <div
-                    {...getRootProps()}
-                    className={`dropzone flex cursor-pointer flex-col items-center gap-2 px-6 py-12 text-center ${isDragActive ? 'border-primary bg-primary-50' : ''}`}
-                >
-                    <input {...getInputProps()} />
-                    <UploadSimple className="mb-2 size-10 text-brand" weight="bold" />
-                    <p className="text-lg font-semibold text-ink">
-                        {isDragActive ? 'Drop your PDF here' : 'Drop a PDF file or click to browse'}
-                    </p>
-                </div>
-                <DriveLinkImport onFile={(dropped) => void handleFileUpload(dropped)} />
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a PDF here"
+                    hint="Read it here, and turn pages with a swipe of your hand if you like"
+                    action="Choose a PDF"
+                    onFiles={([dropped]) => dropped && void handleFileUpload(dropped)}
+                    sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                    scene={<ReaderScene />}
+                />
 
                 {error && (
                     <div

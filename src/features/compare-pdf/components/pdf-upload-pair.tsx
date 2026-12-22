@@ -1,12 +1,14 @@
 'use client';
 
 import { useDropzone } from '@/lib/file-drop';
-import { FileText, UploadSimple, X, CheckCircle } from '@phosphor-icons/react/dist/ssr';
+import { FileText, X, CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { DriveLinkImport } from '@/components/shared';
 import { PdfInfo } from '../types';
+import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { CompareScene } from './compare-scene';
 
 interface SinglePdfDropzoneProps {
     label: string;
@@ -18,7 +20,7 @@ interface SinglePdfDropzoneProps {
 }
 
 function SinglePdfDropzone({ label, accentClass, pdfInfo, onFileSelect, onClear, disabled }: SinglePdfDropzoneProps) {
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: (accepted: File[]) => {
             if (accepted.length > 0) onFileSelect(accepted[0]);
         },
@@ -65,16 +67,8 @@ function SinglePdfDropzone({ label, accentClass, pdfInfo, onFileSelect, onClear,
                     </button>
                 </div>
             ) : (
-                <div
-                    {...getRootProps()}
-                    className={cn(
-                        'dropzone flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 p-6',
-                        isDragActive && 'border-primary bg-primary-50',
-                    )}
-                >
-                    <input {...getInputProps()} />
-                    <UploadSimple className="size-8 text-brand" weight="bold" />
-                    <p className="text-sm font-semibold text-ink">{isDragActive ? 'Drop PDF here' : 'Select PDF'}</p>
+                <div className="flex min-h-40 items-center">
+                    <AddFiles dropzone={dropzone} label="Choose a PDF" disabled={disabled} />
                 </div>
             )}
         </div>
@@ -105,6 +99,32 @@ export function PdfUploadPair({
     isComparing,
 }: PdfUploadPairProps) {
     const canCompare = !!(pdfA && pdfB) && !isComparing;
+    const selectBoth = ([first, second]: File[]) => {
+        if (first) onSelectA(first);
+        if (second) onSelectB(second);
+    };
+    const dropzone = useDropzone({
+        onDrop: selectBoth,
+        onDropRejected: () => toast.error('Choose up to two PDF files.'),
+        accept: { 'application/pdf': ['.pdf'] },
+        maxFiles: 2,
+        disabled,
+    });
+
+    if (!pdfA && !pdfB) {
+        return (
+            <StartSheet
+                dropzone={dropzone}
+                title="Drop two PDFs here"
+                hint="The original and the changed one. You can also add them one at a time"
+                action="Choose PDF files"
+                disabled={disabled}
+                onFiles={selectBoth}
+                sample={{ label: 'Try two sample files', files: ['contract', 'invoice'] }}
+                scene={<CompareScene />}
+            />
+        );
+    }
 
     return (
         <div className="space-y-6">

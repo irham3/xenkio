@@ -2,9 +2,9 @@
 
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useDropzone } from '@/lib/file-drop';
-import { DriveLinkImport } from '@/components/shared';
+import { StartSheet } from '@/components/tools/start-sheet';
+import { NormalizeScene } from './normalize-scene';
 import {
-    UploadSimple,
     Plus,
     DownloadSimple,
     ArrowCounterClockwise,
@@ -14,7 +14,6 @@ import {
     CaretDown,
     CaretLeft,
     CaretRight,
-    Layout,
 } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -417,18 +416,14 @@ export default function NormalizePdfTool() {
         setMode(DEFAULT_MODE);
     };
 
-    const {
-        getRootProps,
-        getInputProps,
-        isDragActive,
-        open: openFilePicker,
-    } = useDropzone({
+    const dropzone = useDropzone({
         onDrop: add,
         accept: { 'application/pdf': ['.pdf'] },
         multiple: true,
         noClick: items.length > 0,
         noKeyboard: items.length > 0,
     });
+    const { getRootProps, getInputProps, open: openFilePicker } = dropzone;
 
     const renderDone = ({ file, result }: BatchItem<Blob>) => {
         if (!result) return null;
@@ -462,80 +457,15 @@ export default function NormalizePdfTool() {
 
     if (items.length === 0) {
         return (
-            <div className="space-y-12">
-                <div className="w-full max-w-4xl mx-auto">
-                    <div
-                        {...getRootProps()}
-                        className={cn(
-                            'dropzone relative border-2 border-dashed rounded-2xl p-12 sm:p-16 cursor-pointer bg-surface',
-                            isDragActive
-                                ? 'border-primary-500 bg-primary-50'
-                                : 'border-gray-300 hover:border-primary-400 hover:bg-gray-50',
-                        )}
-                    >
-                        <input {...getInputProps()} />
-                        <div className="flex flex-col items-center justify-center text-center space-y-5">
-                            <div
-                                className={cn(
-                                    'w-16 h-16 rounded-2xl flex items-center justify-center transition-colors',
-                                    isDragActive ? 'bg-primary-100' : 'bg-gray-100',
-                                )}
-                            >
-                                <UploadSimple
-                                    className={cn(
-                                        'w-8 h-8 transition-colors',
-                                        isDragActive ? 'text-primary-600' : 'text-gray-500',
-                                    )}
-                                    weight="bold"
-                                />
-                            </div>
-                            <div className="space-y-1.5">
-                                <p className="text-lg font-semibold text-ink">
-                                    {isDragActive ? 'Drop your PDFs here' : 'Select PDF files'}
-                                </p>
-                                <p className="text-sm text-gray-600">
-                                    Drag and drop as many PDFs as you like, or click to browse (processed locally)
-                                </p>
-                            </div>
-                            <Button size="lg" type="button">
-                                <Plus className="w-4 h-4 mr-2" weight="bold" />
-                                Select PDF files
-                            </Button>
-                        </div>
-                    </div>
-                    <DriveLinkImport onFile={(file) => add([file])} />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto text-center">
-                    <div className="panel p-6 space-y-3">
-                        <div className="w-11 h-11 bg-primary-100 rounded-xl flex items-center justify-center mx-auto text-primary-600">
-                            <ArrowsOut className="w-5 h-5" weight="bold" />
-                        </div>
-                        <h2 className="text-base font-semibold text-ink">Uniform Page Size</h2>
-                        <p className="text-gray-600 text-sm leading-relaxed">
-                            Convert all pages to A4, A3, A5, Letter, Legal, or F4. Ideal for uneven scanned documents.
-                        </p>
-                    </div>
-                    <div className="panel p-6 space-y-3">
-                        <div className="w-11 h-11 bg-primary-100 rounded-xl flex items-center justify-center mx-auto text-primary-600">
-                            <Layout className="w-5 h-5" weight="bold" />
-                        </div>
-                        <h2 className="text-base font-semibold text-ink">Live Scaling Preview</h2>
-                        <p className="text-gray-600 text-sm leading-relaxed">
-                            Preview Fit, Fill, Center, and Stretch placement in real time before downloading.
-                        </p>
-                    </div>
-                    <div className="panel p-6 space-y-3">
-                        <div className="w-11 h-11 bg-primary-100 rounded-xl flex items-center justify-center mx-auto text-primary-600">
-                            <FileText className="w-5 h-5" weight="bold" />
-                        </div>
-                        <h2 className="text-base font-semibold text-ink">100% Browser-Based</h2>
-                        <p className="text-gray-600 text-sm leading-relaxed">
-                            Pages are normalized locally in your browser. Your documents are never uploaded anywhere.
-                        </p>
-                    </div>
-                </div>
-            </div>
+            <StartSheet
+                dropzone={dropzone}
+                title="Drop PDF files here"
+                hint="Make every page A4, Letter or another size, with a preview before you download"
+                action="Choose PDF files"
+                onFiles={add}
+                sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                scene={<NormalizeScene />}
+            />
         );
     }
 

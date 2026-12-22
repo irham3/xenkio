@@ -3,8 +3,8 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import { toast } from 'sonner';
-import { DriveLinkImport } from '@/components/shared';
-import { PdfUploader } from '@/features/split-pdf/components/pdf-uploader';
+import { StartSheet } from '@/components/tools/start-sheet';
+import { SplitScene } from '@/features/split-pdf/components/split-scene';
 import { SplitSettings } from '@/features/split-pdf/components/split-settings';
 import { useSplitPdf } from '@/features/split-pdf/hooks/use-split-pdf';
 import { PdfFile, SplitOptions } from '@/features/split-pdf/types';
@@ -44,7 +44,7 @@ export function SplitPdfClient() {
         [loadPdf],
     );
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         onDropRejected: () => toast.error('Drop a single PDF file.'),
         accept: { 'application/pdf': ['.pdf'] },
@@ -96,13 +96,16 @@ export function SplitPdfClient() {
     if (!pdfFile) {
         return (
             <div>
-                <PdfUploader
-                    isDragActive={isDragActive}
-                    isLoading={isLoading}
-                    getRootProps={getRootProps}
-                    getInputProps={getInputProps}
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a PDF here"
+                    hint="Cut it by page ranges, every few pages or by size"
+                    action={isLoading ? 'Opening the PDF' : 'Choose a PDF'}
+                    disabled={isLoading}
+                    onFiles={(files) => void onDrop(files)}
+                    sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                    scene={<SplitScene />}
                 />
-                <DriveLinkImport onFile={(file) => void onDrop([file])} disabled={isLoading} />
 
                 <div className="mt-12 grid gap-8 border-t border-dashed border-gray-300 pt-10 md:grid-cols-2">
                     <section className="space-y-2">

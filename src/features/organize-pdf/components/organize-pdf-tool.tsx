@@ -19,7 +19,7 @@ export function OrganizePdfTool() {
     const { pages } = board;
     const actions = useBoardActions(board, files, session.upright);
 
-    const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         accept: { 'application/pdf': ['.pdf'] },
         noClick: files.length > 0,
@@ -27,6 +27,7 @@ export function OrganizePdfTool() {
         // usePageDrop handles drops outside the uploader; react-dropzone would swallow them.
         preventDropOnDocument: false,
     });
+    const { getInputProps, open } = dropzone;
 
     const droppingOnPage = usePageDrop(
         (dropped) =>
@@ -53,10 +54,8 @@ export function OrganizePdfTool() {
     if (files.length === 0) {
         return (
             <OpenScreen
-                isDragActive={isDragActive}
-                getRootProps={getRootProps}
-                getInputProps={getInputProps}
-                onFile={onFile}
+                dropzone={dropzone}
+                onFiles={(added) => void onDrop(added, [])}
                 pendingLoads={pendingLoads}
                 error={error}
                 dropOverlay={dropOverlay}

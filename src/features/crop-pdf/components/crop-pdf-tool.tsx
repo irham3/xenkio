@@ -3,8 +3,6 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useDropzone } from '@/lib/file-drop';
 import {
-    UploadSimple,
-    Plus,
     DownloadSimple,
     ArrowCounterClockwise,
     SpinnerGap,
@@ -14,8 +12,7 @@ import {
     CaretDown,
 } from '@phosphor-icons/react/dist/ssr';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { DriveLinkImport } from '@/components/shared';
+import { StartSheet } from '@/components/tools/start-sheet';
 import { toast } from 'sonner';
 import { saveAs } from 'file-saver';
 import { useCropPdf } from '../hooks/use-crop-pdf';
@@ -24,6 +21,7 @@ import { CROP_PRESETS } from '../constants';
 import { PageThumbnail } from './page-thumbnail';
 import { PdfCanvas } from './pdf-canvas';
 import { CropOverlay } from './crop-overlay';
+import { CropScene } from './crop-scene';
 
 // ============================================================================
 // Main Crop PDF Tool Component
@@ -100,7 +98,7 @@ export default function CropPdfTool() {
         [loadPdf],
     );
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const dropzone = useDropzone({
         onDrop,
         onDropRejected: () => toast.error('Please choose a single PDF file.'),
         accept: { 'application/pdf': ['.pdf'] },
@@ -179,14 +177,6 @@ export default function CropPdfTool() {
             toast.error('Failed to crop PDF. Please try again.');
         }
     }, [pdfFile, cropRects, cropPdf]);
-
-    const handleReset = useCallback(() => {
-        setPdfFile(null);
-        setCurrentPage(1);
-        setCropRects(new Map());
-        setCropMode('all');
-        setSelectedPreset('free');
-    }, []);
 
     // Apply a preset to all pages (or current page in individual mode)
     const handlePresetChange = useCallback(
@@ -285,36 +275,16 @@ export default function CropPdfTool() {
     if (!pdfFile) {
         return (
             <div>
-                <div className="w-full">
-                    <div
-                        {...getRootProps()}
-                        className={cn(
-                            'dropzone cursor-pointer px-6 py-12',
-                            isDragActive && 'border-primary bg-primary-50',
-                        )}
-                    >
-                        <input {...getInputProps()} />
-                        <div className="flex flex-col items-center justify-center text-center gap-4">
-                            <UploadSimple className="size-10 text-brand" weight="bold" />
-                            <p className="text-lg font-semibold text-ink">
-                                {isLoadingFile
-                                    ? 'Opening PDF...'
-                                    : isDragActive
-                                      ? 'Drop your PDF here'
-                                      : 'Select PDF file'}
-                            </p>
-                            <Button size="lg" type="button" disabled={isLoadingFile}>
-                                {isLoadingFile ? (
-                                    <SpinnerGap weight="bold" className="w-4 h-4 mr-2 animate-spin" />
-                                ) : (
-                                    <Plus className="w-4 h-4 mr-2" weight="bold" />
-                                )}
-                                Select PDF file
-                            </Button>
-                        </div>
-                    </div>
-                    <DriveLinkImport onFile={(file) => void onDrop([file])} disabled={isLoadingFile} />
-                </div>
+                <StartSheet
+                    dropzone={dropzone}
+                    title="Drop a PDF here"
+                    hint="Trim the margins of one page or all of them"
+                    action={isLoadingFile ? 'Opening the PDF' : 'Choose a PDF'}
+                    disabled={isLoadingFile}
+                    onFiles={(files) => void onDrop(files)}
+                    sample={{ label: 'Try a sample contract', files: ['contract'] }}
+                    scene={<CropScene />}
+                />
             </div>
         );
     }
@@ -405,9 +375,6 @@ export default function CropPdfTool() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="ghost" onClick={handleReset}>
-                        Change file
-                    </Button>
                     <Button onClick={handleDownload} disabled={isProcessing || cropRects.size === 0}>
                         {isProcessing ? (
                             <>

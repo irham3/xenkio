@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
 
 interface ManageExistingProps {
     onImport: (alias: string, token: string) => Promise<string | null>;
@@ -27,25 +26,25 @@ export function ManageExisting({ onImport }: ManageExistingProps) {
     };
 
     return (
-        <details className="panel p-6 md:p-8">
-            <summary className="text-sm font-semibold text-ink cursor-pointer">
+        <details>
+            <summary className="min-h-11 cursor-pointer py-2.5 font-semibold text-ink">
                 Manage a link made in another browser
             </summary>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                    <label htmlFor="import-alias" className="text-xs font-semibold text-gray-600">
+            <div className="mt-2 grid max-w-2xl gap-4 sm:grid-cols-2">
+                <div className="space-y-1">
+                    <label htmlFor="import-alias" className="block font-medium text-ink">
                         Alias
                     </label>
                     <input
                         id="import-alias"
                         value={alias}
                         onChange={(e) => setAlias(e.target.value)}
-                        className="field w-full text-sm font-mono"
+                        className="field w-full font-mono"
                         placeholder="my-link"
                     />
                 </div>
-                <div className="space-y-1.5">
-                    <label htmlFor="import-key" className="text-xs font-semibold text-gray-600">
+                <div className="space-y-1">
+                    <label htmlFor="import-key" className="block font-medium text-ink">
                         Edit key
                     </label>
                     <input
@@ -54,20 +53,21 @@ export function ManageExisting({ onImport }: ManageExistingProps) {
                         autoComplete="off"
                         value={token}
                         onChange={(e) => setToken(e.target.value)}
-                        className="field w-full text-sm font-mono"
+                        className="field w-full font-mono"
                     />
                 </div>
             </div>
-            <div className="mt-3 flex items-center gap-3">
-                <Button
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+                <button
+                    type="button"
                     onClick={submit}
                     disabled={busy || !alias.trim() || !token.trim()}
-                    className="rounded-xl cursor-pointer"
+                    className="btn-secondary"
                 >
                     {busy ? 'Checking…' : 'Add to my list'}
-                </Button>
+                </button>
                 {message && (
-                    <p role="status" className="text-xs text-gray-600">
+                    <p role="status" className="text-gray-600">
                         {message}
                     </p>
                 )}

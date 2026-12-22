@@ -1,15 +1,6 @@
 'use client';
 
-import {
-    Link,
-    ArrowCounterClockwise,
-    Scissors,
-    Trash,
-    WarningCircle,
-    CheckCircle,
-    CircleNotch,
-} from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
+import { ErrorSlip } from '@/components/tools/spread';
 import { CopyButton } from '@/components/shared';
 import { useLinkShortener } from '../hooks/use-link-shortener';
 import { MAX_ALIAS_LENGTH } from '../lib/link-shortener-utils';
@@ -34,137 +25,127 @@ export function LinkShortenerTool() {
 
     const isLoading = state.status === 'loading';
 
-    return (
-        <div className="space-y-8">
-            {/* Main Input Card */}
-            <div className="panel p-6 md:p-8 space-y-6">
-                <h2 className="text-lg font-semibold text-ink flex items-center gap-2">Shorten a URL</h2>
+    const result = state.status === 'success' ? state.result : null;
 
-                {/* URL Input */}
-                <div className="space-y-2">
-                    <label htmlFor="long-url" className="text-xs font-semibold text-gray-600">
-                        Long URL <span className="text-error-600">*</span>
-                    </label>
-                    <div className="flex gap-2">
+    return (
+        <div className="space-y-9">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+                <div className="space-y-5">
+                    <div className="space-y-1">
+                        <label htmlFor="long-url" className="block text-xl font-semibold text-ink">
+                            Long URL
+                        </label>
                         <input
                             id="long-url"
                             type="url"
+                            required
                             value={state.url}
                             onChange={(e) => setUrl(e.target.value)}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter') shorten();
                             }}
                             disabled={isLoading}
-                            className="field flex-1 text-sm font-mono disabled:opacity-50"
+                            className="field w-full font-mono text-lg disabled:opacity-50"
                             placeholder="https://example.com/path?query=value"
                         />
                     </div>
-                </div>
 
-                {/* Alias */}
-                <div className="space-y-2 sm:max-w-sm">
-                    <label htmlFor="alias" className="text-xs font-semibold text-gray-600">
-                        Custom alias <span className="text-gray-600 font-normal">(optional)</span>
-                    </label>
-                    <div className="field flex items-center gap-1 overflow-hidden p-0 pl-3.5 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[var(--color-primary)]">
-                        <span className="text-sm text-gray-600 font-mono shrink-0">/s/</span>
-                        <input
-                            id="alias"
-                            type="text"
-                            value={state.alias}
-                            onChange={(e) => setAlias(e.target.value)}
-                            disabled={isLoading}
-                            className="flex-1 h-full min-h-11 bg-transparent text-sm font-mono text-ink placeholder:text-gray-600 focus:outline-none pr-3.5 disabled:opacity-50"
-                            placeholder="my-link"
-                            maxLength={MAX_ALIAS_LENGTH}
-                        />
+                    <div className="max-w-sm space-y-1">
+                        <label htmlFor="alias" className="block font-medium text-ink">
+                            Custom alias (optional)
+                        </label>
+                        <div className="flex items-center gap-2 border-b-2 border-gray-400 focus-within:border-primary">
+                            <span className="shrink-0 font-mono text-gray-600">/s/</span>
+                            <input
+                                id="alias"
+                                type="text"
+                                value={state.alias}
+                                onChange={(e) => setAlias(e.target.value)}
+                                disabled={isLoading}
+                                className="min-h-11 min-w-0 flex-1 bg-transparent font-mono text-ink placeholder:text-gray-600 disabled:opacity-50"
+                                placeholder="my-link"
+                                maxLength={MAX_ALIAS_LENGTH}
+                            />
+                        </div>
+                        <p className="text-[0.9375rem] text-gray-600">
+                            Letters, numbers, hyphens and more. Leave empty for a random one.
+                        </p>
                     </div>
-                    <p className="text-xs text-gray-600">
-                        Letters, numbers, hyphens and more. Leave empty for a random one.
+
+                    <p className="max-w-2xl text-[0.9375rem] text-pretty text-gray-600">
+                        <strong className="text-ink">
+                            Xenkio stores your URL and alias on its servers so the link can redirect
+                        </strong>
+                        , and anyone who has the short link can open it. Do not shorten private links. This tool needs
+                        an internet connection. Your edit key stays only in this browser: copy it to change or delete
+                        the link later.
                     </p>
+
+                    <TurnstileWidget onToken={setToken} resetKey={state.turnstileResetKey} />
+
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                        <button
+                            type="button"
+                            onClick={shorten}
+                            disabled={isLoading || !state.url.trim() || !state.turnstileToken}
+                            className="btn-primary px-8"
+                        >
+                            {isLoading ? 'Shortening…' : 'Shorten URL'}
+                        </button>
+                        <button type="button" onClick={resetForm} disabled={isLoading} className="link-action">
+                            Reset form
+                        </button>
+                    </div>
+
+                    {state.status === 'error' && state.error && <ErrorSlip>{state.error}</ErrorSlip>}
                 </div>
 
-                <p className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 leading-relaxed">
-                    Xenkio stores your URL and alias on its servers so the link can redirect, and anyone who has the
-                    short link can open it. Do not shorten private links. This tool needs an internet connection. Your
-                    edit key stays only in this browser: copy it to change or delete the link later.
-                </p>
-
-                <TurnstileWidget onToken={setToken} resetKey={state.turnstileResetKey} />
-
-                {/* Actions */}
-                <div className="flex items-center gap-3">
-                    <Button
-                        onClick={shorten}
-                        disabled={isLoading || !state.url.trim() || !state.turnstileToken}
-                        className="flex-1 sm:flex-none cursor-pointer"
-                    >
-                        {isLoading ? (
-                            <CircleNotch className="h-4 w-4 mr-2 animate-spin" weight="bold" />
+                {/* The short link comes out as a luggage tag. */}
+                <div className="self-center">
+                    <div className="theme-fixed relative rotate-3 rounded-r-2xl bg-[#e9cf93] py-8 pr-6 pl-16 text-[#2b1d05] shadow-lg [clip-path:polygon(2.5rem_0,100%_0,100%_100%,2.5rem_100%,0_50%)]">
+                        <span
+                            aria-hidden="true"
+                            className="absolute top-1/2 left-7 size-5 -translate-y-1/2 rounded-full border-4 border-[#a9864a] bg-white"
+                        />
+                        {result ? (
+                            <>
+                                <p className="font-semibold">Link ready</p>
+                                <a
+                                    href={result.shortUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="block font-mono text-xl font-bold break-all underline underline-offset-4"
+                                >
+                                    {result.shortUrl}
+                                </a>
+                            </>
                         ) : (
-                            <Scissors className="h-4 w-4 mr-2" weight="bold" />
+                            <>
+                                <p className="font-semibold">Your short link</p>
+                                <p className="font-mono text-xl font-bold break-all">/s/{state.alias || '······'}</p>
+                            </>
                         )}
-                        {isLoading ? 'Shortening…' : 'Shorten URL'}
-                    </Button>
-                    <Button
-                        onClick={resetForm}
-                        variant="outline"
-                        disabled={isLoading}
-                        className="cursor-pointer"
-                        aria-label="Reset form"
-                    >
-                        <ArrowCounterClockwise className="h-4 w-4" weight="bold" />
-                    </Button>
+                    </div>
+                    {result && (
+                        <div className="mt-6 space-y-3">
+                            <div className="flex flex-wrap gap-3">
+                                <CopyButton value={result.shortUrl} label="Copy" className="min-h-11" />
+                                <CopyButton value={result.manageToken} label="Copy edit key" className="min-h-11" />
+                            </div>
+                            <p className="text-gray-600">
+                                Save the edit key now. It is the only way to edit or delete this link.
+                            </p>
+                        </div>
+                    )}
                 </div>
-
-                {/* Error */}
-                {state.status === 'error' && state.error && (
-                    <div
-                        role="alert"
-                        className="flex items-start gap-2.5 p-3.5 rounded-xl bg-error-50 border border-red-200 text-error-600 text-sm"
-                    >
-                        <WarningCircle className="h-4 w-4 mt-0.5 shrink-0" weight="bold" />
-                        <p>{state.error}</p>
-                    </div>
-                )}
-
-                {/* Success Result */}
-                {state.status === 'success' && state.result && (
-                    <div className="p-4 rounded-xl bg-success-50 border border-success-100 space-y-3">
-                        <div className="flex items-center gap-2 text-success-700">
-                            <CheckCircle className="h-4 w-4 shrink-0" weight="bold" />
-                            <span className="text-sm font-semibold">Link ready</span>
-                        </div>
-                        <div className="flex items-center gap-2 bg-surface rounded-lg border border-success-100 px-3 py-2">
-                            <Link weight="bold" className="h-4 w-4 text-success-600 shrink-0" />
-                            <a
-                                href={state.result.shortUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex-1 text-sm font-mono font-semibold text-success-700 hover:underline truncate"
-                            >
-                                {state.result.shortUrl}
-                            </a>
-                            <CopyButton value={state.result.shortUrl} label="Copy" className="rounded-lg shrink-0" />
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-success-700">
-                            <CopyButton value={state.result.manageToken} label="Copy edit key" className="rounded-lg" />
-                            <span>Save it now. It is the only way to edit or delete this link.</span>
-                        </div>
-                    </div>
-                )}
             </div>
 
-            {/* History */}
             {state.history.length > 0 && (
-                <div className="panel p-6 md:p-8 space-y-4">
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-                            Your links
-                            <span className="text-sm font-normal text-gray-600">({state.history.length})</span>
-                        </h2>
-                        <Button
-                            variant="outline"
+                <section className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h2 className="text-xl font-semibold text-ink">Your links ({state.history.length})</h2>
+                        <button
+                            type="button"
                             onClick={() => {
                                 if (
                                     window.confirm(
@@ -174,14 +155,12 @@ export function LinkShortenerTool() {
                                     clearHistory();
                                 }
                             }}
-                            className="rounded-xl border-gray-200 hover:bg-error-50 hover:border-red-200 hover:text-error-600 text-gray-600 cursor-pointer transition-colors"
+                            className="link-action"
                         >
-                            <Trash className="h-3.5 w-3.5 mr-1.5" weight="bold" />
                             Clear all
-                        </Button>
+                        </button>
                     </div>
-
-                    <div className="space-y-2">
+                    <ul className="divide-y divide-dashed divide-gray-300 border-y border-dashed border-gray-300">
                         {state.history.map((item) => (
                             <LinkRow
                                 key={item.id}
@@ -191,13 +170,13 @@ export function LinkShortenerTool() {
                                 onRemoveFromList={removeFromList}
                             />
                         ))}
-                    </div>
-                </div>
+                    </ul>
+                </section>
             )}
 
             <ManageExisting onImport={importLink} />
 
-            <p className="text-xs text-gray-600 leading-relaxed">
+            <p className="text-[0.9375rem] text-pretty text-gray-600">
                 Your list and edit keys are saved only in this browser. Clearing site data removes them. Found a short
                 link that is abusive?{' '}
                 <a

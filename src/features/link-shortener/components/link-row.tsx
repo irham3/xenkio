@@ -1,8 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowSquareOut, CircleNotch, PencilSimple, Trash, WarningCircle } from '@phosphor-icons/react/dist/ssr';
-import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/shared';
 import type { ShortenedLink } from '../types';
 
@@ -53,94 +51,38 @@ export function LinkRow({ link, onEdit, onDelete, onRemoveFromList }: LinkRowPro
     };
 
     return (
-        <div className="p-3 rounded-xl border border-gray-100 bg-gray-50/50 space-y-2">
-            <div className="flex items-center gap-3">
-                <div className="flex-1 min-w-0 space-y-0.5">
-                    <div className="flex items-center gap-1.5">
-                        <a
-                            href={link.shortUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm font-semibold font-mono text-brand hover:underline break-all"
-                        >
-                            {link.shortUrl}
-                        </a>
-                        <ArrowSquareOut className="h-3 w-3 text-gray-600 shrink-0" weight="bold" />
-                    </div>
-                    {!editing && <p className="text-xs text-gray-600 truncate">{truncate(link.originalUrl, 70)}</p>}
-                    <p className="text-xs text-gray-600">{formatDate(link.createdAt)}</p>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                    <CopyButton
-                        value={link.shortUrl}
-                        label="Copy link"
-                        showText={false}
-                        size="icon"
-                        className="rounded-lg"
-                    />
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setEditing((open) => !open);
-                            setDraft(link.originalUrl);
-                            setError(null);
-                        }}
-                        disabled={busy}
-                        className="p-1.5 rounded-lg text-gray-600 hover:text-ink hover:bg-gray-100 transition-colors cursor-pointer disabled:opacity-50"
-                        aria-label="Edit destination"
-                    >
-                        <PencilSimple className="h-4 w-4" weight="bold" />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={remove}
-                        disabled={busy}
-                        className="p-1.5 rounded-lg text-gray-600 hover:text-error-600 hover:bg-error-50 transition-colors cursor-pointer disabled:opacity-50"
-                        aria-label="Delete link"
-                    >
-                        {busy ? (
-                            <CircleNotch className="h-4 w-4 animate-spin" weight="bold" />
-                        ) : (
-                            <Trash className="h-4 w-4" weight="bold" />
-                        )}
-                    </button>
-                </div>
+        <li className="space-y-2 py-3">
+            <div>
+                <a
+                    href={link.shortUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono font-semibold break-all text-brand underline underline-offset-4"
+                >
+                    {link.shortUrl}
+                </a>
+                {!editing && <p className="truncate text-gray-600">{truncate(link.originalUrl, 70)}</p>}
+                <p className="text-[0.9375rem] text-gray-600">{formatDate(link.createdAt)}</p>
             </div>
 
-            {editing && (
-                <div className="space-y-2">
-                    <label htmlFor={`edit-${link.id}`} className="text-xs font-semibold text-gray-600">
-                        New destination
-                    </label>
-                    <div className="flex gap-2">
-                        <input
-                            id={`edit-${link.id}`}
-                            type="url"
-                            value={draft}
-                            onChange={(e) => setDraft(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter') void save();
-                            }}
-                            disabled={busy}
-                            className="field flex-1 text-sm font-mono disabled:opacity-50"
-                        />
-                        <Button onClick={save} disabled={busy || !draft.trim()} className="rounded-xl cursor-pointer">
-                            Save
-                        </Button>
-                    </div>
-                    <p className="text-xs text-gray-600">A change can take up to a minute to reach every location.</p>
-                </div>
-            )}
-
-            {error && (
-                <p role="alert" className="flex items-start gap-1.5 text-xs text-error-600">
-                    <WarningCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" weight="bold" />
-                    {error}
-                </p>
-            )}
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
-                <CopyButton value={link.manageToken} label="Copy edit key" size="sm" className="rounded-lg" />
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+                <CopyButton value={link.shortUrl} label="Copy link" className="min-h-11" />
+                <CopyButton value={link.manageToken} label="Copy edit key" className="min-h-11" />
+                <button
+                    type="button"
+                    onClick={() => {
+                        setEditing((open) => !open);
+                        setDraft(link.originalUrl);
+                        setError(null);
+                    }}
+                    disabled={busy}
+                    className="link-action"
+                >
+                    Edit destination
+                </button>
+                <button type="button" onClick={remove} disabled={busy} className="link-action">
+                    {busy ? 'Working…' : 'Delete link'}
+                </button>
                 <button
                     type="button"
                     onClick={() => {
@@ -150,11 +92,44 @@ export function LinkRow({ link, onEdit, onDelete, onRemoveFromList }: LinkRowPro
                             onRemoveFromList(link.id);
                         }
                     }}
-                    className="underline hover:text-ink cursor-pointer"
+                    className="link-action"
                 >
                     Remove from list only
                 </button>
             </div>
-        </div>
+
+            {editing && (
+                <div className="space-y-1">
+                    <label htmlFor={`edit-${link.id}`} className="block font-medium text-ink">
+                        New destination
+                    </label>
+                    <div className="flex flex-wrap gap-3">
+                        <input
+                            id={`edit-${link.id}`}
+                            type="url"
+                            value={draft}
+                            onChange={(e) => setDraft(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') void save();
+                            }}
+                            disabled={busy}
+                            className="field min-w-0 flex-1 font-mono disabled:opacity-50"
+                        />
+                        <button type="button" onClick={save} disabled={busy || !draft.trim()} className="btn-secondary">
+                            Save
+                        </button>
+                    </div>
+                    <p className="text-[0.9375rem] text-gray-600">
+                        A change can take up to a minute to reach every location.
+                    </p>
+                </div>
+            )}
+
+            {error && (
+                <p role="alert" className="font-medium text-error-600">
+                    {error}
+                </p>
+            )}
+        </li>
     );
 }

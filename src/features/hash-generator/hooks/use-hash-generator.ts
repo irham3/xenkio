@@ -64,28 +64,11 @@ export function useHashGenerator() {
         setIsGenerating(false);
     };
 
-    const reset = useCallback(() => {
-        setOptions({
-            algorithm: 'SHA256',
-            text: '',
-            salt: '',
-            cost: DEFAULT_OPTIONS.bcryptCost,
-            memory: DEFAULT_OPTIONS.argonMemory,
-            iterations: DEFAULT_OPTIONS.argonIterations,
-            parallelism: DEFAULT_OPTIONS.argonParallelism,
-            hashLength: DEFAULT_OPTIONS.argonHashLength,
-        });
-        setResult(null);
-        setIsGenerating(false);
-        currentReqId.current++;
-    }, []);
-
     return {
         options,
         result,
         isGenerating,
         updateOption,
         generate,
-        reset,
     };
 }

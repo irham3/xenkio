@@ -1,16 +1,24 @@
 'use client';
 
-import { useHmacGenerator } from '../hooks/use-hmac-generator';
-import { HmacAlgorithm, KEY_ENCODINGS, matchesSignature, OUTPUT_FORMATS } from '../lib/hmac-utils';
+import { CopyButton } from '@/components/shared';
+import { Choices, ErrorSlip, Leaf, Spread } from '@/components/tools/spread';
 import { isDigestAlgorithm } from '../../hash-generator/lib/digests';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Eye, EyeSlash, ArrowCounterClockwise, Copy } from '@phosphor-icons/react/dist/ssr';
-import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { useHmacGenerator } from '../hooks/use-hmac-generator';
+import { type HmacAlgorithm, KEY_ENCODINGS, matchesSignature, OUTPUT_FORMATS } from '../lib/hmac-utils';
+
+const ALGORITHMS: { value: HmacAlgorithm; label: string }[] = [
+    { value: 'MD5', label: 'MD5 (128-bit)' },
+    { value: 'SHA1', label: 'SHA-1 (160-bit)' },
+    { value: 'SHA224', label: 'SHA-224' },
+    { value: 'SHA256', label: 'SHA-256' },
+    { value: 'SHA384', label: 'SHA-384' },
+    { value: 'SHA512', label: 'SHA-512' },
+    { value: 'SHA3_256', label: 'SHA3-256' },
+    { value: 'RIPEMD160', label: 'RIPEMD-160' },
+];
+
+const FORMAT_OPTIONS = OUTPUT_FORMATS.map((value) => ({ value, label: value }));
+const ENCODING_OPTIONS = KEY_ENCODINGS.map((value) => ({ value, label: value }));
 
 export function HmacGenerator() {
     const {
@@ -29,208 +37,132 @@ export function HmacGenerator() {
         isSecretVisible,
         toggleSecretVisibility,
         result,
-        reset,
     } = useHmacGenerator();
 
-    const handleCopy = async () => {
-        if (!result.signature) return;
-        try {
-            await navigator.clipboard.writeText(result.signature);
-            toast.success('Signature copied to clipboard');
-        } catch {
-            toast.error('Failed to copy');
-        }
-    };
-
     const isMatch = expected.trim() && result.signature ? matchesSignature(result.signature, expected, format) : null;
-
-    const ALGORITHMS: { value: HmacAlgorithm; label: string }[] = [
-        { value: 'MD5', label: 'MD5 (128-bit)' },
-        { value: 'SHA1', label: 'SHA-1 (160-bit)' },
-        { value: 'SHA224', label: 'SHA-224' },
-        { value: 'SHA256', label: 'SHA-256' },
-        { value: 'SHA384', label: 'SHA-384' },
-        { value: 'SHA512', label: 'SHA-512' },
-        { value: 'SHA3_256', label: 'SHA3-256' },
-        { value: 'RIPEMD160', label: 'RIPEMD-160' },
-    ];
+    const algorithmLabel = ALGORITHMS.find((entry) => entry.value === algorithm)?.label;
 
     return (
-        <div className="max-w-4xl mx-auto space-y-8 p-6">
-            {/* Main Container */}
-            <div className="panel overflow-hidden">
-                <div className="p-8 space-y-8">
-                    {/* Top Controls: Algorithm & Key */}
-                    <div className="grid md:grid-cols-2 gap-6">
-                        <div className="space-y-3">
-                            <Label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                Algorithm
-                            </Label>
-                            <Select
-                                value={algorithm}
-                                onValueChange={(val) => {
-                                    if (isDigestAlgorithm(val)) setAlgorithm(val);
-                                }}
-                            >
-                                <SelectTrigger className="h-12 border-gray-200 bg-gray-50/50 focus:ring-primary-500 text-base">
-                                    <SelectValue placeholder="Select algorithm" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {ALGORITHMS.map((algo) => (
-                                        <SelectItem key={algo.value} value={algo.value} className="cursor-pointer">
-                                            {algo.label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="space-y-3">
-                            <Label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                Secret key
-                            </Label>
-                            <div className="relative group">
-                                <Input
-                                    type={isSecretVisible ? 'text' : 'password'}
-                                    value={secret}
-                                    onChange={(e) => setSecret(e.target.value)}
-                                    placeholder="Enter your secret key..."
-                                    className="h-12 border-gray-200 bg-gray-50/50 focus:ring-primary-500 pr-10 font-mono text-sm"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={toggleSecretVisibility}
-                                    aria-label={isSecretVisible ? 'Hide secret key' : 'Show secret key'}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100"
-                                >
-                                    {isSecretVisible ? (
-                                        <EyeSlash size={16} weight="bold" />
-                                    ) : (
-                                        <Eye size={16} weight="bold" />
-                                    )}
-                                </button>
-                            </div>
-                            <div className="flex items-center gap-2 text-xs text-gray-600">
-                                <span>Key is encoded as</span>
-                                <div className="flex items-center gap-1 bg-washi-deep p-1 rounded-full [&_button]:min-h-11 [&_button]:rounded-full">
-                                    {KEY_ENCODINGS.map((encoding) => (
-                                        <button
-                                            key={encoding}
-                                            type="button"
-                                            aria-pressed={keyEncoding === encoding}
-                                            onClick={() => setKeyEncoding(encoding)}
-                                            className={cn(
-                                                'px-3 py-1 font-medium rounded-md transition-colors cursor-pointer',
-                                                keyEncoding === encoding
-                                                    ? 'bg-solid text-white'
-                                                    : 'text-gray-600 hover:text-gray-700',
-                                            )}
-                                        >
-                                            {encoding}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Message Input */}
-                    <div className="space-y-3">
-                        <Label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            Message payload
-                        </Label>
-                        <Textarea
-                            value={message}
-                            onChange={(e) => setMessage(e.target.value)}
-                            placeholder="Enter the message data here to sign..."
-                            className="min-h-37.5 border-gray-200 bg-gray-50/50 focus:ring-primary-500 font-mono text-sm resize-y"
-                        />
-                    </div>
-
-                    {/* Output Section */}
-                    <div className="space-y-4 pt-4 border-t border-gray-100">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <Label className="text-sm font-semibold text-gray-700">Calculated signature (HMAC)</Label>
-                            <div className="flex items-center gap-2 bg-washi-deep p-1 rounded-full self-start sm:self-auto [&_button]:min-h-11 [&_button]:rounded-full">
-                                {OUTPUT_FORMATS.map((option) => (
-                                    <button
-                                        key={option}
-                                        type="button"
-                                        aria-pressed={format === option}
-                                        onClick={() => setFormat(option)}
-                                        className={cn(
-                                            'px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer',
-                                            format === option
-                                                ? 'bg-solid text-white'
-                                                : 'text-gray-600 hover:text-gray-700',
-                                        )}
-                                    >
-                                        {option}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="relative group">
-                            <div
-                                className={cn(
-                                    'w-full min-h-15 p-4 rounded-xl border border-gray-200 bg-gray-50 font-mono text-sm break-all flex items-center transition-colors duration-300',
-                                    result.signature ? 'text-ink bg-success-50/30 border-success-100' : 'text-gray-400',
-                                )}
-                            >
-                                {result.error || result.signature || 'Enter a message and key to see the signature'}
-                            </div>
-
-                            {result.signature && (
-                                <div className="absolute right-2 top-2 flex gap-1">
-                                    <Button
-                                        size="icon"
-                                        variant="secondary"
-                                        className="h-8 w-8 bg-surface shadow-xs hover:bg-gray-50 text-gray-600"
-                                        onClick={handleCopy}
-                                        title="Copy result"
-                                    >
-                                        <Copy size={14} weight="bold" />
-                                    </Button>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="space-y-2">
-                        <Label htmlFor="expected-signature" className="text-sm font-semibold text-gray-700">
-                            Expected signature <span className="text-gray-400 font-normal">(optional)</span>
-                        </Label>
-                        <Input
-                            id="expected-signature"
-                            value={expected}
-                            onChange={(e) => setExpected(e.target.value)}
-                            placeholder="Paste a signature to compare..."
-                            spellCheck={false}
-                            className="h-11 border-gray-200 bg-gray-50/50 focus:ring-primary-500 font-mono text-sm"
-                        />
-                        {isMatch !== null && (
-                            <p
-                                role="status"
-                                className={cn('text-sm font-medium', isMatch ? 'text-success-700' : 'text-error-600')}
-                            >
-                                {isMatch ? 'Signatures match' : 'Signatures do not match'}
-                            </p>
-                        )}
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex justify-end pt-2">
-                        <Button
-                            variant="ghost"
-                            onClick={reset}
-                            className="text-gray-600 hover:text-error-600 hover:bg-error-50"
+        <Spread
+            toolbar={
+                <>
+                    <label className="flex min-h-11 items-center gap-2 text-ink">
+                        Algorithm
+                        <select
+                            value={algorithm}
+                            onChange={(event) => {
+                                if (isDigestAlgorithm(event.target.value)) setAlgorithm(event.target.value);
+                            }}
+                            className="field w-auto"
                         >
-                            <ArrowCounterClockwise size={16} className="mr-2" weight="bold" /> Reset all
-                        </Button>
+                            {ALGORITHMS.map((entry) => (
+                                <option key={entry.value} value={entry.value}>
+                                    {entry.label}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <div className="flex flex-wrap items-center gap-x-3">
+                        <span aria-hidden="true" className="text-ink">
+                            Signature format
+                        </span>
+                        <Choices
+                            legend="Signature format"
+                            name="hmac-format"
+                            value={format}
+                            options={FORMAT_OPTIONS}
+                            onChange={setFormat}
+                        />
+                    </div>
+                </>
+            }
+        >
+            <Leaf title="Message" htmlFor="hmac-message">
+                <textarea
+                    id="hmac-message"
+                    value={message}
+                    onChange={(event) => setMessage(event.target.value)}
+                    placeholder="The message to sign"
+                    spellCheck={false}
+                    className="ruled min-h-40!"
+                />
+                <div className="flex flex-col gap-1">
+                    <label htmlFor="hmac-secret" className="font-medium text-ink">
+                        Secret key
+                    </label>
+                    <div className="flex items-center gap-3">
+                        <input
+                            id="hmac-secret"
+                            type={isSecretVisible ? 'text' : 'password'}
+                            value={secret}
+                            onChange={(event) => setSecret(event.target.value)}
+                            placeholder="Your secret key"
+                            autoComplete="off"
+                            spellCheck={false}
+                            className="field min-w-0 flex-1 font-mono"
+                        />
+                        <button
+                            type="button"
+                            onClick={toggleSecretVisibility}
+                            aria-label={isSecretVisible ? 'Hide secret key' : 'Show secret key'}
+                            className="link-action"
+                        >
+                            {isSecretVisible ? 'Hide' : 'Show'}
+                        </button>
                     </div>
                 </div>
-            </div>
-        </div>
+                <Choices
+                    legend="Key is encoded as"
+                    showLegend
+                    name="hmac-encoding"
+                    value={keyEncoding}
+                    options={ENCODING_OPTIONS}
+                    onChange={setKeyEncoding}
+                />
+            </Leaf>
+            <Leaf
+                title="Signature"
+                actions={result.signature && <CopyButton value={result.signature} variant="default" />}
+            >
+                {result.error ? (
+                    <ErrorSlip>{result.error}</ErrorSlip>
+                ) : (
+                    <div className="space-y-2 pt-8">
+                        <output
+                            aria-label="Calculated signature"
+                            className="block min-h-12 border-b-2 border-ink pb-1 font-mono text-xl break-all text-ink"
+                        >
+                            {result.signature}
+                        </output>
+                        <p className="text-gray-600">
+                            {result.signature
+                                ? `HMAC ${algorithmLabel}, ${format}`
+                                : 'Type a message and a key to sign it'}
+                        </p>
+                    </div>
+                )}
+                <label className="mt-6 flex flex-col gap-1 font-medium text-ink">
+                    Expected signature (optional)
+                    <input
+                        id="expected-signature"
+                        value={expected}
+                        onChange={(event) => setExpected(event.target.value)}
+                        placeholder="Paste a signature to compare"
+                        spellCheck={false}
+                        className="field w-full font-mono"
+                    />
+                </label>
+                {isMatch !== null && (
+                    <p
+                        role="status"
+                        className={`-rotate-2 self-start border-4 border-double px-4 py-1 text-xl font-semibold ${
+                            isMatch ? 'border-success-600 text-success-700' : 'border-error-600 text-error-600'
+                        }`}
+                    >
+                        {isMatch ? 'Signatures match' : 'Signatures do not match'}
+                    </p>
+                )}
+            </Leaf>
+        </Spread>
     );
 }

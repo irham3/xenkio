@@ -32,7 +32,7 @@ export default function Home() {
         <div className="flex min-h-screen flex-col bg-washi">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(CATEGORY_SCHEMA) }} />
             <Navbar />
-            <main className="flex-1">
+            <main className="flex-1 overflow-x-clip">
                 <HeroSection />
                 <SavedTools />
                 <StarterTiles />

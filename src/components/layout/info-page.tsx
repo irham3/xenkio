@@ -14,7 +14,7 @@ export function InfoPage({ title, intro, children }: InfoPageProps) {
     return (
         <div className="flex min-h-screen flex-col bg-washi">
             <Navbar />
-            <main className="flex-1">
+            <main className="flex-1 overflow-x-clip">
                 <PageHeader title={title}>{intro}</PageHeader>
                 <div className="relative mx-auto flex w-full max-w-[74rem] flex-col gap-16 px-4 pb-16 sm:px-8">
                     {children}

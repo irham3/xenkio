@@ -820,11 +820,13 @@ select.blank {
     }
 }
 /* Where a file tool begins. The scene keeps one size, so its pieces hold their places on every screen. */
-.start-sheet {
-    position: relative;
+.start-sheet:has(> .start-scene) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
+}
+.start-sheet {
+    position: relative;
     border-radius: 0.875rem;
     outline: 2px dashed transparent;
     outline-offset: 6px;

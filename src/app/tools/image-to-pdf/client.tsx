@@ -42,7 +42,7 @@ async function loadImage(file: File): Promise<ImageFile> {
         URL.revokeObjectURL(preview);
         throw error;
     }
-    return { id: crypto.randomUUID(), file, name: file.name, size: file.size, preview };
+    return { id: crypto.randomUUID(), file, name: file.name, size: file.size, preview, rotation: 0 };
 }
 
 const revokePreviews = (images: ImageFile[]) => images.forEach((image) => URL.revokeObjectURL(image.preview));
@@ -131,6 +131,11 @@ export function ImageToPdfClient() {
         setImages((prev) => prev.filter((image) => image.id !== id));
     };
 
+    const rotateImage = (id: string) =>
+        setImages((prev) =>
+            prev.map((image) => (image.id === id ? { ...image, rotation: image.rotation + 90 } : image)),
+        );
+
     const convertToPdf = async () => {
         if (images.length === 0) return;
         setIsProcessing(true);
@@ -169,7 +174,7 @@ export function ImageToPdfClient() {
             >
                 <input {...getInputProps()} />
                 <OutputFiles files={outputs} zipName="converted_images.zip" onClose={() => setOutputs([])} />
-                <ImageGrid images={images} onReorder={setImages} onRemove={removeImage} />
+                <ImageGrid images={images} onReorder={setImages} onRotate={rotateImage} onRemove={removeImage} />
                 <p role="status" className="text-gray-600">
                     {pendingLoads > 0 ? 'Reading images' : 'Drag to reorder, or drop more images here'}
                 </p>

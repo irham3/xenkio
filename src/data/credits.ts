@@ -366,6 +366,7 @@ const LIBRARIES: Credit[] = [
     npm('@phosphor-icons/react', 'MIT'),
     npm('@radix-ui/react-checkbox', 'MIT'),
     npm('@radix-ui/react-dialog', 'MIT'),
+    npm('@radix-ui/react-dropdown-menu', 'MIT'),
     npm('@radix-ui/react-hover-card', 'MIT'),
     npm('@radix-ui/react-label', 'MIT'),
     npm('@radix-ui/react-select', 'MIT'),

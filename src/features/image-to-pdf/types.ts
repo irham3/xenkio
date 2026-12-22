@@ -4,6 +4,8 @@ export interface ImageFile {
     name: string;
     size: number;
     preview: string;
+    /** Clockwise turn in degrees; it keeps counting past 360 so the preview never spins back. */
+    rotation: number;
 }
 
 export type PageSizeMode = 'original' | 'standard';

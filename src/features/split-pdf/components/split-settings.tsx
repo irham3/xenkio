@@ -5,7 +5,7 @@ import { FoldBody } from '@/components/shared/fold';
 import { Choices } from '@/components/tools/spread';
 import { cn } from '@/lib/utils';
 import { formatSize } from '@/features/merge-pdf/lib/pdf-utils';
-import { PdfFile, RangeOutput, SplitMode, SplitOptions } from '../types';
+import { PageRotations, PdfFile, RangeOutput, SplitMode, SplitOptions } from '../types';
 import { formatPageRanges, parsePageRanges } from '../lib/ranges';
 import { PdfPageGrid } from './pdf-page-grid';
 import { DownloadSimple, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
@@ -34,6 +34,8 @@ export function SplitSettings({ pdf, chooseAnother, onSplit, isProcessing, progr
     const [sizeUnit, setSizeUnit] = useState<SizeUnit>('MB');
     const [pageOrder, setPageOrder] = useState<number[]>(() => Array.from({ length: pdf.pageCount }, (_, i) => i + 1));
 
+    const [rotations, setRotations] = useState<PageRotations>({});
+
     const parsed = useMemo(() => parsePageRanges(ranges, pdf.pageCount), [ranges, pdf.pageCount]);
     const selectedPages = useMemo(
         () => ('groups' in parsed ? Array.from(new Set(parsed.groups.flat())) : []),
@@ -50,6 +52,9 @@ export function SplitSettings({ pdf, chooseAnother, onSplit, isProcessing, progr
         setRanges(formatPageRanges(Array.from(next)));
     };
 
+    const handleRotatePage = (pageNum: number) =>
+        setRotations((prev) => ({ ...prev, [pageNum]: (prev[pageNum] ?? 0) + 90 }));
+
     const allPages = Array.from({ length: pdf.pageCount }, (_, i) => i + 1);
     const selectAll = () => setRanges(formatPageRanges(allPages));
     const selectEvery = (remainder: number) =>
@@ -57,7 +62,11 @@ export function SplitSettings({ pdf, chooseAnother, onSplit, isProcessing, progr
 
     const handleSubmit = () => {
         if (!canSubmit) return;
-        onSplit(mode === 'custom' ? { mode, ranges, output, pageOrder } : { mode, limitBytes, pageOrder });
+        onSplit(
+            mode === 'custom'
+                ? { mode, ranges, output, pageOrder, rotations }
+                : { mode, limitBytes, pageOrder, rotations },
+        );
     };
 
     return (
@@ -75,6 +84,8 @@ export function SplitSettings({ pdf, chooseAnother, onSplit, isProcessing, progr
                     onTogglePage={handleTogglePage}
                     pageOrder={pageOrder}
                     onReorder={setPageOrder}
+                    rotations={rotations}
+                    onRotatePage={handleRotatePage}
                 />
                 {chooseAnother}
             </div>

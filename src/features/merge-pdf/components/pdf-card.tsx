@@ -1,8 +1,9 @@
 'use client';
 
-import { SpinnerGap } from '@phosphor-icons/react/dist/ssr';
+import { ArrowClockwise, SpinnerGap, Trash } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 import { PdfPreviewCard } from '@/components/tools/file-preview';
+import { ItemMenu } from '@/components/tools/item-menu';
 import { PdfFile } from '../types';
 import { PdfThumbnail } from './pdf-thumbnail';
 import { useSortable } from '@dnd-kit/sortable';
@@ -51,9 +52,10 @@ export function PdfCard({
             }}
             {...attributes}
             {...listeners}
+            data-dragging={isOverlay || undefined}
             className={cn(
                 'relative flex flex-col items-center gap-1 text-center',
-                isOverlay ? 'z-50 w-60 cursor-grabbing' : 'w-full cursor-move min-[26rem]:w-[calc(50%-10px)] md:w-56',
+                isOverlay ? 'z-50 w-60 cursor-grabbing' : 'w-full cursor-grab min-[26rem]:w-[calc(50%-10px)] md:w-56',
             )}
         >
             {/* The first page as a print on the desk */}
@@ -91,7 +93,7 @@ export function PdfCard({
                             name={pdf.name}
                             pageCount={pdf.pageCount}
                             rotation={rotation}
-                            triggerClassName="size-full"
+                            triggerClassName="size-full cursor-grab"
                         />
                     </div>
                 )}
@@ -105,37 +107,15 @@ export function PdfCard({
                 {pdf.rotation !== 0 && `, turned ${pdf.rotation}°`}
             </p>
 
-            <div className="flex gap-4">
-                <button
-                    type="button"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    // Otherwise the card's keyboard drag sensor swallows Enter and Space.
-                    onKeyDown={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onRotate?.(pdf.id);
-                    }}
-                    className="link-action"
-                    aria-label={`Rotate ${pdf.name}`}
-                    title="Rotate 90°"
-                >
-                    Rotate
-                </button>
-                <button
-                    type="button"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    // Otherwise the card's keyboard drag sensor swallows Enter and Space.
-                    onKeyDown={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onRemove?.(pdf.id);
-                    }}
-                    className="link-action"
-                    aria-label={`Remove ${pdf.name}`}
-                >
-                    Remove
-                </button>
-            </div>
+            {!isOverlay && onRotate && onRemove && (
+                <ItemMenu
+                    item={pdf.name}
+                    actions={[
+                        { label: 'Rotate', icon: ArrowClockwise, onSelect: () => onRotate(pdf.id) },
+                        { label: 'Remove', icon: Trash, onSelect: () => onRemove(pdf.id), danger: true },
+                    ]}
+                />
+            )}
         </div>
     );
 }

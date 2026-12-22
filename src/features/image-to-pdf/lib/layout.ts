@@ -9,6 +9,19 @@ export interface Placement extends Box {
     angle: number;
 }
 
+// EXIF orientations that follow one another by a clockwise quarter turn, plain and mirrored.
+const QUARTER_TURNS = [
+    [1, 6, 3, 8],
+    [2, 7, 4, 5],
+];
+
+/** The EXIF orientation of an image after turning it clockwise by `rotation` degrees. */
+export function turnOrientation(orientation: number, rotation: number): number {
+    const cycle = QUARTER_TURNS.find((turns) => turns.includes(orientation)) ?? QUARTER_TURNS[0];
+    const turns = Math.round(rotation / 90) + Math.max(0, cycle.indexOf(orientation));
+    return cycle[((turns % 4) + 4) % 4];
+}
+
 /**
  * pdf-lib draw arguments that show an image with the given EXIF orientation upright
  * inside `box`, without re-encoding it. Negative sizes mirror the image.

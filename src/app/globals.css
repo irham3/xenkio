@@ -452,6 +452,11 @@ html.dark .theme-fixed.bg-gray-800 {
     background: var(--color-surface);
 }
 
+/* The pointer leaves a card while it is dragged, so the whole page keeps the closed hand. */
+html:has([data-dragging]) * {
+    cursor: grabbing !important;
+}
+
 /* A sheet of paper with its top right corner cut. The shadow sits on a wrapper: `paper` > `paper-sheet`. */
 @utility paper {
     filter: drop-shadow(0 1px 1px var(--color-shade)) drop-shadow(0 18px 22px var(--color-shade));

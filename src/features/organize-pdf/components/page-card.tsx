@@ -5,6 +5,7 @@ import { ArrowClockwise, ArrowCounterClockwise, Check, Trash } from '@phosphor-i
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { motion } from 'motion/react';
+import { ItemMenu } from '@/components/tools/item-menu';
 import { cn } from '@/lib/utils';
 import { BoardPage } from '../lib/board';
 import { OrganizeFile } from '../types';
@@ -74,9 +75,6 @@ interface PageCardBodyProps extends PageCardProps {
     badge?: ReactNode;
 }
 
-const actionClass =
-    'relative grid size-8 place-items-center rounded-full border border-gray-200 bg-surface text-gray-600 shadow-soft transition-colors after:absolute after:-inset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary cursor-pointer';
-
 export function PageCardBody({
     page,
     position,
@@ -102,6 +100,7 @@ export function PageCardBody({
             ref={nodeRef}
             style={style}
             {...nodeProps}
+            data-dragging={dimmed || undefined}
             aria-selected={selected}
             aria-label={`${label}${page.rotation ? `, rotated ${page.rotation}°` : ''}, position ${position}`}
             onClick={(event) => onSelect(page.id, event)}
@@ -111,7 +110,7 @@ export function PageCardBody({
                 'focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-washi',
                 selected ? 'border-primary bg-primary-50' : 'border-transparent hover:border-gray-200 hover:bg-surface',
                 dimmed && 'opacity-30',
-                'cursor-grab active:cursor-grabbing',
+                'cursor-grab',
             )}
         >
             <PageThumbnail
@@ -155,53 +154,15 @@ export function PageCardBody({
                 <Check className="size-3.5" weight="bold" aria-hidden="true" />
             </button>
 
-            <div className="absolute top-3 right-3 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:hidden">
-                <button
-                    type="button"
-                    tabIndex={-1}
-                    aria-label={`Rotate ${label} left`}
-                    title="Rotate left"
-                    onPointerDown={stop}
-                    onKeyDown={stop}
-                    onClick={(event) => {
-                        stop(event);
-                        onRotate(page.id, -90);
-                    }}
-                    className={actionClass}
-                >
-                    <ArrowCounterClockwise className="size-3.5" weight="bold" aria-hidden="true" />
-                </button>
-                <button
-                    type="button"
-                    tabIndex={-1}
-                    aria-label={`Rotate ${label} right`}
-                    title="Rotate right"
-                    onPointerDown={stop}
-                    onKeyDown={stop}
-                    onClick={(event) => {
-                        stop(event);
-                        onRotate(page.id, 90);
-                    }}
-                    className={actionClass}
-                >
-                    <ArrowClockwise className="size-3.5" weight="bold" aria-hidden="true" />
-                </button>
-                <button
-                    type="button"
-                    tabIndex={-1}
-                    aria-label={`Delete ${label}`}
-                    title="Delete"
-                    onPointerDown={stop}
-                    onKeyDown={stop}
-                    onClick={(event) => {
-                        stop(event);
-                        onDelete(page.id);
-                    }}
-                    className={cn(actionClass, 'hover:text-error-600')}
-                >
-                    <Trash className="size-3.5" weight="bold" aria-hidden="true" />
-                </button>
-            </div>
+            <ItemMenu
+                item={label}
+                tabIndex={-1}
+                actions={[
+                    { label: 'Rotate left', icon: ArrowCounterClockwise, onSelect: () => onRotate(page.id, -90) },
+                    { label: 'Rotate right', icon: ArrowClockwise, onSelect: () => onRotate(page.id, 90) },
+                    { label: 'Delete', icon: Trash, onSelect: () => onDelete(page.id), danger: true },
+                ]}
+            />
 
             {badge}
         </div>

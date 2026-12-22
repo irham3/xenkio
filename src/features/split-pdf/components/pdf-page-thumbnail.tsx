@@ -5,6 +5,7 @@ import { FileText, SpinnerGap } from '@phosphor-icons/react/dist/ssr';
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 import { getPdfPage } from '@/lib/pdf-worker';
 import { cn } from '@/lib/utils';
+import { Turned } from '@/components/tools/turned';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 
 const GRID_WIDTH = 240;
@@ -13,16 +14,19 @@ const ZOOM_WIDTH = 900;
 interface PdfPageThumbnailProps {
     pdfDocument?: PDFDocumentProxy;
     pageNumber: number;
+    rotation: number;
 }
 
-export function PdfPageThumbnail({ pdfDocument, pageNumber }: PdfPageThumbnailProps) {
+export function PdfPageThumbnail({ pdfDocument, pageNumber, rotation }: PdfPageThumbnailProps) {
     if (!pdfDocument) return <PreviewUnavailable />;
 
     return (
         <HoverCard openDelay={300} closeDelay={0}>
             <HoverCardTrigger asChild>
                 <div className="w-full h-full">
-                    <PdfCanvas pdfDocument={pdfDocument} pageNumber={pageNumber} width={GRID_WIDTH} />
+                    <Turned rotation={rotation}>
+                        <PdfCanvas pdfDocument={pdfDocument} pageNumber={pageNumber} width={GRID_WIDTH} />
+                    </Turned>
                 </div>
             </HoverCardTrigger>
             <HoverCardContent
@@ -31,7 +35,9 @@ export function PdfPageThumbnail({ pdfDocument, pageNumber }: PdfPageThumbnailPr
                 className="w-[min(600px,90vw)] p-2 bg-surface rounded-xl shadow-lift border-gray-200 z-50"
             >
                 <div className="w-full aspect-3/4 bg-gray-50 rounded-xl overflow-hidden relative">
-                    <PdfCanvas pdfDocument={pdfDocument} pageNumber={pageNumber} width={ZOOM_WIDTH} />
+                    <Turned rotation={rotation}>
+                        <PdfCanvas pdfDocument={pdfDocument} pageNumber={pageNumber} width={ZOOM_WIDTH} />
+                    </Turned>
                     <div className="absolute bottom-2 right-2 px-2 py-1 bg-black/70 text-white text-xs rounded">
                         Page {pageNumber}
                     </div>

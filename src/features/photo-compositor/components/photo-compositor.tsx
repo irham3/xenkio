@@ -679,37 +679,38 @@ export function PhotoCompositor() {
                                     )}
                                 </div>
                             </Fold>
+                            {/* No box of its own, so Download can stay in view over the whole panel */}
+                            <section className="contents space-y-4" aria-labelledby="compositor-save">
+                                <h2 id="compositor-save" className="pt-3 text-xl font-semibold text-ink">
+                                    Download
+                                </h2>
+                                <Choices
+                                    showLegend
+                                    legend="Format"
+                                    name="composite-format"
+                                    options={FORMAT_OPTIONS.map(([value, label]) => ({ value, label }))}
+                                    value={format}
+                                    onChange={setFormat}
+                                />
+                                <div className="tool-action flex flex-wrap items-center gap-x-4 gap-y-2">
+                                    <button
+                                        type="button"
+                                        className="btn-primary"
+                                        disabled={saving}
+                                        onClick={() => void download()}
+                                    >
+                                        <DownloadSimple weight="bold" className="size-4" aria-hidden />
+                                        {saving ? 'Saving' : 'Download'}
+                                    </button>
+                                    <span className="text-gray-600">{outputSize}</span>
+                                    {output < 1 && (
+                                        <span className="text-gray-600">
+                                            Scaled down to fit what a browser canvas can hold.
+                                        </span>
+                                    )}
+                                </div>
+                            </section>
                         </div>
-                    </div>
-                </motion.section>
-            )}
-
-            {!camera && layers && placement && background && (
-                <motion.section
-                    {...ENTER}
-                    className="space-y-4 border-t border-dashed border-gray-300 pt-5"
-                    aria-labelledby="compositor-save"
-                >
-                    <h2 id="compositor-save" className="text-xl font-semibold text-ink">
-                        Download
-                    </h2>
-                    <Choices
-                        showLegend
-                        legend="Format"
-                        name="composite-format"
-                        options={FORMAT_OPTIONS.map(([value, label]) => ({ value, label }))}
-                        value={format}
-                        onChange={setFormat}
-                    />
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                        <button type="button" className="btn-primary" disabled={saving} onClick={() => void download()}>
-                            <DownloadSimple weight="bold" className="size-4" aria-hidden />
-                            {saving ? 'Saving' : 'Download'}
-                        </button>
-                        <span className="text-gray-600">{outputSize}</span>
-                        {output < 1 && (
-                            <span className="text-gray-600">Scaled down to fit what a browser canvas can hold.</span>
-                        )}
                     </div>
                 </motion.section>
             )}

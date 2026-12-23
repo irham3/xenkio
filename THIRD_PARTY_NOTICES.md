@@ -265,6 +265,7 @@ The artwork in public/art and og-image.jpg is original work made for Xenkio. Xen
 
 ## Photos
 
+- [Rocky Coastal, StockSnap](https://stocksnap.io/photo/rocky-coastal-5YJ319ZRIV): CC0-1.0. The object eraser sample photo, cropped. The photo without the man was made with Xenkio.
 - [Bruce McCandless Floating Free, NASA](https://www.nasa.gov/image-article/astronaut-bruce-mccandless-floating-free/): Public domain. The sample photo. The cutout and the photo without the astronaut were made with Xenkio.
 
 ## Apache NOTICE: Apache Arrow

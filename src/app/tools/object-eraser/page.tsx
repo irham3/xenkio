@@ -31,7 +31,7 @@ export default function ObjectEraserPage() {
             description={DESCRIPTION}
             features={[
                 'Mark what to remove with a brush, rectangle or lasso, and subtract from the selection',
-                'LaMa model for quality, MI-GAN for a small, fast download',
+                'Starts with MI-GAN, a small and fast model; LaMa rebuilds more detail when you need it',
                 'Only the area around the paint is processed; the rest of the picture is not changed',
                 'Full resolution at any size your browser can hold, with soft edges where new pixels meet old',
                 'Undo, redo, pinch or scroll zoom, and a before and after slider',
@@ -46,7 +46,7 @@ export default function ObjectEraserPage() {
                 questions={[
                     {
                         question: 'Which model should I use?',
-                        answer: 'Best (LaMa) rebuilds textures, edges and repeating patterns well and takes a few seconds per area. Quick (MI-GAN) is a much smaller download and answers almost at once on a graphics card, but is softer on busy backgrounds. You download the one you want with a button, and it then works offline.',
+                        answer: 'Start with Quick (MI-GAN): about 36 MB to download once, and an area is usually done in a second or two. If the filled part looks soft or a pattern breaks, press Redo it with Best. Best (LaMa) is about 93 MB more and takes longer, but it rebuilds textures, edges and repeating patterns better. Each model is downloaded with a button and works offline afterwards.',
                     },
                     {
                         question: 'How do I get a clean result?',

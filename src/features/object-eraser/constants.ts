@@ -16,21 +16,21 @@ export interface EraseModel {
  * The 88 MB (92 million byte) LaMa file gave the same scores as the 208 MB one.
  */
 export const ERASE_MODELS: Record<EraseModelId, EraseModel> = {
-    best: {
-        label: 'Best',
-        hint: 'LaMa. Rebuilds textures and lines convincingly. A few seconds per area',
-        // LaMa (Apache-2.0) as published by OpenCV, pinned to one revision.
-        url: 'https://huggingface.co/opencv/inpainting_lama/resolve/aee6d22f0a13e5e35af1c9a1c3afd62841fc6f3f/inpainting_lama_2025jan.onnx',
-        bytes: 92_591_623,
-        webgpu: false,
-    },
     quick: {
         label: 'Quick',
-        hint: 'MI-GAN. Small download and fast, softer on busy backgrounds',
+        hint: 'MI-GAN. Small download, under a second per area, softer on busy backgrounds',
         // MI-GAN (MIT, Picsart AI Research), see scripts/eraser-models/fp16.py.
         url: '/models/eraser/migan-512.fp16.onnx',
         bytes: 14_820_334,
         webgpu: true,
+    },
+    best: {
+        label: 'Best',
+        hint: 'LaMa. Larger download, a few seconds per area, better at textures and lines',
+        // LaMa (Apache-2.0) as published by OpenCV, pinned to one revision.
+        url: 'https://huggingface.co/opencv/inpainting_lama/resolve/aee6d22f0a13e5e35af1c9a1c3afd62841fc6f3f/inpainting_lama_2025jan.onnx',
+        bytes: 92_591_623,
+        webgpu: false,
     },
 };
 

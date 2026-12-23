@@ -261,7 +261,7 @@ export function ObjectEraser() {
 
             {image && (
                 <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                    <section className="min-w-0 space-y-3" aria-label="Picture">
+                    <section className="tool-stage min-w-0 space-y-3" aria-label="Picture">
                         <div className="flex flex-wrap items-center gap-2">
                             {TOOLS.map(({ id, label, key, icon: Icon }) => (
                                 <ToolButton
@@ -341,7 +341,7 @@ export function ObjectEraser() {
                         )}
                         {dropTarget}
                     </section>
-                    <div className="min-w-0 space-y-5">
+                    <div className="tool-side min-w-0 space-y-5">
                         <h2 className="text-xl font-semibold text-ink">Mark it, then erase</h2>
                         <fieldset disabled={Boolean(compare)}>
                             <Choices
@@ -380,7 +380,7 @@ export function ObjectEraser() {
                                 {eraser.error}
                             </p>
                         )}
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className="tool-action flex flex-wrap items-center gap-3">
                             <button
                                 type="button"
                                 className={marked || !eraser.hasErased ? 'btn-primary' : 'btn-secondary'}

@@ -71,7 +71,7 @@ export function SignPdfTool() {
 
     return (
         <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem]">
-            <div className="min-w-0 space-y-3">
+            <div className="tool-stage min-w-0 space-y-3">
                 <p className="break-words text-ink">
                     <span className="text-xl font-semibold">{pdf.file.name}</span>
                 </p>
@@ -90,7 +90,7 @@ export function SignPdfTool() {
                 <AddFiles dropzone={dropzone} label="Choose another PDF" disabled={isLoading || isSaving} />
             </div>
 
-            <div className="space-y-5">
+            <div className="tool-side space-y-5">
                 <h2 className="text-xl font-semibold text-ink">
                     {editingSignature ? 'Edit signature' : 'Add signature'}
                 </h2>
@@ -226,7 +226,7 @@ export function SignPdfTool() {
                     </div>
                 )}
 
-                <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                <div className="tool-action space-y-3 border-t border-dashed border-gray-300 pt-5">
                     {error && <ErrorSlip>{error}</ErrorSlip>}
                     <button
                         type="button"

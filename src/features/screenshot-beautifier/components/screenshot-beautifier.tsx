@@ -255,7 +255,7 @@ export function ScreenshotBeautifier() {
             transition={{ duration: 0.2, ease: 'easeOut' }}
             className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]"
         >
-            <section className="min-w-0 space-y-4" aria-label="Preview and download">
+            <section className="tool-stage min-w-0 space-y-4" aria-label="Preview and download">
                 <Preview
                     scene={scene}
                     boxes={boxes}
@@ -306,7 +306,7 @@ export function ScreenshotBeautifier() {
                         )}
                     </div>
                 )}
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="tool-action flex flex-wrap items-center gap-3">
                     {many && (
                         <button
                             type="button"
@@ -335,7 +335,7 @@ export function ScreenshotBeautifier() {
                 <div className="border-t border-dashed border-gray-300 pt-4">{more}</div>
             </section>
 
-            <div className="min-w-0 space-y-6">
+            <div className="tool-side min-w-0 space-y-6">
                 <section className="space-y-4">
                     <h2 className="text-xl font-semibold text-ink">Hide private details</h2>
                     <RedactPanel

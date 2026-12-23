@@ -174,7 +174,7 @@ export function ImageToSvg() {
 
             {source && (
                 <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                    <div className="min-w-0 space-y-4">
+                    <div className="tool-stage min-w-0 space-y-4">
                         {result && (
                             <p className="text-xl font-semibold text-ink">
                                 {size(source.bytes)} became {size(result.blob.size)}
@@ -193,7 +193,7 @@ export function ImageToSvg() {
                         />
                     </div>
                     <form
-                        className="min-w-0 space-y-5"
+                        className="tool-side min-w-0 space-y-5"
                         onSubmit={(event) => {
                             event.preventDefault();
                             void trace(source);
@@ -217,7 +217,7 @@ export function ImageToSvg() {
                         {settings.mode === 'bw'
                             ? slider('threshold', 'Black threshold', 1, 254)
                             : slider('colours', 'Colours', 2, 64)}
-                        <div className="flex flex-wrap gap-3 border-t border-dashed border-gray-300 pt-5">
+                        <div className="tool-action flex flex-wrap gap-3 border-t border-dashed border-gray-300 pt-5">
                             {result && (
                                 <button
                                     type="button"

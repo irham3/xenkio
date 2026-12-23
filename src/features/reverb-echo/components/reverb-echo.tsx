@@ -9,12 +9,14 @@ import { Switch } from '@/components/ui/switch';
 import { BusyBar } from '@/features/audio-editor/components/busy-bar';
 import { ChoiceCard } from '@/features/audio-editor/components/choice-card';
 import { formatTime } from '@/features/audio-editor/lib/time';
+import { useMediaQuery } from '@/hooks';
 import { useDownloaded } from '@/lib/downloads/use-downloads';
 import { useLeaveGuard } from '@/lib/leave-guard';
 import { usePreview } from '../hooks/use-preview';
 import { useReverbEcho } from '../hooks/use-reverb-echo';
 import { PRESETS, type EffectSettings } from '../lib/settings';
-import { Player } from './player';
+import { PhoneDock } from './phone-dock';
+import { MiniPlayer, Player, type PlayerProps } from './player';
 import { SavePanel } from './save-panel';
 import { SettingSlider } from './setting-slider';
 
@@ -65,6 +67,7 @@ export function ReverbEcho() {
     const { pcm, settings, busy } = tool;
     const [bypass, setBypass] = useState(false);
     const [loop, setLoop] = useState(true);
+    const wide = useMediaQuery('(min-width: 54rem)');
     const noiseModel = useDownloaded('rnnoise');
     const preview = usePreview(pcm, tool.levelGain, tool.spectrum, settings, bypass, loop);
     useLeaveGuard(busy !== null, tool.cancel);
@@ -92,6 +95,26 @@ export function ReverbEcho() {
         (value: EffectSettings[K]) =>
             tool.change(key, value);
     const presetLabel = PRESETS.find((preset) => preset.id === tool.preset)?.label ?? '';
+
+    const player: PlayerProps | null = pcm && {
+        preview,
+        channels: pcm.channels,
+        bypass,
+        onBypass: setBypass,
+        loop,
+        onLoop: setLoop,
+        videoUrl,
+    };
+    const savePanel = (
+        <SavePanel
+            key={`${tool.file?.name}:${tool.isVideo}`}
+            isVideo={tool.isVideo}
+            busy={busy}
+            onCancel={tool.cancel}
+            onSave={tool.save}
+            version={`${tool.file?.name}:${tool.file?.lastModified}:${JSON.stringify(settings)}`}
+        />
+    );
 
     return (
         // Before a file is open the start sheet takes the drop itself.
@@ -152,17 +175,7 @@ export function ReverbEcho() {
                             </button>
                         </div>
 
-                        <Player
-                            preview={preview}
-                            channels={pcm.channels}
-                            bypass={bypass}
-                            onBypass={setBypass}
-                            loop={loop}
-                            onLoop={setLoop}
-                            videoUrl={videoUrl}
-                        />
-
-                        <fieldset className="space-y-2 border-t border-dashed border-gray-300 pt-5">
+                        <fieldset className="space-y-2">
                             <legend className="float-left mb-2 w-full text-xl font-semibold text-ink">Space</legend>
                             <div className="clear-left grid grid-cols-2 gap-x-4 sm:grid-cols-3">
                                 {PRESETS.map((preset) => (
@@ -311,18 +324,18 @@ export function ReverbEcho() {
                         </div>
                     </section>
 
-                    <div className="min-w-0 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
-                        <SavePanel
-                            key={`${tool.file?.name}:${tool.isVideo}`}
-                            isVideo={tool.isVideo}
-                            busy={busy}
-                            onCancel={tool.cancel}
-                            onSave={tool.save}
-                            version={`${tool.file?.name}:${tool.file?.lastModified}:${JSON.stringify(settings)}`}
-                        />
-                    </div>
+                    {wide && player && (
+                        <aside aria-label="Listen and save" className="tool-side-ruled min-w-0 space-y-4">
+                            <Player {...player} />
+                            <div className="space-y-3 border-t border-dashed border-gray-300 pt-4">
+                                <h2 className="text-xl font-semibold text-ink">Save</h2>
+                                {savePanel}
+                            </div>
+                        </aside>
+                    )}
                 </div>
             )}
+            {!wide && player && <PhoneDock player={<MiniPlayer {...player} />}>{savePanel}</PhoneDock>}
         </div>
     );
 }

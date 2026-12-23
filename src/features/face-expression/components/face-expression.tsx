@@ -212,7 +212,7 @@ export function FaceExpression() {
                 </section>
             ) : (
                 <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                    <section className="min-w-0 space-y-4" aria-label="Photo">
+                    <section className="tool-stage min-w-0 space-y-4" aria-label="Photo">
                         <p className="text-[0.9375rem] text-gray-700" role="status">
                             {search.state === 'waiting' && 'Download the face points above to start.'}
                             {search.state === 'finding' && 'Finding faces…'}
@@ -277,7 +277,7 @@ export function FaceExpression() {
                         )}
                         <AddFiles dropzone={{ ...dropzone, isDragActive: dragging }} label="Choose another photo" />
                     </section>
-                    <div className="min-w-0 space-y-5">
+                    <div className="tool-side min-w-0 space-y-5">
                         <h2 className="text-xl font-semibold text-ink">Adjust and download</h2>
                         {!ready && <DownloadRows ids={[FACE_MESH_DOWNLOAD]} />}
                         {error && (
@@ -309,7 +309,7 @@ export function FaceExpression() {
                             onChange={setFormat}
                         />
                         {format === 'image/jpeg' && <DownloadRows ids={['mozjpeg']} compact />}
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className="tool-action flex flex-wrap items-center gap-3">
                             <button
                                 type="button"
                                 className="btn-primary"

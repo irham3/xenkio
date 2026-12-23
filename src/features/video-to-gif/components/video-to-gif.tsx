@@ -176,7 +176,7 @@ export function VideoToGif() {
         <>
             {engine}
             <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                <div className="min-w-0 space-y-5">
+                <div className="tool-stage min-w-0 space-y-5">
                     {items.length === 1 && (
                         <GifPreview
                             key={items[0].id}
@@ -224,10 +224,7 @@ export function VideoToGif() {
                     />
                 </div>
 
-                <fieldset
-                    disabled={isBusy}
-                    className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 disabled:opacity-60 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8"
-                >
+                <fieldset disabled={isBusy} className="min-w-0 space-y-6 tool-side-ruled disabled:opacity-60">
                     <legend className="sr-only">Settings</legend>
                     <section className="space-y-2">
                         <h2 className="text-xl font-semibold text-ink">Encoder</h2>

@@ -1,6 +1,7 @@
 'use client';
 
 import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { cn } from '@/lib/utils';
 import { ExtendPhotoScene } from './extend-photo-scene';
 import { useCallback, useState } from 'react';
 import { motion } from 'motion/react';
@@ -194,7 +195,7 @@ export function ExtendPhoto() {
                 </section>
             ) : (
                 <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                    <section className="min-w-0 space-y-4" aria-label="Image">
+                    <section className="tool-stage min-w-0 space-y-4" aria-label="Image">
                         {result && (
                             <div className="space-y-3">
                                 <h2 className="text-xl font-semibold text-ink">Check the result</h2>
@@ -232,7 +233,7 @@ export function ExtendPhoto() {
                         <AddFiles dropzone={{ ...dropzone, isDragActive: dragging }} label="Choose another image" />
                     </section>
                     {size && (
-                        <div className="min-w-0 space-y-5">
+                        <div className="tool-side min-w-0 space-y-5">
                             <h2 className="text-xl font-semibold text-ink">Choose the new frame</h2>
                             <div>
                                 <fieldset disabled={busy}>
@@ -376,7 +377,7 @@ export function ExtendPhoto() {
                                     {tool.error}
                                 </p>
                             )}
-                            <div className="flex flex-wrap items-center gap-3">
+                            <div className={cn('flex flex-wrap items-center gap-3', !result && 'tool-action')}>
                                 <button
                                     type="button"
                                     className={result ? 'btn-secondary' : 'btn-primary'}

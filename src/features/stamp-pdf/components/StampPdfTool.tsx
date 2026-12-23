@@ -89,7 +89,7 @@ export function StampPdfTool() {
             {error && <ErrorSlip>{error}</ErrorSlip>}
 
             <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                <div className="min-w-0 space-y-3">
+                <div className="tool-stage min-w-0 space-y-3">
                     <p className="break-words text-ink">
                         <span className="text-xl font-semibold">{pdf.file.name}</span>{' '}
                         <span className="text-gray-600">
@@ -111,7 +111,7 @@ export function StampPdfTool() {
                     <AddFiles dropzone={adder} label="Choose another PDF" disabled={isLoading || isSaving} />
                 </div>
 
-                <div className="space-y-5">
+                <div className="tool-side space-y-5">
                     <StampPicker onSelect={addStamp} />
 
                     {editingStamp && (
@@ -163,19 +163,21 @@ export function StampPdfTool() {
                         </div>
                     )}
 
-                    <button
-                        type="button"
-                        className="btn-primary min-h-12 w-full"
-                        onClick={download}
-                        disabled={stamps.length === 0 || isSaving || isLoading}
-                    >
-                        {isSaving || isLoading ? (
-                            <CircleNotch className="size-5 animate-spin" weight="bold" aria-hidden="true" />
-                        ) : (
-                            <DownloadSimple className="size-5" weight="bold" aria-hidden="true" />
-                        )}
-                        Download
-                    </button>
+                    <div className="tool-action">
+                        <button
+                            type="button"
+                            className="btn-primary min-h-12 w-full"
+                            onClick={download}
+                            disabled={stamps.length === 0 || isSaving || isLoading}
+                        >
+                            {isSaving || isLoading ? (
+                                <CircleNotch className="size-5 animate-spin" weight="bold" aria-hidden="true" />
+                            ) : (
+                                <DownloadSimple className="size-5" weight="bold" aria-hidden="true" />
+                            )}
+                            Download
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

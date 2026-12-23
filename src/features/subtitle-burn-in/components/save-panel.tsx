@@ -48,8 +48,12 @@ export function SavePanel({ canBurn, hasCaptions, busy, onCancel, onSave, versio
     };
 
     return (
-        <section aria-labelledby="captions-save-heading" className="space-y-5">
-            <h2 id="captions-save-heading" className="text-xl font-semibold text-ink">
+        // No box of its own, so the pinned button can stay in view over the whole panel
+        <section aria-labelledby="captions-save-heading" className="contents space-y-5">
+            <h2
+                id="captions-save-heading"
+                className="border-t border-dashed border-gray-300 pt-5 text-xl font-semibold text-ink"
+            >
                 Save
             </h2>
 
@@ -83,7 +87,8 @@ export function SavePanel({ canBurn, hasCaptions, busy, onCancel, onSave, versio
                 )}
             </fieldset>
 
-            <div className="space-y-3">
+            {video && <DownloadRows ids={['ffmpeg']} />}
+            <div className="tool-action space-y-3">
                 {busy?.task === 'export' && <BusyBar busy={busy} onCancel={onCancel} />}
                 <button
                     type="button"
@@ -106,7 +111,6 @@ export function SavePanel({ canBurn, hasCaptions, busy, onCancel, onSave, versio
                     )}
                 </p>
                 {!hasCaptions && <p className="text-[0.9375rem] text-gray-600">Get the captions first.</p>}
-                {video && <DownloadRows ids={['ffmpeg']} />}
             </div>
         </section>
     );

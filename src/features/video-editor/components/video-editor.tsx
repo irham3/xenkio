@@ -95,7 +95,7 @@ export function VideoEditor() {
                 />
             ) : (
                 <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem]">
-                    <div className="min-w-0 space-y-6">
+                    <div className="tool-stage min-w-0 space-y-6">
                         {openError && (
                             <p role="alert" className="font-medium text-red-700">
                                 {openError}
@@ -129,7 +129,7 @@ export function VideoEditor() {
                         <ShortcutsHelp />
                     </div>
 
-                    <div className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
+                    <div className="min-w-0 space-y-6 tool-side-ruled">
                         <AdjustSection
                             info={info}
                             edit={edit}

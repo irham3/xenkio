@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { downloadAll } from '@/lib/batch-download';
 import { DownloadRows } from '@/components/tools/download-rows';
@@ -10,7 +10,7 @@ import { estimateSize, exportName, formatBytes, formatInfo, FORMATS, type Export
 import { frameCount, type Pcm } from '../lib/pcm';
 import { formatDuration } from '../lib/time';
 import { BusyBar } from './busy-bar';
-import { ChoiceCard } from './choice-card';
+import { FormatField } from './format-field';
 
 interface ExportPanelProps {
     pcm: Pcm;
@@ -34,7 +34,6 @@ const save = (result: ExportResult) => void downloadAll([{ name: result.name, bl
 export function ExportPanel(props: ExportPanelProps) {
     const { pcm, sourceName, before, defaultFormat, onExport } = props;
     const busy = props.busy !== null;
-    const bitrateId = useId();
     const [format, setFormat] = useState<ExportFormat>(defaultFormat);
     const [bitrates, setBitrates] = useState<Partial<Record<ExportFormat, number>>>({});
     const [result, setResult] = useState<(ExportResult & { source: Pcm }) | null>(null);
@@ -61,41 +60,14 @@ export function ExportPanel(props: ExportPanelProps) {
                 Export
             </h2>
 
-            <fieldset disabled={busy}>
-                <legend className="sr-only">Format</legend>
-                {FORMATS.map((option) => (
-                    <ChoiceCard
-                        key={option.id}
-                        name="audio-export-format"
-                        checked={format === option.id}
-                        onSelect={() => setFormat(option.id)}
-                        title={option.label}
-                        detail={option.hint}
-                        numeric={false}
-                    />
-                ))}
-            </fieldset>
-
-            {info.bitrates && (
-                <div className="space-y-1">
-                    <label htmlFor={bitrateId} className="text-ink">
-                        Quality
-                    </label>
-                    <select
-                        id={bitrateId}
-                        className="field"
-                        value={bitrate}
-                        disabled={busy}
-                        onChange={(event) => setBitrates((prev) => ({ ...prev, [format]: Number(event.target.value) }))}
-                    >
-                        {info.bitrates.map((kbps) => (
-                            <option key={kbps} value={kbps}>
-                                {kbps} kbps
-                            </option>
-                        ))}
-                    </select>
-                </div>
-            )}
+            <FormatField
+                options={FORMATS}
+                value={format}
+                onChange={setFormat}
+                bitrate={bitrate}
+                onBitrate={(kbps) => setBitrates((prev) => ({ ...prev, [format]: kbps }))}
+                disabled={busy}
+            />
 
             <dl>
                 <div className="flex items-baseline justify-between gap-3 border-b border-dashed border-gray-300 py-2">
@@ -123,7 +95,7 @@ export function ExportPanel(props: ExportPanelProps) {
                 </div>
             </dl>
 
-            <div className="space-y-3">
+            <div className="tool-action space-y-3">
                 {props.busy?.task === 'export' && <BusyBar busy={props.busy} onCancel={props.onCancel} />}
                 <button
                     type="button"
@@ -145,6 +117,8 @@ export function ExportPanel(props: ExportPanelProps) {
                         </>
                     )}
                 </p>
+            </div>
+            <div className="space-y-3">
                 <p className="text-[0.9375rem] text-gray-600">
                     MP3, M4A, FLAC, speed and loudness use the video engine. WAV works without it.
                 </p>

@@ -324,7 +324,7 @@ export function FixClosedEyes() {
                 </section>
             ) : (
                 <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                    <section className="min-w-0 space-y-4" aria-label="Main photo">
+                    <section className="tool-stage min-w-0 space-y-4" aria-label="Main photo">
                         <p className="text-[0.9375rem] text-gray-700" role="status">
                             {search.state === 'waiting' && 'Download the face points above to start.'}
                             {search.state === 'finding' && 'Finding faces…'}
@@ -345,7 +345,7 @@ export function FixClosedEyes() {
                         />
                         <AddFiles dropzone={mainDrop} label="Choose another photo to fix" />
                     </section>
-                    <div className="min-w-0 space-y-6">
+                    <div className="tool-side min-w-0 space-y-6">
                         <section className="space-y-3" aria-label="Other shots">
                             <h2 className="text-xl font-semibold text-ink">Other shots of the same people</h2>
                             {!ready && <DownloadRows ids={[FACE_MESH_DOWNLOAD]} />}

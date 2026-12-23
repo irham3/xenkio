@@ -258,7 +258,7 @@ export function MoveObject() {
 
             {photo && !result && (
                 <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                    <section className="min-w-0 space-y-3" aria-label="Photo">
+                    <section className="tool-stage min-w-0 space-y-3" aria-label="Photo">
                         <div className="flex flex-wrap items-center gap-3">
                             <div role="radiogroup" aria-label="What the pointer does" className="inline-flex gap-1">
                                 {modes.map(([value, label]) => (
@@ -337,7 +337,7 @@ export function MoveObject() {
                         </div>
                         <AddFiles dropzone={{ ...dropzone, isDragActive: dragging }} label="Choose another photo" />
                     </section>
-                    <div className="min-w-0 space-y-5">
+                    <div className="tool-side min-w-0 space-y-5">
                         <h2 className="text-xl font-semibold text-ink">Select the object, then move it</h2>
                         <ModelPicker
                             legend="Selection model"
@@ -443,7 +443,7 @@ export function MoveObject() {
 
             {photo && result && (
                 <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                    <section className="min-w-0 space-y-4" aria-label="Photo">
+                    <section className="tool-stage min-w-0 space-y-4" aria-label="Photo">
                         <CompareView
                             before={result.beforeUrl}
                             after={result.afterUrl}
@@ -455,7 +455,7 @@ export function MoveObject() {
                         />
                         <AddFiles dropzone={{ ...dropzone, isDragActive: dragging }} label="Choose another photo" />
                     </section>
-                    <div className="min-w-0 space-y-5">
+                    <div className="tool-side min-w-0 space-y-5">
                         <h2 className="text-xl font-semibold text-ink">Check and download</h2>
                         <p className="text-[0.9375rem] text-gray-600">
                             Where the object was is made up by the model, and its shadow or reflection stays behind.

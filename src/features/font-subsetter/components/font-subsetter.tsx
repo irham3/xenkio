@@ -173,7 +173,7 @@ export function FontSubsetter() {
 
     return (
         <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-            <div className="min-w-0 space-y-6">
+            <div className="tool-stage min-w-0 space-y-6">
                 <div className="space-y-2">
                     <h2 className="text-5xl break-words text-ink" style={{ fontFamily: face }}>
                         {[names.family, names.subfamily].filter(Boolean).join(' ') || 'Unnamed font'}
@@ -268,7 +268,7 @@ export function FontSubsetter() {
             </div>
 
             <form
-                className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8"
+                className="min-w-0 space-y-6 tool-side-ruled"
                 onSubmit={(event) => {
                     event.preventDefault();
                     void convert();
@@ -323,13 +323,15 @@ export function FontSubsetter() {
                     className="[&>div]:flex-col"
                 />
                 <DownloadRows ids={['font']} />
-                <button
-                    type="submit"
-                    className={output ? 'btn-secondary w-full' : 'btn-primary min-h-12 w-full'}
-                    disabled={busy || !ready}
-                >
-                    {busy ? 'Working…' : 'Create font'}
-                </button>
+                <div className="tool-action">
+                    <button
+                        type="submit"
+                        className={output ? 'btn-secondary w-full' : 'btn-primary min-h-12 w-full'}
+                        disabled={busy || !ready}
+                    >
+                        {busy ? 'Working…' : 'Create font'}
+                    </button>
+                </div>
                 {problem}
             </form>
         </div>

@@ -123,96 +123,98 @@ export function Preview(props: PreviewProps) {
     };
 
     return (
-        <div
-            ref={area}
-            className={cn(
-                'relative mx-auto w-full overflow-hidden rounded-lg',
-                settings.background.kind === 'transparent' &&
-                    'bg-[repeating-conic-gradient(#d9d9d9_0_25%,#ffffff_0_50%)] bg-size-[20px_20px]',
-                drawing && 'cursor-crosshair touch-none select-none',
-            )}
-            style={{
-                aspectRatio: `${layout.width} / ${layout.height}`,
-                maxWidth: `${(70 * layout.width) / layout.height}vh`,
-            }}
-            onPointerDown={(event) => {
-                if (!drawing || event.button !== 0) return;
-                event.currentTarget.setPointerCapture(event.pointerId);
-                const from = point(event);
-                setDraft({ from, to: from });
-            }}
-            onPointerMove={(event) => {
-                if (draft) setDraft({ from: draft.from, to: point(event) });
-            }}
-            onPointerUp={(event) => {
-                if (!draft) return;
-                const rect = rectOf({ from: draft.from, to: point(event) });
-                setDraft(null);
-                if (rect.width >= 4 && rect.height >= 4) onDraw(rect);
-            }}
-            onPointerCancel={() => setDraft(null)}
-        >
-            <canvas
-                ref={canvasRef}
-                className="absolute inset-0 h-full w-full"
-                role="img"
-                aria-label="Preview of the finished picture"
-            />
-            {boxes.map((box) => {
-                const what = box.found ? KIND_NAMES[box.found.kind] : 'Box you drew';
-                return (
-                    <button
-                        key={box.id}
-                        id={`box-${box.id}`}
-                        type="button"
-                        aria-pressed={box.on}
-                        aria-label={`${what}, ${box.on ? 'hidden' : 'still visible'}`}
-                        title={what}
-                        onClick={() => {
-                            if (!drawing && !dragged.current && box.found) onChange(box.id, { on: !box.on });
-                            dragged.current = false;
-                        }}
-                        onFocus={() => props.onActive(box.id)}
-                        onKeyDown={(event) => keys(event, box)}
-                        {...dragHandlers(box, false)}
-                        className={cn(
-                            'absolute cursor-move rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
-                            !drawing && 'touch-none',
-                            active === box.id && 'outline-2 outline-offset-1 outline-primary',
-                            box.on
-                                ? 'hover:outline-1 hover:outline-white'
-                                : 'border-2 border-dashed border-amber-500 bg-amber-400/20',
-                        )}
-                        style={percent(box.rect)}
-                    />
-                );
-            })}
-            {!drawing &&
-                boxes
-                    .filter((box) => box.id === active)
-                    .map((box) => {
-                        const at = percent(box.rect);
-                        return (
-                            // The keyboard resizes with Shift and the arrows, so this is for pointers only.
-                            <span
-                                key={box.id}
-                                aria-hidden
-                                data-resize
-                                className="absolute size-3 -translate-1/2 cursor-nwse-resize touch-none rounded-full border-2 border-white bg-primary after:absolute after:-inset-3"
-                                style={{
-                                    left: `calc(${at.left} + ${at.width})`,
-                                    top: `calc(${at.top} + ${at.height})`,
-                                }}
-                                {...dragHandlers(box, true)}
-                            />
-                        );
-                    })}
-            {draft && (
-                <span
-                    className="absolute border-2 border-dashed border-amber-500 bg-amber-400/20"
-                    style={percent(rectOf(draft))}
+        <div data-picture="">
+            <div
+                ref={area}
+                className={cn(
+                    'relative mx-auto w-full overflow-hidden rounded-lg',
+                    settings.background.kind === 'transparent' &&
+                        'bg-[repeating-conic-gradient(#d9d9d9_0_25%,#ffffff_0_50%)] bg-size-[20px_20px]',
+                    drawing && 'cursor-crosshair touch-none select-none',
+                )}
+                style={{
+                    aspectRatio: `${layout.width} / ${layout.height}`,
+                    maxWidth: `calc(var(--picture-max, 70vh) * ${layout.width / layout.height})`,
+                }}
+                onPointerDown={(event) => {
+                    if (!drawing || event.button !== 0) return;
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    const from = point(event);
+                    setDraft({ from, to: from });
+                }}
+                onPointerMove={(event) => {
+                    if (draft) setDraft({ from: draft.from, to: point(event) });
+                }}
+                onPointerUp={(event) => {
+                    if (!draft) return;
+                    const rect = rectOf({ from: draft.from, to: point(event) });
+                    setDraft(null);
+                    if (rect.width >= 4 && rect.height >= 4) onDraw(rect);
+                }}
+                onPointerCancel={() => setDraft(null)}
+            >
+                <canvas
+                    ref={canvasRef}
+                    className="absolute inset-0 h-full w-full"
+                    role="img"
+                    aria-label="Preview of the finished picture"
                 />
-            )}
+                {boxes.map((box) => {
+                    const what = box.found ? KIND_NAMES[box.found.kind] : 'Box you drew';
+                    return (
+                        <button
+                            key={box.id}
+                            id={`box-${box.id}`}
+                            type="button"
+                            aria-pressed={box.on}
+                            aria-label={`${what}, ${box.on ? 'hidden' : 'still visible'}`}
+                            title={what}
+                            onClick={() => {
+                                if (!drawing && !dragged.current && box.found) onChange(box.id, { on: !box.on });
+                                dragged.current = false;
+                            }}
+                            onFocus={() => props.onActive(box.id)}
+                            onKeyDown={(event) => keys(event, box)}
+                            {...dragHandlers(box, false)}
+                            className={cn(
+                                'absolute cursor-move rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+                                !drawing && 'touch-none',
+                                active === box.id && 'outline-2 outline-offset-1 outline-primary',
+                                box.on
+                                    ? 'hover:outline-1 hover:outline-white'
+                                    : 'border-2 border-dashed border-amber-500 bg-amber-400/20',
+                            )}
+                            style={percent(box.rect)}
+                        />
+                    );
+                })}
+                {!drawing &&
+                    boxes
+                        .filter((box) => box.id === active)
+                        .map((box) => {
+                            const at = percent(box.rect);
+                            return (
+                                // The keyboard resizes with Shift and the arrows, so this is for pointers only.
+                                <span
+                                    key={box.id}
+                                    aria-hidden
+                                    data-resize
+                                    className="absolute size-3 -translate-1/2 cursor-nwse-resize touch-none rounded-full border-2 border-white bg-primary after:absolute after:-inset-3"
+                                    style={{
+                                        left: `calc(${at.left} + ${at.width})`,
+                                        top: `calc(${at.top} + ${at.height})`,
+                                    }}
+                                    {...dragHandlers(box, true)}
+                                />
+                            );
+                        })}
+                {draft && (
+                    <span
+                        className="absolute border-2 border-dashed border-amber-500 bg-amber-400/20"
+                        style={percent(rectOf(draft))}
+                    />
+                )}
+            </div>
         </div>
     );
 }

@@ -463,7 +463,7 @@ export default function NormalizePdfTool() {
         <div className="space-y-6" {...getRootProps()}>
             <input {...getInputProps()} />
             <div className="grid gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_18rem]">
-                <div className="min-w-0 space-y-6">
+                <div className="tool-stage min-w-0 space-y-6">
                     <PreviewPane key={items[0].id} file={items[0].file} targetDims={targetDims} mode={mode} />
                     <BatchList
                         items={items}
@@ -476,7 +476,7 @@ export default function NormalizePdfTool() {
                     <AddFiles dropzone={adder} label="Add more files" drive={{ onFiles: add }} disabled={isBusy} />
                 </div>
 
-                <div className="space-y-4">
+                <div className="tool-side space-y-4">
                     <div className="space-y-2">
                         <label htmlFor="target-page-size" className="block text-xl font-semibold text-ink">
                             Page size
@@ -520,7 +520,7 @@ export default function NormalizePdfTool() {
                         </button>
                     </section>
 
-                    <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                    <div className="tool-action space-y-3 border-t border-dashed border-gray-300 pt-5">
                         {(idleCount > 0 || isBusy) && (
                             <button
                                 type="button"

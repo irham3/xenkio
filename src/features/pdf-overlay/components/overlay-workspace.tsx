@@ -207,7 +207,7 @@ export function OverlayWorkspace({
             )}
 
             <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem]">
-                <div className="min-w-0 space-y-6">
+                <div className="tool-stage min-w-0 space-y-6">
                     <OverlayPreview files={items} prepare={prepare} pagesFor={pagesFor} offsetFor={offsetFor} />
                     <section aria-label="PDFs" className="space-y-3">
                         <BatchList
@@ -231,7 +231,7 @@ export function OverlayWorkspace({
                     </section>
                 </div>
 
-                <div className="space-y-5">
+                <div className="tool-side space-y-5">
                     <section aria-labelledby="overlay-settings" className="space-y-5">
                         <h2 id="overlay-settings" className="text-xl font-semibold text-ink">
                             {settingsTitle}
@@ -249,7 +249,7 @@ export function OverlayWorkspace({
                         )}
                     </section>
 
-                    <section aria-label="Download" className="space-y-3">
+                    <section aria-label="Download" className="tool-action space-y-3">
                         <p className="text-gray-700" aria-live="polite">
                             {problem
                                 ? 'Finish the settings above to get your files.'

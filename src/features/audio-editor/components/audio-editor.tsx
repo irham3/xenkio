@@ -288,7 +288,7 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
 
             {pcm && (
                 <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem] min-[54rem]:items-start">
-                    <section aria-labelledby="audio-edit-heading" className="min-w-0 space-y-4">
+                    <section aria-labelledby="audio-edit-heading" className="tool-stage min-w-0 space-y-4">
                         <h2 id="audio-edit-heading" className="sr-only">
                             Edit
                         </h2>
@@ -495,7 +495,7 @@ export function AudioEditor({ mode = 'audio' }: { mode?: EditorMode }) {
                         </fieldset>
                     </section>
 
-                    <div className="min-w-0 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
+                    <div className="min-w-0 tool-side-ruled">
                         <ExportPanel
                             pcm={pcm}
                             sourceName={sourceName}

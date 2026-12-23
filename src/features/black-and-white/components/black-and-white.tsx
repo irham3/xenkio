@@ -153,7 +153,7 @@ export function BlackAndWhite() {
                 </section>
             ) : (
                 <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                    <section className="min-w-0 space-y-4" aria-label="Image">
+                    <section className="tool-stage min-w-0 space-y-4" aria-label="Image">
                         <CompareView
                             before={source.url}
                             after={<canvas ref={previewRef} className="block size-full" />}
@@ -172,7 +172,7 @@ export function BlackAndWhite() {
                             </p>
                         )}
                     </section>
-                    <div className="min-w-0 space-y-5">
+                    <div className="tool-side min-w-0 space-y-5">
                         <h2 className="text-xl font-semibold text-ink">Adjust and download</h2>
                         <fieldset className="space-y-1.5">
                             <legend className="mb-1 font-medium text-ink">Filter</legend>
@@ -252,7 +252,7 @@ export function BlackAndWhite() {
                                 />
                             </div>
                         )}
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className="tool-action flex flex-wrap items-center gap-3">
                             <button
                                 type="button"
                                 className="btn-primary"

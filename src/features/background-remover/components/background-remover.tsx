@@ -188,7 +188,7 @@ export function BackgroundRemover() {
             )}
 
             <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                <div className="min-w-0 space-y-4">
+                <div className="tool-stage min-w-0 space-y-4">
                     {activeImage.status === 'done' && activeImage.resultUrl ? (
                         <CompareView
                             before={activeImage.originalUrl}
@@ -261,7 +261,7 @@ export function BackgroundRemover() {
                     </div>
                 </div>
 
-                <div className="min-w-0 space-y-5">
+                <div className="tool-side min-w-0 space-y-5">
                     {modelPicker}
                     <div>
                         <h2 className="text-lg font-semibold text-ink">

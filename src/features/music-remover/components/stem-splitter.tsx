@@ -168,7 +168,7 @@ export function StemSplitter() {
 
     return (
         <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-            <div className="min-w-0 space-y-5">
+            <div className="tool-stage min-w-0 space-y-5">
                 <FilePlayer file={file} video={isVideoFile(file)} />
                 <p className="break-all text-gray-600">
                     {file.name}
@@ -219,7 +219,7 @@ export function StemSplitter() {
                 {otherTool}
             </div>
 
-            <div className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
+            <div className="min-w-0 space-y-6 tool-side-ruled">
                 <ModelPicker
                     legend="Model"
                     hint="Both split a song into vocals, drums, bass and the rest. Downloaded once."
@@ -237,7 +237,7 @@ export function StemSplitter() {
                 />
                 <DownloadRows ids={[musicDownloadId(model), ...(isVideoFile(file) ? ['ffmpeg'] : [])]} compact />
 
-                <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                <div className="tool-action space-y-3 border-t border-dashed border-gray-300 pt-5">
                     <button
                         type="button"
                         className={tracks.length > 0 ? 'btn-secondary w-full' : 'btn-primary min-h-12 w-full'}

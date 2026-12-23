@@ -304,7 +304,7 @@ export function ImageCompressor() {
                 />
             ) : (
                 <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                    <div className="min-w-0 space-y-4">
+                    <div className="tool-stage min-w-0 space-y-4">
                         <p className="text-2xl font-semibold text-pretty text-ink" aria-live="polite">
                             {summary}
                         </p>
@@ -442,7 +442,7 @@ export function ImageCompressor() {
                         </div>
                     </div>
 
-                    <div className="min-w-0 space-y-6">
+                    <div className="tool-side min-w-0 space-y-6">
                         <h2 className="text-xl font-semibold text-ink">Compression settings</h2>
 
                         <div className="space-y-2">
@@ -539,7 +539,7 @@ export function ImageCompressor() {
                             </div>
                         </Fold>
 
-                        <div className="flex flex-col items-start gap-2">
+                        <div className="tool-action flex flex-col items-start gap-2">
                             {images.length === 1 ? (
                                 <button
                                     type="button"

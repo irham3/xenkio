@@ -224,7 +224,7 @@ export function MetadataEditor() {
                     />
                 ) : (
                     <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-                        <div className="min-w-0 space-y-4">
+                        <div className="tool-stage min-w-0 space-y-4">
                             {content?.kind === 'jpeg' ? (
                                 <PicturePrint file={loaded.file} />
                             ) : /\.pdf$/i.test(loaded.file.name) ? (
@@ -234,7 +234,7 @@ export function MetadataEditor() {
                             )}
                         </div>
 
-                        <div className="min-w-0 space-y-5" aria-live="polite">
+                        <div className="tool-side min-w-0 space-y-5" aria-live="polite">
                             <h2 className="text-xl font-semibold break-all text-ink">{loaded.file.name}</h2>
 
                             {content?.kind === 'reading' && <p className="text-gray-600">Reading file…</p>}

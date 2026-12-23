@@ -312,7 +312,7 @@ export function ClickToCut() {
 
             {photo && (
                 <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                    <section className="min-w-0 space-y-3" aria-label="Photo">
+                    <section className="tool-stage min-w-0 space-y-3" aria-label="Photo">
                         <div className="flex flex-wrap items-center gap-3">
                             <div role="radiogroup" aria-label="What a click does" className="inline-flex gap-1">
                                 {MODES.map((item) => (
@@ -381,7 +381,7 @@ export function ClickToCut() {
                         />
                         <AddFiles dropzone={dropzone} label="Choose another photo" inputId="cut-file" />
                     </section>
-                    <div className="min-w-0 space-y-5">
+                    <div className="tool-side min-w-0 space-y-5">
                         <h2 className="text-xl font-semibold text-ink">Cut it out</h2>
                         <ModelPicker
                             legend="Model"
@@ -405,7 +405,7 @@ export function ClickToCut() {
                                 {error}
                             </p>
                         )}
-                        <div className="flex flex-wrap gap-x-5 gap-y-3">
+                        <div className="tool-action flex flex-wrap gap-x-5 gap-y-3">
                             <label className="block w-full space-y-1 font-medium text-ink">
                                 Grow or shrink
                                 <input

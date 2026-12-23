@@ -91,7 +91,7 @@ export function MusicRemover() {
 
     return (
         <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-            <div className="min-w-0 space-y-5">
+            <div className="tool-stage min-w-0 space-y-5">
                 {activeItem && !activeResult && (
                     <FilePlayer key={activeItem.id} file={activeItem.file} video={isVideoFile(activeItem.file)} />
                 )}
@@ -204,7 +204,7 @@ export function MusicRemover() {
                 <StemsLink />
             </div>
 
-            <div className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
+            <div className="min-w-0 space-y-6 tool-side-ruled">
                 <section className="space-y-4">
                     <h2 className="text-xl font-semibold text-ink">Settings</h2>
                     <div className="space-y-1.5">
@@ -328,7 +328,7 @@ export function MusicRemover() {
                     </section>
                 )}
 
-                <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                <div className="tool-action space-y-3 border-t border-dashed border-gray-300 pt-5">
                     <button
                         type="button"
                         className={activeResult ? 'btn-secondary w-full' : 'btn-primary min-h-12 w-full'}

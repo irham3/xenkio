@@ -194,7 +194,7 @@ export default function ImageCropper() {
     return (
         <div className="grid w-full items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
             {/* Editor Area */}
-            <div className="min-w-0 space-y-4 min-[54rem]:sticky min-[54rem]:top-24 min-[54rem]:self-start">
+            <div className="tool-stage min-w-0 space-y-4 min-[54rem]:sticky min-[54rem]:top-24 min-[54rem]:self-start">
                 <div className="relative min-h-80 min-[54rem]:min-h-125 theme-fixed bg-ink rounded-2xl flex items-center justify-center overflow-hidden">
                     <div className="relative w-full h-full p-4 sm:p-8 flex items-center justify-center">
                         <ReactCrop
@@ -224,7 +224,7 @@ export default function ImageCropper() {
             </div>
 
             {/* Sidebar Controls */}
-            <div className="min-w-0 space-y-6">
+            <div className="tool-side min-w-0 space-y-6">
                 <h2 className="text-xl font-semibold text-ink">Settings</h2>
 
                 {/* PREVIEW CARD */}
@@ -328,15 +328,17 @@ export default function ImageCropper() {
                 </div>
 
                 {/* Download */}
-                <button
-                    type="button"
-                    onClick={handleDownload}
-                    disabled={!completedCrop || !imgSrc}
-                    className="btn-primary"
-                >
-                    <DownloadSimple className="size-4" weight="bold" />
-                    Download crop
-                </button>
+                <div className="tool-action">
+                    <button
+                        type="button"
+                        onClick={handleDownload}
+                        disabled={!completedCrop || !imgSrc}
+                        className="btn-primary"
+                    >
+                        <DownloadSimple className="size-4" weight="bold" />
+                        Download crop
+                    </button>
+                </div>
             </div>
         </div>
     );

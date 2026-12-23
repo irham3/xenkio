@@ -145,7 +145,7 @@ export function FaceAnonymizer() {
         <div className="w-full space-y-6">
             <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
                 {/* Canvas + overlay */}
-                <div className="min-w-0 space-y-3">
+                <div className="tool-stage min-w-0 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         {status.isDetecting ? (
                             <span className="flex items-center gap-2 text-xl font-semibold text-ink">
@@ -269,7 +269,7 @@ export function FaceAnonymizer() {
                 </div>
 
                 {/* Controls */}
-                <div className="min-w-0 space-y-5">
+                <div className="tool-side min-w-0 space-y-5">
                     {/* Effect */}
                     <div className="space-y-5">
                         <EffectControls
@@ -309,10 +309,12 @@ export function FaceAnonymizer() {
                     {status.error && <div className="bg-error-50 p-3 font-medium text-error-600">{status.error}</div>}
 
                     {/* Download */}
-                    <button type="button" onClick={handleDownload} disabled={!canDownload} className="btn-primary">
-                        <DownloadSimple className="size-4" weight="bold" />
-                        Download PNG
-                    </button>
+                    <div className="tool-action">
+                        <button type="button" onClick={handleDownload} disabled={!canDownload} className="btn-primary">
+                            <DownloadSimple className="size-4" weight="bold" />
+                            Download PNG
+                        </button>
+                    </div>
                     <p role="status" className="text-gray-600">
                         {status.isDetecting
                             ? 'Looking for faces…'

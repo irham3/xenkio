@@ -225,7 +225,7 @@ export function DepthPhoto() {
 
             {photo && !result && (
                 <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                    <section className="min-w-0 space-y-3" aria-label="Photo">
+                    <section className="tool-stage min-w-0 space-y-3" aria-label="Photo">
                         <canvas
                             ref={(node) => {
                                 if (!node) return;
@@ -239,7 +239,7 @@ export function DepthPhoto() {
                         />
                         <AddFiles dropzone={dropzone} label="Choose another photo" inputId="depth-file" />
                     </section>
-                    <div className="min-w-0 space-y-5">
+                    <div className="tool-side min-w-0 space-y-5">
                         <h2 className="text-xl font-semibold text-ink">Measure the depth</h2>
                         <ModelPicker
                             legend="Model"

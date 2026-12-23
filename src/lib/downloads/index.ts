@@ -1,3 +1,5 @@
+import { track, type EventProps } from '@/lib/analytics';
+import { sizeRange } from '@/lib/analytics-props';
 import { DOWNLOADS } from './catalog';
 import { detectDevice } from './device';
 import { browserShelf } from './shelf';
@@ -5,11 +7,24 @@ import { createDownloadStore } from './store';
 
 export { ocrDownloadId } from './catalog';
 
+const reported = new Set<string>();
+
+/** Saving the pages for offline use retries by itself, so a repeat of the same report is dropped until a reload. */
+function trackOnce(event: string, props: EventProps): void {
+    const key = JSON.stringify([event, props]);
+    if (reported.has(key)) return;
+    reported.add(key);
+    track(event, props);
+}
+
 export const downloads = createDownloadStore({
     items: DOWNLOADS,
     shelf: browserShelf(),
     device: detectDevice,
     fetch: (url, init) => fetch(url, init),
+    onStart: (id) => trackOnce('offline_download_started', { download: id }),
+    onFinish: (id, outcome, bytes) =>
+        trackOnce('offline_download_finished', { download: id, outcome, size: sizeRange(bytes) }),
 });
 
 export class MissingDownloadError extends Error {

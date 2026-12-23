@@ -1,4 +1,5 @@
 import type { BeforeSendFn, PostHog, Properties } from 'posthog-js';
+import { environmentProps } from './analytics-props';
 
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com';
@@ -11,6 +12,22 @@ const optedOut = () => 'globalPrivacyControl' in navigator && navigator.globalPr
 
 /** Where text, previews and file names come from the visitor: the tool workspace and dialogs over it. */
 const PRIVATE_AREAS = ['.tool-body', '[role="dialog"]'];
+
+/** Local builds and preview deployments, which PostHog's test-account filter then leaves out. */
+const TEST_HOSTS = /^(localhost|127\.0\.0\.1|\[::1\]|.+\.pages\.dev)$/;
+
+/** Their answer to a click is drawn or native, so no page change follows and they would all look dead. */
+const SILENT_CLICKS = [
+    '.ph-no-deadclick',
+    '.ph-no-capture',
+    'a[download]',
+    'canvas',
+    'video',
+    'audio',
+    'input',
+    'select',
+    'textarea',
+];
 
 /** rrweb's meta and custom events, which carry the page URL of a replay. */
 const RRWEB_META = 4;
@@ -79,7 +96,8 @@ export const sanitizeEvent: BeforeSendFn = (event) => {
 function loadExtensions(): Promise<unknown> {
     return Promise.all([
         import('posthog-js/dist/lazy-recorder'),
-        import('posthog-js/dist/web-vitals'),
+        // INP and LCP are measured with their cause by default, which only this build of the file can do.
+        import('posthog-js/dist/web-vitals-with-attribution'),
         import('posthog-js/dist/dead-clicks-autocapture'),
         import('posthog-js/dist/exception-autocapture'),
     ]);
@@ -96,6 +114,9 @@ function load(): Promise<PostHog> | undefined {
             persistence: 'memory',
             person_profiles: 'identified_only',
             respect_dnt: true,
+            // Ad click ids identify a person, so only the utm_* campaign names are kept.
+            mask_personal_data_properties: true,
+            internal_or_test_user_hostname: TEST_HOSTS,
             // Pageviews are sent by <Analytics /> because the export is a client-routed app.
             capture_pageview: false,
             capture_pageleave: true,
@@ -103,9 +124,18 @@ function load(): Promise<PostHog> | undefined {
             autocapture: true,
             mask_all_text: true,
             mask_all_element_attributes: true,
-            capture_dead_clicks: true,
+            // Steppers, page arrows and text selection are clicked fast on purpose.
+            rageclick: {
+                content_ignorelist: ['next', 'previous', 'prev', '<', '>', '←', '→', '+', '-', '−', '–'],
+                ignore_text_selection: true,
+            },
+            capture_dead_clicks: { css_selector_ignorelist: SILENT_CLICKS },
             capture_heatmaps: true,
-            capture_exceptions: true,
+            capture_exceptions: {
+                capture_unhandled_errors: true,
+                capture_unhandled_rejections: true,
+                capture_console_errors: false,
+            },
             capture_performance: { web_vitals: true, network_timing: false },
             session_recording: {
                 maskAllInputs: true,
@@ -124,6 +154,7 @@ function load(): Promise<PostHog> | undefined {
             // Everything needed is bundled above; extra scripts would break cross-origin isolation.
             disable_external_dependency_loading: true,
         });
+        posthog.register(environmentProps());
         return posthog;
     });
     return client;
@@ -131,15 +162,25 @@ function load(): Promise<PostHog> | undefined {
 
 export type EventProps = Record<string, string | number | boolean>;
 
-/** Sends one event. Callers pass only tool slugs and counts, never user input or file data. */
+/** Sends one event. Callers pass only slugs, counts, ranges and fixed words, never user input or file data. */
 export function track(event: string, props?: EventProps): void {
     void load()?.then((posthog) => posthog.capture(event, props));
 }
 
-/** Tags every later event (clicks, errors, replays) with the tool in view, or clears the tag. */
-export function setContext(props: EventProps | undefined): void {
+const CONTEXT_KEYS = ['page_type', 'tool', 'category', 'uses_network'] as const;
+
+/** The page in view. `tool` and what follows are set on tool pages only. */
+export interface PageContext {
+    page_type: string;
+    tool?: string;
+    category?: string;
+    uses_network?: boolean;
+}
+
+/** Tags every later event (clicks, errors, replays) with the page and tool in view. */
+export function setContext(context: PageContext): void {
     void load()?.then((posthog) => {
-        if (props) posthog.register(props);
-        else ['tool', 'category'].forEach((key) => posthog.unregister(key));
+        CONTEXT_KEYS.filter((key) => context[key] === undefined).forEach((key) => posthog.unregister(key));
+        posthog.register(context);
     });
 }

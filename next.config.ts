@@ -3,6 +3,7 @@ import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import path from 'path';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import packageJson from './package.json';
 
 /** The hashes behind src/lib/engine-path.ts. predev and prebuild have written public/vendor by now. */
 function engineVersions(): Record<string, string> {
@@ -28,7 +29,10 @@ const nextConfig = (phase: string): NextConfig => {
         // Static export for Cloudflare Pages deployment (only during build)
         output: isExport ? 'export' : undefined,
 
-        env: { NEXT_PUBLIC_ENGINE_VERSIONS: JSON.stringify(engineVersions()) },
+        env: {
+            NEXT_PUBLIC_ENGINE_VERSIONS: JSON.stringify(engineVersions()),
+            NEXT_PUBLIC_APP_VERSION: packageJson.version,
+        },
 
         // Disable image optimization (required for static export)
         images: {

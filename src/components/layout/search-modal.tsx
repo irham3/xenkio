@@ -74,6 +74,7 @@ export function SearchModal({ onClose }: { onClose: () => void }) {
     useEffect(() => {
         // Load the shared search (and Fuse.js with it) only when the panel opens.
         void import('@/lib/search').then((mod) => setSearch(() => mod.searchTools));
+        track('search_opened');
         dialog.current?.showModal();
         input.current?.focus();
     }, []);
@@ -96,6 +97,13 @@ export function SearchModal({ onClose }: { onClose: () => void }) {
     }, [term, results.length]);
 
     const close = () => dialog.current?.close();
+    const trackPick = (tool: string, index: number) =>
+        track('search_result_opened', {
+            source: 'panel',
+            opened_tool: tool,
+            position: index + 1,
+            results: results.length,
+        });
 
     function moveFocus(event: KeyboardEvent<HTMLDialogElement>) {
         const links = [...event.currentTarget.querySelectorAll<HTMLAnchorElement>('[data-result]')];
@@ -133,7 +141,10 @@ export function SearchModal({ onClose }: { onClose: () => void }) {
                         >
                             <Link
                                 href={tool.href}
-                                onClick={close}
+                                onClick={() => {
+                                    if (term) trackPick(slug, index);
+                                    close();
+                                }}
                                 data-result
                                 className="flex min-w-0 flex-1 items-center gap-3.5 rounded-xl px-3 py-2 focus-visible:outline-offset-[-3px]"
                             >

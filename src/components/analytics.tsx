@@ -1,60 +1,56 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { useSonner } from 'sonner';
 import { TOOLS } from '@/data/tools';
-import { setContext, track } from '@/lib/analytics';
+import { setContext, track, type PageContext } from '@/lib/analytics';
+import { watchPage } from '@/lib/analytics-listeners';
+import { secondsSince } from '@/lib/analytics-props';
+import { usesNetwork } from '@/lib/network-tools';
 import { toolSlug } from '@/lib/tool-slug';
 
-/** The extension alone: the rest of a download name can be the visitor's own file name. */
-function extensionOf(anchor: HTMLAnchorElement): string {
-    const match = /\.([a-z0-9]{1,8})$/i.exec(anchor.download);
-    return match ? match[1].toLowerCase() : 'none';
+const PAGE_TYPES: Record<string, string> = { '/': 'home', '/tools': 'catalog' };
+
+function contextOf(pathname: string): PageContext {
+    const tool = TOOLS.find((entry) => entry.href === pathname);
+    if (!tool) return { page_type: PAGE_TYPES[pathname] ?? 'content' };
+    const slug = toolSlug(tool);
+    return { page_type: 'tool', tool: slug, category: tool.categoryId, uses_network: usesNetwork(slug) };
 }
 
-function trackDownload(anchor: HTMLAnchorElement): void {
-    if (anchor.hasAttribute('download')) track('file_downloaded', { extension: extensionOf(anchor) });
-}
+/** Counts error toasts by tool. Their text is left out because it can quote a file name. */
+function useErrorToastTracking() {
+    const { toasts } = useSonner();
+    const seen = useRef<ReadonlySet<string | number>>(new Set());
 
-/** Tools save results through a detached `<a download>` whose click never reaches the document. */
-function useDownloadTracking() {
     useEffect(() => {
-        const original = HTMLAnchorElement.prototype.click;
-        HTMLAnchorElement.prototype.click = function click(this: HTMLAnchorElement) {
-            if (!this.isConnected) trackDownload(this);
-            original.call(this);
-        };
-        const onClick = (event: MouseEvent) => {
-            const anchor = event.target instanceof Element ? event.target.closest('a') : null;
-            if (anchor) trackDownload(anchor);
-        };
-        document.addEventListener('click', onClick, true);
-        return () => {
-            HTMLAnchorElement.prototype.click = original;
-            document.removeEventListener('click', onClick, true);
-        };
-    }, []);
+        const errors = toasts.filter((toast) => toast.type === 'error').map((toast) => toast.id);
+        errors.filter((id) => !seen.current.has(id)).forEach(() => track('error_shown'));
+        seen.current = new Set(errors);
+    }, [toasts]);
 }
 
 /** Page views for every route, plus one `tool_used` per tool visit once the visitor acts on the tool. */
 export function Analytics() {
     const pathname = usePathname();
-    useDownloadTracking();
+    useErrorToastTracking();
+    useEffect(watchPage, []);
 
     useEffect(() => {
-        const tool = TOOLS.find((entry) => entry.href === pathname);
-        const props = tool ? { tool: toolSlug(tool), category: tool.categoryId } : undefined;
-        setContext(props);
+        const context = contextOf(pathname);
+        setContext(context);
         track('$pageview');
-        if (!props) return;
+        if (!context.tool) return;
 
+        const opened = performance.now();
         const acted = (event: Event) =>
             event.target instanceof Element &&
             Boolean(event.target.closest(event.type === 'click' ? '.tool-body button' : '.tool-body'));
         const types = ['click', 'change', 'drop'];
         const onAction = (event: Event) => {
             if (!acted(event)) return;
-            track('tool_used');
+            track('tool_used', { first_action: event.type, seconds_to_first_action: secondsSince(opened) });
             types.forEach((type) => document.removeEventListener(type, onAction, true));
         };
         types.forEach((type) => document.addEventListener(type, onAction, true));

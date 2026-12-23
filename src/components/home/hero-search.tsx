@@ -8,6 +8,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type M
 import { ToolIcon } from '@/components/icons/ki';
 import { GrowBox } from '@/components/shared/grow-box';
 import type { ToolData } from '@/data/tools';
+import { track } from '@/lib/analytics';
 import { clearHandoff, handOff } from '@/lib/file-handoff';
 import { KIND_LABEL, KIND_TOOLS, kindOf } from '@/lib/file-kinds';
 import { searchTools } from '@/lib/search';
@@ -107,6 +108,14 @@ export function HeroSearch() {
         handOff(file, tool.href);
     };
 
+    const trackPick = (tool: ToolData, index: number) =>
+        track('search_result_opened', {
+            source: file ? 'home file' : 'home',
+            opened_tool: toolSlug(tool),
+            position: index + 1,
+            results: results.length,
+        });
+
     const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key === 'Escape' && open) {
             event.preventDefault();
@@ -145,7 +154,10 @@ export function HeroSearch() {
                     onSubmit={(event) => {
                         event.preventDefault();
                         const target = results[active];
-                        if (target) carryFile(target);
+                        if (target) {
+                            trackPick(target, active);
+                            carryFile(target);
+                        }
                         router.push(target ? target.href : '/tools');
                     }}
                     className="flex flex-wrap items-center gap-2 rounded-2xl border-2 border-primary-200 p-1.5 pl-4 focus-within:border-primary sm:pl-5"
@@ -223,7 +235,10 @@ export function HeroSearch() {
                                 <Link
                                     href={tool.href}
                                     tabIndex={file ? 0 : -1}
-                                    onClick={(event) => carryFile(tool, event)}
+                                    onClick={(event) => {
+                                        trackPick(tool, index);
+                                        carryFile(tool, event);
+                                    }}
                                     onMouseEnter={() => setActive(index)}
                                     className="flex min-h-14 items-center gap-3 rounded-xl px-3 py-2"
                                 >

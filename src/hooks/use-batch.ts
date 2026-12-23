@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { track } from '@/lib/analytics';
 
 export type BatchStatus = 'idle' | 'queued' | 'processing' | 'done' | 'error' | 'cancelled';
 
@@ -194,6 +195,21 @@ export function useBatch<R>(
     }, []);
 
     const isBusy = items.some((item) => item.status === 'queued' || item.status === 'processing');
+    useEffect(() => {
+        if (!isBusy) return;
+        return () => {
+            const count = (status: BatchStatus) => itemsRef.current.filter((item) => item.status === status).length;
+            const files = itemsRef.current.length;
+            if (files === 0) return;
+            track('batch_finished', {
+                files,
+                done: count('done'),
+                failed: count('error'),
+                cancelled: count('cancelled'),
+            });
+        };
+    }, [isBusy]);
+
     const idleCount = items.filter((item) => item.status === 'idle').length;
     const done = items.filter((item) => item.status === 'done');
 

@@ -1,5 +1,6 @@
 import type { BgModelId, WorkerRequest, WorkerResponse } from '../types';
 import { BG_MODELS } from '../constants';
+import { cleanEdges } from './clean-edges';
 import { fitWithin } from './fit-size';
 
 type Remover = (image: Blob) => Promise<Blob>;
@@ -60,6 +61,8 @@ async function createRemover(modelId: BgModelId): Promise<Remover> {
     return async (blob: Blob) => {
         const input = await RawImage.fromBlob(blob);
         const [output] = await segmenter(input);
+        // The model only sets the transparency; the edge still holds the old background's colour.
+        if (output.channels === 4) cleanEdges(output);
         return output.toBlob('image/png');
     };
 }

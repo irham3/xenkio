@@ -1,16 +1,20 @@
 'use client';
 
-import { Eraser, PaintBrush, CursorClick } from '@phosphor-icons/react/dist/ssr';
+import type { Icon } from '@phosphor-icons/react';
+import { ArrowUUpLeft, CursorClick, Eraser, Eyedropper, PaintBrush } from '@phosphor-icons/react/dist/ssr';
+import { DownloadRowList } from '@/components/tools/download-rows';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
+import type { EditTool } from '../hooks/use-background-editor';
+import { OBJECT_MODEL_DOWNLOAD, type useObjectSelect } from '../hooks/use-object-select';
 
 interface ManualControlsProps {
     mode: 'erase' | 'restore';
     onModeChange: (mode: 'erase' | 'restore') => void;
-    tool: 'brush' | 'smart';
-    onToolChange: (tool: 'brush' | 'smart') => void;
+    tool: EditTool;
+    onToolChange: (tool: EditTool) => void;
     brushSize: number[];
     onBrushSizeChange: (value: number[]) => void;
     tolerance: number[];
@@ -18,10 +22,50 @@ interface ManualControlsProps {
     connected: boolean;
     onConnectedChange: (value: boolean) => void;
     hasSelection: boolean;
+    objectSelect: Pick<ReturnType<typeof useObjectSelect>, 'saved' | 'status' | 'error'>;
+    leaveOut: boolean;
+    onLeaveOutChange: (value: boolean) => void;
     onRefreshSelection: (range: number, touching: boolean) => void;
     onApplySelection: () => void;
     onClearSelection: () => void;
 }
+
+interface SegmentsProps<T extends string> {
+    label: string;
+    value: T;
+    options: { value: T; label: string; icon: Icon }[];
+    onChange: (value: T) => void;
+}
+
+function Segments<T extends string>({ label, value, options, onChange }: SegmentsProps<T>) {
+    return (
+        <div role="group" aria-label={label} className="flex rounded-lg bg-white/10 p-1">
+            {options.map(({ value: option, label: name, icon: OptionIcon }) => (
+                <Button
+                    key={option}
+                    size="sm"
+                    variant="ghost"
+                    aria-pressed={option === value}
+                    className={cn(
+                        'h-9 gap-2 px-3 hover:bg-white/20 hover:text-white sm:px-4',
+                        option === value ? 'bg-white/20 text-white shadow-soft' : 'text-white/70',
+                    )}
+                    onClick={() => onChange(option)}
+                >
+                    <OptionIcon weight="bold" className="size-4" />
+                    {name}
+                </Button>
+            ))}
+        </div>
+    );
+}
+
+const OBJECT_STATUS = {
+    idle: 'Starting the selection model…',
+    looking: 'Looking at the photo…',
+    ready: 'Click an object to select it. More clicks add to it',
+    finding: 'Finding the object…',
+} as const;
 
 export function ManualControls({
     mode,
@@ -35,68 +79,37 @@ export function ManualControls({
     connected,
     onConnectedChange,
     hasSelection,
+    objectSelect,
+    leaveOut,
+    onLeaveOutChange,
     onRefreshSelection,
     onApplySelection,
     onClearSelection,
 }: ManualControlsProps) {
     return (
         <>
-            <div className="flex bg-white/10 rounded-lg p-1">
-                <Button
-                    size="sm"
-                    variant="ghost"
-                    className={cn(
-                        'h-9 px-4 gap-2 hover:bg-white/20 hover:text-white',
-                        mode === 'erase' ? 'bg-white/20 text-white shadow-soft' : 'text-white/70',
-                    )}
-                    onClick={() => onModeChange('erase')}
-                >
-                    <Eraser weight="bold" className="w-4 h-4" />
-                    Erase
-                </Button>
-                <Button
-                    size="sm"
-                    variant="ghost"
-                    className={cn(
-                        'h-9 px-4 gap-2 hover:bg-white/20 hover:text-white',
-                        mode === 'restore' ? 'bg-white/20 text-white shadow-soft' : 'text-white/70',
-                    )}
-                    onClick={() => onModeChange('restore')}
-                >
-                    <PaintBrush weight="bold" className="w-4 h-4" />
-                    Restore
-                </Button>
-            </div>
-            <div className="flex bg-white/10 rounded-lg p-1">
-                <Button
-                    size="sm"
-                    variant="ghost"
-                    className={cn(
-                        'h-9 px-4 gap-2 hover:bg-white/20 hover:text-white',
-                        tool === 'brush' ? 'bg-white/20 text-white shadow-soft' : 'text-white/70',
-                    )}
-                    onClick={() => {
-                        onToolChange('brush');
-                        onClearSelection();
-                    }}
-                >
-                    <PaintBrush weight="bold" className="w-4 h-4" />
-                    Brush
-                </Button>
-                <Button
-                    size="sm"
-                    variant="ghost"
-                    className={cn(
-                        'h-9 px-4 gap-2 hover:bg-white/20 hover:text-white',
-                        tool === 'smart' ? 'bg-white/20 text-white shadow-soft' : 'text-white/70',
-                    )}
-                    onClick={() => onToolChange('smart')}
-                    title="Click a spot to select everything of a similar colour"
-                >
-                    <CursorClick weight="bold" className="w-4 h-4" />
-                    Smart select
-                </Button>
-            </div>
+            <Segments
+                label="What the tool does"
+                value={mode}
+                options={[
+                    { value: 'erase', label: 'Erase', icon: Eraser },
+                    { value: 'restore', label: 'Restore', icon: ArrowUUpLeft },
+                ]}
+                onChange={onModeChange}
+            />
+            <Segments
+                label="How to select"
+                value={tool}
+                options={[
+                    { value: 'brush', label: 'Brush', icon: PaintBrush },
+                    { value: 'object', label: 'Object', icon: CursorClick },
+                    { value: 'colour', label: 'Similar colour', icon: Eyedropper },
+                ]}
+                onChange={(next) => {
+                    onToolChange(next);
+                    onClearSelection();
+                }}
+            />
             <div className="h-8 w-px bg-white/20" />
             {tool === 'brush' ? (
                 <div className="flex items-center gap-4 w-64">
@@ -104,40 +117,53 @@ export function ManualControls({
                     <Slider
                         value={brushSize}
                         onValueChange={onBrushSizeChange}
-                        min={10}
+                        min={2}
                         max={300}
-                        step={10}
+                        step={2}
                         className="flex-1"
                     />
                     <div className="w-8 text-right text-sm text-white/90 font-mono">{brushSize[0]}px</div>
                 </div>
+            ) : tool === 'object' && !objectSelect.saved ? (
+                <div className="w-80 max-w-full rounded-lg bg-white px-4 py-3">
+                    <DownloadRowList ids={[OBJECT_MODEL_DOWNLOAD]} compact />
+                </div>
             ) : (
                 <div className="flex flex-wrap items-center gap-4">
-                    <div className="flex items-center gap-3 w-64">
-                        <span className="text-sm text-white/80">Range</span>
-                        <Slider
-                            value={tolerance}
-                            onValueChange={(value) => {
-                                onToleranceChange(value);
-                                onRefreshSelection(value[0], connected);
-                            }}
-                            min={1}
-                            max={80}
-                            step={1}
-                            className="flex-1"
-                        />
-                        <div className="w-8 text-right text-sm text-white/90 font-mono">{tolerance[0]}</div>
-                    </div>
-                    <label className="flex items-center gap-2 text-sm text-white/80">
-                        <Switch
-                            checked={connected}
-                            onCheckedChange={(value) => {
-                                onConnectedChange(value);
-                                onRefreshSelection(tolerance[0], value);
-                            }}
-                        />
-                        Touching area only
-                    </label>
+                    {tool === 'object' ? (
+                        <label className="flex items-center gap-2 text-sm text-white/80">
+                            <Switch checked={leaveOut} onCheckedChange={onLeaveOutChange} />
+                            Clicks leave a part out
+                        </label>
+                    ) : (
+                        <>
+                            <div className="flex items-center gap-3 w-64">
+                                <span className="text-sm text-white/80">Range</span>
+                                <Slider
+                                    value={tolerance}
+                                    onValueChange={(value) => {
+                                        onToleranceChange(value);
+                                        onRefreshSelection(value[0], connected);
+                                    }}
+                                    min={1}
+                                    max={80}
+                                    step={1}
+                                    className="flex-1"
+                                />
+                                <div className="w-8 text-right text-sm text-white/90 font-mono">{tolerance[0]}</div>
+                            </div>
+                            <label className="flex items-center gap-2 text-sm text-white/80">
+                                <Switch
+                                    checked={connected}
+                                    onCheckedChange={(value) => {
+                                        onConnectedChange(value);
+                                        onRefreshSelection(tolerance[0], value);
+                                    }}
+                                />
+                                Touching area only
+                            </label>
+                        </>
+                    )}
                     <Button size="sm" className="h-9 gap-2" onClick={onApplySelection} disabled={!hasSelection}>
                         {mode === 'erase' ? 'Erase selection' : 'Restore selection'}
                     </Button>
@@ -150,7 +176,15 @@ export function ManualControls({
                     >
                         Clear selection
                     </Button>
-                    {!hasSelection && <span className="text-sm text-white/60">Click the image to select an area</span>}
+                    {(tool === 'object'
+                        ? objectSelect.error || objectSelect.status !== 'ready' || !hasSelection
+                        : !hasSelection) && (
+                        <span role="status" className="text-sm text-white/80">
+                            {tool === 'object'
+                                ? objectSelect.error || OBJECT_STATUS[objectSelect.status]
+                                : 'Click a colour in the photo. More clicks add to it'}
+                        </span>
+                    )}
                 </div>
             )}
         </>

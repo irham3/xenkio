@@ -3,9 +3,12 @@ import { selectSimilar } from '../lib/smart-select';
 import { drawBackground, getBgStyle } from '../lib/compose';
 import type { BackgroundType } from '../types';
 import { useEditHistory } from './use-edit-history';
+import { useObjectSelect } from './use-object-select';
 
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 5.0;
+
+export type EditTool = 'brush' | 'object' | 'colour';
 
 const clampZoom = (value: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(value.toFixed(2))));
 
@@ -26,11 +29,12 @@ export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options)
     // Manual Tools
     const [mode, setMode] = useState<'erase' | 'restore'>('erase');
     const [brushSize, setBrushSize] = useState([30]);
-    const [tool, setTool] = useState<'brush' | 'smart'>('brush');
+    const [tool, setTool] = useState<EditTool>('brush');
     const [tolerance, setTolerance] = useState([15]);
     const [connected, setConnected] = useState(true);
     const originalPixelsRef = useRef<ImageData | null>(null);
-    const seedRef = useRef<{ x: number; y: number } | null>(null);
+    const seedsRef = useRef<{ x: number; y: number }[]>([]);
+    const [leaveOut, setLeaveOut] = useState(false);
     const [selection, setSelection] = useState<Uint8Array | null>(null);
     const overlayRef = useRef<HTMLCanvasElement>(null);
 
@@ -58,6 +62,13 @@ export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options)
 
     const { pushHistory, undo, redo, resetHistory, canUndo, canRedo } = useEditHistory(canvasRef);
 
+    const objectSelect = useObjectSelect({
+        active: tool === 'object',
+        photo: originalImage,
+        size: canvasDims,
+        onSelect: setSelection,
+    });
+
     // Cursor
     const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
     const [showCursor, setShowCursor] = useState(false);
@@ -84,7 +95,7 @@ export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options)
                 canvas.height = imgResult.naturalHeight;
                 setCanvasDims({ width: imgResult.naturalWidth, height: imgResult.naturalHeight });
                 originalPixelsRef.current = null;
-                seedRef.current = null;
+                seedsRef.current = [];
                 setSelection(null);
 
                 ctx.drawImage(imgResult, 0, 0);
@@ -200,7 +211,8 @@ export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options)
             } else {
                 ctx.clip();
                 ctx.globalCompositeOperation = 'source-over';
-                ctx.drawImage(originalImage, 0, 0);
+                // A very large photo was reduced before the cut-out, so the original has to be drawn at that size.
+                ctx.drawImage(originalImage, 0, 0, ctx.canvas.width, ctx.canvas.height);
             }
         } else {
             ctx.moveTo(from.x, from.y);
@@ -223,7 +235,7 @@ export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options)
                 }
                 ctx.clip();
                 ctx.globalCompositeOperation = 'source-over';
-                ctx.drawImage(originalImage, 0, 0);
+                ctx.drawImage(originalImage, 0, 0, ctx.canvas.width, ctx.canvas.height);
             }
         }
         ctx.restore();
@@ -252,20 +264,18 @@ export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options)
         return originalPixelsRef.current;
     };
 
-    // A click picks the spot; the range and the touching switch then reshape the selection before it is applied.
-    const updateSelection = (point: { x: number; y: number }, range: number, touching: boolean) => {
-        const source = getOriginalPixels();
-        if (!source) return;
-        seedRef.current = point;
-        setSelection(selectSimilar(source.data, source.width, source.height, point.x, point.y, range, touching));
-    };
-
+    // Each click adds a spot; the range and the touching switch then reshape them all before they are applied.
     const refreshSelection = (range: number, touching: boolean) => {
-        if (seedRef.current) updateSelection(seedRef.current, range, touching);
+        const source = getOriginalPixels();
+        if (!source || seedsRef.current.length === 0) return;
+        const { data, width, height } = source;
+        const areas = seedsRef.current.map(({ x, y }) => selectSimilar(data, width, height, x, y, range, touching));
+        setSelection(areas.reduce((all, area) => all.map((value, i) => Math.max(value, area[i]))));
     };
 
     const clearSelection = () => {
-        seedRef.current = null;
+        seedsRef.current = [];
+        objectSelect.clear();
         setSelection(null);
     };
 
@@ -296,8 +306,13 @@ export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options)
     const startDrawing = (e: React.MouseEvent | React.TouchEvent) => {
         if (activeTab !== 'manual') return;
         const point = getCanvasPoint(e);
-        if (tool === 'smart') {
-            updateSelection(point, tolerance[0], connected);
+        if (tool === 'object') {
+            objectSelect.pick(point.x, point.y, !leaveOut);
+            return;
+        }
+        if (tool === 'colour') {
+            seedsRef.current.push(point);
+            refreshSelection(tolerance[0], connected);
             return;
         }
         setIsDrawing(true);
@@ -383,6 +398,9 @@ export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options)
         connected,
         setConnected,
         selection,
+        objectSelect,
+        leaveOut,
+        setLeaveOut,
         refreshSelection,
         clearSelection,
         applySelection,

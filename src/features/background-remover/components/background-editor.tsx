@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { useBackgroundEditor } from '../hooks/use-background-editor';
 import { EditorHeader } from './editor-header';
@@ -32,6 +33,9 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
         connected,
         setConnected,
         selection,
+        objectSelect,
+        leaveOut,
+        setLeaveOut,
         refreshSelection,
         clearSelection,
         applySelection,
@@ -95,7 +99,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                     className="flex-1 overflow-auto flex p-4 sm:p-8 theme-fixed bg-ink relative"
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
-                    style={{ cursor: activeTab !== 'manual' ? 'default' : tool === 'smart' ? 'crosshair' : 'none' }}
+                    style={{ cursor: activeTab !== 'manual' ? 'default' : tool === 'brush' ? 'none' : 'crosshair' }}
                 >
                     {/* Canvas Wrapper for Stacking */}
                     <div
@@ -117,6 +121,11 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
 
                         {/* 1. Dynamic Background Layer */}
                         <div className="absolute inset-0 z-0 bg-contain bg-center bg-no-repeat" style={bgStyle} />
+
+                        {/* The photo itself, faint, so what was removed can be found again */}
+                        {activeTab === 'manual' && mode === 'restore' && (
+                            <Image src={originalUrl} alt="" fill unoptimized className="opacity-40" />
+                        )}
 
                         {/* 2. Main Editing Canvas (Foreground) */}
                         <canvas
@@ -152,7 +161,7 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                 <div
                     className={cn(
                         'flex flex-wrap items-center justify-center gap-4 p-4 sm:gap-8',
-                        activeTab === 'manual' && tool === 'smart' && 'sm:pl-36',
+                        activeTab === 'manual' && tool !== 'brush' && 'sm:pl-36',
                     )}
                 >
                     <ZoomControl
@@ -175,6 +184,9 @@ export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: B
                             connected={connected}
                             onConnectedChange={setConnected}
                             hasSelection={selection !== null}
+                            objectSelect={objectSelect}
+                            leaveOut={leaveOut}
+                            onLeaveOutChange={setLeaveOut}
                             onRefreshSelection={refreshSelection}
                             onApplySelection={applySelection}
                             onClearSelection={clearSelection}

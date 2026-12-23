@@ -270,7 +270,7 @@ export function VideoTelemetryMap() {
                             </div>
 
                             {hasRoute && (
-                                <div className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
+                                <div className="min-w-0 space-y-6 tool-side-ruled">
                                     <Choices
                                         legend="Map"
                                         showLegend

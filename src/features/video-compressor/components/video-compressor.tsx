@@ -195,7 +195,7 @@ export function VideoCompressor() {
 
     return (
         <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-            <div className="min-w-0 space-y-5">
+            <div className="tool-stage min-w-0 space-y-5">
                 {shown && <Film file={shown} />}
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                     {isBusy ? (
@@ -259,10 +259,7 @@ export function VideoCompressor() {
                 </div>
             </div>
 
-            <fieldset
-                disabled={isBusy}
-                className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 disabled:opacity-60 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8"
-            >
+            <fieldset disabled={isBusy} className="min-w-0 space-y-6 tool-side-ruled disabled:opacity-60">
                 <legend className="sr-only">Settings</legend>
 
                 <section className="space-y-2">

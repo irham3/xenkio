@@ -530,8 +530,8 @@ export function PhotoCompositor() {
                         Place it
                     </h2>
                     <div className="flex flex-col gap-x-10 gap-y-6 min-[54rem]:grid min-[54rem]:grid-cols-[minmax(0,1fr)_19rem] min-[54rem]:items-start">
-                        <div className="sticky top-24 z-10 min-w-0 space-y-2 bg-surface pb-2 min-[54rem]:static">
-                            {/* On a phone the preview stays in view while the settings below it scroll. */}
+                        <div className="sticky top-24 z-10 min-w-0 space-y-2 bg-surface pb-2">
+                            {/* The preview stays in view while the settings scroll. */}
                             <Stage layers={layers} placement={placement} look={look} patch={patch} onChange={place} />
                             <p className="text-gray-600">
                                 Drag to move, drag the corner to resize.{' '}
@@ -540,7 +540,7 @@ export function PhotoCompositor() {
                                 </span>
                             </p>
                         </div>
-                        <div className="space-y-2">
+                        <div className="tool-side space-y-2">
                             <SettingSlider
                                 label="Size"
                                 value={placement.scale}

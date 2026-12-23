@@ -130,7 +130,7 @@ export function OfficeToPdf() {
         <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem]">
             {preview ? <FirstPage file={preview} className="mx-auto" /> : <NameSheet name={source} />}
 
-            <div className="space-y-5">
+            <div className="tool-side space-y-5">
                 <h2 className="text-xl font-semibold break-all text-ink">{source}</h2>
                 <DownloadRows ids={[DOWNLOAD_ID]} compact />
                 {status && (

@@ -148,7 +148,7 @@ export function ProtectUnlockForm() {
 
     return (
         <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem]" {...getRootProps()}>
-            <div className="min-w-0 space-y-6">
+            <div className="tool-stage min-w-0 space-y-6">
                 <input {...getInputProps()} />
                 <FirstPage file={items[0].file} className="mx-auto" />
                 <BatchList
@@ -169,7 +169,7 @@ export function ProtectUnlockForm() {
                 </div>
             </div>
 
-            <div className="space-y-5">
+            <div className="tool-side space-y-5">
                 {modeChoice}
                 <form onSubmit={handleSubmit} className="border-t border-dashed border-gray-300 pt-5">
                     <fieldset disabled={isBusy} className="space-y-5">
@@ -263,11 +263,13 @@ export function ProtectUnlockForm() {
                         )}
 
                         {(idleCount > 0 || isBusy) && (
-                            <button type="submit" className="btn-primary min-h-12 w-full" disabled={!canSubmit}>
-                                {isBusy
-                                    ? 'Processing'
-                                    : `${action === 'protect' ? 'Protect' : 'Unlock'} ${idleCount === 1 ? '1 file' : `${idleCount} files`}`}
-                            </button>
+                            <div className="tool-action">
+                                <button type="submit" className="btn-primary min-h-12 w-full" disabled={!canSubmit}>
+                                    {isBusy
+                                        ? 'Processing'
+                                        : `${action === 'protect' ? 'Protect' : 'Unlock'} ${idleCount === 1 ? '1 file' : `${idleCount} files`}`}
+                                </button>
+                            </div>
                         )}
                     </fieldset>
                 </form>

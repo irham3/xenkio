@@ -163,7 +163,7 @@ export function ChatPdf() {
 
     return (
         <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-            <div className="min-w-0 space-y-3">
+            <div className="tool-stage min-w-0 space-y-3">
                 <p className="break-all text-ink">
                     <span className="text-xl font-semibold">{file.name}</span>{' '}
                     <span className="text-gray-600">

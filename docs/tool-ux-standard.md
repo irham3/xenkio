@@ -3,7 +3,7 @@
 One checklist for how a tool behaves from choosing a file to downloading the result. Each rule can be checked by looking at the page.
 
 1. **Choose, then get a result.** If the work takes under about a second on a typical photo or small document, run it automatically with the defaults and show the result. No "Compress" or "Convert" button for the first run.
-2. **Settings sit next to the result**, never only below the fold on a phone. Changing a setting re-runs automatically after a short pause (300 ms) when the work is fast. When the work is slow, show an Apply button instead.
+2. **Settings sit next to the result**, never only below the fold on a phone. Changing a setting re-runs automatically after a short pause (300 ms) when the work is fast. When the work is slow, show an Apply button instead. Preview and save stay in view while the settings scroll: put the preview column in `tool-stage`, the settings or save column in `tool-side` (`tool-side-ruled` with a dashed line), and the main button in `tool-action`. A pinned button only sticks inside its parent, so keep it a direct child of the column, or give the section between them `contents`. On a phone a direct `data-picture` child of `tool-stage` stays above the settings; a sound tool uses a bar like the `PhoneDock` of Reverb & Echo.
 3. **One primary action: Download.** Add more, Remove and Reset are visually quieter.
 4. **Show what changed.** Before and after size, and a before and after view when the output is an image.
 5. **Safe defaults and Reset to defaults** whenever there are three or more settings.

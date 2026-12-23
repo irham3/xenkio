@@ -489,6 +489,85 @@ html:has([data-dragging]) * {
     }
 }
 
+/*
+ * A tool with settings beside its result. Both columns stay on screen: the page never has to scroll back up to look,
+ * listen or save. The settings column scrolls inside itself when it is taller than the window.
+ */
+@utility tool-side {
+    @media (width >= 54rem) {
+        position: sticky;
+        top: 6rem;
+        align-self: start;
+        max-height: calc(100dvh - 7rem);
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scroll-padding-block: 1rem 6rem;
+        /* Room for focus rings, which the scrolling edge would cut off. */
+        margin: -0.375rem;
+        padding: 0.375rem;
+    }
+}
+
+/* The same column, set apart from the work by a dashed line. */
+@utility tool-side-ruled {
+    border-top: 1px dashed var(--color-gray-300);
+    padding-top: 1.5rem;
+    @media (width >= 54rem) {
+        position: sticky;
+        top: 6rem;
+        align-self: start;
+        max-height: calc(100dvh - 7rem);
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scroll-padding-block: 1rem 6rem;
+        margin: -0.375rem -0.375rem -0.375rem 0;
+        border-top: 0;
+        border-left: 1px dashed var(--color-gray-300);
+        padding: 0.375rem 0.375rem 0.375rem 2rem;
+    }
+}
+
+/* The column with the picture, sound or list. On a phone only its `data-picture` stays, above the settings. */
+@utility tool-stage {
+    @media (width >= 54rem) {
+        position: sticky;
+        top: 6rem;
+        align-self: start;
+    }
+    @media (width < 54rem) {
+        &:has(> [data-picture]) {
+            display: contents;
+        }
+        & > [data-picture] {
+            --picture-max: 38dvh;
+            position: sticky;
+            top: 5.5rem;
+            z-index: 10;
+            background: var(--color-surface);
+            padding-block: 0.5rem;
+            transition: top 0.25s;
+        }
+        [data-nav-away] & > [data-picture] {
+            top: 0;
+        }
+    }
+}
+
+/* The main button, or the block around it. It stays at the bottom edge while the settings scroll behind it. */
+@utility tool-action {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: var(--color-surface);
+    box-shadow: 0 -0.75rem 0 var(--color-surface);
+    padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+    /* Down over the panel's own padding, or the text scrolling under it shows below the button. */
+    @media (width >= 54rem) {
+        bottom: -0.375rem;
+        padding-bottom: 0.75rem;
+    }
+}
+
 @utility btn-primary {
     display: inline-flex;
     min-height: 2.75rem;

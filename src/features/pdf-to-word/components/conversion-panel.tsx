@@ -63,7 +63,7 @@ export function ConversionPanel({
         <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_22rem]">
             <FirstPage file={file.file} className="mx-auto" />
 
-            <div className="space-y-5">
+            <div className="tool-side space-y-5">
                 <div>
                     <h2 className="text-xl font-semibold break-words text-ink">{file.name}</h2>
                     <p className="text-gray-600 tabular-nums">

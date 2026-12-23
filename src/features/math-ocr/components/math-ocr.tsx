@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import ReactCrop, { type PercentCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
 import { DownloadRows } from '@/components/tools/download-rows';
+import { cn } from '@/lib/utils';
 import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
 import { formatDownloadSize } from '@/lib/downloads/format';
 import { useDownloads } from '@/lib/downloads/use-downloads';
@@ -104,7 +105,7 @@ export function MathOcr() {
                 }
             >
                 {picture && (
-                    <div className="min-w-0 space-y-3">
+                    <div className="tool-stage min-w-0 space-y-3">
                         <p className="text-gray-700">Drag a box around one formula, as close to it as you can</p>
                         <ReactCrop
                             disabled={busy}
@@ -126,7 +127,7 @@ export function MathOcr() {
                     </div>
                 )}
 
-                <div className="min-w-0 space-y-5">
+                <div className={cn('min-w-0 space-y-5', picture && 'tool-side')}>
                     <div className="space-y-3">
                         <label htmlFor={modelSelect} className="block font-medium text-ink">
                             Model

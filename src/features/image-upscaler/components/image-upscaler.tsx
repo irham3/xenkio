@@ -189,7 +189,7 @@ export function ImageUpscaler() {
 
             {items.length > 0 && (
                 <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                    <section className="min-w-0 space-y-6 min-[54rem]:col-start-2 min-[54rem]:row-start-1">
+                    <section className="tool-side min-w-0 space-y-6 min-[54rem]:col-start-2 min-[54rem]:row-start-1">
                         <h2 className="text-xl font-semibold text-ink">Settings</h2>
                         <fieldset disabled={isBusy} className="space-y-6 disabled:opacity-60">
                             <legend className="sr-only">Upscale settings</legend>
@@ -309,7 +309,7 @@ export function ImageUpscaler() {
                             </div>
                         </fieldset>
 
-                        <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                        <div className="tool-action space-y-3">
                             {isBusy ? (
                                 <button type="button" className="btn-secondary" onClick={cancelAll}>
                                     Cancel all
@@ -335,7 +335,7 @@ export function ImageUpscaler() {
                     </section>
 
                     <section
-                        className="min-w-0 space-y-4 min-[54rem]:col-start-1 min-[54rem]:row-start-1"
+                        className="tool-stage min-w-0 space-y-4 min-[54rem]:col-start-1 min-[54rem]:row-start-1"
                         aria-labelledby="upscaler-result"
                     >
                         <h2 id="upscaler-result" className="text-xl font-semibold text-ink">

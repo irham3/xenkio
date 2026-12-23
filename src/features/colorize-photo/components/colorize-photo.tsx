@@ -197,7 +197,7 @@ export function ColorizePhoto() {
                 </section>
             ) : (
                 <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                    <section className="min-w-0 space-y-4" aria-label="Image">
+                    <section className="tool-stage min-w-0 space-y-4" aria-label="Image">
                         {source && result ? (
                             <>
                                 <VersionPicker
@@ -242,7 +242,7 @@ export function ColorizePhoto() {
                         )}
                         <AddFiles dropzone={{ ...dropzone, isDragActive: dragging }} label="Choose another image" />
                     </section>
-                    <div className="min-w-0 space-y-5">
+                    <div className="tool-side min-w-0 space-y-5">
                         <h2 className="text-xl font-semibold text-ink">Model</h2>
                         <fieldset className="space-y-1.5" disabled={busy}>
                             <legend className="mb-1 font-medium text-ink">Choose one</legend>
@@ -356,7 +356,7 @@ export function ColorizePhoto() {
                                         />
                                     </div>
                                 )}
-                                <div className="flex flex-wrap items-center gap-3">
+                                <div className="tool-action flex flex-wrap items-center gap-3">
                                     <button
                                         type="button"
                                         className="btn-primary"

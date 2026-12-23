@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState, type Ref } from 'react';
+import { cn } from '@/lib/utils';
 import { computePeaks } from '../lib/peaks';
 
 const COLUMNS = 800;
@@ -9,10 +10,11 @@ interface TapeProps {
     channels: Float32Array[];
     /** A playhead the caller moves by setting its `left`. */
     headRef?: Ref<HTMLDivElement>;
+    className?: string;
 }
 
 /** The sound drawn as a tape with its waveform. It keeps its colours in both themes. */
-export function Tape({ channels, headRef }: TapeProps) {
+export function Tape({ channels, headRef, className }: TapeProps) {
     const outline = useMemo(() => {
         const peaks = computePeaks(channels, Math.ceil((channels[0]?.length ?? 0) / COLUMNS));
         let path = '';
@@ -25,7 +27,10 @@ export function Tape({ channels, headRef }: TapeProps) {
     }, [channels]);
 
     return (
-        <div aria-hidden="true" className="theme-fixed relative h-32 overflow-hidden rounded-sm bg-[#2b2723] shadow-md">
+        <div
+            aria-hidden="true"
+            className={cn('theme-fixed relative h-32 overflow-hidden rounded-sm bg-[#2b2723] shadow-md', className)}
+        >
             <svg viewBox={`0 0 ${COLUMNS} 100`} preserveAspectRatio="none" className="h-full w-full text-[#f3ead8]">
                 <path d={outline} stroke="currentColor" strokeWidth="1" />
             </svg>

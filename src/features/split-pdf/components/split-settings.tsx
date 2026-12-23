@@ -71,7 +71,7 @@ export function SplitSettings({ pdf, chooseAnother, onSplit, isProcessing, progr
 
     return (
         <div className="grid gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-            <div className="min-w-0 space-y-3">
+            <div className="tool-stage min-w-0 space-y-3">
                 <h2 className="text-xl font-semibold break-words text-ink">{pdf.name}</h2>
                 <p className="text-gray-700 tabular-nums">
                     {pdf.pageCount} {pdf.pageCount === 1 ? 'page' : 'pages'}, {formatSize(pdf.size)}.{' '}
@@ -90,7 +90,7 @@ export function SplitSettings({ pdf, chooseAnother, onSplit, isProcessing, progr
                 {chooseAnother}
             </div>
 
-            <div className="space-y-4">
+            <div className="tool-side space-y-4">
                 <section className="space-y-2">
                     <h2 className="text-xl font-semibold text-ink">How to cut</h2>
                     <Choices
@@ -198,7 +198,7 @@ export function SplitSettings({ pdf, chooseAnother, onSplit, isProcessing, progr
                     </div>
                 </FoldBody>
 
-                <div className="border-t border-dashed border-gray-300 pt-5">
+                <div className="tool-action border-t border-dashed border-gray-300 pt-5">
                     <button
                         type="button"
                         className="btn-primary min-h-12 w-full"

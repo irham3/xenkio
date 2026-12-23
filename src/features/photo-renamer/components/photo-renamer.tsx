@@ -104,7 +104,7 @@ export function PhotoRenamer() {
 
     return (
         <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-            <div className="min-w-0 space-y-4">
+            <div className="tool-stage min-w-0 space-y-4">
                 <p className="text-xl font-semibold text-ink">
                     {renamed.length} of {photos.length} photos get a new name
                 </p>
@@ -139,7 +139,7 @@ export function PhotoRenamer() {
                 </div>
             </div>
 
-            <div className="min-w-0 space-y-5">
+            <div className="tool-side min-w-0 space-y-5">
                 <div className="space-y-2">
                     <label htmlFor="rename-pattern" className="block text-lg font-semibold text-ink">
                         Name pattern
@@ -179,7 +179,7 @@ export function PhotoRenamer() {
                     />
                 )}
 
-                <div className="flex flex-wrap items-center gap-3 border-t border-dashed border-gray-300 pt-5">
+                <div className="tool-action flex flex-wrap items-center gap-3 border-t border-dashed border-gray-300 pt-5">
                     <button
                         type="button"
                         className="btn-primary"

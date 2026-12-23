@@ -191,7 +191,7 @@ export function FileScrubber({ look, options }: { look: Look; options: ReactNode
 
     return (
         <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_22rem]">
-            <div className="min-w-0 space-y-4">
+            <div className="tool-stage min-w-0 space-y-4">
                 <p className="text-xl font-semibold break-all text-ink">{file.name}</p>
                 {shown ? (
                     <PagePreview
@@ -223,7 +223,7 @@ export function FileScrubber({ look, options }: { look: Look; options: ReactNode
                 <AddFiles dropzone={dropzone} label="Choose another file" />
             </div>
 
-            <div className="min-w-0 space-y-5">
+            <div className="tool-side min-w-0 space-y-5">
                 {shown && (
                     <>
                         <FindingList items={findings} onChange={toggle} />

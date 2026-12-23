@@ -57,6 +57,11 @@ export function Navbar() {
     });
 
     const shown = !tuckedAway || tools.open || theme.open || mobile.open || searchOpen || modelsOpen;
+    // Lets what sticks under the bar move up when it is away.
+    useEffect(() => {
+        document.documentElement.toggleAttribute('data-nav-away', !shown);
+    }, [shown]);
+
     const activeCategory = TOOLS.find((tool) => tool.href === pathname)?.categoryId;
 
     useEffect(() => {

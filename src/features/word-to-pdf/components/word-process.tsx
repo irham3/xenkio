@@ -48,7 +48,7 @@ export function WordProcess({
                 <NameSheet name={file.name} />
             )}
 
-            <div className="space-y-4">
+            <div className="tool-side space-y-4">
                 <div>
                     <h2 className="text-xl font-semibold break-words text-ink">{file.name}</h2>
                     <p className="text-gray-600 tabular-nums">{formatSize(file.size)}</p>

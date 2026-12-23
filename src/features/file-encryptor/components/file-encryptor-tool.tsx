@@ -259,7 +259,7 @@ export default function FileEncryptorTool() {
             {inputs}
             {overlay}
 
-            <section aria-labelledby="encryptor-files" className="min-w-0 space-y-4">
+            <section aria-labelledby="encryptor-files" className="tool-stage min-w-0 space-y-4">
                 <h2 id="encryptor-files" className="text-xl font-semibold text-ink">
                     {items.length} {items.length === 1 ? 'file' : 'files'}
                 </h2>
@@ -306,7 +306,7 @@ export default function FileEncryptorTool() {
                 {rejectedList}
             </section>
 
-            <div className="min-w-0 space-y-6">
+            <div className="tool-side min-w-0 space-y-6">
                 {modeChoice}
                 <section
                     aria-labelledby="encryptor-key"

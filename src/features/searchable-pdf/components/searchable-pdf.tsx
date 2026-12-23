@@ -127,12 +127,12 @@ export function SearchablePdf() {
 
     return (
         <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem]">
-            <div className="min-w-0 space-y-4">
+            <div className="tool-stage min-w-0 space-y-4">
                 <FirstPage file={file} className="mx-auto" />
                 <p className="text-center break-all text-ink">{file.name}</p>
             </div>
 
-            <div className="space-y-5">
+            <div className="tool-side space-y-5">
                 {settings}
 
                 <button

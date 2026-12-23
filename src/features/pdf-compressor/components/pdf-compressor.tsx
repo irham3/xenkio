@@ -123,7 +123,7 @@ export function PDFCompressor() {
 
     return (
         <div className="grid items-start gap-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-            <div className="min-w-0 space-y-6">
+            <div className="tool-stage min-w-0 space-y-6">
                 <div {...getRootProps()} className={cn('start-sheet space-y-6', isDragActive && 'start-sheet-over')}>
                     <input {...getInputProps()} />
                     <FirstPage file={items[0].file} className="mx-auto" />
@@ -139,7 +139,7 @@ export function PDFCompressor() {
                 <AddFiles dropzone={adder} label="Add more files" drive={{ onFiles: add }} disabled={isProcessing} />
             </div>
 
-            <div className="space-y-4">
+            <div className="tool-side space-y-4">
                 <section>
                     <h2 className="text-xl font-semibold text-ink">
                         Compression: <span className="capitalize">{custom ? 'custom' : settings.level}</span>
@@ -276,7 +276,7 @@ export function PDFCompressor() {
                     </button>
                 )}
 
-                <div className="space-y-3 border-t border-dashed border-gray-300 pt-5">
+                <div className="tool-action space-y-3 border-t border-dashed border-gray-300 pt-5">
                     {(idleCount > 0 || isProcessing) && (
                         <button
                             type="button"

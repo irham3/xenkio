@@ -52,10 +52,11 @@ export function ExportPanel({ info, edit, state, onUpdate, onExport, onCancel, o
     return (
         <section
             ref={panelRef}
-            className="space-y-5 border-t border-dashed border-gray-300 pt-5"
+            // No box of its own, so the pinned button can stay in view over the whole panel
+            className="contents space-y-5"
             aria-labelledby="step-export"
         >
-            <h2 id="step-export" className="text-xl font-semibold text-ink">
+            <h2 id="step-export" className="border-t border-dashed border-gray-300 pt-5 text-xl font-semibold text-ink">
                 Export
             </h2>
             <fieldset disabled={running} className="space-y-4">
@@ -147,9 +148,16 @@ export function ExportPanel({ info, edit, state, onUpdate, onExport, onCancel, o
                     </button>
                 </div>
             ) : state.status === 'done' ? null : (
-                <button type="button" className="btn-primary min-h-12 w-full" onClick={onExport} disabled={!changed}>
-                    {plan.start !== null ? 'Export, lossless' : 'Export'}
-                </button>
+                <div className="tool-action">
+                    <button
+                        type="button"
+                        className="btn-primary min-h-12 w-full"
+                        onClick={onExport}
+                        disabled={!changed}
+                    >
+                        {plan.start !== null ? 'Export, lossless' : 'Export'}
+                    </button>
+                </div>
             )}
             {!changed && state.status === 'idle' && (
                 <p className="text-[0.9375rem] text-gray-600">

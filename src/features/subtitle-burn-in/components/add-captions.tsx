@@ -122,7 +122,7 @@ export function AddCaptions() {
 
             {file && url && (
                 <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_20rem] min-[54rem]:items-start">
-                    <div className="min-w-0 space-y-4">
+                    <div className="tool-stage min-w-0 space-y-4">
                         <CaptionPreview
                             videoRef={videoRef}
                             url={url}
@@ -164,7 +164,7 @@ export function AddCaptions() {
                         )}
                     </div>
 
-                    <div className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
+                    <div className="min-w-0 space-y-6 tool-side-ruled">
                         <section aria-labelledby="captions-words-heading" className="space-y-4">
                             <h2 id="captions-words-heading" className="text-xl font-semibold text-ink">
                                 Get the words
@@ -227,7 +227,7 @@ export function AddCaptions() {
                             <StyleControls style={style} onChange={tool.changeStyle} />
                         </section>
 
-                        <div className="border-t border-dashed border-gray-300 pt-5">
+                        <div className="contents">
                             <SavePanel
                                 key={file.name}
                                 canBurn={canBurn}

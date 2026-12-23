@@ -119,7 +119,7 @@ export function AudioEraser() {
     return (
         <div className="space-y-6">
             <div className="grid gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
-                <div className="min-w-0 space-y-5">
+                <div className="tool-stage min-w-0 space-y-5">
                     {separation ? (
                         <>
                             <MixPlayer separation={separation} video={isVideo ? file : null} gains={gains} />
@@ -157,7 +157,7 @@ export function AudioEraser() {
                     </div>
                 </div>
 
-                <div className="min-w-0 space-y-6 border-t border-dashed border-gray-300 pt-6 min-[54rem]:border-t-0 min-[54rem]:border-l min-[54rem]:pt-0 min-[54rem]:pl-8">
+                <div className="min-w-0 space-y-6 tool-side-ruled">
                     <section className="space-y-4">
                         <h2 className="text-xl font-semibold text-ink">Split the sound</h2>
                         <ModelPicker
@@ -222,8 +222,10 @@ export function AudioEraser() {
                     </section>
 
                     {separation && (
-                        <section className="space-y-4 border-t border-dashed border-gray-300 pt-5">
-                            <h2 className="text-xl font-semibold text-ink">Download</h2>
+                        <section className="contents space-y-4">
+                            <h2 className="border-t border-dashed border-gray-300 pt-5 text-xl font-semibold text-ink">
+                                Download
+                            </h2>
                             <Choices
                                 legend="Save as"
                                 showLegend
@@ -239,15 +241,17 @@ export function AudioEraser() {
                                 </p>
                             )}
                             {needsEngine && <DownloadRows ids={['ffmpeg']} compact />}
-                            <button
-                                type="button"
-                                className="btn-primary min-h-12 w-full"
-                                disabled={busy || exporting}
-                                onClick={() => void download()}
-                            >
-                                <DownloadSimple className="size-4" weight="bold" aria-hidden />
-                                {exporting ? 'Saving' : 'Download'}
-                            </button>
+                            <div className="tool-action">
+                                <button
+                                    type="button"
+                                    className="btn-primary min-h-12 w-full"
+                                    disabled={busy || exporting}
+                                    onClick={() => void download()}
+                                >
+                                    <DownloadSimple className="size-4" weight="bold" aria-hidden />
+                                    {exporting ? 'Saving' : 'Download'}
+                                </button>
+                            </div>
                             {lowered !== null && (
                                 <p role="status" className="text-[0.9375rem] text-gray-600">
                                     The mix was louder than the format allows, so its volume was lowered by{' '}

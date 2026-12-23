@@ -191,7 +191,7 @@ export function ColorBlindnessTool() {
                     !image && 'hidden',
                 )}
             >
-                <div className="min-w-0 space-y-3">
+                <div className="tool-stage min-w-0 space-y-3">
                     <h2 className="text-xl font-semibold text-ink">Original and {currentSimulation?.label}</h2>
                     <CompareView
                         before={<canvas ref={sourceCanvasRef} className="block size-full" />}
@@ -208,7 +208,7 @@ export function ColorBlindnessTool() {
                     {image && <AddFiles dropzone={dropzone} label="Choose another picture" />}
                 </div>
 
-                <div className="min-w-0 space-y-5">
+                <div className="tool-side min-w-0 space-y-5">
                     <Choices
                         showLegend
                         legend="Color blindness type"
@@ -222,10 +222,12 @@ export function ColorBlindnessTool() {
                             {currentSimulation.description} Prevalence: {currentSimulation.prevalence}
                         </p>
                     )}
-                    <button type="button" className="btn-primary" onClick={handleDownload}>
-                        <DownloadSimple className="size-4" weight="bold" />
-                        Download
-                    </button>
+                    <div className="tool-action">
+                        <button type="button" className="btn-primary" onClick={handleDownload}>
+                            <DownloadSimple className="size-4" weight="bold" />
+                            Download
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

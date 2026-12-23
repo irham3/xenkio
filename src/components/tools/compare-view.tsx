@@ -72,7 +72,7 @@ export function CompareView({
     afterAlt,
     beforeLabel = 'Before',
     afterLabel = 'After',
-    maxHeight = '70vh',
+    maxHeight = 'var(--picture-max, 70vh)',
     checkerboard = false,
 }: CompareViewProps) {
     const given = width && height ? { width, height } : null;
@@ -156,64 +156,66 @@ export function CompareView({
     if (!size) return null;
 
     return (
-        <div
-            ref={frame}
-            className={cn(
-                'relative mx-auto select-none overflow-hidden rounded-lg bg-washi-deep',
-                zoom === 'fit' && 'max-w-full touch-pan-y',
-                zoom === 'actual' && 'h-[min(70vh,560px)] w-full',
-            )}
-            style={
-                zoom === 'fit'
-                    ? {
-                          ...(checkerboard && CHECKERBOARD),
-                          aspectRatio: `${size.width} / ${size.height}`,
-                          maxHeight,
-                          width: `min(100%, calc(${maxHeight} * ${size.width / size.height}))`,
-                      }
-                    : checkerboard
-                      ? CHECKERBOARD
-                      : undefined
-            }
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
-        >
-            {zoom === 'fit' ? (
-                pictures
-            ) : (
-                <div ref={viewport} className="absolute inset-0 overflow-auto overscroll-contain">
-                    <div className="relative" style={{ width: size.width, height: size.height }}>
-                        {pictures}
-                    </div>
-                </div>
-            )}
-            <span className="pointer-events-none absolute top-3 left-3 bg-surface px-3 py-1 font-semibold text-ink shadow-sm -rotate-2">
-                {beforeLabel}
-            </span>
-            <span className="pointer-events-none absolute theme-fixed top-3 right-3 rotate-2 bg-marker px-3 py-1 font-semibold text-ink shadow-sm">
-                {afterLabel}
-            </span>
+        <div data-picture="">
             <div
-                role="slider"
-                tabIndex={0}
-                aria-label={`Divider between ${beforeLabel.toLowerCase()} and ${afterLabel.toLowerCase()}`}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(split)}
-                aria-valuetext={`${Math.round(split)}% ${beforeLabel.toLowerCase()}`}
-                onKeyDown={onKeyDown}
-                className="group absolute inset-y-0 z-10 -ml-[22px] flex w-11 cursor-ew-resize touch-none justify-center focus-visible:outline-none"
-                style={{ left: `${split}%` }}
+                ref={frame}
+                className={cn(
+                    'relative mx-auto select-none overflow-hidden rounded-lg bg-washi-deep',
+                    zoom === 'fit' && 'max-w-full touch-pan-y',
+                    zoom === 'actual' && 'h-[min(70vh,560px)] w-full',
+                )}
+                style={
+                    zoom === 'fit'
+                        ? {
+                              ...(checkerboard && CHECKERBOARD),
+                              aspectRatio: `${size.width} / ${size.height}`,
+                              maxHeight,
+                              width: `min(100%, calc(${maxHeight} * ${size.width / size.height}))`,
+                          }
+                        : checkerboard
+                          ? CHECKERBOARD
+                          : undefined
+                }
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerCancel={onPointerUp}
             >
-                <span className="h-full w-0.5 bg-surface shadow-[0_0_0_1px_rgba(0,0,0,0.25)]" aria-hidden />
-                <span
-                    aria-hidden
-                    className="absolute top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border-2 border-surface bg-solid text-white group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2"
-                >
-                    <ArrowsLeftRight weight="bold" className="size-4" />
+                {zoom === 'fit' ? (
+                    pictures
+                ) : (
+                    <div ref={viewport} className="absolute inset-0 overflow-auto overscroll-contain">
+                        <div className="relative" style={{ width: size.width, height: size.height }}>
+                            {pictures}
+                        </div>
+                    </div>
+                )}
+                <span className="pointer-events-none absolute top-3 left-3 bg-surface px-3 py-1 font-semibold text-ink shadow-sm -rotate-2">
+                    {beforeLabel}
                 </span>
+                <span className="pointer-events-none absolute theme-fixed top-3 right-3 rotate-2 bg-marker px-3 py-1 font-semibold text-ink shadow-sm">
+                    {afterLabel}
+                </span>
+                <div
+                    role="slider"
+                    tabIndex={0}
+                    aria-label={`Divider between ${beforeLabel.toLowerCase()} and ${afterLabel.toLowerCase()}`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(split)}
+                    aria-valuetext={`${Math.round(split)}% ${beforeLabel.toLowerCase()}`}
+                    onKeyDown={onKeyDown}
+                    className="group absolute inset-y-0 z-10 -ml-[22px] flex w-11 cursor-ew-resize touch-none justify-center focus-visible:outline-none"
+                    style={{ left: `${split}%` }}
+                >
+                    <span className="h-full w-0.5 bg-surface shadow-[0_0_0_1px_rgba(0,0,0,0.25)]" aria-hidden />
+                    <span
+                        aria-hidden
+                        className="absolute top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border-2 border-surface bg-solid text-white group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2"
+                    >
+                        <ArrowsLeftRight weight="bold" className="size-4" />
+                    </span>
+                </div>
             </div>
         </div>
     );

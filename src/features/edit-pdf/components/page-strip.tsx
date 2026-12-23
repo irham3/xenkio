@@ -13,6 +13,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { ArrowClockwise, ArrowDown, ArrowUp, Copy, Trash } from '@phosphor-icons/react/dist/ssr';
 import { PageCanvas, type LoadedPdf, type PageInfo } from '@/features/sign-pdf/placement';
 import { ItemMenu } from '@/components/tools/item-menu';
+import { LIST_DRAG } from '@/lib/list-drag';
 import { cn } from '@/lib/utils';
 import type { PageRef } from '../types';
 
@@ -91,7 +92,7 @@ export function PageStrip({
     };
 
     return (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+        <DndContext {...LIST_DRAG} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
             <SortableContext items={refs.map((r) => r.key)} strategy={verticalListSortingStrategy}>
                 <ol
                     data-lenis-prevent

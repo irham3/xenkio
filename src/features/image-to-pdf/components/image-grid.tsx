@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { ArrowClockwise, Trash } from '@phosphor-icons/react/dist/ssr';
 import { ItemMenu } from '@/components/tools/item-menu';
 import { Turned } from '@/components/tools/turned';
+import { LIST_DRAG } from '@/lib/list-drag';
 import { cn } from '@/lib/utils';
 import { ImageFile } from '../types';
 import {
@@ -119,7 +120,7 @@ export function ImageGrid({ images, onReorder, onRotate, onRemove }: ImageGridPr
     const itemIds = images.map((img) => img.id);
 
     return (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <DndContext {...LIST_DRAG} sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <div className="grid max-h-[70vh] grid-cols-2 gap-5 overflow-y-auto p-1 sm:grid-cols-3 min-[54rem]:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]">
                 <SortableContext items={itemIds} strategy={rectSortingStrategy}>
                     {images.map((image, index) => (

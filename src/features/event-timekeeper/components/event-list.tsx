@@ -1,5 +1,6 @@
 'use client';
 
+import { LIST_DRAG } from '@/lib/list-drag';
 import { cn } from '@/lib/utils';
 import { ScheduleEvent, EventItem } from '../types';
 import {
@@ -295,7 +296,13 @@ export function EventList({
 
     return (
         <div>
-            <DndContext id="timekeeper" sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <DndContext
+                {...LIST_DRAG}
+                id="timekeeper"
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+            >
                 <SortableContext items={schedule.map((e) => e.id)} strategy={verticalListSortingStrategy}>
                     <ol className="border-t border-gray-300">
                         {schedule.map((event, i) => (

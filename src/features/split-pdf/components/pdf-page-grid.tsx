@@ -1,5 +1,6 @@
 'use client';
 
+import { LIST_DRAG } from '@/lib/list-drag';
 import { cn } from '@/lib/utils';
 import { ArrowClockwise, Check } from '@phosphor-icons/react/dist/ssr';
 import { ItemMenu } from '@/components/tools/item-menu';
@@ -153,7 +154,7 @@ export function PdfPageGrid({
     const selected = new Set(selectedPages);
 
     return (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <DndContext {...LIST_DRAG} sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <div className="grid max-h-[60vh] grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-5 overflow-y-auto p-2">
                 <SortableContext items={pageOrder} strategy={rectSortingStrategy}>
                     {pageOrder.map((pageNum) => (

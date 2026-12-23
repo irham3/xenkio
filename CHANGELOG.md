@@ -2,6 +2,18 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.11.0](https://github.com/irham3/xenkio/compare/v1.10.0...v1.11.0) (2026-12-23)
+
+
+### Features
+
+* **tools:** keep preview and save in view while settings scroll ([#649](https://github.com/irham3/xenkio/issues/649)) ([b0b51e8](https://github.com/irham3/xenkio/commit/b0b51e8262a442349df6bd506f08f98928eea6d2))
+
+
+### Bug Fixes
+
+* **tools:** keep dragged items inside their list ([#646](https://github.com/irham3/xenkio/issues/646)) ([096cc07](https://github.com/irham3/xenkio/commit/096cc0761ed7812fa313bdb1352638eb6596810a))
+
 ## [1.10.0](https://github.com/irham3/xenkio/compare/v1.9.0...v1.10.0) (2026-12-23)
 
 

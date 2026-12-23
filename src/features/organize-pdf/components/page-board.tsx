@@ -15,6 +15,7 @@ import {
     type DragStartEvent,
 } from '@dnd-kit/core';
 import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
+import { LIST_DRAG } from '@/lib/list-drag';
 import { MotionConfig } from 'motion/react';
 import { BoardPage, dropTarget, rangeBetween } from '../lib/board';
 import { nearestInDirection, type Direction } from '../lib/spatial';
@@ -188,6 +189,7 @@ export function PageBoard({
     return (
         <MotionConfig reducedMotion="user">
             <DndContext
+                {...LIST_DRAG}
                 sensors={sensors}
                 collisionDetection={closestCenter}
                 onDragStart={handleDragStart}

@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { useDropzone, FileRejection } from '@/lib/file-drop';
+import { LIST_DRAG } from '@/lib/list-drag';
 import { cn } from '@/lib/utils';
 import {
     DndContext,
@@ -191,6 +192,7 @@ export function MergePdfClient() {
 
     return (
         <DndContext
+            {...LIST_DRAG}
             sensors={sensors}
             collisionDetection={closestCenter}
             onDragStart={handleDragStart}

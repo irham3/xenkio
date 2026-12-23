@@ -1,5 +1,6 @@
 'use client';
 
+import { LIST_DRAG } from '@/lib/list-drag';
 import { cn } from '@/lib/utils';
 import { X } from '@phosphor-icons/react/dist/ssr';
 import { ImageFile } from '../types';
@@ -52,7 +53,7 @@ function SortableImageItem({ image, index, onRemove }: SortableImageItemProps) {
             {...listeners}
             className={cn(
                 'relative min-w-0 cursor-move touch-none rounded-md transition',
-                isDragging && 'z-10 scale-105 ring-2 ring-primary',
+                isDragging && 'z-10 ring-2 ring-primary',
             )}
         >
             <div className="theme-fixed bg-white p-2 shadow-soft">
@@ -111,7 +112,7 @@ export function ImageGrid({ images, onReorder, onRemove }: ImageGridProps) {
     const itemIds = images.map((img) => img.id);
 
     return (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <DndContext {...LIST_DRAG} sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <div
                 className={cn(
                     'grid gap-x-4 gap-y-3',

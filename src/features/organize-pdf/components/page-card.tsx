@@ -39,13 +39,21 @@ export function visibleSize(page: BoardPage, file?: OrganizeFile) {
 
 export function SortablePageCard(props: PageCardProps) {
     const { page, focusable, onKeyDown } = props;
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: page.id });
+    const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+        id: page.id,
+    });
 
     return (
-        <motion.div role="none" layout={props.animateLayout ? 'position' : false} transition={{ duration: 0.2 }}>
+        // Measured here, as a direct child of the grid, because a drag is held inside the measured element's parent.
+        <motion.div
+            ref={setNodeRef}
+            role="none"
+            layout={props.animateLayout ? 'position' : false}
+            transition={{ duration: 0.2 }}
+        >
             <PageCardBody
                 {...props}
-                nodeRef={setNodeRef}
+                nodeRef={setActivatorNodeRef}
                 style={{ transform: CSS.Translate.toString(transform), transition }}
                 dimmed={isDragging}
                 nodeProps={{

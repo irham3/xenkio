@@ -2,6 +2,14 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.10.0](https://github.com/irham3/xenkio/compare/v1.9.0...v1.10.0) (2026-12-23)
+
+
+### Features
+
+* **background-remover:** clean edges and object select ([#642](https://github.com/irham3/xenkio/issues/642)) ([f628068](https://github.com/irham3/xenkio/commit/f628068974aaeec047b6abc42dfb8e71f63cbce0))
+* **object-eraser:** start with the quick model and a clearer sample ([#639](https://github.com/irham3/xenkio/issues/639)) ([7db79e1](https://github.com/irham3/xenkio/commit/7db79e1541bbc8e1353c4c308a5f49be91980d15))
+
 ## [1.9.0](https://github.com/irham3/xenkio/compare/v1.8.0...v1.9.0) (2026-12-22)
 
 

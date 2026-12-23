@@ -54,7 +54,10 @@ const GROUPS: { name: string; tools: NeedsBySlug }[] = [
     {
         name: 'Photos',
         tools: {
-            'background-remover': [{ role: 'choose', ids: CUTOUT }],
+            'background-remover': [
+                { role: 'choose', ids: CUTOUT },
+                { role: 'optional', ids: ['sam-light'] },
+            ],
             'photo-compositor': [
                 { role: 'choose', ids: CUTOUT },
                 { role: 'optional', ids: ['harmonize-pctnet'] },

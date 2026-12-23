@@ -1,6 +1,7 @@
 /** Small files a visitor can try a tool with. All are ours or public domain; see /credits. */
 const SAMPLES = {
     photo: { path: 'spacewalk.jpg', type: 'image/jpeg' },
+    walker: { path: 'red-shore.jpg', type: 'image/jpeg' },
     contract: { path: 'contract.pdf', type: 'application/pdf' },
     invoice: { path: 'invoice.pdf', type: 'application/pdf' },
     video: { path: 'spacewalk.mp4', type: 'video/mp4' },

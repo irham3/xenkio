@@ -244,7 +244,7 @@ export function ObjectEraser() {
             action="Choose an image"
             scene={<ObjectEraserScene />}
             onFiles={addFiles}
-            sample={{ label: 'Try a NASA photo', files: ['photo'] }}
+            sample={{ label: 'Try a sample photo', files: ['walker'] }}
         />
     );
 
@@ -419,6 +419,11 @@ export function ObjectEraser() {
                                   : 'Paint, box or lasso what you want gone.'}{' '}
                             {!eraser.modelReady && `Download the ${ERASE_MODELS[model].label} model to start.`}
                         </p>
+                        {eraser.canRetryWithBest && !compare && (
+                            <button type="button" className="link-action" onClick={eraser.retryWithBest}>
+                                Not clean enough? Redo it with Best
+                            </button>
+                        )}
                         <Fold label={`Model: ${ERASE_MODELS[model].label}`}>
                             <fieldset className="grid gap-2 pb-3 disabled:opacity-60" disabled={busy}>
                                 <legend className="sr-only">Model</legend>

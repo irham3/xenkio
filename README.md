@@ -8,7 +8,8 @@
 </p>
 
 <p align="center">
-  Edit PDFs, photos, video, audio and code in your browser. Your files stay on your device.<br>
+  Remove people from photos, edit PDFs, and work with video, audio and code in your browser.<br>
+  Your files stay on your device.<br>
   No upload, no account, no daily limit, no ads.<br>
   <a href="https://xenkio.com"><strong>xenkio.com</strong></a>
 </p>
@@ -28,7 +29,17 @@
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-## Try Xenkio in 30 seconds
+## Erase someone from a photo, offline
+
+![Xenkio erases a man from a beach photo while the network is switched off](docs/demo/erase-object-offline.gif)
+
+1. Open the [AI Object Eraser](https://xenkio.com/tools/object-eraser), press **Try a sample photo**, then download the Quick model. It is about 36 MB and you download it once.
+2. Switch off your connection.
+3. Paint over the man and press **Erase**. The AI model runs in your browser, so the photo is never uploaded.
+
+If the filled area looks soft, press **Redo it with Best**. That model is a larger download (about 93 MB) and slower, and it handles textures and repeating patterns better.
+
+## Merge PDFs offline in 30 seconds
 
 1. Open [Merge PDF](https://xenkio.com/tools/merge-pdf) and wait for the page to load. If you need files for the demo, [download two sample PDFs](docs/demo/merge-samples.zip) and unzip them first.
 2. Switch off your connection, then drop in two PDFs that are safe to use for a test.
@@ -79,7 +90,7 @@ If the offline test worked for you, [star Xenkio on GitHub](https://github.com/i
 | Category | Examples |
 |---|---|
 | PDF and documents | Edit text, merge, split, organize pages, redact, sign, watermark, PDF to Word |
-| Media and images | Background remover, AI upscaler, compress, video editor, audio editor, screenshot framing |
+| Media and images | Object eraser, background remover, AI upscaler, compress, video editor, audio editor, screenshot framing |
 | Developer tools | JSON formatter, CSV editor with SQL, JWT debugger, regex tester |
 | Text utilities | Diff checker, case converter, Markdown editor, word counter |
 | Security and privacy | File encryption (age), password generator, hashes, TOTP |
@@ -98,6 +109,7 @@ Most tools make no request with your input. The exceptions are listed here so yo
 | Tool | Downloads from |
 |---|---|
 | Video compressor, video to GIF, video editor, audio editor, extract audio | jsDelivr or unpkg (FFmpeg) |
+| AI object eraser | jsDelivr (runtime) and Hugging Face (the Best model; the Quick model comes from this site) |
 | AI image upscaler | jsDelivr (runtime; the models come from this site) |
 | Python Runner | jsDelivr (Pyodide, and the libraries your code imports); code you run can reach other sites |
 | Math OCR | Hugging Face (the model) and jsDelivr (the runtime) |

@@ -83,11 +83,15 @@ function applyPatches(image: OpenImage, patches: Patch[], side: 'before' | 'afte
 export function useObjectEraser() {
     const [image, setImage] = useState<OpenImage | null>(null);
     const [history, setHistory] = useState<History>(EMPTY_HISTORY);
-    const [model, setModel] = useState<EraseModelId>('best');
+    const [chosen, setModel] = useState<EraseModelId>();
     const [activity, setActivity] = useState<Activity | null>(null);
     const [error, setError] = useState('');
     const [saved, setSaved] = useState<Entry>();
-    const modelReady = useDownloaded(`erase-${model}`);
+    const quickReady = useDownloaded('erase-quick');
+    const bestReady = useDownloaded('erase-best');
+    // Quick is the smaller download to start with, but someone who already has only Best needs no download at all.
+    const model = chosen ?? (bestReady && !quickReady ? 'best' : 'quick');
+    const modelReady = model === 'best' ? bestReady : quickReady;
     const workerRef = useRef<Worker | null>(null);
     const abortRef = useRef<(() => void) | null>(null);
     const nextId = useRef(0);
@@ -139,6 +143,12 @@ export function useObjectEraser() {
         if (!image || activity || !entry) return;
         if (entry.type === 'erase') applyPatches(image, entry.patches, 'after');
         setHistory({ done: [...history.done, entry], undone: history.undone.slice(0, -1) });
+    };
+
+    /** Takes the last erase back, which leaves its paint in place, and picks the model that rebuilds more detail. */
+    const retryWithBest = () => {
+        undo();
+        setModel('best');
     };
 
     /** One message to the worker and its answer. Stopping a run means stopping the worker. */
@@ -267,6 +277,8 @@ export function useObjectEraser() {
         clearPaint,
         undo,
         redo,
+        retryWithBest,
+        canRetryWithBest: model === 'quick' && !activity && history.done.at(-1)?.type === 'erase',
         canUndo: history.done.length > 0,
         canRedo: history.undone.length > 0,
         erase,

@@ -491,6 +491,12 @@ const CODE: Credit[] = [
 
 const PHOTOS: Credit[] = [
     {
+        name: 'Rocky Coastal, StockSnap',
+        licence: 'CC0-1.0',
+        url: 'https://stocksnap.io/photo/rocky-coastal-5YJ319ZRIV',
+        note: 'The object eraser sample photo, cropped. The photo without the man was made with Xenkio.',
+    },
+    {
         name: 'Bruce McCandless Floating Free, NASA',
         licence: 'Public domain',
         url: 'https://www.nasa.gov/image-article/astronaut-bruce-mccandless-floating-free/',

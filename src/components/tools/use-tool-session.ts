@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 import { useFullscreen } from '@/hooks/use-fullscreen';
+import { track } from '@/lib/analytics';
 import { hasDrafts, restoreDrafts, takeDrafts } from '@/lib/tool-drafts';
 
 const UNDO_MS = 8000;
@@ -47,6 +48,7 @@ export function useToolSession(path: string) {
     }, []);
 
     const startOver = useCallback(() => {
+        track('tool_started_over');
         const old = runs.current;
         const drafts = takeDrafts(path);
         const forget = () => setRuns((now) => (now.previous === old ? { ...now, previous: null } : now));

@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { TOOLS } from '@/data/tools';
+import { track } from '@/lib/analytics';
 import { submitFeedback } from '../actions/submit-feedback';
 
 const categories = [
@@ -79,6 +80,7 @@ export function FeedbackForm({ onSent, close }: Props) {
         });
         setPending(false);
         setStatus(result);
+        track('feedback_submitted', { kind: category.name, result });
         if (result === 'sent') onSent();
     }
 

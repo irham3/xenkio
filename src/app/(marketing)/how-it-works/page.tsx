@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 const NETWORK_USES = [
     {
         title: 'Page analytics',
-        body: 'Gets page addresses, tool names and searches that found nothing. Never your files or their names.',
+        body: 'Gets page addresses, tool names, searches that found nothing, what was clicked, errors, and masked recordings of how pages are used. For files it gets how many you chose, their type and a rough size such as "1-10 MB", never the files, their names or what is in them. No cookie is set, and Do Not Track and Global Privacy Control switch it off.',
     },
     {
         title: 'Models and engines',

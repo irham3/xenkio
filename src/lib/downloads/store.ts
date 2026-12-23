@@ -43,11 +43,15 @@ export interface Snapshot {
 
 export const EMPTY_SNAPSHOT: Snapshot = { items: {}, used: 0 };
 
+export type DownloadOutcome = 'saved' | 'failed' | 'cancelled';
+
 interface StoreOptions {
     items: DownloadItem[];
     shelf: Shelf;
     device: () => Promise<Device>;
     fetch: (url: string, init: RequestInit) => Promise<Response>;
+    onStart?: (id: string) => void;
+    onFinish?: (id: string, outcome: DownloadOutcome, bytes: number) => void;
 }
 
 const PARALLEL = 6;
@@ -61,7 +65,7 @@ function describe(error: unknown): string {
         : 'Download failed. Check your connection and try again.';
 }
 
-export function createDownloadStore({ items, shelf, device, fetch }: StoreOptions) {
+export function createDownloadStore({ items, shelf, device, fetch, onStart, onFinish }: StoreOptions) {
     const listeners = new Set<() => void>();
     const running = new Map<string, { controller: AbortController; loaded: number; size: number }>();
     const errors = new Map<string, string>();
@@ -245,6 +249,8 @@ export function createDownloadStore({ items, shelf, device, fetch }: StoreOption
         running.set(id, job);
         errors.delete(id);
         patch(id, { status: 'downloading', loaded: 0, error: null });
+        onStart?.(id);
+        let outcome: DownloadOutcome = 'saved';
         try {
             const files = await filesOf(item);
             const missing: DownloadFile[] = [];
@@ -272,6 +278,7 @@ export function createDownloadStore({ items, shelf, device, fetch }: StoreOption
             const replaced = await shelf.older(files.map((file) => file.url));
             await Promise.all([...replaced.values()].flat().map((url) => shelf.delete(url)));
         } catch (error) {
+            outcome = signal.aborted ? 'cancelled' : 'failed';
             if (!signal.aborted) {
                 console.error(`Download ${id}:`, error);
                 errors.set(id, describe(error));
@@ -280,6 +287,7 @@ export function createDownloadStore({ items, shelf, device, fetch }: StoreOption
             job.controller.abort();
         } finally {
             running.delete(id);
+            onFinish?.(id, outcome, job.loaded);
             await refresh();
         }
     }

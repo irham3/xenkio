@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { track } from '@/lib/analytics';
+import { secondsSince } from '@/lib/analytics-props';
 
 /** Wording of the confirm dialog, for guards that are not about work in progress. */
 export interface LeaveCopy {
@@ -56,9 +58,14 @@ export function useLeaveGuard(working: boolean, onCancel?: () => void, copy?: Le
         leaving = false;
         busy.add(entry);
         emit();
+        // A guard with its own wording protects unsaved changes; it says nothing about work running.
+        const isWork = copyRef.current === undefined;
+        const started = performance.now();
+        if (isWork) track('tool_work_started');
         return () => {
             busy.delete(entry);
             emit();
+            if (isWork) track('tool_work_ended', { seconds: secondsSince(started), abandoned: leaving });
         };
     }, [working]);
 }

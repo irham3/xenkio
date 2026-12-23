@@ -1,3 +1,5 @@
+import { track } from './analytics';
+
 /**
  * Carries a file from the homepage into the tool opened next. It lives in this
  * module's memory only, so a reload or a direct visit starts empty.
@@ -6,6 +8,7 @@ let pending: { file: File; path: string } | null = null;
 
 export function handOff(file: File, path: string): void {
     pending = { file, path };
+    track('file_handed_off', { to_tool: path.replace('/tools/', '') });
 }
 
 export function peekHandoff(path: string): File | null {

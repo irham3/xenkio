@@ -33,7 +33,22 @@ function savedLabel({ originalSize, compressedSize }: CompressionResult): string
 
 const outputName = (file: File) => `compressed-${file.name}`;
 
-export function PDFCompressor() {
+/** The size field counts in MB, or in KB on a page about a KB limit, where 1000 bytes fits every form's count. */
+const TARGET_UNITS = {
+    MB: { bytes: 1048576, min: '0.05', step: '0.1' },
+    KB: { bytes: 1000, min: '20', step: '10' },
+};
+
+interface PDFCompressorProps {
+    /** Target size in KB to start with. */
+    presetKb?: number;
+}
+
+export function PDFCompressor({ presetKb }: PDFCompressorProps) {
+    const unitName = presetKb ? 'KB' : 'MB';
+    const unit = TARGET_UNITS[unitName];
+    const defaultTarget = presetKb ? String(presetKb) : '';
+    const defaults = { ...DEFAULT_SETTINGS, targetBytes: presetKb ? presetKb * unit.bytes : null };
     const {
         items,
         add,
@@ -47,16 +62,14 @@ export function PDFCompressor() {
         done,
         settings,
         updateSettings,
-    } = usePDFCompressor();
+    } = usePDFCompressor(defaults);
     const isProcessing = isBusy;
     const custom = isCustom(settings);
     const profile = resolveProfile(settings);
     const hasTarget = settings.targetBytes !== null;
     // The typed text, not a number made from targetBytes: that would erase "0" and "0." before "0.05" is finished.
-    const [targetText, setTargetText] = useState('');
-    const changed = (Object.keys(DEFAULT_SETTINGS) as (keyof typeof DEFAULT_SETTINGS)[]).some(
-        (key) => settings[key] !== DEFAULT_SETTINGS[key],
-    );
+    const [targetText, setTargetText] = useState(defaultTarget);
+    const changed = (Object.keys(defaults) as (keyof typeof defaults)[]).some((key) => settings[key] !== defaults[key]);
 
     const dropzone = useDropzone({
         onDrop: add,
@@ -192,7 +205,7 @@ export function PDFCompressor() {
                     </div>
                 </section>
 
-                <Fold label="Advanced">
+                <Fold label="Advanced" defaultOpen={presetKb !== undefined}>
                     <div className="space-y-5 pb-4">
                         <div className="space-y-1">
                             <div className="flex justify-between font-medium text-ink">
@@ -236,21 +249,21 @@ export function PDFCompressor() {
                         </div>
                         <div className="space-y-2">
                             <label htmlFor="pdf-target" className="block font-medium text-ink">
-                                Get under (MB)
+                                Get under ({unitName})
                             </label>
                             <input
                                 id="pdf-target"
                                 type="number"
                                 inputMode="decimal"
-                                min="0.05"
-                                step="0.1"
+                                min={unit.min}
+                                step={unit.step}
                                 placeholder="Off"
                                 disabled={isProcessing}
                                 value={targetText}
                                 onChange={(e) => {
                                     setTargetText(e.target.value);
-                                    const mb = Number(e.target.value);
-                                    updateSettings({ targetBytes: mb > 0 ? Math.round(mb * 1048576) : null });
+                                    const size = Number(e.target.value);
+                                    updateSettings({ targetBytes: size > 0 ? Math.round(size * unit.bytes) : null });
                                 }}
                                 className="field w-full"
                             />
@@ -268,8 +281,8 @@ export function PDFCompressor() {
                         className="link-action"
                         disabled={isProcessing}
                         onClick={() => {
-                            setTargetText('');
-                            updateSettings(DEFAULT_SETTINGS);
+                            setTargetText(defaultTarget);
+                            updateSettings(defaults);
                         }}
                     >
                         Reset to defaults

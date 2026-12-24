@@ -4,7 +4,6 @@ import { useBatch, type BatchJob } from '@/hooks/use-batch';
 import { EncryptedFileError } from '@/features/merge-pdf/lib/pdf-utils';
 import { compressPdf } from '../lib/pdf-compressor-logic';
 import { CompressionSettings, CompressionResult } from '../types';
-import { DEFAULT_SETTINGS } from '../constants';
 
 function describeError(error: unknown): string {
     if (error instanceof EncryptedFileError) return error.message;
@@ -13,8 +12,8 @@ function describeError(error: unknown): string {
     return 'This PDF could not be read. It may be damaged. Open it in a PDF viewer and save a copy, or run it through Normalize PDF, then try again.';
 }
 
-export function usePDFCompressor() {
-    const [settings, setSettings] = useState<CompressionSettings>(DEFAULT_SETTINGS);
+export function usePDFCompressor(initialSettings: CompressionSettings) {
+    const [settings, setSettings] = useState<CompressionSettings>(initialSettings);
 
     const process = useCallback(
         async (file: File, { signal, report }: BatchJob): Promise<CompressionResult> => {

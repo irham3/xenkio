@@ -2,6 +2,6 @@
 
 import { PDFCompressor } from '@/features/pdf-compressor';
 
-export function PDFCompressorClient() {
-    return <PDFCompressor />;
+export function PDFCompressorClient({ presetKb }: { presetKb?: number }) {
+    return <PDFCompressor presetKb={presetKb} />;
 }

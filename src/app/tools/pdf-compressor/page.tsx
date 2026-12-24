@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { PDFCompressorClient } from './client';
 import { GuideSection } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
+import { SizeLinks } from '@/features/size-pages/components/size-links';
 
 export const metadata: Metadata = {
     title: 'PDF Compressor - Reduce File Size Online',
@@ -44,6 +45,10 @@ export default function PDFCompressorPage() {
                         smallest size.
                     </li>
                 </ul>
+            </GuideSection>
+            <GuideSection title="Have an exact limit to meet?">
+                <p>These pages start with the size already set and show what fits in it.</p>
+                <SizeLinks tool="pdf-compressor" />
             </GuideSection>
         </ToolPage>
     );

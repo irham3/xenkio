@@ -1,7 +1,8 @@
 import { ImageCompressorClient } from './client';
 import { Metadata } from 'next';
-import { ToolGuide } from '@/components/tools/tool-guide';
+import { GuideSection, ToolGuide } from '@/components/tools/tool-guide';
 import { ToolPage } from '@/components/tools/tool-page';
+import { SizeLinks } from '@/features/size-pages/components/size-links';
 
 export const metadata: Metadata = {
     title: 'Image Compressor',
@@ -36,7 +37,7 @@ export default function ImageCompressorPage() {
                     },
                     {
                         question: 'How does the target size work?',
-                        answer: 'Open Advanced and enter a size in KB. For each file the tool tries up to seven qualities and keeps the highest one that fits. If even the lowest quality is too big, it keeps that result and shows the size it reached. It does not apply to PNG output, which is lossless.',
+                        answer: 'Open Advanced and enter a size in KB. For each file the tool looks for the highest quality that fits. When the quality would turn blocky, it scales the picture down instead and tells you the new size. If nothing fits, it keeps the smallest result and shows the size it reached. It does not apply to PNG output, which is lossless.',
                     },
                     {
                         question: 'Why does a file say Already optimal?',
@@ -44,6 +45,10 @@ export default function ImageCompressorPage() {
                     },
                 ]}
             />
+            <GuideSection title="Have an exact limit to meet?">
+                <p>These pages start with the size already set and show what fits in it.</p>
+                <SizeLinks tool="image-compressor" />
+            </GuideSection>
         </ToolPage>
     );
 }

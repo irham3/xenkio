@@ -16,13 +16,13 @@ import { useLeaveGuard } from '@/lib/leave-guard';
 import { CompareView } from '@/components/tools/compare-view';
 import { encodeMozjpeg } from '../lib/mozjpeg';
 import { DownloadRows } from '@/components/tools/download-rows';
-import { findQualityForTarget } from '../lib/target-size';
+import { BYTES_PER_KB, fitTarget } from '../lib/target-size';
 import { runPool } from '@/lib/pool';
 
 type OutputChoice = 'same' | 'image/jpeg' | 'image/webp' | 'image/avif';
 const CONCURRENT_JOBS = 2;
 const RERUN_DELAY_MS = 300;
-const DEFAULTS = { quality: 0.8, maxWidth: 1920, output: 'same' as const, targetKb: '' };
+const DEFAULTS = { quality: 0.8, maxWidth: 1920 };
 const EXTENSIONS: Record<string, string> = {
     'image/jpeg': 'jpg',
     'image/png': 'png',
@@ -64,12 +64,27 @@ interface CompressedImage {
     appliedKey?: string;
 }
 
-export function ImageCompressor() {
+/** Longest side of an image in pixels, as the browser shows it. */
+async function longestSide(file: File): Promise<number> {
+    const bitmap = await createImageBitmap(file);
+    const side = Math.max(bitmap.width, bitmap.height);
+    bitmap.close();
+    return side;
+}
+
+interface ImageCompressorProps {
+    /** Target size in KB to start with. JPEG output comes with it, because PNG cannot aim at a size. */
+    presetKb?: number;
+}
+
+export function ImageCompressor({ presetKb }: ImageCompressorProps) {
+    const defaultTarget = presetKb ? String(presetKb) : '';
+    const defaultOutput: OutputChoice = presetKb ? 'image/jpeg' : 'same';
     const [images, setImages] = useState<CompressedImage[]>([]);
     const [quality, setQuality] = useState(DEFAULTS.quality);
     const [maxWidth, setMaxWidth] = useState(DEFAULTS.maxWidth);
-    const [outputChoice, setOutputChoice] = useState<OutputChoice>(DEFAULTS.output);
-    const [targetKb, setTargetKb] = useState(DEFAULTS.targetKb);
+    const [outputChoice, setOutputChoice] = useState<OutputChoice>(defaultOutput);
+    const [targetKb, setTargetKb] = useState(defaultTarget);
     const [avifSupported, setAvifSupported] = useState(false);
     const [comparingId, setComparingId] = useState<string | null>(null);
     const isCompressing = images.some((img) => img.status === 'compressing');
@@ -127,41 +142,49 @@ export function ImageCompressor() {
     const compressImage = useCallback(
         async (image: CompressedImage, key: string) => {
             const type = outputChoice === 'same' ? image.originalFile.type : outputChoice;
-            const browserEncode = (quality: number) =>
+            const browserEncode = (quality: number, maxSide: number) =>
                 // No maxSizeMB: a size cap would silently override the chosen quality. A target size is searched below.
                 imageCompression(image.originalFile, {
-                    maxWidthOrHeight: maxWidth,
+                    maxWidthOrHeight: maxSide,
                     useWebWorker: true,
                     libURL: encoderUrl(),
                     initialQuality: quality,
                     fileType: type,
                 });
             // A downloaded MozJPEG makes smaller JPEGs at the same picture quality; the browser's encoder is the fallback.
-            const encode = async (quality: number) => {
-                if (type !== 'image/jpeg') return browserEncode(quality);
+            const encode = async (quality: number, maxSide: number) => {
+                if (type !== 'image/jpeg') return browserEncode(quality, maxSide);
                 try {
-                    return await encodeMozjpeg(image.originalFile, maxWidth, quality);
+                    return await encodeMozjpeg(image.originalFile, maxSide, quality);
                 } catch (error) {
                     console.warn('MozJPEG unavailable, using the browser encoder:', error);
-                    return browserEncode(quality);
+                    return browserEncode(quality, maxSide);
                 }
             };
-            const targetBytes = Number(targetKb) * 1024;
+            const targetBytes = Number(targetKb) * BYTES_PER_KB;
 
             try {
                 let result: File;
                 let note: string | undefined;
                 if (targetBytes > 0 && type !== 'image/png') {
-                    const tries = new Map<number, File>();
-                    const outcome = await findQualityForTarget(async (quality) => {
-                        const file = await encode(quality);
-                        tries.set(quality, file);
-                        return file.size;
-                    }, targetBytes);
-                    result = tries.get(outcome.quality) ?? (await encode(outcome.quality));
+                    const tries = new Map<string, File>();
+                    const startSide = Math.min(maxWidth, await longestSide(image.originalFile));
+                    const outcome = await fitTarget(
+                        async (quality, maxSide) => {
+                            const file = await encode(quality, maxSide);
+                            tries.set(`${quality}:${maxSide}`, file);
+                            return file.size;
+                        },
+                        targetBytes,
+                        startSide,
+                    );
+                    result =
+                        tries.get(`${outcome.quality}:${outcome.maxSide}`) ??
+                        (await encode(outcome.quality, outcome.maxSide));
                     if (!outcome.reached) note = `Smallest we could reach: ${formatSize(result.size)}`;
+                    else if (outcome.maxSide < startSide) note = `Scaled to ${outcome.maxSide} px to fit`;
                 } else {
-                    result = await encode(quality);
+                    result = await encode(quality, maxWidth);
                 }
                 // Never hand back a bigger file than the user started with, unless they asked for another format.
                 const keepOriginal = type === image.originalFile.type && result.size >= image.originalFile.size;
@@ -207,8 +230,8 @@ export function ImageCompressor() {
     const resetSettings = () => {
         setQuality(DEFAULTS.quality);
         setMaxWidth(DEFAULTS.maxWidth);
-        setOutputChoice(DEFAULTS.output);
-        setTargetKb(DEFAULTS.targetKb);
+        setOutputChoice(defaultOutput);
+        setTargetKb(defaultTarget);
     };
 
     const removeImage = (id: string) => {
@@ -274,8 +297,8 @@ export function ImageCompressor() {
     const settingsChanged =
         quality !== DEFAULTS.quality ||
         maxWidth !== DEFAULTS.maxWidth ||
-        outputChoice !== DEFAULTS.output ||
-        targetKb !== DEFAULTS.targetKb;
+        outputChoice !== defaultOutput ||
+        targetKb !== defaultTarget;
 
     const single = images.length === 1 ? images[0] : null;
     const before = doneImages.reduce((sum, img) => sum + img.originalFile.size, 0);
@@ -506,7 +529,7 @@ export function ImageCompressor() {
                             {outputChoice === 'image/jpeg' &&
                                 images.some((i) => i.originalFile.type !== 'image/jpeg') && (
                                     <p className="text-[0.9375rem] text-gray-600">
-                                        JPEG has no transparency: see-through areas of PNG and WebP files turn black.
+                                        JPEG has no transparency: see-through areas of PNG and WebP files turn white.
                                         Choose WebP to keep them
                                     </p>
                                 )}
@@ -517,7 +540,7 @@ export function ImageCompressor() {
                             )}
                         </div>
 
-                        <Fold label="Advanced">
+                        <Fold label="Advanced" defaultOpen={presetKb !== undefined}>
                             <div className="space-y-2 pb-4">
                                 <label htmlFor="compress-target" className="block font-medium text-ink">
                                     Target size (KB)
@@ -533,8 +556,8 @@ export function ImageCompressor() {
                                     className="field"
                                 />
                                 <p className="text-[0.9375rem] text-gray-600">
-                                    Finds the best quality that fits each file under this size. Not available for PNG
-                                    output, which is lossless
+                                    Finds the best quality that fits each file under this size, and scales the picture
+                                    down if it has to. Not available for PNG output, which is lossless
                                 </p>
                             </div>
                         </Fold>

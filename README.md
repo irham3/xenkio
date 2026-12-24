@@ -182,6 +182,8 @@ services:
 
 To build the image yourself, run `docker build -t xenkio .`. The image serves the export with nginx and the same headers as xenkio.com, apart from `Strict-Transport-Security` ([`docker/nginx.conf`](docker/nginx.conf)). Put it behind HTTPS (a reverse proxy such as Caddy, nginx or Traefik with a certificate). Over plain HTTP on any host other than `localhost`, browsers turn off the camera, microphone, screen capture, notifications, USB devices, Office to PDF, the video compressor and other tools that re-encode video, JWT signature checks, key-pair encryption in the text encryptor, key pairs in the file encryptor, offline use and saving downloaded models. The other tools work.
 
+Two tools do not work on a self-hosted copy, with or without HTTPS: the link shortener and the HTTP status checker call server functions ([`functions/`](functions)) that only run on Cloudflare Pages.
+
 ### Configuration
 
 Nothing is required. The one optional variable is described in [`.env.example`](.env.example). If you deploy a fork, set it, or feedback from your users goes to the Xenkio maintainers. For a Docker build, pass it with `--build-arg NEXT_PUBLIC_FEEDBACK_API_URL=...`.

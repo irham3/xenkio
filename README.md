@@ -180,7 +180,7 @@ services:
     restart: unless-stopped
 ```
 
-To build the image yourself, run `docker build -t xenkio .`. The image serves the export with nginx and the same headers as xenkio.com ([`docker/nginx.conf`](docker/nginx.conf)). Put it behind HTTPS (a reverse proxy such as Caddy, nginx or Traefik with a certificate). Over plain HTTP on any host other than `localhost`, browsers turn off the camera, microphone, screen capture, notifications, JWT signature checks, key-pair encryption in the text encryptor, key pairs in the file encryptor, offline use and saving downloaded models. The other tools work.
+To build the image yourself, run `docker build -t xenkio .`. The image serves the export with nginx and the same headers as xenkio.com, apart from `Strict-Transport-Security` ([`docker/nginx.conf`](docker/nginx.conf)). Put it behind HTTPS (a reverse proxy such as Caddy, nginx or Traefik with a certificate). Over plain HTTP on any host other than `localhost`, browsers turn off the camera, microphone, screen capture, notifications, USB devices, Office to PDF, the video compressor and other tools that re-encode video, JWT signature checks, key-pair encryption in the text encryptor, key pairs in the file encryptor, offline use and saving downloaded models. The other tools work.
 
 ### Configuration
 
@@ -188,7 +188,7 @@ Nothing is required. The one optional variable is described in [`.env.example`](
 
 ### Deployment
 
-`npm run build` writes plain static files to `out/`, ready for any static host. xenkio.com runs on Cloudflare Pages, which also reads [`public/_headers`](public/_headers) and [`public/_redirects`](public/_redirects). On another host, reproduce those headers: the video compressor needs the `Cross-Origin-Embedder-Policy` and `Cross-Origin-Opener-Policy` pair.
+`npm run build` writes plain static files to `out/`, ready for any static host. xenkio.com runs on Cloudflare Pages, which also reads [`public/_headers`](public/_headers) and [`public/_redirects`](public/_redirects). On another host, reproduce those headers: Office to PDF cannot start without the `Cross-Origin-Embedder-Policy` and `Cross-Origin-Opener-Policy` pair, and the AI tools run slower without it.
 
 ## Project layout
 

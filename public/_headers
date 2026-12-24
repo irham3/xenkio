@@ -47,6 +47,10 @@
 /vendor/*
   Cross-Origin-Embedder-Policy: require-corp
 
+# Isolated pages show PDF previews too, and refuse a worker without this.
+/pdf.worker.min.mjs
+  Cross-Origin-Embedder-Policy: require-corp
+
 # usb=(self) is for the ADB and Fastboot page. It covers every page because moving between pages does not
 # load a new document, and the browser still asks which device to share.
 /*

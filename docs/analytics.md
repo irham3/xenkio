@@ -15,7 +15,8 @@ Settings live in `src/lib/analytics.ts`, page-wide listeners in `src/lib/analyti
 | Property | Values |
 | --- | --- |
 | `page_type` | `home`, `catalog`, `tool`, `content` |
-| `tool`, `category` | slugs, on tool pages only |
+| `tool`, `category` | canonical tool and category slugs, on tool pages only |
+| `tool_entry` | current tool route slug, including size and format presets; on tool pages only |
 | `uses_network` | whether the tool contacts another server or peer, on tool pages only |
 | `app_version` | version in `package.json` |
 | `display_mode` | `browser`, `installed` |
@@ -52,6 +53,8 @@ PostHog adds browser, operating system, screen size, language, country, referrer
 PostHog also records clicks, rage clicks, dead clicks, heatmaps, web vitals, script errors and masked replays.
 
 ## Reading the numbers
+
+- Group by `tool` for overall usage and by `tool_entry` to compare individual tool routes (for example, `pdf-compressor` and `compress-pdf-to-200kb`). This is the current route, not the first landing page of a session. Older events do not gain the new property retroactively; use their URL path when available.
 
 - `tool_work_ended` does not mean success. Compare it with `error_shown`, `file_downloaded` and `result_copied` for the same tool. `batch_finished` is the only event with a real success count.
 - Only tools that guard against leaving send the `tool_work_*` events. Instant tools do not.

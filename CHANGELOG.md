@@ -2,6 +2,19 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.12.0](https://github.com/irham3/xenkio/compare/v1.11.0...v1.12.0) (2026-12-24)
+
+
+### Features
+
+* **analytics:** track tool outcomes and fix missing web vitals ([#651](https://github.com/irham3/xenkio/issues/651)) ([32587f7](https://github.com/irham3/xenkio/commit/32587f78c7304b5125e7f645917ff425a5618b94))
+* **seo:** add pages for common file size limits ([#656](https://github.com/irham3/xenkio/issues/656)) ([cf9d1af](https://github.com/irham3/xenkio/commit/cf9d1af27a66adc8183835d70e6871797bf2cf17))
+
+
+### Bug Fixes
+
+* **docker:** send the same headers as xenkio.com ([#658](https://github.com/irham3/xenkio/issues/658)) ([0653731](https://github.com/irham3/xenkio/commit/06537313af6d68aae9e928b99d045d5b354eaa51))
+
 ## [1.11.0](https://github.com/irham3/xenkio/compare/v1.10.0...v1.11.0) (2026-12-23)
 
 

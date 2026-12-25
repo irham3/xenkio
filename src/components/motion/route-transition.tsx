@@ -2,9 +2,17 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { ViewTransition, useEffect, useState } from 'react';
+import { ViewTransition, useEffect, useLayoutEffect, useState } from 'react';
 
 const NAME = 'tool-icon';
+
+/** Takes the shared name off the clicked link's icon. */
+function releaseSource() {
+    document.querySelectorAll<SVGElement>('[data-vt-source]').forEach((icon) => {
+        icon.style.viewTransitionName = 'none';
+        icon.removeAttribute('data-vt-source');
+    });
+}
 
 /**
  * Animates route changes with the View Transitions API. The icon of the clicked link and the
@@ -21,18 +29,20 @@ export function RouteTransition({ children }: { children: React.ReactNode }) {
         return () => cancelAnimationFrame(frame);
     }, [pathname]);
 
+    // The Tools menu and the search panel outlive the page change. Their icon has to give up the name
+    // before the browser captures the new page, where the header uses it, or the animation is aborted.
+    useLayoutEffect(releaseSource, [pathname]);
+
     useEffect(() => {
         const tag = (event: MouseEvent) => {
             if (!(event.target instanceof Element)) return;
             const icon = event.target.closest('a[href^="/tools/"]')?.querySelector<SVGElement>('svg[data-tool-icon]');
             if (!icon) return;
             // A name may appear only once per page.
-            document
-                .querySelectorAll<HTMLElement | SVGElement>('[data-vt-source], [data-vt-header]')
-                .forEach((element) => {
-                    element.style.viewTransitionName = 'none';
-                    element.removeAttribute('data-vt-source');
-                });
+            releaseSource();
+            document.querySelectorAll<HTMLElement>('[data-vt-header]').forEach((header) => {
+                header.style.viewTransitionName = 'none';
+            });
             icon.style.viewTransitionName = NAME;
             icon.setAttribute('data-vt-source', '');
         };

@@ -133,14 +133,24 @@ test('never lets code out of its fence when a passage ends inside it', async () 
     expect(passages.length).toBeGreaterThan(1);
     for (const { text } of passages) expect(text.match(/^(?:- | {2})```$/gm)).toHaveLength(2);
 
-    const long = `${'word '.repeat(400)}\n${'`'.repeat(1000)} word`;
+    const long = `${'word '.repeat(400)}\n${'`'.repeat(800)} word`;
     const quote = new TextEncoder().encode(`<html><blockquote><pre>${long}</pre></blockquote></html>`);
-    const fence = `> ${'`'.repeat(1001)}`;
+    const fence = `> ${'`'.repeat(801)}`;
     for (const { text } of await searchDocument(quote, 'word', { limit: 20 })) {
         const lines = text.split('\n');
         expect(lines.every((line) => line.startsWith('> '))).toBe(true);
         expect(lines.filter((line) => line === fence)).toHaveLength(2);
     }
+});
+
+test('does not repeat a huge fence or table header in every passage', async () => {
+    const huge = 'x '.repeat(5000);
+    const rows = '<tr><td>word</td><td>word</td></tr>'.repeat(5000);
+    const table = `<table><tr><td>${huge}</td><td>b</td></tr>${rows}</table>`;
+    const code = `<pre>${'`'.repeat(10_000)}\n${'word\n'.repeat(10_000)}</pre>`;
+    const file = new TextEncoder().encode(`<html>${table}${code}</html>`);
+    const passages = await searchDocument(file, 'word', { limit: 1000 });
+    expect(passages.reduce((sum, { text }) => sum + text.length, 0)).toBeLessThan(500_000);
 });
 
 test('keeps a hostile document from acting or using up memory', async () => {

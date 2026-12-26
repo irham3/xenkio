@@ -45,12 +45,15 @@ function pieces(block: string): string[] {
     if (block.length <= PASSAGE_LENGTH * 1.5) return [block];
     const lines = block.split('\n');
     const header = lines[1]?.startsWith('|---') ? lines.splice(0, 2) : [];
+    // Every part repeats the header or fence, so with a huge one the parts would add up to far more than the block.
+    if (header.join('').length > PASSAGE_LENGTH) return [block];
     const track = fenceTracker();
     let fence: string | undefined;
     const parts: string[][] = [];
     let length = Infinity;
     for (const line of lines) {
         const next = track(line);
+        if (next && next.length > PASSAGE_LENGTH) return [block];
         // A line that opens or closes a fence only works whole.
         const isSplit = line.length > PASSAGE_LENGTH && next === fence;
         const units = isSplit ? (line.match(/.{1,900}(?:\s|$)|.{900}/gs) ?? []) : [line];

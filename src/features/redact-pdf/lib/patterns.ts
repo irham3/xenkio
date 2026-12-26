@@ -185,7 +185,7 @@ export function matchTerm(text: string, term: string, wholeWord = false): TextMa
     const words = term.trim().split(/\s+/).filter(Boolean);
     if (words.length === 0) return [];
     const body = words.map(escapeRegExp).join('\\s+');
-    const source = wholeWord ? `(?<![\\p{L}\\p{N}_])${body}(?![\\p{L}\\p{N}_])` : body;
+    const source = wholeWord ? `(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}])` : body;
     return collect(text, new RegExp(source, 'giu'), () => true);
 }
 

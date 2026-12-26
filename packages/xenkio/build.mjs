@@ -1,5 +1,5 @@
 // Builds the npm package into packages/xenkio/dist. Everything is bundled, so installing it pulls in nothing else.
-import { chmod, copyFile, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, copyFile, cp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rolldown } from 'rolldown';
@@ -18,6 +18,8 @@ async function bundle() {
     const build = await rolldown({
         input: { index: source('index.ts'), cli: source('cli.ts') },
         platform: 'node',
+        // Large packages that only some tools need. People add them when they want those tools.
+        external: ['sharp', '@huggingface/transformers'],
         tsconfig: join(root, 'tsconfig.json'),
         onLog(level, log) {
             if (level === 'warn') throw new Error(log.message);
@@ -38,7 +40,7 @@ async function bundle() {
 /** The public types only mention each other, so the declarations of the two files are joined as they are. */
 async function writeTypes() {
     const parts = await Promise.all(
-        ['pdf.ts', 'data.ts'].map(async (name) => {
+        ['pdf.ts', 'data.ts', 'documents.ts', 'images.ts', 'speech.ts', 'names.ts'].map(async (name) => {
             const { outputText, diagnostics } = ts.transpileDeclaration(await readFile(source(name), 'utf8'), {
                 fileName: name,
                 reportDiagnostics: true,
@@ -71,5 +73,7 @@ const [licences] = await Promise.all([
     writeLicences(folders),
     writeTypes(),
     copyFile(join(root, 'LICENSE'), join(here, 'LICENSE')),
+    // Character maps that Chinese, Japanese and Korean PDFs refer to without holding them.
+    cp(join(root, 'node_modules/pdfjs-dist/cmaps'), join(dist, 'cmaps'), { recursive: true }),
 ]);
 console.log(`Built the xenkio package with ${licences} bundled libraries.`);

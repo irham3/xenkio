@@ -143,7 +143,7 @@ The hosted site may also load Cloudflare Web Analytics and PostHog. PostHog runs
 
 ## Use it from an assistant, a terminal or code
 
-The [`xenkio`](packages/xenkio/README.md) npm package runs 13 of the PDF, text and data tools on your computer. It is an MCP server, a command line and a JavaScript library.
+The [`xenkio`](packages/xenkio/README.md) npm package turns documents into Markdown that costs an AI fewer tokens, and works on PDFs, images, audio and data. It runs on your computer as an MCP server, a command line and a JavaScript library.
 
 ```bash
 claude mcp add xenkio -- npx -y xenkio mcp ~/Documents/pdfs

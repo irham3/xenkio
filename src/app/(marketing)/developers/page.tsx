@@ -12,7 +12,7 @@ import { TOOLS, type Tool } from '../../../../packages/xenkio/src/tools';
 export const metadata: Metadata = {
     title: 'MCP server, command line and JavaScript library',
     description:
-        'Use Xenkio from an AI assistant, a terminal or your own code: merge, split and watermark PDFs, redact personal data and convert JSON on your own computer.',
+        'Use Xenkio from an AI assistant, a terminal or your own code: read documents as Markdown, merge and split PDFs, redact personal data and convert JSON on your own computer.',
     alternates: { canonical: '/developers' },
 };
 
@@ -21,10 +21,22 @@ const BODY = 'text-[1.0625rem] leading-relaxed text-gray-700';
 const LINK = 'font-medium text-brand underline underline-offset-4';
 const SPLIT = 'grid gap-4 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-14';
 
-const GROUPS: Tool['group'][] = ['PDF', 'Text and data'];
+const GROUPS: Record<Tool['group'], string> = {
+    Documents: 'Read documents',
+    'Images and audio': 'Images and audio',
+    PDF: 'PDF tools',
+    'Text and data': 'Text and data tools',
+};
 
 /** One entry per exported function, or the type check fails. */
 const FUNCTIONS: Record<keyof typeof Sdk, string> = {
+    documentToMarkdown: 'Reads a PDF, Word, Excel, PowerPoint, HTML or CSV file as Markdown.',
+    searchDocument: 'Finds the passages that match some words, with their pages.',
+    outlineDocument: 'Lists the headings with their pages, and the length of the document.',
+    convertImage: 'Resizes, converts or compresses an image.',
+    removeBackground: 'Cuts the subject out of a photo.',
+    transcribeAudio: 'Writes down what is said in audio or video, with times.',
+    findNames: 'Finds names of people in text, to pass to redactPersonalData.',
     mergePdfs: 'Joins PDFs, and can fit every page onto A4, Letter or Legal.',
     splitPdf: 'Splits by page ranges, into single pages, or by file size.',
     rotatePdf: 'Turns all or some pages.',
@@ -73,7 +85,10 @@ function ToolRow({ tool }: { tool: Tool }) {
                 <p className={`${BODY} max-w-prose`}>
                     {tool.description} Assistants know it as <code className="font-mono text-ink">{tool.name}</code>.
                 </p>
-                <CodeBlock code={`npx xenkio ${tool.example}`} name={`${tool.title} example`} />
+                <CodeBlock
+                    code={`npx ${tool.needs ? `-p xenkio -p ${tool.needs} ` : ''}xenkio ${tool.example}`}
+                    name={`${tool.title} example`}
+                />
                 <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-y-3">
                     {optionsOf(tool)
                         .filter(({ positional }) => !positional)
@@ -93,12 +108,12 @@ export default function DevelopersPage() {
     return (
         <InfoPage
             title="Xenkio for your assistant, terminal and code"
-            intro="One npm package that merges, splits and marks PDFs, removes personal data from text and converts data files, on your own computer"
+            intro="One npm package that turns documents into Markdown an AI reads for fewer tokens, and works on PDFs, images, audio and data, on your own computer"
         >
             <SetupSheet />
-            {GROUPS.map((group) => (
+            {Object.entries(GROUPS).map(([group, heading]) => (
                 <section key={group} className={SPLIT}>
-                    <h2 className={HEADING}>{group === 'PDF' ? 'PDF tools' : 'Text and data tools'}</h2>
+                    <h2 className={HEADING}>{heading}</h2>
                     <div>
                         {TOOLS.filter((tool) => tool.group === group).map((tool) => (
                             <ToolRow key={tool.name} tool={tool} />

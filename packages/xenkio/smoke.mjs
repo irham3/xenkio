@@ -22,11 +22,23 @@ async function writePdf(name, pages) {
 }
 const pagesIn = async (name) => (await PDFDocument.load(await readFile(inFolder(name)))).getPageCount();
 
+async function writeReport(name) {
+    const document = await PDFDocument.create();
+    const page = document.addPage();
+    page.drawText('Quarterly report', { x: 50, y: 700, size: 24 });
+    page.drawText('Sales grew in every region.', { x: 50, y: 660, size: 11 });
+    await writeFile(inFolder(name), await document.save());
+}
+
 async function testCommandLine(cli) {
     const xenkio = (...args) => run(process.execPath, [cli, ...args], { cwd: folder });
     await xenkio('merge', 'a.pdf', 'b.pdf', '-o', 'cli.pdf');
     assert.equal(await pagesIn('cli.pdf'), 5);
     await assert.rejects(xenkio('merge', 'a.pdf', 'b.pdf', '-o', 'cli.pdf'), /already exists. Add --force/);
+
+    const read = await xenkio('markdown', 'report.pdf');
+    assert.equal(read.stdout, '# Quarterly report\n\nSales grew in every region.\n');
+    assert.equal(read.stderr, '');
 
     const piped = run(process.execPath, [cli, 'json', '--indent', '0'], { cwd: folder });
     piped.child.stdin.end('{ "id": 12345678901234567890 }');
@@ -44,6 +56,8 @@ async function testMcp(cli) {
             client.callTool({ name: 'merge_pdf', arguments: { inputs: ['a.pdf', 'b.pdf'], output } });
         assert.ok(!(await merge('mcp.pdf')).isError);
         assert.equal(await pagesIn('mcp.pdf'), 5);
+        const search = { name: 'search_document', arguments: { input: 'report.pdf', query: 'region' } };
+        assert.match((await client.callTool(search)).content[0].text, /Sales grew/);
         const outside = await merge('../escaped.pdf');
         assert.ok(outside.isError);
         assert.match(outside.content[0].text, /outside the folders/);
@@ -66,7 +80,7 @@ try {
     await writeFile(inFolder('package.json'), '{"private":true}');
     await run('npm', ['install', '--offline', '--no-audit', '--no-fund', inFolder(filename)], { cwd: folder });
     console.log(`Installed ${filename}, ${Math.round(size / 1024)} KB`);
-    await Promise.all([writePdf('a.pdf', 2), writePdf('b.pdf', 3)]);
+    await Promise.all([writePdf('a.pdf', 2), writePdf('b.pdf', 3), writeReport('report.pdf')]);
 
     const installed = inFolder('node_modules/xenkio');
     await Promise.all([

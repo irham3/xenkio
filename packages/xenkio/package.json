@@ -1,7 +1,7 @@
 {
     "name": "xenkio",
     "version": "1.14.0",
-    "description": "PDF, text and data tools that run on your computer: an MCP server, a command line and a JavaScript library",
+    "description": "Turn documents into Markdown, and work on PDFs, images, audio and data on your own computer. MCP server, command line and JavaScript library",
     "license": "AGPL-3.0-only",
     "homepage": "https://xenkio.com/developers",
     "repository": {
@@ -14,6 +14,12 @@
         "mcp",
         "mcp-server",
         "pdf",
+        "markdown",
+        "pdf-to-markdown",
+        "docx-to-markdown",
+        "llm",
+        "remove-background",
+        "transcription",
         "merge-pdf",
         "split-pdf",
         "watermark",
@@ -31,12 +37,25 @@
     "bin": {
         "xenkio": "dist/cli.js"
     },
+    "types": "./dist/index.d.ts",
     "exports": {
         ".": {
             "types": "./dist/index.d.ts",
             "default": "./dist/index.js"
         },
         "./package.json": "./package.json"
+    },
+    "peerDependencies": {
+        "@huggingface/transformers": ">=4 <5",
+        "sharp": ">=0.34.0 <1"
+    },
+    "peerDependenciesMeta": {
+        "@huggingface/transformers": {
+            "optional": true
+        },
+        "sharp": {
+            "optional": true
+        }
     },
     "files": [
         "dist"

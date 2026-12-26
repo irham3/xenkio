@@ -9,15 +9,20 @@
         "subfolder": "packages/xenkio"
     },
     "websiteUrl": "https://xenkio.com",
-    "version": "1.13.0",
+    "version": "1.14.0",
     "packages": [
         {
             "registryType": "npm",
             "identifier": "xenkio",
-            "version": "1.13.0",
-            "transport": { "type": "stdio" },
+            "version": "1.14.0",
+            "transport": {
+                "type": "stdio"
+            },
             "packageArguments": [
-                { "type": "positional", "value": "mcp" },
+                {
+                    "type": "positional",
+                    "value": "mcp"
+                },
                 {
                     "type": "positional",
                     "valueHint": "folder",

@@ -2,6 +2,13 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.15.0](https://github.com/irham3/xenkio/compare/v1.14.0...v1.15.0) (2026-12-26)
+
+
+### Features
+
+* **package:** read documents as Markdown, and add image and audio tools ([#674](https://github.com/irham3/xenkio/issues/674)) ([16528a9](https://github.com/irham3/xenkio/commit/16528a9b2af73a154696b2c226dce1509f76883d))
+
 ## [1.14.0](https://github.com/irham3/xenkio/compare/v1.13.0...v1.14.0) (2026-12-26)
 
 

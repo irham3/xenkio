@@ -1,4 +1,5 @@
 import { extname } from 'node:path';
+import type JSZip from 'jszip';
 import { htmlToMarkdown } from './documents/html-markdown';
 import { sheetsToMarkdown, slidesToMarkdown, wordToMarkdown } from './documents/office';
 import { pagesToMarkdown } from './documents/pdf-markdown';
@@ -38,6 +39,8 @@ export interface DocumentOutline {
     characters: number;
 }
 
+const MAX_UNPACKED_BYTES = 512 * 1024 * 1024;
+
 type Numbered = { number: number; markdown: string }[];
 
 const withMarks = (parts: Numbered, unit: 'page' | 'slide') =>
@@ -61,11 +64,30 @@ async function pdfToMarkdown(name: string, data: Uint8Array, pages: string): Pro
     };
 }
 
+/** A few kilobytes can unpack to gigabytes, and the sizes a file declares cannot be trusted. */
+async function checkUnpackedSize(zip: JSZip, name: string): Promise<void> {
+    let total = 0;
+    for (const entry of Object.values(zip.files)) {
+        await new Promise<void>((resolve, reject) => {
+            const stream = entry.nodeStream();
+            stream.on('data', ({ length }: Buffer) => {
+                total += length;
+                if (total <= MAX_UNPACKED_BYTES) return;
+                stream.pause();
+                reject(new Error(`"${name}" unpacks to more than ${MAX_UNPACKED_BYTES / 1024 / 1024} MB.`));
+            });
+            stream.on('error', reject);
+            stream.on('end', () => resolve());
+        });
+    }
+}
+
 async function zippedToMarkdown(name: string, data: Uint8Array): Promise<string> {
-    const { default: JSZip } = await import('jszip');
-    const zip = await JSZip.loadAsync(data).catch((error: unknown) => {
+    const { default: Zip } = await import('jszip');
+    const zip = await Zip.loadAsync(data).catch((error: unknown) => {
         throw new Error(`Could not open "${name}": the file is damaged.`, { cause: error });
     });
+    await checkUnpackedSize(zip, name);
     if (zip.file('word/document.xml')) return wordToMarkdown(data);
     if (zip.file('ppt/presentation.xml')) return withMarks(await slidesToMarkdown(zip), 'slide');
     if (zip.file(/^xl\//).length || zip.file('content.xml')) return sheetsToMarkdown(data);

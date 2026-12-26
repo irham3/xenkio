@@ -27,7 +27,7 @@ function toolHelp(tool: Tool): string {
 
 function generalHelp(): string {
     const list = TOOLS.map(({ command, title }) => `  ${command.padEnd(14)}${title}`).join('\n');
-    return `Xenkio ${version}: PDF, text and data tools that run on this computer.
+    return `Xenkio ${version}: document, PDF, image, audio and data tools that run on this computer.
 
 Usage:
   xenkio <command> [files] [options]

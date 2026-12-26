@@ -1,3 +1,6 @@
+/** Text from a document, changed so that none of it can act as an HTML tag or a Markdown link. */
+export const plain = (text: string) => text.replace(/<(?=[a-z/!?])/gi, '\\<').replaceAll('](', ']\\(');
+
 const cell = (text: string) => text.replace(/\s+/g, ' ').trim().replaceAll('|', '\\|');
 const row = (cells: string[]) => `| ${cells.join(' | ')} |`;
 
@@ -5,10 +8,8 @@ const row = (cells: string[]) => `| ${cells.join(' | ')} |`;
 export function markdownTable(rows: string[][]): string {
     const cells = rows.map((entry) => entry.map(cell)).filter((entry) => entry.some(Boolean));
     if (cells.length === 0) return '';
-    const width = Math.max(...cells.map((entry) => entry.length));
-    const used = Array.from({ length: width }, (_, column) => column).filter((column) =>
-        cells.some((entry) => entry[column]),
-    );
+    const filled = new Set(cells.flatMap((entry) => entry.flatMap((text, column) => (text ? [column] : []))));
+    const used = [...filled].sort((a, b) => a - b);
     const [header, ...body] = cells.map((entry) => used.map((column) => entry[column] ?? ''));
     return [row(header), `|${'---|'.repeat(used.length)}`, ...body.map(row)].join('\n');
 }

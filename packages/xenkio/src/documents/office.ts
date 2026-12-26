@@ -2,7 +2,10 @@ import type { Element } from 'domhandler';
 import { DomUtils, parseDocument } from 'htmlparser2';
 import type JSZip from 'jszip';
 import { htmlToMarkdown } from './html-markdown';
-import { markdownTable } from './table';
+import { markdownTable, plain } from './table';
+
+/** A table past this many cells is no use to a reader, and a small file can claim billions. */
+const MAX_CELLS = 5_000_000;
 
 export async function wordToMarkdown(data: Uint8Array): Promise<string> {
     const { default: mammoth } = await import('mammoth');
@@ -19,16 +22,25 @@ export async function sheetsToMarkdown(data: Uint8Array | string): Promise<strin
     // Text stays as written: "007" is not 7.
     const book = typeof data === 'string' ? read(data, { type: 'string', raw: true }) : read(data, { type: 'array' });
     const sheets = book.SheetNames.map((name) => {
-        const rows = utils.sheet_to_json<string[]>(book.Sheets[name], {
-            header: 1,
-            raw: false,
-            defval: '',
-            blankrows: false,
+        // The range a sheet declares may be far larger than what it holds, so only its cells count.
+        const cells = Object.entries(book.Sheets[name]).flatMap(([address, cell]) => {
+            const text = address.startsWith('!') ? '' : plain(utils.format_cell(cell));
+            return text ? [{ ...utils.decode_cell(address), text }] : [];
         });
-        return { name, table: markdownTable(rows) };
+        const columns = [...new Set(cells.map(({ c }) => c))].sort((x, y) => x - y);
+        const places = new Map(columns.map((column, place) => [column, place]));
+        const rows = new Map<number, string[]>();
+        for (const { r, c, text } of cells) {
+            const row = rows.get(r) ?? [];
+            row[places.get(c) ?? 0] = text;
+            rows.set(r, row);
+        }
+        if (rows.size * columns.length > MAX_CELLS) throw new Error(`The sheet "${name}" is too large to read.`);
+        const ordered = [...rows].sort(([x], [y]) => x - y).map(([, row]) => Array.from(row, (text) => text ?? ''));
+        return { name, table: markdownTable(ordered) };
     }).filter(({ table }) => table);
     if (typeof data === 'string') return sheets[0]?.table ?? '';
-    return sheets.map(({ name, table }) => `## ${name}\n\n${table}`).join('\n\n');
+    return sheets.map(({ name, table }) => `## ${plain(name)}\n\n${table}`).join('\n\n');
 }
 
 const find = (name: string, node: Element) => DomUtils.getElementsByTagName(name, node, true);
@@ -42,7 +54,8 @@ const paragraphs = (node: Element) =>
                 .join('')
                 .trim(),
         )
-        .filter(Boolean);
+        .filter(Boolean)
+        .map(plain);
 
 function slideToMarkdown(xml: string): string {
     const slide = parseDocument(xml, { xmlMode: true });
@@ -78,10 +91,11 @@ async function slidePaths(zip: JSZip): Promise<string[]> {
             attribs.Target,
         ]),
     );
-    return DomUtils.getElementsByTagName('p:sldId', presentation, true).flatMap(({ attribs }) => {
+    const paths = DomUtils.getElementsByTagName('p:sldId', presentation, true).flatMap(({ attribs }) => {
         const target = targets.get(attribs['r:id']);
         return target ? [target.startsWith('/') ? target.slice(1) : `ppt/${target}`] : [];
     });
+    return [...new Set(paths)];
 }
 
 /** Markdown for each slide that has text. */

@@ -1,5 +1,6 @@
 import { basename, dirname, extname, join } from 'node:path';
 import { z } from 'zod';
+import { toSrt, toVtt } from '@/features/speech-to-text/lib/subtitles';
 import { KIND_LABELS } from '@/features/pii-scrubber/lib/detect';
 import {
     formatJson,
@@ -16,6 +17,8 @@ import {
 } from './data';
 import { documentToMarkdown, outlineDocument, searchDocument, type DocumentInput } from './documents';
 import type { Files } from './files';
+import { convertImage, removeBackground } from './images';
+import { findNames } from './names';
 import {
     mergePdfs,
     numberPdfPages,
@@ -26,6 +29,7 @@ import {
     watermarkPdf,
     type PdfInput,
 } from './pdf';
+import { transcribeAudio } from './speech';
 
 export interface ToolResult {
     text: string;
@@ -42,7 +46,9 @@ interface ToolDefinition<Schema extends z.ZodObject> {
     description: string;
     /** What follows `xenkio` in an example. */
     example: string;
-    group: 'Documents' | 'PDF' | 'Text and data';
+    group: 'Documents' | 'Images and audio' | 'PDF' | 'Text and data';
+    /** An optional package it cannot run without. */
+    needs?: 'sharp' | '@huggingface/transformers';
     /** Never writes a file. */
     readOnly?: boolean;
     schema: Schema;
@@ -70,7 +76,8 @@ const textFields = {
 };
 
 const stem = (path: string) => basename(path, extname(path));
-const beside = (path: string, suffix: string) => join(dirname(path), `${stem(path)}-${suffix}.pdf`);
+const beside = (path: string, suffix: string, extension = 'pdf') =>
+    join(dirname(path), `${stem(path)}-${suffix}.${extension}`);
 
 async function readNamed(files: Files, path: string): Promise<PdfInput & DocumentInput> {
     return { name: basename(path), data: await files.read(path) };
@@ -103,7 +110,7 @@ async function answer(args: TextArgs, files: Files, text: string, note?: string)
     return { text: `Saved ${await files.write(args.output, text.endsWith('\n') ? text : `${text}\n`)}`, note };
 }
 
-const PERSONAL_DATA_KINDS: PersonalDataKind[] = ['email', 'phone', 'card', 'iban', 'nik', 'npwp', 'term'];
+const PERSONAL_DATA_KINDS: PersonalDataKind[] = ['name', 'email', 'phone', 'card', 'iban', 'nik', 'npwp', 'term'];
 
 const YAML_MODES: Record<'format' | 'yaml-to-json' | 'json-to-yaml', (text: string) => YamlResult> = {
     format: formatYaml,
@@ -161,7 +168,10 @@ export const TOOLS: Tool[] = [
             if (found.length === 0) return { text: 'Nothing matches these words.' };
             return {
                 text: found
-                    .map(({ page, heading, text }) => `${pageLabel(page)}${heading ?? ''}`.trim() + `\n${text}`)
+                    .map(
+                        ({ page, heading, text }) =>
+                            `${pageLabel(page)}${text.startsWith('#') ? '' : (heading ?? '')}`.trim() + `\n${text}`,
+                    )
                     .map((passage) => passage.trim())
                     .join('\n\n---\n\n'),
             };
@@ -181,6 +191,91 @@ export const TOOLS: Tool[] = [
             const size = [pageCount && `${pageCount} pages`, tokens(characters)].filter(Boolean).join(', ');
             const lines = headings.map(({ level, text, page }) => `${'  '.repeat(level - 1)}${pageLabel(page)}${text}`);
             return { text: [size, ...(lines.length ? lines : ['No headings found.'])].join('\n') };
+        },
+    }),
+    defineTool({
+        name: 'convert_image',
+        command: 'image',
+        title: 'Resize or convert an image',
+        description:
+            'Resize, convert or compress an image, and leave out its location and camera details. A smaller image costs an assistant fewer tokens to look at. Needs the sharp package.',
+        example: 'image photo.jpg --width 1200 --format webp',
+        needs: 'sharp',
+        group: 'Images and audio',
+        schema: z.object({
+            input: input.describe('Path of a JPEG, PNG, WebP, AVIF, GIF, TIFF or SVG image'),
+            output: z
+                .string()
+                .min(1)
+                .optional()
+                .describe('Path for the new image. By default it goes next to the input'),
+            format: z.enum(['jpeg', 'png', 'webp', 'avif']).optional().describe('Leave out to keep the format'),
+            width: z.number().int().min(1).optional().describe('Largest width in pixels. Images are not enlarged'),
+            height: z.number().int().min(1).optional().describe('Largest height in pixels'),
+            quality: z.number().int().min(1).max(100).optional().describe('1 to 100. Leave out for a good balance'),
+        }),
+        async run({ input: path, output, ...options }, files) {
+            const source = await files.read(path);
+            const { data, format, width, height } = await convertImage(source, options);
+            const extension = format === 'jpeg' ? 'jpg' : format;
+            const saved = await files.write(output ?? beside(path, 'converted', extension), data);
+            const kilobytes = (bytes: number) => `${Math.ceil(bytes / 1024).toLocaleString('en')} KB`;
+            return {
+                text: `Saved ${saved}\n${width} x ${height} pixels, ${kilobytes(data.length)} (was ${kilobytes(source.length)})`,
+            };
+        },
+    }),
+    defineTool({
+        name: 'remove_background',
+        command: 'cutout',
+        title: 'Remove the background of a photo',
+        description:
+            'Cut out the subject of a photo and save it as a PNG, on a transparent or coloured background. Needs the @huggingface/transformers package, and downloads its model the first time. If that takes too long, try again: the download goes on.',
+        example: 'cutout product.jpg --color "#ffffff"',
+        needs: '@huggingface/transformers',
+        group: 'Images and audio',
+        schema: z.object({
+            input: input.describe('Path of the photo'),
+            output: z.string().min(1).optional().describe('Path for the PNG. By default it goes next to the input'),
+            color: z.string().optional().describe('Colour to put behind it, such as "#ffffff". Leave out for none'),
+            model: z
+                .enum(['accurate', 'fast'])
+                .default('accurate')
+                .describe('Accurate downloads 115 MB and needs about 5 GB of memory, fast downloads 44 MB'),
+        }),
+        async run({ input: path, output, color, model }, files) {
+            const data = await removeBackground(await files.read(path), { color, model });
+            return { text: `Saved ${await files.write(output ?? beside(path, 'cutout', 'png'), data)}` };
+        },
+    }),
+    defineTool({
+        name: 'transcribe_audio',
+        command: 'transcribe',
+        title: 'Transcribe audio or video',
+        description:
+            'Write down what is said in a recording, as text or subtitles. Needs ffmpeg and the @huggingface/transformers package, and downloads a model the first time.',
+        example: 'transcribe meeting.mp3 --language id -o meeting.txt',
+        needs: '@huggingface/transformers',
+        group: 'Images and audio',
+        schema: z.object({
+            input: input.describe('Path of the audio or video file'),
+            language: z
+                .string()
+                .regex(/^[a-z]{2,3}$/, 'Give a language code such as en')
+                .default('en')
+                .describe('Code of the spoken language, such as id for Indonesian'),
+            model: z
+                .enum(['fast', 'accurate'])
+                .default('fast')
+                .describe('The accurate model is slower and a download about three times larger'),
+            format: z.enum(['text', 'srt', 'vtt']).default('text').describe('Plain text, or subtitles with times'),
+            output: textFields.output,
+        }),
+        async run({ input: path, language, model, format, output }, files) {
+            const { text, chunks } = await transcribeAudio(await files.read(path), { language, model });
+            if (!text) return { text: 'No speech was found.' };
+            const result = { text, srt: toSrt(chunks), vtt: toVtt(chunks) }[format];
+            return answer({ output }, files, result);
         },
     }),
     defineTool({
@@ -352,21 +447,29 @@ export const TOOLS: Tool[] = [
         title: 'Remove personal data from text',
         description:
             'Replace emails, phone numbers, card numbers, IBANs and Indonesian NIK and NPWP numbers in a text file with labels such as [EMAIL]. ' +
-            'Names and addresses are not recognised, so list them in terms. With input and output set, the text itself never enters the conversation.',
+            'Names of people are only looked for with names set, and addresses never, so list what must go in terms. With input and output set, the text itself never enters the conversation.',
         example: 'redact chat.txt --terms "Budi Santoso" -o chat-clean.txt',
         group: 'Text and data',
         schema: z.object({
             ...textFields,
-            terms: z.array(z.string().min(1)).default([]).describe('Your own words to replace as well, such as names'),
+            terms: z.array(z.string().min(1)).default([]).describe('Your own words to replace as well'),
+            names: z
+                .boolean()
+                .default(false)
+                .describe(
+                    'Also look for names of people. It misses some. Needs the @huggingface/transformers package and a model download',
+                ),
         }),
-        async run({ terms, ...args }, files) {
-            const { text, counts } = redactPersonalData(await readText(args, files), { terms });
-            const found = countLabels(counts);
+        async run({ terms, names, ...args }, files) {
+            const original = await readText(args, files);
+            const found = names ? await findNames(original) : [];
+            const { text, counts } = redactPersonalData(original, { terms, names: found });
+            const replaced = countLabels(counts);
             return answer(
                 args,
                 files,
                 text,
-                found.length ? `Replaced: ${found.join(', ')}` : 'Found nothing to replace.',
+                replaced.length ? `Replaced: ${replaced.join(', ')}` : 'Found nothing to replace.',
             );
         },
     }),

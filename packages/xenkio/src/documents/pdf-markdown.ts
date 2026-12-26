@@ -6,7 +6,7 @@ import {
     type PageText,
     type TextItem,
 } from '@/features/pdf-to-excel/lib/tables';
-import { markdownTable } from './table';
+import { markdownTable, plain } from './table';
 
 /** Running headers and footers sit in this part of the page height. */
 const EDGE = 0.09;
@@ -104,7 +104,7 @@ function toTextLine(line: Line): TextLine {
     const last = line.items[line.items.length - 1];
     return {
         // Dot leaders of a contents page.
-        text: lineText(line).replace(/(?:\s*[.…]){4,}\s*/g, ' ... '),
+        text: plain(lineText(line)).replace(/(?:\s*[.…]){4,}\s*/g, ' ... '),
         x: first.x,
         right: last.x + last.width,
         y: line.y,
@@ -213,7 +213,13 @@ function flowToMarkdown(runs: TextItem[], page: PageText, levelOf: HeadingLevel)
         const filled = rows.flat().filter(Boolean).length / rows.flat().length;
         const lines = table.parts.flatMap((part) => part.lines);
         return rows.length > 1 && filled >= 0.4
-            ? [{ top: lines[0].y, bottom: lines[lines.length - 1].y, text: markdownTable(joinWrappedRows(rows)) }]
+            ? [
+                  {
+                      top: lines[0].y,
+                      bottom: lines[lines.length - 1].y,
+                      text: markdownTable(joinWrappedRows(rows).map((row) => row.map(plain))),
+                  },
+              ]
             : [];
     });
     const blocks: string[] = [];

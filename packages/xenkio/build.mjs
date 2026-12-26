@@ -18,6 +18,8 @@ async function bundle() {
     const build = await rolldown({
         input: { index: source('index.ts'), cli: source('cli.ts') },
         platform: 'node',
+        // Large packages that only some tools need. People add them when they want those tools.
+        external: ['sharp', '@huggingface/transformers'],
         tsconfig: join(root, 'tsconfig.json'),
         onLog(level, log) {
             if (level === 'warn') throw new Error(log.message);
@@ -38,7 +40,7 @@ async function bundle() {
 /** The public types only mention each other, so the declarations of the two files are joined as they are. */
 async function writeTypes() {
     const parts = await Promise.all(
-        ['pdf.ts', 'data.ts', 'documents.ts'].map(async (name) => {
+        ['pdf.ts', 'data.ts', 'documents.ts', 'images.ts', 'speech.ts', 'names.ts'].map(async (name) => {
             const { outputText, diagnostics } = ts.transpileDeclaration(await readFile(source(name), 'utf8'), {
                 fileName: name,
                 reportDiagnostics: true,

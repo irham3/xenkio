@@ -1,7 +1,8 @@
 import { DIGESTS } from '@/features/hash-generator/lib/digests';
 import { parseJson, stringifyJson } from '@/features/json-formatter/lib/json-parse';
 import { generateCsvData, toCsv } from '@/features/json-to-csv/lib/converter';
-import { findPatterns, redactText } from '@/features/pii-scrubber/lib/detect';
+import { findPatterns, joinOverlaps, redactText, type Span } from '@/features/pii-scrubber/lib/detect';
+import { matchTerm } from '@/features/redact-pdf/lib/patterns';
 import { formatSql as formatSqlText } from '@/features/sql-formatter/lib/sql-utils';
 import {
     jsonToYaml as toYaml,
@@ -56,7 +57,7 @@ export interface YamlResult {
 
 export type HashAlgorithm = 'MD5' | 'SHA1' | 'SHA224' | 'SHA256' | 'SHA384' | 'SHA512' | 'SHA3_256' | 'RIPEMD160';
 
-export type PersonalDataKind = 'email' | 'phone' | 'card' | 'iban' | 'nik' | 'npwp' | 'term';
+export type PersonalDataKind = 'email' | 'phone' | 'card' | 'iban' | 'nik' | 'npwp' | 'term' | 'name';
 
 export interface PersonalDataMatch {
     kind: PersonalDataKind;
@@ -66,8 +67,10 @@ export interface PersonalDataMatch {
 }
 
 export interface PersonalDataOptions {
-    /** Words and phrases of your own to match as well, such as names. */
+    /** Words and phrases of your own to match as well. */
     terms?: string[];
+    /** Names of people to match, for example from `findNames`. */
+    names?: string[];
 }
 
 export interface RedactedText {
@@ -115,12 +118,16 @@ export async function hash(data: string | Uint8Array, algorithm: HashAlgorithm =
 
 /**
  * Finds emails, phone numbers, card numbers, IBANs and Indonesian NIK and NPWP numbers by their pattern.
- * It does not recognise names or addresses; pass those as `terms`.
+ * It does not recognise names or addresses; pass those as `names` and `terms`.
  */
-export function findPersonalData(text: string, { terms = [] }: PersonalDataOptions = {}): PersonalDataMatch[] {
-    return findPatterns(text, terms).flatMap(({ kind, start, end, text: match }) =>
-        kind === 'name' ? [] : [{ kind, start, end, text: match }],
+export function findPersonalData(
+    text: string,
+    { terms = [], names = [] }: PersonalDataOptions = {},
+): PersonalDataMatch[] {
+    const named = names.flatMap((name) =>
+        matchTerm(text, name, true).map((match): Span => ({ ...match, kind: 'name' })),
     );
+    return joinOverlaps(text, [...findPatterns(text, terms), ...named]);
 }
 
 /** Replaces what `findPersonalData` finds with its kind in brackets, such as [EMAIL]. */

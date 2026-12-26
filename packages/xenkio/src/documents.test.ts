@@ -124,3 +124,28 @@ test('reads Word, Excel, PowerPoint, HTML and CSV', async () => {
     expect((await documentToMarkdown(text('a.html', page))).markdown).toBe('## Hi\n\n- One\n  1. In');
     expect((await documentToMarkdown(text('a.csv', 'id\n007'))).markdown).toBe('| id |\n|---|\n| 007 |');
 });
+
+test('keeps a hostile document from acting or using up memory', async () => {
+    const html =
+        '<html><a href=" java\nscript:x">a</a> <a href="data:x">b</a> &lt;img src=x> [c](d) <a href="https://e.co/(f)">g</a>';
+    const { markdown } = await documentToMarkdown(new TextEncoder().encode(html));
+    expect(markdown).toBe('a b \\<img src=x> [c]\\(d) [g](https://e.co/%28f%29)');
+
+    const book = utils.book_new();
+    utils.book_append_sheet(book, utils.aoa_to_sheet([['x']]), 'S');
+    const zip = await JSZip.loadAsync(write(book, { type: 'array' }));
+    const xml = (await zip.file('xl/worksheets/sheet1.xml')?.async('string')) ?? '';
+    zip.file('xl/worksheets/sheet1.xml', xml.replace(/ref="[^"]*"/, 'ref="A1:XFD1048576"'));
+    const sheet = await zip.generateAsync({ type: 'uint8array' });
+    expect((await documentToMarkdown(sheet)).markdown).toBe('## S\n\n| x |\n|---|');
+
+    const document = await PDFDocument.create();
+    document.addPage([1e12, 800]).drawText('x', { x: 1e11, y: 400 });
+    await expect(documentToMarkdown(await document.save())).rejects.toThrow('impossible size');
+
+    const stray = await PDFDocument.create();
+    const page = stray.addPage([600, 800]);
+    page.drawText('Seen', { x: 50, y: 400 });
+    page.drawText('Far away', { x: 1e9, y: 400 });
+    expect((await documentToMarkdown(await stray.save())).markdown).toBe('Seen');
+}, 10_000);

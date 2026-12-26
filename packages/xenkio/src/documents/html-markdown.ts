@@ -1,6 +1,6 @@
 import type { ChildNode, Element } from 'domhandler';
 import { DomUtils, parseDocument } from 'htmlparser2';
-import { markdownTable } from './table';
+import { markdownTable, plain } from './table';
 
 const SKIPPED = new Set([
     'aside',
@@ -30,14 +30,23 @@ const squeeze = (text: string) => text.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?
 
 /** `**text**`, with the spaces kept outside the marks. */
 function wrap(text: string, mark: string): string {
-    const [, before, inner, after] = /^(\s*)([\s\S]*?)(\s*)$/.exec(text) ?? ['', '', text, ''];
-    return inner ? `${before}${mark}${inner}${mark}${after}` : text;
+    const inner = text.trim();
+    return inner ? text.replace(inner, () => mark + inner + mark) : text;
+}
+
+/** A link an app may show, or undefined for one that could run something, such as javascript: or data:. */
+function safeLink(href = ''): string | undefined {
+    // Browsers ignore control characters and spaces here, so they must not hide a scheme.
+    const link = href.replace(/[\u0000-\u0020\u007f]/g, '');
+    const scheme = /^([^/?#]*?):/.exec(link)?.[1].toLowerCase();
+    if (!link || link.startsWith('#') || (scheme && !['http', 'https', 'mailto'].includes(scheme))) return undefined;
+    return link.replace(/[()<>\\]/g, (character) => `%${character.charCodeAt(0).toString(16)}`);
 }
 
 function inline(nodes: ChildNode[]): string {
     return nodes
         .map((node) => {
-            if (node.type === 'text') return node.data.replace(/\s+/g, ' ');
+            if (node.type === 'text') return plain(node.data.replace(/\s+/g, ' '));
             if (!isElement(node) || SKIPPED.has(node.name)) return '';
             const text = inline(node.children);
             switch (node.name) {
@@ -52,12 +61,11 @@ function inline(nodes: ChildNode[]): string {
                 case 'code':
                     return wrap(text, '`');
                 case 'img':
-                    return node.attribs.alt ? `![${node.attribs.alt}]` : '';
+                    return node.attribs.alt ? `![${plain(node.attribs.alt).replace(/[[\]]/g, '')}]` : '';
                 case 'a': {
-                    const { href = '' } = node.attribs;
-                    const isUseful =
-                        text.trim() && /^(?:https?:|mailto:|[./\w])/i.test(href) && !/^javascript:/i.test(href);
-                    return isUseful && text.trim() !== href ? `[${text.trim()}](${href})` : text;
+                    const link = safeLink(node.attribs.href);
+                    const label = text.trim();
+                    return link && label && label !== link ? `[${label}](${link})` : text;
                 }
                 default:
                     return isBlock(node) ? ` ${text} ` : text;
@@ -97,7 +105,7 @@ function block(node: Element): string[] {
     }
     switch (node.name) {
         case 'pre':
-            return [`\`\`\`\n${DomUtils.textContent(node).replace(/^\n|\s+$/g, '')}\n\`\`\``];
+            return [`\`\`\`\n${DomUtils.textContent(node).replace(/^\n/, '').trimEnd()}\n\`\`\``];
         case 'ul':
         case 'ol':
             return [list(node)];

@@ -2,6 +2,21 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.14.0](https://github.com/irham3/xenkio/compare/v1.13.0...v1.14.0) (2026-12-26)
+
+
+### Features
+
+* **package:** add the xenkio npm package ([1b3f2b5](https://github.com/irham3/xenkio/commit/1b3f2b5eb64a3d4e16f196da892636bfc39e0dae))
+* **site:** add the developers page ([#672](https://github.com/irham3/xenkio/issues/672)) ([1b3f2b5](https://github.com/irham3/xenkio/commit/1b3f2b5eb64a3d4e16f196da892636bfc39e0dae)), closes [#671](https://github.com/irham3/xenkio/issues/671) [#669](https://github.com/irham3/xenkio/issues/669)
+* **tools:** invite a GitHub star after a saved or copied result ([#667](https://github.com/irham3/xenkio/issues/667)) ([b991ccd](https://github.com/irham3/xenkio/commit/b991ccdaa8e984fcbb62d4de142333897f29ead6))
+
+
+### Bug Fixes
+
+* **docker:** serve the web manifest with its own type ([#665](https://github.com/irham3/xenkio/issues/665)) ([62c3dd3](https://github.com/irham3/xenkio/commit/62c3dd3e370afba0d0446e99af6bf6234f199a46))
+* **pii-scrubber:** hide all of overlapping matches ([1b3f2b5](https://github.com/irham3/xenkio/commit/1b3f2b5eb64a3d4e16f196da892636bfc39e0dae))
+
 ## [1.13.0](https://github.com/irham3/xenkio/compare/v1.12.0...v1.13.0) (2026-12-26)
 
 

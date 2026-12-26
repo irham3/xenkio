@@ -1,6 +1,6 @@
 {
     "name": "xenkio",
-    "version": "1.13.0",
+    "version": "1.14.0",
     "description": "PDF, text and data tools that run on your computer: an MCP server, a command line and a JavaScript library",
     "license": "AGPL-3.0-only",
     "homepage": "https://xenkio.com/developers",

@@ -8,6 +8,7 @@ import { Toaster } from 'sonner';
 import { Analytics } from '@/components/analytics';
 import { ScrollTop } from '@/components/layout/scroll-top';
 import { RouteTransition } from '@/components/motion/route-transition';
+import { StarInvite } from '@/components/star-invite';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { followSystemTheme, useIsDark } from '@/lib/theme';
 
@@ -26,6 +27,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <MotionConfig reducedMotion="user">
             <TooltipProvider>
                 <Analytics />
+                <StarInvite />
                 {smoothScroll && <SmoothScroll />}
                 <RouteTransition>{children}</RouteTransition>
                 <ScrollTop />

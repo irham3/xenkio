@@ -56,18 +56,18 @@ function codeBlock(code: string): string {
     return `${fence}\n${code}\n${fence}`;
 }
 
-function inline(nodes: ChildNode[]): string {
+function inline(nodes: ChildNode[], bold = '**'): string {
     return nodes
         .map((node) => {
             if (node.type === 'text') return plain(node.data.replace(/\s+/g, ' '));
             if (!isElement(node) || SKIPPED.has(node.name)) return '';
-            const text = inline(node.children);
+            const text = inline(node.children, bold);
             switch (node.name) {
                 case 'br':
                     return '\n';
                 case 'b':
                 case 'strong':
-                    return wrap(text, '**');
+                    return wrap(text, bold);
                 case 'em':
                 case 'i':
                     return wrap(text, '*');
@@ -113,7 +113,7 @@ function list(node: Element): string {
 function block(node: Element): string[] {
     const heading = HEADING.exec(node.name);
     if (heading) {
-        const text = squeeze(inline(node.children)).replaceAll('\n', ' ').replaceAll('**', '').trim();
+        const text = squeeze(inline(node.children, '')).replaceAll('\n', ' ').trim();
         return text ? [`${'#'.repeat(Number(heading[1]))} ${text}`] : [];
     }
     switch (node.name) {

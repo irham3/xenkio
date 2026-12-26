@@ -125,6 +125,15 @@ test('reads Word, Excel, PowerPoint, HTML and CSV', async () => {
     expect((await documentToMarkdown(text('a.csv', 'id\n007'))).markdown).toBe('| id |\n|---|\n| 007 |');
 });
 
+test('never lets code out of its fence when a passage ends inside it', async () => {
+    const code = `<img src=x>\n\n# not a heading\n${'word '.repeat(150)}\n`.repeat(4);
+    const file = new TextEncoder().encode(`<html><ul><li><pre>${code.replaceAll('<', '&lt;')}</pre></li></ul></html>`);
+    expect((await outlineDocument(file)).headings).toEqual([]);
+    const passages = await searchDocument(file, 'word', { limit: 20 });
+    expect(passages.length).toBeGreaterThan(1);
+    for (const { text } of passages) expect(text.match(/^(?:- | {2})```$/gm)).toHaveLength(2);
+});
+
 test('keeps a hostile document from acting or using up memory', async () => {
     const html =
         '<html><a href=" java\nscript:x">a</a> <a href="data:x">b</a> &lt;img src=x> [c](d) <a href="https://e.co/(f)">g</a>';
@@ -136,7 +145,7 @@ test('keeps a hostile document from acting or using up memory', async () => {
         '<p>``<b>`</b></p><p><code>a[0]</code></p><pre>```\n&lt;img></pre>';
     expect((await documentToMarkdown(new TextEncoder().encode(split))).markdown).toBe(
         [
-            '## [x\\](javascript:y)',
+            '## [x\\]**(javascript:y)',
             '\\\\\\<img> \\<img> [x\\](javascript:y) 1 < 2',
             '\\`\\`**\\`**',
             '`a[0]`',

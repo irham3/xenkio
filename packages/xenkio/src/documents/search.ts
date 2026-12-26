@@ -15,7 +15,32 @@ export interface Heading {
     page?: number;
 }
 
-/** Splits a long table into tables with the same header, and long text between lines or words. */
+/** Follows Markdown line by line and tells which code fence, if any, is open after each line. */
+function fenceTracker(): (line: string) => string | undefined {
+    let open: string | undefined;
+    return (line) => {
+        const [, before, ticks, after] = /^((?:[\s>]|[-*] |\d+\. )*)(`{3,})([^`]*)$/.exec(line) ?? [];
+        if (!ticks) return open;
+        // Inside a list or quote, later lines line up with the text after the marker.
+        if (!open) open = before.replace(/[^\s>]/g, ' ') + ticks;
+        else if (ticks.length >= open.replace(/[\s>]/g, '').length && !after.trim()) open = undefined;
+        return open;
+    };
+}
+
+/** The parts of a document between empty lines. A code block is one part, whatever it holds. */
+function blocksIn(markdown: string): string[] {
+    const track = fenceTracker();
+    const blocks: string[][] = [[]];
+    for (const line of markdown.split('\n')) {
+        const isCode = track(line) !== undefined;
+        if (line === '' && !isCode) blocks.push([]);
+        else blocks[blocks.length - 1].push(line);
+    }
+    return blocks.filter((lines) => lines.length > 0).map((lines) => lines.join('\n'));
+}
+
+/** Splits a long table into tables with the same header, and long text between lines or words. Split code keeps its fences. */
 function pieces(block: string): string[] {
     if (block.length <= PASSAGE_LENGTH * 1.5) return [block];
     const lines = block.split('\n');
@@ -23,15 +48,19 @@ function pieces(block: string): string[] {
     const units = lines.flatMap((line) =>
         line.length > PASSAGE_LENGTH ? (line.match(/.{1,900}(?:\s|$)|.{900}/gs) ?? []) : [line],
     );
+    const track = fenceTracker();
+    let fence: string | undefined;
     const parts: string[][] = [];
     let length = Infinity;
     for (const unit of units) {
         if (length + unit.length > PASSAGE_LENGTH) {
-            parts.push([...header]);
+            if (fence) parts[parts.length - 1].push(fence);
+            parts.push(fence ? [fence] : [...header]);
             length = 0;
         }
         parts[parts.length - 1].push(unit);
         length += unit.length;
+        fence = track(unit);
     }
     return parts.map((part) => part.join('\n'));
 }
@@ -42,14 +71,14 @@ export function toPassages(markdown: string): Passage[] {
     let page: number | undefined;
     let heading: string | undefined;
     let open: Passage | undefined;
-    for (const block of markdown.split(/\n{2,}/)) {
+    for (const block of blocksIn(markdown)) {
         const mark = PAGE_MARK.exec(block);
         const title = HEADING.exec(block);
         if (mark) page = Number(mark[1]);
         if (title) heading = title[2];
         if (mark || title) open = undefined;
         // A heading is a passage too: its section may hold only a picture.
-        if (mark || block === '') continue;
+        if (mark) continue;
         for (const text of pieces(block)) {
             if (open && open.text.length + text.length <= PASSAGE_LENGTH) {
                 open.text += `\n\n${text}`;
@@ -64,7 +93,7 @@ export function toPassages(markdown: string): Passage[] {
 
 export function headingsOf(markdown: string): Heading[] {
     let page: number | undefined;
-    return markdown.split(/\n{2,}/).flatMap((block) => {
+    return blocksIn(markdown).flatMap((block) => {
         const mark = PAGE_MARK.exec(block);
         if (mark) page = Number(mark[1]);
         const title = HEADING.exec(block);

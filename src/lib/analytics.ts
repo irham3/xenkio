@@ -167,12 +167,13 @@ export function track(event: string, props?: EventProps): void {
     void load()?.then((posthog) => posthog.capture(event, props));
 }
 
-const CONTEXT_KEYS = ['page_type', 'tool', 'category', 'uses_network'] as const;
+const CONTEXT_KEYS = ['page_type', 'tool', 'tool_entry', 'category', 'uses_network'] as const;
 
 /** The page in view. `tool` and what follows are set on tool pages only. */
 export interface PageContext {
     page_type: string;
     tool?: string;
+    tool_entry?: string;
     category?: string;
     uses_network?: boolean;
 }

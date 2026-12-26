@@ -3,21 +3,10 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { useSonner } from 'sonner';
-import { TOOLS } from '@/data/tools';
-import { setContext, track, type PageContext } from '@/lib/analytics';
+import { setContext, track } from '@/lib/analytics';
+import { contextOf } from '@/lib/analytics-page-context';
 import { watchPage } from '@/lib/analytics-listeners';
 import { secondsSince } from '@/lib/analytics-props';
-import { usesNetwork } from '@/lib/network-tools';
-import { toolSlug } from '@/lib/tool-slug';
-
-const PAGE_TYPES: Record<string, string> = { '/': 'home', '/tools': 'catalog' };
-
-function contextOf(pathname: string): PageContext {
-    const tool = TOOLS.find((entry) => entry.href === pathname);
-    if (!tool) return { page_type: PAGE_TYPES[pathname] ?? 'content' };
-    const slug = toolSlug(tool);
-    return { page_type: 'tool', tool: slug, category: tool.categoryId, uses_network: usesNetwork(slug) };
-}
 
 /** Counts error toasts by tool. Their text is left out because it can quote a file name. */
 function useErrorToastTracking() {

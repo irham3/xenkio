@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { cn } from '@/lib/utils';
 import { PhotoFixScene } from './photo-fix-scene';
 import { useCallback, useId, useState } from 'react';
 import { DownloadSimple, MagicWand } from '@phosphor-icons/react/dist/ssr';
@@ -245,7 +246,7 @@ export function PhotoFix() {
                                 {tool.error}
                             </p>
                         )}
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className={cn('flex flex-wrap items-center gap-3', !result && 'tool-action')}>
                             <button
                                 type="button"
                                 className={result ? 'btn-secondary' : 'btn-primary'}
@@ -260,8 +261,9 @@ export function PhotoFix() {
                             </span>
                         </div>
                         {result && tool.shown && (
-                            <div className="space-y-5 border-t border-dashed border-gray-300 pt-5">
-                                <div className="space-y-2">
+                            // No box of its own, so Download can stay in view over the whole panel
+                            <div className="contents space-y-5">
+                                <div className="space-y-2 border-t border-dashed border-gray-300 pt-5">
                                     <div className="flex items-baseline justify-between">
                                         <span id={amountId} className="font-medium text-ink">
                                             Amount of fix

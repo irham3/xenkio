@@ -1,6 +1,7 @@
 'use client';
 
 import { AddFiles, StartSheet } from '@/components/tools/start-sheet';
+import { cn } from '@/lib/utils';
 import { ColorizePhotoScene } from './colorize-photo-scene';
 import { useCallback, useId, useState } from 'react';
 import Image from 'next/image';
@@ -281,7 +282,7 @@ export function ColorizePhoto() {
                                 {tool.error}
                             </p>
                         )}
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className={cn('flex flex-wrap items-center gap-3', !result && 'tool-action')}>
                             <button
                                 type="button"
                                 className={result ? 'btn-secondary' : 'btn-primary'}
@@ -296,8 +297,9 @@ export function ColorizePhoto() {
                             </span>
                         </div>
                         {result && (
-                            <div className="space-y-5 border-t border-dashed border-gray-300 pt-5">
-                                <div className="space-y-2">
+                            // No box of its own, so Download can stay in view over the whole panel
+                            <div className="contents space-y-5">
+                                <div className="space-y-2 border-t border-dashed border-gray-300 pt-5">
                                     <div className="flex items-baseline justify-between">
                                         <span id={strengthId} className="font-medium text-ink">
                                             Colour strength

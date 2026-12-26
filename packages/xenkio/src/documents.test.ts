@@ -129,7 +129,20 @@ test('keeps a hostile document from acting or using up memory', async () => {
     const html =
         '<html><a href=" java\nscript:x">a</a> <a href="data:x">b</a> &lt;img src=x> [c](d) <a href="https://e.co/(f)">g</a>';
     const { markdown } = await documentToMarkdown(new TextEncoder().encode(html));
-    expect(markdown).toBe('a b \\<img src=x> [c]\\(d) [g](https://e.co/%28f%29)');
+    expect(markdown).toBe('a b \\<img src=x> [c\\](d) [g](https://e.co/%28f%29)');
+
+    const split =
+        '<html><h2>[x]**(javascript:y)</h2><p>\\&lt;img> &lt;<span>img></span> [x]<span></span>(javascript:y) 1 < 2</p>' +
+        '<p>``<b>`</b></p><p><code>a[0]</code></p><pre>```\n&lt;img></pre>';
+    expect((await documentToMarkdown(new TextEncoder().encode(split))).markdown).toBe(
+        [
+            '## [x\\](javascript:y)',
+            '\\\\\\<img> \\<img> [x\\](javascript:y) 1 < 2',
+            '\\`\\`**\\`**',
+            '`a[0]`',
+            '````\n```\n<img>\n````',
+        ].join('\n\n'),
+    );
 
     const book = utils.book_new();
     utils.book_append_sheet(book, utils.aoa_to_sheet([['x']]), 'S');

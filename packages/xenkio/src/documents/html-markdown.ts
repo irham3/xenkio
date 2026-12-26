@@ -43,6 +43,19 @@ function safeLink(href = ''): string | undefined {
     return link.replace(/[()<>\\]/g, (character) => `%${character.charCodeAt(0).toString(16)}`);
 }
 
+/** Code reads best unescaped, which is only safe when nothing in it could act outside the code marks. */
+function inlineCode(node: Element, escaped: string): string {
+    const code = DomUtils.textContent(node).replace(/\s+/g, ' ');
+    return wrap(/[<`]|\]\(/.test(code) ? escaped : code, '`');
+}
+
+/** A code block, with a fence longer than any inside it. */
+function codeBlock(code: string): string {
+    const longest = Math.max(2, ...Array.from(code.matchAll(/`+/g), ([run]) => run.length));
+    const fence = '`'.repeat(longest + 1);
+    return `${fence}\n${code}\n${fence}`;
+}
+
 function inline(nodes: ChildNode[]): string {
     return nodes
         .map((node) => {
@@ -59,9 +72,9 @@ function inline(nodes: ChildNode[]): string {
                 case 'i':
                     return wrap(text, '*');
                 case 'code':
-                    return wrap(text, '`');
+                    return inlineCode(node, text);
                 case 'img':
-                    return node.attribs.alt ? `![${plain(node.attribs.alt).replace(/[[\]]/g, '')}]` : '';
+                    return node.attribs.alt ? `(image: ${plain(node.attribs.alt.replace(/\s+/g, ' ').trim())})` : '';
                 case 'a': {
                     const link = safeLink(node.attribs.href);
                     const label = text.trim();
@@ -105,7 +118,7 @@ function block(node: Element): string[] {
     }
     switch (node.name) {
         case 'pre':
-            return [`\`\`\`\n${DomUtils.textContent(node).replace(/^\n/, '').trimEnd()}\n\`\`\``];
+            return [codeBlock(DomUtils.textContent(node).replace(/^\n/, '').trimEnd())];
         case 'ul':
         case 'ol':
             return [list(node)];

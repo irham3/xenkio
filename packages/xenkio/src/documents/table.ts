@@ -1,5 +1,9 @@
-/** Text from a document, changed so that none of it can act as an HTML tag or a Markdown link. */
-export const plain = (text: string) => text.replace(/<(?=[a-z/!?])/gi, '\\<').replaceAll('](', ']\\(');
+/**
+ * Text from a document, escaped so that none of it can act as an HTML tag, a Markdown link or a code fence.
+ * What comes after `text` is unknown, so a character at its end is escaped as if the rest completes it.
+ */
+export const plain = (text: string) =>
+    text.replace(/\\(?=[^\sa-z0-9]|$)|<(?![\s\d=])|\](?=[(:*]|$)|`|~(?=~|$)/gi, '\\$&');
 
 const cell = (text: string) => text.replace(/\s+/g, ' ').trim().replaceAll('|', '\\|');
 const row = (cells: string[]) => `| ${cells.join(' | ')} |`;

@@ -51,11 +51,11 @@ Measured on the manual of Bash, which comes with macOS, using the `o200k_base` t
 
 | What the AI reads | Tokens |
 |---|---|
-| The 65-page PDF as Markdown | 48,810 |
+| The 65-page PDF as Markdown | 48,932 |
 | Its outline, with 331 headings and their pages | 3,926 |
-| A search for "process substitution named pipe" | 644 |
+| A search for "process substitution named pipe" | 645 |
 | The HTML reference manual, as it is | 238,759 |
-| The same HTML as Markdown | 117,585 |
+| The same HTML as Markdown | 119,869 |
 
 The usual way is to look at the outline or search first, then read only the pages that matter:
 

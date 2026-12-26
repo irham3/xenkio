@@ -88,9 +88,11 @@ async function zippedToMarkdown(name: string, data: Uint8Array): Promise<string>
         throw new Error(`Could not open "${name}": the file is damaged.`, { cause: error });
     });
     await checkUnpackedSize(zip, name);
-    if (zip.file('word/document.xml')) return wordToMarkdown(data);
+    // Another zip reader may see other entries in the same bytes, so the parsers get only what was checked.
+    const checked = () => zip.generateAsync({ type: 'uint8array' });
+    if (zip.file('word/document.xml')) return wordToMarkdown(await checked());
     if (zip.file('ppt/presentation.xml')) return withMarks(await slidesToMarkdown(zip), 'slide');
-    if (zip.file(/^xl\//).length || zip.file('content.xml')) return sheetsToMarkdown(data);
+    if (zip.file(/^xl\//).length || zip.file('content.xml')) return sheetsToMarkdown(await checked());
     throw new Error(`"${name}" is not a Word, Excel or PowerPoint file.`);
 }
 

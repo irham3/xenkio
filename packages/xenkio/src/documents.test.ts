@@ -132,6 +132,15 @@ test('never lets code out of its fence when a passage ends inside it', async () 
     const passages = await searchDocument(file, 'word', { limit: 20 });
     expect(passages.length).toBeGreaterThan(1);
     for (const { text } of passages) expect(text.match(/^(?:- | {2})```$/gm)).toHaveLength(2);
+
+    const long = `${'word '.repeat(400)}\n${'`'.repeat(1000)} word`;
+    const quote = new TextEncoder().encode(`<html><blockquote><pre>${long}</pre></blockquote></html>`);
+    const fence = `> ${'`'.repeat(1001)}`;
+    for (const { text } of await searchDocument(quote, 'word', { limit: 20 })) {
+        const lines = text.split('\n');
+        expect(lines.every((line) => line.startsWith('> '))).toBe(true);
+        expect(lines.filter((line) => line === fence)).toHaveLength(2);
+    }
 });
 
 test('keeps a hostile document from acting or using up memory', async () => {

@@ -45,22 +45,27 @@ function pieces(block: string): string[] {
     if (block.length <= PASSAGE_LENGTH * 1.5) return [block];
     const lines = block.split('\n');
     const header = lines[1]?.startsWith('|---') ? lines.splice(0, 2) : [];
-    const units = lines.flatMap((line) =>
-        line.length > PASSAGE_LENGTH ? (line.match(/.{1,900}(?:\s|$)|.{900}/gs) ?? []) : [line],
-    );
     const track = fenceTracker();
     let fence: string | undefined;
     const parts: string[][] = [];
     let length = Infinity;
-    for (const unit of units) {
-        if (length + unit.length > PASSAGE_LENGTH) {
-            if (fence) parts[parts.length - 1].push(fence);
-            parts.push(fence ? [fence] : [...header]);
-            length = 0;
+    for (const line of lines) {
+        const next = track(line);
+        // A line that opens or closes a fence only works whole.
+        const isSplit = line.length > PASSAGE_LENGTH && next === fence;
+        const units = isSplit ? (line.match(/.{1,900}(?:\s|$)|.{900}/gs) ?? []) : [line];
+        // Code in a list or quote needs the same start on every line, or it would end there.
+        const start = fence?.replace(/`+$/, '') ?? '';
+        for (const [index, unit] of units.entries()) {
+            if (length + unit.length > PASSAGE_LENGTH) {
+                if (fence) parts[parts.length - 1].push(fence);
+                parts.push(fence ? [fence] : [...header]);
+                length = 0;
+            }
+            parts[parts.length - 1].push(index ? start + unit : unit);
+            length += unit.length;
         }
-        parts[parts.length - 1].push(unit);
-        length += unit.length;
-        fence = track(unit);
+        fence = next;
     }
     return parts.map((part) => part.join('\n'));
 }

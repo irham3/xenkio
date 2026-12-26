@@ -52,6 +52,7 @@ test('sets and removes metadata', async () => {
 });
 
 test('redacts personal data and counts it', () => {
+    expect(redactPersonalData('_Budi_ and Budiman', { names: ['Budi'] }).text).toBe('_[NAME]_ and Budiman');
     expect(redactPersonalData('Ada: hello@example.com', { terms: ['Ada'] })).toEqual({
         text: '[YOUR WORDS]: [EMAIL]',
         counts: { term: 1, email: 1 },

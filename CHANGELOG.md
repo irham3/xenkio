@@ -2,6 +2,19 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.13.0](https://github.com/irham3/xenkio/compare/v1.12.0...v1.13.0) (2026-12-26)
+
+
+### Features
+
+* **tools:** keep Download in view in three photo tools ([#653](https://github.com/irham3/xenkio/issues/653)) ([848b3cc](https://github.com/irham3/xenkio/commit/848b3cc9223020cff119f25d1dad8c831b598f64))
+
+
+### Bug Fixes
+
+* **analytics:** attribute SEO preset routes to their tools ([#659](https://github.com/irham3/xenkio/issues/659)) ([91a810a](https://github.com/irham3/xenkio/commit/91a810a8d941de052e43deb4e098345820dc674c))
+* **navigation:** keep the page animation when opening tools from the menu ([#661](https://github.com/irham3/xenkio/issues/661)) ([250023a](https://github.com/irham3/xenkio/commit/250023a28e1965bd6f55aba349a47209e71d5e9d))
+
 ## [1.12.0](https://github.com/irham3/xenkio/compare/v1.11.0...v1.12.0) (2026-12-24)
 
 

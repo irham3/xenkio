@@ -12,3 +12,4 @@ docs
 .env*
 *.tsbuildinfo
 Dockerfile
+packages/*/dist

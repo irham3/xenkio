@@ -58,3 +58,7 @@ graphify-out/
 # Cloudflare local dev
 .dev.vars
 .wrangler/
+
+# npm package, built by packages/xenkio/build.mjs
+/packages/*/dist/
+/packages/*/LICENSE

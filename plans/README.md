@@ -44,6 +44,7 @@ Execute in the order below unless dependencies say otherwise. Each executor: rea
 | 035  | Office to PDF | P2 | M | — | DONE (#460) |
 | 036  | Photo Compositor: place a cut-out on another photo | P2 | M | — | DONE |
 | 037  | ID Document Reader: passport MRZ, KTP, SIM into fields on the device | P2 | L | — (phase 0 measures OCR first) | IN PROGRESS (phase 1 passport built; KTP/SIM need photos) |
+| 040  | The `xenkio` npm package (MCP server, CLI, SDK) and /developers | P2 | L | — | IN PROGRESS (package built; npm release waits for the owner, then the page) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (one-line reason) | REJECTED (one-line rationale)
 

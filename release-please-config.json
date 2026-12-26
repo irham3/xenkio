@@ -4,6 +4,12 @@
   "include-component-in-tag": false,
   "include-v-in-tag": true,
   "packages": {
-    ".": {}
+    ".": {
+      "extra-files": [
+        { "type": "json", "path": "packages/xenkio/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "packages/xenkio/server.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "packages/xenkio/server.json", "jsonpath": "$.packages[0].version" }
+      ]
+    }
   }
 }

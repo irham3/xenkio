@@ -12,7 +12,7 @@ import { TOOLS, type Tool } from '../../../../packages/xenkio/src/tools';
 export const metadata: Metadata = {
     title: 'MCP server, command line and JavaScript library',
     description:
-        'Use Xenkio from an AI assistant, a terminal or your own code: merge, split and watermark PDFs, redact personal data and convert JSON on your own computer.',
+        'Use Xenkio from an AI assistant, a terminal or your own code: read documents as Markdown, merge and split PDFs, redact personal data and convert JSON on your own computer.',
     alternates: { canonical: '/developers' },
 };
 
@@ -21,10 +21,17 @@ const BODY = 'text-[1.0625rem] leading-relaxed text-gray-700';
 const LINK = 'font-medium text-brand underline underline-offset-4';
 const SPLIT = 'grid gap-4 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-14';
 
-const GROUPS: Tool['group'][] = ['PDF', 'Text and data'];
+const GROUPS: Record<Tool['group'], string> = {
+    Documents: 'Read documents',
+    PDF: 'PDF tools',
+    'Text and data': 'Text and data tools',
+};
 
 /** One entry per exported function, or the type check fails. */
 const FUNCTIONS: Record<keyof typeof Sdk, string> = {
+    documentToMarkdown: 'Reads a PDF, Word, Excel, PowerPoint, HTML or CSV file as Markdown.',
+    searchDocument: 'Finds the passages that match some words, with their pages.',
+    outlineDocument: 'Lists the headings with their pages, and the length of the document.',
     mergePdfs: 'Joins PDFs, and can fit every page onto A4, Letter or Legal.',
     splitPdf: 'Splits by page ranges, into single pages, or by file size.',
     rotatePdf: 'Turns all or some pages.',
@@ -96,9 +103,9 @@ export default function DevelopersPage() {
             intro="One npm package that merges, splits and marks PDFs, removes personal data from text and converts data files, on your own computer"
         >
             <SetupSheet />
-            {GROUPS.map((group) => (
+            {Object.entries(GROUPS).map(([group, heading]) => (
                 <section key={group} className={SPLIT}>
-                    <h2 className={HEADING}>{group === 'PDF' ? 'PDF tools' : 'Text and data tools'}</h2>
+                    <h2 className={HEADING}>{heading}</h2>
                     <div>
                         {TOOLS.filter((tool) => tool.group === group).map((tool) => (
                             <ToolRow key={tool.name} tool={tool} />

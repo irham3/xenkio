@@ -14,6 +14,7 @@ import {
     type RedactedText,
     type YamlResult,
 } from './data';
+import { documentToMarkdown, outlineDocument, searchDocument, type DocumentInput } from './documents';
 import type { Files } from './files';
 import {
     mergePdfs,
@@ -41,7 +42,7 @@ interface ToolDefinition<Schema extends z.ZodObject> {
     description: string;
     /** What follows `xenkio` in an example. */
     example: string;
-    group: 'PDF' | 'Text and data';
+    group: 'Documents' | 'PDF' | 'Text and data';
     /** Never writes a file. */
     readOnly?: boolean;
     schema: Schema;
@@ -71,7 +72,7 @@ const textFields = {
 const stem = (path: string) => basename(path, extname(path));
 const beside = (path: string, suffix: string) => join(dirname(path), `${stem(path)}-${suffix}.pdf`);
 
-async function readPdfFile(files: Files, path: string): Promise<PdfInput> {
+async function readNamed(files: Files, path: string): Promise<PdfInput & DocumentInput> {
     return { name: basename(path), data: await files.read(path) };
 }
 
@@ -113,7 +114,75 @@ const YAML_MODES: Record<'format' | 'yaml-to-json' | 'json-to-yaml', (text: stri
 const countLabels = (counts: RedactedText['counts']) =>
     PERSONAL_DATA_KINDS.flatMap((kind) => (counts[kind] ? [`${KIND_LABELS[kind]} ${counts[kind]}`] : []));
 
+/** Close enough to plan with: about four characters make a token. */
+const tokens = (characters: number) => `about ${Math.ceil(characters / 4).toLocaleString('en')} tokens`;
+const pageLabel = (page?: number) => (page === undefined ? '' : `[page ${page}] `);
+const document = input.describe('Path of a PDF, Word, Excel, PowerPoint, HTML, CSV or text file');
+
 export const TOOLS: Tool[] = [
+    defineTool({
+        name: 'read_document',
+        command: 'markdown',
+        title: 'Document to Markdown',
+        description:
+            'Read a PDF, Word, Excel, PowerPoint, HTML or CSV file as compact Markdown, with its headings, lists and tables. For a long file, use outline_document or search_document first and read only the pages you need.',
+        example: 'markdown report.pdf --pages "1-3" -o report.md',
+        group: 'Documents',
+        schema: z.object({
+            input: document,
+            pages: z.string().default('').describe('Pages of a PDF to read, such as "1-3, 5, 8-". Leave out for all'),
+            output: textFields.output,
+        }),
+        async run({ input: path, pages: list, output }, files) {
+            const file = await readNamed(files, path);
+            const { markdown, emptyPages } = await documentToMarkdown(file, { pages: list });
+            const note = emptyPages.length
+                ? `No text on page ${emptyPages.join(', ')}. Scanned pages need text recognition first.`
+                : undefined;
+            return answer({ output }, files, markdown, note);
+        },
+    }),
+    defineTool({
+        name: 'search_document',
+        command: 'search',
+        title: 'Search a document',
+        description:
+            'Find the passages of a PDF, Word, Excel, PowerPoint, HTML or text file that match some words, with their pages. Much shorter than reading the whole file.',
+        example: 'search contract.pdf --query "cancel notice"',
+        group: 'Documents',
+        readOnly: true,
+        schema: z.object({
+            input: document,
+            query: z.string().min(1).describe('Words to look for, in the language of the document'),
+            limit: z.number().int().min(1).max(50).default(5).describe('Most passages to return'),
+        }),
+        async run({ input: path, query, limit }, files) {
+            const found = await searchDocument(await readNamed(files, path), query, { limit });
+            if (found.length === 0) return { text: 'Nothing matches these words.' };
+            return {
+                text: found
+                    .map(({ page, heading, text }) => `${pageLabel(page)}${heading ?? ''}`.trim() + `\n${text}`)
+                    .map((passage) => passage.trim())
+                    .join('\n\n---\n\n'),
+            };
+        },
+    }),
+    defineTool({
+        name: 'outline_document',
+        command: 'outline',
+        title: 'Document outline',
+        description: 'List the headings of a document with their pages, and how many tokens reading all of it takes.',
+        example: 'outline report.pdf',
+        group: 'Documents',
+        readOnly: true,
+        schema: z.object({ input: document }),
+        async run({ input: path }, files) {
+            const { headings, pageCount, characters } = await outlineDocument(await readNamed(files, path));
+            const size = [pageCount && `${pageCount} pages`, tokens(characters)].filter(Boolean).join(', ');
+            const lines = headings.map(({ level, text, page }) => `${'  '.repeat(level - 1)}${pageLabel(page)}${text}`);
+            return { text: [size, ...(lines.length ? lines : ['No headings found.'])].join('\n') };
+        },
+    }),
     defineTool({
         name: 'merge_pdf',
         command: 'merge',
@@ -131,7 +200,7 @@ export const TOOLS: Tool[] = [
         }),
         async run({ inputs, output, page_size }, files) {
             const pdfs: PdfInput[] = [];
-            for (const path of inputs) pdfs.push(await readPdfFile(files, path));
+            for (const path of inputs) pdfs.push(await readNamed(files, path));
             return savePdf(
                 files,
                 output ?? beside(inputs[0], 'merged'),
@@ -164,7 +233,7 @@ export const TOOLS: Tool[] = [
             if (ranges !== undefined && max_size_mb !== undefined)
                 throw new Error('Split by pages or by size, not both.');
             const parts = await splitPdf(
-                await readPdfFile(files, path),
+                await readNamed(files, path),
                 max_size_mb === undefined
                     ? { pages: ranges ?? '1-', output: ranges === undefined ? 'pages' : mode }
                     : { maxBytes: max_size_mb * 1024 * 1024 },
@@ -191,7 +260,7 @@ export const TOOLS: Tool[] = [
             output: newPdf,
         }),
         async run({ input: path, output, ...options }, files) {
-            const turned = await rotatePdf(await readPdfFile(files, path), options);
+            const turned = await rotatePdf(await readNamed(files, path), options);
             return savePdf(files, output ?? beside(path, 'rotated'), turned);
         },
     }),
@@ -218,7 +287,7 @@ export const TOOLS: Tool[] = [
             output: newPdf,
         }),
         async run({ input: path, output, ...options }, files) {
-            const marked = await watermarkPdf(await readPdfFile(files, path), options);
+            const marked = await watermarkPdf(await readNamed(files, path), options);
             return savePdf(files, output ?? beside(path, 'watermarked'), marked);
         },
     }),
@@ -246,7 +315,7 @@ export const TOOLS: Tool[] = [
             output: newPdf,
         }),
         async run({ input: path, output, ...options }, files) {
-            const numbered = await numberPdfPages(await readPdfFile(files, path), options);
+            const numbered = await numberPdfPages(await readNamed(files, path), options);
             return savePdf(files, output ?? beside(path, 'numbered'), numbered);
         },
     }),
@@ -260,7 +329,7 @@ export const TOOLS: Tool[] = [
         readOnly: true,
         schema: z.object({ input }),
         async run({ input: path }, files) {
-            return { text: JSON.stringify(await readPdfMetadata(await readPdfFile(files, path)), null, 2) };
+            return { text: JSON.stringify(await readPdfMetadata(await readNamed(files, path)), null, 2) };
         },
     }),
     defineTool({
@@ -273,7 +342,7 @@ export const TOOLS: Tool[] = [
         group: 'PDF',
         schema: z.object({ input, output: newPdf }),
         async run({ input: path, output }, files) {
-            const cleaned = await removePdfMetadata(await readPdfFile(files, path));
+            const cleaned = await removePdfMetadata(await readNamed(files, path));
             return savePdf(files, output ?? beside(path, 'clean'), cleaned);
         },
     }),

@@ -1,13 +1,13 @@
 import type { PDFDocument } from 'pdf-lib';
 import { mergePdfFiles } from '@/features/merge-pdf/lib/merge';
-import { describeLoadError, loadPdfDocument, turnPage } from '@/features/merge-pdf/lib/pdf-utils';
+import { loadPdfDocument, turnPage } from '@/features/merge-pdf/lib/pdf-utils';
 import { cleanPdf, editPdf, readPdf } from '@/features/metadata-editor/lib/pdf';
 import { unsupportedCharacters } from '@/features/pdf-overlay/lib/draw';
-import { parsePageRange, selectedPages } from '@/features/pdf-overlay/lib/page-range';
 import { describeStampError, stampFile, type PrepareStamper } from '@/features/pdf-overlay/lib/stamp';
 import { DEFAULT_SETTINGS as NUMBER_DEFAULTS, numberStamper } from '@/features/pdf-page-numbers/lib/plan';
 import { splitDocument } from '@/features/split-pdf/lib/split';
 import { DEFAULT_SETTINGS as WATERMARK_DEFAULTS, watermarkStamper } from '@/features/watermark-pdf/lib/plan';
+import { chosenPages, named, openError } from './input';
 
 /** PDF bytes, with a name if you want it in error messages and in the {file} placeholder. */
 export type PdfInput = Uint8Array | { name: string; data: Uint8Array };
@@ -101,14 +101,6 @@ const METADATA_KEYS = [
 
 const SHEETS = { a4: 'A4', letter: 'LETTER', legal: 'LEGAL' } as const;
 
-function named(input: PdfInput, fallback = 'document.pdf'): { name: string; data: Uint8Array<ArrayBuffer> } {
-    const { name, data } = input instanceof Uint8Array ? { name: fallback, data: input } : input;
-    return { name, data: new Uint8Array(data) };
-}
-
-const openError = (name: string, cause: unknown): Error =>
-    new Error(`Could not open "${name}": ${describeLoadError(cause)}.`, { cause });
-
 async function open(input: PdfInput): Promise<PDFDocument> {
     const { name, data } = named(input);
     try {
@@ -116,14 +108,6 @@ async function open(input: PdfInput): Promise<PDFDocument> {
     } catch (error) {
         throw openError(name, error);
     }
-}
-
-function chosenPages(pages: string, pageCount: number): number[] {
-    const range = parsePageRange(pages);
-    if (!range.ok) throw new Error(range.error);
-    const chosen = selectedPages(range.runs, pageCount);
-    if (chosen.length === 0) throw new Error(`No page matches "${pages}". The PDF has ${pageCount}.`);
-    return chosen;
 }
 
 async function stamp(input: PdfInput, pages: string, prepare: PrepareStamper): Promise<Uint8Array> {

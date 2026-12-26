@@ -1,0 +1,109 @@
+/** Long enough to hold an answer with its context, short enough to read several. */
+const PASSAGE_LENGTH = 900;
+const PAGE_MARK = /^<!-- (?:page|slide) (\d+) -->$/;
+const HEADING = /^(#{1,6}) (.+)$/;
+
+export interface Passage {
+    text: string;
+    page?: number;
+    heading?: string;
+}
+
+export interface Heading {
+    level: number;
+    text: string;
+    page?: number;
+}
+
+/** Splits a long table into tables with the same header, and long text between lines or words. */
+function pieces(block: string): string[] {
+    if (block.length <= PASSAGE_LENGTH * 1.5) return [block];
+    const lines = block.split('\n');
+    const header = lines[1]?.startsWith('|---') ? lines.splice(0, 2) : [];
+    const units = lines.flatMap((line) =>
+        line.length > PASSAGE_LENGTH ? (line.match(/.{1,900}(?:\s|$)|.{900}/gs) ?? []) : [line],
+    );
+    const parts: string[][] = [];
+    let length = Infinity;
+    for (const unit of units) {
+        if (length + unit.length > PASSAGE_LENGTH) {
+            parts.push([...header]);
+            length = 0;
+        }
+        parts[parts.length - 1].push(unit);
+        length += unit.length;
+    }
+    return parts.map((part) => part.join('\n'));
+}
+
+/** Passages of a Markdown document. One never crosses a page or a heading, so both are certain. */
+export function toPassages(markdown: string): Passage[] {
+    const passages: Passage[] = [];
+    let page: number | undefined;
+    let heading: string | undefined;
+    let open: Passage | undefined;
+    for (const block of markdown.split(/\n{2,}/)) {
+        const mark = PAGE_MARK.exec(block);
+        const title = HEADING.exec(block);
+        if (mark) page = Number(mark[1]);
+        if (title) heading = title[2];
+        if (mark || title) open = undefined;
+        // A heading is a passage too: its section may hold only a picture.
+        if (mark || block === '') continue;
+        for (const text of pieces(block)) {
+            if (open && open.text.length + text.length <= PASSAGE_LENGTH) {
+                open.text += `\n\n${text}`;
+            } else {
+                open = { text, page, heading };
+                passages.push(open);
+            }
+        }
+    }
+    return passages;
+}
+
+export function headingsOf(markdown: string): Heading[] {
+    let page: number | undefined;
+    return markdown.split(/\n{2,}/).flatMap((block) => {
+        const mark = PAGE_MARK.exec(block);
+        if (mark) page = Number(mark[1]);
+        const title = HEADING.exec(block);
+        return title ? [{ level: title[1].length, text: title[2], page }] : [];
+    });
+}
+
+/** Words, with each Chinese or Japanese character on its own since those are written without spaces. */
+const wordsOf = (text: string) =>
+    text.toLowerCase().match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|[\p{L}\p{N}]+/gu) ?? [];
+
+/** The passages that fit the query best, by the BM25 formula: rare words count more, repeats count less. */
+export function findPassages(passages: Passage[], query: string, limit: number): Passage[] {
+    const terms = [...new Set(wordsOf(query))];
+    if (terms.length === 0) throw new Error('Give some words to look for.');
+    const counted = passages.map((passage) => {
+        const words = wordsOf(`${passage.heading ?? ''} ${passage.text}`);
+        // "invoice" also finds "invoices".
+        const hits = terms.map(
+            (term) => words.filter((word) => word === term || (term.length > 3 && word.startsWith(term))).length,
+        );
+        return { passage, hits, length: words.length };
+    });
+    const average = counted.reduce((sum, { length }) => sum + length, 0) / Math.max(counted.length, 1);
+    const weights = terms.map((_, index) => {
+        const holding = counted.filter(({ hits }) => hits[index] > 0).length;
+        return Math.log(1 + (counted.length - holding + 0.5) / (holding + 0.5));
+    });
+    return counted
+        .map(({ passage, hits, length }) => ({
+            passage,
+            score: hits.reduce(
+                (sum, count, index) =>
+                    sum + (weights[index] * count * 2.2) / (count + 1.2 * (0.25 + (0.75 * length) / average)),
+                0,
+            ),
+        }))
+        .filter(({ score }) => score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, limit)
+        .map(({ passage }) => passage);
+}

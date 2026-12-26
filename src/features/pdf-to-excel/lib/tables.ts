@@ -6,6 +6,7 @@ export interface TextItem {
     y: number;
     width: number;
     height: number;
+    bold?: boolean;
 }
 
 export interface PageText {
@@ -68,6 +69,7 @@ export function toLines(items: TextItem[]): Line[] {
             if (last && gap < line.height * WORD_GAP) {
                 last.text = `${last.text.trimEnd()}${gap > line.height * 0.1 ? ' ' : ''}${item.text.trimStart()}`;
                 last.width = item.x + item.width - last.x;
+                last.bold &&= item.bold;
             } else {
                 joined.push({ ...item, text: item.text.trim() });
             }

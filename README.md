@@ -141,6 +141,17 @@ Most tools make no request with your input. The exceptions are listed here so yo
 
 The hosted site may also load Cloudflare Web Analytics and PostHog. PostHog runs cookieless (no cookie, no local storage) and honors Do Not Track and Global Privacy Control. It receives page views with the visitor's country, browser and device, the tool slug when a tool is used, how long the work took and whether an error was shown, the number, type and size range of chosen files, the file type of a download, that a result was copied, searches that found no tool, clicks (by element, without their text), web vitals and script errors. Every event also carries the app version and a few coarse device facts such as touch input and WebGPU support. The full list is in [docs/analytics.md](docs/analytics.md). It also records session replays: input values and all text inside a tool are masked, and images, video, canvas and audio inside a tool are left out. File contents are never sent. It is off unless `NEXT_PUBLIC_POSTHOG_KEY` is set at build time.
 
+## Use it from an assistant, a terminal or code
+
+The [`xenkio`](packages/xenkio/README.md) npm package runs 13 of the PDF, text and data tools on your computer. It is an MCP server, a command line and a JavaScript library.
+
+```bash
+claude mcp add xenkio -- npx -y xenkio mcp ~/Documents/pdfs
+npx xenkio merge cover.pdf report.pdf -o full.pdf
+```
+
+Setup for other apps and all options: [xenkio.com/developers](https://xenkio.com/developers).
+
 ## Run it locally
 
 You need Node.js 22 or newer and npm.

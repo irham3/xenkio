@@ -32,6 +32,7 @@ export function Footer() {
             links: [
                 { label: 'All tools', href: '/tools' },
                 { label: 'How it works', href: '/how-it-works' },
+                { label: 'Developers', href: '/developers' },
                 { label: 'Your data', href: '/local-data' },
                 { label: 'Credits and licences', href: '/credits' },
                 { label: 'Self-host it', href: `${REPO_URL}#self-host-it` },

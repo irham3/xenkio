@@ -1,0 +1,44 @@
+{
+    "name": "xenkio",
+    "version": "1.13.0",
+    "description": "PDF, text and data tools that run on your computer: an MCP server, a command line and a JavaScript library",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://xenkio.com/developers",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/irham3/xenkio.git",
+        "directory": "packages/xenkio"
+    },
+    "bugs": "https://github.com/irham3/xenkio/issues",
+    "keywords": [
+        "mcp",
+        "mcp-server",
+        "pdf",
+        "merge-pdf",
+        "split-pdf",
+        "watermark",
+        "pii",
+        "redact",
+        "json-to-csv",
+        "cli",
+        "offline"
+    ],
+    "mcpName": "io.github.irham3/xenkio",
+    "type": "module",
+    "engines": {
+        "node": ">=22"
+    },
+    "bin": {
+        "xenkio": "dist/cli.js"
+    },
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "dist"
+    ]
+}

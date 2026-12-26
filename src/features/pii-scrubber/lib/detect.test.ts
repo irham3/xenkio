@@ -16,6 +16,13 @@ describe('PII detection', () => {
         expect(findPatterns('Ani met Anita', ['ani']).map((span) => span.start)).toEqual([0]);
     });
 
+    it('hides all of an email or phrase that contains a listed word', () => {
+        const hide = (text: string, terms: string[]) => redactText(text, findPatterns(text, terms));
+
+        expect(hide('Mail budi@acme.co.id today', ['Budi'])).toBe('Mail [EMAIL] today');
+        expect(hide('Ask Budi Santoso Putra', ['Budi', 'Budi Santoso', 'Santoso Putra'])).toBe('Ask [YOUR WORDS]');
+    });
+
     it('places names from word pieces and joins first and last name', () => {
         const text = 'Call Siti Rahmawati in Bandung.';
 

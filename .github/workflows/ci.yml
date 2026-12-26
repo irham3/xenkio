@@ -36,6 +36,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run build:package
+      - run: npm run test:package
       # The video flow builds and measures its clip with ffmpeg. Chrome is already on the runner.
       - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
       - run: npm run test:e2e

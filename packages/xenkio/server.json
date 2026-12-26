@@ -1,0 +1,31 @@
+{
+    "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name": "io.github.irham3/xenkio",
+    "title": "Xenkio",
+    "description": "Merge, split and mark PDFs, redact personal data and convert JSON, on your own computer",
+    "repository": {
+        "url": "https://github.com/irham3/xenkio",
+        "source": "github",
+        "subfolder": "packages/xenkio"
+    },
+    "websiteUrl": "https://xenkio.com",
+    "version": "1.13.0",
+    "packages": [
+        {
+            "registryType": "npm",
+            "identifier": "xenkio",
+            "version": "1.13.0",
+            "transport": { "type": "stdio" },
+            "packageArguments": [
+                { "type": "positional", "value": "mcp" },
+                {
+                    "type": "positional",
+                    "valueHint": "folder",
+                    "description": "Folder the assistant may read from and save to",
+                    "format": "filepath",
+                    "isRequired": true
+                }
+            ]
+        }
+    ]
+}

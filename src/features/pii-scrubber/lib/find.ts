@@ -1,7 +1,7 @@
 import { assertDownloaded } from '@/lib/downloads';
 import { whenCachingReady } from '@/lib/service-worker';
 import type { NameModel } from '../models';
-import { chunks, findPatterns, namesFromTokens, withoutOverlaps, type Span, type Token } from './detect';
+import { chunks, findPatterns, joinOverlaps, namesFromTokens, type Span, type Token } from './detect';
 import type { NamesResponse } from './names.worker';
 
 /** What to look for besides the fixed rules. */
@@ -43,6 +43,5 @@ export async function findInTexts(texts: string[], look: Look, signal: AbortSign
             names[piece.index].push({ ...span, start: span.start + piece.offset, end: span.end + piece.offset });
         }
     });
-    // A pattern's match is exact, so a name that runs into one gives way.
-    return found.map((spans, index) => withoutOverlaps([...spans, ...names[index]]));
+    return found.map((spans, index) => joinOverlaps(texts[index], [...spans, ...names[index]]));
 }

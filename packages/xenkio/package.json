@@ -1,6 +1,6 @@
 {
     "name": "xenkio",
-    "version": "1.14.0",
+    "version": "1.15.0",
     "description": "Turn documents into Markdown, and work on PDFs, images, audio and data on your own computer. MCP server, command line and JavaScript library",
     "license": "AGPL-3.0-only",
     "homepage": "https://xenkio.com/developers",

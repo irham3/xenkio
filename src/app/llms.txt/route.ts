@@ -29,6 +29,7 @@ export function GET() {
             '- Processing: file tools work on the visitor’s own device with JavaScript and WebAssembly. Some need an engine or AI model, which the visitor downloads with a button.',
             '- Exceptions: tools that need a third-party service or another device are marked below.',
             `- Details: [How the tools work in your browser](${SITE_URL}/how-it-works)`,
+            `- For assistants, terminals and code: [MCP server, command line and JavaScript library](${SITE_URL}/developers)`,
         ].join('\n'),
         ...sections,
     ].join('\n\n');

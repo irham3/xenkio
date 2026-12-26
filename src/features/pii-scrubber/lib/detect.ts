@@ -17,21 +17,34 @@ export interface Span extends TextMatch {
     kind: Kind;
 }
 
-// Where two rules match the same characters, the one with the stricter check comes first and wins.
+// Where two rules match the same characters, the one with the stricter check comes first and names the kind.
 const PATTERN_KINDS = ['email', 'iban', 'nik', 'card', 'npwp', 'phone'] as const satisfies readonly PresetId[];
 
-/** Spans in order of appearance; one that overlaps an earlier entry of `spans` is dropped. */
-export function withoutOverlaps(spans: Span[]): Span[] {
-    const kept: Span[] = [];
-    for (const span of spans) {
-        if (!kept.some((other) => span.start < other.end && other.start < span.end)) kept.push(span);
+/**
+ * Spans in order of appearance, with overlapping ones joined so that no part of either stays readable.
+ * A joined span takes the kind of its longest part, or of the one listed first when they are equally long.
+ */
+export function joinOverlaps(text: string, spans: Span[]): Span[] {
+    const joined: (Span & { longest: number })[] = [];
+    for (const span of [...spans].sort((a, b) => a.start - b.start)) {
+        const length = span.end - span.start;
+        const last = joined.at(-1);
+        if (!last || span.start >= last.end) {
+            joined.push({ ...span, longest: length });
+            continue;
+        }
+        last.end = Math.max(last.end, span.end);
+        if (length > last.longest) {
+            last.kind = span.kind;
+            last.longest = length;
+        }
     }
-    return kept.sort((a, b) => a.start - b.start);
+    return joined.map(({ kind, start, end }) => ({ kind, start, end, text: text.slice(start, end) }));
 }
 
 /** What the rules find, after the words and phrases the person listed themselves. */
 export const findPatterns = (text: string, terms: string[] = []): Span[] =>
-    withoutOverlaps([
+    joinOverlaps(text, [
         ...terms.flatMap((term) => matchTerm(text, term, true).map((match): Span => ({ ...match, kind: 'term' }))),
         ...PATTERN_KINDS.flatMap((kind) => matchPreset(text, kind).map((match): Span => ({ ...match, kind }))),
     ]);

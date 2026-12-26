@@ -1,6 +1,7 @@
 import { REPO_URL, SPONSOR_URL } from '@/data/site';
 import { track } from './analytics';
 import { describeFiles } from './analytics-props';
+import { announceResult } from './star-invite';
 
 /** The extension alone: the rest of a download name can be the visitor's own file name. */
 function extensionOf(anchor: HTMLAnchorElement): string {
@@ -9,12 +10,15 @@ function extensionOf(anchor: HTMLAnchorElement): string {
 }
 
 function trackDownload(anchor: HTMLAnchorElement): void {
-    if (anchor.hasAttribute('download')) track('file_downloaded', { extension: extensionOf(anchor) });
+    if (!anchor.hasAttribute('download')) return;
+    track('file_downloaded', { extension: extensionOf(anchor) });
+    announceResult();
 }
 
 /** Only the project's own two addresses are reported, never where any other link leads. */
 function trackProjectLink(anchor: HTMLAnchorElement): void {
-    const placement = anchor.closest('dialog, header, footer, main')?.tagName.toLowerCase() ?? 'other';
+    const placement =
+        anchor.dataset.placement ?? anchor.closest('dialog, header, footer, main')?.tagName.toLowerCase() ?? 'other';
     if (anchor.href.startsWith(SPONSOR_URL)) track('sponsor_link_clicked', { placement });
     else if (anchor.href.startsWith(REPO_URL)) track('github_link_clicked', { placement });
 }
@@ -43,10 +47,12 @@ function watchClipboard(): () => void {
     Clipboard.prototype.writeText = async function (this: Clipboard, text: string) {
         await writeText.call(this, text);
         track('result_copied', { kind: 'text' });
+        announceResult();
     };
     Clipboard.prototype.write = async function (this: Clipboard, items: ClipboardItems) {
         await write.call(this, items);
         track('result_copied', { kind: items[0]?.types[0]?.split('/')[0] ?? 'unknown' });
+        announceResult();
     };
     return () => {
         Object.assign(Clipboard.prototype, { writeText, write });

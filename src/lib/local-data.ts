@@ -1,6 +1,7 @@
 // What Xenkio keeps in this browser, and how to move or remove it. Everything here reads and writes the
 // page's own localStorage; nothing is sent anywhere.
 import { FAVORITES_KEY, RECENT_KEY, REMEMBER_KEY } from './saved-tools';
+import { STAR_INVITE_KEY } from './star-invite';
 
 export interface LocalDataKind {
     label: string;
@@ -48,6 +49,7 @@ export const LOCAL_DATA_KINDS: LocalDataKind[] = [
     },
     { label: 'Old offline pack status', keys: ['xenkio-offline-pack'], portable: false },
     { label: 'Theme', keys: ['theme'] },
+    { label: 'GitHub star invitation shown', keys: [STAR_INVITE_KEY] },
     { label: 'Usage analytics identifiers', keys: ['ph_*', '__ph_*'], portable: false },
 ];
 

@@ -2,7 +2,7 @@
     "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
     "name": "io.github.irham3/xenkio",
     "title": "Xenkio",
-    "description": "Merge, split and mark PDFs, redact personal data and convert JSON, on your own computer",
+    "description": "Turn documents into Markdown, edit PDFs and images, transcribe audio and redact data locally",
     "repository": {
         "url": "https://github.com/irham3/xenkio",
         "source": "github",

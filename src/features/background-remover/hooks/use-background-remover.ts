@@ -18,6 +18,20 @@ function revokeUrls(image: ProcessedImage) {
     if (image.resultUrl) URL.revokeObjectURL(image.resultUrl);
 }
 
+/** Puts the result of one model on screen. */
+function showResult(image: ProcessedImage, results: ProcessedImage['results'], modelId: BgModelId) {
+    if (image.resultUrl) URL.revokeObjectURL(image.resultUrl);
+    const resultBlob = results[modelId] ?? null;
+    return {
+        results,
+        resultModel: modelId,
+        resultBlob,
+        resultUrl: resultBlob && URL.createObjectURL(resultBlob),
+        status: 'done' as const,
+        error: undefined,
+    };
+}
+
 export function useBackgroundRemover() {
     const [images, setImages] = useState<ProcessedImage[]>([]);
     const [modelStatus, setModelStatus] = useState<ModelStatus>(INITIAL_STATUS);
@@ -61,18 +75,16 @@ export function useBackgroundRemover() {
                     break;
                 case 'complete': {
                     const image = imagesRef.current.find((img) => img.id === message.id);
-                    // The image was removed while it was being processed.
-                    if (!image) break;
-                    if (image.resultUrl) URL.revokeObjectURL(image.resultUrl);
-                    setImageState(message.id, {
-                        status: 'done',
-                        resultBlob: message.result,
-                        resultUrl: URL.createObjectURL(message.result),
-                        error: undefined,
-                    });
+                    // The image was removed while it was being processed, or an earlier run already finished.
+                    if (!image || image.results[message.modelId]) break;
+                    const results = { ...image.results, [message.modelId]: message.result };
+                    // Another model was chosen in the meantime, so this one is only kept for later.
+                    const isChosen = message.modelId === modelIdRef.current;
+                    setImageState(message.id, isChosen ? showResult(image, results, message.modelId) : { results });
                     break;
                 }
                 case 'process-error':
+                    if (message.modelId !== modelIdRef.current) break;
                     setImageState(message.id, { status: 'error', error: message.error });
                     toast.error('Background removal failed', { description: message.error });
                     break;
@@ -112,11 +124,22 @@ export function useBackgroundRemover() {
         send({ type: 'init', modelId: modelIdRef.current });
     }, [modelStatus.isReady, modelStatus.isLoading, send]);
 
-    const selectModel = useCallback((modelId: BgModelId) => {
-        if (modelId === modelIdRef.current) return;
-        modelIdRef.current = modelId;
-        setModelStatus({ ...INITIAL_STATUS, modelId });
-    }, []);
+    const selectModel = useCallback(
+        (modelId: BgModelId) => {
+            if (modelId === modelIdRef.current) return;
+            modelIdRef.current = modelId;
+            setModelStatus({ ...INITIAL_STATUS, modelId });
+            // Pictures this model has not seen yet go back in line. The old result stays on screen until then.
+            for (const image of imagesRef.current)
+                setImageState(
+                    image.id,
+                    image.results[modelId]
+                        ? showResult(image, image.results, modelId)
+                        : { status: 'idle', error: undefined },
+                );
+        },
+        [setImageState],
+    );
 
     const addImages = useCallback((files: File[]) => {
         const newImages: ProcessedImage[] = files.map((file) => ({
@@ -125,6 +148,8 @@ export function useBackgroundRemover() {
             originalUrl: URL.createObjectURL(file),
             resultUrl: null,
             resultBlob: null,
+            resultModel: null,
+            results: {},
             status: 'idle',
         }));
         setImages((prev) => [...prev, ...newImages]);
@@ -179,8 +204,10 @@ export function useBackgroundRemover() {
     const updateImageResult = useCallback(
         (id: string, resultBlob: Blob) => {
             const image = imagesRef.current.find((img) => img.id === id);
-            if (image?.resultUrl) URL.revokeObjectURL(image.resultUrl);
-            setImageState(id, { resultBlob, resultUrl: URL.createObjectURL(resultBlob) });
+            if (!image?.resultModel) return;
+            const results = { ...image.results, [image.resultModel]: resultBlob };
+            // An edit does not change whether the picture still waits for another model.
+            setImageState(id, { ...showResult(image, results, image.resultModel), status: image.status });
         },
         [setImageState],
     );

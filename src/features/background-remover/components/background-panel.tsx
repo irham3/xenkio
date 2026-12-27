@@ -1,113 +1,84 @@
 'use client';
 
-import {
-    X,
-    Palette,
-    PaintBucket,
-    ImageSquare as PhosphorImage,
-    UploadSimple,
-    Plus,
-} from '@phosphor-icons/react/dist/ssr';
+import { UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { CHECKERBOARD } from '@/components/tools/compare-view';
 import { cn } from '@/lib/utils';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { SOLID_COLORS, GRADIENTS } from '../constants';
-import type { BackgroundType } from '../types';
+import { GRADIENTS, SOLID_COLORS } from '../constants';
+import type { useBackgroundEditor } from '../hooks/use-background-editor';
 
-interface BackgroundPanelProps {
-    bgType: BackgroundType;
-    bgValue: string;
-    onSelect: (type: BackgroundType, value: string) => void;
-    onUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
-}
+type Background = ReturnType<typeof useBackgroundEditor>['background'];
 
-export function BackgroundPanel({ bgType, bgValue, onSelect, onUpload }: BackgroundPanelProps) {
+const swatch = (chosen: boolean) =>
+    cn(
+        'aspect-square w-full cursor-pointer rounded-[3px] border border-gray-300 outline-offset-2 transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-primary-500 motion-reduce:transform-none',
+        chosen && 'outline-2 outline-ink',
+    );
+
+/** What goes behind the cut-out. */
+export function BackgroundPanel({ background }: { background: Background }) {
+    const { type, value, select, upload } = background;
+    const isChosen = (kind: Background['type'], option: string) => type === kind && value === option;
     return (
-        <div className="w-full max-w-5xl overflow-x-auto pb-2 scrollbar-hide">
-            <Tabs defaultValue="color" className="w-full">
-                <TabsList className="bg-transparent border-b border-white/10 w-full justify-start rounded-none h-auto p-0 mb-4 gap-6">
-                    <TabsTrigger
-                        value="color"
-                        className="bg-transparent data-[state=active]:bg-transparent data-[state=active]:border-b-2 border-primary-500 rounded-none px-0 py-2 text-white/60 data-[state=active]:text-white"
-                    >
-                        <Palette weight="bold" className="w-4 h-4 mr-2" /> Colors
-                    </TabsTrigger>
-                    <TabsTrigger
-                        value="gradient"
-                        className="bg-transparent data-[state=active]:bg-transparent data-[state=active]:border-b-2 border-primary-500 rounded-none px-0 py-2 text-white/60 data-[state=active]:text-white"
-                    >
-                        <PaintBucket weight="bold" className="w-4 h-4 mr-2" /> Gradients
-                    </TabsTrigger>
-                    <TabsTrigger
-                        value="image"
-                        className="bg-transparent data-[state=active]:bg-transparent data-[state=active]:border-b-2 border-primary-500 rounded-none px-0 py-2 text-white/60 data-[state=active]:text-white"
-                    >
-                        <PhosphorImage weight="bold" className="w-4 h-4 mr-2" /> Images
-                    </TabsTrigger>
-                </TabsList>
-
-                <TabsContent value="color" className="flex items-center gap-3">
+        <div className="space-y-6">
+            <section className="space-y-3">
+                <h3 className="text-lg font-semibold text-ink">Colour</h3>
+                <div className="grid grid-cols-7 gap-2">
                     <button
-                        onClick={() => onSelect('transparent', '')}
-                        className={cn(
-                            "w-10 h-10 rounded-full border-2 flex items-center justify-center bg-[url('/transparent-grid.png')] bg-contain",
-                            bgType === 'transparent' ? 'border-white' : 'border-white/20',
-                        )}
+                        type="button"
+                        aria-label="Transparent"
                         title="Transparent"
-                    >
-                        <X className="w-4 h-4 text-gray-500" weight="bold" />
-                    </button>
-
-                    {/* Custom Color Input */}
-                    <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-white/20 hover:border-white/50 cursor-pointer">
-                        <input
-                            type="color"
-                            className="absolute inset-0 w-[150%] h-[150%] -translate-x-1/4 -translate-y-1/4 p-0 cursor-pointer border-0"
-                            onChange={(e) => onSelect('color', e.target.value)}
-                        />
-                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none mix-blend-difference">
-                            <Plus className="w-4 h-4 text-white" weight="bold" />
-                        </div>
-                    </div>
-
-                    <div className="h-6 w-px bg-white/20 mx-2" />
-
+                        aria-pressed={type === 'transparent'}
+                        onClick={() => void select('transparent', '')}
+                        className={swatch(type === 'transparent')}
+                        style={{ ...CHECKERBOARD, backgroundSize: '12px 12px', backgroundPosition: undefined }}
+                    />
                     {SOLID_COLORS.map((color) => (
                         <button
                             key={color}
-                            onClick={() => onSelect('color', color)}
-                            className={cn(
-                                'w-8 h-8 rounded-full border-2 transition-transform',
-                                bgValue === color && bgType === 'color' ? 'border-white scale-110' : 'border-white/10',
-                            )}
+                            type="button"
+                            aria-label={`Background ${color}`}
+                            title={color}
+                            aria-pressed={isChosen('color', color)}
+                            onClick={() => void select('color', color)}
+                            className={swatch(isChosen('color', color))}
                             style={{ backgroundColor: color }}
                         />
                     ))}
-                </TabsContent>
-
-                <TabsContent value="gradient" className="flex items-center gap-3 overflow-x-auto pb-2">
-                    {GRADIENTS.map((grad) => (
+                </div>
+                <label className="flex min-h-11 items-center justify-between gap-4 text-ink">
+                    Another colour
+                    <input
+                        type="color"
+                        value={type === 'color' ? value : '#ffffff'}
+                        onChange={(event) => void select('color', event.target.value)}
+                        className="h-9 w-14 cursor-pointer"
+                    />
+                </label>
+            </section>
+            <section className="space-y-3">
+                <h3 className="text-lg font-semibold text-ink">Gradient</h3>
+                <div className="grid grid-cols-7 gap-2">
+                    {GRADIENTS.map((gradient, index) => (
                         <button
-                            key={grad.id}
-                            onClick={() => onSelect('gradient', grad.id)}
-                            className={cn(
-                                'w-12 h-12 rounded-lg border-2 transition-transform',
-                                bgValue === grad.id && bgType === 'gradient' ? 'border-white' : 'border-white/10',
-                            )}
-                            style={{ background: grad.css }}
+                            key={gradient.id}
+                            type="button"
+                            aria-label={`Gradient ${index + 1}`}
+                            aria-pressed={isChosen('gradient', gradient.id)}
+                            onClick={() => void select('gradient', gradient.id)}
+                            className={swatch(isChosen('gradient', gradient.id))}
+                            style={{ background: gradient.css }}
                         />
                     ))}
-                </TabsContent>
-
-                <TabsContent value="image" className="space-y-4">
-                    <div className="flex gap-4 overflow-x-auto pb-2">
-                        <label className="shrink-0 w-24 h-24 rounded-lg border-2 border-dashed border-white/20 hover:border-white/50 flex flex-col items-center justify-center cursor-pointer text-white/50 hover:text-white bg-white/5 hover:bg-white/10 transition-colors">
-                            <input type="file" accept="image/*" className="hidden" onChange={onUpload} />
-                            <UploadSimple className="w-6 h-6 mb-2" weight="bold" />
-                            <span className="text-xs">Upload</span>
-                        </label>
-                    </div>
-                </TabsContent>
-            </Tabs>
+                </div>
+            </section>
+            <section className="space-y-3">
+                <h3 className="text-lg font-semibold text-ink">Your own picture</h3>
+                <label className="btn-secondary w-fit cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-primary-500">
+                    <input type="file" accept="image/*" className="sr-only" onChange={upload} />
+                    <UploadSimple weight="bold" className="size-4" />
+                    {type === 'image' ? 'Choose another' : 'Choose a picture'}
+                </label>
+            </section>
         </div>
     );
 }

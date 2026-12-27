@@ -19,7 +19,8 @@ export default function BackgroundRemoverPage() {
             features={[
                 'Standard and high detail AI models',
                 'Removes background colour left around the edges',
-                'Erase or restore with a brush, by object or by colour',
+                'Finds missing parts and leftovers, and fixes them in one click',
+                'Erase or restore by part, by object or with a brush that stops at edges',
                 'Support for JPG, PNG, WebP',
                 'Images processed on your device',
                 'Download as transparent PNG',
@@ -32,15 +33,19 @@ export default function BackgroundRemoverPage() {
                 questions={[
                     {
                         question: 'Are my photos uploaded?',
-                        answer: "No, images are processed on your device. Model files come from Hugging Face when you press Download, and the editor's sample background photos load from Unsplash.",
+                        answer: 'No, images are processed on your device. Only the model files come from the internet, from Hugging Face, when you press Download.',
                     },
                     {
                         question: 'How do Standard and High detail differ?',
-                        answer: 'Standard (ormbg) is the smaller download and works without a graphics processor. It is strongest on people; thin parts of objects can be missed. High detail (BiRefNet lite) handles hair, edges and fine shapes better but needs 16-bit WebGPU. The Download button shows the size for your device.',
+                        answer: 'Standard (ormbg) is the smaller download and works without a graphics processor. It is strongest on people; thin parts of objects can be missed. High detail (BiRefNet lite) finds whole animals and objects, hair and fine shapes better, but needs 16-bit WebGPU. Choose the other model at any time and your pictures are done again with it; both results are kept, so you can change back. The Download button shows the size for your device.',
                     },
                     {
                         question: 'What if it removes too much, or leaves something behind?',
-                        answer: 'Press Edit. Choose Restore to bring a part back or Erase to take one away, then paint over it, click the whole object, or click a colour. In Restore the original photo shows faintly behind the result, so you can see what is missing. Selecting by object needs a small extra model.',
+                        answer: 'Press Edit. The editor marks parts that look missing and leftovers of the background, and one button fixes each kind. You can also click a part to bring it back or remove it, or paint with a brush that stops at edges. Selecting a whole object needs a small extra model.',
+                    },
+                    {
+                        question: 'Can I keep only the lines of a drawing?',
+                        answer: 'Yes. A drawing keeps its own colours by default, white and grey included. To clear them, press Edit and choose Keep only the lines, or click a single part to remove just that colour.',
                     },
                     {
                         question: 'Which models are used, and under what licenses?',

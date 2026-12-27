@@ -26,7 +26,7 @@ Observed in the running app on 2026-12-07 by loading the tool, adding a small te
 
 | Tool | Observed | Rules it breaks |
 |---|---|---|
-| Background Remover | A test photo was added; the page showed model sizes (44 to 88 MB, 123 MB), a loading percentage and Remove, but no Cancel while the model loaded. Starts by itself once the model is ready. | 6 (no Cancel while loading) |
+| Background Remover | A test photo was added; the page showed model sizes (44 to 88 MB, 123 MB), a loading percentage and Remove, but no Cancel while the model loaded. Starts by itself once the model is ready. Changing the model does the pictures again. | 6 (no Cancel while loading) |
 | Image Converter | After adding a photo the only way forward was the "Convert images" button; Reset all is present. | 1 (a fast conversion waits for a button) |
 | Image Resizer | After adding a photo: Crop, Reset, an aspect ratio lock and Download image were all on the page at once. | Meets the standard |
 | Video Compressor | Not run (needs a video). The empty page offers the file picker and Import. | Not judged |

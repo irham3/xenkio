@@ -1,12 +1,15 @@
 'use client';
 
 import Image from 'next/image';
+import { useEffect, useMemo, useRef } from 'react';
+import { CHECKERBOARD } from '@/components/tools/compare-view';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { useBackgroundEditor } from '../hooks/use-background-editor';
-import { EditorHeader } from './editor-header';
-import { ZoomControl } from './zoom-control';
-import { ManualControls } from './manual-controls';
 import { BackgroundPanel } from './background-panel';
+import { EditorHeader } from './editor-header';
+import { FixPanel } from './fix-panel';
+import { MarkLayer } from './mark-layer';
 
 interface BackgroundEditorProps {
     originalUrl: string;
@@ -16,191 +19,119 @@ interface BackgroundEditorProps {
 }
 
 export function BackgroundEditor({ originalUrl, resultUrl, onSave, onCancel }: BackgroundEditorProps) {
-    const {
-        canvasRef,
-        containerRef,
-        overlayRef,
-        activeTab,
-        setActiveTab,
-        mode,
-        setMode,
-        tool,
-        setTool,
-        brushSize,
-        setBrushSize,
-        tolerance,
-        setTolerance,
-        connected,
-        setConnected,
-        selection,
-        objectSelect,
-        leaveOut,
-        setLeaveOut,
-        refreshSelection,
-        clearSelection,
-        applySelection,
-        bgType,
-        bgValue,
-        selectBackground,
-        handleBgUpload,
-        bgStyle,
-        zoom,
-        handleZoomIn,
-        handleZoomOut,
-        handleFitZoom,
-        canvasDims,
-        scaleFactor,
-        cursorPos,
-        showCursor,
-        startDrawing,
-        stopDrawing,
-        draw,
-        handleMouseMove,
-        handleMouseEnter,
-        handleMouseLeave,
-        undo,
-        redo,
-        canUndo,
-        canRedo,
-        handleSave,
-    } = useBackgroundEditor({ originalUrl, resultUrl, onSave });
+    const editor = useBackgroundEditor({ originalUrl, resultUrl, onSave });
+    const { canvasRef, frameRef, size, view, activeTab, setActiveTab, tool, brush, flaws, preview, comparing } = editor;
+    const isFixing = activeTab === 'fix';
+    const dialog = useRef<HTMLDivElement>(null);
+
+    // The page behind must not scroll or take the keyboard while the editor covers it.
+    useEffect(() => {
+        const before = document.activeElement;
+        const { overflow } = document.documentElement.style;
+        document.documentElement.style.overflow = 'hidden';
+        dialog.current?.focus();
+        return () => {
+            document.documentElement.style.overflow = overflow;
+            if (before instanceof HTMLElement) before.focus();
+        };
+    }, []);
+
+    const { selection } = editor.object;
+    const marks = useMemo(() => {
+        if (preview) return [{ mask: preview.mask, kind: preview.mode }];
+        if (!flaws) return [];
+        return [
+            { mask: flaws.missing, kind: 'restore' as const },
+            { mask: flaws.leftover, kind: 'erase' as const },
+        ];
+    }, [preview, flaws]);
+    const selected = useMemo(() => (selection ? [{ mask: selection, kind: 'restore' as const }] : []), [selection]);
+
+    const showPhoto =
+        isFixing &&
+        ((tool === 'brush' && brush.mode === 'restore') || (tool === 'click' && editor.click.mode === 'restore'));
+    const cursor = view.spaceHeld ? 'grab' : !isFixing ? 'default' : tool === 'brush' ? 'none' : 'crosshair';
 
     return (
-        <div className="fixed inset-0 z-50 theme-fixed bg-ink flex flex-col select-none">
-            {/* Custom Brush Cursor Overlay */}
-            {showCursor && activeTab === 'manual' && tool === 'brush' && (
+        <div
+            ref={dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Edit cut-out"
+            tabIndex={-1}
+            className="fixed inset-0 z-50 flex flex-col bg-washi outline-none"
+        >
+            <EditorHeader editor={editor} onCancel={onCancel} />
+            <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
                 <div
-                    className="pointer-events-none fixed rounded-full border border-white/90 bg-white/20 z-50 -translate-x-1/2 -translate-y-1/2 mix-blend-difference shadow-[0_0_10px_rgba(0,0,0,0.5)]"
-                    style={{
-                        left: cursorPos.x,
-                        top: cursorPos.y,
-                        width: brushSize[0] * scaleFactor * zoom,
-                        height: brushSize[0] * scaleFactor * zoom,
+                    ref={frameRef}
+                    data-lenis-prevent
+                    className="flex min-h-0 min-w-0 flex-1 touch-none overflow-auto bg-washi-deep select-none"
+                    style={{ cursor }}
+                    {...view.pointerHandlers}
+                    onPointerLeave={() => {
+                        view.pointerHandlers.onPointerLeave();
+                        editor.clearPreview();
                     }}
-                />
-            )}
-
-            <EditorHeader
-                activeTab={activeTab}
-                onTabChange={setActiveTab}
-                onUndo={undo}
-                onRedo={redo}
-                canUndo={canUndo}
-                canRedo={canRedo}
-                onCancel={onCancel}
-                onSave={handleSave}
-            />
-
-            {/* Main Workspace */}
-            <div className="flex-1 flex overflow-hidden">
-                {/* Canvas Container */}
-                <div
-                    ref={containerRef}
-                    className="flex-1 overflow-auto flex p-4 sm:p-8 theme-fixed bg-ink relative"
-                    onMouseEnter={handleMouseEnter}
-                    onMouseLeave={handleMouseLeave}
-                    style={{ cursor: activeTab !== 'manual' ? 'default' : tool === 'brush' ? 'none' : 'crosshair' }}
                 >
-                    {/* Canvas Wrapper for Stacking */}
                     <div
-                        className="relative z-10 m-auto shrink-0 shadow-medium border border-white/10"
+                        className="relative m-auto shrink-0 shadow-medium"
                         style={{
-                            width: canvasDims ? canvasDims.width * zoom : 'auto',
-                            height: canvasDims ? canvasDims.height * zoom : 'auto',
+                            ...CHECKERBOARD,
+                            width: size ? size.width * view.zoom : 0,
+                            height: size ? size.height * view.zoom : 0,
                         }}
                     >
-                        {/* 0. Checkerboard */}
-                        <div
-                            className="absolute inset-0 opacity-20 pointer-events-none z-0"
-                            style={{
-                                backgroundImage: `linear-gradient(45deg, #808080 25%, transparent 25%), linear-gradient(-45deg, #808080 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #808080 75%), linear-gradient(-45deg, transparent 75%, #808080 75%)`,
-                                backgroundSize: '20px 20px',
-                                backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
-                            }}
-                        />
-
-                        {/* 1. Dynamic Background Layer */}
-                        <div className="absolute inset-0 z-0 bg-contain bg-center bg-no-repeat" style={bgStyle} />
-
-                        {/* The photo itself, faint, so what was removed can be found again */}
-                        {activeTab === 'manual' && mode === 'restore' && (
-                            <Image src={originalUrl} alt="" fill unoptimized className="opacity-40" />
-                        )}
-
-                        {/* 2. Main Editing Canvas (Foreground) */}
+                        <div className="absolute inset-0" style={editor.backgroundStyle} />
+                        {showPhoto && <Image src={originalUrl} alt="" fill unoptimized className="opacity-30" />}
                         <canvas
                             ref={canvasRef}
-                            onMouseDown={startDrawing}
-                            onMouseMove={handleMouseMove}
-                            onMouseUp={stopDrawing}
-                            onMouseLeave={handleMouseLeave}
-                            onMouseEnter={handleMouseEnter}
-                            onTouchStart={startDrawing}
-                            onTouchMove={draw}
-                            onTouchEnd={stopDrawing}
-                            className="absolute inset-0 z-10 w-full h-full touch-none"
-                            style={{
-                                imageRendering: 'auto',
-                            }}
+                            aria-label="The cut-out"
+                            role="img"
+                            className={cn('absolute inset-0 size-full', comparing && 'invisible')}
                         />
-
-                        {/* 3. Selection preview, drawn on top and never part of the saved image */}
-                        <canvas
-                            ref={overlayRef}
-                            width={canvasDims?.width ?? 300}
-                            height={canvasDims?.height ?? 150}
-                            className="pointer-events-none absolute inset-0 z-20 h-full w-full"
-                        />
+                        {comparing && (
+                            <Image src={originalUrl} alt="The original photo" fill unoptimized draggable={false} />
+                        )}
+                        {isFixing && !comparing && editor.guideSize && tool === 'click' && (
+                            <MarkLayer {...editor.guideSize} marks={marks} />
+                        )}
+                        {isFixing && !comparing && size && tool === 'object' && (
+                            <MarkLayer {...size} marks={selected} />
+                        )}
                     </div>
-                </div>
-            </div>
-
-            {/* Bottom Controls */}
-            <div className="h-auto shrink-0 bg-black/80 border-t border-white/10 flex flex-col relative z-40">
-                {/* Main Controls Row */}
-                <div
-                    className={cn(
-                        'flex flex-wrap items-center justify-center gap-4 p-4 sm:gap-8',
-                        activeTab === 'manual' && tool !== 'brush' && 'sm:pl-36',
+                    {editor.failed && (
+                        <p role="alert" className="m-auto p-6 font-medium text-error-600">
+                            {editor.failed}. Close the editor and add the picture again.
+                        </p>
                     )}
+                </div>
+
+                <aside
+                    data-lenis-prevent
+                    className="max-h-[46vh] shrink-0 overflow-y-auto border-t border-gray-200 bg-surface p-4 sm:p-5 lg:max-h-none lg:w-[22rem] lg:border-t-0 lg:border-l"
                 >
-                    <ZoomControl
-                        zoom={zoom}
-                        onZoomIn={handleZoomIn}
-                        onZoomOut={handleZoomOut}
-                        onFitZoom={handleFitZoom}
-                    />
-
-                    {activeTab === 'manual' ? (
-                        <ManualControls
-                            mode={mode}
-                            onModeChange={setMode}
-                            tool={tool}
-                            onToolChange={setTool}
-                            brushSize={brushSize}
-                            onBrushSizeChange={setBrushSize}
-                            tolerance={tolerance}
-                            onToleranceChange={setTolerance}
-                            connected={connected}
-                            onConnectedChange={setConnected}
-                            hasSelection={selection !== null}
-                            objectSelect={objectSelect}
-                            leaveOut={leaveOut}
-                            onLeaveOutChange={setLeaveOut}
-                            onRefreshSelection={refreshSelection}
-                            onApplySelection={applySelection}
-                            onClearSelection={clearSelection}
-                        />
-                    ) : (
-                        <BackgroundPanel
-                            bgType={bgType}
-                            bgValue={bgValue}
-                            onSelect={selectBackground}
-                            onUpload={handleBgUpload}
-                        />
-                    )}
-                </div>
+                    <Tabs value={activeTab} onValueChange={(tab) => setActiveTab(tab === 'fix' ? 'fix' : 'background')}>
+                        <TabsList className="mb-4">
+                            <TabsTrigger value="fix">Fix cut-out</TabsTrigger>
+                            <TabsTrigger value="background">Background</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="fix">
+                            <FixPanel editor={editor} />
+                        </TabsContent>
+                        <TabsContent value="background">
+                            <BackgroundPanel background={editor.background} />
+                        </TabsContent>
+                    </Tabs>
+                </aside>
             </div>
+            {view.cursor && isFixing && tool === 'brush' && !view.spaceHeld && (
+                <span
+                    aria-hidden
+                    className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,0.6)]"
+                    style={{ left: view.cursor.x, top: view.cursor.y, width: brush.pixels, height: brush.pixels }}
+                />
+            )}
         </div>
     );
 }

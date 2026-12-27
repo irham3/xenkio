@@ -2,6 +2,7 @@ import type { BgModelId, WorkerRequest, WorkerResponse } from '../types';
 import { BG_MODELS } from '../constants';
 import { cleanEdges } from './clean-edges';
 import { fitWithin } from './fit-size';
+import { keepDrawing, tidyPlainBackdrop } from './keep-drawing';
 
 type Remover = (image: Blob) => Promise<Blob>;
 
@@ -62,7 +63,10 @@ async function createRemover(modelId: BgModelId): Promise<Remover> {
         const input = await RawImage.fromBlob(blob);
         const [output] = await segmenter(input);
         // The model only sets the transparency; the edge still holds the old background's colour.
-        if (output.channels === 4) cleanEdges(output);
+        if (output.channels === 4 && !keepDrawing(output)) {
+            tidyPlainBackdrop(output);
+            cleanEdges(output);
+        }
         return output.toBlob('image/png');
     };
 }
@@ -110,11 +114,12 @@ self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
     queue = queue.then(async () => {
         try {
             const remove = await getRemover(modelId);
-            post({ type: 'complete', id, result: await remove(await shrinkIfLarge(image)) });
+            post({ type: 'complete', id, modelId, result: await remove(await shrinkIfLarge(image)) });
         } catch (error) {
             post({
                 type: 'process-error',
                 id,
+                modelId,
                 error: error instanceof Error ? error.message : 'Processing failed',
             });
         }

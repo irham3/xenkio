@@ -150,7 +150,7 @@ export function BackgroundRemover() {
                     <p className="text-gray-600" role="status">
                         {modelStatus.error
                             ? `The model did not start: ${modelStatus.error}. Reload the page and try again.`
-                            : 'Use High detail for fine edges such as hair. It requires WebGPU'}
+                            : 'High detail finds whole animals and objects better, and fine edges such as hair. It needs a browser with WebGPU'}
                     </p>
                 </div>
                 <DownloadRows ids={[`bg-${modelStatus.modelId}`]} />
@@ -182,14 +182,16 @@ export function BackgroundRemover() {
                 <div className="space-y-2">
                     <DownloadRows ids={[`bg-${modelStatus.modelId}`]} />
                     <p className="text-gray-600">
-                        Your images wait here until you download the model under Models and engines above
+                        {activeImage.resultUrl && activeImage.resultModel
+                            ? `This is still the ${BG_MODELS[activeImage.resultModel].label} result. Download ${BG_MODELS[modelStatus.modelId].label} to redo it.`
+                            : 'Your images wait here until you download the model under Models and engines above'}
                     </p>
                 </div>
             )}
 
             <div className="grid items-start gap-x-10 gap-y-8 min-[54rem]:grid-cols-[minmax(0,1fr)_19rem]">
                 <div className="tool-stage min-w-0 space-y-4">
-                    {activeImage.status === 'done' && activeImage.resultUrl ? (
+                    {activeImage.resultUrl ? (
                         <CompareView
                             before={activeImage.originalUrl}
                             after={activeImage.resultUrl}
@@ -199,7 +201,7 @@ export function BackgroundRemover() {
                             beforeAlt={activeImage.originalFile.name}
                             afterAlt={`${activeImage.originalFile.name} with the background removed`}
                             beforeLabel="Original"
-                            afterLabel="Removed"
+                            afterLabel={activeImage.resultModel ? BG_MODELS[activeImage.resultModel].label : 'Removed'}
                         />
                     ) : (
                         <div className="relative h-[min(30rem,90vw)] max-h-[70vh]">
@@ -216,7 +218,9 @@ export function BackgroundRemover() {
                     {activeImage.status === 'processing' && (
                         <div role="status" className="flex flex-wrap items-center gap-4">
                             <span className="size-6 animate-spin rounded-full border-2 border-primary-100 border-t-primary-600" />
-                            <p className="font-medium text-ink">Removing background…</p>
+                            <p className="font-medium text-ink">
+                                Removing background with {BG_MODELS[modelStatus.modelId].label}…
+                            </p>
                             <button type="button" className="btn-secondary" onClick={() => cancelImage(activeImage.id)}>
                                 Cancel
                             </button>
@@ -224,7 +228,7 @@ export function BackgroundRemover() {
                     )}
 
                     <div className="flex flex-wrap items-center gap-3">
-                        {activeImage.status === 'done' && (
+                        {activeImage.resultUrl && activeImage.status !== 'processing' && (
                             <>
                                 <button
                                     type="button"
@@ -262,7 +266,12 @@ export function BackgroundRemover() {
                 </div>
 
                 <div className="tool-side min-w-0 space-y-5">
-                    {modelPicker}
+                    <div className="space-y-1">
+                        {modelPicker}
+                        {modelStatus.modelId === 'standard' && (
+                            <p className="text-gray-600">Part of it missing? Try High detail.</p>
+                        )}
+                    </div>
                     <div>
                         <h2 className="text-lg font-semibold text-ink">
                             {images.length} image{images.length > 1 ? 's' : ''}

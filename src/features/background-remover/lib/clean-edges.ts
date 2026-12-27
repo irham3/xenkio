@@ -31,7 +31,7 @@ const ramp = (from: number, to: number, value: number) => {
 };
 
 /** Mean over a square of side 2r + 1, with running sums, so the cost does not depend on the radius. */
-function boxBlur(source: Float32Array, width: number, height: number, radius: number): Float32Array {
+export function boxBlur(source: Float32Array, width: number, height: number, radius: number): Float32Array {
     const rows = new Float32Array(source.length);
     const result = new Float32Array(source.length);
     const span = 2 * radius + 1;
@@ -69,7 +69,7 @@ function weightedMean(values: Float32Array[], weight: Float32Array, width: numbe
 }
 
 /** Steps from each pixel to the nearest one that is mostly transparent. The frame is not an edge. */
-function depthInside(alpha: Float32Array, width: number, height: number): Float32Array {
+export function depthInside(alpha: Float32Array, width: number, height: number): Float32Array {
     const depth = alpha.map((a) => (a < 0.5 ? 0 : 1e6));
     const relax = (i: number, x: number, y: number, dx: number, dy: number, cost: number) => {
         if (x + dx < 0 || x + dx >= width || y + dy < 0 || y + dy >= height) return;
@@ -89,7 +89,7 @@ function depthInside(alpha: Float32Array, width: number, height: number): Float3
 }
 
 /** Red, green, blue and alpha as planes from 0 to 1, averaged down to the guide size. */
-function shrink({ data, width, height }: Pixels, guideWidth: number, guideHeight: number): Float32Array[] {
+export function shrink({ data, width, height }: Pixels, guideWidth: number, guideHeight: number): Float32Array[] {
     const planes = Array.from({ length: 4 }, () => new Float32Array(guideWidth * guideHeight));
     const count = new Float32Array(guideWidth * guideHeight);
     for (let y = 0; y < height; y++) {
@@ -119,7 +119,12 @@ function tint(colour: readonly number[], backdrop: readonly number[]): number {
 }
 
 /** Marks the patches of `candidate` pixels that cover no more than `limit` pixels each. */
-function smallPatches(candidate: (i: number) => boolean, width: number, height: number, limit: number): Float32Array {
+export function smallPatches(
+    candidate: (i: number) => boolean,
+    width: number,
+    height: number,
+    limit: number,
+): Float32Array {
     const small = new Float32Array(width * height);
     const seen = new Uint8Array(width * height);
     for (let start = 0; start < seen.length; start++) {

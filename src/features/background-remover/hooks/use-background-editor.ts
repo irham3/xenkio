@@ -1,16 +1,26 @@
-import { useState, useRef, useEffect } from 'react';
-import { selectSimilar } from '../lib/smart-select';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { context2d, createCanvas } from '@/lib/canvas-image';
 import { drawBackground, getBgStyle } from '../lib/compose';
+import { brushTouch, keepLines, type ClickOptions } from '../lib/smart-fix';
 import type { BackgroundType } from '../types';
+import { useCanvasView, type Spot } from './use-canvas-view';
 import { useEditHistory } from './use-edit-history';
 import { useObjectSelect } from './use-object-select';
+import { useSmartFix } from './use-smart-fix';
 
-const MIN_ZOOM = 0.1;
-const MAX_ZOOM = 5.0;
+export type EditTool = 'click' | 'brush' | 'object';
+export type EditMode = 'erase' | 'restore';
+export type ClickMode = 'auto' | EditMode;
 
-export type EditTool = 'brush' | 'object' | 'colour';
+/** The colour range slider runs from 1 to 100 and covers this many of the 255 steps. */
+const RANGE_STEPS = 1.2;
+const BRUSH_LIMITS = [2, 300] as const;
 
-const clampZoom = (value: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(value.toFixed(2))));
+interface Mask {
+    width: number;
+    height: number;
+    data: Uint8Array;
+}
 
 interface Options {
     originalUrl: string;
@@ -18,415 +28,353 @@ interface Options {
     onSave: (blob: Blob) => void;
 }
 
-/** State and canvas logic of the background editor: erase and restore, smart select, backgrounds, zoom and save. */
+function loadImage(url: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error('The picture could not be opened'));
+        image.src = url;
+    });
+}
+
+/** A canvas that is as opaque as the mask says. */
+function maskCanvas({ width, height, data }: Mask) {
+    const canvas = createCanvas(width, height);
+    const pixels = new ImageData(width, height);
+    data.forEach((value, i) => (pixels.data[i * 4 + 3] = value));
+    context2d(canvas).putImageData(pixels, 0, 0);
+    return canvas;
+}
+
+/** State and canvas logic of the cut-out editor. */
 export function useBackgroundEditor({ originalUrl, resultUrl, onSave }: Options) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const containerRef = useRef<HTMLDivElement>(null);
+    const frameRef = useRef<HTMLDivElement>(null);
+    const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
+    const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+    const [failed, setFailed] = useState('');
 
-    // Editor State
-    const [activeTab, setActiveTab] = useState<'manual' | 'background'>('manual');
-
-    // Manual Tools
-    const [mode, setMode] = useState<'erase' | 'restore'>('erase');
-    const [brushSize, setBrushSize] = useState([30]);
-    const [tool, setTool] = useState<EditTool>('brush');
-    const [tolerance, setTolerance] = useState([15]);
-    const [connected, setConnected] = useState(true);
-    const originalPixelsRef = useRef<ImageData | null>(null);
-    const seedsRef = useRef<{ x: number; y: number }[]>([]);
-    const [leaveOut, setLeaveOut] = useState(false);
+    const [activeTab, setActiveTab] = useState<'fix' | 'background'>('fix');
+    const [tool, setTool] = useState<EditTool>('click');
+    const [clickMode, setClickMode] = useState<ClickMode>('auto');
+    const [range, setRange] = useState(25);
+    const [everywhere, setEverywhere] = useState(false);
+    const [brushMode, setBrushMode] = useState<EditMode>('erase');
+    const [brushSize, setBrushSize] = useState(40);
+    const [stopAtEdges, setStopAtEdges] = useState(true);
     const [selection, setSelection] = useState<Uint8Array | null>(null);
-    const overlayRef = useRef<HTMLCanvasElement>(null);
+    const [leaveOut, setLeaveOut] = useState(false);
+    const [comparing, setComparing] = useState(false);
+    const lastSpot = useRef<Spot | null>(null);
 
-    // Background Tools
     const [bgType, setBgType] = useState<BackgroundType>('transparent');
-    const [bgValue, setBgValue] = useState<string>(''); // Hex, Gradient ID, or URL
-    const uploadedBgUrlRef = useRef<string | null>(null);
+    const [bgValue, setBgValue] = useState('');
+    const [bgImage, setBgImage] = useState<HTMLImageElement | null>(null);
+    const uploadedBgUrl = useRef<string | null>(null);
+
+    const { guide, guideSize, flaws, preview, open, refresh, at, hover, clearPreview } = useSmartFix();
+    const recheck = useCallback(() => {
+        if (canvasRef.current) refresh(canvasRef.current);
+    }, [refresh]);
+    const { pushHistory, undo, redo, resetHistory, canUndo, canRedo } = useEditHistory(canvasRef, recheck);
+    const objectSelect = useObjectSelect({ active: tool === 'object', photo, size, onSelect: setSelection });
+
+    useEffect(() => {
+        let stale = false;
+        Promise.all([loadImage(resultUrl), loadImage(originalUrl)])
+            .then(([cutout, original]) => {
+                const canvas = canvasRef.current;
+                if (stale || !canvas) return;
+                canvas.width = cutout.naturalWidth;
+                canvas.height = cutout.naturalHeight;
+                const context = context2d(canvas);
+                context.drawImage(cutout, 0, 0);
+                resetHistory(context.getImageData(0, 0, canvas.width, canvas.height));
+                setPhoto(original);
+                setSize({ width: canvas.width, height: canvas.height });
+                open(original, canvas);
+                refresh(canvas);
+            })
+            .catch((problem: unknown) => {
+                if (!stale) setFailed(problem instanceof Error ? problem.message : 'The picture could not be opened');
+            });
+        return () => {
+            stale = true;
+        };
+    }, [originalUrl, resultUrl, resetHistory, open, refresh]);
+
     useEffect(
         () => () => {
-            if (uploadedBgUrlRef.current) URL.revokeObjectURL(uploadedBgUrlRef.current);
+            if (uploadedBgUrl.current) URL.revokeObjectURL(uploadedBgUrl.current);
         },
         [],
     );
-    const [bgImageFile, setBgImageFile] = useState<HTMLImageElement | null>(null); // Loaded image for drawing
 
-    // Zoom & Pan
-    const [zoom, setZoom] = useState(1);
-    const fitZoomRef = useRef(1);
-    const lastPointRef = useRef<{ x: number; y: number } | null>(null);
+    /** Takes the masked part away, or paints it back from the photo. The mask may be smaller than the canvas. */
+    const paint = (mask: Mask, mode: EditMode, box = { x: 0, y: 0, width: mask.width, height: mask.height }) => {
+        const canvas = canvasRef.current;
+        const full = guide.current;
+        if (!canvas || !photo || !full) return;
+        const [sx, sy] = [canvas.width / full.width, canvas.height / full.height];
+        const isWhole = mask.width === canvas.width && mask.height === canvas.height;
+        const place = isWhole
+            ? { x: 0, y: 0, width: canvas.width, height: canvas.height }
+            : { x: box.x * sx, y: box.y * sy, width: box.width * sx, height: box.height * sy };
+        const context = context2d(canvas);
+        const shape = maskCanvas(mask);
+        context.save();
+        if (mode === 'erase') {
+            context.globalCompositeOperation = 'destination-out';
+            context.drawImage(shape, place.x, place.y, place.width, place.height);
+        } else {
+            const layer = createCanvas(Math.max(1, Math.ceil(place.width)), Math.max(1, Math.ceil(place.height)));
+            const layerContext = context2d(layer);
+            // A very large photo was reduced before the cut-out, so the original has to be drawn at that size.
+            layerContext.drawImage(photo, -place.x, -place.y, canvas.width, canvas.height);
+            layerContext.globalCompositeOperation = 'destination-in';
+            layerContext.drawImage(shape, 0, 0, place.width, place.height);
+            context.drawImage(layer, place.x, place.y);
+        }
+        context.restore();
+    };
 
-    // Images & State
-    const [originalImage, setOriginalImage] = useState<HTMLImageElement | null>(null);
-    const [isDrawing, setIsDrawing] = useState(false);
-    const [canvasDims, setCanvasDims] = useState<{ width: number; height: number } | null>(null);
+    const commit = () => {
+        pushHistory();
+        recheck();
+    };
 
-    const { pushHistory, undo, redo, resetHistory, canUndo, canRedo } = useEditHistory(canvasRef);
+    const applyToGuide = (data: Uint8Array, mode: EditMode) => {
+        if (!guideSize) return;
+        paint({ ...guideSize, data }, mode);
+        commit();
+    };
 
-    const objectSelect = useObjectSelect({
-        active: tool === 'object',
-        photo: originalImage,
-        size: canvasDims,
-        onSelect: setSelection,
+    const clickOptions = (nextRange = range): ClickOptions => ({
+        range: nextRange * RANGE_STEPS,
+        everywhere,
+        only: clickMode === 'auto' ? undefined : clickMode,
+    });
+    const share = ({ x, y }: Spot) => (size ? ([x / size.width, y / size.height] as const) : ([0, 0] as const));
+
+    const brushScale = size ? Math.max(size.width, size.height) / 1000 : 1;
+
+    /** One piece of a stroke with a plain round brush. */
+    const plainStroke = (from: Spot, to: Spot) => {
+        const canvas = canvasRef.current;
+        if (!canvas || !photo) return;
+        const context = context2d(canvas);
+        const diameter = brushSize * brushScale;
+        context.save();
+        context.lineCap = 'round';
+        context.lineWidth = diameter;
+        if (brushMode === 'erase') {
+            context.globalCompositeOperation = 'destination-out';
+        } else {
+            const pattern = context.createPattern(photo, 'no-repeat');
+            pattern?.setTransform(
+                new DOMMatrix().scale(canvas.width / photo.naturalWidth, canvas.height / photo.naturalHeight),
+            );
+            if (pattern) context.strokeStyle = pattern;
+        }
+        context.beginPath();
+        context.moveTo(from.x, from.y);
+        context.lineTo(to.x, to.y);
+        context.stroke();
+        context.restore();
+    };
+
+    /** One piece of a stroke that only takes the colour under the middle of the brush. */
+    const smartStroke = (from: Spot, to: Spot) => {
+        const full = guide.current;
+        if (!full || !size) return;
+        const scale = full.width / size.width;
+        const radius = Math.max(1, (brushSize * brushScale * scale) / 2);
+        const steps = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / Math.max(1, radius / scale / 2));
+        const touched = new Set<number>();
+        for (let i = steps === 0 ? 0 : 1; i <= steps; i++) {
+            const t = steps === 0 ? 0 : i / steps;
+            const x = (from.x + (to.x - from.x) * t) * scale;
+            const y = (from.y + (to.y - from.y) * t) * scale;
+            brushTouch(full, x, y, radius, range * RANGE_STEPS).forEach((pixel) => touched.add(pixel));
+        }
+        const left = Math.max(0, Math.floor(Math.min(from.x, to.x) * scale - radius));
+        const top = Math.max(0, Math.floor(Math.min(from.y, to.y) * scale - radius));
+        const width = Math.min(full.width, Math.ceil(Math.max(from.x, to.x) * scale + radius) + 1) - left;
+        const height = Math.min(full.height, Math.ceil(Math.max(from.y, to.y) * scale + radius) + 1) - top;
+        if (width <= 0 || height <= 0) return;
+        const data = new Uint8Array(width * height);
+        for (const pixel of touched) {
+            const x = (pixel % full.width) - left;
+            const y = Math.floor(pixel / full.width) - top;
+            if (x >= 0 && y >= 0 && x < width && y < height) data[y * width + x] = 255;
+        }
+        paint({ width, height, data }, brushMode, { x: left, y: top, width, height });
+    };
+
+    const stroke = stopAtEdges ? smartStroke : plainStroke;
+
+    const view = useCanvasView({
+        frameRef,
+        canvasRef,
+        size,
+        onStart: (spot) => {
+            if (activeTab !== 'fix') return;
+            if (tool === 'object') return objectSelect.pick(spot.x, spot.y, !leaveOut);
+            lastSpot.current = spot;
+            if (tool === 'brush') stroke(spot, spot);
+        },
+        onMove: (spot, pressed) => {
+            if (activeTab !== 'fix') return;
+            if (tool === 'click' && !pressed) return hover(...share(spot), clickOptions());
+            if (tool !== 'brush' || !pressed || !lastSpot.current) return;
+            stroke(lastSpot.current, spot);
+            lastSpot.current = spot;
+        },
+        onEnd: () => {
+            const spot = lastSpot.current;
+            lastSpot.current = null;
+            if (!spot) return;
+            if (tool === 'brush') return commit();
+            const fix = at(...share(spot), clickOptions());
+            if (fix) applyToGuide(fix.mask, fix.mode);
+        },
+        onAbort: () => {
+            // The dot the first finger painted is kept as a step, so Undo can take it back.
+            if (lastSpot.current && tool === 'brush') commit();
+            lastSpot.current = null;
+        },
     });
 
-    // Cursor
-    const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
-    const [showCursor, setShowCursor] = useState(false);
-
-    // Initialize Canvas
+    // Shortcuts for the tools. Undo and redo have their own.
     useEffect(() => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        const imgResult = new window.Image();
-        imgResult.setAttribute('crossOrigin', 'anonymous');
-        imgResult.src = resultUrl;
-
-        const imgOriginal = new window.Image();
-        imgOriginal.setAttribute('crossOrigin', 'anonymous');
-        imgOriginal.src = originalUrl;
-
-        Promise.all([new Promise((r) => (imgResult.onload = r)), new Promise((r) => (imgOriginal.onload = r))]).then(
-            () => {
-                canvas.width = imgResult.naturalWidth;
-                canvas.height = imgResult.naturalHeight;
-                setCanvasDims({ width: imgResult.naturalWidth, height: imgResult.naturalHeight });
-                originalPixelsRef.current = null;
-                seedsRef.current = [];
-                setSelection(null);
-
-                ctx.drawImage(imgResult, 0, 0);
-                setOriginalImage(imgOriginal);
-
-                const initialState = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                resetHistory(initialState);
-
-                // Fit zoom
-                const container = containerRef.current;
-                if (container) {
-                    const padding = 40;
-                    const availableW = container.clientWidth - padding;
-                    const availableH = container.clientHeight - padding;
-                    const scaleW = availableW / imgResult.naturalWidth;
-                    const scaleH = availableH / imgResult.naturalHeight;
-                    const fitScale = clampZoom(Math.min(scaleW, scaleH, 1));
-                    fitZoomRef.current = fitScale;
-                    setZoom(fitScale);
-                }
-            },
-        );
-    }, [originalUrl, resultUrl, resetHistory]);
-
-    // Paint the selection over the photo so it can be adjusted before it is applied.
-    useEffect(() => {
-        const overlay = overlayRef.current;
-        const ctx = overlay?.getContext('2d');
-        if (!overlay || !ctx) return;
-        ctx.clearRect(0, 0, overlay.width, overlay.height);
-        if (!selection) return;
-        const paint = ctx.createImageData(overlay.width, overlay.height);
-        for (let i = 0; i < selection.length; i++) {
-            if (!selection[i]) continue;
-            paint.data[i * 4] = 249;
-            paint.data[i * 4 + 1] = 115;
-            paint.data[i * 4 + 2] = 22;
-            paint.data[i * 4 + 3] = selection[i] === 255 ? 150 : 75;
-        }
-        ctx.putImageData(paint, 0, 0);
-    }, [selection, canvasDims]);
-
-    // Load Background Image if selected
-    useEffect(() => {
-        if (bgType === 'image' && bgValue) {
-            const img = new window.Image();
-            img.crossOrigin = 'anonymous';
-            img.src = bgValue;
-            img.onload = () => setBgImageFile(img);
-        }
-    }, [bgType, bgValue]);
-
-    // Intercept Ctrl/Cmd + wheel (and trackpad pinch) as non-passive so the browser page does not zoom.
-    useEffect(() => {
-        const container = containerRef.current;
-        if (!container) return;
-
-        const onWheel = (e: WheelEvent) => {
-            if (!e.ctrlKey && !e.metaKey) return;
-            e.preventDefault();
-            const delta = e.deltaY > 0 ? -0.1 : 0.1;
-            setZoom((prev) => clampZoom(prev + delta));
+        const onKey = (event: KeyboardEvent) => {
+            const target = event.target instanceof HTMLElement ? event.target : null;
+            if (event.ctrlKey || event.metaKey || event.altKey || target?.closest('input:not([type="radio"])')) return;
+            const step = (by: number) =>
+                setBrushSize((current) => Math.min(BRUSH_LIMITS[1], Math.max(BRUSH_LIMITS[0], current + by)));
+            const actions: Record<string, () => void> = {
+                '[': () => step(-6),
+                ']': () => step(6),
+                c: () => setTool('click'),
+                b: () => setTool('brush'),
+                e: () => setBrushMode('erase'),
+                r: () => setBrushMode('restore'),
+            };
+            actions[event.key.toLowerCase()]?.();
         };
-
-        container.addEventListener('wheel', onWheel, { passive: false });
-        return () => container.removeEventListener('wheel', onWheel);
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
     }, []);
 
-    // Main interaction Logic
-    const handleZoomIn = () => setZoom((prev) => clampZoom(prev + 0.25));
-    const handleZoomOut = () => setZoom((prev) => clampZoom(prev - 0.25));
-    const handleFitZoom = () => setZoom(fitZoomRef.current);
-
-    const getCanvasPoint = (e: React.MouseEvent | React.TouchEvent) => {
-        const canvas = canvasRef.current;
-        if (!canvas) return { x: 0, y: 0 };
-        const rect = canvas.getBoundingClientRect();
-        let clientX = 0;
-        let clientY = 0;
-        if ('touches' in e) {
-            if (e.touches.length === 0) return { x: 0, y: 0 };
-            clientX = e.touches[0].clientX;
-            clientY = e.touches[0].clientY;
-        } else {
-            clientX = (e as React.MouseEvent).clientX;
-            clientY = (e as React.MouseEvent).clientY;
-        }
-        return {
-            x: (clientX - rect.left) * (canvas.width / rect.width),
-            y: (clientY - rect.top) * (canvas.height / rect.height),
-        };
-    };
-
-    const paintStroke = (from: { x: number; y: number }, to: { x: number; y: number }) => {
-        if (!originalImage || !canvasRef.current) return;
-        const ctx = canvasRef.current.getContext('2d', { willReadFrequently: true });
-        if (!ctx) return;
-
-        const scaleFactor = Math.max(canvasDims?.width || 1000, canvasDims?.height || 1000) / 1000;
-        const diameter = brushSize[0] * scaleFactor;
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = diameter;
-
-        if (from.x === to.x && from.y === to.y) {
-            ctx.arc(to.x, to.y, diameter / 2, 0, Math.PI * 2);
-            if (mode === 'erase') {
-                ctx.globalCompositeOperation = 'destination-out';
-                ctx.fill();
-            } else {
-                ctx.clip();
-                ctx.globalCompositeOperation = 'source-over';
-                // A very large photo was reduced before the cut-out, so the original has to be drawn at that size.
-                ctx.drawImage(originalImage, 0, 0, ctx.canvas.width, ctx.canvas.height);
-            }
-        } else {
-            ctx.moveTo(from.x, from.y);
-            ctx.lineTo(to.x, to.y);
-            if (mode === 'erase') {
-                ctx.globalCompositeOperation = 'destination-out';
-                ctx.stroke();
-            } else {
-                // Draw the restored stroke onto a temporary mask or clip along interpolated steps.
-                const dist = Math.hypot(to.x - from.x, to.y - from.y);
-                const step = Math.max(1, diameter / 4);
-                const steps = Math.ceil(dist / step);
-                ctx.beginPath();
-                for (let i = 0; i <= steps; i++) {
-                    const t = i / steps;
-                    const px = from.x + (to.x - from.x) * t;
-                    const py = from.y + (to.y - from.y) * t;
-                    ctx.moveTo(px + diameter / 2, py);
-                    ctx.arc(px, py, diameter / 2, 0, Math.PI * 2);
-                }
-                ctx.clip();
-                ctx.globalCompositeOperation = 'source-over';
-                ctx.drawImage(originalImage, 0, 0, ctx.canvas.width, ctx.canvas.height);
-            }
-        }
-        ctx.restore();
-    };
-
-    const draw = (e: React.MouseEvent | React.TouchEvent) => {
-        if (!isDrawing || !originalImage || !canvasRef.current || activeTab !== 'manual') return;
-        const point = getCanvasPoint(e);
-        const from = lastPointRef.current ?? point;
-        paintStroke(from, point);
-        lastPointRef.current = point;
-    };
-
-    const getOriginalPixels = () => {
-        const canvas = canvasRef.current;
-        if (!canvas || !originalImage) return null;
-        if (!originalPixelsRef.current) {
-            const scratch = document.createElement('canvas');
-            scratch.width = canvas.width;
-            scratch.height = canvas.height;
-            const scratchCtx = scratch.getContext('2d', { willReadFrequently: true });
-            if (!scratchCtx) return null;
-            scratchCtx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
-            originalPixelsRef.current = scratchCtx.getImageData(0, 0, canvas.width, canvas.height);
-        }
-        return originalPixelsRef.current;
-    };
-
-    // Each click adds a spot; the range and the touching switch then reshape them all before they are applied.
-    const refreshSelection = (range: number, touching: boolean) => {
-        const source = getOriginalPixels();
-        if (!source || seedsRef.current.length === 0) return;
-        const { data, width, height } = source;
-        const areas = seedsRef.current.map(({ x, y }) => selectSimilar(data, width, height, x, y, range, touching));
-        setSelection(areas.reduce((all, area) => all.map((value, i) => Math.max(value, area[i]))));
-    };
-
     const clearSelection = () => {
-        seedsRef.current = [];
         objectSelect.clear();
         setSelection(null);
     };
 
-    // Erases or restores the selected area, depending on the mode.
-    const applySelection = () => {
-        const canvas = canvasRef.current;
-        const ctx = canvas?.getContext('2d', { willReadFrequently: true });
-        const source = getOriginalPixels();
-        if (!canvas || !ctx || !source || !selection) return;
-
-        // The original's colours with the selection as opacity: erasing cuts it out, restoring paints it back.
-        const layer = new ImageData(new Uint8ClampedArray(source.data), source.width, source.height);
-        for (let i = 0; i < selection.length; i++)
-            layer.data[i * 4 + 3] = Math.min(selection[i], source.data[i * 4 + 3]);
-        const layerCanvas = document.createElement('canvas');
-        layerCanvas.width = source.width;
-        layerCanvas.height = source.height;
-        layerCanvas.getContext('2d')?.putImageData(layer, 0, 0);
-
-        ctx.save();
-        ctx.globalCompositeOperation = mode === 'erase' ? 'destination-out' : 'source-over';
-        ctx.drawImage(layerCanvas, 0, 0);
-        ctx.restore();
+    const chooseTool = (next: EditTool) => {
         clearSelection();
-        pushHistory();
+        clearPreview();
+        setTool(next);
     };
 
-    const startDrawing = (e: React.MouseEvent | React.TouchEvent) => {
-        if (activeTab !== 'manual') return;
-        const point = getCanvasPoint(e);
-        if (tool === 'object') {
-            objectSelect.pick(point.x, point.y, !leaveOut);
-            return;
+    const applySelection = (action: EditMode | 'only') => {
+        if (!selection || !size) return;
+        if (action === 'only') {
+            paint({ ...size, data: selection.map((value) => 255 - value) }, 'erase');
+            paint({ ...size, data: selection }, 'restore');
+        } else {
+            paint({ ...size, data: selection }, action);
         }
-        if (tool === 'colour') {
-            seedsRef.current.push(point);
-            refreshSelection(tolerance[0], connected);
-            return;
-        }
-        setIsDrawing(true);
-        lastPointRef.current = point;
-        paintStroke(point, point);
+        clearSelection();
+        commit();
     };
 
-    const stopDrawing = () => {
-        lastPointRef.current = null;
-        if (isDrawing) {
-            setIsDrawing(false);
-            pushHistory();
-        }
+    /** Clears the colour inside the subject and leaves its lines. */
+    const linesOnly = () => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const context = context2d(canvas);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+        keepLines(pixels);
+        context.putImageData(pixels, 0, 0);
+        commit();
     };
 
-    const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-        setCursorPos({ x: e.clientX, y: e.clientY });
-        if (!showCursor) setShowCursor(true);
-        draw(e);
+    /** Brings the cut-out back to what the editor was opened with. */
+    const startOver = async () => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const cutout = await loadImage(resultUrl);
+        const context = context2d(canvas);
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(cutout, 0, 0);
+        commit();
     };
 
-    const handleMouseEnter = () => setShowCursor(true);
-    const handleMouseLeave = () => {
-        setShowCursor(false);
-        stopDrawing();
-    };
-
-    const handleBgUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        // Cleared so picking the same image again still fires a change.
-        e.target.value = '';
-        if (file) {
-            if (uploadedBgUrlRef.current) URL.revokeObjectURL(uploadedBgUrlRef.current);
-            const url = URL.createObjectURL(file);
-            uploadedBgUrlRef.current = url;
-            setBgType('image');
-            setBgValue(url);
-        }
-    };
-
-    const selectBackground = (type: BackgroundType, value: string) => {
+    const selectBackground = async (type: BackgroundType, value: string) => {
         setBgType(type);
         setBgValue(value);
+        setBgImage(type === 'image' ? await loadImage(value) : null);
     };
 
-    const handleSave = () => {
-        if (!canvasRef.current || !canvasDims) return;
+    const uploadBackground = (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        // Cleared so picking the same image again still fires a change.
+        event.target.value = '';
+        if (!file) return;
+        if (uploadedBgUrl.current) URL.revokeObjectURL(uploadedBgUrl.current);
+        uploadedBgUrl.current = URL.createObjectURL(file);
+        void selectBackground('image', uploadedBgUrl.current);
+    };
 
-        // Create temporary canvas for composition
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = canvasDims.width;
-        tempCanvas.height = canvasDims.height;
-        const ctx = tempCanvas.getContext('2d');
-        if (!ctx) return;
-
-        // 1. Draw Background
-        drawBackground(ctx, tempCanvas, bgType, bgValue, bgImageFile);
-
-        // 2. Draw Foreground (Main Canvas)
-        ctx.drawImage(canvasRef.current, 0, 0);
-
-        tempCanvas.toBlob((blob) => {
+    const save = () => {
+        if (!canvasRef.current || !size) return;
+        const output = createCanvas(size.width, size.height);
+        const context = context2d(output);
+        drawBackground(context, output, bgType, bgValue, bgImage);
+        context.drawImage(canvasRef.current, 0, 0);
+        output.toBlob((blob) => {
             if (blob) onSave(blob);
         }, 'image/png');
     };
 
-    const scaleFactor = Math.max(canvasDims?.width || 1000, canvasDims?.height || 1000) / 1000;
-
     return {
         canvasRef,
-        containerRef,
-        overlayRef,
+        frameRef,
+        size,
+        failed,
+        view,
         activeTab,
         setActiveTab,
-        mode,
-        setMode,
         tool,
-        setTool,
-        brushSize,
-        setBrushSize,
-        tolerance,
-        setTolerance,
-        connected,
-        setConnected,
-        selection,
-        objectSelect,
-        leaveOut,
-        setLeaveOut,
-        refreshSelection,
-        clearSelection,
-        applySelection,
-        bgType,
-        bgValue,
-        selectBackground,
-        handleBgUpload,
-        bgStyle: getBgStyle(bgType, bgValue),
-        zoom,
-        handleZoomIn,
-        handleZoomOut,
-        handleFitZoom,
-        canvasDims,
-        scaleFactor,
-        cursorPos,
-        showCursor,
-        startDrawing,
-        stopDrawing,
-        draw,
-        handleMouseMove,
-        handleMouseEnter,
-        handleMouseLeave,
+        chooseTool,
+        click: { mode: clickMode, setMode: setClickMode, range, setRange, everywhere, setEverywhere },
+        brush: {
+            mode: brushMode,
+            setMode: setBrushMode,
+            size: brushSize,
+            setSize: setBrushSize,
+            limits: BRUSH_LIMITS,
+            stopAtEdges,
+            setStopAtEdges,
+            pixels: brushSize * brushScale * view.zoom,
+        },
+        object: { ...objectSelect, selection, leaveOut, setLeaveOut, apply: applySelection, clearSelection },
+        guideSize,
+        flaws,
+        preview,
+        clearPreview,
+        applyToGuide,
+        linesOnly,
+        startOver,
+        comparing,
+        setComparing,
+        background: { type: bgType, value: bgValue, select: selectBackground, upload: uploadBackground },
+        backgroundStyle: getBgStyle(bgType, bgValue),
         undo,
         redo,
         canUndo,
         canRedo,
-        handleSave,
+        save,
     };
 }

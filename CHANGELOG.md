@@ -2,6 +2,13 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/). Entries after 1.0.0 are generated from [Conventional Commits](https://www.conventionalcommits.org/) by release-please.
 
+## [1.16.0](https://github.com/irham3/xenkio/compare/v1.15.0...v1.16.0) (2026-12-27)
+
+
+### Features
+
+* **background-remover:** keep the subject's colours and add smart fixes ([#679](https://github.com/irham3/xenkio/issues/679)) ([b0739da](https://github.com/irham3/xenkio/commit/b0739da140a1bda7c981acad93e3b1ceebcf7e94))
+
 ## [1.15.0](https://github.com/irham3/xenkio/compare/v1.14.0...v1.15.0) (2026-12-26)
 
 

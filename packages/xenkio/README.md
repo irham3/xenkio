@@ -87,6 +87,8 @@ The AI tools download their model from Hugging Face the first time and keep it i
 npx -p xenkio -p @huggingface/transformers xenkio cutout product.jpg
 ```
 
+If the folder's project already has xenkio installed, `npx` runs that copy, which does not see packages added with `-p`. Add them to the project instead, with `npm install sharp` or `npm install @huggingface/transformers`.
+
 ## JavaScript
 
 Functions for files take and return bytes, so they work with files, uploads or anything else you can read into a `Uint8Array`.
